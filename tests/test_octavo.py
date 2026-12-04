@@ -34,6 +34,8 @@ ROOT = Path(__file__).resolve().parent.parent
 os.environ['XDG_CONFIG_HOME'] = tempfile.mkdtemp(prefix='octavo-test-config-')
 # データのハッシュ値の控えなどを、開発者自身の ~/.cache/octavo に書かない
 os.environ['XDG_CACHE_HOME'] = tempfile.mkdtemp(prefix='octavo-test-cache-')
+# Priorwork・Refolio と共通の設定ファイル（~/.config/refolio/env）も、開発者自身のものを読まない
+os.environ['REFOLIO_CONFIG'] = str(Path(tempfile.mkdtemp(prefix='octavo-test-shared-')) / 'env')
 sys.path.insert(0, str(ROOT))
 
 import octavo                                                        # noqa: E402
@@ -1577,13 +1579,35 @@ class ZoteroCollectionSetting(unittest.TestCase):
     def test_login_keeps_the_key_out_of_the_project(self):
         from octavo import zotero
         home = self.d / 'home'
+        shared = self.d / 'shared' / 'env'
         with unittest.mock.patch.object(Path, 'home', lambda: home), \
-                unittest.mock.patch.dict(os.environ, {'ZOTERO_API_KEY': '', 'ZOTERO_USER_ID': ''}):
+                unittest.mock.patch.dict(os.environ, {'ZOTERO_API_KEY': '', 'ZOTERO_USER_ID': '',
+                                                      'REFOLIO_CONFIG': str(shared)}):
+            # 前の版が書いた ~/.config/octavo/zotero.env は、共通の設定ファイルに無いときの予備
+            old = zotero.credentials_path()
+            old.parent.mkdir(parents=True)
+            old.write_text('ZOTERO_API_KEY=old\nZOTERO_USER_ID=7\n', encoding='utf-8')
+            self.assertEqual(zotero.credentials(), ('old', '7'))
+            self.assertEqual(zotero.credential_sources(), {'ZOTERO_API_KEY': 'old', 'ZOTERO_USER_ID': 'old'})
+            # login は共通の設定ファイルの2行だけを書く（ほかの行とコメントは残す）
+            shared.parent.mkdir()
+            shared.write_text('# mine\nOPENALEX_MAILTO=a@example.org\nZOTERO_API_KEY=x\n', encoding='utf-8')
+            if os.name != 'nt':
+                shared.chmod(0o600)
             path = zotero.save_credentials(' secret ', '42')
             self.assertEqual(zotero.credentials(), ('secret', '42'))
-        self.assertEqual(path, home / '.config' / 'octavo' / 'zotero.env')
+            self.assertEqual(zotero.credential_sources()['ZOTERO_API_KEY'], 'file')
+            with unittest.mock.patch.dict(os.environ, {'ZOTERO_API_KEY': 'env'}):
+                self.assertEqual(zotero.credentials(), ('env', '42'))
+        self.assertEqual(path, shared)
+        self.assertEqual(shared.read_text(encoding='utf-8'),
+                         '# mine\nOPENALEX_MAILTO=a@example.org\nZOTERO_API_KEY=secret\nZOTERO_USER_ID=42\n')
+        self.assertEqual(old.read_text(encoding='utf-8'), 'ZOTERO_API_KEY=old\nZOTERO_USER_ID=7\n')
+        fresh = self.d / 'fresh' / 'env'
+        from octavo import sharedenv
+        sharedenv.write({'ZOTERO_USER_ID': '1'}, fresh)
         if os.name != 'nt':
-            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(fresh.stat().st_mode & 0o777, 0o600)
 
     def test_collections_as_json(self):
         from octavo import cli
@@ -1798,6 +1822,10 @@ class AITasks(unittest.TestCase):
         os.environ.pop('OCTAVO_AI_KEY', None)
         from octavo import ai
         self.ai = ai
+        # 開発者の PATH にある refolio は使わない（使うテストは偽物を置く）
+        no_refolio = unittest.mock.patch.object(ai, 'refolio', lambda: None)
+        no_refolio.start()
+        self.addCleanup(no_refolio.stop)
         self.cfg = config.load(self.root / 'octavo.config.py')
 
     def run_task(self, task, path, **kw):
@@ -1938,6 +1966,175 @@ class AITasks(unittest.TestCase):
         self.assertIn('=== page 1 ===', text)
         self.assertIn('=== page 2 ===', text)
 
+
+    # ---- 文字層の無い PDF は refolio text に任せる（Refolio は無くても動く）
+
+    FAKE_REFOLIO = textwrap.dedent("""\
+        import json, os, sys
+        with open(os.environ['FAKE_LOG'], 'a', encoding='utf-8') as fh:
+            fh.write(json.dumps(sys.argv[1:] + ['timeout=' + os.environ.get('REFOLIO_AI_TIMEOUT', '')]) + '\\n')
+        mode = os.environ.get('FAKE_MODE', 'ok')
+        if mode == 'old':
+            sys.stderr.write("refolio: error: argument cmd: invalid choice: 'text'\\n")
+            sys.exit(2)
+        if mode == 'error':
+            print(json.dumps({'event': 'error', 'message': 'pages 2 have no text layer'}))
+            sys.exit(1)
+        print(json.dumps({'event': 'progress', 'done': 1, 'total': 2, 'stage': 'ndlocr'}))
+        print(json.dumps({'event': 'result', 'src': sys.argv[2], 'pages': 2,
+                          'engines': {'1': 'layer', '2': 'ndlocr'}, 'out': None,
+                          'text': '=== page 1 ===\\n\\nFirst\\n\\n=== page 2 ===\\n\\nSecond\\n'}, ensure_ascii=False))
+        """)
+
+    def fake_refolio(self, mode='ok'):
+        script = self.d / 'fake_refolio.py'
+        script.write_text(self.FAKE_REFOLIO, encoding='utf-8')
+        log = self.d / 'refolio.log'
+        for patch in (unittest.mock.patch.object(self.ai, 'refolio', lambda: 'refolio'),
+                      unittest.mock.patch.object(self.ai, '_refolio_cmd', lambda: [sys.executable, str(script)]),
+                      unittest.mock.patch.dict(os.environ, {'FAKE_LOG': str(log), 'FAKE_MODE': mode})):
+            patch.start()
+            self.addCleanup(patch.stop)
+        return lambda: [json.loads(x) for x in log.read_text(encoding='utf-8').splitlines()] if log.exists() else []
+
+    def scan(self, where='refs/scan.pdf'):
+        pdf = self.root / where
+        pdf.parent.mkdir(parents=True, exist_ok=True)
+        pdf.write_bytes(b'%PDF-1.4 not really a pdf\n')        # pdftotext は読めない = 文字層が無い
+        return pdf
+
+    def test_transcribing_a_pdf_goes_to_refolio_with_the_local_ai_octavo_chose(self):
+        calls = self.fake_refolio()
+        job = self.run_task('ocr', self.scan(), out=self.d / 'scan.md')
+        args = calls()[-1]
+        url = f'http://127.0.0.1:{self.server.server_port}/v1'
+        self.assertEqual(args[:5], ['text', str(self.root / 'refs/scan.pdf'), '--json', '--engine', 'auto'])
+        self.assertEqual(args[5:], ['--ai-url', url, '--ai-model', 'fake', '--ai-allow', '', 'timeout=600'])
+        text = job.output.read_text(encoding='utf-8')
+        self.assertIn('| refolio (layer 1, ndlocr 1) |', text.splitlines()[0])
+        self.assertIn('=== page 1 ===\n\nFirst', text)
+        self.assertIn('=== page 2 ===\n\nSecond', text)
+        self.assertEqual(self.seen, [])                          # Octavo 自身は何も送っていない
+
+    def test_a_private_pdf_and_an_ai_elsewhere_use_ndlocr_only(self):
+        calls = self.fake_refolio()
+        pdf = self.scan('refs/private/scan.pdf')
+        far = self.ai.Endpoint('https://api.example.org/v1', 'm', 10)
+        job = self.ai.prepare(self.cfg, self.ai.tasks()['ocr'], pdf)
+        self.ai.run(self.cfg, job, far)
+        self.assertEqual(calls()[-1][3:], ['--engine', 'ndlocr', 'timeout='])  # 送り先を渡さない
+        # 非公開でなければ、手元でない口には今までの道（Octavo がその口に送る）
+        job = self.ai.prepare(self.cfg, self.ai.tasks()['ocr'], self.scan(), force=True)
+        self.assertIsNone(self.ai._refolio_engine(job, far))
+        # 口がどこにも無くても、文字起こしは refolio だけで済む（refolio は送り先を自分で確かめる）
+        with unittest.mock.patch.dict(os.environ, {'OCTAVO_AI_URL': '', 'OCTAVO_AI_MODEL': ''}):
+            self.ai.run(self.cfg, self.ai.prepare(self.cfg, self.ai.tasks()['ocr'], self.scan(), force=True), None)
+        self.assertEqual(calls()[-1][3:], ['--engine', 'auto', 'timeout='])
+
+    def test_a_scanned_pdf_is_read_by_refolio_before_a_summary(self):
+        calls = self.fake_refolio()
+        job = self.ai.prepare(self.cfg, self.ai.tasks()['summarize'], self.scan())
+        self.assertTrue(job.scan)
+        self.ai.run(self.cfg, job, self.ai.endpoint(self.cfg))
+        self.assertEqual(calls()[-1][4], 'auto')
+        self.assertIn('First', self.seen[-1][2]['messages'][1]['content'])   # 文字にしたものを AI へ
+        self.assertIn('| fake |', job.output.read_text(encoding='utf-8').splitlines()[0])
+
+    def test_without_refolio_or_with_an_old_one(self):
+        with self.assertRaises(self.ai.AIError):                 # refolio が無い: 今までどおりの案内
+            self.ai.prepare(self.cfg, self.ai.tasks()['summarize'], self.scan())
+        self.fake_refolio('old')
+        job = self.ai.prepare(self.cfg, self.ai.tasks()['summarize'], self.scan())
+        with self.assertRaisesRegex(self.ai.AIError, '0.1.6'):
+            self.ai.run(self.cfg, job, self.ai.endpoint(self.cfg))
+
+    def test_an_error_from_refolio_is_reported(self):
+        self.fake_refolio('error')
+        job = self.ai.prepare(self.cfg, self.ai.tasks()['ocr'], self.scan(), out=self.d / 'x.md')
+        with self.assertRaisesRegex(self.ai.AIError, 'no text layer'):
+            self.ai.run(self.cfg, job, self.ai.endpoint(self.cfg))
+        self.assertFalse((self.d / 'x.md').exists())
+
+
+class SharedSettings(unittest.TestCase):
+    """Priorwork・Refolio と共通の設定ファイル（~/.config/refolio/env）。三つのツールが同じ規則で読む。"""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.d, ignore_errors=True)
+        self.file = self.d / 'env'
+        env = unittest.mock.patch.dict(os.environ, {'REFOLIO_CONFIG': str(self.file), 'OCTAVO_LANG': 'en',
+                                                    'OCTAVO_AI_URL': '', 'OCTAVO_AI_MODEL': ''})
+        env.start()
+        self.addCleanup(env.stop)
+        from octavo import sharedenv
+        self.s = sharedenv
+
+    def write(self, text):
+        self.file.write_text(text, encoding='utf-8')
+        if os.name != 'nt':
+            self.file.chmod(0o600)
+
+    def test_the_format(self):
+        # Refolio・Priorwork のテストと同じ例: コメント・引用符・空の値・知らないキー・後の行が勝つ
+        got = self.s.parse('# a comment\nAI_URL="http://localhost:11434/v1"\nAI_MODEL=\'gemma\'\n'
+                           'EMPTY=\n  SPACED = x y  \nnot a line\nexport X=1\nUNKNOWN_KEY=kept\nAI_MODEL=later\n')
+        self.assertEqual(got, {'AI_URL': 'http://localhost:11434/v1', 'AI_MODEL': 'later', 'EMPTY': '',
+                               'SPACED': 'x y', 'UNKNOWN_KEY': 'kept'})
+        self.file.write_bytes('﻿AI_URL=http://x\n'.encode('utf-8'))
+        self.assertEqual(self.s.load(), {'AI_URL': 'http://x'})
+
+    def test_where_the_file_is(self):
+        self.assertEqual(self.s.path(), self.file)
+        with unittest.mock.patch.dict(os.environ, {'REFOLIO_CONFIG': '', 'XDG_CONFIG_HOME': str(self.d / 'xdg')}):
+            want = (self.d / 'xdg' if sys.platform.startswith('linux') else Path.home() / '.config')
+            self.assertEqual(self.s.path(), want / 'refolio' / 'env')
+
+    @unittest.skipIf(os.name == 'nt', 'POSIX の権限')
+    def test_a_file_others_can_read_is_warned_about(self):
+        self.write('AI_URL=http://localhost:1/v1\n')
+        self.file.chmod(0o644)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.s.load()
+            self.s.load()
+        self.assertEqual(err.getvalue().count('can be read by other users'), 1)   # 警告は1度だけ
+
+    def test_ai_settings_come_after_the_environment_and_the_project(self):
+        from octavo import ai
+        root = make_project(self.d / 'p', docs=(('paper', 'pp'),), legacy=False)
+        self.write('AI_URL=http://localhost:9/v1\nAI_MODEL=shared\nAI_TIMEOUT=30\nAI_ALLOW=gpu.lab, other\n'
+                   'OCTAVO_AI_KEY=from-file\nAI_KEY=from-file\n')
+        cfg = config.load(root / 'octavo.config.py')
+        with unittest.mock.patch.dict(os.environ, {'AI_URL': 'http://bare-env/v1', 'OCTAVO_AI_KEY': ''}):
+            ep = ai.endpoint(cfg)
+        self.assertEqual((ep.url, ep.model, ep.timeout, ep.allow, ep.key),
+                         ('http://localhost:9/v1', 'shared', 30, ('gpu.lab', 'other'), None))
+        self.assertEqual({k: v[1] for k, v in ai.settings(cfg).items()},
+                         {'url': 'file', 'model': 'file', 'timeout': 'file', 'allow': 'file'})
+        p = root / 'octavo.config.py'
+        p.write_text(p.read_text(encoding='utf-8').replace(
+            "CONFIG = {", "CONFIG = {\n    'ai_url': 'http://lab:8000/v1',\n    'ai_allow': ['lab'],\n"
+            "    'ai_timeout': 99,", 1), encoding='utf-8')
+        cfg = config.load(p)
+        ep = ai.endpoint(cfg)
+        # プロジェクトが勝つ。手元とみなすホストは足し合わせない
+        self.assertEqual((ep.url, ep.model, ep.timeout, ep.allow), ('http://lab:8000/v1', 'shared', 99, ('lab',)))
+        with unittest.mock.patch.dict(os.environ, {'OCTAVO_AI_URL': 'http://localhost:1/v1'}):
+            self.assertEqual(ai.endpoint(cfg).url, 'http://localhost:1/v1')
+
+    def test_doctor_says_where_settings_come_from_without_the_values(self):
+        from octavo import doctor
+        self.write('ZOTERO_API_KEY=secret-value\nAI_URL=http://localhost:9/v1\n')
+        with unittest.mock.patch.dict(os.environ, {'ZOTERO_API_KEY': '', 'ZOTERO_USER_ID': '5'}):
+            got = doctor.shared_settings()
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                doctor.shared_settings_report()
+        self.assertEqual(got['zotero'], {'ZOTERO_API_KEY': 'file', 'ZOTERO_USER_ID': 'env'})
+        self.assertEqual((got['exists'], got['ai']['AI_URL'], got['ai']['AI_MODEL']), (True, True, False))
+        self.assertNotIn('secret-value', json.dumps(got) + out.getvalue())
+        self.assertIn('ZOTERO_API_KEY: the shared file', out.getvalue())
 
 class ZoteroTidy(unittest.TestCase):
     """`octavo bib tidy`: メインのコレクションを原稿の節ごとに仕分け、引いていない文献は「非引用文献」へ。

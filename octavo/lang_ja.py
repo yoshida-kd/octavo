@@ -1555,8 +1555,8 @@ MESSAGES: dict = {
         '{url} の AI の答えは {code}: {detail}',
     '--lines takes FROM-TO, such as 12-40':
         '--lines は 始め-終わり（例: 12-40）',
-    'no AI is set: write ai_url (and ai_model) in octavo.config.py, or set OCTAVO_AI_URL (for example http://localhost:11434/v1 for Ollama)':
-        'AI が設定されていない。octavo.config.py に ai_url（と ai_model）を書くか、OCTAVO_AI_URL を設定する（Ollama なら例えば http://localhost:11434/v1）',
+    'no AI is set: write ai_url (and ai_model) in octavo.config.py, or AI_URL (and AI_MODEL) in {path}, or set OCTAVO_AI_URL (for example http://localhost:11434/v1 for Ollama)':
+        'AI が設定されていない。octavo.config.py に ai_url（と ai_model）を書くか、{path} に AI_URL（と AI_MODEL）を書くか、OCTAVO_AI_URL を設定する（Ollama なら例えば http://localhost:11434/v1）',
     'page {n} of {total}':
         '{total} ページ中 {n} ページ目',
     '{file} is in {where}, which is sent only to an AI on this machine (localhost, or ai_allow); {url} is not':
@@ -1573,12 +1573,36 @@ MESSAGES: dict = {
         'PDF のページを読むには pdftoppm（poppler-utils / poppler）が要る',
     'reading a PDF needs pdftotext (poppler-utils / poppler)':
         'PDF を読むには pdftotext（poppler-utils / poppler）が要る',
-    'no AI model is set: write ai_model in octavo.config.py, or set OCTAVO_AI_MODEL':
-        'AI のモデルが設定されていない。octavo.config.py に ai_model を書くか、OCTAVO_AI_MODEL を設定する',
+    'no AI model is set: write ai_model in octavo.config.py, or AI_MODEL in {path}, or set OCTAVO_AI_MODEL':
+        'AI のモデルが設定されていない。octavo.config.py に ai_model を書くか、{path} に AI_MODEL を書くか、OCTAVO_AI_MODEL を設定する',
     'octavo ai run <task> <file>; the tasks: {names}':
         'octavo ai run <仕事> <ファイル>。仕事: {names}',
-    '{file} has no text to read (a scan? transcribe it with the ocr task first)':
-        '{file} には読める文字がない（スキャンなら、先に ocr の仕事で文字起こしする）',
+    '{file} has no text to read (a scan? transcribe it with the ocr task first, or install Refolio: pip install refolio)':
+        '{file} には読める文字がない（スキャンなら、先に ocr の仕事で文字起こしするか、Refolio を入れる: pip install refolio）',
+    'reading {file} with refolio text ({engine}) …': '{file} を refolio text（{engine}）で読んでいる…',
+    'refolio could not read {file}: {why}': 'refolio が {file} を読めなかった: {why}',
+    'refolio: {done} of {total} ({stage})': 'refolio: {done}/{total}（{stage}）',
+    'this refolio has no text command (Refolio 0.1.6 or later); asking the AI page by page':
+        'この refolio には text コマンドがない（Refolio 0.1.6 以降）。AI に1ページずつ頼む',
+    '{file} has no text layer, and this refolio has no text command (Refolio 0.1.6 or later)':
+        '{file} には文字層がなく、この refolio には text コマンドがない（Refolio 0.1.6 以降）',
+    '{path} can be read by other users; it should be mode 600 (chmod 600 {path})':
+        '{path} はほかの利用者にも読める。権限は 600 にする（chmod 600 {path}）',
+    'Settings shared with Priorwork and Refolio': 'Priorwork・Refolio と共通の設定',
+    'file: {path} ({state})': 'ファイル: {path}（{state}）',
+    'mode 600': '権限 600',
+    'can be read by other users (chmod 600)': 'ほかの利用者にも読める（chmod 600 にする）',
+    'not there': 'ない',
+    'not set': '設定されていない',
+    '{key}: {where}': '{key}: {where}',
+    'AI in the file: {keys} (octavo.config.py and OCTAVO_AI_* come first)':
+        'ファイルの AI の設定: {keys}（octavo.config.py と OCTAVO_AI_* が先）',
+    'refolio (text from scanned PDFs): {where}': 'refolio（スキャンした PDF の文字）: {where}',
+    'from: {list}': 'どこから: {list}',
+    'environment variable': '環境変数',
+    'default': '既定',
+    'the shared file': '共通の設定ファイル',
+    '~/.config/octavo/zotero.env (older)': '~/.config/octavo/zotero.env（前の版）',
     'the server does not list the model {model}':
         'サーバーの一覧にモデル {model} がない',
     'the task {task} does not take PDFs (it takes: {kinds})':

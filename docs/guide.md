@@ -888,6 +888,9 @@ What you keep in `refs/private/` (PDFs of papers, a manuscript sent to you for r
 an AI on your own machine. Each task is a short file of instructions, so you can change one or add your
 own ([reference 9.7](https://yoshida-kd.github.io/octavo/reference/#97-set-tasks-for-an-ai-octavo-ai)).
 
+If [Refolio](https://pypi.org/project/refolio/) is installed, a scanned PDF is turned into text with it
+first: the PDF's own text where there is some, else its text recognition on your machine.
+
 ---
 
 ## 11. What to check on your own machine

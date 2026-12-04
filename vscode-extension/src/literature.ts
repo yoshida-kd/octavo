@@ -5,7 +5,7 @@
 // コレクションは木なので、パス（"親 / 子"）で書き、下のコレクションの文献も取る。
 // 一覧と書き換えは CLI を通す（`octavo bib collections --json` / `octavo config set`。bib.ts と同じ方針）。
 // Zotero が手元で動いていなければ（SSH でつないだサーバーなど）、CLI がウェブ API で読む
-// （キーは `octavo bib login` が ~/.config/octavo/ に書く。プロジェクトには入れない）。
+// （キーは `octavo bib login` が共通の設定ファイル ~/.config/refolio/env に書く。プロジェクトには入れない）。
 // zotero_collection がメイン（.bib になる）、zotero_linked が関連（Priorwork の調査ごとなど。.bib には
 // 入れない）。`octavo bib tidy` はメインを原稿の節ごとに仕分ける計画を出し、プロジェクトで
 // zotero_write を許したときだけ、選んだ文献のコレクションの所属を書き換える（文献は消さない）。

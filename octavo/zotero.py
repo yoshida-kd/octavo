@@ -10,7 +10,8 @@ Zotero が動いている機械で HTTP を叩くだけ。手で「右クリッ�
      Zotero 7 以降。設定 → 詳細 →「他のアプリケーションとの通信を許可」が要る。
   3. Zotero のウェブ API        https://api.zotero.org/users/<ID>/…
      Zotero が手元で動いていないとき（SSH でつないだサーバーなど）。API キーとユーザー ID が要る
-     （環境変数 ZOTERO_API_KEY / ZOTERO_USER_ID か、`octavo bib login` が書く ~/.config/octavo/zotero.env）。
+     （環境変数 ZOTERO_API_KEY / ZOTERO_USER_ID か、`octavo bib login` が書く共通の設定ファイル
+     ~/.config/refolio/env。前の版が書いた ~/.config/octavo/zotero.env も予備として読む）。
      キーは Zotero の citationKey（Better BibTeX が書く）か、Extra の「Citation Key: …」を使う。
      無ければ Zotero が付けるキーになるので、Better BibTeX でキーを固定（Pin）しておくとよい。
 
@@ -318,36 +319,49 @@ WEB = 'https://api.zotero.org'
 
 
 def credentials_path() -> Path:
+    """前の版の `octavo bib login` が書いた場所。共通の設定ファイルに無いときの予備として読み続ける。"""
     return Path.home() / '.config' / 'octavo' / 'zotero.env'
 
 
-def credentials() -> tuple:
-    """(API キー, ユーザー ID)。環境変数が先、無ければ ~/.config/octavo/zotero.env。無ければ ('', '')。"""
+def credential_sources() -> dict:
+    """{'ZOTERO_API_KEY': 'env'|'file'|'old'|None, 'ZOTERO_USER_ID': …}。値は見せない（doctor 用）。"""
+    return {k: s for k, (_v, s) in _lookup().items()}
+
+
+def _lookup() -> dict:
+    """キーごとに 環境変数 → 共通の設定ファイル → ~/.config/octavo/zotero.env。{キー: (値, どこから)}。"""
     import os
-    key, uid = os.environ.get('ZOTERO_API_KEY', ''), os.environ.get('ZOTERO_USER_ID', '')
-    if not (key and uid):
-        try:
-            for line in credentials_path().read_text(encoding='utf-8').splitlines():
-                name, _, value = line.partition('=')
-                if name.strip() == 'ZOTERO_API_KEY' and not key:
-                    key = value.strip()
-                elif name.strip() == 'ZOTERO_USER_ID' and not uid:
-                    uid = value.strip()
-        except OSError:
-            pass
-    return key, uid
+    from . import sharedenv
+    keys = ('ZOTERO_API_KEY', 'ZOTERO_USER_ID')
+    shared = sharedenv.load()
+    old = {}
+    try:
+        old = sharedenv.parse(credentials_path().read_text(encoding='utf-8'))
+    except OSError:
+        pass
+    out = {}
+    for k in keys:
+        for v, where in ((os.environ.get(k, ''), 'env'), (shared.get(k, ''), 'file'), (old.get(k, ''), 'old')):
+            if v.strip():
+                out[k] = (v.strip(), where)
+                break
+        else:
+            out[k] = ('', None)
+    return out
+
+
+def credentials() -> tuple:
+    """(API キー, ユーザー ID)。キーごとに 環境変数 → 共通の設定ファイル → zotero.env。無ければ ''。"""
+    got = _lookup()
+    return got['ZOTERO_API_KEY'][0], got['ZOTERO_USER_ID'][0]
 
 
 def save_credentials(key: str, uid: str) -> Path:
-    """ウェブ API のキーを ~/.config/octavo/zotero.env に書く（本人だけが読める）。プロジェクトには書かない。"""
-    import os
-    path = credentials_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, 'w', encoding='utf-8') as fh:
-        fh.write(f'ZOTERO_API_KEY={key.strip()}\nZOTERO_USER_ID={uid.strip()}\n')
-    os.chmod(path, 0o600)
-    return path
+    """ウェブ API のキーを共通の設定ファイル（~/.config/refolio/env）に書く。プロジェクトには書かない。
+
+    書き換えるのは ZOTERO_API_KEY と ZOTERO_USER_ID の行だけで、ほかの行とコメントは残す。"""
+    from . import sharedenv
+    return sharedenv.write({'ZOTERO_API_KEY': key.strip(), 'ZOTERO_USER_ID': uid.strip()})
 
 
 def _web_get(path: str, params: dict) -> tuple:

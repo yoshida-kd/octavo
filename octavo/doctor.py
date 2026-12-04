@@ -572,6 +572,8 @@ def report(verbose: bool = False) -> int:
                 'missing: {what}',
                 what=', '.join(t(NEED_LABELS.get(n, n)) for n in lack)))
 
+    shared_settings_report()
+
     run = SETUP_CMD
     lack = [k for k in ANALYSIS_TOOLS if not _ok(f, k)]
     if lack:
@@ -610,6 +612,40 @@ def report(verbose: bool = False) -> int:
     return 1 if missing_all else 0
 
 
+def source_label(where: str) -> str:
+    """値の出どころ（env・config・file・old・default）を言葉に。"""
+    return {'env': t('environment variable'), 'config': 'octavo.config.py', 'file': t('the shared file'),
+            'old': t('~/.config/octavo/zotero.env (older)'), 'default': t('default')}.get(where, where)
+
+
+def shared_settings() -> dict:
+    """同じマシンの共通の設定ファイル（Priorwork・Refolio と同じもの）と、値がどこから来るか。値は見せない。"""
+    import shutil
+    from . import sharedenv
+    from . import zotero
+    p = sharedenv.path()
+    got = sharedenv.load() if p.is_file() else {}
+    return {'path': str(p), 'exists': p.is_file(), 'loose': sharedenv.loose(p),
+            'zotero': zotero.credential_sources(),
+            'ai': {k: bool(got.get(k)) for k in ('AI_URL', 'AI_MODEL', 'AI_TIMEOUT', 'AI_ALLOW')},
+            'refolio': shutil.which('refolio')}
+
+
+def shared_settings_report() -> None:
+    s = shared_settings()
+    head = '\n== ' + t('Settings shared with Priorwork and Refolio') + ' '
+    print(head + '=' * max(4, 59 - len(head)))
+    state = (t('can be read by other users (chmod 600)') if s['loose'] else t('mode 600')) if s['exists'] \
+        else t('not there')
+    print('  ' + t('file: {path} ({state})', path=s['path'], state=state))
+    for k, where in s['zotero'].items():
+        print('  ' + t('{key}: {where}', key=k, where=source_label(where) if where else t('not set')))
+    ai = [k for k, v in s['ai'].items() if v]
+    print('  ' + t('AI in the file: {keys} (octavo.config.py and OCTAVO_AI_* come first)',
+                   keys=', '.join(ai) or t('none')))
+    print('  ' + t('refolio (text from scanned PDFs): {where}', where=s['refolio'] or t('not found')))
+
+
 def as_json() -> dict:
     """`octavo doctor --json`。拡張機能は ready と analysis を見て「セットアップ」を出す。"""
     f = collect()
@@ -632,4 +668,6 @@ def as_json() -> dict:
                       'library': R_EDITOR.get('library')} if R_EDITOR else None),
         'formats': formats,
         'tools': {k: {'ok': bool(ok), 'detail': str(d)} for k, (ok, d) in f.items()},
+        # 共通の設定ファイルと、Zotero の鍵・AI の設定がどこから来るか（値は出さない）
+        'shared': shared_settings(),
     }

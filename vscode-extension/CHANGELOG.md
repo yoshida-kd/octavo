@@ -3,6 +3,19 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.7.4
+
+- **One settings file shared with Priorwork and Refolio:** `~/.config/refolio/env` (the same place on
+  every system). The AI's address and model are read from it when neither `octavo.config.py` nor
+  `OCTAVO_AI_URL` / `OCTAVO_AI_MODEL` give them; an AI key never is. `octavo bib login` now keeps the
+  Zotero key there, changing only its own two lines; the key saved by earlier versions in
+  `~/.config/octavo/zotero.env` is still read. `octavo doctor` says where each setting comes from, and
+  warns about a file others can read.
+- **Scanned PDFs through Refolio.** With Refolio 0.1.6 or later installed, `octavo ai run ocr` on a PDF,
+  and a task such as `summarize` given a PDF with no text, read it with `refolio text`: the PDF's own
+  text, else NDLOCR-Lite, else the AI on this machine Octavo chose. A file in `refs/private/` with an
+  AI elsewhere is read by NDLOCR-Lite alone. Without Refolio nothing changes.
+
 ## 0.7.3
 
 - **Revising, in passes: `octavo revise`.** One list of the places to reread in a manuscript: where a

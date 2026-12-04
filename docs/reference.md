@@ -937,7 +937,8 @@ octavo bib tidy --apply --keys smith2020,doe2019
   goes into the `.bib`. `zotero_linked` are collections that feed it (one per survey), never in
   the `.bib`.
 - Zotero on the same machine is read through its local API (Better BibTeX first); otherwise
-  the web API with the key in `~/.config/octavo/zotero.env` (never in the project). Pinned
+  the web API with the key in the shared settings file ([9.9](#99-the-settings-file-shared-with-priorwork-and-refolio)),
+  never in the project. Pinned
   citation keys are used whichever way it is read. If Better BibTeX is installed but does not
   answer, `bib pull` stops rather than switch to another way (keys could change); a busy web API
   is tried again. A pull that brings no entries leaves a non-empty `.bib` as it is.
@@ -1243,8 +1244,11 @@ octavo ai run proofread notes/draft.md --lines 10-40 --out notes/ai/check.md
   chooses no model. Settings: `ai_url` (such as `http://localhost:11434/v1`), `ai_model`,
   `ai_timeout` (seconds, 600), `ai_allow` (other addresses that count as this machine, such as a lab
   GPU server) and `ai_private` (default `['refs/private/']`). `OCTAVO_AI_URL` and `OCTAVO_AI_MODEL`
-  override the first two on one machine. A key, if the server needs one, is read only from
-  `OCTAVO_AI_KEY`, never from the config.
+  override the first two on one machine. Without either, `AI_URL`, `AI_MODEL`, `AI_TIMEOUT` and
+  `AI_ALLOW` in the settings file shared with Priorwork and Refolio are used
+  ([9.9](#99-the-settings-file-shared-with-priorwork-and-refolio)). The addresses that count as this
+  machine come from one place, never added together. A key, if the server needs one, is read only
+  from `OCTAVO_AI_KEY`, never from a file. `octavo ai check` says where each setting came from.
 - **What is in `ai_private` goes only to this machine** (`localhost`, a loopback address, or
   `ai_allow`); `octavo ai run` refuses to send it elsewhere.
 - A task is a file, `templates/ai/<name>.md`, overridable and extendable like any template
@@ -1266,6 +1270,14 @@ octavo ai run proofread notes/draft.md --lines 10-40 --out notes/ai/check.md
   range (as `octavo revise --print` gives them, unsplit); `writing: revise` sends it pass by pass, one
   request each, the answers joined with `=== pass … ===`. The bundled `proofread` has the first,
   `revise` the second; `suggest-rules` takes the output of `octavo writing --harvest`.
+- **Scanned PDFs and Refolio.** When `refolio` (Refolio 0.1.6 or later, `pip install refolio`) is
+  on the PATH, it turns a PDF without a text layer into text (`refolio text`): page by page, the
+  PDF's own text, else NDLOCR-Lite, else the AI. Octavo hands it the AI it chose (`--ai-url`,
+  `--ai-model`, `--ai-allow`), and only one on this machine; with an AI elsewhere, a file in
+  `ai_private` is read by NDLOCR-Lite alone, which sends nothing. It is used by a task with
+  `refolio: text` in its front matter (the bundled `ocr`) given a PDF, and by a `pdf` task (such as
+  `summarize`) given a PDF with no text, before the text is sent. Without Refolio, `ocr` sends the
+  pages to the AI as before, and a PDF with no text is refused.
 
 ### 9.8 Revising (octavo revise)
 
@@ -1312,6 +1324,32 @@ octavo revise my-paper --json
   `--print`: `doc`, `passes` (`title`, `scope`, `rules`, `text`).
 
 ---
+
+
+### 9.9 The settings file shared with Priorwork and Refolio
+
+One file per machine, read by Octavo, Priorwork and Refolio: `~/.config/refolio/env` on every
+system, Windows included (on Linux `$XDG_CONFIG_HOME/refolio/env` when that is set;
+`REFOLIO_CONFIG` names another file). One `KEY=value` a line; `#` starts a comment; a value may be
+in quotes; nothing is expanded; keys a tool does not know are ignored.
+
+```bash
+# ~/.config/refolio/env
+AI_URL=http://localhost:11434/v1
+AI_MODEL=gemma3:12b
+ZOTERO_API_KEY=...
+ZOTERO_USER_ID=1234567
+```
+
+- Octavo reads `AI_URL`, `AI_MODEL`, `AI_TIMEOUT`, `AI_ALLOW` (after `OCTAVO_AI_*` and
+  `octavo.config.py`) and `ZOTERO_API_KEY`, `ZOTERO_USER_ID` (after the environment variables of
+  those names, and before `~/.config/octavo/zotero.env`, which earlier versions wrote and which is
+  still read). It never reads an AI key from it.
+- `octavo bib login` writes the two Zotero lines, leaving the other lines and the comments as
+  they are; a new file is made readable by you alone (mode 600). A file others can read is
+  warned about.
+- `octavo doctor` says whether the file is there and where each Zotero setting comes from, without
+  the values.
 
 ## 10. Templates
 

@@ -736,6 +736,9 @@ def cmd_ai(args) -> int:
             where = t('this machine') if got['local'] else t('elsewhere (files in {paths} are not sent there)',
                                                               paths=', '.join(cfg['ai_private']))
             print(t('AI: {url}, model {model} ({where})', url=got['url'], model=got['model'], where=where))
+            from .doctor import source_label
+            print('  ' + t('from: {list}', list=', '.join(f'{k} {source_label(v)}' for k, v in got['from'].items()
+                                                         if v)))
             print('  ' + (t('it answers') if got['ok'] else '') + ('; ' if got['ok'] and got['error'] else '')
                   + (got['error'] or ''))
         return 0 if got['ok'] and not got['error'] else 1
@@ -768,7 +771,10 @@ def cmd_ai(args) -> int:
                 print('  ' + t('in {n} {n|pass|passes}: {titles}', n=len(job.passes),
                                titles='; '.join(x for x, _ in job.passes)))
             return 0
-        ep = aimod.endpoint(cfg)
+        try:
+            ep = aimod.endpoint(cfg)
+        except aimod.AIError:
+            ep = None                                      # 文字起こしは refolio text だけで済むことがある
         say = (lambda line: print(line, file=sys.stderr)) if args.json else print
         aimod.run(cfg, job, ep, say)
     except aimod.AIError as e:
@@ -1440,7 +1446,7 @@ def cmd_checkbib(args) -> int:
 def cmd_bib(args) -> int:
     if args.action == 'login':
         # ウェブ API のキー（Zotero が手元で動いていないサーバーなどで使う）。キーは標準入力から読む
-        # （コマンド行に書くと履歴に残る）。プロジェクトではなく ~/.config/octavo/ に書く
+        # （コマンド行に書くと履歴に残る）。プロジェクトではなく共通の設定ファイル（~/.config/refolio/env）に書く
         key = (args.api_key or sys.stdin.readline()).strip()
         if not key or not args.user_id:
             print(t('usage: octavo bib login --user-id ID (and the API key on stdin)'), file=sys.stderr)

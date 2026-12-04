@@ -780,7 +780,7 @@ octavo bib tidy --apply --keys smith2020,doe2019
 ```
 
 - `zotero_collection` はメインのコレクション（名前、パス `'A / B'`、またはその並び）で、`.bib` に入るのはこれ。`zotero_linked` はそれに材料を出すコレクション（サーベイごとに1つ）で、`.bib` には入らない。
-- 同じ機械の Zotero はローカル API で読む（Better BibTeX が先）。なければウェブ API で、キーは `~/.config/octavo/zotero.env`（プロジェクトには置かない）。どの読み方でも、固定した引用キーを使う。Better BibTeX が入っているのに答えないときは、`bib pull` はほかの読み方に切り替えずに止まる（キーが変わりうるため）。ウェブ API が混んでいるときはやり直す。文献が1つも来なかったときは、中身のある `.bib` をそのままにする。
+- 同じ機械の Zotero はローカル API で読む（Better BibTeX が先）。なければウェブ API で、キーは共通の設定ファイル（[9.9](#99-priorworkrefolio-と共通の設定ファイル)。プロジェクトには置かない）。どの読み方でも、固定した引用キーを使う。Better BibTeX が入っているのに答えないときは、`bib pull` はほかの読み方に切り替えずに止まる（キーが変わりうるため）。ウェブ API が混んでいるときはやり直す。文献が1つも来なかったときは、中身のある `.bib` をそのままにする。
 - `bib tidy` が読むのはメインと関連のコレクションだけ。どちらにもない引用はそう示す（`--library` を付けるとライブラリ全体も探す。1回目は時間がかかる）。写しを `~/.cache/octavo/` に持ち、2回目からは変わったところだけを読む。
 - `bib tidy` はメインのコレクションを原稿のいちばん上の段の節ごとに仕分ける。引用している項目は、引用している節それぞれの `<メイン> / 01 はじめに` に入れる（原稿の順に番号。付録の節は `A1 …`、最初の見出しより前の引用は `00 冒頭`、原稿が2本以上なら `<メイン> / <文書名> / 01 …`）。どこにも引用していない項目は `<メイン> / 非引用文献`（`lang: 'en'` のプロジェクトでは `Not cited`）に移り、`.bib` には残る。利用者が作ったコレクションへの所属はそのまま。
 - `bib tidy --apply` には `'zotero_write': True` と書き込みのできるキーが要る。変えるのは項目がどのコレクションにあるかと、節のコレクション（作る・自分で作ったものが空になったら消す。`.bib` の横の `zotero-collections.json` に記録する。git に入れる）だけ。`--keys` で絞ると何も消さない。項目を消したり直したりしない。Better BibTeX で引用キーを固定していない項目は動かさない。実行する前に利用者に尋ねる。
@@ -967,7 +967,7 @@ octavo ai run proofread notes/draft.md --lines 10-40 --out notes/ai/check.md
   - `ai_allow`（この機械と見なすほかのアドレス。研究室の GPU 機など）
   - `ai_private`（既定 `['refs/private/']`）
 
-  `OCTAVO_AI_URL` と `OCTAVO_AI_MODEL` を設定すると、その機械では最初の2つより優先される。サーバーが鍵を求める場合、鍵は `OCTAVO_AI_KEY` からだけ読み、設定ファイルには書かない。
+  `OCTAVO_AI_URL` と `OCTAVO_AI_MODEL` を設定すると、その機械では最初の2つより優先される。どちらにも無ければ、Priorwork・Refolio と共通の設定ファイルの `AI_URL`・`AI_MODEL`・`AI_TIMEOUT`・`AI_ALLOW` を使う（[9.9](#99-priorworkrefolio-と共通の設定ファイル)）。この機械と見なすアドレスは1か所から取り、足し合わせない。サーバーが鍵を求める場合、鍵は `OCTAVO_AI_KEY` からだけ読み、どのファイルからも読まない。それぞれの設定がどこから来たかは `octavo ai check` が示す。
 - **`ai_private` にあるものは、この機械（`localhost`、ループバックのアドレス、`ai_allow`）にしか送らない。** ほかへ送ろうとすると、`octavo ai run` は断る。
 - 仕事はファイル `templates/ai/<名前>.md` で、ほかのひな型と同じに上書きも追加もできる（`octavo template copy ai/proofread.md` で写して名前を変える）。冒頭に書くものは次のとおり。
   - `title`
@@ -984,6 +984,7 @@ octavo ai run proofread notes/draft.md --lines 10-40 --out notes/ai/check.md
 
   VS Code では、エディターとエクスプローラーの右クリックの「**AI に頼む**」で、そのファイル（選んだ行があればその行）に仕事をさせ、答えを横に開く。
 - 仕事の冒頭に `writing: rules` と書くと、原稿を送るときに、その範囲の文章のルールを添える（`octavo revise --print` と同じもの。回には分けない）。`writing: revise` なら回ごとに1回ずつ頼み、答えを `=== pass … ===` でつなぐ。同梱の `proofread` は前者、`revise` は後者。`suggest-rules` は `octavo writing --harvest` の出力を読む。
+- **スキャンした PDF と Refolio。** `refolio`（Refolio 0.1.6 以降。`pip install refolio`）が PATH にあれば、文字層の無い PDF を文字にするのはそれに任せる（`refolio text`）。ページごとに、PDF 自身の文字、無ければ NDLOCR-Lite、それも無ければ AI で読む。Octavo は自分が選んだ AI を渡し（`--ai-url`・`--ai-model`・`--ai-allow`）、渡すのはこの機械の AI だけ。AI がほかにあるとき、`ai_private` のファイルは NDLOCR-Lite だけで読み、どこにも送らない。使うのは、冒頭に `refolio: text` と書いた仕事（同梱の `ocr`）に PDF を渡したときと、`pdf` を取る仕事（`summarize` など）に文字の無い PDF を渡したとき（送る前に文字にする）。Refolio が無ければ、`ocr` は今までどおりページを AI に送り、文字の無い PDF は断る。
 
 ### 9.8 推敲（octavo revise）
 
@@ -1025,6 +1026,23 @@ octavo revise my-paper --json
   `--print` と一緒なら、`doc` と `passes`（`title`、`scope`、`rules`、`text`）。
 
 ---
+
+
+### 9.9 Priorwork・Refolio と共通の設定ファイル
+
+機械に1つ、Octavo・Priorwork・Refolio が読むファイル。どの OS でも `~/.config/refolio/env`（Windows も同じ。Linux で `$XDG_CONFIG_HOME` があれば `$XDG_CONFIG_HOME/refolio/env`。`REFOLIO_CONFIG` で別のファイルを指せる）。1行に `KEY=value`、`#` で始まる行はコメント、値は引用符で囲んでもよい。展開はしない。知らないキーは無視する。
+
+```bash
+# ~/.config/refolio/env
+AI_URL=http://localhost:11434/v1
+AI_MODEL=gemma3:12b
+ZOTERO_API_KEY=...
+ZOTERO_USER_ID=1234567
+```
+
+- Octavo が読むのは `AI_URL`・`AI_MODEL`・`AI_TIMEOUT`・`AI_ALLOW`（`OCTAVO_AI_*` と `octavo.config.py` の後）と、`ZOTERO_API_KEY`・`ZOTERO_USER_ID`（同じ名前の環境変数の後。前の版が書いた `~/.config/octavo/zotero.env` より先。そちらも読み続ける）。AI の鍵はここから読まない。
+- `octavo bib login` は Zotero の2行だけを書き、ほかの行とコメントはそのまま残す。新しく作るファイルは本人だけが読める（権限 600）。ほかの人も読めるファイルには警告を出す。
+- `octavo doctor` は、ファイルがあるかと、Zotero の設定がどこから来るかを示す（値は出さない）。
 
 ## 10. テンプレート
 

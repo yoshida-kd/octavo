@@ -13,7 +13,12 @@ llama.cpp の server・vLLM はどれもこれを出すので、手元のモデ�
   付録は上書きしない。
 - **共有できないもの**（`ai_private`。既定は `refs/private/`）は、手元の口（localhost と `ai_allow`）
   にしか送らない。
-- 鍵は環境変数 `OCTAVO_AI_KEY` だけから読む（設定ファイルは git に入るので書かない）。
+- つなぎ先は 環境変数（OCTAVO_AI_URL など）→ octavo.config.py → 同じマシンの共通の設定ファイル
+  （`~/.config/refolio/env` の AI_URL など。sharedenv.py）の順。ai_allow / AI_ALLOW は足し合わせず、
+  勝った側の値だけを使う。
+- 鍵は環境変数 `OCTAVO_AI_KEY` だけから読む（設定ファイルは git に入るので書かない。共通の設定ファイル
+  からも読まない）。
+- 文字層の無い PDF を文字にするところは、Refolio（`refolio text`）があれば任せる（`_refolio_text`）。
 """
 from __future__ import annotations
 
@@ -62,6 +67,7 @@ class Task:
     path: Path
     layer: str = ''
     writing: str = ''                 # '' | rules（推敲のルールを添える）| revise（推敲の回ごとに頼む）
+    refolio: bool = False             # 冒頭に refolio: text。PDF なら refolio text に任せてよい（文字起こし）
 
 
 def tasks(root: Path | None = None) -> dict:
@@ -78,7 +84,8 @@ def tasks(root: Path | None = None) -> dict:
         writing = str(meta.get('writing') or '').strip().lower()
         out[name] = Task(name, str(meta.get('title') or name), inputs,
                          str(meta.get('output') or 'notes/ai/{name}.{task}.md'), body.strip(), p, layer,
-                         writing if writing in WRITING else '')
+                         writing if writing in WRITING else '',
+                         str(meta.get('refolio') or '').strip().lower() == 'text')
     return out
 
 
@@ -104,17 +111,53 @@ class Endpoint:
             return False
 
 
+def settings(cfg) -> dict:
+    """{キー: (値, どこから)}。キーは url・model・timeout・allow、どこからは env・config・file・default。
+
+    順番は 環境変数（OCTAVO_AI_URL・OCTAVO_AI_MODEL）→ octavo.config.py → 共通の設定ファイル
+    （AI_URL・AI_MODEL・AI_TIMEOUT・AI_ALLOW）。接頭辞の無い AI_URL などの環境変数は読まない。"""
+    from . import sharedenv
+    shared = sharedenv.load()
+    explicit = getattr(cfg, 'explicit', None)
+    out = {}
+    for key, env, name in (('url', 'OCTAVO_AI_URL', 'AI_URL'), ('model', 'OCTAVO_AI_MODEL', 'AI_MODEL')):
+        if os.environ.get(env):
+            out[key] = (os.environ[env], 'env')
+        elif cfg[f'ai_{key}']:
+            out[key] = (cfg[f'ai_{key}'], 'config')
+        elif shared.get(name):
+            out[key] = (shared[name], 'file')
+        else:
+            out[key] = (None, None)
+    timeout = shared.get('AI_TIMEOUT', '')
+    if (explicit is None or 'ai_timeout' not in explicit) and timeout.strip().isdigit() and int(timeout) > 0:
+        out['timeout'] = (int(timeout), 'file')
+    else:
+        out['timeout'] = (int(cfg['ai_timeout']), 'config' if explicit and 'ai_timeout' in explicit else 'default')
+    # 手元とみなすホストは、書いてある側の値だけ（足し合わせると、非公開のファイルを送ってよい先が広がる）
+    if cfg['ai_allow']:
+        out['allow'] = (tuple(cfg['ai_allow']), 'config')
+    elif shared.get('AI_ALLOW', '').strip():
+        out['allow'] = (tuple(h.strip() for h in shared['AI_ALLOW'].split(',') if h.strip()), 'file')
+    else:
+        out['allow'] = ((), None)
+    return out
+
+
 def endpoint(cfg) -> Endpoint:
-    """設定と環境変数から。どちらにも口がなければ AIError。"""
-    url = os.environ.get('OCTAVO_AI_URL') or cfg['ai_url']
-    model = os.environ.get('OCTAVO_AI_MODEL') or cfg['ai_model']
+    """環境変数・設定・共通の設定ファイルから。どこにも口がなければ AIError。"""
+    from . import sharedenv
+    got = settings(cfg)
+    url, model = got['url'][0], got['model'][0]
     if not url:
-        raise AIError(t('no AI is set: write ai_url (and ai_model) in octavo.config.py, or set '
-                        'OCTAVO_AI_URL (for example http://localhost:11434/v1 for Ollama)'))
+        raise AIError(t('no AI is set: write ai_url (and ai_model) in octavo.config.py, or AI_URL (and '
+                        'AI_MODEL) in {path}, or set OCTAVO_AI_URL (for example http://localhost:11434/v1 '
+                        'for Ollama)', path=sharedenv.path()))
     if not model:
-        raise AIError(t('no AI model is set: write ai_model in octavo.config.py, or set OCTAVO_AI_MODEL'))
-    return Endpoint(url.rstrip('/'), model, int(cfg['ai_timeout']),
-                    os.environ.get('OCTAVO_AI_KEY') or None, tuple(cfg['ai_allow'] or ()))
+        raise AIError(t('no AI model is set: write ai_model in octavo.config.py, or AI_MODEL in {path}, or '
+                        'set OCTAVO_AI_MODEL', path=sharedenv.path()))
+    return Endpoint(url.rstrip('/'), model, got['timeout'][0], os.environ.get('OCTAVO_AI_KEY') or None,
+                    got['allow'][0])
 
 
 def _post(ep: Endpoint, path: str, body: dict) -> dict:
@@ -166,8 +209,10 @@ def check(cfg) -> dict:
     try:
         ep = endpoint(cfg)
     except AIError as e:
-        return {'url': None, 'model': None, 'local': None, 'ok': False, 'models': [], 'error': str(e)}
-    out = {'url': ep.url, 'model': ep.model, 'local': ep.local, 'ok': False, 'models': [], 'error': None}
+        return {'url': None, 'model': None, 'local': None, 'ok': False, 'models': [], 'error': str(e),
+                'from': {k: v[1] for k, v in settings(cfg).items()}}
+    out = {'url': ep.url, 'model': ep.model, 'local': ep.local, 'ok': False, 'models': [], 'error': None,
+           'from': {k: v[1] for k, v in settings(cfg).items()}}
     headers = {'User-Agent': f'octavo/{__version__}'}
     if ep.key:
         headers['Authorization'] = f'Bearer {ep.key}'
@@ -196,6 +241,7 @@ class Job:
     private: bool = False
     pages: list = field(default_factory=list)      # pdf-pages の画像（バイト列）
     passes: list = field(default_factory=list)     # writing: revise のとき [(見出し, 送る本文)]
+    scan: bool = False                # 文字層の無い PDF。送る前に refolio text で文字にする
 
 
 def is_private(cfg, path: Path) -> bool:
@@ -230,16 +276,96 @@ def _kind(task: Task, path: Path) -> str:
     return 'text'
 
 
-def _pdf_text(path: Path) -> str:
+def _pdf_text(path: Path) -> str | None:
+    """PDF の文字層。文字が無ければ（スキャンなど）、refolio があれば None（送る前に文字にする）。"""
     tool = shutil.which('pdftotext')
     if not tool:
+        if refolio():
+            return None
         raise AIError(t('reading a PDF needs pdftotext (poppler-utils / poppler)'))
     r = subprocess.run([tool, '-enc', 'UTF-8', '-layout', str(path), '-'], capture_output=True)
     text = r.stdout.decode('utf-8', 'replace').strip()
     if r.returncode or not text:
-        raise AIError(t('{file} has no text to read (a scan? transcribe it with the ocr task first)',
-                        file=path.name))
+        if refolio():
+            return None
+        raise AIError(t('{file} has no text to read (a scan? transcribe it with the ocr task first, or '
+                        'install Refolio: pip install refolio)', file=path.name))
     return text
+
+
+# ---------------------------------------------------------------- Refolio（文字層の無い PDF）
+
+def refolio() -> str | None:
+    """PATH にある refolio。無ければ None（無くても動く。そのときは今までの道）。"""
+    return shutil.which('refolio')
+
+
+def _refolio_cmd() -> list:
+    return [refolio() or 'refolio']
+
+
+class _NoTextCommand(Exception):
+    """refolio が古く、text コマンドが無い。"""
+
+
+def _refolio_text(path: Path, ep: Endpoint | None, engine: str, say) -> tuple:
+    """refolio text --json。(Markdown, {ページ: エンジン})。ページの印は PAGE と同じ形。
+
+    送り先は Octavo が決めて渡す（--ai-url・--ai-model・--ai-allow）。渡すのは手元の口だけで、
+    それ以外のときは AI を使わないエンジン（ndlocr）を頼む。refolio も送る前に手元かを確かめる。"""
+    cmd = _refolio_cmd() + ['text', str(path), '--json', '--engine', engine]
+    env = None
+    if ep is not None and engine in ('auto', 'ai'):
+        cmd += ['--ai-url', ep.url, '--ai-model', ep.model, '--ai-allow', ','.join(ep.allow)]
+        # 待つ時間も Octavo の設定（ai_timeout）にそろえる。refolio はこれを AI_TIMEOUT より先に見る
+        env = dict(os.environ, REFOLIO_AI_TIMEOUT=str(ep.timeout))
+    proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf-8',
+                            errors='replace')
+    result, error = None, None
+    for line in proc.stdout:
+        try:
+            got = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(got, dict):
+            continue
+        if got.get('event') == 'progress':
+            say(t('refolio: {done} of {total} ({stage})', done=got.get('done'), total=got.get('total'),
+                  stage=got.get('stage', '')))
+        elif got.get('event') == 'result':
+            result = got
+        elif got.get('event') == 'error':
+            error = str(got.get('message') or '')
+    err = proc.stderr.read()
+    proc.wait()
+    if result is not None and proc.returncode == 0:
+        return str(result.get('text') or ''), dict(result.get('engines') or {})
+    if error:
+        raise AIError(t('refolio could not read {file}: {why}', file=path.name, why=error))
+    if proc.returncode == 2 and 'invalid choice' in err:
+        raise _NoTextCommand()
+    raise AIError(t('refolio could not read {file}: {why}', file=path.name,
+                    why=(err.strip().splitlines() or [str(proc.returncode)])[-1]))
+
+
+def _refolio_engine(job: Job, ep: Endpoint | None) -> str | None:
+    """refolio text に頼むエンジン。手元の口なら auto（文字層 → NDLOCR-Lite → その口）、
+    口が無ければ auto（AI を使わずに済むところまで）、手元でない口のとき非公開のファイルなら ndlocr
+    （どこにも送らない）。手元でない口で非公開でもない文字起こしは None（今までの道で、その口に送る）。"""
+    if ep is None:
+        return 'auto'
+    if ep.local:
+        return 'auto'
+    if job.private or job.scan:
+        return 'ndlocr'
+    return None
+
+
+def _engines(used: dict) -> str:
+    counts: dict = {}
+    for e in used.values():
+        counts[e] = counts.get(e, 0) + 1
+    return ', '.join(f'{e} {n}' for e, n in counts.items())
 
 
 def _pdf_pages(path: Path) -> list:
@@ -300,6 +426,7 @@ def prepare(cfg, task: Task, source: Path, lines: tuple | None = None, section: 
             _with_writing(cfg, job, source, lines, section)
     elif kind == 'pdf':
         job.text = _pdf_text(source)
+        job.scan = job.text is None
     job.output = Path(out).resolve() if out else output_path(cfg, task, source, section)
     if job.output in _manuscripts(cfg) or job.output == source.resolve():
         raise AIError(t('{file} is a manuscript (or the file sent); octavo ai never writes over it',
@@ -333,8 +460,44 @@ def _with_writing(cfg, job: Job, source: Path, lines, section) -> None:
         job.passes = [(p['title'], p['text']) for p in revmod.passes(got, rel, lines, every=True)]
 
 
-def run(cfg, job: Job, ep: Endpoint, say=lambda s: None) -> str:
-    """送って、答えを job.output に書く。書いた本文を返す。"""
+def run(cfg, job: Job, ep: Endpoint | None, say=lambda s: None) -> str:
+    """送って、答えを job.output に書く。書いた本文を返す。ep が None（口が無い）でも、
+    refolio text だけで済む仕事（文字起こし）は動く。"""
+    who = ep.model if ep else ''
+    answer = None
+    if (job.scan or (job.kind == 'pdf-pages' and job.task.refolio)) and refolio():
+        engine = _refolio_engine(job, ep)
+        if engine:
+            say(t('reading {file} with refolio text ({engine}) …', file=job.source.name, engine=engine))
+            try:
+                text, used = _refolio_text(job.source, ep, engine, say)
+            except _NoTextCommand:
+                if job.scan:
+                    raise AIError(t('{file} has no text layer, and this refolio has no text command '
+                                    '(Refolio 0.1.6 or later)', file=job.source.name))
+                say(t('this refolio has no text command (Refolio 0.1.6 or later); asking the AI page by page'))
+            else:
+                if job.scan:
+                    job.text = text
+                else:
+                    answer, who = text.rstrip(), f'refolio ({_engines(used)})'
+    if job.scan and job.text is None:
+        raise AIError(t('{file} has no text to read (a scan? transcribe it with the ocr task first, or '
+                        'install Refolio: pip install refolio)', file=job.source.name))
+    if answer is None:
+        ep = ep or endpoint(cfg)                           # 口が無ければ、ここでいつもの言葉で知らせる
+        answer = _ask_ai(cfg, job, ep, say)
+        who = ep.model
+    where = cfg.rel(job.source) + (f' {job.section}' if job.section else '') \
+        + (f' lines {job.lines[0]}-{job.lines[1]}' if job.lines else '')
+    head = (f'{MARK}{job.task.name} | {where} | {who} | '
+            f'{datetime.now().isoformat(timespec="seconds")} -->\n\n')
+    job.output.parent.mkdir(parents=True, exist_ok=True)
+    job.output.write_text(head + answer.rstrip() + '\n', encoding='utf-8')
+    return answer
+
+
+def _ask_ai(cfg, job: Job, ep: Endpoint, say) -> str:
     if job.private and not ep.local:
         raise AIError(t('{file} is in {where}, which is sent only to an AI on this machine (localhost, or '
                         'ai_allow); {url} is not', file=job.source.name,
@@ -357,10 +520,4 @@ def run(cfg, job: Job, ep: Endpoint, say=lambda s: None) -> str:
         answer = '\n\n'.join(parts)
     else:
         answer = ask(ep, job.task.prompt, text=job.text)
-    where = cfg.rel(job.source) + (f' {job.section}' if job.section else '') \
-        + (f' lines {job.lines[0]}-{job.lines[1]}' if job.lines else '')
-    head = (f'{MARK}{job.task.name} | {where} | {ep.model} | '
-            f'{datetime.now().isoformat(timespec="seconds")} -->\n\n')
-    job.output.parent.mkdir(parents=True, exist_ok=True)
-    job.output.write_text(head + answer.rstrip() + '\n', encoding='utf-8')
     return answer
