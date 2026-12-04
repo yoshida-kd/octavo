@@ -646,6 +646,8 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
                 it.iconPath = new vscode.ThemeIcon({ zotero: 'library', priorwork: 'telescope', main: 'book',
                                                      linked: 'references', requests: 'mail' }[node.id]);
                 if (node.id === 'linked' || node.id === 'main') {
+                    // 見出しの行の ＋ で、いつでも選び直せる・足せる（今のものに印が付いた一覧が開く）
+                    it.contextValue = `octavo.collections.${node.id}`;
                     it.description = n ? String(n) : vscode.l10n.t('not set');
                     it.tooltip = node.id === 'main'
                         ? vscode.l10n.t('The collection octavo bib pull fetches the .bib from (Priorwork uses it too)')

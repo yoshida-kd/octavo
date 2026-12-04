@@ -15,6 +15,8 @@ released together, under one version number.
   and a task such as `summarize` given a PDF with no text, read it with `refolio text`: the PDF's own
   text, else NDLOCR-Lite, else the AI on this machine Octavo chose. A file in `refs/private/` with an
   AI elsewhere is read by NDLOCR-Lite alone. Without Refolio nothing changes.
+- **A + button to add a linked Zotero collection** (and to choose the main one) on those rows of the
+  sidebar's Literature section, also when some are already chosen.
 
 ## 0.7.3
 

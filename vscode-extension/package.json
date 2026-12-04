@@ -279,12 +279,14 @@
       {
         "command": "octavo.chooseZoteroCollection",
         "title": "%command.chooseZoteroCollection.title%",
-        "category": "Octavo"
+        "category": "Octavo",
+        "icon": "$(add)"
       },
       {
         "command": "octavo.chooseLinkedCollections",
         "title": "%command.chooseLinkedCollections.title%",
-        "category": "Octavo"
+        "category": "Octavo",
+        "icon": "$(add)"
       },
       {
         "command": "octavo.writingShow",
@@ -386,7 +388,9 @@
         { "command": "octavo.translationMark", "when": "view == octavo.project && viewItem == octavo.translationSection", "group": "octavo@2" },
         { "command": "octavo.translationMark", "when": "view == octavo.project && viewItem == octavo.translationSection", "group": "inline" },
         { "command": "octavo.writingItemOff", "when": "view == octavo.project && viewItem == octavo.writingItem", "group": "octavo@1" },
-        { "command": "octavo.writingItemOn", "when": "view == octavo.project && viewItem == octavo.writingItemOff", "group": "octavo@1" }
+        { "command": "octavo.writingItemOn", "when": "view == octavo.project && viewItem == octavo.writingItemOff", "group": "octavo@1" },
+        { "command": "octavo.chooseZoteroCollection", "when": "view == octavo.project && viewItem == octavo.collections.main", "group": "inline" },
+        { "command": "octavo.chooseLinkedCollections", "when": "view == octavo.project && viewItem == octavo.collections.linked", "group": "inline" }
       ],
       "commandPalette": [
         { "command": "octavo.editSetting", "when": "false" },

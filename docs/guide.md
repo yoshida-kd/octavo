@@ -634,7 +634,8 @@ your own settings, not in the project. Pin the citation keys in Better BibTeX so
 same through the web.
 
 **Keeping the main collection tidy.** Collections that only feed the paper — one per literature
-survey, say — are **linked collections** (**Linked collections (surveys)**, under the main one); they
+survey, say — are **linked collections** (**Linked collections (surveys)**, under the main one; its
+**+** adds one, with those already chosen marked); they
 never go into the `.bib`. **Tidy the Main Zotero Collection** sorts the main collection by the
 manuscripts' sections: each cited paper goes into a collection under the main one named after the
 section that cites it (`01 Introduction`, numbered in the manuscript's order; a paper cited in two
