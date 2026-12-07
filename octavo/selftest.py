@@ -104,12 +104,10 @@ $$ {#eq-model}
 '''
 
 CONFIG = '''\
-CONFIG = {{
-    'draft': 'draft.md',
-    'bib_file': 'literature.bib',
-    'csl': {csl!r},
-    'lang': 'ja',
-}}
+draft = "draft.md"
+bib_file = "literature.bib"
+csl = "{csl}"
+lang = "ja"
 '''
 
 # 分析（.qmd）が出す値の代わり。Quarto も R も呼ばずに、差し込みだけを試す。
@@ -240,13 +238,13 @@ def run(targets=None, csl: str = 'chicago-author-date', keep: bool = False,
     (proj / 'assets' / 'figures').mkdir(parents=True)
     (proj / 'draft.md').write_text(DRAFT, encoding='utf-8')
     (proj / 'literature.bib').write_text(BIB, encoding='utf-8')
-    (proj / 'octavo.config.py').write_text(CONFIG.format(csl=csl), encoding='utf-8')
+    (proj / 'octavo.toml').write_text(CONFIG.format(csl=csl), encoding='utf-8')
     (proj / 'assets' / 'values').mkdir()
     (proj / 'assets' / 'values' / 'selftest.json').write_text(VALUES, encoding='utf-8')
     _placeholder_png(proj / 'assets' / 'figures' / 'trend.png')
     _placeholder_pdf(proj / 'assets' / 'figures' / 'trend.pdf')
 
-    cfg = configmod.load(proj / 'octavo.config.py')
+    cfg = configmod.load(proj / 'octavo.toml')
     doc = cfg.document('paper')
 
     print(f'pandoc {pandocrun.version_str()} / CSL {csl}')

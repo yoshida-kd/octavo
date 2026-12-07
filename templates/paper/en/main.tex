@@ -13,10 +13,10 @@
 %    cd build/tex/<name> && latexmk -lualatex main.tex
 %
 %  Citations are resolved by pandoc --citeproc using the CSL style named in
-%  octavo.config.py. **biblatex/biber are not used.** To switch journals:
+%  octavo.toml. **biblatex/biber are not used.** To switch journals:
 %
 %    octavo csl get modern-language-association
-%    'csl': 'modern-language-association',
+%    csl = "modern-language-association"
 % =====================================================================
 \documentclass[11pt,a4paper]{article}
 
@@ -53,10 +53,13 @@
 \makeatletter
 \g@addto@macro\@floatboxreset{\small}
 \makeatother
-\let\oldtabular\tabular
-\let\endoldtabular\endtabular
-\renewenvironment{tabular}{\adjustbox{max width=\linewidth}\bgroup\oldtabular}
-                          {\endoldtabular\egroup}
+% Only inside table floats: wrapping every tabular breaks the title block (ltjsarticle sets the author in one)
+\usepackage{etoolbox}
+\AtBeginEnvironment{table}{%
+  \let\oldtabular\tabular
+  \let\endoldtabular\endtabular
+  \renewenvironment{tabular}{\adjustbox{max width=\linewidth}\bgroup\oldtabular}
+                            {\endoldtabular\egroup}}
 
 \makeatletter
 \newenvironment{tablenotes}
@@ -96,6 +99,9 @@
 \providecommand{\poscite}[1]{\texttt{[poscite:#1]}}
 
 % ---- Links (load last) ------------------------------------------------
+% cleveref must come after amsmath and amsthm (crossref.tex loads them; load them first here)
+\usepackage{amsmath}
+\usepackage{amsthm}
 \usepackage[hidelinks]{hyperref}
 \usepackage{cleveref}
 

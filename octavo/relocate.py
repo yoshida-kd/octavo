@@ -24,7 +24,8 @@ from pathlib import Path
 from . import md as mdlib
 from .i18n import t
 
-DOCS_ENTRY = "        'docs': {\n            'src': 'docs/*/',\n        },\n"
+DOCS_ENTRY = "        'docs': {\n            'src': 'docs/*/',\n        },\n"      # 前の形（octavo.config.py）
+DOCS_TABLE = '[documents.docs]\nsrc = "docs/*/"\n'                             # octavo.toml
 
 
 @dataclass
@@ -146,6 +147,15 @@ def _move(root: Path, a: Path, b: Path, in_git: bool) -> None:
 def add_docs_entry(config: Path) -> bool:
     """設定の documents に docs/*/ を足す。足したら True。書けない形なら False。"""
     text = config.read_text(encoding='utf-8')
+    if config.suffix == '.toml':
+        from . import tomlio
+        docs = tomlio.loads(text).get('documents', {})
+        if any(isinstance(d, dict) and str(d.get('src', '')).rstrip('/') == 'docs/*' for d in docs.values()):
+            return True
+        if 'docs' in docs:
+            return False
+        config.write_text(text.rstrip('\n') + '\n\n' + DOCS_TABLE, encoding='utf-8')
+        return True
     if re.search(r"'src'\s*:\s*'docs/\*/?'", text):
         return True
     m = re.search(r"^    (['\"])documents\1\s*:\s*\{\s*\n", text, re.M)
@@ -207,7 +217,8 @@ def run(cfg, dry_run: bool = False, allow_dirty: bool = False) -> int:
         print(t('nothing was changed (drop --dry-run to move them)'))
         return 0
     if cfg.source and not add_docs_entry(Path(cfg.source)):
-        print(t("add this to documents in octavo.config.py so docs/ is read:") + '\n' + DOCS_ENTRY)
+        print(t("add this to documents in octavo.toml so docs/ is read:") + '\n'
+              + (DOCS_TABLE if Path(cfg.source).suffix == '.toml' else DOCS_ENTRY))
     print(t('moved {n} {n|manuscript|manuscripts} into docs/. The document names are the same, '
             'so builds, tags and the preview carry on as before', n=len(moves)))
     return 0

@@ -3,7 +3,7 @@
 // 中身はぜんぶ CLI から取る（bib.ts / preview.ts と同じ方針）:
 //   原稿   octavo documents --json   （講義ノートは回ごとの行範囲つき）
 //   設定   octavo config --json      （画面に出す鍵・型・選択肢・既定かどうか）
-//   変更   octavo config set|unset   （octavo.config.py のその1行だけを書き換え、
+//   変更   octavo config set|unset   （octavo.toml のその1行だけを書き換え、
 //                                    設定として読めるか確かめてから保存する）
 //   分析   octavo analysis --json    （.qmd ごとの 最新/古い/手動。実行するのは analysis.ts）
 //   文章   octavo writing --for DOC --all --json（原稿ごとの、文章のルールのパック。writing.ts）
@@ -14,7 +14,7 @@ import * as vscode from 'vscode';
 import { AnalysisReport, AnalysisUnit, fetchAnalysis } from './analysis';
 import { priorworkWorkspace } from './literature';
 import { DocInfo, Part } from './preview';
-import { dirOf, findConfig, resolvePathFromTool, runCapture } from './runner';
+import { dirOf, findConfig, isConfigFile, resolvePathFromTool, runCapture } from './runner';
 import { MigrateReport, fetchUpdates } from './migrate';
 import { fetchRevise, findingIcon, ReviseFinding, ReviseReport } from './revise';
 import { choosePacks, fetchWriting, showHere, toggleItem, WritingFile, WritingItem, WritingReport } from './writing';
@@ -123,7 +123,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
 
     constructor(private readonly log: (s: string) => void) {
         // 設定や原稿が変わったら読み直す（新しい原稿は octavo new で増える）
-        const watcher = vscode.workspace.createFileSystemWatcher('**/{octavo.config.py,*.md}');
+        const watcher = vscode.workspace.createFileSystemWatcher('**/{octavo.toml,octavo.config.py,*.md}');
         // Priorwork が受け取り場所に書いたら（添え状 literature/priorwork/*.json）
         const inbox = vscode.workspace.createFileSystemWatcher('**/literature/priorwork/*.json');
         const surveys = (): void => { this.surveys = undefined; this.changed.fire(undefined); };
@@ -131,7 +131,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
         this.subs.push(watcher, watcher.onDidCreate(() => this.refresh()),
                        watcher.onDidDelete(() => this.refresh()),
                        vscode.workspace.onDidSaveTextDocument((d) => {
-                           if (d.uri.fsPath.endsWith('octavo.config.py')) {
+                           if (isConfigFile(d.uri.fsPath)) {
                                this.refresh();
                            } else if (/\.qmd$/i.test(d.uri.fsPath)) {
                                this.refreshAnalysis();      // 保存した .qmd は「古い」になる
@@ -406,7 +406,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
         if (node.kind === 'group' && node.id === 'docs') {
             const docs = await this.loadDocs();
             if (docs === undefined) {
-                return [{ kind: 'message', label: vscode.l10n.t('No octavo.config.py in this workspace.') },
+                return [{ kind: 'message', label: vscode.l10n.t('No octavo.toml in this workspace.') },
                         { kind: 'action', label: vscode.l10n.t('New project'), command: 'octavo.init',
                           icon: 'new-folder' }];
             }
@@ -508,7 +508,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
         if (node.kind === 'group' && node.id === 'analysis') {
             const a = await this.loadAnalysis();
             if (a === undefined) {
-                return [{ kind: 'message', label: vscode.l10n.t('No octavo.config.py in this workspace.') }];
+                return [{ kind: 'message', label: vscode.l10n.t('No octavo.toml in this workspace.') }];
             }
             if (a === null) {
                 return [{ kind: 'message', label: vscode.l10n.t('Could not read the analysis (see the output).') }];
@@ -538,7 +538,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
         if (node.kind === 'group' && node.id === 'settings') {
             const settings = await this.loadSettings();
             if (settings === undefined) {
-                return [{ kind: 'message', label: vscode.l10n.t('No octavo.config.py in this workspace.') }];
+                return [{ kind: 'message', label: vscode.l10n.t('No octavo.toml in this workspace.') }];
             }
             const sections: Node[] = [];
             for (const s of settings) {
@@ -549,7 +549,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
                     sections.push({ kind: 'section', label: s.section_label, items: [s] });
                 }
             }
-            sections.push({ kind: 'action', label: vscode.l10n.t('Open octavo.config.py'),
+            sections.push({ kind: 'action', label: vscode.l10n.t('Open octavo.toml'),
                             command: 'octavo.openConfig', icon: 'go-to-file' });
             return sections;
         }

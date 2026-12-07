@@ -18,14 +18,13 @@ env:
 jobs:
   test:
     if: github.repository == 'yoshida-kd/octavo' || github.event_name == 'workflow_dispatch'
-    # Pinned: ubuntu-latest moved to an image for which setup-python has no Python 3.9,
-    # and Octavo still supports 3.9 (requires-python in pyproject.toml).
+    # Pinned so the image (and its Pythons) changes only when we choose.
     runs-on: ubuntu-24.04
     strategy:
       # One version failing to install must not cancel the others.
       fail-fast: false
       matrix:
-        python-version: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.11', '3.12', '3.13', '3.14']
     steps:
       - uses: actions/checkout@v4
 
@@ -328,6 +327,45 @@ jobs:
         with:
           name: octavo-vsix
           path: vscode-extension/octavo.vsix
+
+  # Rust の octavo（rust/）。まだないコマンドを Python 版に渡す部分は OS で分かれる（Unix は exec、
+  # Windows は子プロセス）ので、3つの OS で単体テストと clippy を通す。
+  rust:
+    if: github.repository == 'yoshida-kd/octavo' || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unit tests
+        run: cargo test --locked
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      # the release builds (release.yml), so a target that does not build shows here, before the tag
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Release builds
+        shell: bash
+        working-directory: .
+        run: |
+          case "$RUNNER_OS" in
+            Linux)   python3 -m pip install --quiet cargo-zigbuild ziglang; targets="linux-x64 linux-arm64"; here=linux-x64 ;;
+            macOS)   targets="darwin-arm64 darwin-x64"; here=darwin-arm64 ;;
+            Windows) targets="win32-x64"; here=win32-x64 ;;
+          esac
+          for t in $targets; do python3 rust/package.py build "$t" --out "rust-bin/$t"; done
+          exe=rust-bin/$here/octavo; [ -f "$exe" ] || exe="$exe.exe"
+          test "$("$exe" typst-server --probe | tr -d '\r')" = "octavo typst-server 1"
+          test "$("$exe" prepare --probe | tr -d '\r')" = "octavo prepare 1"
 
   # 分析の側（Quarto + R + templates/analysis/common/analysis/octavo.R、Python 版は
   # octavo_helper.py）を実際に実行する。ここが通らないかぎり補助は「書いただけ」の状態なので、

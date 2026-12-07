@@ -54,7 +54,7 @@ Beamer の出力にだけ要る（ターミナルから `octavo setup --with-tex
 3. 原稿を開き、エディタ右上の PDF のアイコン（「**Octavo: プレビューを開く**」）
    を押す。保存すれば PDF が追随する。
 
-`octavo.config.py` のあるワークスペースなら、拡張は自動で動き出す。1つのワークスペースに
+`octavo.toml` のあるワークスペースなら、拡張は自動で動き出す。1つのワークスペースに
 プロジェクトがいくつあってもよく、編集しているファイルの入っているプロジェクトを使う。
 
 ## できること
@@ -72,7 +72,7 @@ Beamer の出力にだけ要る（ターミナルから `octavo setup --with-tex
   書誌の確認。Priorwork: ワークスペース・依頼・届いたもの）、使う順に並んだ**ツール**（入れる → 診断 →
   今の形にする → 分析の環境 → 分析を実行する → 投稿前の点検）、畳んである**設定**（プロジェクトの
   既定）。引用の書式は一覧から選ぶか打ち込み、出力形式はチェックで選ぶ。変更は
-  `octavo config set` を通り、その1行（原稿か `octavo.config.py`。コメントは残す）だけを
+  `octavo config set` を通り、その1行（原稿か `octavo.toml`。コメントは残す）だけを
   書き換え、設定として通らない値なら書き換えない。
 - **プレビュー**: 保存で組み直し、組み直してもスクロール位置を保ち、失敗は
   握り潰さずパネルに出す。「プレビュー: 3列目に表示するもの…」で、講義ノートの
@@ -87,9 +87,13 @@ Beamer の出力にだけ要る（ターミナルから `octavo setup --with-tex
   実行するボタン。`.qmd` を開いているときはエディタ右上のボタンでその1本を実行する。
   プレビューは分析を実行せず、古い分析があれば PDF の上の帯で知らせ、そのボタンで
   実行すると終わったあと組み直す。進み具合は通知に、Quarto の出力は「出力」パネルに
-  出るので、ターミナルを使わずに済む。`.qmd` そのものを書く（R のチャンクの色分け・
-  1つずつの実行）に使う公式の Quarto・R・Python の拡張機能は、Octavo と一緒に入る
-  （拡張機能パック。どれも個別に外せる）。
+  出るので、ターミナルを使わずに済む。`.qmd` そのものを書くときは、Octavo が R と Python の
+  セルを色分けし、R・Python の拡張機能の端末で実行する。ボタンとキーは Quarto の拡張機能と同じ（セルの上の
+  **Run Cell** / **Run Next Cell** / **Run Above**。Ctrl+Enter で行か選んだところ、Ctrl+Shift+Enter でセル、
+  Ctrl+Alt+N / P で次・前のセル、Ctrl+Shift+Alt+P / N で上・下のセルすべて、Ctrl+Alt+R ですべて）。実行するのは R・Python の拡張機能の端末で、この2つは Octavo と
+  一緒に入る（拡張機能パック。どれも個別に外せる）。Quarto の拡張機能は要らない。入っていれば
+  Octavo のボタンの代わりにそちらが働き、無効にすればボタンが二重に並ばない。
+- **速いプレビュー**: プレビューを開いているあいだ Octavo と Typst を動かしたままにし、保存してから1秒ほどで映す。パソコンが重く感じるときやプレビューが更新されないときは、設定 `octavo.previewFast` をオフにする。保存のたびに最初から組み、何も動かしたままにしない。
 - **カーソルに追従**: 原稿のカーソルを動かすと、PDF プレビューが同じ場所までスクロールする。プレビューだけを自分でスクロールすることもでき、⇅ ボタン（か設定 `octavo.previewFollowCursor`）で追従を止められる。
 - **`.qmd` の HTML 表示**: Octavo のプロジェクトで `.qmd` を開くと、最後に出力された HTML を横に出し、分析を実行し直すと読み直す（設定 `octavo.qmdPreview` で止められる）。開く・保存するだけでは何も出力しない。
 - **引用**: `@` で補完（著者と年つき）、ホバーで文献の全体（`\poscite{key}` も）、
@@ -137,7 +141,7 @@ Octavo は Linux と macOS で動く（拡張は `octavo` を呼び、セット�
 | `octavo.executionMode` | `"auto"` | `"local"` \| `"wsl"` \| `"auto"` |
 | `octavo.wslDistro` | `""` | `wsl.exe -d <name>` に渡す。空なら既定のディストリ（`wsl -l -v` で一覧） |
 | `octavo.command` | `"octavo"` | 実行するコマンド（フルパスでもよい） |
-| `octavo.configPath` | `""` | `octavo.config.py` の場所を明示する |
+| `octavo.configPath` | `""` | `octavo.toml` の場所を明示する |
 | `octavo.diagnosticsOnSave` | `true` | 保存のたびに `checkbib` を実行して波線を更新する |
 | `octavo.defaultTargets` | `[]` | 「変換する…」で毎回聞かずに使う形式 |
 | `octavo.previewLectureColumn` | `"slides"` | 講義ノートのプレビューの3列目: `"slides"`・`"notes"`（台本）・`"none"` |
@@ -145,7 +149,7 @@ Octavo は Linux と macOS で動く（拡張は `octavo` を呼び、セット�
 | `octavo.typstAutoOpenPdf` | `true` | Typst ファイルのプレビュー開始時に、`.pdf` を Octavo の PDF ビューアで横に開く |
 
 引用の書式・スライドの見た目・投稿規定の上限といった**プロジェクトの**設定は
-`octavo.config.py` にあり、サイドバーから変えられる。
+`octavo.toml` にあり、サイドバーから変えられる。
 
 ## タスクから使う
 

@@ -24,6 +24,7 @@ import re
 import sys
 from pathlib import Path
 
+from . import config as configmod
 from . import md as mdlib
 from . import tmpl
 from .i18n import t
@@ -45,7 +46,7 @@ KINDS = {
         'comment': {'ja': ['論文。付録・体裁（main.typ / main.tex）は同じフォルダに置く',
                            "Word も出すなら targets に 'docx' を足す"],
                     'en': ['Papers. The appendix and the layout (main.typ / main.tex) sit in the same folder',
-                           "add 'docx' to targets for Word as well"]},
+                           "add \"docx\" to targets for Word as well"]},
     },
     'slides': {
         'group': 'slides',
@@ -81,19 +82,19 @@ KINDS = {
 # 新しい原稿の置き場所: docs/<名前>/<名前>.md（付録・体裁ファイルも同じフォルダ）
 DOCS_SRC = 'docs/*/'
 
-# プロジェクトに書き出す共有のファイル（AGENTS.md・README.md・.gitignore・octavo.config.py の
+# プロジェクトに書き出す共有のファイル（AGENTS.md・README.md・.gitignore・octavo.toml の
 # コメント・data/raw/README.md・requirements.txt）の言語。原稿の言語（lang）とは別で、英語に
 # そろえる（日英の原稿が同じプロジェクトに並んでも、共有のファイルは1つの言語で済む）。
 SHARED_LANG = 'en'
 
 
 DOCUMENTS_HEAD = {
-    'ja': ["    # octavo new paper|slides|lecture <名前> で原稿を足す。ここは書き換えなくてよい",
-           "    # docs/<名前>/<名前>.md が1つの文書。何を作るかは原稿の冒頭の outputs: で決める",
-           "    # （pdf / word / tex / slides / beamer / script）。その下の3つは前からの置き場所"],
-    'en': ["    # Add manuscripts with octavo new paper|slides|lecture <name>; no need to edit this",
-           "    # docs/<name>/<name>.md is one document; what it makes is outputs: in its front",
-           "    # matter (pdf / word / tex / slides / beamer / script). The three below are the older places"],
+    'ja': ["# octavo new paper|slides|lecture <名前> で原稿を足す。ここは書き換えなくてよい",
+           "# docs/<名前>/<名前>.md が1つの文書。何を作るかは原稿の冒頭の outputs: で決める",
+           "# （pdf / word / tex / slides / beamer / script）。その下の3つは前からの置き場所"],
+    'en': ["# Add manuscripts with octavo new paper|slides|lecture <name>; no need to edit this",
+           "# docs/<name>/<name>.md is one document; what it makes is outputs: in its front",
+           "# matter (pdf / word / tex / slides / beamer / script). The three below are the older places"],
 }
 
 
@@ -127,26 +128,22 @@ def with_front(text: str, lines: list) -> str:
 
 
 def documents_block(lang: str = SHARED_LANG) -> str:
-    """設定の `documents` の部分。KINDS から作る（`@@DOCUMENTS@@` に入る）。"""
+    """設定の `documents` の部分（TOML の表）。KINDS から作る（`@@DOCUMENTS@@` に入る）。"""
+    from . import tomlio
     lang = 'ja' if lang == 'ja' else 'en'
-    lines = DOCUMENTS_HEAD[lang] + ["    'documents': {",
-                                    "        'docs': {",
-                                    f"            'src': '{DOCS_SRC}',",
-                                    '        },']
+    lines = DOCUMENTS_HEAD[lang] + ['[documents.docs]', f'src = {tomlio.value(DOCS_SRC)}']
     for kind, k in KINDS.items():
         if k.get('docs_only'):
             continue
-        lines += [f"        # {c}" for c in k['comment'][lang]]
-        body = [f"'src': '{k['src'].format('*')}'"]
+        lines += [''] + [f"# {c}" for c in k['comment'][lang]]
+        lines.append(f"[documents.{tomlio.key(k['group'])}]")
+        body = {'src': k['src'].format('*')}
         if k.get('appendix'):
-            body.append(f"'appendix': '{k['appendix'].format('*')}'")
-        body += [f"'profile': '{k['profile']}'", f"'targets': {k['targets']!r}"]
+            body['appendix'] = k['appendix'].format('*')
+        body.update(profile=k['profile'], targets=list(k['targets']))
         if k.get('split_slides'):
-            body.append("'split_slides': True")
-        lines.append(f"        '{k['group']}': {{")
-        lines += [f'            {b},' for b in body]
-        lines.append('        },')
-    lines.append('    },')
+            body['split_slides'] = True
+        lines += [f'{tomlio.key(kk)} = {tomlio.value(v)}' for kk, v in body.items()]
     return '\n'.join(lines)
 
 
@@ -254,7 +251,7 @@ def project_target(rel: str) -> str:
 
     `gitignore` -> `.gitignore`（本物の .gitignore をひな型の木に置くと、
     Octavo 自身のリポジトリでそれが効いてしまう）、末尾の `.tmpl` は外す
-    （`octavo.config.py.tmpl` は `@@DOCUMENTS@@` のせいで Python として読めない）。
+    （`octavo.toml.tmpl` は `@@DOCUMENTS@@` のせいで TOML として読めない）。
     """
     if rel == 'literature.bib':
         # 文献は literature/ にまとめる（Priorwork から受け取るもの literature/priorwork/ も同じ下）
@@ -504,7 +501,7 @@ def init(dest: Path, lang: str = 'ja', force: bool = False,
     parts = parts or {}
     for kind in PARTS:
         if kind in parts:
-            rc = new(dest / 'octavo.config.py', kind, parts[kind], force=force, quiet=True,
+            rc = new(dest / configmod.CONFIG_FILE, kind, parts[kind], force=force, quiet=True,
                      example=example, appendix=example and kind == 'paper', made=made,
                      engine=engine)
             if rc:
@@ -541,7 +538,7 @@ NAME_OK = re.compile(r'[^\s/\\.][^\s/\\]*')
 
 
 def qmd_header(cfg, name: str, lang: str) -> dict:
-    """`.qmd` の冒頭に入れる値。著者・所属・メールは octavo.config.py の meta から
+    """`.qmd` の冒頭に入れる値。著者・所属・メールは octavo.toml の meta から
     （meta の affiliation がなければ institute）。date は作った日、更新日は quarto が
     組むたびに入れる（date-modified: today）。"""
     import datetime
@@ -747,7 +744,7 @@ def new(config: Path, kind: str, name: str, force: bool = False,
         quiet: bool = False, example: bool = False, appendix: bool = False,
         tex: bool = False, made: list | None = None, engine: str = 'r',
         lang: str | None = None) -> int:
-    """原稿・分析・図・表を1本足す。octavo.config.py は書き換えない（init が書いたグロブが拾う）。
+    """原稿・分析・図・表を1本足す。octavo.toml は書き換えない（init が書いたグロブが拾う）。
 
     既にある原稿の名前なら、ないファイルだけを足す（`--appendix` / `--tex` を後から）。
     """
@@ -804,7 +801,7 @@ def new(config: Path, kind: str, name: str, force: bool = False,
     in_docs = uses_docs(cfg)
     if k.get('docs_only') and not in_docs:
         print(t('a {kind} needs the docs/ layout: run octavo migrate --docs first, or add '
-                "'docs': {'src': 'docs/*/'} to documents in octavo.config.py", kind=kind),
+                '[documents.docs] src = "docs/*/" to octavo.toml', kind=kind),
               file=sys.stderr)
         return 1
     src = doc_path(cfg, kind, name)
@@ -848,7 +845,7 @@ def new(config: Path, kind: str, name: str, force: bool = False,
     doc = cfg.documents.get(name)
     if doc is None:
         made.append('  ' + t('note') + '  ' + t(
-            'documents in octavo.config.py is not picking up {glob} — check it',
+            'documents in octavo.toml is not picking up {glob} — check it',
             glob=DOCS_SRC if in_docs else k['src'].format('*')))
     elif k['profile'] == 'paper':
         # 論文の体裁（投稿先ごとに手で書く）。**原稿と同じフォルダ**に置く。

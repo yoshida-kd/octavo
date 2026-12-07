@@ -234,12 +234,10 @@ Count: `(?i)\b(may|might|perhaps|possibly)\b` per paragraph > 2
 Without a choice, every pack found is used. To choose, list them **most general first**: where two
 disagree, the later one wins. A pack's `extends` are put in front of it on their own.
 
-In `octavo.config.py`, for the whole project:
+In `octavo.toml`, for the whole project:
 
-```python
-CONFIG = {
-    'writing': ['general', 'field'],
-}
+```toml
+writing = ["general", "field"]
 ```
 
 and at the top of a manuscript, for that manuscript:
@@ -354,10 +352,8 @@ tag a version and name it with `@` where the pack is chosen:
 git -C ~/projects/writing tag academic-en@v1
 ```
 
-```python
-CONFIG = {
-    'writing': ['academic-en@v1', 'field'],
-}
+```toml
+writing = ["academic-en@v1", "field"]
 ```
 
 `academic-en@v1` reads the pack as it was at the tag `academic-en@v1` (else a tag or commit `v1`) of

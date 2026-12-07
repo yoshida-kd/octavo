@@ -1,0 +1,137 @@
+{
+  "$comment": "Octavo: .qmd = Markdown + YAML front matter + R / Python / shell cells. Used when the Quarto extension is not installed.",
+  "scopeName": "text.html.octavo-qmd",
+  "patterns": [
+    {
+      "include": "#frontmatter"
+    },
+    {
+      "include": "#cell-r"
+    },
+    {
+      "include": "#cell-python"
+    },
+    {
+      "include": "#cell-shell"
+    },
+    {
+      "include": "#cell-other"
+    },
+    {
+      "include": "text.html.markdown"
+    }
+  ],
+  "repository": {
+    "frontmatter": {
+      "begin": "\\A---\\s*$",
+      "end": "^(---|\\.\\.\\.)\\s*$",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.frontmatter.quarto"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.frontmatter.quarto"
+        }
+      },
+      "contentName": "meta.embedded.block.frontmatter",
+      "patterns": [
+        {
+          "include": "source.yaml"
+        }
+      ]
+    },
+    "cell-r": {
+      "name": "markup.fenced_code.block.r.quarto",
+      "begin": "^(\\s*)(`{3,})\\s*(\\{\\s*(?:[rR])(?=[\\s,}])[^}]*\\})\\s*$",
+      "beginCaptures": {
+        "2": {
+          "name": "punctuation.definition.markdown"
+        },
+        "3": {
+          "name": "fenced_code.block.language.attributes.quarto"
+        }
+      },
+      "end": "^\\1\\2\\s*$",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.markdown"
+        }
+      },
+      "contentName": "meta.embedded.block.r",
+      "patterns": [
+        {
+          "include": "source.r"
+        }
+      ]
+    },
+    "cell-python": {
+      "name": "markup.fenced_code.block.python.quarto",
+      "begin": "^(\\s*)(`{3,})\\s*(\\{\\s*(?:python)(?=[\\s,}])[^}]*\\})\\s*$",
+      "beginCaptures": {
+        "2": {
+          "name": "punctuation.definition.markdown"
+        },
+        "3": {
+          "name": "fenced_code.block.language.attributes.quarto"
+        }
+      },
+      "end": "^\\1\\2\\s*$",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.markdown"
+        }
+      },
+      "contentName": "meta.embedded.block.python",
+      "patterns": [
+        {
+          "include": "source.python"
+        }
+      ]
+    },
+    "cell-shell": {
+      "name": "markup.fenced_code.block.shell.quarto",
+      "begin": "^(\\s*)(`{3,})\\s*(\\{\\s*(?:bash|sh)(?=[\\s,}])[^}]*\\})\\s*$",
+      "beginCaptures": {
+        "2": {
+          "name": "punctuation.definition.markdown"
+        },
+        "3": {
+          "name": "fenced_code.block.language.attributes.quarto"
+        }
+      },
+      "end": "^\\1\\2\\s*$",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.markdown"
+        }
+      },
+      "contentName": "meta.embedded.block.shellscript",
+      "patterns": [
+        {
+          "include": "source.shell"
+        }
+      ]
+    },
+    "cell-other": {
+      "name": "markup.fenced_code.block.quarto",
+      "begin": "^(\\s*)(`{3,})\\s*(\\{[^}]*\\})\\s*$",
+      "beginCaptures": {
+        "2": {
+          "name": "punctuation.definition.markdown"
+        },
+        "3": {
+          "name": "fenced_code.block.language.attributes.quarto"
+        }
+      },
+      "end": "^\\1\\2\\s*$",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.markdown"
+        }
+      },
+      "contentName": "markup.raw.block.quarto"
+    }
+  }
+}

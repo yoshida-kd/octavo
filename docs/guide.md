@@ -101,13 +101,13 @@ analysis** under Analysis) asks what to add and its name:
 | Table made by hand | `tables/<name>.csv`, opened as a grid |
 
 What a manuscript makes is written at its top, and can be changed at any time ([3.6](#36-what-it-makes-and-settings-for-one-document)).
-Whatever you add, nothing in `octavo.config.py` needs editing.
+Whatever you add, nothing in `octavo.toml` needs editing.
 
 ### 2.4 What is in a project
 
 ```
 study/
-  octavo.config.py   the project's settings
+  octavo.toml        the project's settings
   literature/        literature.bib (the bibliography, exported from your reference manager) and,
                      in priorwork/, what Priorwork delivers
   AGENTS.md          the project's working rules for AI assistants
@@ -517,8 +517,8 @@ R and Python `.qmd` files can live in one project.
 
 A project need not have a manuscript. A report or an assignment written entirely in Quarto can
 live in `analysis/`, and Octavo looks after its environment and runs it (▶). Its output lands
-beside the `.qmd`, as Quarto always writes it; use the Quarto extension's **Preview** to look
-at a PDF.
+beside the `.qmd`, as Quarto always writes it; Octavo shows the HTML beside the `.qmd`, and a
+PDF opens in Octavo's PDF view (right-click the file, **Open With…**, Octavo).
 
 ### 4.8 Data
 
@@ -546,16 +546,14 @@ misspelt name, not made yet, a fresh copy on another machine without the data), 
 **When several projects use the same data**, do not copy it, and do not write places that
 start with `../` in a `.qmd`. The project that uses the data declares it as a named **input**:
 
-```python
-CONFIG = {
-    'inputs': {
-        'prep': '../survey-prep',
-        'census': '/mnt/share/census-2020',
-    },
-    'analysis': [
-        {'src': 'analysis/02-model.qmd', 'deps': ['prep:data/derived/panel.parquet']},
-    ],
-}
+```toml
+[inputs]
+prep = "../survey-prep"
+census = "/mnt/share/census-2020"
+
+[[analysis]]
+src = "analysis/02-model.qmd"
+deps = ["prep:data/derived/panel.parquet"]
 ```
 
 - The other side can be any folder (a data store on a shared drive, say). It can also be an

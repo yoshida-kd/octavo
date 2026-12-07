@@ -62,7 +62,7 @@ picture, including installing from a terminal.
    (**Octavo: Open the Live Preview**). Save, and the PDF follows.
 
 The extension switches itself on in any workspace that has an
-`octavo.config.py`. A workspace may hold several projects: the extension uses
+`octavo.toml`. A workspace may hold several projects: the extension uses
 the one the file you are editing belongs to.
 
 ## Features
@@ -85,7 +85,7 @@ the one the file you are editing belongs to.
   environment → run the analysis → check before submitting), and **Settings**, the project's defaults, folded away. The
   citation style is picked from a list (or typed), output formats are ticked.
   A change goes through `octavo config set`, which rewrites just that one line
-  (of the manuscript, or of `octavo.config.py`, keeping its comment) and
+  (of the manuscript, or of `octavo.toml`, keeping its comment) and
   refuses a value the config would reject.
 - **Live preview.** Rebuilds on save, keeps your scroll position across
   rebuilds, and shows build errors in the panel rather than swallowing them.
@@ -104,10 +104,16 @@ the one the file you are editing belongs to.
   in the editor's title bar. The preview never runs the analysis itself: a bar
   above the PDF says when something is stale, and its button runs it and
   rebuilds. Progress shows in a notification and Quarto's output in the Output
-  panel, so no terminal is needed. For writing the `.qmd` itself (chunk
-  highlighting, running chunks one by one), the official Quarto, R and Python
-  extensions are installed with Octavo (an extension pack — each can be
-  uninstalled on its own).
+  panel, so no terminal is needed. For writing the `.qmd` itself, Octavo
+  highlights the R and Python cells and runs them in the R or Python extension's
+  terminal, with the Quarto extension's buttons and keys (**Run Cell** / **Run Next
+  Cell** / **Run Above** above each cell; Ctrl+Enter the line or selection,
+  Ctrl+Shift+Enter the cell, Ctrl+Alt+N / P the next / previous cell,
+  Ctrl+Shift+Alt+P / N the cells above / below, Ctrl+Alt+R all of them); those two are
+  installed with Octavo (an extension pack — each can be uninstalled on its own).
+  The Quarto extension is not needed; if you have it installed, its buttons are
+  used instead of Octavo's, and you can disable it to avoid two of each.
+- **A fast preview.** While the preview is open, Octavo and Typst keep running so a save shows in about a second. If the computer feels slow or the preview does not update, turn off `octavo.previewFast`: each save then builds from scratch and nothing stays running.
 - **Follows the cursor.** Moving the cursor in a manuscript scrolls the PDF preview to the same place; the preview can still be scrolled on its own, and the ⇅ button (or `octavo.previewFollowCursor`) turns the following off.
 - **A `.qmd` shows its HTML.** Opening one in an Octavo project shows the HTML it last rendered beside it, or a note if there is none yet; running the analysis opens or reloads it. The button in the title bar brings the view back after you close it. `octavo.qmdPreview` turns off the automatic opening. Nothing is rendered by opening or saving, unless you turn on `octavo.qmdPreviewOnSave`: then a save that changed only the prose updates the HTML without running the code.
 - **Citations.** Completion on `@` (with author and year), hover for the
@@ -162,7 +168,7 @@ Windows too, and WSL is recommended there (as in the guide). With VS Code on Win
 | `octavo.executionMode` | `"auto"` | `"local"` \| `"wsl"` \| `"auto"` |
 | `octavo.wslDistro` | `""` | passed as `wsl.exe -d <name>`; empty uses the default distro (`wsl -l -v` lists them) |
 | `octavo.command` | `"octavo"` | the command to run (a full path works too) |
-| `octavo.configPath` | `""` | point explicitly at `octavo.config.py` |
+| `octavo.configPath` | `""` | point explicitly at `octavo.toml` |
 | `octavo.diagnosticsOnSave` | `true` | run `checkbib` on every save to update squiggles |
 | `octavo.defaultTargets` | `[]` | formats for "Build…" without prompting each time |
 | `octavo.previewLectureColumn` | `"slides"` | the third preview column for lecture notes: `"slides"`, `"notes"` (the speaker script) or `"none"` |
@@ -170,7 +176,7 @@ Windows too, and WSL is recommended there (as in the guide). With VS Code on Win
 | `octavo.typstAutoOpenPdf` | `true` | open the `.pdf` beside it, in Octavo's PDF viewer, when the Typst file preview starts |
 
 Settings of the *project* — citation style, slide look, submission limits —
-live in `octavo.config.py` and are editable from the sidebar.
+live in `octavo.toml` and are editable from the sidebar.
 
 ## Tasks
 

@@ -48,7 +48,8 @@ class Input:
 
     @property
     def is_project(self) -> bool:
-        return (self.path / 'octavo.config.py').is_file()
+        from . import config as configmod
+        return configmod.find(self.path) is not None
 
 
 def problems(cfg) -> list:
@@ -142,7 +143,7 @@ def upstream_stale(inp: Input) -> list:
     from . import analysis as anamod
     from . import config as configmod
     try:
-        other = configmod.load(str(inp.path / 'octavo.config.py'))
+        other = configmod.load(inp.path)
         return [anamod.key(other, u) for u, exists, old in anamod.status(other)
                 if exists and old]
     except (SystemExit, Exception):       # noqa: BLE001 — 相手の設定の不備でこちらを止めない

@@ -69,7 +69,7 @@ VS Code's table view as well.
 3. `octavo check values` to confirm the numbers came out
 4. Reference them from the manuscript as `{{name}}`
 
-The `analysis` glob in `octavo.config.py` (`analysis/*.qmd` by default) picks up
+The `analysis` glob in `octavo.toml` (`analysis/*.qmd` by default) picks up
 every `.qmd`. Add heavy inputs to `deps` to have them watched too.
 `octavo build --no-analysis` converts against the current `assets/values/` without
 re-running anything — what you want when an estimation is slow.
@@ -112,18 +112,21 @@ Split the analysis whenever it gets long (`octavo new analysis <name>` is all it
 takes). Each `.qmd` owns `assets/values/<its own name>.json`, and the split is invisible
 from the manuscript: every `{{name}}` resolves the same way.
 
-**When one file produces another's input**, order them in `octavo.config.py` and
+**When one file produces another's input**, order them in `octavo.toml` and
 list the upstream output in the downstream `deps`. Prefixing file names with
 `01-`, `02-` achieves the same thing under a plain glob.
 
-```python
-'analysis': [
-    {'src': 'analysis/01-clean.qmd', 'manual': True},        # writes data/derived/ (slow)
-    {'src': 'analysis/02-model.qmd', 'deps': ['data/derived/*']},
-],
+```toml
+[[analysis]]
+src = "analysis/01-clean.qmd"   # writes data/derived/ (slow)
+manual = true
+
+[[analysis]]
+src = "analysis/02-model.qmd"
+deps = ["data/derived/*"]
 ```
 
-**Put slow steps such as data cleaning in their own `.qmd` marked `'manual': True`.**
+**Put slow steps such as data cleaning in their own `.qmd` marked `manual = true`.**
 Neither `octavo build` nor the preview runs it; they only say it is stale. Run it with
 `octavo analysis run analysis/01-clean.qmd` (in VS Code, the button in the sidebar's
 Analysis section). The `.qmd` can say it itself instead, so the glob in the config stays:
@@ -155,10 +158,10 @@ used. **Drift you didn't cause is an accident, not a nuisance.**
 ## Data from another project or folder
 
 Data that several projects share is not copied, and a `.qmd` never reads it by a `../` path.
-The project declares it as a named input in `octavo.config.py`
-(`'inputs': {'prep': '../survey-prep'}`), the `.qmd` reads it with
+The project declares it as a named input in `octavo.toml`
+(`[inputs]` then `prep = "../survey-prep"`), the `.qmd` reads it with
 `ov_input("prep", "data/derived/panel.parquet")`, and the file goes under `deps` as
-`'prep:data/derived/panel.parquet'` so a change there reruns the analysis.
+`"prep:data/derived/panel.parquet"` so a change there reruns the analysis.
 
 ```bash
 octavo data inputs    # the declared inputs: where they are, whether they are there

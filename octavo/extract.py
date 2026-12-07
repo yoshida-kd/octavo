@@ -19,12 +19,12 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
 from . import backends as be
 from . import build as buildmod
+from . import typstexec
 from .i18n import t, tag
 
 
@@ -33,8 +33,16 @@ class ExtractError(Exception):
 
 
 def _run(cmd: list, cwd: Path) -> str:
-    r = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True,
-                       encoding='utf-8', errors='replace')
+    if cmd[:2] == ['typst', 'compile']:
+        code, out = typstexec.run(cmd, cwd)          # the Rust octavo if there is one
+        if code != 0:
+            raise ExtractError(t('typst failed:') + '\n' + buildmod.compile_failure(out, 15))
+        return ''
+    try:
+        r = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True,
+                           encoding='utf-8', errors='replace')
+    except OSError as e:                       # no Typst command (and no Rust octavo)
+        raise ExtractError(t('typst failed:') + '\n' + str(e)) from e
     if r.returncode != 0:
         tail = buildmod.compile_failure(r.stdout + r.stderr, 15)
         raise ExtractError(t('typst failed:') + '\n' + tail)
@@ -42,7 +50,11 @@ def _run(cmd: list, cwd: Path) -> str:
 
 
 def _marks(typ: Path, root: str, label: str) -> list:
-    """<label> の目印の値。`typst eval`（0.15 から）か、古い typst なら `typst query`。"""
+    """<label> の目印の値。Rust の octavo があればそこで、なければ `typst eval`（0.15 から）か、
+    古い typst なら `typst query`。"""
+    got = resident_marks(typ, root, [label])
+    if got is not None:
+        return [m['value'] for m in got.get(label) or []]
     expr = f'query(<{label}>).map(it => it.value)'
     try:
         out = _run(['typst', 'eval', expr, '--in', typ.name, '--root', root], typ.parent)
@@ -50,6 +62,55 @@ def _marks(typ: Path, root: str, label: str) -> list:
         out = _run(['typst', 'query', '--root', root, typ.name, f'<{label}>',
                     '--field', 'value'], typ.parent)
     return json.loads(out or '[]')
+
+
+def resident_marks(typ: Path, root: str, labels: list):
+    """Rust の octavo（プレビューの常駐か、このプロセスで起こしたもの。typstexec）があれば、そこで
+    組んで目印を読む: {label: [{'value': 値, 'page': ページ}]}。なければ、または組めなければ None
+    （typst を起こす）。"""
+    got = typstexec.marks(typ, root, labels)
+    if not got or not got.get('ok'):
+        return None
+    return got.get('marks') or {}
+
+
+def marks_of(typ: Path, root: str, labels: list) -> dict:
+    """{label: その目印の値の並び}。いくつもの目印を `typst eval` 1回で読む（組むのは1回）。
+    古い typst（eval がない）なら目印ごとに `typst query`。"""
+    got = resident_marks(typ, root, labels)
+    if got is not None:
+        return {l: [m['value'] for m in got.get(l) or []] for l in labels}
+    expr = '(' + ', '.join(f'"{l}": query(<{l}>).map(it => it.value)' for l in labels) + ',)'
+    try:
+        out = _run(['typst', 'eval', expr, '--in', typ.name, '--root', root], typ.parent)
+    except ExtractError:
+        return {l: _marks(typ, root, l) for l in labels}
+    got = json.loads(out or '{}')
+    return {l: got.get(l) or [] for l in labels}
+
+
+def run_together(cmds: list, cwd: Path, at_once: int = 4) -> None:
+    """いくつかの typst を同時に（at_once 個ずつ）走らせる。どれか一つでも失敗すれば
+    ExtractError（ほかは最後まで走らせる）。"""
+    if typstexec.resident() is not None and all(c[:2] == ['typst', 'compile'] for c in cmds):
+        # one layout, every cut taken from it
+        bad = [out for code, out in typstexec.run_many(cmds, cwd) if code != 0]
+        if bad:
+            raise ExtractError(t('typst failed:') + '\n' + buildmod.compile_failure(bad[0], 15))
+        return
+    import os
+    at_once = max(1, min(at_once, os.cpu_count() or 1))
+    failed = []
+    for i in range(0, len(cmds), at_once):
+        procs = [subprocess.Popen(c, cwd=str(cwd), stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT, text=True, encoding='utf-8',
+                                  errors='replace') for c in cmds[i:i + at_once]]
+        for pr in procs:
+            out, _ = pr.communicate()
+            if pr.returncode != 0:
+                failed.append(out)
+    if failed:
+        raise ExtractError(t('typst failed:') + '\n' + buildmod.compile_failure(failed[0], 15))
 
 
 def page_table(typ: Path, root: str, skip=()) -> dict:
@@ -60,18 +121,17 @@ def page_table(typ: Path, root: str, skip=()) -> dict:
     起きず、目印が前の回の最後のページに乗るので、数えると前の回の最後のページが
     次の回に取られる。
     """
-    sessions = [m for m in _marks(typ, root, 'octavo-session') if m.get('key') not in skip]
-    body = _marks(typ, root, 'octavo-body')
-    end = _marks(typ, root, 'octavo-end')
+    got = marks_of(typ, root, ['octavo-session', 'octavo-body', 'octavo-end',
+                               'octavo-appendix-page'])
+    sessions = [m for m in got['octavo-session'] if m.get('key') not in skip]
+    body = got['octavo-body']
+    end = got['octavo-end']
     if not end:
         raise ExtractError(t('{file} has no page marks (was it written by octavo build '
                              '--to typst from a lecture handout?)', file=typ.name))
     last = end[-1]['page']
     # 付録は本文・参考文献の後ろにある（別の PDF にもなる）ので、最後の回には含めない
-    try:
-        app = _marks(typ, root, 'octavo-appendix-page')
-    except ExtractError:
-        app = []
+    app = got['octavo-appendix-page']
     if app and 1 < int(app[0]['page']) <= last:
         last = int(app[0]['page']) - 1
     shown_of: dict = {}
@@ -114,7 +174,7 @@ def run(cfg, name: str, sessions: list | None = None, pages: str | None = None,
     if doc.profile != 'handout':
         raise ExtractError(t('{name} is not lecture notes (profile handout); only a '
                              'lecture handout can be cut into sessions', name=name))
-    if not shutil.which('typst'):
+    if not typstexec.available():
         raise ExtractError(t('typst is needed to cut the handout (octavo setup installs it)'))
     res = buildmod.build_one(cfg, doc, 'typst', offline=offline)
     report = list(res.report)
@@ -160,17 +220,18 @@ def run(cfg, name: str, sessions: list | None = None, pages: str | None = None,
             old.unlink()
         report.append(f'{tag("handout")} ' + t('{key}: nothing in it yet, so no handout',
                                                 key=key))
-    made = []
+    made, cmds = [], []
     for key, ranges in jobs:
         if cover and table['body'] > 1:
             ranges = [(1, table['body'] - 1)] + ranges
         spec = ','.join(f'{a}-{b}' if a != b else str(a) for a, b in ranges)
         dest = out_dir / f'{doc.name}-{key}.pdf'
-        _run(['typst', 'compile', '--root', root, '--pages', spec,
-              typ.name, str(dest.resolve())], ctx_dir)
+        cmds.append(['typst', 'compile', '--root', root, '--pages', spec,
+                     typ.name, str(dest.resolve())])
         made.append((key, dest))
         report.append(f'{tag("handout")} ' + t('{key}: pages {pages} -> {file}', key=key,
                                                 pages=spec, file=cfg.rel(dest)))
+    run_together(cmds, ctx_dir)                      # 回ごとの PDF は互いに関わらないので同時に
     # build で付録を別の PDF に分けてあるなら、ここで全体を組み直した PDF を分け直す
     from .backends import typst as typstmod
     dcfg = cfg.for_document(doc)

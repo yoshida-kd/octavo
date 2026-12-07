@@ -37,7 +37,7 @@
         const here = radio('mode') === 'here';
         const base = here ? words.workspaceName : ($('name').value.trim() || '<' + words.nameWord + '>');
         const L = [base + '/',
-                   '  octavo.config.py   literature.bib   AGENTS.md   README.md',
+                   '  octavo.toml   literature/   AGENTS.md   README.md',
                    '  figures/'];
         for (const p of chosen()) {
             const n = partName(p) || p;

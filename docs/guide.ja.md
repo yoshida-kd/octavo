@@ -97,13 +97,13 @@ VS Code で空のフォルダーを開く。Octavo のサイドバーが「**新
 | 手で作る表 | `tables/<name>.csv`（表として開く） |
 
 原稿が何を作るかは原稿の冒頭に書き、いつでも変えられる（[3.6](#36-何を作るかと文書ごとの設定)）。
-何を足しても、`octavo.config.py` を書き換える必要はない。
+何を足しても、`octavo.toml` を書き換える必要はない。
 
 ### 2.4 プロジェクトの中身
 
 ```
 study/
-  octavo.config.py   プロジェクトの設定
+  octavo.toml        プロジェクトの設定
   literature/        literature.bib（文献管理ソフトからエクスポートした文献）と、
                      priorwork/ に Priorwork が届けたもの
   AGENTS.md          AI アシスタント向けのプロジェクトの決まり
@@ -488,8 +488,8 @@ R と Python の `.qmd` を1つのプロジェクトに置いてよい。
 ### 4.7 .qmd だけで使う
 
 原稿がなくてもよい。Quarto だけで書くレポートや課題も `analysis/` に置けば、Octavo が環境を
-整え、実行する（▶）。出力は Quarto のいつもどおり `.qmd` の横にできる。PDF を見るには Quarto
-拡張機能の **Preview** を使う。
+整え、実行する（▶）。出力は Quarto のいつもどおり `.qmd` の横にできる。HTML は Octavo が `.qmd` の
+横に出す。PDF は Octavo の PDF の画面で開ける（ファイルを右クリックして「アプリケーションを選択して開く」、Octavo）。
 
 ### 4.8 データ
 
@@ -517,16 +517,14 @@ R と Python の `.qmd` を1つのプロジェクトに置いてよい。
 **同じデータをいくつものプロジェクトで使うとき**は、データを写したり、`.qmd` に `../` で
 始まる場所を書いたりしない。使う側のプロジェクトが、名前を付けて**入力**として宣言する:
 
-```python
-CONFIG = {
-    'inputs': {
-        'prep': '../survey-prep',
-        'census': '/mnt/share/census-2020',
-    },
-    'analysis': [
-        {'src': 'analysis/02-model.qmd', 'deps': ['prep:data/derived/panel.parquet']},
-    ],
-}
+```toml
+[inputs]
+prep = "../survey-prep"
+census = "/mnt/share/census-2020"
+
+[[analysis]]
+src = "analysis/02-model.qmd"
+deps = ["prep:data/derived/panel.parquet"]
 ```
 
 - 相手はどんなフォルダーでもよい（共有ドライブのデータ置き場など）。前処理だけをする

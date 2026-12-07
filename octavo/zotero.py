@@ -486,7 +486,21 @@ def _entry(it: dict) -> dict | None:
     return {'item': it.get('key') or data.get('key', ''),
             'version': it.get('version') or data.get('version') or 0,
             'collections': list(data.get('collections') or []),
-            'cite': stable, 'pinned': bool(stable), 'title': data.get('title') or ''}
+            'cite': stable, 'pinned': bool(stable), 'title': data.get('title') or '',
+            'doi': norm_doi(data.get('DOI') or _extra_doi(data.get('extra') or ''))}
+
+
+def norm_doi(doi: str) -> str:
+    """DOI を比べられる形に（小文字、https://doi.org/ や doi: を外す）。Priorwork の印と同じ形。"""
+    d = (doi or '').strip()
+    d = re.sub(r'^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)', '', d, flags=re.I)
+    return d.lower()
+
+
+def _extra_doi(extra: str) -> str:
+    """Zotero の「その他」欄の `DOI: …` の行（DOI の欄の無い種類の文献）。"""
+    m = re.search(r'(?im)^\s*DOI:\s*(\S+)', extra)
+    return m.group(1) if m else ''
 
 
 def _read_all(path: str, params: dict) -> list:
@@ -501,8 +515,11 @@ def _read_all(path: str, params: dict) -> list:
             return out
 
 
+CACHE_FORMAT = 2          # 写しの形。文献の持つ欄を増やしたら上げる（前の写しは読み直す）
+
+
 def synced_items(collection_keys, whole_library: bool = False) -> list:
-    """文献 [{item, version, collections, cite, pinned, title}]。cite は固定したキー、無ければ Zotero の
+    """文献 [{item, version, collections, cite, pinned, title, doi}]。cite は固定したキー、無ければ Zotero の
     書き出しのキー。読むのは collection_keys のコレクション（whole_library ならライブラリ全体）。
 
     手元に写しを持つ（~/.cache/octavo/。消してもよい）。初めてのコレクションはまるごと読み、そのあとは
@@ -511,9 +528,11 @@ def synced_items(collection_keys, whole_library: bool = False) -> list:
     path = _cache_path()
     try:
         cache = json.loads(path.read_text(encoding='utf-8'))
+        if cache.get('format') != CACHE_FORMAT:
+            raise ValueError('an older copy')     # 前の版の写しには DOI が無い: 読み直す
         since, items = int(cache['version']), dict(cache['items'])
         read, whole = set(cache.get('read', [])), bool(cache.get('whole'))
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         since, items, read, whole = 0, {}, set(), False
     newest, changed = since, []
 
@@ -557,7 +576,8 @@ def synced_items(collection_keys, whole_library: bool = False) -> list:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix('.tmp')
-        tmp.write_text(json.dumps({'version': newest, 'read': sorted(read), 'whole': whole, 'items': items},
+        tmp.write_text(json.dumps({'format': CACHE_FORMAT, 'version': newest, 'read': sorted(read),
+                                   'whole': whole, 'items': items},
                                   ensure_ascii=False), encoding='utf-8')
         tmp.replace(path)
     except OSError:
@@ -670,12 +690,23 @@ def tidy_plan(main, linked, cited, whole_library: bool = False, sections=None, m
         if k:
             managed.add(k)
 
-    main_items = {it['item']: it for it in library if main_keys & set(it['collections'])}
-    main_cites = {it['cite'] for it in main_items.values()}
     cited = set(cited)
+    # Priorwork の印 @PRIORWORK:<DOI> は、同じ DOI の文献を引いているのと同じに扱う
+    marks = {k[len(PRIORWORK):].lower(): k for k in cited if k.startswith(PRIORWORK)}
 
-    def wanted(cite: str) -> list:
-        rels = where_cited.get(cite)
+    def cites_of(it: dict) -> list:
+        """その文献を引いているキー（.bib のキーと、DOI の合う Priorwork の印）。"""
+        out = [it['cite']] if it['cite'] in cited else []
+        mark = marks.get(it.get('doi') or '')
+        return out + [mark] if mark else out
+
+    main_items = {it['item']: it for it in library if main_keys & set(it['collections'])}
+    main_cites = {it['cite'] for it in main_items.values()} \
+        | {k for it in main_items.values() for k in cites_of(it)}
+
+    def wanted(keys: list) -> list:
+        rels = [r for k in keys for r in where_cited.get(k, [])]
+        rels = list(dict.fromkeys(rels))
         return [place(r) for r in rels] if rels else [home['key']]
 
     def job(it: dict, want: list, **extra) -> dict | None:
@@ -693,21 +724,25 @@ def tidy_plan(main, linked, cited, whole_library: bool = False, sections=None, m
     if whole_library:                          # 関連にも無ければ、ライブラリ全体から（頼まれたときだけ）
         candidates += [(None, it) for it in library]
     for c, it in candidates:
-        k = it['cite']
-        if k not in cited or k in main_cites or k in found or it['item'] in main_items:
+        ks = [k for k in cites_of(it) if k not in main_cites and k not in found]
+        if not ks or it['item'] in main_items:
             continue
-        found.add(k)
+        found.update(ks)
         if c is not None:
             src, where = c['path'], 'linked'
         else:
             paths = [by_key[x]['path'] for x in it['collections'] if x in by_key]
             src, where = ', '.join(paths) or t('the library (in no collection)'), 'library'
-        add.append(job(it, wanted(k), **{'from': src, 'where': where}))
+        extra = {'from': src, 'where': where}
+        mark = [k for k in ks if k.startswith(PRIORWORK)]
+        if mark:
+            extra['mark'] = mark[0]             # 原稿では Priorwork の印で引いている（DOI で見つけた）
+        add.append(job(it, wanted(ks), **extra))
 
     sort, uncited, unpinned = [], [], []
     for it in main_items.values():
-        if it['cite'] in cited:
-            j = job(it, wanted(it['cite']))
+        if cites_of(it):
+            j = job(it, wanted(cites_of(it)))
             if j:
                 sort.append(j)
             continue
@@ -734,12 +769,29 @@ def tidy_plan(main, linked, cited, whole_library: bool = False, sections=None, m
             delete.append({'key': c['key'], 'path': c['path'], 'version': c['version']})
 
     not_found = sorted(cited - main_cites - found)
+    # 見つからないキーに近いキー（hofstede1990 と hofstede1990a など）が Zotero にあれば、候補として
+    known = sorted({it['cite'] for it in library if it['cite']})
+    near = {k: m for k in not_found if not k.startswith(PRIORWORK) and (m := _near_key(k, known))}
     by = (lambda x: x['key'])
     return {'main': home['path'], 'main_key': home['key'], 'main_keys': sorted(main_keys),
             'linked': [c['path'] for c in in_linked],
             'add': sorted(add, key=by), 'sort': sorted(sort, key=by), 'uncited': sorted(uncited, key=by),
-            'unpinned': sorted(unpinned, key=by), 'not_found': not_found,
+            'unpinned': sorted(unpinned, key=by), 'not_found': not_found, 'near': near,
             'create': create, 'delete': delete, 'made': made}
+
+
+PRIORWORK = 'PRIORWORK:'
+
+
+def _near_key(key: str, known: list) -> str:
+    """打ち間違いらしきキーの候補（octavo check と同じ見方）。末尾の a/b だけ違うものを先に。"""
+    import difflib
+    for k in known:
+        if k != key and (k.rstrip('abcdefghijklmnopqrstuvwxyz') == key.rstrip('abcdefghijklmnopqrstuvwxyz')
+                         and k[:len(key)] == key[:len(k)]):
+            return k
+    m = difflib.get_close_matches(key, known, n=1, cutoff=0.75)
+    return m[0] if m else ''
 
 
 def tidy_apply(plan: dict, keys=None, record=None) -> tuple:
@@ -753,7 +805,8 @@ def tidy_apply(plan: dict, keys=None, record=None) -> tuple:
     keys = None if keys is None else set(keys)
     record = record if record is not None else {}
     made = record.setdefault('made', {})
-    jobs = [j for j in plan['add'] + plan['sort'] + plan['uncited'] if keys is None or j['key'] in keys]
+    jobs = [j for j in plan['add'] + plan['sort'] + plan['uncited']
+            if keys is None or j['key'] in keys or j.get('mark') in keys]
     needed = {r for j in jobs for r in j['new'] if r.startswith('new:')}
     real: dict = {}
     done, failed = [], []

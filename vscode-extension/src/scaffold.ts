@@ -85,7 +85,7 @@ export async function addToProject(
     const configUri = await findConfig();
     if (!configUri) {
         void vscode.window.showWarningMessage(
-            vscode.l10n.t('No octavo.config.py in this workspace. Make a project first.'));
+            vscode.l10n.t('No octavo.toml in this workspace. Make a project first.'));
         return false;
     }
     let kind: Kind;

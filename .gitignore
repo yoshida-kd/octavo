@@ -8,3 +8,6 @@ dist/
 /.vscode/
 # 開発版を試すためのプロジェクト置き場（中身は octavo init で作る。git には入れない）
 /sandbox/
+# Rust の octavo を組んだもの（cargo build）
+/rust/target/
+/rust-bin/

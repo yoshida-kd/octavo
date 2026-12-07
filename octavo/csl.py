@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """雑誌に合わせた書式（CSL スタイル）の解決と取得。
 
-`octavo.config.py` の `csl` に書けるもの:
+`octavo.toml` の `csl` に書けるもの:
 
   * `.csl` ファイルへのパス（プロジェクト相対でも絶対でも）
   * CSL スタイル ID（例 `apa`, `modern-language-association`）

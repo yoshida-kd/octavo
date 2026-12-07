@@ -17,7 +17,8 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { AnalysisReport, fetchAnalysis } from './analysis';
-import { dirOf, findConfig, readToolFile, resolvePathFromTool, runCapture } from './runner';
+import { dirOf, findConfig, readToolFile, resolvePathFromTool, runCapture, spawnTool } from './runner';
+import * as cp from 'child_process';
 import { showIfOldCli } from './setup';
 
 export interface Part {
@@ -86,6 +87,126 @@ export function editorPath(toolPath: string | null | undefined): string | undefi
     return toolPath ? resolvePathFromTool(toolPath)?.fsPath : undefined;
 }
 
+// --------------------------------------------------------------------- 常駐
+/**
+ * `octavo preview-server`: プレビューのあいだ動かしておく CLI。Typst を動かしたままにして
+ * （typst watch）、保存のたびの組み直しを速くする。1行1つの JSON で頼み、答えを受け取る。
+ * 組んだあとでスライドを分けて PDF が変われば `updated` が来る。
+ * 起動できない（古い CLI など）ときは undefined を返し、呼ぶ側は `octavo build --json` に戻る。
+ */
+class PreviewServer {
+    private child?: cp.ChildProcess;
+    private buf = '';
+    private next = 1;
+    private failed = false;
+    private readonly waiting = new Map<number, (r: BuildReport | undefined) => void>();
+
+    constructor(private readonly cwd: string, private readonly log: (s: string) => void,
+                private readonly onUpdated: (compiled: string) => void) {}
+
+    get usable(): boolean {
+        return !this.failed;
+    }
+
+    private start(): cp.ChildProcess | undefined {
+        if (this.child && this.child.exitCode === null && !this.child.killed) {
+            return this.child;
+        }
+        if (this.failed) {
+            return undefined;
+        }
+        const child = spawnTool(this.cwd, ['preview-server']);
+        this.child = child;
+        this.buf = '';
+        let err = '';
+        child.stdout?.on('data', (b: Buffer) => this.onData(b.toString()));
+        child.stderr?.on('data', (b: Buffer) => { err = (err + b.toString()).slice(-4000); });
+        const gone = (): void => {
+            if (this.child === child) {
+                this.child = undefined;
+            }
+            if (/invalid choice|preview-server/.test(err) && /usage:/.test(err)) {
+                this.failed = true;          // この CLI には常駐がない: いつもの build に戻る
+            }
+            if (err.trim()) {
+                this.log(`[preview] octavo preview-server: ${err.trim().split('\n').slice(-5).join('\n')}`);
+            }
+            for (const done of this.waiting.values()) {
+                done(undefined);
+            }
+            this.waiting.clear();
+        };
+        child.on('error', () => { this.failed = true; gone(); });
+        child.on('close', gone);
+        return child;
+    }
+
+    private onData(text: string): void {
+        this.buf += text;
+        let i: number;
+        while ((i = this.buf.indexOf('\n')) >= 0) {
+            const line = this.buf.slice(0, i).trim();
+            this.buf = this.buf.slice(i + 1);
+            if (!line) {
+                continue;
+            }
+            let msg: { id?: number; event?: string; compiled?: string; error?: string } & Partial<BuildReport>;
+            try {
+                msg = JSON.parse(line);
+            } catch {
+                continue;
+            }
+            if (msg.event === 'updated') {
+                if (msg.compiled) {
+                    this.onUpdated(msg.compiled);
+                }
+                continue;
+            }
+            const done = msg.id !== undefined ? this.waiting.get(msg.id) : undefined;
+            if (done && msg.id !== undefined) {
+                this.waiting.delete(msg.id);
+                if (msg.results && !msg.results.length && msg.error) {
+                    // 組む前に止まった（文書の名前が無い、図を作れないなど）: 理由を列に出す
+                    done({ ok: false, results: [{ doc: '', target: '', ok: false, outputs: [],
+                                                  compiled: null, report: [msg.error] }] });
+                } else {
+                    done(msg.results ? (msg as BuildReport) : undefined);
+                }
+            }
+        }
+    }
+
+    build(doc: string, to: string): Promise<BuildReport | undefined> {
+        const child = this.start();
+        if (!child?.stdin) {
+            return Promise.resolve(undefined);
+        }
+        const id = this.next++;
+        return new Promise((resolve) => {
+            const timer = setTimeout(() => {
+                this.waiting.delete(id);
+                resolve(undefined);
+            }, 180000);
+            this.waiting.set(id, (r) => { clearTimeout(timer); resolve(r); });
+            child.stdin?.write(JSON.stringify({ id, doc, to }) + '\n');
+        });
+    }
+
+    dispose(): void {
+        const child = this.child;
+        this.child = undefined;
+        if (child && child.exitCode === null) {
+            try {
+                child.stdin?.write('{"quit": true}\n');
+                child.stdin?.end();
+            } catch {
+                // もう閉じている
+            }
+            setTimeout(() => { if (child.exitCode === null) { child.kill(); } }, 3000);
+        }
+    }
+}
+
 // --------------------------------------------------------------------- 表示
 /** PDF を1つ映す webview。中身の差し替えでスクロール位置は保つ。 */
 export class PdfPanel {
@@ -97,7 +218,8 @@ export class PdfPanel {
      *  原稿のないとき（PDF のエディタ）は「カーソルに合わせる」のボタンを出さない。 */
     constructor(private readonly media: vscode.Uri, place: vscode.ViewColumn | vscode.WebviewPanel,
                 title: string, onDispose: () => void, onToggleFollow: () => void,
-                onStale: (action: 'mark' | 'dismiss') => void, private readonly followable = true) {
+                onStale: (action: 'mark' | 'dismiss') => void, private readonly followable = true,
+                log?: (s: string) => void) {
         if (typeof place === 'number') {
             this.panel = vscode.window.createWebviewPanel(
                 'octavo.preview', title, { viewColumn: place, preserveFocus: true },
@@ -110,7 +232,11 @@ export class PdfPanel {
             this.panel.webview.options = { enableScripts: true, localResourceRoots: [media] };
         }
         this.panel.webview.html = this.html();
-        this.panel.webview.onDidReceiveMessage((m: { type?: string; url?: string }) => {
+        this.panel.webview.onDidReceiveMessage((m: { type?: string; url?: string; text?: string }) => {
+            if (m?.type === 'timing' && typeof m.text === 'string') {
+                log?.(`[preview] ${m.text}`);
+                return;
+            }
             if (m?.type === 'open' && typeof m.url === 'string'
                     && /^(https?|mailto):/i.test(m.url)) {
                 // PDF の中の URL は、ふつうのブラウザ（メールなら既定のアプリ）で開く
@@ -159,6 +285,12 @@ export class PdfPanel {
         this.post({ type: 'sync', needles, ratio });
     }
 
+    /** どの原稿のプレビューかを webview に覚えさせる（VS Code を開き直したとき、
+     *  PreviewManager.restore がそれを読んで組み直す）。 */
+    remember(src: string): void {
+        this.post({ type: 'state', src });
+    }
+
     setTitle(title: string): void {
         this.panel.title = title;
     }
@@ -168,8 +300,8 @@ export class PdfPanel {
     }
 
     /** PDF の中身を渡す。webview には base64 で送る（postMessage は JSON なので）。 */
-    show(bytes: Uint8Array, label: string): void {
-        this.post({ type: 'pdf', label, data: Buffer.from(bytes).toString('base64') });
+    show(bytes: Uint8Array, label: string, timing?: string): void {
+        this.post({ type: 'pdf', label, timing, data: Buffer.from(bytes).toString('base64') });
     }
 
     error(message: string): void {
@@ -251,6 +383,15 @@ export class PreviewManager implements vscode.Disposable {
     private readonly subs: vscode.Disposable[] = [];
     private readonly media: vscode.Uri;
     private readonly mdWatcher = vscode.workspace.createFileSystemWatcher('**/*.md');
+    /** 原稿のフォルダーだけを見る監視（ワークスペースの外にある原稿にも届く） */
+    private docWatcher?: vscode.FileSystemWatcher;
+    private docWatchDir = '';
+    private restoreSrc?: string;
+    /** 列ごとの常駐（本文の列と3列目を同時に組む。1つの常駐は頼みを順に片付けるので） */
+    private readonly servers = new Map<'main' | 'side', PreviewServer>();
+    private serverCwd = '';
+    private readonly shown = new Map<PdfPanel, string>();
+    private restoreTimer?: NodeJS.Timeout;
     /** 原稿ごとに、最後に組んだときの中身（保存で組んだあと、同じ中身で二度組まない） */
     private readonly lastText = new Map<string, string>();
     private readonly busyEmitter = new vscode.EventEmitter<boolean>();
@@ -263,12 +404,27 @@ export class PreviewManager implements vscode.Disposable {
         this.media = vscode.Uri.joinPath(context.extensionUri, 'media');
         this.subs.push(
             vscode.workspace.onDidSaveTextDocument((d) => this.onSave(d)),
+            vscode.window.registerWebviewPanelSerializer('octavo.preview', {
+                deserializeWebviewPanel: async (panel, state) => this.restore(panel, state),
+            }),
             // AI や別のツールがディスク上の原稿を書き換えたとき（保存の出来事は起きない）
             this.mdWatcher,
             this.mdWatcher.onDidChange((u) => void this.onDiskChange(u)),
+            // AI のツールは別の名前に書いてから置き換えることが多く、そのときは「作られた」が届く
+            this.mdWatcher.onDidCreate((u) => void this.onDiskChange(u)),
+            // 監視が届かなくても、VS Code がエディタをディスクの中身で読み直せばここに来る
+            vscode.workspace.onDidChangeTextDocument((e) => {
+                if (e.contentChanges.length && !e.document.isDirty) {
+                    void this.onDiskChange(e.document.uri);
+                }
+            }),
             vscode.window.onDidChangeTextEditorSelection((e) => this.onCursor(e)),
             vscode.window.tabGroups.onDidChangeTabs((e) => this.onTabsChanged(e)),
             vscode.workspace.onDidChangeConfiguration((e) => {
+                if (e.affectsConfiguration('octavo.previewFast')
+                        && !vscode.workspace.getConfiguration('octavo').get<boolean>('previewFast', true)) {
+                    this.stopServers();              // 止めたらすぐに常駐を終える
+                }
                 if (e.affectsConfiguration('octavo.previewFollowCursor')) {
                     this.followOverride = undefined;
                     this.pushFollow();
@@ -277,8 +433,31 @@ export class PreviewManager implements vscode.Disposable {
         );
     }
 
+    /** 開いている原稿のフォルダーを見る（変わったときだけ張り直す）。 */
+    private watchDocFolder(): void {
+        const src = this.doc?.src ? resolvePathFromTool(this.doc.src) : undefined;
+        const dir = src ? vscode.Uri.joinPath(src, '..') : undefined;
+        const key = dir?.toString() ?? '';
+        if (key === this.docWatchDir) {
+            return;
+        }
+        this.docWatcher?.dispose();
+        this.docWatcher = undefined;
+        this.docWatchDir = key;
+        if (!dir) {
+            return;
+        }
+        const w = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(dir, '*.md'));
+        w.onDidChange((u) => void this.onDiskChange(u));
+        w.onDidCreate((u) => void this.onDiskChange(u));
+        this.docWatcher = w;
+    }
+
     dispose(): void {
         clearTimeout(this.syncTimer);
+        clearTimeout(this.restoreTimer);
+        this.docWatcher?.dispose();
+        this.stopServers();
         for (const s of this.subs) {
             s.dispose();
         }
@@ -338,6 +517,43 @@ export class PreviewManager implements vscode.Disposable {
             || t.some((x) => SLIDE_ORDER.includes(x) || x === 'typst-notes');
     }
 
+    // -- 開き直したとき ---------------------------------------------------
+    /**
+     * VS Code を開き直す（SSH でつなぎ直すなど）と、プレビューのタブだけが中身なしで戻る。
+     * そのタブは閉じ、覚えていた原稿があれば、その原稿を開いてプレビューを組み直す。
+     * 原稿が分からない（前の版で開いたタブ）・もうないときは閉じるだけ。
+     * 2つの列が別々に戻ってくるので、少し待ってから1回だけ組み直す。
+     */
+    restore(panel: vscode.WebviewPanel, state: unknown): void {
+        const src = (state as { src?: unknown } | undefined)?.src;
+        if (typeof src === 'string' && src) {
+            this.restoreSrc = src;
+        }
+        panel.dispose();
+        clearTimeout(this.restoreTimer);
+        this.restoreTimer = setTimeout(() => void this.reopen(), 500);
+    }
+
+    private async reopen(): Promise<void> {
+        const src = this.restoreSrc;
+        this.restoreSrc = undefined;
+        if (!src || this.live) {
+            return;
+        }
+        const uri = resolvePathFromTool(src);
+        if (!uri) {
+            return;
+        }
+        try {
+            await vscode.workspace.fs.stat(uri);
+        } catch {
+            return;                                 // 原稿がもうない: 閉じたままにする
+        }
+        const shown = vscode.window.visibleTextEditors.find((e) => samePath(e.document.uri.fsPath, uri.fsPath));
+        await vscode.window.showTextDocument(uri, { viewColumn: shown?.viewColumn ?? vscode.ViewColumn.One });
+        await this.open();
+    }
+
     // -- 開く -----------------------------------------------------------
     async open(): Promise<void> {
         const editor = vscode.window.activeTextEditor;
@@ -349,14 +565,14 @@ export class PreviewManager implements vscode.Disposable {
         const configUri = await findConfig();
         if (!configUri) {
             void vscode.window.showWarningMessage(
-                vscode.l10n.t('No octavo.config.py in this workspace.'));
+                vscode.l10n.t('No octavo.toml in this workspace.'));
             return;
         }
         this.configUri = configUri;
         const doc = await this.findDocument(editor.document.uri.fsPath);
         if (!doc) {
             void vscode.window.showWarningMessage(vscode.l10n.t(
-                'Octavo: {0} is not registered in octavo.config.py.',
+                'Octavo: {0} is not registered in octavo.toml.',
                 editor.document.uri.fsPath));
             return;
         }
@@ -472,14 +688,14 @@ export class PreviewManager implements vscode.Disposable {
         const main = this.mainTarget();
         if (main && !this.main) {
             this.main = new PdfPanel(this.media, vscode.ViewColumn.Two, 'Octavo',
-                                     () => { this.main = undefined; this.syncContext(); },
-                                     () => this.toggleFollow(), (a) => void this.onStale(a));
+                                     () => { this.main = undefined; this.syncContext(); this.stopServerIfClosed(); },
+                                     () => this.toggleFollow(), (a) => void this.onStale(a), true, this.log);
             this.main.follow(this.following);
         }
         if (this.sideTarget() && !this.side) {
             this.side = new PdfPanel(this.media, vscode.ViewColumn.Three, 'Octavo',
-                                     () => { this.side = undefined; this.syncContext(); },
-                                     () => this.toggleFollow(), (a) => void this.onStale(a));
+                                     () => { this.side = undefined; this.syncContext(); this.stopServerIfClosed(); },
+                                     () => this.toggleFollow(), (a) => void this.onStale(a), true, this.log);
             this.side.follow(this.following);
         }
         this.syncContext();
@@ -494,16 +710,22 @@ export class PreviewManager implements vscode.Disposable {
             this.again = true;          // 走っているあいだの保存は1回にまとめる
             return;
         }
+        this.watchDocFolder();
+        this.main?.remember(this.doc.src);
+        this.side?.remember(this.doc.src);
         this.building = true;
         this.busyEmitter.fire(true);
         try {
             do {
                 this.again = false;
-                if (!opt.sideOnly) {
-                    await this.buildInto(this.main, this.doc.name, this.mainTarget());
-                }
+                // 2つの列は別々の出力（build/ の別のフォルダー）なので、同時に組む
+                // （図・表を書き直すときは、CLI が別の名前に書いてから置き換える）
                 const part = this.part?.name ?? this.doc.name;
-                await this.buildInto(this.side, part, this.sideTarget());
+                await Promise.all([
+                    opt.sideOnly ? Promise.resolve()
+                        : this.buildInto(this.main, this.doc.name, this.mainTarget()),
+                    this.buildInto(this.side, part, this.sideTarget()),
+                ]);
                 await this.showStale();
             } while (this.again);
         } finally {
@@ -548,11 +770,23 @@ export class PreviewManager implements vscode.Disposable {
         }
         panel.setTitle(`${docName} · ${target}`);
         panel.busy(true);
-        const r = await runCapture(dirOf(this.configUri),
-                                   ['build', docName, '--to', target, '--compile', '--json',
-                                    '--no-analysis'],
-                                   180000);
-        const got = lastJson<BuildReport>(r.stdout);
+        const cwd = dirOf(this.configUri);
+        // 常駐（octavo preview-server）に頼む。設定で止めてあるか使えなければ、いつもの build を起こす
+        const fast = vscode.workspace.getConfiguration('octavo').get<boolean>('previewFast', true);
+        if (!fast) {
+            this.stopServers();
+        }
+        const t0 = Date.now();
+        const slot = panel === this.side ? 'side' : 'main';
+        let got = fast ? await this.previewServer(cwd, slot).build(docName, target) : undefined;
+        let how = 'preview-server';
+        let r = { stdout: '', stderr: '' };
+        if (!got) {
+            how = 'build';
+            r = await runCapture(cwd, ['build', docName, '--to', target, '--compile', '--json',
+                                       '--no-analysis'], 180000);
+            got = lastJson<BuildReport>(r.stdout);
+        }
         panel.busy(false);
         if (!got) {
             const why = (r.stderr.trim() || r.stdout.trim()).split('\n').slice(-12).join('\n');
@@ -571,7 +805,50 @@ export class PreviewManager implements vscode.Disposable {
             panel.error(vscode.l10n.t('Built it, but could not read {0}.', one.compiled));
             return;
         }
-        panel.show(bytes, one.compiled.split(/[\\/]/).pop() ?? docName);
+        const name = one.compiled.split(/[\\/]/).pop() ?? docName;
+        // 組むのにかかった時間。描くのにかかった時間は、描き終えた webview が足して「出力」に出す
+        panel.show(bytes, name, `${name}: ${how} ${((Date.now() - t0) / 1000).toFixed(2)} s`);
+        this.shown.set(panel, one.compiled);
+    }
+
+    private previewServer(cwd: string, slot: 'main' | 'side'): PreviewServer {
+        if (this.serverCwd !== cwd) {
+            this.stopServers();
+            this.serverCwd = cwd;
+        }
+        let server = this.servers.get(slot);
+        if (!server) {
+            server = new PreviewServer(cwd, this.log, (compiled) => void this.reloadShown(compiled));
+            this.servers.set(slot, server);
+        }
+        return server;
+    }
+
+    private stopServers(): void {
+        for (const s of this.servers.values()) {
+            s.dispose();
+        }
+        this.servers.clear();
+    }
+
+    /** 常駐が組んだあとで PDF を書き換えた（入りきらないスライドを分けた）: その PDF の列を読み直す。 */
+    private async reloadShown(compiled: string): Promise<void> {
+        for (const [panel, path_] of this.shown) {
+            if (path_ === compiled) {
+                const bytes = await readToolFile(compiled);
+                if (bytes) {
+                    const name = compiled.split(/[\\/]/).pop() ?? compiled;
+                    panel.show(bytes, name, `${name}: preview-server (updated)`);
+                }
+            }
+        }
+    }
+
+    private stopServerIfClosed(): void {
+        if (!this.live) {
+            this.stopServers();
+            this.shown.clear();
+        }
     }
 
     // -- きっかけ -------------------------------------------------------

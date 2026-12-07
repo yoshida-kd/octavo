@@ -282,6 +282,11 @@ def print_results_json(results: list) -> int:
     return 0 if all(r.ok for r in results) else 1
 
 
+def cmd_preview_server(args) -> int:
+    from . import preview_server
+    return preview_server.serve(args.config)
+
+
 def cmd_documents(args) -> int:
     """設定に登録されている原稿の一覧。`--json` は VS Code の
     プレビューが「今開いているファイルはどの文書か」を引くのに使う。"""
@@ -489,7 +494,7 @@ def _say_inputs(cfg) -> None:
     for i in rows.values():
         if not i.exists:
             print(f'  {i.name}: {i.path}  ' + tag('warning') + ' ' + t(
-                'no such folder (set {env}, or fix inputs in octavo.config.py)',
+                'no such folder (set {env}, or fix inputs in octavo.toml)',
                 env=inputmod.env_name(i.name)))
             continue
         print(f'  {i.name}: {i.path}')
@@ -519,8 +524,8 @@ def cmd_analysis(args) -> int:
         if cfg['analysis']:
             print(t('no analysis yet. Add one with: {cmd}', cmd='octavo new analysis <name>'))
         else:
-            print(t('no analysis is registered. Write this in octavo.config.py:')
-                  + "\n    'analysis': ['analysis/*.qmd'],")
+            print(t('no analysis is registered. Write this in octavo.toml:')
+                  + '\n    [[analysis]]\n    src = "analysis/*.qmd"')
         return 0
 
     if args.action == 'mark-fresh':
@@ -1401,7 +1406,7 @@ def _data_inputs(cfg, args) -> int:
     if args.files:
         name = args.files[0]
         if name not in rows:
-            print(t('no input named {name} (inputs in octavo.config.py)', name=name),
+            print(t('no input named {name} (inputs in octavo.toml)', name=name),
                   file=sys.stderr)
             return 1
         print(rows[name].path)
@@ -1412,19 +1417,19 @@ def _data_inputs(cfg, args) -> int:
         return 0
     if not rows:
         print(t('no inputs are declared. To use data from another project or folder, '
-                'write this in octavo.config.py:') + "\n    'inputs': {'prep': '../survey-prep'},")
+                'write this in octavo.toml:') + '\n    [inputs]\n    prep = "../survey-prep"')
         return 0
     bad = 0
     for row in inputmod.describe(cfg):
         kind = t('Octavo project') if row['project'] else t('folder')
         print(f"{row['name']}: {row['path']}  ({kind})")
         if row['from_env']:
-            print('    ' + t('from {env} (octavo.config.py says {declared})',
+            print('    ' + t('from {env} (octavo.toml says {declared})',
                              env=row['env'], declared=row['declared']))
         if not row['exists']:
             bad += 1
             print('    ' + tag('warning') + ' ' + t(
-                'no such folder (set {env}, or fix inputs in octavo.config.py)', env=row['env']))
+                'no such folder (set {env}, or fix inputs in octavo.toml)', env=row['env']))
             continue
         if row.get('commit'):
             print('    ' + t('commit {commit}', commit=row['commit'][:12])
@@ -1559,12 +1564,13 @@ def bib_tidy(cfg, args) -> int:
            'main': plan['main'], 'linked': plan['linked'],
            **{k: [{x: v for x, v in j.items() if x not in ('item', 'version', 'collections', 'new')}
                   if isinstance(j, dict) else j for j in plan[k]] for k in shown},
+           'near': plan.get('near', {}),
            'create': [c['path'] for c in plan['create']], 'delete': [c['path'] for c in plan['delete']]}
     refused = ''
     if args.apply:
         if not cfg['zotero_write']:
             refused = t("Octavo may not change Zotero in this project. To allow it, set 'zotero_write': True "
-                        'in octavo.config.py')
+                        'in octavo.toml')
         else:
             record['made'] = dict(plan['made'])     # Zotero で消されたものは忘れる
             done, failed = zoteromod.tidy_apply(plan, keys, record)
@@ -1587,7 +1593,7 @@ def bib_tidy(cfg, args) -> int:
     print(t('main collection: {path}', path=plan['main']))
     if plan['linked']:
         print(t('linked: {paths}', paths=', '.join(plan['linked'])))
-    picked = (lambda x: keys is None or x['key'] in keys)
+    picked = (lambda x: keys is None or x['key'] in keys or x.get('mark') in keys)
     skipped = (lambda x: '' if picked(x) else '  ' + t('(skipped)'))
     to = (lambda x: '  → ' + ', '.join(x['to']) if x['to'] else '')
     if plan['create']:
@@ -1599,6 +1605,7 @@ def bib_tidy(cfg, args) -> int:
         for x in plan['add']:
             print(f"  + {x['key']:<28} {x['title'][:40]}  ← {x['from']}"
                   + ('  ' + t('(found outside the linked collections)') if x.get('where') == 'library' else '')
+                  + ('  ' + t('(cited as {mark}, found by its DOI)', mark=x['mark']) if x.get('mark') else '')
                   + to(x) + skipped(x))
     if plan['sort']:
         print('\n' + t('cited — to sort into the sections they are cited in ({n}):', n=len(plan['sort'])))
@@ -1617,6 +1624,12 @@ def bib_tidy(cfg, args) -> int:
         print('\n' + t('not cited, but the citation key is not pinned, so left alone ({n}):', n=len(plan['unpinned'])))
         for x in plan['unpinned']:
             print(f"  ? {x['key']:<28} {x['title'][:50]}")
+    near = plan.get('near') or {}
+    if near:
+        print('\n' + t('cited keys not found, with a key in Zotero that looks close — a typo in the manuscript? ({n}):',
+                        n=len(near)))
+        for k, m in sorted(near.items()):
+            print(f'  ? {k:<28} → {m}')
     if plan['not_found']:
         if args.library:
             print('\n' + t('cited but nowhere in the Zotero library ({n}): {keys}',
@@ -1659,7 +1672,7 @@ def cmd_csl(args) -> int:
             print(str(e), file=sys.stderr)
             return 1
         print(f'{p}\n  {cslmod.title_of(p)}')
-        print('\n  ' + t("write  'csl': '{id}',  in octavo.config.py", id=p.stem))
+        print('\n  ' + t('write  csl = "{id}"  in octavo.toml', id=p.stem))
         return 0
     if args.action == 'which':
         cfg = configmod.load(args.config)
@@ -1738,6 +1751,9 @@ def cmd_migrate(args) -> int:
     if args.helper:
         from . import helpers
         return helpers.run(cfg, dry_run=args.dry_run)
+    if args.toml:
+        from . import configmove
+        return configmove.run(Path(cfg.root), dry_run=args.dry_run)
     moved, line = scaffold.migrate_instructions(Path(cfg.root), args.dry_run)
     print(('(' + t('dry run') + ') ' if args.dry_run and moved else '') + line)
     if not moved and (Path(cfg.root) / scaffold.INSTRUCTIONS).is_file():
@@ -1764,6 +1780,9 @@ def pending_updates(cfg) -> tuple:
     def add(key, args, label, detail=''):
         updates.append({'key': key, 'args': args, 'label': label, 'detail': detail})
 
+    from . import configmove
+    if configmove.old_file(root):
+        add('config', ['--toml'], t('Turn octavo.config.py into octavo.toml'))
     if scaffold.migrate_instructions(root, dry_run=True)[0]:
         add('instructions', [], t('Move the rules from CLAUDE.md to AGENTS.md'))
     moves, _ = relocate.plan(cfg)
@@ -1846,7 +1865,7 @@ def cmd_init(args) -> int:
     rc = scaffold.init(Path(args.dir), lang=args.lang, force=args.force,
                        example=args.example, parts=parts, engine=args.engine)
     if rc == 0 and args.env and 'analysis' in parts:
-        return _env_after(Path(args.dir) / 'octavo.config.py')
+        return _env_after(configmod.resolve(args.dir))
     return rc
 
 
@@ -1861,9 +1880,9 @@ def cmd_new(args) -> int:
     kw = dict(force=args.force, example=args.example, appendix=args.appendix, tex=args.tex,
               engine=args.engine, lang=args.lang)
     if not args.json:
-        rc = scaffold.new(Path(args.config), args.kind, args.name, **kw)
+        rc = scaffold.new(configmod.resolve(args.config), args.kind, args.name, **kw)
         if rc == 0 and args.env and args.kind == 'analysis':
-            return _env_after(Path(args.config))
+            return _env_after(configmod.resolve(args.config))
         return rc
     # 拡張機能用: 作ったもの・開くファイル・止まった理由を JSON で。パスは CLI が決める
     import contextlib
@@ -1872,7 +1891,7 @@ def cmd_new(args) -> int:
     made: list = []
     err = io.StringIO()
     with contextlib.redirect_stderr(err):
-        rc = scaffold.new(Path(args.config), args.kind, args.name, quiet=True, made=made, **kw)
+        rc = scaffold.new(configmod.resolve(args.config), args.kind, args.name, quiet=True, made=made, **kw)
     opened = None
     if rc == 0:
         cfg = configmod.load(args.config)
@@ -1908,8 +1927,8 @@ def cmd_reference_docx(args) -> int:
     make_reference_docx(dest)
     print(t('Wrote {path}. Open it in Word, set up the styles (Heading 1, Body '
             'Text, Table Caption and so on), then write this in '
-            'octavo.config.py:', path=dest)
-          + f"\n  'docx_reference': '{dest.name}',")
+            'octavo.toml:', path=dest)
+          + f'\n  docx_reference = "{dest.name}"')
     return 0
 
 
@@ -2037,9 +2056,7 @@ def cmd_release(args) -> int:
 def cmd_template(args) -> int:
     """ひな型の一覧・コピー・同梱との差分（上書きの仕組みは tmpl.py）。"""
     from . import tmpl
-    cp = Path(args.config).resolve()
-    if cp.is_dir():
-        cp = cp / 'octavo.config.py'
+    cp = configmod.resolve(args.config)
     root = cp.parent if cp.is_file() else None
     try:
         name = tmpl.check_name(args.name) if args.name else None
@@ -2094,7 +2111,7 @@ def cmd_template(args) -> int:
         elif root is not None:
             dest = tmpl.project_dir(root) / name
         else:
-            print(t('not inside a project (no octavo.config.py here) — '
+            print(t('not inside a project (no octavo.toml here) — '
                     'add --user to copy it for all your projects'), file=sys.stderr)
             return 1
         if dest.exists() and not args.force:
@@ -2137,7 +2154,7 @@ def copy_word_template(args, root) -> int:
     elif root is not None:
         dest = tmpl.project_dir(root) / WORD_TEMPLATE
     else:
-        print(t('not inside a project (no octavo.config.py here) — '
+        print(t('not inside a project (no octavo.toml here) — '
                 'add --user to copy it for all your projects'), file=sys.stderr)
         return 1
     if dest.exists() and not args.force:
@@ -2209,8 +2226,8 @@ def make_parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest='cmd', required=True)
 
     def with_config(p):
-        p.add_argument('--config', '-c', default='octavo.config.py',
-                       help=t('where octavo.config.py is (default: here)'))
+        p.add_argument('--config', '-c', default=None,
+                       help=t('the settings file, octavo.toml, or its folder (default: here)'))
         return p
 
     p = with_config(sub.add_parser('build', help=t('build the manuscripts')))
@@ -2262,6 +2279,11 @@ def make_parser() -> argparse.ArgumentParser:
     p = with_config(sub.add_parser('documents', help=t('list the registered manuscripts')))
     p.add_argument('--json', action='store_true', help=t('machine-readable JSON'))
     p.set_defaults(func=cmd_documents)
+
+    p = with_config(sub.add_parser('preview-server', help=t(
+        'stay running for the VS Code preview: build on request, keeping Typst warm (JSON lines '
+        'on stdin/stdout)')))
+    p.set_defaults(func=cmd_preview_server)
 
     p = with_config(sub.add_parser('watch', help=t('watch the manuscripts and rebuild')))
     p.add_argument('documents', nargs='*')
@@ -2524,6 +2546,8 @@ def make_parser() -> argparse.ArgumentParser:
     p.add_argument('--helper', action='store_true',
                    help=t('replace analysis/octavo.R and octavo_helper.py with the current version, '
                           'unless you have edited them'))
+    p.add_argument('--toml', action='store_true',
+                   help=t('turn the old settings file octavo.config.py into octavo.toml'))
     p.add_argument('--allow-dirty', action='store_true',
                    help=t('go ahead even with uncommitted changes'))
     p.add_argument('--json', action='store_true',

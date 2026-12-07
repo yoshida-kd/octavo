@@ -79,8 +79,8 @@ export class BibCache {
         }
         this.configUri = configUri;
         const cwd = dirOf(configUri);
-        // -c は付けない。cwd を octavo.config.py のあるディレクトリにしてあるので
-        // CLI の既定（カレントの octavo.config.py）に任せる。configUri.fsPath は
+        // -c は付けない。cwd を octavo.toml のあるディレクトリにしてあるので
+        // CLI の既定（カレントの octavo.toml）に任せる。configUri.fsPath は
         // Windows 形式のことがあり、wsl.exe 越しにはそのままでは渡せないため。
         const result = await runCapture(cwd, ['checkbib', '--json']);
 

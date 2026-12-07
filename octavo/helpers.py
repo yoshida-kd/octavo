@@ -39,6 +39,7 @@ KNOWN = {
         '5675c81d4744a2466344bf7c683af120a1cc440b5463770290142d2737e01d81',
         'b3c5d4998bcae8227b267b79384089b342c813bbd4336bb37130b8ececa93f0d',
         '898e8a110bf74ef8cc784eb085fe14a82b583c43d0f14f04093f445795527568',
+        '59ef645e12b8c04913409430d05e57d04dffae7929faf4bf51654bca3055185b',
     },
     'octavo_helper.py': {
         '0a5639f2bf81edbd21e8eefe3fa054bd6a18c273f130643936de8639ca113626',
@@ -47,11 +48,12 @@ KNOWN = {
         '95f56c74ea49aecccdace560bddd7f89e2ac02e260f246faf9112b237c4f0182',
         '76da57c5a97e34d98b2c7f37f4fe8d3ed17f5695d8b144eee677c3b24dc14b67',
         'a621626a860c66354ccadc203ea12a88edc811d44ff03ac5efaba84fbf97f623',
+        'bdc64aef8c2c55b52184de34a51859e89faa0340cb5f8433e69ce0bb8d2c4660',
     },
 }
 
 # 数値を results/、図表を figures/・tables/ に書いていたころの版。今の版は
-# octavo.config.py の置き場（既定は assets/）に書くので、置き換えると書き出し先が変わる。
+# 設定の置き場（既定は assets/）に書くので、置き換えると書き出し先が変わる。
 WROTE_TO_RESULTS = {
     '1fc41a6eb0352a9317a6c440e427d984e35d4ddf8de331f048bc8c779ca59634',
     '25658298bf8045b4a845d375b8f9cc931756b8c43ca50244b7100db82b98d8dc',
@@ -131,7 +133,7 @@ def run(cfg, dry_run: bool = False) -> int:
             print(line)
             if h.moves_outputs:
                 print('  ' + t('note: the old copy wrote values to results/ and figures and tables to '
-                               'figures/ and tables/; the current one writes where octavo.config.py '
+                               'figures/ and tables/; the current one writes where octavo.toml '
                                'says (assets/ unless set)'))
             if not dry_run:
                 h.path.parent.mkdir(parents=True, exist_ok=True)

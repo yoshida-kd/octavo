@@ -17,7 +17,7 @@ refs/             (make it when needed) material from elsewhere (codebooks, ques
 notes/            (make it when needed) things you wrote (reading, referee, working notes). never part of the manuscript
 literature/       the bibliography (literature.bib; `bib_file`) and what Priorwork delivers. **The reference manager (e.g. Zotero) is the source of truth** (its export overwrites it)
 templates/        this project's own versions of Octavo's templates (absent = the bundled ones; octavo template list)
-octavo.config.py  this project's configuration (sources, styling, analysis registration)
+octavo.toml       this project's configuration (sources, styling, analysis registration)
 build/            generated output. **nothing here is written by hand; delete it freely**
 ```
 
@@ -51,12 +51,12 @@ shows how things are written (with the example analysis and bibliography it uses
   `main.typ` beside the manuscript if there is one, otherwise Octavo's built-in one.
   **A manuscript made of several class sessions says `sessions: true`** (one deck per session)
 - The title goes in the front matter (`title:`); don't write a `# Title` heading
-- `documents` and `analysis` in `octavo.config.py` pick up whole folders, so **they
+- `documents` and `analysis` in `octavo.toml` pick up whole folders, so **they
   need no editing** — but a file placed elsewhere is not picked up
 - To remove a manuscript, delete its folder
 - Settings that change per journal or talk (`csl`, `outputs`, limits such as
   `word_limit`, `slides_*`) go **at the top of that manuscript**; anything not
-  written there follows `octavo.config.py` (`octavo config --doc <name>` lists and changes them)
+  written there follows `octavo.toml` (`octavo config --doc <name>` lists and changes them)
 - A page break is `\newpage` on a line of its own; a slide break is `\newslide` (`\newslide{Title}`)
 
 # Rules
@@ -70,11 +70,11 @@ written by hand, so the whole directory can be deleted (git does not track it).
 
 ## The reference manager owns the .bib
 
-The `.bib` (`bib_file` in `octavo.config.py`; `literature/literature.bib` in a new project, `literature.bib` in an older one) is exported from the reference manager (e.g. Zotero), and the next export
+The `.bib` (`bib_file` in `octavo.toml`; `literature/literature.bib` in a new project, `literature.bib` in an older one) is exported from the reference manager (e.g. Zotero), and the next export
 **overwrites the file wholesale**, so hand-edits are lost. Fix bibliographic errors there.
 
 - `octavo check cites` — are the cited keys in the `.bib`, and is the `.bib` well-formed
-- Findings you've decided not to fix go in `bib_accepted` in `octavo.config.py`, with a reason
+- Findings you've decided not to fix go in `bib_accepted` in `octavo.toml`, with a reason
 
 ## Figures, tables, equations and sections are referred to by label, not number
 
@@ -369,10 +369,10 @@ for you to judge.
 - **Never hand-edit the `.bib`** (`literature/literature.bib`) (fix it in the reference manager).
 - Never dump `octavo check lint` findings into `lint_accepted` without checking them.
   That list is only for things you have decided are not results.
-- **Never put a manuscript outside the places `octavo new` uses** (`octavo.config.py` won't pick it up).
+- **Never put a manuscript outside the places `octavo new` uses** (`octavo.toml` won't pick it up).
 - **Don't delete an `octavo:example` mark without replacing the content.** The mark
   records that a passage is still an example; it goes when the content does.
-- Don't invent new keys in `octavo.config.py` — unknown keys are warned about at startup.
+- Don't invent new keys in `octavo.toml` — unknown keys are warned about at startup.
 
 # When something is wrong
 

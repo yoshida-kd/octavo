@@ -21,52 +21,28 @@
 //    octavo.pagebreak     "section"（`#` ごとに改ページ）か none。回の区切り
 //                         （#octavo-session）では常に改ページする
 //
-//  和文の組み方は、日本語 LaTeX の標準クラス jsarticle（奥村晴彦氏、jsclasses.dtx）
-//  を基準にしている。値の出どころ（jsarticle の 11pt は 10pt の設計を \mag で
-//  1.095 倍にしたもの）:
-//    行送り     10pt の本文に 16pt（1.6 倍）。11pt（\mag 1.095）なら 17.52pt
-//    本文の幅   紙幅の 0.76 倍を超えない全角幅の整数倍
-//    本文の行数 (紙の高さ×0.83 − 10pt − headsep − footskip − topskip) ÷ 行送り の切り捨て
-//               （footskip は紙の高さの 0.03367 倍、topskip は 1.38 全角、
-//               headsep = footskip − topskip。いずれも拡大前の設計の値）
-//    上の余白   (紙の高さ − 本文の高さ − 10pt − headsep − footskip) ÷ 2 + headheight(20pt) + headsep
-//    段落       字下げ 1 全角、段落の間は空けない（見出しの直後の段落も字下げする）
-//    太字       和文はゴシック（\bfseries が和文ではゴシックになるのと同じ）
-//  書体は jsarticle と違う: 本文も明朝ではなくゴシック（BIZ UDゴシック）。線の太さが均一で、
-//  読みに困難のある読み手にも、画面で読む人にも読みやすい
-//    見出し     節は \Large（1.4 倍）、小節は \large（1.2 倍）、小小節は本文の大きさ。
-//               どれも前に 1 行、節・小節は後ろに半行。ゴシック（\headfont）
-//    箇条書き   1 段目の字下げは 3 全角（leftmargini）
-//  jsarticle との違い（Typst で再現しないもの・変えたもの）:
-//    - 和文の文字の大きさ。jsarticle の和文は公称の 0.962 倍（11pt で約 10.5pt）だが、
-//      Typst は和文も欧文も同じ大きさで組むので 11pt。そのぶん本文の幅は同じまま
-//      1 行の字数が少ない（jsarticle 11pt の 42 字に対して 40 字）
-//    - 和欧文間の空き（四分）と約物の詰めは Typst の既定（cjk-latin-spacing）に任せる
-//    - 句読点（「，．」か「、。」か）は原稿に書いたとおりに出す
-//    - 表紙は独立した 1 ページ、目次はローマ数字のページ、本文は 1 から
+//  講義ノートの体裁（Octavo 自身の値。LaTeX の出力とは揃えない）。はじめは日本語 LaTeX の
+//  jsarticle（11pt）を参考に決めた。11pt での版面:
+//    行送り     文字の 1.6 倍（17.6pt）
+//    本文の幅   440pt（40 字）。左右は紙の中央に
+//    行数       36 行。1行目の基準線は紙の上端から 120pt
+//    段落       字下げ 1 全角（英語は 1.5em）、段落の間は空けない
+//    書体       本文もゴシック（BIZ UDゴシック）。線の太さが均一で、読みに困難のある読み手にも、
+//               画面で読む人にも読みやすい。太字はゴシックの太字
+//    見出し     節は 1.4 倍、小節は 1.2 倍、小小節は本文の大きさ。どれも前に 1 行、節・小節は
+//               後ろに半行
+//    図・表     上下は 0.75 行、図とキャプションのあいだは 0.3 行
+//    表紙は独立した 1 ページ、目次はローマ数字のページ、本文は 1 から
+//  文字の大きさ（fontsize）を変えても同じ決まり: 行送りは 1.6 倍、1 行の字数は 440pt に入るだけ、
+//  行数は 1 行目から 630pt に入るだけ
 // =====================================================================
 
 #let ja = octavo.lang == "ja"
 #let size = octavo.fontsize
-// jsarticle の \mag にあたる倍率（設計は 10pt）。jsarticle のオプションの表の値
-// （11pt は 1.1 ではなく 1.095）。表にない大きさは比で
-#let mags = ("9pt": 0.913, "10pt": 1.0, "11pt": 1.095, "12pt": 1.2, "14pt": 1.44)
-#let mag = mags.at(repr(size), default: size / 10pt)
-
-// ---- 版面（jsarticle の式。設計の値に mag を掛けて実寸にする）------------------
-#let ph = 297mm / mag                         // 設計上の紙の高さ
-#let pw = 210mm / mag
-#let zw-design = 9.62216pt                    // 設計上の全角幅（ltjsarticle の和文 0.962216 倍）
-#let footskip = 0.03367 * ph
-#let topskip = 1.38 * zw-design
-#let headsep = footskip - topskip
-#let lines = calc.floor((0.83 * ph - 10pt - headsep - footskip - topskip) / 16pt)
-#let text-height = lines * 16pt + topskip
-#let top-d = (ph - text-height - 10pt - headsep - footskip) / 2 + 20pt + headsep
-// 本文の幅: jsarticle の幅（紙幅の 0.76 倍を全角の整数倍に切り捨て）を、Typst の全角
-// （= 文字の大きさ）の整数倍に切り捨てる
-#let width = calc.floor(calc.floor(0.76 * pw / zw-design) * zw-design * mag / size) * size
-#let pitch = 16pt * mag                       // 行送り（10pt の設計で 16pt）
+#let pitch = 1.6 * size                                 // 行送り
+#let width = calc.floor(440pt / size) * size           // 本文の幅: 440pt に入る全角の数
+#let lines = calc.floor((630pt - size) / pitch) + 1     // 行数: 1 行目から 630pt に入るだけ
+#let first-baseline = 120pt                             // 1 行目の基準線（紙の上端から）
 
 // 1 行の箱を文字の大きさちょうど（1 全角）にして、行の間（leading）で行送りを決める。
 // 欧文の既定（字の上端＝大文字の高さ）のままだと、和文の行送りが字によってぶれる
@@ -76,12 +52,13 @@
 #set par(justify: true, leading: pitch - size, spacing: pitch - size,
          first-line-indent: (amount: if ja { 1em } else { 1.5em }, all: ja))
 
-#let margin-top = top-d * mag + (topskip * mag - 0.88 * size)
+// 上の余白は 1 行目の字の上端まで、下の余白は最後の行の字の下端（+0.5pt）から
+#let margin-top = first-baseline - 0.88 * size
 #set page(
   paper: "a4",
   margin: (x: (210mm - width) / 2, top: margin-top,
            bottom: 297mm - margin-top - (lines - 1) * pitch - size - 0.5pt),
-  footer-descent: footskip * mag - 0.88 * size,
+  footer-descent: 18pt,
   numbering: none,
 )
 
@@ -115,14 +92,13 @@
 #set terms(hanging-indent: 1.5em)
 #set table(inset: 6pt, stroke: none)
 #show figure.where(kind: table): set figure.caption(position: top)
-// 図・表の上下の空きは jsarticle の \intextsep（12pt）、図とキャプションのあいだは
-// \abovecaptionskip（5pt。表は上のキャプションと表のあいだ、\belowcaptionskip）。
+// 図・表の上下の空きは 0.75 行、図とキャプションのあいだは 0.3 行（表はキャプションが上）。
 // 事例・論点などのブロック（独自の kind の figure）には付けない。出典の注
 // （figure-note）を付けた図は、図・キャプション・注のまとまりの上下に付ける
 // （crossref.typ の octavo-figure-group が octavo-float-sep を読む）
-#let float-sep = 12pt * mag
+#let float-sep = 0.75 * pitch
 #state("octavo-float-sep", none).update(float-sep)
-#set figure(gap: 5pt * mag)
+#set figure(gap: 0.3 * pitch)
 #show figure: it => if it.kind in (image, table) {
   context if state("octavo-in-figure-group", false).get() { it }
     else { block(above: float-sep, below: float-sep, it) }

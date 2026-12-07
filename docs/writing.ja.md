@@ -230,12 +230,10 @@ Count: `(?i)\b(may|might|perhaps|possibly)\b` per paragraph > 2
 選ばなければ、見つかったパックをすべて使う。選ぶときは**一般的なものから順に**並べる。食い違えば後ろの
 ものが勝つ。パックの `extends` は、そのパックの前に自動で入る。
 
-プロジェクト全体には `octavo.config.py` に:
+プロジェクト全体には `octavo.toml` に:
 
-```python
-CONFIG = {
-    'writing': ['general', 'field'],
-}
+```toml
+writing = ["general", "field"]
 ```
 
 その原稿だけには、原稿の冒頭に:
@@ -344,10 +342,8 @@ octavo writing --file docs/my-paper/my-paper.md --line 120 --print
 git -C ~/projects/writing tag academic-en@v1
 ```
 
-```python
-CONFIG = {
-    'writing': ['academic-en@v1', 'field'],
-}
+```toml
+writing = ["academic-en@v1", "field"]
 ```
 
 `academic-en@v1` は、パックのあるリポジトリのタグ `academic-en@v1`（なければタグか commit の `v1`）の

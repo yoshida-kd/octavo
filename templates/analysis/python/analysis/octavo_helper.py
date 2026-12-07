@@ -62,14 +62,14 @@ def ov_root() -> Path:
         return Path(e).resolve()
     d = Path.cwd().resolve()
     for p in (d, *d.parents):
-        if (p / 'octavo.config.py').exists():
+        if (p / 'octavo.toml').exists() or (p / 'octavo.config.py').exists():
             return p
     return d
 
 
 def ov_input(name: str, path: str | None = None) -> Path:
     """A file in an input: a folder (often another project) declared under `inputs` in
-    octavo.config.py, as in 'inputs': {'prep': '../survey-prep'}.
+    octavo.toml, as in [inputs] prep = "../survey-prep".
 
         d = pd.read_csv(ov_input("prep", "data/derived/panel.csv"))
 
@@ -96,11 +96,11 @@ def ov_input(name: str, path: str | None = None) -> Path:
                 pass
     if not d:
         raise LookupError(f"ov_input: no input named '{name}'. Declare it under inputs in "
-                          f"octavo.config.py, or set {env} to its folder.")
+                          f"octavo.toml, or set {env} to its folder.")
     folder = Path(d)
     if not folder.is_dir():
         raise FileNotFoundError(f"ov_input: the folder of input '{name}' is not there: {d}\n"
-                                f"  Set {env} to where it is, or fix inputs in octavo.config.py.")
+                                f"  Set {env} to where it is, or fix inputs in octavo.toml.")
     if path is None:
         return folder.resolve()
     f = folder / path
@@ -110,7 +110,7 @@ def ov_input(name: str, path: str | None = None) -> Path:
 
 
 def ov_dir(kind: str = 'values') -> Path:
-    """Where to write. octavo passes it in environment variables (values_dir in octavo.config.py
+    """Where to write. octavo passes it in environment variables (values_dir in octavo.toml
     and so on). When Quarto renders directly, it is under the default place, assets/."""
     env = {'values': 'OCTAVO_VALUES_DIR', 'figures': 'OCTAVO_FIGURE_DIR',
            'tables': 'OCTAVO_TABLE_DIR'}
@@ -325,7 +325,7 @@ def ov_style() -> None:
 def ov_figure(x, name: str, width: float | None = None, height: float | None = None,
               dpi: int = 300, formats=('pdf', 'png')):
     """Save a figure in assets/figures/. By default it writes both .pdf (for Typst and LaTeX) and
-    .png (for Word), so figure_ext in octavo.config.py works as it is.
+    .png (for Word), so figure_ext in octavo.toml works as it is.
 
     x       a matplotlib Figure, a plotnine ggplot, or a function that draws
             (on matplotlib.pyplot; a new figure is made before calling it)

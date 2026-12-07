@@ -31,17 +31,20 @@
 \setlength{\droptitle}{-2.2\baselineskip}
 \pretitle{\begin{center}\large\bfseries}
 \posttitle{\end{center}\vspace{-0.6\baselineskip}}
-\postauthor{\end{center}\vspace{-0.8\baselineskip}}
+\postauthor{\end{tabular}\par\end{center}\vspace{-0.8\baselineskip}}
 \postdate{\end{center}\vspace{-0.6\baselineskip}}
 
 % ---- 図表 -------------------------------------------------------------
 \usepackage{caption}
 \captionsetup{font=small,labelfont=bf,skip=4pt}
 \usepackage{adjustbox}
-\let\oldtabular\tabular
-\let\endoldtabular\endtabular
-\renewenvironment{tabular}{\adjustbox{max width=\linewidth}\bgroup\oldtabular}
-                          {\endoldtabular\egroup}
+% 縮めるのは表の浮動体（table）の中だけ。全体で包むと、表題の著者欄（ltjsarticle は tabular で組む）が壊れる
+\usepackage{etoolbox}
+\AtBeginEnvironment{table}{%
+  \let\oldtabular\tabular
+  \let\endoldtabular\endtabular
+  \renewenvironment{tabular}{\adjustbox{max width=\linewidth}\bgroup\oldtabular}
+                            {\endoldtabular\egroup}}
 \newcommand{\inputtable}[1]{\IfFileExists{#1.tex}{\input{#1}}{\textbf{[表が見つからない: #1]}}}
 
 % ---- 書き込み欄 -------------------------------------------------------

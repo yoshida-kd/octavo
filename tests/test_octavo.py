@@ -12,6 +12,8 @@ from __future__ import annotations
 import ast
 import argparse
 import contextlib
+import difflib
+import importlib.util
 import io
 import json
 import os
@@ -22,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import tomllib
 import time
 import unittest
 import unittest.mock
@@ -66,12 +69,12 @@ def make_project(dest: Path, docs=(('paper', 'paper'),), lang: str = 'ja',
     legacy=False は今の init のまま（docs/<名前>/<名前>.md）。
     """
     scaffold.init(dest, lang=lang, quiet=True, **kw)
-    cfg = dest / 'octavo.config.py'
+    cfg = dest / 'octavo.toml'
     if legacy:
         text = cfg.read_text(encoding='utf-8')
-        text = re.sub(r"        'docs': \{\n            'src': 'docs/\*/',\n        \},\n", '', text)
+        text = text.replace('[documents.docs]\nsrc = "docs/*/"\n', '')
         # 前からのプロジェクトは書誌がルートの literature.bib
-        text = text.replace("'bib_file': 'literature/literature.bib'", "'bib_file': 'literature.bib'")
+        text = text.replace('bib_file = "literature/literature.bib"', 'bib_file = "literature.bib"')
         cfg.write_text(text, encoding='utf-8')
         if (dest / 'literature/literature.bib').is_file():
             (dest / 'literature/literature.bib').replace(dest / 'literature.bib')
@@ -82,6 +85,23 @@ def make_project(dest: Path, docs=(('paper', 'paper'),), lang: str = 'ja',
         scaffold.new(cfg, kind, name, quiet=True, example=example,
                      appendix=example and kind == 'paper')
     return dest
+
+
+def add_config(path: Path, **values) -> Path:
+    """octavo.toml の最上位に値を足す（表より前に書く。TOML の決まり）。"""
+    from octavo import tomlio
+    lines = ''.join(f'{k} = {tomlio.value(v)}\n' for k, v in values.items())
+    path.write_text(lines + path.read_text(encoding='utf-8'), encoding='utf-8')
+    return path
+
+
+def write_config(folder: Path, text: str, encoding: str = 'utf-8') -> Path:
+    """`CONFIG = {…}`（Python の値の書き方）を octavo.toml にして書く。テストを短く書くため。"""
+    from octavo import tomlio
+    values = ast.literal_eval(text.split('=', 1)[1].strip())
+    path = Path(folder) / 'octavo.toml'
+    path.write_text(tomlio.dumps(values), encoding=encoding)
+    return path
 
 
 ALL_KINDS = (('paper', 'paper'), ('slides', 'slides'), ('lecture', '講義'))
@@ -374,7 +394,7 @@ class TheoremBlocksBuilt(unittest.TestCase):
         self.d = Path(tempfile.mkdtemp())
         make_project(self.d / 'p', docs=(('lecture', 'notes'),), example=False, analysis=False)
         (self.d / 'p/lectures/notes.md').write_text(self.BODY, encoding='utf-8')
-        self.cfg = config.load(self.d / 'p/octavo.config.py')
+        self.cfg = config.load(self.d / 'p/octavo.toml')
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -495,7 +515,7 @@ class TheoremBlocksBuilt(unittest.TestCase):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             code = cli.main(['extract', 'notes', '--json', '--offline',
-                             '-c', str(self.d / 'p/octavo.config.py')])
+                             '-c', str(self.d / 'p/octavo.toml')])
         res = json.loads(buf.getvalue().strip().split('\n')[-1])
         self.assertEqual(code, 0)
         self.assertTrue(res['ok'])
@@ -503,7 +523,7 @@ class TheoremBlocksBuilt(unittest.TestCase):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             code = cli.main(['extract', 'notes', '--json', '--offline', '-s', 'nope',
-                             '-c', str(self.d / 'p/octavo.config.py')])
+                             '-c', str(self.d / 'p/octavo.toml')])
         res = json.loads(buf.getvalue().strip().split('\n')[-1])
         self.assertFalse(res['ok'])
         self.assertIn('nope', res['error'])
@@ -520,10 +540,7 @@ class TheoremBlocksBuilt(unittest.TestCase):
     @unittest.skipUnless(HAVE_PANDOC, 'pandoc が要る')
     def test_theorem_envs_in_the_config_does_not_crash_the_build(self):
         # 表示用の tag() をローカル変数が隠して、theorem_envs を書くと build が落ちていた
-        cp = self.d / 'p/octavo.config.py'
-        cp.write_text(cp.read_text(encoding='utf-8').replace(
-            "CONFIG = {", "CONFIG = {\n    'theorem_envs': {'case': '事例', 'nb': '注意'},", 1),
-            encoding='utf-8')
+        cp = add_config(self.d / 'p/octavo.toml', theorem_envs={'case': '事例', 'nb': '注意'})
         self.cfg = config.load(cp)
         self.assertIn('\\begin{question}', self.out('latex'))
         self.assertIn('#octavo-theorem', self.out('typst'))
@@ -671,7 +688,7 @@ class SlideMarks(unittest.TestCase):
 
                 本文。
                 """), encoding='utf-8')
-            cfg = config.load(d / 'p/octavo.config.py')
+            cfg = config.load(d / 'p/octavo.toml')
             r = build.build_one(cfg, cfg.document('notes-one'), 'typst-slides', offline=True)
             self.assertTrue(r.ok, '\n'.join(r.report))
             typ = r.outputs[0].read_text(encoding='utf-8')
@@ -715,10 +732,9 @@ class AnalysisHeader(unittest.TestCase):
         d = Path(tempfile.mkdtemp())
         try:
             scaffold.init(d / 'p', lang='ja', quiet=True)
-            cp = d / 'p/octavo.config.py'
+            cp = d / 'p/octavo.toml'
             text = cp.read_text(encoding='utf-8').replace(
-                "'author': '著者名',", "'author': '著者名', 'affiliation': '所属', "
-                "'email': 'a@example.org',")
+                'author = "著者名"\n', 'author = "著者名"\naffiliation = "所属"\nemail = "a@example.org"\n')
             cp.write_text(text, encoding='utf-8')
             scaffold.new(cp, 'analysis', 'model', quiet=True)
             qmd = (d / 'p/analysis/model.qmd').read_text(encoding='utf-8')
@@ -813,6 +829,20 @@ class MissingCitations(unittest.TestCase):
         self.assertEqual(out, 'A (#strong[gone?]) and Yamada (#link(<ref-there>)[2021]) '
                               'and x\\]y [b].')
         self.assertEqual(gone, ['gone', 'x_y'])
+
+    def test_keys_pandoc_writes_as_label_strings(self):
+        # DOI の `/` のように <…> に書けない文字を含むキー（Priorwork の印 @PRIORWORK:<DOI>）
+        typ = ('\\(#link(label("ref-PRIORWORK:10.1093/jopart/muy069"))'
+               '[#strong[PRIORWORK:10.1093/jopart/muy069?]]) and '
+               '#link(label("ref-a/b"))[2020] and #link(label("ref-q\\"x"))[#strong[q?]].')
+        out, gone = MissingCitations.fix(typ, {'a/b': {}})
+        self.assertEqual(out, '\\(#strong[PRIORWORK:10.1093/jopart/muy069?]) and '
+                              '#link(label("ref-a/b"))[2020] and #strong[q?].')
+        self.assertEqual(gone, ['PRIORWORK:10.1093/jopart/muy069', 'q"x'])
+        out, gone = MissingCitations.fix(
+            '#cite(label("PRIORWORK:10.1/x"), form: "prose") and #cite(label("a/b")).',
+            {'a/b': {}}, native=True)
+        self.assertEqual(out, '#strong("PRIORWORK:10.1/x?") and #cite(label("a/b")).')
 
     def test_nothing_changes_when_all_are_there(self):
         typ = 'A #link(<ref-a>)[2020] and @fig-x in raw Typst and #cite(<b>).'
@@ -985,8 +1015,8 @@ class ConfigAndDocuments(unittest.TestCase):
         shutil.rmtree(self.d, ignore_errors=True)
 
     def write(self, body: str) -> config.Config:
-        (self.d / 'octavo.config.py').write_text('CONFIG = ' + body, encoding='utf-8')
-        return config.load(self.d / 'octavo.config.py')
+        write_config(self.d, 'CONFIG = ' + body, encoding='utf-8')
+        return config.load(self.d / 'octavo.toml')
 
     def test_defaults_and_paths(self):
         (self.d / 'draft.md').write_text('# x\n', encoding='utf-8')
@@ -1115,10 +1145,10 @@ class CheckbibReport(unittest.TestCase):
         (self.d / 'draft.md').write_text(
             '# t\n\n@smith2003 と @missingkey1234 を引く。\n', encoding='utf-8')
         (self.d / 'literature.bib').write_text(BIB, encoding='utf-8')
-        (self.d / 'octavo.config.py').write_text(
+        write_config(self.d, 
             "CONFIG = {'draft': 'draft.md', 'bib_file': 'literature.bib'}",
             encoding='utf-8')
-        self.cfg = config.load(self.d / 'octavo.config.py')
+        self.cfg = config.load(self.d / 'octavo.toml')
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -1141,7 +1171,7 @@ class CheckbibReport(unittest.TestCase):
     def test_run_json_exit_code_reflects_missing(self):
         self.assertEqual(check.run_json(self.cfg), 1)
         (self.d / 'draft.md').write_text('@smith2003\n', encoding='utf-8')
-        cfg2 = config.load(self.d / 'octavo.config.py')
+        cfg2 = config.load(self.d / 'octavo.toml')
         self.assertEqual(check.run_json(cfg2), 0)
 
 
@@ -1205,25 +1235,20 @@ class Registry(unittest.TestCase):
 class Packaging(unittest.TestCase):
     """clone して使っても pip で入れても、同梱物が見つかること。
 
-    wheel では `templates/` と `config.example*.py` が
+    wheel では `templates/` と `config.example*.toml` が
     `octavo/` の下に取り込まれる（pyproject.toml の force-include）。
     ルート直下に同梱物を足したら、そこにも足すこと——
     `test_every_bundled_resource_is_in_the_wheel` がそれを見張る。
     """
 
     def pyproject(self) -> dict:
-        # tomllib は 3.11 から。requires-python は 3.10 以上なので、
-        # 設定を読むテストだけ 3.10 では飛ばす。
-        tomllib = __import__('tomllib') if sys.version_info >= (3, 11) else None
-        if tomllib is None:
-            self.skipTest('tomllib がない（Python 3.10）')
         with open(ROOT / 'pyproject.toml', 'rb') as fh:
             return tomllib.load(fh)
 
     def test_repo_layout_is_found(self):
         self.assertTrue((paths.templates_dir() / 'analysis/common/analysis/octavo.R').exists())
         self.assertTrue(paths.example_config().exists())
-        self.assertTrue(paths.example_config('ja').name.endswith('.ja.py'))
+        self.assertTrue(paths.example_config('ja').name.endswith('.ja.toml'))
         self.assertIsNotNone(paths.setup_script())
 
     def test_installed_layout_falls_back_into_the_package(self):
@@ -1233,7 +1258,7 @@ class Packaging(unittest.TestCase):
                 self.assertEqual(paths.templates_dir(),
                                  paths.PKG / 'templates')
                 self.assertEqual(paths.example_config(),
-                                 paths.PKG / 'config.example.py')
+                                 paths.PKG / 'config.example.toml')
                 self.assertIsNone(paths.setup_script())
 
     def test_csl_cache_is_writable_wherever_it_lands(self):
@@ -1265,7 +1290,7 @@ class Packaging(unittest.TestCase):
             self.assertTrue((ROOT / src).exists(), f'{src} がない')
             self.assertTrue(dest.startswith('octavo/'),
                             f'{dest} はパッケージの外')
-        for name in ('templates', 'config.example.py', 'config.example.ja.py'):
+        for name in ('templates', 'config.example.toml', 'config.example.ja.toml'):
             self.assertIn(name, inc, f'{name} が wheel に入らない')
 
 
@@ -1280,7 +1305,7 @@ class DocSettings(unittest.TestCase):
         self.d = Path(tempfile.mkdtemp())
         self.root = make_project(self.d / 'p', docs=(('paper', 'mine'), ('slides', 'deck')),
                                  example=False)
-        self.cfgp = self.root / 'octavo.config.py'
+        self.cfgp = self.root / 'octavo.toml'
         self.paper = self.root / 'papers/mine/paper.md'
         self.deck = self.root / 'slides/deck.md'
 
@@ -1379,7 +1404,7 @@ class ZoteroCollectionSetting(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         make_project(self.d / 'p')
-        self.path = self.d / 'p' / 'octavo.config.py'
+        self.path = self.d / 'p' / 'octavo.toml'
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -1402,7 +1427,7 @@ class ZoteroCollectionSetting(unittest.TestCase):
         self.assertIsNone(config.load(self.path)['zotero_collection'])
         self.assertIsNone(self.pull())                                  # 無ければライブラリ全体
         confedit.set_value(self.path, 'zotero_collection', 'Make or buy')
-        self.assertIn("    'zotero_collection': 'Make or buy',\n", self.path.read_text(encoding='utf-8'))
+        self.assertIn('\nzotero_collection = "Make or buy"\n', self.path.read_text(encoding='utf-8'))
         self.assertEqual(config.load(self.path)['zotero_collection'], 'Make or buy')
         self.assertEqual(self.pull(), 'Make or buy')
         self.assertEqual(self.pull('--collection', 'Other'), 'Other')   # 指定すればそちら
@@ -1625,7 +1650,7 @@ class Translations(unittest.TestCase):
         self.d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.d, ignore_errors=True)
         self.root = make_project(self.d / 'p', docs=(('paper', 'pp'),), legacy=False)
-        self.cfgp = self.root / 'octavo.config.py'
+        self.cfgp = self.root / 'octavo.toml'
         self.main = self.root / 'docs/pp/pp.md'
 
     def add(self, lang='en'):
@@ -1650,8 +1675,8 @@ class Translations(unittest.TestCase):
     def test_the_main_manuscript_can_be_english(self):
         root = make_project(self.d / 'q', docs=(('paper', 'pp'),), lang='en', legacy=False)
         with contextlib.redirect_stdout(io.StringIO()):
-            scaffold.new(root / 'octavo.config.py', 'paper', 'pp', lang='ja')
-        cfg = config.load(root / 'octavo.config.py')
+            scaffold.new(root / 'octavo.toml', 'paper', 'pp', lang='ja')
+        cfg = config.load(root / 'octavo.toml')
         self.assertEqual(cfg.documents['pp.ja'].translation_of, 'pp')
         self.assertEqual(cfg.for_document(cfg.documents['pp.ja'])['reference_section_title'], '参考文献')
 
@@ -1826,7 +1851,7 @@ class AITasks(unittest.TestCase):
         no_refolio = unittest.mock.patch.object(ai, 'refolio', lambda: None)
         no_refolio.start()
         self.addCleanup(no_refolio.stop)
-        self.cfg = config.load(self.root / 'octavo.config.py')
+        self.cfg = config.load(self.root / 'octavo.toml')
 
     def run_task(self, task, path, **kw):
         job = self.ai.prepare(self.cfg, self.ai.tasks(self.root)[task], path, **kw)
@@ -1927,14 +1952,14 @@ class AITasks(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             rc = cli.main(['ai', 'run', 'summarize', str(self.root / 'docs/pp/pp.md'), '--json',
-                           '-c', str(self.root / 'octavo.config.py')])
+                           '-c', str(self.root / 'octavo.toml')])
         self.assertEqual(rc, 0)
         got = json.loads(out.getvalue())
         self.assertTrue(got['ok'])
         self.assertTrue(Path(got['output']).name, 'pp.summary.md')
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            cli.main(['ai', 'list', '--json', '-c', str(self.root / 'octavo.config.py')])
+            cli.main(['ai', 'list', '--json', '-c', str(self.root / 'octavo.toml')])
         names = {x['name'] for x in json.loads(out.getvalue())['tasks']}
         self.assertIn('ocr', names)
         ts = ROOT / 'vscode-extension/src/ai.ts'
@@ -1949,9 +1974,7 @@ class AITasks(unittest.TestCase):
             self.assertFalse(self.ai.check(self.cfg)['ok'])
 
     def test_a_bad_address_in_the_config_is_refused(self):
-        p = self.root / 'octavo.config.py'
-        p.write_text(p.read_text(encoding='utf-8').replace("CONFIG = {", "CONFIG = {\n    'ai_url': 'localhost:11434',", 1),
-                     encoding='utf-8')
+        p = add_config(self.root / 'octavo.toml', ai_url='localhost:11434')
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             config.load(p)
 
@@ -2105,17 +2128,14 @@ class SharedSettings(unittest.TestCase):
         root = make_project(self.d / 'p', docs=(('paper', 'pp'),), legacy=False)
         self.write('AI_URL=http://localhost:9/v1\nAI_MODEL=shared\nAI_TIMEOUT=30\nAI_ALLOW=gpu.lab, other\n'
                    'OCTAVO_AI_KEY=from-file\nAI_KEY=from-file\n')
-        cfg = config.load(root / 'octavo.config.py')
+        cfg = config.load(root / 'octavo.toml')
         with unittest.mock.patch.dict(os.environ, {'AI_URL': 'http://bare-env/v1', 'OCTAVO_AI_KEY': ''}):
             ep = ai.endpoint(cfg)
         self.assertEqual((ep.url, ep.model, ep.timeout, ep.allow, ep.key),
                          ('http://localhost:9/v1', 'shared', 30, ('gpu.lab', 'other'), None))
         self.assertEqual({k: v[1] for k, v in ai.settings(cfg).items()},
                          {'url': 'file', 'model': 'file', 'timeout': 'file', 'allow': 'file'})
-        p = root / 'octavo.config.py'
-        p.write_text(p.read_text(encoding='utf-8').replace(
-            "CONFIG = {", "CONFIG = {\n    'ai_url': 'http://lab:8000/v1',\n    'ai_allow': ['lab'],\n"
-            "    'ai_timeout': 99,", 1), encoding='utf-8')
+        p = add_config(root / 'octavo.toml', ai_url='http://lab:8000/v1', ai_allow=['lab'], ai_timeout=99)
         cfg = config.load(p)
         ep = ai.endpoint(cfg)
         # プロジェクトが勝つ。手元とみなすホストは足し合わせない
@@ -2213,7 +2233,7 @@ class ZoteroTidy(unittest.TestCase):
 
     def run_cli(self, *extra, write=None):
         from octavo import cli, confedit, zotero
-        cfgp = self.root / 'octavo.config.py'
+        cfgp = self.root / 'octavo.toml'
         confedit.set_value(cfgp, 'zotero_collection', 'Paper')
         confedit.set_value(cfgp, 'zotero_linked', 'Survey')
         if write is not None:
@@ -2230,7 +2250,7 @@ class ZoteroTidy(unittest.TestCase):
 
     def record_path(self):
         from octavo import cli
-        return cli.tidy_record_path(config.load(self.root / 'octavo.config.py'))
+        return cli.tidy_record_path(config.load(self.root / 'octavo.toml'))
 
     def record(self):
         return json.loads(self.record_path().read_text(encoding='utf-8'))
@@ -2244,7 +2264,7 @@ class ZoteroTidy(unittest.TestCase):
         src = root / 'docs/pp/pp.md'
         src.write_text(src.read_text(encoding='utf-8').replace('---\n', '---\nlang: ja\n', 1),
                        encoding='utf-8')
-        cfg = config.load(root / 'octavo.config.py')
+        cfg = config.load(root / 'octavo.toml')
         self.assertEqual(cfg['lang'], 'en')
         self.assertEqual(cli.main_lang(cfg), 'ja')
 
@@ -2294,6 +2314,29 @@ class ZoteroTidy(unittest.TestCase):
         self.assertEqual(sorted(self.reads), [('/collections', None), ('/deleted', 7), ('/items/top', 7)])
         self.assertEqual([x['key'] for x in second['add']], ['newone'])
         self.assertEqual(second['not_found'], ['wanted'])
+
+    def test_priorwork_marks_are_found_by_doi_and_near_keys_suggested(self):
+        """原稿の @PRIORWORK:<DOI> は、関連のコレクションの同じ DOI の文献として足す計画に入る。
+        見つからないキーに末尾だけ違うキーが Zotero にあれば、候補として出す。"""
+        src = next(self.root.glob('papers/*/paper.md'))
+        src.write_text(src.read_text(encoding='utf-8').replace(
+            'unlike @ghost.', 'unlike @ghost and @PRIORWORK:10.1093/jopart/muy069 and @hofstede1990.'),
+            encoding='utf-8')
+        h = self.item('H', 'lee2019', ['S'])
+        h['data']['DOI'] = 'https://doi.org/10.1093/JOPART/muy069'
+        j = self.item('J', 'hofstede1990a', ['S'])
+        self.items['S'] += [h, j]
+        code, got = self.run_cli()
+        self.assertEqual(code, 0, got)
+        added = {x['key']: x for x in got['add']}
+        self.assertEqual(added['lee2019'].get('mark'), 'PRIORWORK:10.1093/jopart/muy069')
+        self.assertEqual(added['lee2019']['to'], ['Paper / 02 はじめに'])
+        self.assertNotIn('PRIORWORK:10.1093/jopart/muy069', got['not_found'])
+        self.assertIn('hofstede1990', got['not_found'])
+        self.assertEqual(got['near'], {'hofstede1990': 'hofstede1990a'})
+        # 印で選んでも、その文献を書き換えられる
+        code, got = self.run_cli('--apply', write=True)
+        self.assertIn('lee2019', got['done'])
 
     def test_apply_needs_zotero_write(self):
         code, got = self.run_cli('--apply')
@@ -2383,7 +2426,7 @@ class ZoteroTidy(unittest.TestCase):
         def refuse(name, parent):
             self.created.append(name)
             raise zotero.WriteRefused('no write access')
-        cfgp = self.root / 'octavo.config.py'
+        cfgp = self.root / 'octavo.toml'
         from octavo import confedit
         confedit.set_value(cfgp, 'zotero_collection', 'Paper')
         confedit.set_value(cfgp, 'zotero_linked', 'Survey')
@@ -2397,7 +2440,7 @@ class ZoteroTidy(unittest.TestCase):
 
     def test_checkbib_points_at_tidy_for_a_missing_key(self):
         from octavo import confedit
-        cfgp = self.root / 'octavo.config.py'
+        cfgp = self.root / 'octavo.toml'
         (self.root / 'literature.bib').write_text('@article{kept,\n author={A, B}, title={T}, year={2020}}\n',
                                                   encoding='utf-8')
         out = io.StringIO()
@@ -2431,7 +2474,7 @@ class RPackageCheckCli(unittest.TestCase):
         from octavo import cli
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            code = cli.main(['analysis', *args, '--json', '-c', str(self.root / 'octavo.config.py')])
+            code = cli.main(['analysis', *args, '--json', '-c', str(self.root / 'octavo.toml')])
         return code, json.loads(out.getvalue().strip().splitlines()[-1])
 
     def test_missing_lists_what_the_qmd_uses(self):
@@ -2525,7 +2568,7 @@ class WritingPacks(unittest.TestCase):
         p.write_text(text, encoding='utf-8')
 
     def cfg(self):
-        return config.load(self.root / 'octavo.config.py')
+        return config.load(self.root / 'octavo.toml')
 
     def front(self, extra):
         text = self.src.read_text(encoding='utf-8')
@@ -2551,7 +2594,7 @@ class WritingPacks(unittest.TestCase):
 
     def test_the_project_and_the_manuscript_choose_the_manuscript_wins(self):
         from octavo import confedit
-        confedit.set_value(self.root / 'octavo.config.py', 'writing', 'apsr')
+        confedit.set_value(self.root / 'octavo.toml', 'writing', 'apsr')
         self.assertEqual(self.select()['packs'], ['apsr', 'local'])
         self.front('writing: [polisci]\n')
         sel = self.select()
@@ -2562,7 +2605,7 @@ class WritingPacks(unittest.TestCase):
 
     def test_items_turned_off_in_the_project_and_the_manuscript_add_up(self):
         from octavo import confedit, writing
-        confedit.set_value(self.root / 'octavo.config.py', 'writing_off', 'academic-en/core#active-voice')
+        confedit.set_value(self.root / 'octavo.toml', 'writing_off', 'academic-en/core#active-voice')
         self.front('writing_off: [local/mine]\n')
         sel = self.select()
         self.assertEqual(sel['off'], ['academic-en/core#active-voice', 'local/mine'])
@@ -2621,7 +2664,7 @@ class WritingPacks(unittest.TestCase):
         text = self.src.read_text(encoding='utf-8')
         n = text.split('\n').index('# Results') + 3
         with contextlib.redirect_stdout(out):
-            code = cli.main(['writing', '-c', str(self.root / 'octavo.config.py'), '--file', str(self.src),
+            code = cli.main(['writing', '-c', str(self.root / 'octavo.toml'), '--file', str(self.src),
                              '--line', str(n), '--print', '--json'])
         self.assertEqual(code or 0, 0)
         got = json.loads(out.getvalue())
@@ -2641,7 +2684,7 @@ class WritingPacks(unittest.TestCase):
         fields = lambda name: PreviewContract.fields(self, name, ts)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            cli.main(['writing', '-c', str(self.root / 'octavo.config.py'), '--for', 'mypaper', '--all', '--json'])
+            cli.main(['writing', '-c', str(self.root / 'octavo.toml'), '--for', 'mypaper', '--all', '--json'])
         got = json.loads(out.getvalue())
         self.assertLessEqual(fields('WritingReport') - {'text'}, set(got) | {'heading'})
         self.assertLessEqual(fields('WritingFile'), set(got['files'][0]))
@@ -2652,9 +2695,9 @@ class WritingPacks(unittest.TestCase):
 
     def test_config_and_front_matter_take_lists(self):
         from octavo import confedit
-        confedit.set_value(self.root / 'octavo.config.py', 'writing', 'academic-en, polisci')
+        confedit.set_value(self.root / 'octavo.toml', 'writing', 'academic-en, polisci')
         self.assertEqual(self.cfg()['writing'], ['academic-en', 'polisci'])
-        confedit.set_value(self.root / 'octavo.config.py', 'writing', None)
+        confedit.set_value(self.root / 'octavo.toml', 'writing', None)
         self.assertIsNone(self.cfg()['writing'])
         cfg = self.cfg()
         confedit.set_doc_value(cfg, cfg.documents['mypaper'], 'writing', 'apsr;polisci')
@@ -2726,7 +2769,7 @@ class WritingFlags(unittest.TestCase):
         from octavo import cli
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = cli.main(list(argv[:1]) + ['-c', str(self.root / 'octavo.config.py')] + list(argv[1:]))
+            code = cli.main(list(argv[:1]) + ['-c', str(self.root / 'octavo.toml')] + list(argv[1:]))
         return code or 0, out.getvalue(), err.getvalue()
 
     def flagged(self):
@@ -2769,9 +2812,7 @@ class WritingFlags(unittest.TestCase):
         self.assertIn('The effect is large.', text)
         self.assertIn('Broken', err)
         # 使わない項目の Flag は当てない
-        cfg_file = self.root / 'octavo.config.py'
-        cfg_file.write_text(cfg_file.read_text(encoding='utf-8').replace(
-            'CONFIG = {', "CONFIG = {\n    'writing_off': ['polisci/causal#off'],", 1), encoding='utf-8')
+        add_config(self.root / 'octavo.toml', writing_off=['polisci/causal#off'])
         code, out, err = self.run_cli('writing', '--for', 'mypaper', '--flags', '--json')
         self.assertNotIn('polisci/causal#off', [r['id'] for r in json.loads(out)['rules']])
 
@@ -2898,7 +2939,7 @@ class WritingRevise(unittest.TestCase):
         from octavo import cli
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = cli.main(list(argv[:1]) + ['-c', str(self.root / 'octavo.config.py')] + list(argv[1:]))
+            code = cli.main(list(argv[:1]) + ['-c', str(self.root / 'octavo.toml')] + list(argv[1:]))
         return code or 0, out.getvalue(), err.getvalue()
 
     def found(self, *extra):
@@ -2925,14 +2966,12 @@ class WritingRevise(unittest.TestCase):
 
     def test_a_stable_id_and_the_old_slug_as_an_alias(self):
         from octavo import writing
-        cfg = config.load(self.root / 'octavo.config.py')
+        cfg = config.load(self.root / 'octavo.toml')
         sel = writing.select(cfg, cfg.documents['mypaper'], every=True)
         items = {i['id']: i for f in sel['files'] for i in f['items']}
         self.assertIn('base/style#hedges', items)
         self.assertEqual(items['base/style#hedges']['aliases'], ['doubled-hedges'])
-        cfg_file = self.root / 'octavo.config.py'
-        cfg_file.write_text(cfg_file.read_text(encoding='utf-8').replace(
-            'CONFIG = {', "CONFIG = {\n    'writing_off': ['style#doubled-hedges'],", 1), encoding='utf-8')
+        cfg_file = add_config(self.root / 'octavo.toml', writing_off=['style#doubled-hedges'])
         cfg = config.load(cfg_file)
         sel = writing.select(cfg, cfg.documents['mypaper'], every=True)
         self.assertEqual(sel['warnings'], [])
@@ -2955,9 +2994,7 @@ class WritingRevise(unittest.TestCase):
                    'design we use for every one of the many cases that we have in the sample here.\n'
                    'We use the dataset.\n')
         self.put(self.root / 'notes' / 'writing' / 'terms.csv', 'en,ja,variants\ndata set,データ,dataset\n')
-        cfg_file = self.root / 'octavo.config.py'
-        cfg_file.write_text(cfg_file.read_text(encoding='utf-8').replace(
-            'CONFIG = {', "CONFIG = {\n    'revise_sentence_words': 20,", 1), encoding='utf-8')
+        add_config(self.root / 'octavo.toml', revise_sentence_words=20)
         got = {f['rule']: f for f in self.found()['findings']}
         self.assertEqual(got['octavo/abbreviation']['line'], self.line('This study uses RDD.'))
         self.assertIn('octavo/long-sentence', got)
@@ -3042,7 +3079,7 @@ class WritingRevise(unittest.TestCase):
         self.assertEqual(code, 1)                                   # 親の無い子だけ: Replaces の先が無い
         self.assertIn('Replaces base/style#old-name', out.getvalue())
         from octavo import audit
-        rows = {i.label: i for i in audit.collect(config.load(self.root / 'octavo.config.py'))}
+        rows = {i.label: i for i in audit.collect(config.load(self.root / 'octavo.toml'))}
         self.assertIn('octavo writing --check', rows['writing rules'].detail)
 
     def test_secondary_kinds(self):
@@ -3141,7 +3178,7 @@ class WritingPackVersions(unittest.TestCase):
         from octavo import cli
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = cli.main(['writing', '-c', str(self.root / 'octavo.config.py'), '--for', 'mypaper', '--print'])
+            code = cli.main(['writing', '-c', str(self.root / 'octavo.toml'), '--for', 'mypaper', '--print'])
         self.assertEqual(code or 0, 0, err.getvalue())
         return out.getvalue(), err.getvalue()
 
@@ -3176,9 +3213,7 @@ class WritingPackVersions(unittest.TestCase):
         self.assertIn('Project rule.', out)
 
     def test_the_listing_shows_the_versions(self):
-        cfg = self.root / 'octavo.config.py'
-        cfg.write_text(cfg.read_text(encoding='utf-8').replace("CONFIG = {", "CONFIG = {\n    'writing': ['base@v1'],", 1),
-                       encoding='utf-8')
+        cfg = add_config(self.root / 'octavo.toml', writing=['base@v1'])
         from octavo import cli
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
@@ -3220,7 +3255,7 @@ class ParagraphPlan(unittest.TestCase):
         from octavo import cli
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            code = cli.main(list(argv[:1]) + ['-c', str(self.root / 'octavo.config.py')] + list(argv[1:]))
+            code = cli.main(list(argv[:1]) + ['-c', str(self.root / 'octavo.toml')] + list(argv[1:]))
         return code or 0, out.getvalue()
 
     def test_marks_are_read_with_their_paragraphs(self):
@@ -3484,7 +3519,7 @@ class PriorworkHandoff(unittest.TestCase):
         shutil.rmtree(self.d, ignore_errors=True)
 
     def cfg(self):
-        return config.load(self.root / 'octavo.config.py')
+        return config.load(self.root / 'octavo.toml')
 
     def test_the_inbox_is_not_a_manuscript(self):
         from octavo import handoff
@@ -3524,7 +3559,7 @@ class PriorworkHandoff(unittest.TestCase):
         src.write_text(src.read_text(encoding='utf-8') + '\nAs [@PRIORWORK:10.1/neum] shows.\n', encoding='utf-8')
         self.assertEqual(handoff.resolvable(self.cfg()), 2)
         with contextlib.redirect_stdout(io.StringIO()):
-            cli.main(['priorwork', 'resolve', '-c', str(self.root / 'octavo.config.py')])
+            cli.main(['priorwork', 'resolve', '-c', str(self.root / 'octavo.toml')])
         self.assertIn('[@neumark2007]', src.read_text(encoding='utf-8'))
         text = (self.inbox / '20261028_mw.md').read_text(encoding='utf-8')
         self.assertIn('unlike @neumark2007 [p. 5]', text)
@@ -3537,12 +3572,12 @@ class PriorworkHandoff(unittest.TestCase):
         from octavo import cli
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            cli.main(['priorwork', 'link', '--json', '-c', str(self.root / 'octavo.config.py')])
+            cli.main(['priorwork', 'link', '--json', '-c', str(self.root / 'octavo.toml')])
         self.assertEqual(json.loads(out.getvalue())['added'], ['Minimum wages / Survey'])
         self.assertEqual(self.cfg()['zotero_linked'], 'Minimum wages / Survey')
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            cli.main(['priorwork', 'link', '--json', '-c', str(self.root / 'octavo.config.py')])
+            cli.main(['priorwork', 'link', '--json', '-c', str(self.root / 'octavo.toml')])
         self.assertEqual(json.loads(out.getvalue())['added'], [])
 
     def test_the_sidebar_reads_only_fields_the_cli_writes(self):
@@ -3656,7 +3691,7 @@ class ConfEdit(unittest.TestCase):
         self.ce = confedit
         self.d = Path(tempfile.mkdtemp())
         make_project(self.d / 'p', docs=(('slides', 'deck'),))
-        self.path = self.d / 'p' / 'octavo.config.py'
+        self.path = self.d / 'p' / 'octavo.toml'
         self.orig = self.path.read_text(encoding='utf-8')
 
     def tearDown(self):
@@ -3665,22 +3700,30 @@ class ConfEdit(unittest.TestCase):
     def test_set_then_unset_restores_the_file_exactly(self):
         self.ce.set_value(self.path, 'word_limit', '8000')
         self.ce.set_value(self.path, 'slides_numbering', '1.1')
-        self.assertIn("    'word_limit': 8000,\n", self.path.read_text(encoding='utf-8'))
+        self.assertIn("\nword_limit = 8000\nslides_numbering = \"1.1\"\n", self.path.read_text(encoding='utf-8'))
         self.assertEqual(config.load(self.path)['word_limit'], 8000)
         self.ce.set_value(self.path, 'word_limit', None)
         self.ce.set_value(self.path, 'slides_numbering', None)
         self.assertEqual(self.path.read_text(encoding='utf-8'), self.orig)
 
     def test_an_existing_line_keeps_its_comment(self):
-        self.assertIn("'slides_aspect': '16-9',", self.orig)
+        self.assertIn('slides_aspect = "16-9"', self.orig)
         self.ce.set_value(self.path, 'slides_aspect', '4-3')
         text = self.path.read_text(encoding='utf-8')
-        line = next(l for l in text.split('\n') if "'slides_aspect'" in l
-                    and not l.lstrip().startswith('#'))
-        old = next(l for l in self.orig.split('\n') if "'slides_aspect'" in l
-                   and not l.lstrip().startswith('#'))
-        self.assertIn("'4-3'", line)
+        line = next(l for l in text.split('\n') if l.startswith('slides_aspect'))
+        old = next(l for l in self.orig.split('\n') if l.startswith('slides_aspect'))
+        self.assertIn('"4-3"', line)
         self.assertEqual(line.split('#', 1)[1:], old.split('#', 1)[1:])
+
+    def test_the_old_python_file_is_still_edited_in_place(self):
+        old = self.path.with_name('octavo.config.py')
+        old.write_text("CONFIG = {\n    'lang': 'ja',  # language\n}\n", encoding='utf-8')
+        self.path.unlink()
+        self.ce.set_value(old, 'lang', 'en')
+        self.ce.set_value(old, 'word_limit', '100')
+        self.assertIn("'lang': 'en',  # language", old.read_text(encoding='utf-8'))
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(config.load(old)['word_limit'], 100)
 
     def test_16_9_is_not_arithmetic(self):
         k = self.ce.knob('slides_aspect')
@@ -3700,7 +3743,8 @@ class ConfEdit(unittest.TestCase):
             self.ce.set_value(self.path, 'documents', '{}')
 
     def test_a_multi_line_value_is_not_touched(self):
-        text = self.orig.replace("    'lang': 'ja',", "    'lang': (\n        'ja'),")
+        text = self.orig.replace('lang = "ja"', 'lang = """\nja"""')
+        self.assertEqual(tomllib.loads(text)['lang'], 'ja')
         self.path.write_text(text, encoding='utf-8')
         with self.assertRaises(self.ce.EditError):
             self.ce.set_value(self.path, 'lang', 'en')
@@ -3720,6 +3764,554 @@ class ConfEdit(unittest.TestCase):
                 self.assertIn(k.key, config.DEFAULTS, k.key)
             if k.docs:                     # 原稿の冒頭に書けるものは DOC_KEYS にある
                 self.assertIn(k.key, config.DOC_KEYS, k.key)
+
+
+# =====================================================================
+class TomlSettings(unittest.TestCase):
+    """設定ファイルは octavo.toml。前の octavo.config.py も読め、`octavo migrate --toml` で書き換える。"""
+
+    OLD = ded("""
+        # My project's settings
+        CONFIG = {
+            # ---- Bibliography ----
+            'bib_file': 'literature.bib',   # from Zotero
+            # 'csl': 'apa',
+            'lang': 'ja',
+            'typst_slides_accent': None,
+            'word_limit': 8000,
+            'meta': {'title': 'T', 'author': '著者'},
+            'documents': {
+                'docs': {'src': 'docs/*/'},
+            },
+            'analysis': [{'src': 'analysis/a.qmd', 'deps': ['data/raw/*'], 'manual': True}],
+        }
+        """)
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.d, ignore_errors=True)
+
+    def old(self, text=None) -> Path:
+        p = self.d / 'octavo.config.py'
+        p.write_text(text or self.OLD, encoding='utf-8')
+        return p
+
+    def migrate(self, *extra):
+        from octavo import cli
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cli.main(['migrate', '--toml', '-c', str(self.d), *extra])
+        return code, out.getvalue(), err.getvalue()
+
+    def test_none_is_the_string_none(self):
+        from octavo import tomlio
+        self.assertEqual(tomlio.loads('a = "none"\nb = ["x", "None"]\n'), {'a': None, 'b': ['x', None]})
+        self.assertEqual(tomlio.value(None), '"none"')
+
+    def test_dumps_reads_back_the_same(self):
+        from octavo import tomlio
+        cfg = {'lang': 'ja', 'n': 3, 'x': 1.5, 'on': True, 'off': None, 'l': ['a', 'b'],
+               'meta': {'title': 'T', 'inner': {'k': 'v'}},
+               'documents': {'docs': {'src': 'docs/*/'}, 'old': {'src': 'p/*.md', 'targets': ['typst']}},
+               'analysis': [{'src': 'a.qmd', 'deps': ['d/*']}, {'src': 'b.qmd', 'manual': True}],
+               'odd key': 'q"uote'}
+        self.assertEqual(tomlio.loads(tomlio.dumps(cfg)), cfg)
+
+    def test_the_old_file_is_still_read_with_a_note(self):
+        self.old()
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            cfg = config.load(self.d)
+            config.load(self.d)
+        self.assertIsNone(cfg['slides_accent'])
+        self.assertEqual(err.getvalue().count('octavo migrate --toml'), 1)     # 1度だけ言う
+        self.assertEqual(config.find(self.d).name, 'octavo.config.py')
+
+    def test_the_old_name_finds_the_new_file_beside_it(self):
+        (self.d / 'octavo.toml').write_text('lang = "en"\n', encoding='utf-8')
+        self.assertEqual(config.resolve(self.d / 'octavo.config.py'), self.d / 'octavo.toml')
+        self.assertEqual(config.resolve(self.d), self.d / 'octavo.toml')
+
+    def test_migrate_keeps_the_values_and_the_comments(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            before = config.renamed(config.read_values(self.old()))
+        code, out, err = self.migrate()
+        self.assertEqual(code, 0, err)
+        self.assertFalse((self.d / 'octavo.config.py').exists())
+        text = (self.d / 'octavo.toml').read_text(encoding='utf-8')
+        self.assertIn('# My project', text)
+        self.assertIn('bib_file = "literature.bib"  # from Zotero', text)
+        self.assertIn('# csl = "apa"', text)                  # コメントにした見本も TOML の書き方に
+        self.assertIn('slides_accent = "none"', text)          # 前の名前は今の名前に
+        self.assertIn('typst_slides_accent -> slides_accent', out)
+        self.assertIn('[documents.docs]', text)
+        self.assertIn('[[analysis]]', text)
+        self.assertEqual(tomllib.loads(text)['analysis'][0]['manual'], True)
+        after = config.read_values(self.d / 'octavo.toml')
+        self.assertEqual(json.dumps(after, sort_keys=True), json.dumps(before, sort_keys=True))
+        config.load(self.d)
+        self.assertEqual(self.migrate()[0], 0)                 # 2度目は何もしない
+
+    def test_dry_run_changes_nothing(self):
+        self.old()
+        code, out, _ = self.migrate('--dry-run')
+        self.assertEqual(code, 0)
+        self.assertIn('[meta]', out)
+        self.assertFalse((self.d / 'octavo.toml').exists())
+        self.assertTrue((self.d / 'octavo.config.py').exists())
+
+    def test_computed_values_are_written_as_their_results(self):
+        self.old("import os\nBASE = 'lit'\nCONFIG = {\n    'bib_file': BASE + '/x.bib',  # joined\n}\n")
+        code, out, err = self.migrate()
+        self.assertEqual(code, 0, err)
+        text = (self.d / 'octavo.toml').read_text(encoding='utf-8')
+        self.assertIn('bib_file = "lit/x.bib"  # joined', text)
+        self.assertIn('computes some values', out)
+
+    def test_the_sidebar_is_told_there_is_something_to_update(self):
+        from octavo import cli
+        self.old()
+        with contextlib.redirect_stderr(io.StringIO()):
+            keys = [p['key'] for p in cli.pending_updates(config.load(self.d))[0]]
+        self.assertIn('config', keys)
+
+    def test_the_examples_are_valid_settings_with_the_same_keys(self):
+        got = {}
+        for lang in ('en', 'ja'):
+            p = paths.example_config(lang)
+            d = self.d / lang
+            d.mkdir()
+            shutil.copy(p, d / 'octavo.toml')
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                cfg = config.load(d)
+            self.assertNotIn('unknown', err.getvalue().lower(), lang)
+            got[lang] = sorted(tomllib.loads(p.read_text(encoding='utf-8')))
+            self.assertTrue(cfg['lang'])
+        self.assertEqual(got['en'], got['ja'])
+
+
+# =====================================================================
+class RustBinary(unittest.TestCase):
+    """Rust の octavo（rust/）。まだないコマンドは、そのまま Python 版に渡す。"""
+    RUST = ROOT / 'rust'
+
+    def test_the_version_is_the_packages(self):
+        cargo = tomllib.loads((self.RUST / 'Cargo.toml').read_text(encoding='utf-8'))
+        self.assertEqual(cargo['package']['version'], octavo.__version__)
+        lock = tomllib.loads((self.RUST / 'Cargo.lock').read_text(encoding='utf-8'))
+        self.assertEqual([p['version'] for p in lock['package'] if p['name'] == 'octavo'],
+                         [octavo.__version__])            # cargo --locked が落ちないように
+
+    @classmethod
+    def binary(cls) -> Path:
+        if not hasattr(cls, '_built'):
+            r = subprocess.run(['cargo', 'build', '--quiet', '--locked'], cwd=cls.RUST,
+                               capture_output=True, text=True, encoding='utf-8')
+            if r.returncode != 0:
+                raise AssertionError(r.stderr)
+            exe = 'octavo.exe' if os.name == 'nt' else 'octavo'
+            cls._built = cls.RUST / 'target' / 'debug' / exe
+        return cls._built
+
+    def run_both(self, args, cwd):
+        env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_PYTHON_CLI='')
+        rust = subprocess.run([str(self.binary()), *args], cwd=cwd, capture_output=True,
+                              text=True, encoding='utf-8', env=env)
+        py = subprocess.run([sys.executable, str(ROOT / 'bin' / 'octavo'), *args], cwd=cwd,
+                            capture_output=True, text=True, encoding='utf-8', env=env)
+        return rust, py
+
+    @unittest.skipUnless(shutil.which('cargo'), 'cargo がない')
+    def test_version_is_answered_like_the_python_cli(self):
+        rust, py = self.run_both(['--version'], ROOT)
+        self.assertEqual(rust.stdout, py.stdout)
+
+    @unittest.skipUnless(shutil.which('cargo'), 'cargo がない')
+    def test_other_commands_reach_the_python_cli_unchanged(self):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        make_project(d / 'p', docs=(('paper', 'pp'),), legacy=False, example=False)
+        for args in (['config', '--json'], ['documents', '--json'], ['build', 'nosuchdoc']):
+            rust, py = self.run_both(args, d / 'p')
+            self.assertEqual((rust.returncode, rust.stdout), (py.returncode, py.stdout), args)
+        # 標準入力と標準出力もそのまま（プレビューの常駐は1行ずつやりとりする）
+        ask = '{"id": 1, "doc": "nosuchdoc", "to": "pdf"}\n{"quit": true}\n'
+        got = [subprocess.run(cmd + ['preview-server'], input=ask, cwd=d / 'p', capture_output=True,
+                              text=True, encoding='utf-8', timeout=120,
+                              env=dict(os.environ, OCTAVO_LANG='en')) for cmd in
+               ([str(self.binary())], [sys.executable, str(ROOT / 'bin' / 'octavo')])]
+        self.assertTrue(got[1].stdout.strip(), got[1].stderr)
+        self.assertEqual([(r.returncode, r.stdout) for r in got][0], (got[1].returncode, got[1].stdout))
+
+    @unittest.skipUnless(shutil.which('cargo'), 'cargo がない')
+    def test_the_rust_unit_tests_pass(self):
+        r = subprocess.run(['cargo', 'test', '--quiet', '--locked'], cwd=self.RUST,
+                           capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+class RustMarkdown(unittest.TestCase):
+    """Rust の Markdown -> Typst（`octavo md2typst`）は pandoc と同じ文字列を出す。
+    読めないもの（HTML のブロック、知らない数式）は断る（終了コード 3）= pandoc に任せる。"""
+    CASES = ROOT / 'rust' / 'src' / 'markdown' / 'cases.json'
+
+    @staticmethod
+    def pinned_pandoc() -> str:
+        m = re.search(r'^PANDOC_VER="([^"]+)"', (ROOT / 'setup.sh').read_text(encoding='utf-8'), re.M)
+        return m.group(1)
+
+    @staticmethod
+    def pandoc_version() -> str:
+        if not shutil.which('pandoc'):
+            return ''
+        out = subprocess.run(['pandoc', '--version'], capture_output=True, text=True,
+                             encoding='utf-8').stdout
+        return out.split('\n')[0].split(' ')[-1]
+
+    def test_the_cases_were_recorded_with_the_pinned_pandoc(self):
+        data = json.loads(self.CASES.read_text(encoding='utf-8'))
+        self.assertEqual(data['pandoc'], f'pandoc {self.pinned_pandoc()}')
+
+    def test_the_recorded_cases_are_the_tools_list(self):
+        tool = ROOT / 'tools' / 'markdown_cases.py'
+        if not tool.exists():
+            self.skipTest('tools/ がない（公開版）')
+        spec = importlib.util.spec_from_file_location('markdown_cases', tool)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        data = json.loads(self.CASES.read_text(encoding='utf-8'))
+        self.assertEqual([c['markdown'] for c in data['cases']], [md for md, _ in mod.CASES],
+                         'run python3 tools/markdown_cases.py')
+
+    def test_the_repositorys_markdown_converts_as_pandoc_does(self):
+        if not shutil.which('cargo'):
+            self.skipTest('cargo がない')
+        if self.pandoc_version() != self.pinned_pandoc():
+            self.skipTest('pandoc が setup.sh の版でない')
+        exe = RustBinary.binary()
+        files = sorted({*ROOT.glob('docs/*.md'), *ROOT.glob('templates/**/*.md'), *ROOT.glob('*.md'),
+                        ROOT / 'vscode-extension' / 'CHANGELOG.md'})
+        checked, wrong = 0, []
+        for f in files:
+            src = f.read_text(encoding='utf-8')
+            want = subprocess.run(['pandoc', '-f', 'markdown+raw_attribute+east_asian_line_breaks',
+                                   '-t', 'typst-citations', '--wrap=preserve'], input=src,
+                                  capture_output=True, text=True, encoding='utf-8')
+            if want.returncode != 0:
+                continue                  # 雛形の @@NAME@@ など、pandoc も読めないもの
+            got = subprocess.run([str(exe), 'md2typst', '--east-asian'], input=src,
+                                 capture_output=True, text=True, encoding='utf-8')
+            if got.returncode == 3:
+                continue                  # 断った（pandoc に任せる）
+            checked += 1
+            if got.stdout != want.stdout:
+                diff = difflib.unified_diff(want.stdout.splitlines(), got.stdout.splitlines(),
+                                            'pandoc', 'octavo', n=0, lineterm='')
+                wrong.append(f'{f.relative_to(ROOT)}\n' + '\n'.join(list(diff)[2:8]))
+        self.assertGreater(checked, 20)
+        self.assertEqual(wrong, [])
+
+
+class RustPackaging(unittest.TestCase):
+    """rust/package.py: the Rust octavo in platform wheels, .vsix files and Release archives."""
+
+    @staticmethod
+    def package():
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('octavo_rust_package', ROOT / 'rust' / 'package.py')
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def bindir(self, d: Path, exe: str = 'octavo') -> Path:
+        b = d / 'bin'
+        b.mkdir()
+        (b / exe).write_bytes(b'\x7fELF fake binary')
+        (b / 'octavo-THIRD-PARTY.txt').write_text('notices\n', encoding='utf-8')
+        return b
+
+    def test_a_platform_wheel_carries_the_binary_and_a_valid_record(self):
+        import base64
+        import csv
+        import hashlib
+        import zipfile
+        pkg = self.package()
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        pure = d / 'octavo_kit-9.9.9-py3-none-any.whl'
+        with zipfile.ZipFile(pure, 'w') as z:
+            z.writestr('octavo/__init__.py', "__version__ = '9.9.9'\n")
+            z.writestr('octavo_kit-9.9.9.dist-info/WHEEL',
+                       'Wheel-Version: 1.0\nGenerator: x\nRoot-Is-Purelib: true\nTag: py3-none-any\n')
+            z.writestr('octavo_kit-9.9.9.dist-info/RECORD', 'stale\n')
+        whl = pkg.platform_wheel('linux-x64', pure, self.bindir(d), d / 'out')
+        self.assertEqual(whl.name, 'octavo_kit-9.9.9-py3-none-manylinux_2_28_x86_64.whl')
+        with zipfile.ZipFile(whl) as z:
+            names = z.namelist()
+            self.assertIn('octavo/bin/octavo', names)
+            self.assertIn('octavo/bin/octavo-THIRD-PARTY.txt', names)
+            self.assertEqual((z.getinfo('octavo/bin/octavo').external_attr >> 16) & 0o777, 0o755)
+            wheel = z.read('octavo_kit-9.9.9.dist-info/WHEEL').decode()
+            self.assertIn('Root-Is-Purelib: false', wheel)
+            self.assertIn('Tag: py3-none-manylinux_2_28_x86_64', wheel)
+            rows = list(csv.reader(z.read('octavo_kit-9.9.9.dist-info/RECORD').decode().splitlines()))
+            self.assertEqual(sorted(r[0] for r in rows), sorted(names))
+            for name, digest, size in rows:
+                if name.endswith('RECORD'):
+                    continue
+                data = z.read(name)
+                self.assertEqual(int(size), len(data))
+                self.assertEqual(digest, 'sha256=' + base64.urlsafe_b64encode(
+                    hashlib.sha256(data).digest()).rstrip(b'=').decode())
+
+    def test_the_release_archives(self):
+        import tarfile
+        import zipfile
+        pkg = self.package()
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        tgz = pkg.archive('linux-x64', self.bindir(d), '9.9.9', d / 'out')
+        self.assertEqual(tgz.name, 'octavo-9.9.9-linux-x64.tar.gz')
+        with tarfile.open(tgz) as t:
+            self.assertEqual(sorted(t.getnames()), [
+                'octavo-9.9.9-linux-x64/LICENSE', 'octavo-9.9.9-linux-x64/octavo',
+                'octavo-9.9.9-linux-x64/octavo-THIRD-PARTY.txt'])
+            self.assertEqual(t.getmember('octavo-9.9.9-linux-x64/octavo').mode, 0o755)
+        w = d / 'w'
+        w.mkdir()
+        z = pkg.archive('win32-x64', self.bindir(w, 'octavo.exe'), '9.9.9', d / 'out')
+        with zipfile.ZipFile(z) as zz:
+            self.assertIn('octavo-9.9.9-win32-x64/octavo.exe', zz.namelist())
+
+    def test_the_release_builds_every_target(self):
+        text = (ROOT / '.github' / 'workflows' / 'release.yml').read_text(encoding='utf-8')
+        for target in self.package().TARGETS:
+            self.assertIn(f'target: {target},', text)
+        self.assertIn('rust/package.py wheel', text)
+        self.assertIn('vsce package --target', text)
+
+    @unittest.skipUnless(shutil.which('cargo'), 'cargo が要る')
+    def test_the_notice_names_the_crates_and_the_fonts(self):
+        pkg = self.package()
+        text = pkg.notice('x86_64-unknown-linux-gnu')
+        self.assertIn('typst 0.15.1', text)
+        self.assertIn('SIL Open Font License', text)       # the fonts built into the binary
+        # a crate without license files of its own points to one that gives the full text
+        self.assertRegex(text, r'Apache-2\.0: the full text is under \S+ \d')
+
+    def test_a_wheel_s_binary_is_found(self):
+        from octavo import paths
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        exe = d / 'bin' / ('octavo.exe' if os.name == 'nt' else 'octavo')
+        exe.parent.mkdir()
+        exe.write_bytes(b'x')
+        old = paths.PKG
+        paths.PKG = d
+        try:
+            with unittest.mock.patch.dict(os.environ, {'OCTAVO_RUST': '', 'OCTAVO_HANDOFF_SKIP': ''}):
+                self.assertEqual(paths.rust_octavos()[0], exe)
+                with unittest.mock.patch.dict(os.environ, {'OCTAVO_RUST': 'off'}):
+                    self.assertEqual(paths.rust_octavos(), [])
+        finally:
+            paths.PKG = old
+
+
+class TypstExec(unittest.TestCase):
+    """octavo/typstexec.py: `typst compile …` as a request to the Rust octavo's Typst."""
+
+    def test_commands_become_requests(self):
+        from octavo import typstexec
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        out = d / 'build' / 'pdf'
+        out.mkdir(parents=True)
+        req = typstexec._request(['typst', 'compile', '--root', '../..', '--input', 'octavo-part=appendix',
+                                  'main.typ', 'appendix.pdf'], out)
+        self.assertEqual(req, {'root': str(d), 'main': str(out / 'main.typ'),
+                               'pdf': str(out / 'appendix.pdf'),
+                               'inputs': {'octavo-part': 'appendix'}, 'cwd': str(out)})
+        req = typstexec._request(['typst', 'compile', '--root', '.', '--pages', '1-2,12-19',
+                                  'a.typ', str(d / 'cut.pdf')], out)
+        self.assertIsNone(req['pdf'])
+        self.assertEqual(req['exports'], [{'pdf': str(d / 'cut.pdf'), 'ranges': [(1, 2), (12, 19)]}])
+        req = typstexec._request(['/usr/bin/typst', 'compile', '--format', 'png', '--ppi', '300',
+                                  'f.typ', 'f.png'], out)
+        self.assertEqual((req['pdf'], req['ppi']), (str(out / 'f.png'), 300.0))
+        self.assertEqual(typstexec._request(['typst', 'compile', 'a.typ'], out)['pdf'],
+                         str(out / 'a.pdf'))
+        # anything else is left to the Typst command
+        for cmd in (['typst', 'eval', 'x', '--in', 'a.typ'], ['typst', 'compile', '--open', 'a.typ'],
+                    ['typst', 'compile', '--format', 'svg', 'a.typ', 'a.svg'], ['latexmk', 'a.tex']):
+            self.assertIsNone(typstexec._request(cmd, out), cmd)
+
+    def test_doctor_names_the_typst_built_into_the_rust_octavo(self):
+        from octavo import doctor
+        cargo = (ROOT / 'rust' / 'Cargo.toml').read_text(encoding='utf-8')
+        self.assertIn(f'typst = "={doctor.TYPST_IN_RUST}"', cargo)
+
+
+class RustBuild(unittest.TestCase):
+    """A Typst build's text work in the Rust octavo (prepare.py: `octavo prepare` with its session
+    stage, `octavo deck`, `octavo slide-cuts`) writes what the Python path writes: per-session decks,
+    the script, the reference sheet, the handout, the continuation slides and their memo."""
+
+    LECTURE = """---
+title: 講義
+outputs: [pdf, slides, script]
+slides_bibliography: both
+---
+
+\\session{第1回} {#w1}
+
+# 導入
+
+## 一枚目
+
+- 一つ [@smith2003]
+
+::: notes
+ここで話す。
+
+- 箇条
+:::
+
+## 長い
+
+@@ITEMS@@
+
+::: {.question #question-a title="問い"}
+本文
+:::
+
+\\session{第2回} {#w2}
+
+# 続き
+
+## 参照
+
+@question-a を見る。
+
+::: notes
+二つ目のノート
+:::
+"""
+
+    def test_the_same_files_either_way(self):
+        if not (shutil.which('cargo') and HAVE_PANDOC and shutil.which('typst')):
+            self.skipTest('cargo, pandoc と typst が要る')
+        exe = RustBinary.binary()
+        from octavo import prepare
+        probe = subprocess.run([str(exe), 'prepare', '--probe'], capture_output=True, text=True,
+                               encoding='utf-8')
+        self.assertEqual(probe.stdout.strip(), prepare.PROBE)       # the Rust side is really used
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        items = '\n'.join(f'- 項目 {i}' for i in range(30))
+        got = {}
+        for mode, rust in (('python', 'off'), ('rust', str(exe))):
+            root = make_project(d / mode, docs=(), analysis=False, legacy=False, example=True)
+            (root / 'docs' / 'lec').mkdir(parents=True)
+            (root / 'docs' / 'lec' / 'lec.md').write_text(
+                self.LECTURE.replace('@@ITEMS@@', items), encoding='utf-8')
+            files = {}
+            env = dict(os.environ, OCTAVO_RUST=rust, OCTAVO_LANG='en')
+            if mode == 'rust' and os.name != 'nt':
+                # the Rust octavo has Typst built in: a `typst` command that fails shows any use
+                fake = d / 'fake-typst'
+                fake.mkdir(exist_ok=True)
+                (fake / 'typst').write_text('#!/bin/sh\necho "typst was run: $*" >&2\nexit 9\n',
+                                            encoding='utf-8')
+                (fake / 'typst').chmod(0o755)
+                env['PATH'] = str(fake) + os.pathsep + env.get('PATH', '')
+            for _ in range(2):          # the second build uses the remembered cuts
+                r = subprocess.run([sys.executable, str(ROOT / 'bin' / 'octavo'), 'build',
+                                    '--compile', '--no-analysis', '--offline'], cwd=root,
+                                   capture_output=True, text=True, encoding='utf-8', env=env)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                report = r.stdout.replace(str(root), '<root>')
+            for p in sorted((root / 'build').rglob('*')):
+                if p.suffix == '.typ' or p.name.endswith(('.octavo-cuts.json', '.notes.json')):
+                    files[str(p.relative_to(root))] = p.read_text(encoding='utf-8')
+            got[mode] = (files, report)
+        files, report = got['rust']
+        self.assertNotIn('typst was run', report)
+        self.assertIn('build/slides/lec-slides-w1.typ', files)
+        self.assertIn('build/slides/lec-slides-w1-references.typ', files)
+        self.assertIn('build/slides/lec-slides-w1.octavo-cuts.json', files)
+        self.assertIn('[長い（続き）]', files['build/slides/lec-slides-w1.typ'])
+        self.assertEqual(sorted(files), sorted(got['python'][0]))
+        for name in files:
+            self.assertEqual(files[name], got['python'][0][name], name)
+        self.assertEqual(report, got['python'][1])
+
+
+class RustConversion(unittest.TestCase):
+    """ビルドの Markdown -> Typst は Rust の octavo（mdconvert.py）、引用だけ pandoc。
+    出るものは、文書全体を pandoc に通したときと同じ。使えないときは None（pandoc に戻る）。"""
+
+    ARGS = ['-f', 'markdown+raw_attribute+east_asian_line_breaks', '-t', 'typst-citations',
+            '--wrap=preserve', '--top-level-division=section', '--shift-heading-level-by=-1',
+            '--lua-filter', '/x/citecache.lua', '--lua-filter', '/x/japanese.lua',
+            '--bibliography', 'a.bib', '--csl', 'c.csl', '-M', 'lang=ja-JP',
+            '--resource-path', 'a:b']
+
+    def test_only_arguments_it_can_honour(self):
+        from octavo import mdconvert
+        self.assertEqual(mdconvert._parse(self.ARGS),
+                         (['--east-asian', '--shift-heading-level-by=-1'], 'typst-citations', True))
+        self.assertEqual(mdconvert._parse(['-f', 'markdown+raw_attribute', '-t', 'typst',
+                                           '--wrap=preserve']), ([], 'typst', False))
+        for bad in (['-t', 'latex'], ['--lua-filter', '/x/figure-note.lua'], ['--standalone'],
+                    ['-f', 'markdown+raw_attribute+smart']):
+            self.assertIsNone(mdconvert._parse(self.ARGS + bad), bad)
+
+    def test_marks_are_replaced(self):
+        from octavo import mdconvert
+        text = 'a \ue0000\ue001 b \ue0001\ue001\n\n\ue000refs\ue001\n'
+        self.assertEqual(mdconvert._put(text, ['X', 'Y', '#block[] <refs>']),
+                         'a X b Y\n\n#block[] <refs>\n')
+        self.assertEqual(mdconvert._put('a\n\n\ue000end\ue001\n', ['']), 'a\n')
+        self.assertEqual(mdconvert._put('a\n\ue000end\ue001\n', ['= R']), 'a\n= R\n')
+
+    def test_builds_give_pandocs_text(self):
+        if not shutil.which('cargo'):
+            self.skipTest('cargo がない')
+        if RustMarkdown.pandoc_version() != RustMarkdown.pinned_pandoc():
+            self.skipTest('pandoc が setup.sh の版でない')
+        from octavo import mdconvert
+        exe = RustBinary.binary()
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        seen = []
+        real = mdconvert.run
+
+        def both(md, args, cwd, store=None):
+            got = real(md, args, cwd, store)
+            want = pandocrun.run(md, args, cwd=cwd, quiet=True)
+            seen.append((got is not None, got == want, cwd))
+            return got
+        with unittest.mock.patch.dict(os.environ, {"OCTAVO_RUST": str(exe)}), \
+                unittest.mock.patch.object(mdconvert, "run", both):
+            mdconvert.binary.cache_clear()
+            self.addCleanup(mdconvert.binary.cache_clear)
+            for lang in ('ja', 'en'):
+                root = make_project(d / lang, docs=(('paper', 'paper'), ('slides', 'talk')),
+                                    lang=lang, legacy=False)
+                src = root / 'docs' / 'talk' / 'talk.md'
+                # 冒頭の nocite: は本文の末尾の YAML ブロックになる（書誌は pandoc が足す）
+                src.write_text(src.read_text(encoding='utf-8').replace(
+                    '---\n', '---\nnocite: "@yamada2020"\n', 1), encoding='utf-8')
+                cfg = config.load(root / 'octavo.toml')
+                for name, to in (('paper', 'typst'), ('talk', 'typst-slides')):
+                    for _ in range(2):          # 2回目は取っておいた引用を使う
+                        r = build.build_one(cfg, cfg.document(name), to, citations=True,
+                                            offline=True)
+                        self.assertTrue(r.ok, '\n'.join(r.report))
+        self.assertTrue(seen)
+        self.assertTrue(all(used for used, _, _ in seen), seen)
+        self.assertEqual([c for _, same, c in seen if not same], [])
 
 
 # =====================================================================
@@ -3986,7 +4578,7 @@ class PreviewContract(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         make_project(self.d / 'p', docs=ALL_KINDS)
-        self.cfg_path = self.d / 'p' / 'octavo.config.py'
+        self.cfg_path = self.d / 'p' / 'octavo.toml'
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -4185,9 +4777,9 @@ class Values(unittest.TestCase):
         shutil.rmtree(self.d, ignore_errors=True)
 
     def cfg(self, extra: str = '') -> config.Config:
-        (self.d / 'octavo.config.py').write_text(
+        write_config(self.d, 
             "CONFIG = {'lang': 'ja'" + extra + '}', encoding='utf-8')
-        return config.load(self.d / 'octavo.config.py')
+        return config.load(self.d / 'octavo.toml')
 
     def results(self, name: str, obj: dict) -> None:
         (self.d / 'assets' / 'values' / f'{name}.json').write_text(
@@ -4319,9 +4911,9 @@ class AnalysisUnits(unittest.TestCase):
         shutil.rmtree(self.d, ignore_errors=True)
 
     def cfg(self, extra: str) -> config.Config:
-        (self.d / 'octavo.config.py').write_text(
+        write_config(self.d, 
             "CONFIG = {'lang': 'ja', " + extra + '}', encoding='utf-8')
-        return config.load(self.d / 'octavo.config.py')
+        return config.load(self.d / 'octavo.toml')
 
     def test_glob_expands_to_every_qmd(self):
         us = analysis.units(self.cfg("'analysis': ['analysis/*.qmd']"))
@@ -4446,9 +5038,9 @@ class ValuesInPreprocess(unittest.TestCase):
 
             係数は {{coef}}（{{coef:.1f}}）だった。
             """), encoding='utf-8')
-        (self.d / 'octavo.config.py').write_text(
+        write_config(self.d, 
             "CONFIG = {'lang': 'ja'}", encoding='utf-8')
-        self.cfg = config.load(self.d / 'octavo.config.py')
+        self.cfg = config.load(self.d / 'octavo.toml')
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -4519,7 +5111,7 @@ class LectureSplit(unittest.TestCase):
     def test_run_builds_the_handout_once_and_slides_per_session(self):
         d = make_project(Path(tempfile.mkdtemp()) / 'p', docs=(('lecture', '講義'),))
         try:
-            cfg = config.load(d / 'octavo.config.py')
+            cfg = config.load(d / 'octavo.toml')
             calls = []
 
             def fake(cfg, doc, target, **kw):
@@ -4554,13 +5146,13 @@ class ProjectScaffold(unittest.TestCase):
         d = self.d / 'p'
         scaffold.init(d, quiet=True)
         for rel in ('figures/.gitkeep', 'literature/literature.bib',
-                    'octavo.config.py', 'AGENTS.md', 'CLAUDE.md', 'README.md', '.gitignore'):
+                    'octavo.toml', 'AGENTS.md', 'CLAUDE.md', 'README.md', '.gitignore'):
             self.assertTrue((d / rel).exists(), rel)
         # 分析も原稿も、足すまではない
         for rel in ('draft.md', 'appendix.md', 'papers', 'slides', 'lectures', 'build',
                     'analysis', 'data', 'tables', 'results', 'requirements.txt'):
             self.assertFalse((d / rel).exists(), rel)
-        self.assertEqual(config.load(d / 'octavo.config.py').documents, {})
+        self.assertEqual(config.load(d / 'octavo.toml').documents, {})
 
     def test_init_writes_nothing_to_delete_later(self):
         """既定では見本を置かない。仮の値・仮の図表・見本の書誌・notes/refs は作らない。"""
@@ -4578,7 +5170,7 @@ class ProjectScaffold(unittest.TestCase):
                     self.assertNotIn('set.seed', text, f)
             # README は自分で書き足す骨組み
             self.assertLess(len((d / 'README.md').read_text(encoding='utf-8').splitlines()), 20)
-            self.assertEqual(lint.leftovers(config.load(d / 'octavo.config.py')), [])
+            self.assertEqual(lint.leftovers(config.load(d / 'octavo.toml')), [])
 
     def test_new_writes_only_headings(self):
         d = self.make(docs=ALL_KINDS, example=False)
@@ -4588,7 +5180,7 @@ class ProjectScaffold(unittest.TestCase):
             self.assertNotIn('{{', text, rel)
             self.assertNotIn('<!--', text, rel)
             self.assertRegex(text, r'\n#{1,2} ', rel)
-        cfg = config.load(d / 'octavo.config.py')
+        cfg = config.load(d / 'octavo.toml')
         self.assertEqual([k for k, _ in md.section_keys(
             (d / 'lectures/講義.md').read_text(encoding='utf-8'))], ['01'])
         self.assertFalse((d / 'papers/paper/appendix.md').exists())
@@ -4600,16 +5192,16 @@ class ProjectScaffold(unittest.TestCase):
         d = self.make(docs=(('paper', 'mypaper'),), example=False)
         paper = d / 'papers/mypaper/paper.md'
         paper.write_text('# 書きかけ\n', encoding='utf-8')
-        self.assertEqual(scaffold.new(d / 'octavo.config.py', 'paper', 'mypaper',
+        self.assertEqual(scaffold.new(d / 'octavo.toml', 'paper', 'mypaper',
                                       appendix=True, tex=True, quiet=True), 0)
         self.assertEqual(paper.read_text(encoding='utf-8'), '# 書きかけ\n')   # 触らない
         self.assertTrue((d / 'papers/mypaper/appendix.md').is_file())
         self.assertTrue((d / 'papers/mypaper/main.tex').is_file())
-        cfg = config.load(d / 'octavo.config.py')
+        cfg = config.load(d / 'octavo.toml')
         self.assertEqual(cfg.rel(cfg.document('mypaper').appendix), 'papers/mypaper/appendix.md')
         # 付録・main.tex は論文にだけ
         with contextlib_redirect():
-            self.assertEqual(scaffold.new(d / 'octavo.config.py', 'slides', 'deck',
+            self.assertEqual(scaffold.new(d / 'octavo.toml', 'slides', 'deck',
                                           appendix=True, quiet=True), 1)
         self.assertFalse((d / 'slides/deck.md').exists())
 
@@ -4622,7 +5214,7 @@ class ProjectScaffold(unittest.TestCase):
             self.assertTrue((d / rel).exists(), rel)
         self.assertIn('set.seed', (d / 'analysis/analysis.qmd').read_text(encoding='utf-8'))
         self.assertIn('@article', (d / 'literature' / 'literature.bib').read_text(encoding='utf-8'))
-        cfg = config.load(d / 'octavo.config.py')
+        cfg = config.load(d / 'octavo.toml')
         self.assertEqual(list(cfg.documents), ['example-paper'])
         # 見本の論文の {{…}} は仮の値ですべて埋まり、見本だと分かる印がある
         vals, _ = values.load(cfg)
@@ -4638,7 +5230,7 @@ class ProjectScaffold(unittest.TestCase):
         """種類の違いは原稿のテンプレートだけ。init が作るものは同じ。"""
         a = make_project(self.d / 'a' / 'proj', docs=(('paper', 'x'),))
         b = make_project(self.d / 'b' / 'proj', docs=(('lecture', 'x'),))
-        for rel in ('octavo.config.py', 'README.md', '.gitignore', 'analysis/analysis.qmd'):
+        for rel in ('octavo.toml', 'README.md', '.gitignore', 'analysis/analysis.qmd'):
             self.assertEqual((a / rel).read_text(encoding='utf-8'),
                              (b / rel).read_text(encoding='utf-8'), rel)
         # CLAUDE.md は足したものの節だけが違う
@@ -4649,7 +5241,7 @@ class ProjectScaffold(unittest.TestCase):
     def test_new_puts_each_kind_where_the_config_finds_it(self):
         d = self.make(docs=(('paper', 'mypaper'), ('slides', 'keynote'), ('slides', 'deck'),
                             ('lecture', 'intro')))
-        cfg = config.load(d / 'octavo.config.py')
+        cfg = config.load(d / 'octavo.toml')
         self.assertEqual(sorted(cfg.documents), ['deck', 'intro', 'keynote', 'mypaper'])
         mypaper = cfg.document('mypaper')
         self.assertEqual(mypaper.profile, 'paper')
@@ -4667,7 +5259,7 @@ class ProjectScaffold(unittest.TestCase):
     def test_the_paper_title_comes_from_the_manuscript(self):
         from octavo.backends.typst import paper_meta
         d = make_project(self.d / 'pm', docs=(('paper', 'p'),), lang='en', legacy=False)
-        cfg = config.load(d / 'octavo.config.py')
+        cfg = config.load(d / 'octavo.toml')
         ctx = Ctx(cfg=cfg, backend=be.get('typst'), out_dir=self.d, profile='paper')
         ctx.meta = {'title': 'A [bracketed] title', 'author': ['Ann Lee', 'Bob Ito'],
                     'institute': 'Kobe University', 'email': 'ann@example.org'}
@@ -4690,7 +5282,7 @@ class ProjectScaffold(unittest.TestCase):
         for d, typ_title, tex_title, avoid in (
                 (ja, '原稿の冒頭', '論文タイトル', 'top of the'),
                 (en, 'top of the', 'Paper Title', '原稿の冒頭')):
-            scaffold.new(d / 'octavo.config.py', 'paper', 'p', tex=True, quiet=True)
+            scaffold.new(d / 'octavo.toml', 'paper', 'p', tex=True, quiet=True)
             typ = (d / 'papers' / 'p' / 'main.typ').read_text(encoding='utf-8')
             tex = (d / 'papers' / 'p' / 'main.tex').read_text(encoding='utf-8')
             self.assertIn(typ_title, typ)
@@ -4708,7 +5300,7 @@ class ProjectScaffold(unittest.TestCase):
     def test_new_refuses_a_taken_name(self):
         d = self.make(docs=(('slides', 'x'),))
         with contextlib_redirect():
-            rc = scaffold.new(d / 'octavo.config.py', 'lecture', 'x', quiet=True)
+            rc = scaffold.new(d / 'octavo.toml', 'lecture', 'x', quiet=True)
         self.assertEqual(rc, 1)
         self.assertFalse((d / 'lectures' / 'x.md').exists())
 
@@ -4716,7 +5308,7 @@ class ProjectScaffold(unittest.TestCase):
         d = self.make(docs=())
         for bad in ('a b', 'a/b', '.x', ''):
             with contextlib_redirect():
-                rc = scaffold.new(d / 'octavo.config.py', 'slides', bad, quiet=True)
+                rc = scaffold.new(d / 'octavo.toml', 'slides', bad, quiet=True)
             self.assertEqual(rc, 1, bad)
         self.assertFalse((d / 'slides').exists())
 
@@ -4756,7 +5348,7 @@ class ProjectScaffold(unittest.TestCase):
     def test_templates_are_marked_as_templates(self):
         # ひな型の「例」には印が付いていて、octavo check が残りを数えられる
         d = self.make(docs=ALL_KINDS)
-        cfg = config.load(d / 'octavo.config.py')
+        cfg = config.load(d / 'octavo.toml')
         marked = {lo.file for lo in lint.leftovers(cfg)}
         for f in ('papers/paper/paper.md', 'papers/paper/appendix.md',
                   'slides/slides.md', 'lectures/講義.md',
@@ -4789,7 +5381,7 @@ class ProjectScaffold(unittest.TestCase):
     def test_templates_render_cleanly(self):
         for lang in ('ja', 'en'):
             d = make_project(self.d / lang, docs=ALL_KINDS, lang=lang)
-            for f in list(d.rglob('*.md')) + [d / 'octavo.config.py']:
+            for f in list(d.rglob('*.md')) + [d / 'octavo.toml']:
                 text = f.read_text(encoding='utf-8')
                 where = f'{lang}/{f.relative_to(d)}'
                 self.assertNotIn('@@', text, where)
@@ -4806,7 +5398,7 @@ class ProjectScaffold(unittest.TestCase):
             self.assertIn(s, text)                    # 何を足せるかは最初から書いてある
         for s in ('data/raw', '## Submitting', '## Lecture notes'):
             self.assertNotIn(s, text)                 # 足していないものの約束はない
-        cfg = d / 'octavo.config.py'
+        cfg = d / 'octavo.toml'
         scaffold.new(cfg, 'slides', 'talk', quiet=True)
         scaffold.new(cfg, 'lecture', 'course', quiet=True)     # スライドと同じ節
         scaffold.new(cfg, 'analysis', 'model', quiet=True)
@@ -4834,7 +5426,7 @@ class ProjectScaffold(unittest.TestCase):
             self.assertTrue((d / rel).exists(), rel)
         self.assertFalse((d / 'slides').exists())
         self.assertFalse((d / 'lectures').exists())
-        self.assertEqual(list(config.load(d / 'octavo.config.py').documents), ['p'])
+        self.assertEqual(list(config.load(d / 'octavo.toml').documents), ['p'])
         # CLI: --all は4つとも、名前は部品の名前。不明な部品は止まる
         from octavo import cli
         with contextlib_redirect(), contextlib.redirect_stdout(io.StringIO()):
@@ -4850,8 +5442,8 @@ class ProjectScaffold(unittest.TestCase):
         d = self.d / 'bare'
         scaffold.init(d, quiet=True)
         (d / 'literature' / 'literature.bib').write_text('@book{mine2024, title={Mine}}\n', encoding='utf-8')
-        scaffold.new(d / 'octavo.config.py', 'slides', 'deck', quiet=True, example=True)
-        cfg = config.load(d / 'octavo.config.py')
+        scaffold.new(d / 'octavo.toml', 'slides', 'deck', quiet=True, example=True)
+        cfg = config.load(d / 'octavo.toml')
         vals, _ = values.load(cfg)
         used = values.referenced((d / 'docs/deck/deck.md').read_text(encoding='utf-8'))
         self.assertEqual(used - set(vals), set())
@@ -4860,13 +5452,13 @@ class ProjectScaffold(unittest.TestCase):
         self.assertIn('mine2024', bib)                 # 書誌は上書きせず書き足す
         self.assertIn('yamada2020', bib)
         # 2本目は何も足さない（値も書誌も既にある）
-        scaffold.new(d / 'octavo.config.py', 'paper', 'p', quiet=True, example=True)
+        scaffold.new(d / 'octavo.toml', 'paper', 'p', quiet=True, example=True)
         self.assertEqual((d / 'literature' / 'literature.bib').read_text(encoding='utf-8').count('yamada2020'), 1)
         self.assertEqual(sorted(p.name for p in (d / 'analysis').glob('*.qmd')), ['analysis.qmd'])
         # 自分の analysis.qmd があれば、見本はそれを上書きしない
         d2 = self.d / 'mine'
         scaffold.init(d2, quiet=True, parts={'analysis': 'analysis'})
-        scaffold.new(d2 / 'octavo.config.py', 'paper', 'p', quiet=True, example=True)
+        scaffold.new(d2 / 'octavo.toml', 'paper', 'p', quiet=True, example=True)
         self.assertNotIn('set.seed', (d2 / 'analysis/analysis.qmd').read_text(encoding='utf-8'))
         self.assertIn('set.seed', (d2 / 'analysis/example.qmd').read_text(encoding='utf-8'))
 
@@ -4874,7 +5466,7 @@ class ProjectScaffold(unittest.TestCase):
         d = self.d / 'talk'
         scaffold.init(d, quiet=True, parts={'slides': 'talk'})
         self.assertFalse((d / 'analysis').exists())
-        cfg = d / 'octavo.config.py'
+        cfg = d / 'octavo.toml'
         self.assertEqual(scaffold.new(cfg, 'analysis', '01-clean.qmd', quiet=True), 0)
         self.assertEqual(scaffold.new(cfg, 'analysis', '02-model', quiet=True), 0)
         loaded = config.load(cfg)
@@ -4889,7 +5481,7 @@ class ProjectScaffold(unittest.TestCase):
     def test_check_says_nothing_about_an_analysis_there_is_not(self):
         d = self.d / 'talk'
         scaffold.init(d, quiet=True, parts={'slides': 'talk'})
-        labels = [i.label for i in audit.collect(config.load(d / 'octavo.config.py'))]
+        labels = [i.label for i in audit.collect(config.load(d / 'octavo.toml'))]
         for s in ('analysis freshness', 'placeholder values', 'environment record'):
             self.assertNotIn(s, labels)
 
@@ -4912,7 +5504,7 @@ class ProjectScaffold(unittest.TestCase):
     def test_git_tracks_the_layout_but_no_generated_output(self):
         """手で書く main.typ / main.tex は原稿の隣。build/ は丸ごと生成物。"""
         d = self.make(docs=(('paper', 'mypaper'),))
-        scaffold.new(d / 'octavo.config.py', 'paper', 'mypaper', tex=True, quiet=True)
+        scaffold.new(d / 'octavo.toml', 'paper', 'mypaper', tex=True, quiet=True)
         (d / 'build/typst/mypaper').mkdir(parents=True)
         (d / 'build/typst/mypaper/body.typ').write_text('x', encoding='utf-8')
         (d / 'build/typst/mypaper/main.typ').write_text('x', encoding='utf-8')
@@ -4928,7 +5520,7 @@ class ProjectScaffold(unittest.TestCase):
         self.assertFalse([f for f in files if f.startswith('build/')], files)
 
     def test_generated_config_registers_the_analysis(self):
-        cfg = config.load(self.make(docs=()) / 'octavo.config.py')
+        cfg = config.load(self.make(docs=()) / 'octavo.toml')
         us = analysis.units(cfg)
         self.assertEqual([u.src.name for u in us], ['analysis.qmd'])
         self.assertEqual(Path(cfg['values_dir']).name, 'values')
@@ -4937,7 +5529,7 @@ class ProjectScaffold(unittest.TestCase):
         """分析を1度も実行していなくても、どの原稿のテンプレートの {{…}} も埋まること。"""
         for lang in ('ja', 'en'):
             d = make_project(self.d / lang, docs=ALL_KINDS, lang=lang)
-            cfg = config.load(d / 'octavo.config.py')
+            cfg = config.load(d / 'octavo.toml')
             vals, _ = values.load(cfg)
             for name, src, _ in cfg.sources():
                 used = values.referenced(md.read(src))
@@ -4948,7 +5540,7 @@ class ProjectScaffold(unittest.TestCase):
     def test_lecture_template_splits_into_sessions(self):
         for lang in ('ja', 'en'):
             d = make_project(self.d / lang, docs=(('lecture', 'x'),), lang=lang)
-            cfg = config.load(d / 'octavo.config.py')
+            cfg = config.load(d / 'octavo.toml')
             self.assertEqual([p.name for p in cfg.parts(cfg.document('x'))],
                              ['x-01', 'x-02'])
 
@@ -4973,10 +5565,10 @@ class MultipleSources(unittest.TestCase):
         shutil.rmtree(self.d, ignore_errors=True)
 
     def cfg(self, extra: str = '') -> config.Config:
-        (self.d / 'octavo.config.py').write_text(
+        write_config(self.d, 
             "CONFIG = {'lang': 'ja', 'appendix': 'appendix.md'" + extra + '}',
             encoding='utf-8')
-        return config.load(self.d / 'octavo.config.py')
+        return config.load(self.d / 'octavo.toml')
 
     def test_sources_include_the_appendix(self):
         rows = self.cfg().sources()
@@ -5248,10 +5840,10 @@ class Lint(unittest.TestCase):
         try:
             (d / 'draft.md').write_text('本文 0.342\n', encoding='utf-8')
             (d / 'appendix.md').write_text('付録 0.811\n', encoding='utf-8')
-            (d / 'octavo.config.py').write_text(
+            write_config(d, 
                 "CONFIG = {'lang': 'ja', 'appendix': 'appendix.md'}",
                 encoding='utf-8')
-            cfg = config.load(d / 'octavo.config.py')
+            cfg = config.load(d / 'octavo.toml')
             self.assertEqual({f.doc for f in lint.collect(cfg)},
                              {'paper', 'paper (appendix)'})
         finally:
@@ -5265,9 +5857,9 @@ class ValuesDiff(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         (self.d / 'assets' / 'values').mkdir(parents=True)
-        (self.d / 'octavo.config.py').write_text(
+        write_config(self.d, 
             "CONFIG = {'lang': 'ja'}", encoding='utf-8')
-        self.cfg = config.load(self.d / 'octavo.config.py')
+        self.cfg = config.load(self.d / 'octavo.toml')
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -5342,7 +5934,7 @@ class Audit(unittest.TestCase):
         self.d = Path(tempfile.mkdtemp())
         make_project(self.d / 'p')
         self.root = self.d / 'p'
-        self.cfg = config.load(self.root / 'octavo.config.py')
+        self.cfg = config.load(self.root / 'octavo.toml')
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -5361,7 +5953,7 @@ class Audit(unittest.TestCase):
         (self.root / 'assets' / 'values' / 'analysis.json').write_text(
             '{"_generated": "2026-09-18 10:00:00", "n_obs": 1523, '
             '"coef_x": 0.342, "p_x": "< .001"}', encoding='utf-8')
-        cfg = config.load(self.root / 'octavo.config.py')
+        cfg = config.load(self.root / 'octavo.toml')
         item = self.items(cfg)['placeholder values']
         self.assertTrue(item.ok)
         self.assertEqual([i.label for i in audit.collect(cfg)
@@ -5411,7 +6003,7 @@ class Audit(unittest.TestCase):
         p.write_text(p.read_text(encoding='utf-8').replace('@yamada2020',
                                                            '@nosuch2020'),
                      encoding='utf-8')
-        item = self.items(config.load(self.root / 'octavo.config.py'))['citation keys']
+        item = self.items(config.load(self.root / 'octavo.toml'))['citation keys']
         self.assertFalse(item.ok)
         self.assertTrue(item.fatal)
 
@@ -5445,7 +6037,7 @@ class Audit(unittest.TestCase):
         p = self.root / PAPER_MD
         p.write_text(p.read_text(encoding='utf-8').replace('@fig-trend', '@fig-gone'),
                      encoding='utf-8')
-        item = self.items(config.load(self.root / 'octavo.config.py'))['cross-references']
+        item = self.items(config.load(self.root / 'octavo.toml'))['cross-references']
         self.assertFalse(item.ok)
         self.assertTrue(item.fatal)
 
@@ -5458,7 +6050,7 @@ class Bundle(unittest.TestCase):
         self.d = Path(tempfile.mkdtemp())
         make_project(self.d / 'p')
         self.root = self.d / 'p'
-        self.cfg = config.load(self.root / 'octavo.config.py')
+        self.cfg = config.load(self.root / 'octavo.toml')
         out = self.cfg.out_dir('latex', self.cfg.document('paper'))
         out.mkdir(parents=True, exist_ok=True)
         (out / 'body.tex').write_text(
@@ -5519,9 +6111,9 @@ class Bundle(unittest.TestCase):
 
     def test_which_paper_to_bundle(self):
         self.assertEqual(bundle.pick_paper(self.cfg, None).name, 'paper')
-        scaffold.new(self.root / 'octavo.config.py', 'paper', 'second', quiet=True)
-        scaffold.new(self.root / 'octavo.config.py', 'slides', 'talk', quiet=True)
-        cfg = config.load(self.root / 'octavo.config.py')
+        scaffold.new(self.root / 'octavo.toml', 'paper', 'second', quiet=True)
+        scaffold.new(self.root / 'octavo.toml', 'slides', 'talk', quiet=True)
+        cfg = config.load(self.root / 'octavo.toml')
         with self.assertRaises(SystemExit):
             bundle.pick_paper(cfg, None)                  # 2本あるなら名前が要る
         self.assertEqual(bundle.pick_paper(cfg, 'second').name, 'second')
@@ -5547,7 +6139,7 @@ class QmdOnly(unittest.TestCase):
         (self.root / 'analysis').mkdir()
         (self.root / 'analysis' / 'mine.qmd').write_text(
             '---\ntitle: mine\nformat: html\n---\n\n```{r}\n1 + 1\n```\n', encoding='utf-8')
-        self.cfg = config.load(self.root / 'octavo.config.py')
+        self.cfg = config.load(self.root / 'octavo.toml')
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -5562,7 +6154,7 @@ class QmdOnly(unittest.TestCase):
 
     def test_no_manuscript_and_no_qmd_is_still_fatal(self):
         (self.root / 'analysis' / 'mine.qmd').unlink()
-        items = audit.collect(config.load(self.root / 'octavo.config.py'))
+        items = audit.collect(config.load(self.root / 'octavo.toml'))
         row = next(i for i in items if i.label == 'manuscript')
         self.assertFalse(row.ok)
         self.assertTrue(row.fatal)
@@ -5571,7 +6163,7 @@ class QmdOnly(unittest.TestCase):
         from octavo import cli
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            code = cli.main(['build', '--no-analysis', '-c', str(self.root / 'octavo.config.py')])
+            code = cli.main(['build', '--no-analysis', '-c', str(self.root / 'octavo.toml')])
         self.assertEqual(code, 0)
 
     def test_quarto_output_stays_out_of_the_replication_package(self):
@@ -5693,7 +6285,7 @@ class ValuesOutsideARender(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.d, ignore_errors=True)
-        (self.d / 'octavo.config.py').write_text('CONFIG = {}\n', encoding='utf-8')
+        write_config(self.d, 'CONFIG = {}\n', encoding='utf-8')
 
     def values(self):
         return sorted(p.name for p in (self.d / 'assets' / 'values').glob('*.json')) \
@@ -5741,7 +6333,7 @@ class MissingRPackages(unittest.TestCase):
                             encoding='utf-8')
         (self.root / 'renv').mkdir()
         (self.root / 'renv' / 'activate.R').write_text('', encoding='utf-8')
-        self.cfg = config.load(self.root / 'octavo.config.py')
+        self.cfg = config.load(self.root / 'octavo.toml')
         self.u = analysis.units(self.cfg)[0]
         self.calls = 0
 
@@ -5884,7 +6476,7 @@ class ReplicationLanguage(unittest.TestCase):
         self.d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.d, ignore_errors=True)
         make_project(self.d / 'p')
-        self.cfg = config.load(self.d / 'p' / 'octavo.config.py')
+        self.cfg = config.load(self.d / 'p' / 'octavo.toml')
         self.q = self.d / 'p' / 'analysis' / 'analysis.qmd'
         self.q.write_text(self.QMD, encoding='utf-8')
         self.table = self.d / 'p' / 'analysis' / 'replication' / 'analysis.en.json'
@@ -5945,23 +6537,24 @@ class ReplicationLanguage(unittest.TestCase):
         self.assertIn('# 古い説明', path.read_text(encoding='utf-8'))
 
     def test_settings_lose_their_japanese_comments_but_keep_working(self):
-        config_file = self.d / 'p' / 'octavo.config.py'
+        config_file = self.d / 'p' / 'octavo.toml'
         original = config_file.read_text(encoding='utf-8')
-        config_file.write_text(original + "\n# 日本語の説明\nOTHER = {'a': '#fff'}  # 色\nNAME = '著者'\n",
-                               encoding='utf-8')
+        config_file.write_text('# 日本語の説明\nslides_accent = "#ffffff"  # 色\n' + original
+                               + '\n[inputs]\nprep = "../調査"  # 前の調査\n', encoding='utf-8')
         self.cfg = config.load(config_file)
         res = self.package()
-        got = self.text(res, 'octavo.config.py')
+        got = self.text(res, 'octavo.toml')
         self.assertNotIn('日本語の説明', got)
-        self.assertIn("OTHER = {'a': '#fff'}\n", got)
-        self.assertIn("NAME = '著者'", got)
-        compile(got, 'octavo.config.py', 'exec')
+        self.assertNotIn('前の調査', got)
+        self.assertIn('slides_accent = "#ffffff"\n', got)
+        self.assertIn('prep = "../調査"', got)
+        self.assertEqual(tomllib.loads(got)['slides_accent'], '#ffffff')
         self.assertIn('日本語の説明', config_file.read_text(encoding='utf-8'))
         table = self.d / 'p' / 'analysis' / 'replication' / 'package.en.json'
         filled = json.loads(table.read_text(encoding='utf-8'))
-        filled['code']["NAME = '著者'"] = "NAME = 'Author'"
+        filled['code']['prep = "../調査"'] = 'prep = "../survey"'
         table.write_text(json.dumps(filled, ensure_ascii=False), encoding='utf-8')
-        self.assertIn("NAME = 'Author'", self.text(self.package(), 'octavo.config.py'))
+        self.assertIn('prep = "../survey"', self.text(self.package(), 'octavo.toml'))
 
     def test_notes_octavo_wrote_become_english_and_the_rest_is_reported(self):
         tables = Path(self.cfg['table_dir'])
@@ -6044,7 +6637,7 @@ class BundleOutput(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.d, ignore_errors=True)
         make_project(self.d / 'p')
         self.root = (self.d / 'p').resolve()
-        self.cfg = config.load(self.root / 'octavo.config.py')
+        self.cfg = config.load(self.root / 'octavo.toml')
 
     def package(self, **kw):
         with contextlib.redirect_stdout(io.StringIO()):
@@ -6072,7 +6665,7 @@ class BundleOutput(unittest.TestCase):
         for out in ('.', '..', str(self.root)):
             with self.assertRaises(SystemExit):
                 self.package(as_dir=True, out=out)
-        self.assertTrue((self.root / 'octavo.config.py').is_file())
+        self.assertTrue((self.root / 'octavo.toml').is_file())
 
     def test_a_folder_octavo_did_not_write_is_refused(self):
         kept = self.mine('rep/notes.txt')
@@ -6093,13 +6686,13 @@ class BundleOutput(unittest.TestCase):
         self.assertTrue(kept.is_file())
 
     def test_a_file_that_is_not_a_zip_is_not_overwritten(self):
-        cfg_file = self.root / 'octavo.config.py'
+        cfg_file = self.root / 'octavo.toml'
         before = cfg_file.read_bytes()
         with self.assertRaises(SystemExit):
-            self.package(out='octavo.config.py')
+            self.package(out='octavo.toml')
         self.assertEqual(cfg_file.read_bytes(), before)
         with self.assertRaises(SystemExit):
-            self.package(as_dir=True, out='octavo.config.py')
+            self.package(as_dir=True, out='octavo.toml')
 
     def test_a_zip_is_replaced_and_no_work_folder_is_left(self):
         self.assertEqual(self.package(), 0)
@@ -6123,10 +6716,10 @@ class ReplicationSteps(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.d, ignore_errors=True)
         make_project(self.d / 'p')
         self.root = self.d / 'p'
-        self.cfg = config.load(self.root / 'octavo.config.py')
+        self.cfg = config.load(self.root / 'octavo.toml')
         self.q = self.root / 'analysis' / 'fetch.qmd'
         self.q.write_text('---\ntitle: f\noctavo:\n  manual: true\n---\n\n```{r}\nx <- 1\n```\n', encoding='utf-8')
-        self.cfg = config.load(self.root / 'octavo.config.py')
+        self.cfg = config.load(self.root / 'octavo.toml')
 
     def readme(self, **kw):
         res = bundle.replication(self.cfg, self.d / 'out', **kw)
@@ -6174,7 +6767,7 @@ class ProseOnly(unittest.TestCase):
         self.d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.d, ignore_errors=True)
         make_project(self.d / 'p')
-        self.cfg = config.load(self.d / 'p' / 'octavo.config.py')
+        self.cfg = config.load(self.d / 'p' / 'octavo.toml')
         self.q = self.d / 'p' / 'analysis' / 'analysis.qmd'
         self.q.write_text('---\ntitle: A\n---\n\nProse.\n\n```{r}\nx <- 1\n```\n\nInline `r x`.\n\n```r\nshown\n```\n',
                           encoding='utf-8')
@@ -6299,7 +6892,7 @@ class AnalysisEndToEnd(unittest.TestCase):
     def setUpClass(cls):
         cls.d = Path(tempfile.mkdtemp())
         make_project(cls.d / 'p')
-        cls.cfg = config.load(cls.d / 'p' / 'octavo.config.py')
+        cls.cfg = config.load(cls.d / 'p' / 'octavo.toml')
         # 出荷時の仮の値と仮の図を消す。**.qmd が本当に書いたか**を見るため。
         (Path(cls.cfg['values_dir']) / 'analysis.json').unlink()
         for ext in ('.pdf', '.png'):
@@ -6319,7 +6912,7 @@ class AnalysisEndToEnd(unittest.TestCase):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         make_project(d / 'p')
-        cfg = config.load(d / 'p' / 'octavo.config.py')
+        cfg = config.load(d / 'p' / 'octavo.toml')
         q = d / 'p' / 'analysis' / 'analysis.qmd'
         q.write_text(q.read_text(encoding='utf-8') + f'\n```{{r}}\n{chunk}\n```\n', encoding='utf-8')
         return d, cfg, q
@@ -6357,7 +6950,7 @@ class AnalysisEndToEnd(unittest.TestCase):
     def test_verify_with_only_manual_analyses_does_not_pass(self):
         d, cfg, q = self._verify_project('ov_value("two", 2L)')
         q.write_text(q.read_text(encoding='utf-8').replace('---\n', '---\noctavo:\n  manual: true\n', 1), encoding='utf-8')
-        cfg = config.load(d / 'p' / 'octavo.config.py')
+        cfg = config.load(d / 'p' / 'octavo.toml')
         res = bundle.replication(cfg, d / 'out', verify=True)
         self.assertFalse(res.ok, res.report)
 
@@ -6365,7 +6958,7 @@ class AnalysisEndToEnd(unittest.TestCase):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         make_project(d / 'p')
-        cfg = config.load(d / 'p' / 'octavo.config.py')
+        cfg = config.load(d / 'p' / 'octavo.toml')
         q = d / 'p' / 'analysis' / 'analysis.qmd'
         code = 'ov_value("checked", nchar("日本語"))'
         q.write_text(q.read_text(encoding='utf-8') + f'\n```{{r}}\n{code}\n```\n', encoding='utf-8')
@@ -6388,7 +6981,7 @@ class AnalysisEndToEnd(unittest.TestCase):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         make_project(d / 'p')
-        _trial_prose(self, config.load(d / 'p' / 'octavo.config.py'),
+        _trial_prose(self, config.load(d / 'p' / 'octavo.toml'),
                      '\n```{{r}}\ncat("x\\n", file = "{count}", append = TRUE)\n```\n')
 
     def test_the_standalone_package_runs_without_the_helper(self):
@@ -6396,7 +6989,7 @@ class AnalysisEndToEnd(unittest.TestCase):
         _, got = _render_standalone(self.cfg, dest)
         self.assertEqual(got.returncode, 0, got.stderr)
         self.assertFalse((dest / 'analysis' / 'octavo.R').exists())
-        self.assertFalse((dest / 'octavo.config.py').exists())
+        self.assertFalse((dest / 'octavo.toml').exists())
         html = (dest / 'analysis' / 'analysis.html').read_text(encoding='utf-8')
         self.assertIn('n_obs: 1523', html)
         for ext in ('.pdf', '.png'):
@@ -6474,7 +7067,7 @@ class DataFingerprint(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         (self.d / 'draft.md').write_text('# x\n', encoding='utf-8')
-        (self.d / 'octavo.config.py').write_text("CONFIG = {'lang': 'ja'}",
+        write_config(self.d, "CONFIG = {'lang': 'ja'}",
                                                 encoding='utf-8')
         (self.d / 'data' / 'raw').mkdir(parents=True)
         (self.d / 'data' / 'derived').mkdir()
@@ -6482,7 +7075,7 @@ class DataFingerprint(unittest.TestCase):
                                                             encoding='utf-8')
         (self.d / 'data' / 'derived' / 'clean.csv').write_text('a\n1\n',
                                                                encoding='utf-8')
-        self.cfg = config.load(self.d / 'octavo.config.py')
+        self.cfg = config.load(self.d / 'octavo.toml')
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -6544,7 +7137,7 @@ class SlideBibliography(unittest.TestCase):
         shutil.rmtree(self.d, ignore_errors=True)
 
     def test_the_defaults_and_the_old_values(self):
-        cfg = config.load(self.root / 'octavo.config.py')
+        cfg = config.load(self.root / 'octavo.toml')
         self.assertEqual(build.slide_bib_mode(cfg, cfg.document('notes')), 'slide')
         self.assertEqual(build.slide_bib_mode(cfg, cfg.document('talk')), 'off')
         for old, new in ((True, 'slide'), (False, 'off'), ('both', 'both')):
@@ -6558,7 +7151,7 @@ class SlideBibliography(unittest.TestCase):
             self.assertEqual(got['slides_bibliography'], want)
         with self.assertRaises(SystemExit):
             src.write_text(text.replace('---\n', '---\nslides_bibliography: maybe\n', 1), encoding='utf-8')
-            cfg = config.load(self.root / 'octavo.config.py')
+            cfg = config.load(self.root / 'octavo.toml')
             cfg.for_document(cfg.document('notes'))
 
     @unittest.skipUnless(HAVE_PANDOC and shutil.which('typst'), 'pandoc と typst が要る')
@@ -6566,7 +7159,7 @@ class SlideBibliography(unittest.TestCase):
         src = self.root / 'docs' / 'notes' / 'notes.md'
         src.write_text(src.read_text(encoding='utf-8').replace('---\n', '---\nslides_bibliography: sheet\n', 1),
                        encoding='utf-8')
-        cfg = config.load(self.root / 'octavo.config.py')
+        cfg = config.load(self.root / 'octavo.toml')
         part = cfg.parts(cfg.document('notes'))[1]                      # 引用のある回
         r = build.build_one(cfg, part, 'typst-slides', do_compile=True, offline=True)
         self.assertTrue(r.ok, r.report)
@@ -6580,7 +7173,7 @@ class SlideBibliography(unittest.TestCase):
         # 別紙をやめたら消える
         src.write_text(src.read_text(encoding='utf-8').replace('slides_bibliography: sheet', 'slides_bibliography: slide'),
                        encoding='utf-8')
-        cfg = config.load(self.root / 'octavo.config.py')
+        cfg = config.load(self.root / 'octavo.toml')
         build.build_one(cfg, cfg.parts(cfg.document('notes'))[1], 'typst-slides', do_compile=True, offline=True)
         self.assertFalse(sheet.exists())
 
@@ -6609,7 +7202,7 @@ class HandoutSlides(unittest.TestCase):
         self.assertNotIn('answer', got['typst'])
 
     def test_the_handout_deck_has_its_own_folder_and_name(self):
-        cfg = config.load(self.root / 'octavo.config.py')
+        cfg = config.load(self.root / 'octavo.toml')
         handout = be.get('slides-handout')
         self.assertEqual(cfg.rel(cfg.out_dir(handout.name)), 'build/slides-handout')
         self.assertEqual(handout.file_stem('talk'), 'talk-handout')
@@ -6622,7 +7215,7 @@ class TypstSlides(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         make_project(self.d / 'p', docs=ALL_KINDS)
-        self.cfg = config.load(self.d / 'p' / 'octavo.config.py')
+        self.cfg = config.load(self.d / 'p' / 'octavo.toml')
         self.backend = be.get('typst-slides')
 
     def tearDown(self):
@@ -6715,16 +7308,13 @@ class TypstSlides(unittest.TestCase):
                             r'marker:')
 
     def test_a_bad_accent_or_numbering_is_refused(self):
-        conf = self.d / 'p' / 'octavo.config.py'
+        conf = self.d / 'p' / 'octavo.toml'
         original = conf.read_text(encoding='utf-8')
-        for key, bad in (('slides_accent', "'blue'"),
-                         ('slides_accent', "'#ZZZ'"),
+        for key, bad in (('slides_accent', '"blue"'),
+                         ('slides_accent', '"#ZZZ"'),
                          ('slides_numbering', '3')):
             with self.subTest(f'{key}={bad}'):
-                conf.write_text(original.replace(
-                    "    'slides_aspect': '16-9',",
-                    f"    'slides_aspect': '16-9',\n    '{key}': {bad},"),
-                    encoding='utf-8')
+                conf.write_text(f'{key} = {bad}\n' + original, encoding='utf-8')
                 with contextlib_redirect(), self.assertRaises(SystemExit):
                     config.load(conf)
         conf.write_text(original, encoding='utf-8')
@@ -6995,10 +7585,10 @@ class TemplateOverrides(unittest.TestCase):
         for rel in ('AGENTS.md', 'CLAUDE.md', 'README.md', '.gitignore', 'data/raw/README.md',
                     'requirements.txt'):
             self.assertIsNone(kana.search((proj / rel).read_text(encoding='utf-8')), rel)
-        conf = (proj / 'octavo.config.py').read_text(encoding='utf-8')
-        self.assertIn("'lang': 'ja'", conf)
-        self.assertIn("'author': '著者名'", conf)
-        self.assertEqual(config.load(proj / 'octavo.config.py')['lang'], 'ja')
+        conf = (proj / 'octavo.toml').read_text(encoding='utf-8')
+        self.assertIn('lang = "ja"', conf)
+        self.assertIn('author = "著者名"', conf)
+        self.assertEqual(config.load(proj / 'octavo.toml')['lang'], 'ja')
         self.assertTrue(kana.search((proj / 'docs/pp/pp.md').read_text(encoding='utf-8')))
 
     def test_refs_private_stays_out_of_git(self):
@@ -7105,7 +7695,7 @@ class TemplateOverrides(unittest.TestCase):
         mine.parent.mkdir(parents=True)
         mine.write_text((paths.templates_dir() / 'slides/typst-slides.typ')
                         .read_text(encoding='utf-8') + '\n// my-own-look\n', encoding='utf-8')
-        cfg = config.load(proj / 'octavo.config.py')
+        cfg = config.load(proj / 'octavo.toml')
         r = build.build_one(cfg, cfg.document('deck'), 'typst-slides',
                             citations=False, offline=True)
         self.assertTrue(r.ok, '\n'.join(r.report))
@@ -7130,7 +7720,7 @@ class GitHubRelease(unittest.TestCase):
         (self.proj / 'assets/values/analysis.json').write_text(
             '{"n_obs": 1523, "coef_x": 0.342, "se_x": 0.081, "p_x": "< .001"}\n',
             encoding='utf-8')
-        cfg = config.load(self.proj / 'octavo.config.py')
+        cfg = config.load(self.proj / 'octavo.toml')
         analysis.write_stamp(cfg, {analysis.key(cfg, u): {'newest': u.newest()}
                                    for u in analysis.units(cfg)})
         self.git('init', '-q', '-b', 'main')
@@ -7140,7 +7730,7 @@ class GitHubRelease(unittest.TestCase):
         self.git('commit', '-qm', 'first')
         subprocess.run(['git', 'init', '-q', '--bare', str(self.d / 'remote.git')], check=True)
         self.git('remote', 'add', 'origin', str(self.d / 'remote.git'))
-        self.cfg = config.load(self.proj / 'octavo.config.py')
+        self.cfg = config.load(self.proj / 'octavo.toml')
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -7301,7 +7891,7 @@ class TypstNotes(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         make_project(self.d / 'p', docs=(('slides', 'deck'),))
-        self.cfg = config.load(self.d / 'p' / 'octavo.config.py')
+        self.cfg = config.load(self.d / 'p' / 'octavo.toml')
         self.src = ded("""
             ## スライドの題
 
@@ -7452,7 +8042,7 @@ class PreviewCli(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         make_project(self.d / 'p', docs=ALL_KINDS)
-        self.cfg_path = self.d / 'p' / 'octavo.config.py'
+        self.cfg_path = self.d / 'p' / 'octavo.toml'
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -7564,7 +8154,7 @@ class Anonymous(unittest.TestCase):
             [謝辞は査読後に記載]
             :::
             """), encoding='utf-8')
-        self.cfg = config.load(self.root / 'octavo.config.py')
+        self.cfg = config.load(self.root / 'octavo.toml')
         # 著者名の突き合わせを試す側なので、名前はここで決める
         # （ひな型は '著者名' というただの placeholder）
         self.cfg['meta']['author'] = AUTHOR
@@ -7629,7 +8219,7 @@ class Anonymous(unittest.TestCase):
             '@article{sato2023, author={' + AUTHOR + '}, title={X}, date={2023}}\n'
             '@article{yamada2020, author={山田 太郎}, title={Y}, date={2020}}\n',
             encoding='utf-8')
-        cfg = config.load(self.root / 'octavo.config.py')
+        cfg = config.load(self.root / 'octavo.toml')
         cfg['meta']['author'] = AUTHOR
         self.assertEqual(check.self_citations(cfg), ['sato2023'])
 
@@ -7762,12 +8352,12 @@ class SubmissionChecks(unittest.TestCase):
         shutil.rmtree(self.d, ignore_errors=True)
 
     def cfg(self, extra: str = '') -> config.Config:
-        (self.root / 'octavo.config.py').write_text(
+        write_config(self.root, 
             "CONFIG = {'lang': 'ja', 'analysis': ['analysis/*.qmd'], "
             "'documents': {'paper': {'src': 'papers/paper/paper.md', 'profile': 'paper'},"
             " 'talk': {'src': 'slides/talk.md', 'profile': 'slides'}}" + extra + '}',
             encoding='utf-8')
-        return config.load(self.root / 'octavo.config.py')
+        return config.load(self.root / 'octavo.toml')
 
     def test_no_limits_means_no_item(self):
         labels = [i.label for i in audit.collect(self.cfg())]
@@ -7877,7 +8467,7 @@ class CitationsByLanguage(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / 'p'
             make_project(root, docs=(), lang=lang, analysis=False)
-            cfg = config.load(root / 'octavo.config.py')
+            cfg = config.load(root / 'octavo.toml')
             cfg._v.update(cfg_over)
             ctx = Ctx(cfg=cfg, backend=be.get('typst'), out_dir=root, profile='paper')
             return build.citation_filter(cfg, ctx)
@@ -7936,7 +8526,7 @@ class CitationsByLanguage(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / 'p'
             make_project(root, docs=(), lang='ja', analysis=False)
-            cfg = config.load(root / 'octavo.config.py')
+            cfg = config.load(root / 'octavo.toml')
             cfg._v['japanese_citation_form'] = 'period'
             ctx = Ctx(cfg=cfg, backend=be.get('typst'), out_dir=root, profile='paper')
             got = build.citation_form_args(cfg, ctx)
@@ -7958,11 +8548,9 @@ class CitationsByLanguage(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / 'p'
             make_project(root, docs=(), lang='ja', analysis=False)
-            p = root / 'octavo.config.py'
-            p.write_text(p.read_text(encoding='utf-8').replace(
-                'CONFIG = {', "CONFIG = {\n    'japanese_citation_forms': {"
-                "'mine': {'base': 'fullwidth', 'head': '{author}［{year}］'}, 'standard': {'stop': ''}},\n"
-                "    'japanese_citation_form': 'mine',", 1), encoding='utf-8')
+            p = add_config(root / 'octavo.toml', japanese_citation_forms={
+                'mine': {'base': 'fullwidth', 'head': '{author}［{year}］'}, 'standard': {'stop': ''}},
+                japanese_citation_form='mine')
             cfg = config.load(p)
             forms = jaforms.of(cfg)
             self.assertEqual(list(forms), ['standard', 'fullwidth', 'period', 'mine'])
@@ -8062,7 +8650,7 @@ class MathMacros(unittest.TestCase):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         make_project(d / 'p', docs=(('paper', 'paper'),))
-        cfg = config.load(d / 'p' / 'octavo.config.py')
+        cfg = config.load(d / 'p' / 'octavo.toml')
         doc = cfg.document('paper')
         backend = be.get('typst')
         ctx = Ctx(cfg=cfg, backend=backend, out_dir=d, profile='paper')
@@ -8100,7 +8688,7 @@ class MathMacros(unittest.TestCase):
         at = text.index('\n# ')
         text = text[:at] + '\n\n\\newcommand{\\E}{\\mathbb{E}}\n' + text[at:]
         lec.write_text(re.sub(r'(\n# [^\n]*\n)', r'\1\n回で $\\E[w]$。\n', text), encoding='utf-8')
-        cfg = config.load(root / 'octavo.config.py')
+        cfg = config.load(root / 'octavo.toml')
 
         for tgt, ext in (('typst', '.typ'), ('latex', '.tex')):
             for appendix in (False, True):
@@ -8232,7 +8820,7 @@ class CrossRefs(unittest.TestCase):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         make_project(d / 'p', docs=(('paper', 'paper'),))
-        cfg = config.load(d / 'p' / 'octavo.config.py')
+        cfg = config.load(d / 'p' / 'octavo.toml')
         backend = be.get('docx')
         ctx = Ctx(cfg=cfg, backend=backend, out_dir=d / 'out', profile='paper')
         body, known = build.apply_crossrefs(self.SRC, cfg.document('paper'), backend, ctx)
@@ -8259,7 +8847,7 @@ class CrossRefs(unittest.TestCase):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         root = make_project(d / 'p', docs=(('paper', 'paper'),))
-        cfg = config.load(root / 'octavo.config.py')
+        cfg = config.load(root / 'octavo.toml')
         doc = cfg.document('paper')
         for target, expect_local in (('typst', False), ('docx', False)):
             backend = be.get(target)
@@ -8289,7 +8877,7 @@ class CrossRefs(unittest.TestCase):
 
             ![B](b.png){#fig-a}
             """), encoding='utf-8')
-        got = crossref.collect(config.load(root / 'octavo.config.py'))
+        got = crossref.collect(config.load(root / 'octavo.toml'))
         self.assertEqual([w for _, w in got['missing']], ['@fig-nowhere'])
         self.assertEqual([w for _, w in got['duplicate']], ['#fig-a'])
         in_paper = lambda rows: [w for at, w in rows if at.startswith('papers/paper/paper.md')]
@@ -8305,7 +8893,7 @@ class EndToEnd(unittest.TestCase):
     def setUpClass(cls):
         cls.d = Path(tempfile.mkdtemp())
         make_project(cls.d / 'p', docs=ALL_KINDS)
-        cls.cfg = config.load(cls.d / 'p' / 'octavo.config.py')
+        cls.cfg = config.load(cls.d / 'p' / 'octavo.toml')
 
     @classmethod
     def tearDownClass(cls):
@@ -8882,7 +9470,7 @@ class ProjectEnv(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         self.root = make_project(self.d / 'p', lang='en')
-        self.cfg = config.load(str(self.root / 'octavo.config.py'))
+        self.cfg = config.load(str(self.root / 'octavo.toml'))
         self.bin = self.d / 'bin'
         self.bin.mkdir()
         self.log = self.d / 'calls.log'
@@ -8965,7 +9553,7 @@ class TypstFigures(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name) / 'proj'
         make_project(self.root, docs=(('paper', 'mypaper'),), analysis=False)
-        self.cfg = config.load(self.root / 'octavo.config.py')
+        self.cfg = config.load(self.root / 'octavo.toml')
         self.figs = self.root / 'figures'                  # 手で書く .typ
         self.out = self.root / 'assets' / 'figures'        # 組んだ .pdf / .png
 
@@ -8974,7 +9562,7 @@ class TypstFigures(unittest.TestCase):
 
     def new_figure(self, name='dag', **kw):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            return scaffold.new(self.root / 'octavo.config.py', 'figure', name, **kw)
+            return scaffold.new(self.root / 'octavo.toml', 'figure', name, **kw)
 
     def test_new_figure_writes_a_typ_that_needs_drawing(self):
         self.assertEqual(self.new_figure('dag.typ'), 0)        # 拡張子は付けても付けなくても
@@ -8993,7 +9581,7 @@ class TypstFigures(unittest.TestCase):
         d = Path(self.tmp.name) / 'en'
         make_project(d, docs=(), lang='en', analysis=False)
         with contextlib.redirect_stdout(io.StringIO()):
-            scaffold.new(d / 'octavo.config.py', 'figure', 'flow')
+            scaffold.new(d / 'octavo.toml', 'figure', 'flow')
         text = (d / 'figures' / 'flow.typ').read_text(encoding='utf-8')
         self.assertNotIn('@@', text)
         self.assertNotRegex(text, r'[぀-ヿ]')
@@ -9025,10 +9613,29 @@ class TypstFigures(unittest.TestCase):
     def test_without_typst_it_warns_and_goes_on(self):
         self.new_figure()
         report: list = []
-        with unittest.mock.patch('shutil.which', return_value=None):
+        # neither the Typst command nor the Rust octavo (which has Typst built in)
+        with unittest.mock.patch('shutil.which', return_value=None), \
+                unittest.mock.patch.dict(os.environ, {'OCTAVO_RUST': 'off'}):
             self.assertTrue(self.diagrams.run(self.cfg, report))
         self.assertIn('figures/dag.typ', ' '.join(report))
         self.assertFalse((self.out / 'dag.png').exists())
+
+    @unittest.skipUnless(shutil.which('cargo'), 'cargo が要る')
+    def test_the_rust_octavo_draws_them_without_the_typst_command(self):
+        from octavo import typstexec
+        self.new_figure()
+        report: list = []
+        real = shutil.which
+        exe = str(RustBinary.binary())
+        with unittest.mock.patch('shutil.which',
+                                 side_effect=lambda n, *a, **k: None if n == 'typst' else real(n, *a, **k)), \
+                unittest.mock.patch.dict(os.environ, {'OCTAVO_RUST': exe}):
+            try:
+                self.assertTrue(self.diagrams.run(self.cfg, report), report)
+            finally:
+                typstexec.reset()
+        self.assertTrue((self.out / 'dag.pdf').read_bytes().startswith(b'%PDF'))
+        self.assertTrue((self.out / 'dag.png').read_bytes().startswith(b'\x89PNG'))
 
     def test_check_reports_figures_not_drawn(self):
         self.new_figure()
@@ -9070,7 +9677,7 @@ class HandTables(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name) / 'proj'
         make_project(self.root, docs=(('paper', 'mypaper'),), analysis=False)
-        self.cfg = config.load(self.root / 'octavo.config.py')
+        self.cfg = config.load(self.root / 'octavo.toml')
         self.src = self.root / 'tables'
         self.out = self.root / 'assets' / 'tables'
 
@@ -9079,7 +9686,7 @@ class HandTables(unittest.TestCase):
 
     def new_table(self, name='compare', **kw):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            return scaffold.new(self.root / 'octavo.config.py', 'table', name, **kw)
+            return scaffold.new(self.root / 'octavo.toml', 'table', name, **kw)
 
     def write(self, name, text, encoding='utf-8'):
         self.src.mkdir(exist_ok=True)
@@ -9156,7 +9763,7 @@ class HandTables(unittest.TestCase):
         d = Path(self.tmp.name) / 'en'
         make_project(d, docs=(), lang='en', analysis=False)
         with contextlib.redirect_stdout(io.StringIO()):
-            scaffold.new(d / 'octavo.config.py', 'table', 'compare')
+            scaffold.new(d / 'octavo.toml', 'table', 'compare')
         self.assertNotRegex((d / 'tables' / 'compare.csv').read_text(encoding='utf-8'),
                             r'[぀-ヿ]')
 
@@ -9249,7 +9856,7 @@ class AssetsLayout(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / 'p'
             make_project(root, docs=(('paper', 'mypaper'),), analysis=False)
-            cfg = config.load(root / 'octavo.config.py')
+            cfg = config.load(root / 'octavo.toml')
             doc = cfg.document('mypaper')
             ctx = Ctx(cfg=cfg, backend=be.get('typst'), out_dir=cfg.out_dir('typst', doc),
                       profile='paper', doc_name='mypaper')
@@ -9557,7 +10164,7 @@ class OutputsAndDocs(unittest.TestCase):
         self.root = make_project(self.d / 'p', docs=(('paper', 'mine'), ('lecture', 'course'),
                                                      ('slides', 'talk')),
                                  example=False, legacy=False)
-        self.cfgp = self.root / 'octavo.config.py'
+        self.cfgp = self.root / 'octavo.toml'
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -9682,9 +10289,7 @@ class OutputsAndDocs(unittest.TestCase):
         self.assertNotIn('newslide', md.slide_marks(src, False, 'en'))
 
     def test_renamed_keys_are_still_read(self):
-        text = self.cfgp.read_text(encoding='utf-8').replace(
-            "'documents'", "'typst_slides_accent': None,\n    'handout_fontsize': '12pt',\n    'documents'", 1)
-        self.cfgp.write_text(text, encoding='utf-8')
+        add_config(self.cfgp, typst_slides_accent=None, handout_fontsize='12pt')
         cfg = self.cfg()
         self.assertIsNone(cfg['slides_accent'])
         self.assertEqual(cfg['fontsize'], '12pt')
@@ -9692,7 +10297,7 @@ class OutputsAndDocs(unittest.TestCase):
         from octavo import confedit
         confedit.set_value(self.cfgp, 'slides_accent', '#123456')
         text = self.cfgp.read_text(encoding='utf-8')
-        self.assertIn("'slides_accent': '#123456'", text)
+        self.assertIn('slides_accent = "#123456"', text)
         self.assertNotIn('typst_slides_accent', text)
         # 原稿の冒頭でも
         p = self.root / 'docs/talk/talk.md'
@@ -9714,10 +10319,7 @@ class OutputsAndDocs(unittest.TestCase):
                                'script': 'build/script', 'poster': 'build/poster'})
         self.assertEqual(cfg.rel(cfg.out_dir('typst', cfg.document('mine'))), 'build/pdf/mine')
         # 設定の out_dirs と figure_ext は出力の名前でも形式の名前でも書ける
-        text = self.cfgp.read_text(encoding='utf-8').replace(
-            "    'documents'", "    'out_dirs': {'pdf': 'out/p', 'docx': 'out/w'},\n"
-            "    'figure_ext': {'word': '.jpg'},\n    'documents'", 1)
-        self.cfgp.write_text(text, encoding='utf-8')
+        add_config(self.cfgp, out_dirs={'pdf': 'out/p', 'docx': 'out/w'}, figure_ext={'word': '.jpg'})
         cfg = self.cfg()
         self.assertEqual(cfg.rel(cfg.out_dir('typst')), 'out/p')
         self.assertEqual(cfg.rel(cfg.out_dir('docx')), 'out/w')
@@ -9751,7 +10353,7 @@ class CommandCleanup(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         self.root = make_project(self.d / 'p', docs=(('paper', 'mine'),), legacy=False)
-        self.cfgp = str(self.root / 'octavo.config.py')
+        self.cfgp = str(self.root / 'octavo.toml')
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -9818,7 +10420,7 @@ class Poster(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         self.root = make_project(self.d / 'p', docs=(('poster', 'post'),), legacy=False)
-        self.cfgp = self.root / 'octavo.config.py'
+        self.cfgp = self.root / 'octavo.toml'
         self.src = self.root / 'docs/post/post.md'
 
     def tearDown(self):
@@ -9831,7 +10433,7 @@ class Poster(unittest.TestCase):
         # 前からの置き場所のプロジェクトでは、docs/ が要ると言って断る
         old = make_project(self.d / 'old', docs=(), analysis=False)
         with contextlib_redirect():
-            self.assertEqual(scaffold.new(old / 'octavo.config.py', 'poster', 'x', quiet=True), 1)
+            self.assertEqual(scaffold.new(old / 'octavo.toml', 'poster', 'x', quiet=True), 1)
 
     def test_paper_sizes_and_grid(self):
         from octavo.backends import typst_poster as tp
@@ -9915,7 +10517,7 @@ class MarkedSelection(unittest.TestCase):
         src.write_text('---\noutputs: [pdf, slides]\nsessions: true\nslides_select: marked\n---\n\n'
                        '# One\n\n## A\n\n### S {.on-slides}\n\nx\n\n# Two\n\n## B\n\ny\n',
                        encoding='utf-8')
-        cfg = config.load(root / 'octavo.config.py')
+        cfg = config.load(root / 'octavo.toml')
         doc = cfg.document('lec')
         self.assertEqual(build.marked_only(cfg.for_document(doc), be.get('typst-slides')),
                          ('on-slides', ('slides-only', 'only-slides', 'slide-only')))
@@ -9923,7 +10525,7 @@ class MarkedSelection(unittest.TestCase):
         self.assertEqual(build.unmarked_sessions(doc, 'on-slides'), {'02'})
         src.write_text('---\nslides_select: some\n---\n', encoding='utf-8')
         with self.assertRaises(SystemExit):
-            cfg = config.load(root / 'octavo.config.py')
+            cfg = config.load(root / 'octavo.toml')
             cfg.for_document(cfg.document('lec'))
 
     @unittest.skipUnless(HAVE_PANDOC and shutil.which('typst'), 'pandoc と typst が要る')
@@ -9938,7 +10540,7 @@ class MarkedSelection(unittest.TestCase):
         src.write_text('---\noutputs: [slides]\nslides_select: marked\n---\n\n# A\n\n## One\n\n'
                        '![Trend](../../assets/figures/trend.png){#fig-trend}\n\n'
                        '## Two {.on-slides}\n\nSee @fig-trend.\n', encoding='utf-8')
-        cfg = config.load(root / 'octavo.config.py')
+        cfg = config.load(root / 'octavo.toml')
         with contextlib.redirect_stdout(io.StringIO()):
             r = build.build_one(cfg, cfg.document('t'), 'typst-slides', do_compile=True,
                                 offline=True, citations=False)
@@ -9977,7 +10579,7 @@ class FixedNumbers(unittest.TestCase):
                        '::: {.pdf-only}\n![Only handout](../../assets/figures/trend.png)\n:::\n\n'
                        '### S\n\n![Both](../../assets/figures/trend.png){#fig-both}\n\n'
                        'See @fig-both.\n', encoding='utf-8')
-        cfg = config.load(root / 'octavo.config.py')
+        cfg = config.load(root / 'octavo.toml')
         with contextlib.redirect_stdout(io.StringIO()):
             r = build.build_one(cfg, cfg.document('c-01'), 'typst-slides', do_compile=True,
                                 offline=True, citations=False)
@@ -10000,7 +10602,7 @@ class MigrateToDocs(unittest.TestCase):
         self.d = Path(tempfile.mkdtemp())
         self.root = make_project(self.d / 'p', docs=(('paper', 'mine'), ('lecture', 'course'),
                                                      ('slides', 'talk')))
-        self.cfgp = self.root / 'octavo.config.py'
+        self.cfgp = self.root / 'octavo.toml'
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
@@ -10049,7 +10651,7 @@ class MigrateToDocs(unittest.TestCase):
         self.assertIn('../../assets/figures/trend.png',
                       (self.root / 'docs/talk/talk.md').read_text(encoding='utf-8'))
         self.assertIn('sessions: true', (self.root / 'docs/course/course.md').read_text(encoding='utf-8'))
-        self.assertIn("'docs/*/'", self.cfgp.read_text(encoding='utf-8'))
+        self.assertIn('[documents.docs]\nsrc = "docs/*/"', self.cfgp.read_text(encoding='utf-8'))
         # 2回目は何もしない
         rc, out = self.run_migrate()
         self.assertIn('nothing to move', out)
@@ -10089,7 +10691,7 @@ class LectureRequests(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         make_project(self.d / 'p', docs=(('lecture', 'lec'),), example=False)
-        self.cfg = config.load(self.d / 'p' / 'octavo.config.py')
+        self.cfg = config.load(self.d / 'p' / 'octavo.toml')
         self.notes = self.d / 'p' / 'lectures' / 'lec.md'
 
     def tearDown(self):
@@ -10443,7 +11045,7 @@ class PythonHelper(unittest.TestCase):
 
     def test_the_values_file_is_read_by_octavo(self):
         p = make_project(self.d / 'p', example=False)
-        cfg = config.load(p / 'octavo.config.py')
+        cfg = config.load(p / 'octavo.toml')
         r = run_helper(p, 'ov_value("n_obs", 1523)\nov_value("coef_x", 0.34192)',
                        qmd='analysis.qmd')
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -10524,7 +11126,7 @@ class PythonScaffold(unittest.TestCase):
     def test_a_python_analysis_brings_the_python_helper_not_the_r_one(self):
         p = self.d / 'p'
         scaffold.init(p, lang='en', quiet=True)
-        scaffold.new(p / 'octavo.config.py', 'analysis', 'model', quiet=True, engine='python')
+        scaffold.new(p / 'octavo.toml', 'analysis', 'model', quiet=True, engine='python')
         self.assertTrue((p / 'analysis/octavo_helper.py').is_file())
         self.assertFalse((p / 'analysis/octavo.R').exists())
         qmd = (p / 'analysis/model.qmd').read_text(encoding='utf-8')
@@ -10541,18 +11143,18 @@ class PythonScaffold(unittest.TestCase):
     def test_r_and_python_can_live_in_one_project(self):
         p = self.d / 'p'
         scaffold.init(p, lang='ja', quiet=True)
-        scaffold.new(p / 'octavo.config.py', 'analysis', 'a', quiet=True)
-        scaffold.new(p / 'octavo.config.py', 'analysis', 'b', quiet=True, engine='python')
+        scaffold.new(p / 'octavo.toml', 'analysis', 'a', quiet=True)
+        scaffold.new(p / 'octavo.toml', 'analysis', 'b', quiet=True, engine='python')
         self.assertTrue((p / 'analysis/octavo.R').is_file())
         self.assertTrue((p / 'analysis/octavo_helper.py').is_file())
-        cfg = config.load(p / 'octavo.config.py')
+        cfg = config.load(p / 'octavo.toml')
         self.assertEqual(analysis.engines(cfg), {'r', 'python'})
 
     def test_requirements_are_added_once_and_names_already_there_are_kept(self):
         p = self.d / 'p'
         scaffold.init(p, lang='en', quiet=True)
         (p / 'requirements.txt').write_text('pandas==2.3.1\n', encoding='utf-8')
-        cfg = p / 'octavo.config.py'
+        cfg = p / 'octavo.toml'
         scaffold.new(cfg, 'analysis', 'a', quiet=True, engine='python')
         scaffold.new(cfg, 'analysis', 'b', quiet=True, engine='python')
         lines = [ln for ln in (p / 'requirements.txt').read_text(encoding='utf-8').splitlines()
@@ -10568,14 +11170,14 @@ class PythonScaffold(unittest.TestCase):
                           parts={'analysis': 'analysis', 'paper': 'p'}, engine='python')
             qmd = (p / 'analysis/analysis.qmd').read_text(encoding='utf-8')
             self.assertIn('octavo:example', qmd)
-            vals, _ = values.load(config.load(p / 'octavo.config.py'))
+            vals, _ = values.load(config.load(p / 'octavo.toml'))
             self.assertTrue({'n_obs', 'coef_x', 'p_x'} <= set(vals))
 
     def test_an_unknown_engine_is_refused(self):
         p = self.d / 'p'
         scaffold.init(p, lang='en', quiet=True)
         with contextlib_redirect():
-            self.assertEqual(scaffold.new(p / 'octavo.config.py', 'analysis', 'a',
+            self.assertEqual(scaffold.new(p / 'octavo.toml', 'analysis', 'a',
                                           quiet=True, engine='julia'), 1)
 
     def test_engine_is_read_from_the_chunks(self):
@@ -10589,13 +11191,13 @@ class PythonScaffold(unittest.TestCase):
     def test_env_is_pending_until_the_venv_exists_and_json_says_so(self):
         p = self.d / 'p'
         scaffold.init(p, lang='en', quiet=True)
-        scaffold.new(p / 'octavo.config.py', 'analysis', 'a', quiet=True, engine='python')
-        cfg = config.load(p / 'octavo.config.py')
+        scaffold.new(p / 'octavo.toml', 'analysis', 'a', quiet=True, engine='python')
+        cfg = config.load(p / 'octavo.toml')
         self.assertTrue(envsetup.pending(cfg))
         (p / '.venv').mkdir()
         self.assertFalse(envsetup.pending(cfg))       # Python だけなら renv は要らない
-        scaffold.new(p / 'octavo.config.py', 'analysis', 'b', quiet=True)   # R の .qmd
-        self.assertTrue(envsetup.pending(config.load(p / 'octavo.config.py')))
+        scaffold.new(p / 'octavo.toml', 'analysis', 'b', quiet=True)   # R の .qmd
+        self.assertTrue(envsetup.pending(config.load(p / 'octavo.toml')))
 
     def test_new_json_tells_the_extension_to_set_up_the_environment(self):
         p = self.d / 'p'
@@ -10604,7 +11206,7 @@ class PythonScaffold(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             cli.main(['new', 'analysis', 'a', '--engine', 'python', '--json',
-                      '-c', str(p / 'octavo.config.py')])
+                      '-c', str(p / 'octavo.toml')])
         res = json.loads(out.getvalue().strip().splitlines()[-1])
         self.assertTrue(res['ok'])
         self.assertTrue(res['env_needed'])
@@ -10613,8 +11215,8 @@ class PythonScaffold(unittest.TestCase):
     def test_a_python_only_project_does_not_ask_for_r(self):
         p = self.d / 'p'
         scaffold.init(p, lang='en', quiet=True)
-        scaffold.new(p / 'octavo.config.py', 'analysis', 'a', quiet=True, engine='python')
-        cfg = config.load(p / 'octavo.config.py')
+        scaffold.new(p / 'octavo.toml', 'analysis', 'a', quiet=True, engine='python')
+        cfg = config.load(p / 'octavo.toml')
         with unittest.mock.patch.object(envsetup, 'python_env', return_value=True), \
                 unittest.mock.patch.object(envsetup, 'r_env', return_value=True) as r_env, \
                 contextlib.redirect_stdout(io.StringIO()):
@@ -10633,7 +11235,7 @@ class PythonAnalysisEndToEnd(unittest.TestCase):
         p = cls.d / 'p'
         scaffold.init(p, lang='en', quiet=True, example=True,
                       parts={'analysis': 'analysis'}, engine='python')
-        cls.cfg = config.load(p / 'octavo.config.py')
+        cls.cfg = config.load(p / 'octavo.toml')
         (Path(cls.cfg['values_dir']) / 'analysis.json').unlink()      # .qmd が書いたかを見る
         for ext in ('.pdf', '.png'):
             (Path(cls.cfg['figure_dir']) / f'trend{ext}').unlink()
@@ -10803,14 +11405,14 @@ class Standalone(unittest.TestCase):
     def test_the_project_is_not_touched_and_the_package_has_no_helper(self):
         with tempfile.TemporaryDirectory() as d:
             make_project(Path(d) / 'p')
-            cfg = config.load(Path(d) / 'p' / 'octavo.config.py')
+            cfg = config.load(Path(d) / 'p' / 'octavo.toml')
             before = (cfg.root / 'analysis' / 'analysis.qmd').read_text(encoding='utf-8')
             res = bundle.replication(cfg, Path(d) / 'out', standalone=True)
             self.assertEqual((cfg.root / 'analysis' / 'analysis.qmd').read_text(encoding='utf-8'), before)
             self.assertTrue((cfg.root / 'analysis' / 'octavo.R').is_file())
             out = Path(d) / 'out'
             self.assertFalse((out / 'analysis' / 'octavo.R').exists())
-            self.assertFalse((out / 'octavo.config.py').exists())
+            self.assertFalse((out / 'octavo.toml').exists())
             self.assertNotRegex((out / 'analysis' / 'analysis.qmd').read_text(encoding='utf-8'), r'\bov_|octavo')
             self.assertNotIn('octavo', (out / 'README.md').read_text(encoding='utf-8').lower())
             self.assertTrue(all(p.is_file() for p in res.files))
@@ -10818,17 +11420,17 @@ class Standalone(unittest.TestCase):
     def test_a_script_that_uses_the_helper_keeps_it(self):
         with tempfile.TemporaryDirectory() as d:
             make_project(Path(d) / 'p')
-            cfg = config.load(Path(d) / 'p' / 'octavo.config.py')
+            cfg = config.load(Path(d) / 'p' / 'octavo.toml')
             (cfg.root / 'analysis' / 'more.R').write_text('ov_value("a", 1)\n', encoding='utf-8')
             bundle.replication(cfg, Path(d) / 'out', standalone=True)
             self.assertTrue((Path(d) / 'out' / 'analysis' / 'octavo.R').is_file())
-            self.assertTrue((Path(d) / 'out' / 'octavo.config.py').is_file())
+            self.assertTrue((Path(d) / 'out' / 'octavo.toml').is_file())
 
     def test_standalone_needs_replication(self):
         with tempfile.TemporaryDirectory() as d:
             make_project(Path(d) / 'p')
             with self.assertRaises(SystemExit):
-                bundle.run(config.load(Path(d) / 'p' / 'octavo.config.py'), standalone=True)
+                bundle.run(config.load(Path(d) / 'p' / 'octavo.toml'), standalone=True)
 
 
 def _render_standalone(cfg, dest, env=None):
@@ -10852,8 +11454,8 @@ class ExtensionProjectForm(unittest.TestCase):
 
     def test_the_companion_extensions_are_bundled_as_a_pack(self):
         pack = self.manifest()['extensionPack']
-        self.assertEqual(sorted(p.lower() for p in pack),
-                         ['ms-python.python', 'quarto.quarto', 'reditorsupport.r'])
+        # Quarto の拡張は入れない（.qmd の色分けと塊の実行は Octavo がする。利用者の同意のうえで外した）
+        self.assertEqual(sorted(p.lower() for p in pack), ['ms-python.python', 'reditorsupport.r'])
         # Typst の拡張（tinymist）は入れない（利用者の指示）
         self.assertFalse([p for p in pack if 'tinymist' in p.lower() or 'typst' in p.lower()])
         # 必須の依存にはしない（外したい人が外せる）
@@ -11032,7 +11634,7 @@ class AgentInstructions(unittest.TestCase):
         for lang in ('ja', 'en'):
             p = self.d / lang
             scaffold.init(p, lang=lang, quiet=True)
-            scaffold.new(p / 'octavo.config.py', 'paper', 'p', quiet=True)
+            scaffold.new(p / 'octavo.toml', 'paper', 'p', quiet=True)
             self.assertIn('octavo:section common', (p / 'AGENTS.md').read_text(encoding='utf-8'))
             self.assertIn('octavo:section paper', (p / 'AGENTS.md').read_text(encoding='utf-8'))
             stub = (p / 'CLAUDE.md').read_text(encoding='utf-8')
@@ -11044,7 +11646,7 @@ class AgentInstructions(unittest.TestCase):
         scaffold.init(p, lang='en', quiet=True)
         stub = (p / 'CLAUDE.md').read_text(encoding='utf-8')
         (p / 'AGENTS.md').unlink()
-        scaffold.new(p / 'octavo.config.py', 'paper', 'p', quiet=True)
+        scaffold.new(p / 'octavo.toml', 'paper', 'p', quiet=True)
         self.assertEqual((p / 'CLAUDE.md').read_text(encoding='utf-8'), stub)
         self.assertFalse((p / 'AGENTS.md').exists())
         moved, _ = scaffold.migrate_instructions(p, dry_run=True)
@@ -11056,7 +11658,7 @@ class AgentInstructions(unittest.TestCase):
         (p / 'AGENTS.md').unlink()
         (p / 'CLAUDE.md').write_text('# My rules\n\n<!-- octavo:section common -->\nold\n',
                                      encoding='utf-8')
-        scaffold.new(p / 'octavo.config.py', 'slides', 's', quiet=True)
+        scaffold.new(p / 'octavo.toml', 'slides', 's', quiet=True)
         self.assertFalse((p / 'AGENTS.md').exists())
         self.assertIn('octavo:section slides', (p / 'CLAUDE.md').read_text(encoding='utf-8'))
 
@@ -11069,16 +11671,16 @@ class AgentInstructions(unittest.TestCase):
         (p / 'CLAUDE.md').write_text(text, encoding='utf-8')
         from octavo import cli
         with contextlib.redirect_stdout(io.StringIO()):
-            cli.main(['migrate', '--dry-run', '-c', str(p / 'octavo.config.py')])
+            cli.main(['migrate', '--dry-run', '-c', str(p / 'octavo.toml')])
         self.assertFalse((p / 'AGENTS.md').exists())                 # 試しただけ
         with contextlib.redirect_stdout(io.StringIO()):
-            cli.main(['migrate', '-c', str(p / 'octavo.config.py')])
+            cli.main(['migrate', '-c', str(p / 'octavo.toml')])
         self.assertEqual((p / 'AGENTS.md').read_text(encoding='utf-8'), text)
         self.assertEqual((p / 'CLAUDE.md').read_text(encoding='utf-8').splitlines()[0], '@AGENTS.md')
         # 2回目は何もしない（AGENTS.md を上書きしない）
         (p / 'AGENTS.md').write_text('edited again\n', encoding='utf-8')
         with contextlib.redirect_stdout(io.StringIO()):
-            cli.main(['migrate', '-c', str(p / 'octavo.config.py')])
+            cli.main(['migrate', '-c', str(p / 'octavo.toml')])
         self.assertEqual((p / 'AGENTS.md').read_text(encoding='utf-8'), 'edited again\n')
 
     def test_the_sections_are_not_named_after_one_assistant(self):
@@ -11137,7 +11739,7 @@ class SlideBreaksAndChecks(unittest.TestCase):
             (d / 'docs' / 'talk' / 'talk.md').write_text(
                 f'---\ntitle: 題\noutputs: [slides]\n---\n\n# 節\n\n## 短い\n\n- 一つ\n\n'
                 f'## 長い\n\n{items}\n', encoding='utf-8')
-            cfg = config.load(d / 'octavo.config.py')
+            cfg = config.load(d / 'octavo.toml')
             res = build.build_one(cfg, cfg.document('talk'), 'typst-slides',
                                   citations=False, offline=True, do_compile=True)
             text = '\n'.join(res.report)
@@ -11157,6 +11759,16 @@ class SlideBreaksAndChecks(unittest.TestCase):
 class ContinuationSlides(unittest.TestCase):
     """入りきらない1枚を「題（続き）」に分ける: 入れ子の項目がページをまたいでも二重にしない。"""
 
+    def test_no_cut_inside_the_reference_list(self):
+        # pandoc は `(` だけをエスケープする（`\\(Un)principled`）。対の `)` で閉じたと数えると、
+        # 参考文献の箱の中に「（続き）」の見出しを入れてしまい、Typst が組めなくなっていた
+        from octavo.backends import typst_slides
+        lines = ['=== References', '<bibliography>', '#block[', '#block[',
+                 'Schuster. 2020. “\\(Un)principled Principals.”', '', '] <ref-a>',
+                 '#block[', 'Tanabe. 1993.', '] <ref-b>', '] <refs>', '', '=== Next', '- one']
+        groups = typst_slides.slide_groups(lines, 3, 0)
+        self.assertEqual([(i, heads) for i, _, heads in groups], [(0, [2]), (12, [13])])
+
     @unittest.skipUnless(HAVE_PANDOC and shutil.which('typst'), 'pandoc と typst が要る')
     def test_a_nested_item_running_over_moves_whole(self):
         d = Path(tempfile.mkdtemp())
@@ -11169,7 +11781,7 @@ class ContinuationSlides(unittest.TestCase):
                 f'---\ntitle: 題\noutputs: [slides]\n---\n\n# 節\n\n## 長い\n\n'
                 f'::: {{.case #case-x title="題"}}\n{case}\n:::\n\n{items}\n\n## 次\n\n- 一つ\n',
                 encoding='utf-8')
-            cfg = config.load(d / 'octavo.config.py')
+            cfg = config.load(d / 'octavo.toml')
             res = build.build_one(cfg, cfg.document('talk'), 'typst-slides',
                                   citations=False, offline=True, do_compile=True)
             self.assertTrue(res.ok, '\n'.join(res.report))
@@ -11182,6 +11794,407 @@ class ContinuationSlides(unittest.TestCase):
             self.assertGreaterEqual(len(parts), 2)
             for part in parts[1:-1]:
                 self.assertGreaterEqual(part.count('\n- 項目'), 2, part[:200])
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+@unittest.skipUnless(HAVE_PANDOC and shutil.which('lualatex') and shutil.which('latexmk'),
+                     'pandoc・LuaLaTeX・latexmk が要る（公開の CI には TeX がない）')
+class LaTeXCompiles(unittest.TestCase):
+    """LaTeX の出力が実際に組める（論文・プリント・Beamer）。TeX を入れて初めて組んだとき、3つとも止まっていた。"""
+
+    def test_paper_handout_and_beamer_typeset(self):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        for lang in ('ja', 'en'):
+            root = make_project(d / lang, docs=(('paper', 'paper'), ('lecture', 'notes'), ('slides', 'talk')),
+                                lang=lang)
+            cfg = config.load(root / 'octavo.toml')
+            for name, to in (('notes', 'latex'), ('talk', 'beamer')):
+                r = build.build_one(cfg, cfg.document(name), to, citations=True, offline=True,
+                                    do_compile=True)
+                self.assertTrue(r.ok and r.compiled and Path(r.compiled).is_file(),
+                                f'{lang} {name}: ' + '\n'.join(r.report[-8:]))
+            # 論文は main.tex（手で持つ体裁）。--compile は組まないので latexmk を自分で
+            paper = cfg.document('paper')
+            main = Path(paper.src).parent / 'main.tex'
+            if not main.is_file():
+                main.write_text((ROOT / 'templates' / 'paper' / lang / 'main.tex').read_text(encoding='utf-8'),
+                                encoding='utf-8')
+            r = build.build_one(cfg, paper, 'latex', citations=True, offline=True)
+            self.assertTrue(r.ok, '\n'.join(r.report))
+            out = cfg.out_dir('latex', paper)
+            run = subprocess.run(['latexmk', '-lualatex', '-interaction=nonstopmode', '-halt-on-error',
+                                  'main.tex'], cwd=str(out), capture_output=True, text=True,
+                                 encoding='utf-8', errors='replace')
+            log = (out / 'main.log').read_text(encoding='utf-8', errors='replace') \
+                if (out / 'main.log').is_file() else run.stdout
+            self.assertTrue((out / 'main.pdf').is_file(),
+                            f'{lang} paper: ' + '\n'.join(l for l in log.split('\n') if l.startswith('!'))[:800])
+
+
+class ChunkedPandoc(unittest.TestCase):
+    """プレビューの常駐は、直した区切りだけ pandoc に通す（octavo/chunks.py）。出力は全体を通したときと同じ。"""
+
+    def test_split_refuses_what_a_part_cannot_say_alone(self):
+        from octavo import chunks
+        ok = '---\ntitle: T\n---\n\n# A\n\ntext[^1]\n\n[^1]: note\n\n# B\n\nmore\n'
+        head, parts = chunks.split(ok)
+        self.assertEqual(len(parts), 2)
+        self.assertTrue(head.startswith('---'))
+        # 脚注の定義が別の区切り、リンクの定義、setext の見出し、番号付きの例
+        for bad in ('# A\n\ntext[^1]\n\n# B\n\n[^1]: note\n',
+                    '# A\n\n[x][y]\n\n# B\n\n[y]: http://example.org\n',
+                    '# A\n\nTitle\n=====\n\n# B\n',
+                    '# A\n\n(@) one\n\n# B\n'):
+            self.assertIsNone(chunks.split(bad), bad)
+        self.assertIsNone(chunks.split('# only one\n\ntext\n'))
+        # コードの中・div の中の見出しでは区切らない
+        _, parts = chunks.split('# A\n\n```\n# not\n```\n\n::: {.x}\n# inner\n:::\n\n# B\n')
+        self.assertEqual(len(parts), 2)
+        self.assertFalse(chunks.usable(['-f', 'markdown', '-t', 'latex']))
+        self.assertFalse(chunks.usable(['-t', 'typst', '--lua-filter', 'other.lua']))
+        self.assertTrue(chunks.usable(['-t', 'typst', '--lua-filter', '/x/citecache.lua']))
+
+    @unittest.skipUnless(HAVE_PANDOC, 'pandoc が要る')
+    def test_one_part_again_gives_the_whole_output(self):
+        from octavo import chunks
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        store = d / 'store.json'
+        args = ['-f', 'markdown', '-t', 'typst', '--wrap=preserve']
+        md = ('---\ntitle: T\n---\n\n# Intro\n\n## Same\n\n- a\n\n# Body\n\n## Same\n\n'
+              'See [Same] and a note.[^n]\n\n[^n]: The note.\n\n# End\n\n## Same\n\n- z\n')
+        calls = []
+        real = pandocrun.run
+
+        def spy(text, a, **k):
+            calls.append(text)
+            return real(text, a, **k)
+        norm = lambda s: re.sub(r'\n{2,}', '\n\n', s).strip()
+        with unittest.mock.patch.object(chunks.pandocrun, 'run', spy):
+            first = chunks.run(md, args, d, store, d / 'fill.lua')
+            self.assertEqual(norm(first), norm(real(md, args)))
+            edited = md.replace('- z', '- z and more')
+            calls.clear()
+            got = chunks.run(edited, args, d, store, d / 'fill.lua')
+        self.assertEqual(len(calls), 1)
+        self.assertNotIn('See [Same]', calls[0])          # 直した区切りだけ（ほかは見出しだけ）
+        self.assertEqual(norm(got), norm(real(edited, args)))   # 見出しの名前（same-2）も同じ
+        self.assertIn('same-2', got)
+
+    def test_bib_is_read_again_only_when_it_changes(self):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        f = d / 'a.bib'
+        f.write_text('@book{k1, title={One}, year={2001}}\n', encoding='utf-8')
+        a = bib.parse(f)
+        a['k1']['title'] = 'changed by a caller'
+        with unittest.mock.patch.object(bib, '_parse', side_effect=AssertionError('read again')):
+            self.assertEqual(bib.parse(f)['k1']['title'], 'One')
+        f.write_text('@book{k2, title={Two}, year={2002}}\n', encoding='utf-8')
+        os.utime(f, ns=(1, 10 ** 18))
+        self.assertEqual(list(bib.parse(f)), ['k2'])
+
+
+class CitationCache(unittest.TestCase):
+    """引用の処理の結果を使い回す（citecache.lua）: 前と同じ引用なら citeproc を走らせず、出力は同じ。"""
+
+    def setUp(self):
+        if not (HAVE_PANDOC and pandocrun.at_least(3, 1)):
+            self.skipTest('pandoc 3.1 以上が要る')
+        self.d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.d, ignore_errors=True)
+
+    def check(self, lang):
+        root = make_project(self.d / lang, docs=(('paper', 'paper'),), lang=lang)
+        cfg = config.load(root / 'octavo.toml')
+        # 論文（書誌の置き場所を Octavo が書く）と、そうでないデッキ（pandoc が書誌を足す）
+        for name, to, file in (('paper', 'typst', 'body.typ'), ('paper', 'typst-slides', 'paper.typ')):
+            doc = cfg.document(name)
+            out = cfg.out_dir(to, doc)
+
+            def typ():
+                r = build.build_one(cfg, doc, to, citations=True, offline=True)
+                self.assertTrue(r.ok, '\n'.join(r.report))
+                return (out / file).read_text(encoding='utf-8')
+
+            first = typ()
+            caches = list(out.glob('.*.octavo-cites.json'))
+            self.assertEqual(len(caches), 1, name)
+            self.assertNotIn('octavo-cite', first)
+            self.assertEqual(typ(), first, name)              # 前の結果を使っても同じ
+            # 使ったことを確かめる: ファイルの中の書誌を書き換えると、それが出る
+            cached = json.loads(caches[0].read_text(encoding='utf-8'))
+            text = json.dumps(cached, ensure_ascii=False)
+            self.assertIn('2020', text)
+            caches[0].write_text(text.replace('2020', '2999'), encoding='utf-8')
+            # 本文を Rust の octavo で変換したときは、pandoc に通した引用もそのまま取ってある
+            for kept in out.glob('.*.octavo-md2typst.json'):
+                kept.write_text(kept.read_text(encoding='utf-8').replace('2020', '2999'),
+                                encoding='utf-8')
+            self.assertIn('2999', typ())
+            # 引用が変われば使わない
+            src = doc.src
+            body = src.read_text(encoding='utf-8')
+            i = body.rindex('@tanaka2019') + len('@tanaka2019')   # 本文の引用（見本の注釈の中ではない）
+            src.write_text(body[:i] + ', p. 77' + body[i:], encoding='utf-8')
+            changed = typ()
+            self.assertIn('77', changed)
+            self.assertNotIn('2999', changed)
+            caches[0].unlink()
+            self.assertEqual(typ(), changed)                   # いちから組んだものと同じ
+
+    def test_japanese_documents(self):
+        self.check('ja')
+
+    def test_english_documents(self):
+        self.check('en')
+
+
+class PreviewServer(unittest.TestCase):
+    """octavo preview-server: 頼まれたら組んで PDF を返す。直したあとも、組み直した PDF を返す。"""
+
+    def test_sources_are_written_whole_and_only_when_changed(self):
+        # typst watch は書き込みを見て組み直す: 同じ中身なら書かない、書くときは1回で置き換える
+        from octavo import build
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        p = d / 'a.typ'
+        self.assertTrue(build.put_text(p, 'one'))
+        stamp, inode = build.LAST_WRITE, p.stat().st_ino
+        self.assertFalse(build.put_text(p, 'one'))
+        self.assertEqual(build.LAST_WRITE, stamp)
+        self.assertTrue(build.put_text(p, 'two'))
+        self.assertEqual(p.read_text(encoding='utf-8'), 'two')
+        self.assertGreater(build.LAST_WRITE, stamp)
+        if os.name != 'nt':
+            self.assertNotEqual(p.stat().st_ino, inode)      # 置き換えた（書き足していない）
+        self.assertEqual(sorted(x.name for x in d.iterdir()), ['a.typ'])
+
+    def test_a_typst_command_becomes_a_request(self):
+        from octavo import preview_server
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        out = d / 'build' / 'pdf'
+        out.mkdir(parents=True)
+        req = preview_server.typst_request(
+            ['typst', 'compile', '--root', '../..', '--input', 'octavo-part=appendix', 'main.typ',
+             'appendix.pdf'], out, out / 'appendix.pdf')
+        self.assertEqual(req, {'root': str(d), 'main': str(out / 'main.typ'),
+                               'pdf': str(out / 'appendix.pdf'), 'inputs': {'octavo-part': 'appendix'},
+                               'cwd': str(out)})
+
+    @unittest.skipUnless(HAVE_PANDOC and shutil.which('typst') and shutil.which('pdftotext'),
+                         'pandoc・typst・pdftotext が要る')
+    def test_builds_on_request_and_again_after_an_edit_with_typst_watch(self):
+        self.builds_on_request_and_again_after_an_edit({'OCTAVO_RUST': 'off'})
+
+    @unittest.skipUnless(HAVE_PANDOC and shutil.which('typst') and shutil.which('pdftotext')
+                         and shutil.which('cargo'), 'pandoc・typst・pdftotext・cargo が要る')
+    def test_builds_on_request_and_again_after_an_edit_with_rust(self):
+        self.builds_on_request_and_again_after_an_edit({'OCTAVO_RUST': str(RustBinary.binary())})
+
+    @unittest.skipUnless(HAVE_PANDOC and shutil.which('typst') and shutil.which('cargo'),
+                         'pandoc・typst・cargo が要る')
+    def test_the_resident_rust_octavo_answers_the_text_work_as_the_commands_do(self):
+        # in the preview, prepare / deck requests go to the resident typst-server (no start, no
+        # regexes compiled again); the decks are the same as with one `octavo prepare` per step
+        from octavo import build, config, preview_server, prepare
+        exe = RustBinary.binary()
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        old = os.environ.get('OCTAVO_RUST')
+        os.environ['OCTAVO_RUST'] = str(exe)
+        prepare.binary.cache_clear()
+
+        def restore():
+            if old is None:
+                os.environ.pop('OCTAVO_RUST', None)
+            else:
+                os.environ['OCTAVO_RUST'] = old
+            prepare.binary.cache_clear()
+        self.addCleanup(restore)
+        items = '\n'.join(f'- 項目 {i}' for i in range(30))
+        got = {}
+        for mode in ('commands', 'resident'):
+            root = make_project(d / mode, docs=(), analysis=False, legacy=False, example=True)
+            (root / 'docs' / 'lec').mkdir(parents=True)
+            (root / 'docs' / 'lec' / 'lec.md').write_text(
+                RustBuild.LECTURE.replace('@@ITEMS@@', items).replace(' [@smith2003]', ''),
+                encoding='utf-8')
+            server = preview_server.Server(preview_server.RustTypst(exe)) if mode == 'resident' else None
+            used = []
+            if server is not None:
+                real = server.rust_run
+                server.rust_run = lambda *a: used.append(a[1]) or real(*a)
+                self.addCleanup(server.stop)
+            cwd = os.getcwd()
+            os.chdir(root)
+            build.COMPILER = server
+            try:
+                cfg = config.load(str(config.find(root)))
+                for _ in range(2):
+                    results = build.run(cfg, doc_names=['lec-w1'], targets=['typst-slides'],
+                                        do_compile=True, offline=True)
+                    for _key, fn in (server.now if server else []):
+                        fn()
+                    if server:
+                        server.now = []
+                    self.assertTrue(all(r.ok for r in results), [r.report for r in results])
+            finally:
+                build.COMPILER = None
+                os.chdir(cwd)
+            if server is not None:
+                self.assertIn('prepare', used)
+                self.assertIn('deck', used)
+            got[mode] = {str(p.relative_to(root)): p.read_text(encoding='utf-8')
+                         for p in sorted((root / 'build').rglob('*'))
+                         if p.suffix == '.typ' or p.name.endswith('.octavo-cuts.json')}
+        self.assertIn('build/slides/lec-slides-w1.typ', got['resident'])
+        self.assertEqual(got['resident'], got['commands'])
+
+    @unittest.skipUnless(HAVE_PANDOC and shutil.which('typst') and shutil.which('pdftotext')
+                         and shutil.which('cargo'), 'pandoc・typst・pdftotext・cargo が要る')
+    def test_the_appendix_is_cut_off_from_memory_with_rust(self):
+        # Rust の Typst は組んだ文書を覚えているので、付録を分けた本来の PDF も答えのすぐあとにできる
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        root = make_project(d / 'p', docs=(), analysis=False, legacy=False)
+        (root / 'docs' / 'notes').mkdir(parents=True)
+        md = root / 'docs' / 'notes' / 'notes.md'
+        md.write_text('---\ntitle: T\n---\n\n# Body\n\nbodytext\n\n# More {.appendix}\n\nappendixtext\n',
+                      encoding='utf-8')
+        proc = subprocess.Popen([sys.executable, str(ROOT / 'bin' / 'octavo'), 'preview-server'],
+                                cwd=str(root), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, text=True, encoding='utf-8',
+                                env=dict(os.environ, OCTAVO_RUST=str(RustBinary.binary())))
+        self.addCleanup(proc.stdout.close)
+        self.addCleanup(proc.stdin.close)
+        self.addCleanup(proc.kill)
+        proc.stdin.write(json.dumps({'id': 1, 'doc': 'notes', 'to': 'typst'}) + '\n')
+        proc.stdin.write('{"quit": true}\n')          # 答えのあとの仕事を済ませてから止まる
+        proc.stdin.flush()
+        got = json.loads(proc.stdout.readline())
+        self.assertTrue(got['ok'], got)
+        self.assertEqual(proc.wait(60), 0)
+
+        def text(pdf):
+            return subprocess.run(['pdftotext', '-enc', 'UTF-8', str(pdf), '-'], capture_output=True,
+                                  text=True, encoding='utf-8').stdout
+
+        out = root / 'build' / 'pdf'
+        self.assertIn('appendixtext', text(got['results'][0]['compiled']))     # プレビューは1冊
+        self.assertIn('bodytext', text(out / 'notes.pdf'))
+        self.assertNotIn('appendixtext', text(out / 'notes.pdf'))
+        self.assertIn('appendixtext', text(out / 'notes-appendix.pdf'))
+
+    def builds_on_request_and_again_after_an_edit(self, env):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        root = make_project(d / 'p', docs=(), analysis=False, legacy=False)
+        (root / 'docs' / 'talk').mkdir(parents=True)
+        md = root / 'docs' / 'talk' / 'talk.md'
+        md.write_text('---\ntitle: T\noutputs: [pdf, slides]\n---\n\n# One\n\n## A\n\n- alpha\n',
+                      encoding='utf-8')
+        proc = subprocess.Popen([sys.executable, str(ROOT / 'bin' / 'octavo'), 'preview-server'],
+                                cwd=str(root), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, text=True, encoding='utf-8',
+                                env=dict(os.environ, **env))
+        self.addCleanup(proc.stdout.close)
+        self.addCleanup(proc.stdin.close)
+        self.addCleanup(proc.kill)
+
+        def ask(i, to):
+            proc.stdin.write(json.dumps({'id': i, 'doc': 'talk', 'to': to}) + '\n')
+            proc.stdin.flush()
+            while True:
+                got = json.loads(proc.stdout.readline())
+                if got.get('id') == i and 'results' in got:
+                    return got
+
+        def text(pdf):
+            return subprocess.run(['pdftotext', '-enc', 'UTF-8', pdf, '-'], capture_output=True,
+                                  text=True, encoding='utf-8').stdout
+
+        for to in ('typst', 'typst-slides'):
+            got = ask(1 if to == 'typst' else 2, to)
+            self.assertTrue(got['ok'], got)
+            self.assertIn('alpha', text(got['results'][0]['compiled']))
+        md.write_text(md.read_text(encoding='utf-8').replace('alpha', 'omega'), encoding='utf-8')
+        for i, to in ((3, 'typst'), (4, 'typst-slides')):
+            got = ask(i, to)
+            self.assertTrue(got['ok'], got)
+            pdf = got['results'][0]['compiled']
+            self.assertIn('omega', text(pdf))
+            self.assertNotIn('alpha', text(pdf))
+        got = ask(5, 'nonesuch')
+        self.assertFalse(got['ok'])
+        # 入りきらないスライドは、答えたあとに「（続き）」へ分けて組み直し、updated で知らせる
+        md.write_text(md.read_text(encoding='utf-8').replace(
+            '- omega\n', ''.join(f'- item {n} with some words to fill the line\n' for n in range(40))),
+            encoding='utf-8')
+        got = ask(6, 'typst-slides')
+        self.assertTrue(got['ok'], got)
+        pdf = got['results'][0]['compiled']
+        if env.get('OCTAVO_RUST') != 'off':
+            # Rust の Typst は組み直しを頼まれて組むので、組み直したことを確かに知らせる
+            # （typst watch は書き込みに気づくのが遅れると知らせそこなう。PDF は同じになる）
+            later = json.loads(proc.stdout.readline())
+            self.assertEqual((later.get('event'), later.get('id')), ('updated', 6), later)
+        for _ in range(100):
+            if '続き' in text(pdf):
+                break
+            time.sleep(0.2)
+        self.assertIn('続き', text(pdf))
+        self.assertIn('item 39', text(pdf))
+        proc.stdin.write('{"quit": true}\n')
+        proc.stdin.flush()
+        self.assertEqual(proc.wait(20), 0)
+
+
+class ContinuationMemo(unittest.TestCase):
+    """見つけた分け目を覚えておき、次に組むときは探し直さずに同じ結果にする。"""
+
+    @unittest.skipUnless(HAVE_PANDOC and shutil.which('typst'), 'pandoc と typst が要る')
+    def test_the_second_build_reuses_the_cuts_and_gives_the_same_deck(self):
+        d = Path(tempfile.mkdtemp())
+        try:
+            make_project(d, docs=(), analysis=False, legacy=False)
+            (d / 'docs' / 'talk').mkdir(parents=True)
+            items = '\n'.join(f'- 項目 {i}' for i in range(30))
+            md = d / 'docs' / 'talk' / 'talk.md'
+            md.write_text(f'---\ntitle: 題\noutputs: [slides]\n---\n\n# 節\n\n## 長い\n\n{items}\n'
+                          '\n## 次\n\n- 一つ\n', encoding='utf-8')
+            typ = d / 'build' / 'slides' / 'talk.typ'
+            memo = d / 'build' / 'slides' / 'talk.octavo-cuts.json'
+
+            def build_it():
+                cfg = config.load(d / 'octavo.toml')
+                res = build.build_one(cfg, cfg.document('talk'), 'typst-slides',
+                                      citations=False, offline=True, do_compile=True)
+                self.assertTrue(res.ok, '\n'.join(res.report))
+                return '\n'.join(res.report), typ.read_text(encoding='utf-8')
+
+            first_report, first = build_it()
+            self.assertIn('長い（続き）', first_report)
+            self.assertTrue(memo.is_file())
+            from octavo.backends import typst_slides
+            calls = []
+            real = typst_slides._measure
+            with unittest.mock.patch.object(typst_slides, '_measure',
+                                   side_effect=lambda *a: calls.append(1) or real(*a)):
+                second_report, second = build_it()
+            self.assertEqual(second, first)
+            self.assertEqual(calls, [])                  # 測り直していない
+            self.assertIn('長い（続き）', second_report)  # 分けたことは今までどおり知らせる
+            # 中身が変われば、覚えた分け目は使わずに探し直す
+            md.write_text(md.read_text(encoding='utf-8').replace('- 項目 3\n', '- 項目 3\n- 足した\n'),
+                          encoding='utf-8')
+            _, third = build_it()
+            memo.unlink()
+            _, fresh = build_it()
+            self.assertEqual(third, fresh)
         finally:
             shutil.rmtree(d, ignore_errors=True)
 
@@ -11275,7 +12288,7 @@ class MigrateSyntax(unittest.TestCase):
             (d / 'docs' / 'notes').mkdir(parents=True)
             src = d / 'docs' / 'notes' / 'notes.md'
             src.write_text(self.OLD, encoding='utf-8')
-            cfg = config.load(d / 'octavo.config.py')
+            cfg = config.load(d / 'octavo.toml')
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 rc = syntax.run(cfg, allow_dirty=True)
             self.assertEqual(rc, 0, out.getvalue())
@@ -11285,7 +12298,7 @@ class MigrateSyntax(unittest.TestCase):
             calls = iter([{'a': b'1'}, {'a': b'2'}, {'a': b'1'}])
             with unittest.mock.patch.object(syntax, '_build', lambda *a: next(calls)), \
                     contextlib.redirect_stdout(io.StringIO()):
-                rc = syntax.run(config.load(d / 'octavo.config.py'), allow_dirty=True)
+                rc = syntax.run(config.load(d / 'octavo.toml'), allow_dirty=True)
             self.assertEqual(rc, 1)
             self.assertEqual(src.read_text(encoding='utf-8'), self.OLD)
         finally:
@@ -11300,7 +12313,7 @@ class MigrateSyntax(unittest.TestCase):
                 (d / 'docs' / name).mkdir(parents=True)
                 (d / 'docs' / name / f'{name}.md').write_text(
                     f'---\ntitle: x\noutputs: {outs}\n---\n\n# x\n', encoding='utf-8')
-            cfg = config.load(d / 'octavo.config.py')
+            cfg = config.load(d / 'octavo.toml')
             self.assertTrue(syntax.handout_rule(cfg, cfg.document('a'))[0])
             # Word も作る文書でも、.no-slides なら .handout-only と同じ（Word にも出る）
             self.assertTrue(syntax.handout_rule(cfg, cfg.document('b'))[0])
@@ -11324,7 +12337,7 @@ class SlideLevelSetting(unittest.TestCase):
             self.skipTest('pandoc 3.1 以上が要る')
         self.src.write_text(f'---\ntitle: x\noutputs: [slides]\n{front}---\n\n'
                             '# 節\n\n## 1枚\n\n本文。\n\n### 深い見出し\n\n本文。\n', encoding='utf-8')
-        cfg = config.load(self.root / 'octavo.config.py')
+        cfg = config.load(self.root / 'octavo.toml')
         r = build.build_one(cfg, cfg.document('talk'), 'typst-slides', citations=False, offline=True)
         self.assertTrue(r.ok, '\n'.join(r.report))
         return r.outputs[0].read_text(encoding='utf-8')
@@ -11352,7 +12365,7 @@ class SlideLevelSetting(unittest.TestCase):
         self.assertIn('#### コード', out)
 
     def test_beamer_takes_the_same_level(self):
-        cfg = config.load(self.root / 'octavo.config.py')
+        cfg = config.load(self.root / 'octavo.toml')
         ctx = Ctx(cfg=cfg, backend=be.get('beamer'), out_dir=self.root, profile='slides')
         ctx.shift_headings = -1                       # `#` のない原稿（`##` が最上位）
         self.assertIn(f'--slide-level={cfg["beamer_slide_level"]}', be.get('beamer').pandoc_args(ctx))
@@ -11360,11 +12373,11 @@ class SlideLevelSetting(unittest.TestCase):
         self.assertIn('--slide-level=2', be.get('beamer').pandoc_args(ctx))
 
     def test_a_wrong_value_is_refused(self):
-        p = self.root / 'octavo.config.py'
+        p = self.root / 'octavo.toml'
         text = p.read_text(encoding='utf-8')
-        for bad in ("'slide_level': 0", "'slide_level': True", "'slide_level': '3'",
-                    "'slide_deeper_headings': 'box'"):
-            p.write_text(text.replace('CONFIG = {', 'CONFIG = {\n    ' + bad + ',', 1), encoding='utf-8')
+        for bad in ('slide_level = 0', 'slide_level = true', 'slide_level = "3"',
+                    'slide_deeper_headings = "box"'):
+            p.write_text(bad + '\n' + text, encoding='utf-8')
             with self.assertRaises(SystemExit), contextlib_redirect():
                 config.load(p)
 
@@ -11399,7 +12412,7 @@ class MigrateRules(unittest.TestCase):
         agents = d / 'AGENTS.md'
         agents.write_text(agents.read_text(encoding='utf-8').replace('.pdf-only', '.handout-only'),
                           encoding='utf-8')
-        cfg = config.load(d / 'octavo.config.py')
+        cfg = config.load(d / 'octavo.toml')
 
         def pending():
             with unittest.mock.patch.dict(os.environ, {'OCTAVO_LANG': 'en'}):
@@ -11431,7 +12444,7 @@ class MigrateRules(unittest.TestCase):
         old_ja = '<!-- octavo:section slides -->\n# スライドと講義ノート\n\n前の日本語の版\n'
         agents.write_text(text[:start] + old_ja, encoding='utf-8')
         mark = scaffold.section_fingerprint(old_ja, d.name)
-        cfg = config.load(d / 'octavo.config.py')
+        cfg = config.load(d / 'octavo.toml')
         with unittest.mock.patch.dict(rules_known.KNOWN, {'ja/slides': {mark}}), \
                 unittest.mock.patch.dict(os.environ, {'OCTAVO_LANG': 'en'}):
             updates, notes = cli.pending_updates(cfg)
@@ -11510,13 +12523,13 @@ class MigrateHelper(unittest.TestCase):
 
     def run_it(self, **kw):
         out = io.StringIO()
-        cfg = config.load(self.root / 'octavo.config.py')
+        cfg = config.load(self.root / 'octavo.toml')
         with contextlib.redirect_stdout(out), unittest.mock.patch.dict(os.environ, {'OCTAVO_LANG': 'en'}):
             rc = self.helpers.run(cfg, **kw)
         return rc, out.getvalue()
 
     def states(self):
-        return {h.name: h.state for h in self.helpers.status(config.load(self.root / 'octavo.config.py'))}
+        return {h.name: h.state for h in self.helpers.status(config.load(self.root / 'octavo.toml'))}
 
     def test_a_new_project_has_the_current_helper(self):
         self.assertEqual(self.states(), {'octavo.R': 'current', 'octavo_helper.py': 'unused'})
@@ -11569,7 +12582,7 @@ class MigrateHelper(unittest.TestCase):
         self.assertFalse((self.root / 'analysis' / 'octavo_helper.py').exists())
 
     def test_the_python_helper_too(self):
-        scaffold.new(self.root / 'octavo.config.py', 'analysis', 'py', quiet=True, engine='python')
+        scaffold.new(self.root / 'octavo.toml', 'analysis', 'py', quiet=True, engine='python')
         py = self.root / 'analysis' / 'octavo_helper.py'
         now = py.read_bytes()
         self.assertEqual(self.states()['octavo_helper.py'], 'current')
@@ -11590,7 +12603,7 @@ class MigrateHelper(unittest.TestCase):
         root = make_project(self.d / 'q', docs=(('paper', 'pp'),), legacy=False, analysis=False, example=False)
         out = io.StringIO()
         with contextlib.redirect_stdout(out), unittest.mock.patch.dict(os.environ, {'OCTAVO_LANG': 'en'}):
-            self.assertEqual(self.helpers.run(config.load(root / 'octavo.config.py')), 0)
+            self.assertEqual(self.helpers.run(config.load(root / 'octavo.toml')), 0)
         self.assertIn('no analysis', out.getvalue())
         self.assertFalse(list((root / 'analysis').glob('octavo*')))
 
@@ -11599,7 +12612,7 @@ class MigrateHelper(unittest.TestCase):
 
         def call(*argv):
             out = io.StringIO()
-            args = cli.make_parser().parse_args(['migrate', *argv, '-c', str(self.root / 'octavo.config.py')])
+            args = cli.make_parser().parse_args(['migrate', *argv, '-c', str(self.root / 'octavo.toml')])
             with contextlib.redirect_stdout(out), unittest.mock.patch.dict(os.environ, {'OCTAVO_LANG': 'en'}):
                 rc = args.func(args)
             return rc, out.getvalue()
@@ -11680,19 +12693,19 @@ class OneSentencePerLine(unittest.TestCase):
         src = p / 'docs/pp/pp.md'
         src.write_text(src.read_text(encoding='utf-8') + '\n本文が長くて、\n折り返している。\n',
                        encoding='utf-8')
-        cfg = config.load(p / 'octavo.config.py')
+        cfg = config.load(p / 'octavo.toml')
         self.assertEqual(len(lint.wrap_issues(cfg)), 1)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            code = cli.main(['fmt', '-c', str(p / 'octavo.config.py')])
+            code = cli.main(['fmt', '-c', str(p / 'octavo.toml')])
         self.assertEqual(code, 0)
         self.assertIn('--apply', out.getvalue())
         self.assertIn('折り返している。', src.read_text(encoding='utf-8').split('\n本文が長くて、')[1])
         with contextlib.redirect_stdout(io.StringIO()):
-            code = cli.main(['fmt', '--apply', '--allow-dirty', '-c', str(p / 'octavo.config.py')])
+            code = cli.main(['fmt', '--apply', '--allow-dirty', '-c', str(p / 'octavo.toml')])
         self.assertEqual(code, 0)
         self.assertIn('本文が長くて、折り返している。', src.read_text(encoding='utf-8'))
-        self.assertEqual(lint.wrap_issues(config.load(p / 'octavo.config.py')), [])
+        self.assertEqual(lint.wrap_issues(config.load(p / 'octavo.toml')), [])
 
 
 class TableHelperGroups(unittest.TestCase):
@@ -11783,7 +12796,7 @@ class LanguagePerDocument(unittest.TestCase):
                                                               'outputs: [pdf]\nlang: en-US\n'
                                                               'reference-section-title: Works cited'),
                        encoding='utf-8')
-        cfg = config.load(p / 'octavo.config.py')
+        cfg = config.load(p / 'octavo.toml')
         self.assertEqual(cfg['csl_locale'], 'ja-JP')                    # プロジェクトは日本語
         view = cfg.for_document(cfg.document('pp'))
         self.assertEqual(view['lang'], 'en')
@@ -11793,9 +12806,7 @@ class LanguagePerDocument(unittest.TestCase):
 
     def test_a_value_written_in_the_config_is_not_replaced(self):
         p = make_project(self.d / 'p', docs=(('paper', 'pp'),), legacy=False, example=False)
-        cfgp = p / 'octavo.config.py'
-        cfgp.write_text(cfgp.read_text(encoding='utf-8').replace("CONFIG = {", "CONFIG = {\n    'csl_locale': 'ja-JP',", 1),
-                        encoding='utf-8')
+        cfgp = add_config(p / 'octavo.toml', csl_locale='ja-JP')
         src = p / 'docs/pp/pp.md'
         src.write_text(src.read_text(encoding='utf-8').replace('outputs: [pdf]', 'outputs: [pdf]\nlang: en'),
                        encoding='utf-8')
@@ -11804,7 +12815,7 @@ class LanguagePerDocument(unittest.TestCase):
 
     def test_new_paper_takes_a_language(self):
         p = make_project(self.d / 'p', docs=(), legacy=False, example=False)
-        cfgp = p / 'octavo.config.py'
+        cfgp = p / 'octavo.toml'
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(scaffold.new(cfgp, 'paper', 'enp', lang='en', appendix=True, tex=True), 0)
         text = (p / 'docs/enp/enp.md').read_text(encoding='utf-8')
@@ -11850,11 +12861,11 @@ class Inputs(unittest.TestCase):
         (self.d / 'analysis' / 'model.qmd').write_text('---\ntitle: m\n---\n', encoding='utf-8')
 
     def cfg(self, deps=None, inputs="{'prep': '../prep'}", more=''):
-        (self.d / 'octavo.config.py').write_text(
+        write_config(self.d, 
             "CONFIG = {'lang': 'en', 'inputs': " + inputs + ",\n"
             " 'analysis': [{'src': 'analysis/model.qmd', 'deps': " + (deps or self.DEPS) + "}],\n"
             + more + "}\n", encoding='utf-8')
-        return config.load(self.d / 'octavo.config.py')
+        return config.load(self.d / 'octavo.toml')
 
     def cli(self, *argv):
         from octavo import cli
@@ -11862,7 +12873,7 @@ class Inputs(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), \
                 unittest.mock.patch.dict(os.environ, {'OCTAVO_LANG': 'en'}):
             try:
-                code = cli.main([*argv, '--config', str(self.d / 'octavo.config.py')])
+                code = cli.main([*argv, '--config', str(self.d / 'octavo.toml')])
             except SystemExit as e:
                 code = e.code
         return code, out.getvalue(), err.getvalue()
@@ -11954,7 +12965,7 @@ class Inputs(unittest.TestCase):
     def test_a_stale_analysis_in_the_other_project_is_reported_not_run(self):
         (self.prep / 'analysis').mkdir()
         (self.prep / 'analysis' / 'clean.qmd').write_text('---\ntitle: c\n---\n', encoding='utf-8')
-        (self.prep / 'octavo.config.py').write_text(
+        write_config(self.prep, 
             "CONFIG = {'lang': 'en', 'analysis': ['analysis/*.qmd']}\n", encoding='utf-8')
         self.cfg()
         with unittest.mock.patch('octavo.analysis.render') as render:
@@ -12061,7 +13072,7 @@ class Inputs(unittest.TestCase):
         (self.prep / 'analysis').mkdir()
         (self.prep / 'analysis' / 'clean.qmd').write_text('---\ntitle: c\n---\n', encoding='utf-8')
         (self.prep / 'data' / 'HASHES.json').write_text('{"files": {}}\n', encoding='utf-8')
-        (self.prep / 'octavo.config.py').write_text(
+        write_config(self.prep, 
             "CONFIG = {'lang': 'en', 'analysis': ['analysis/*.qmd']}\n", encoding='utf-8')
         cfg = self.cfg()
         dataset.write(cfg)
@@ -12080,7 +13091,7 @@ class Inputs(unittest.TestCase):
         self.assertFalse((out / 'inputs/prep/data/derived/unused.csv').exists())
         # パッケージの中では、入力は中の写し
         from octavo import inputs
-        self.assertEqual(inputs.declared(config.load(out / 'octavo.config.py'))['prep'].path,
+        self.assertEqual(inputs.declared(config.load(out / 'octavo.toml'))['prep'].path,
                          (out / 'inputs/prep').resolve())
 
     def test_standalone_reads_the_copy_by_a_plain_path(self):
@@ -12108,14 +13119,14 @@ class DataTrack(unittest.TestCase):
         (p / 'data/raw/sub/y.csv').write_text('c\n', encoding='utf-8')
         with contextlib.redirect_stdout(io.StringIO()):
             code = cli.main(['data', 'track', 'data/raw/x.csv', 'data/raw/sub/y.csv',
-                             '-c', str(p / 'octavo.config.py')])
+                             '-c', str(p / 'octavo.toml')])
         self.assertEqual(code, 0)
         gi = (p / '.gitignore').read_text(encoding='utf-8').split('\n')
         for want in ('!data/raw/x.csv', '!data/raw/sub/', 'data/raw/sub/*', '!data/raw/sub/y.csv'):
             self.assertIn(want, gi)
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(cli.main(['data', 'track', 'data/raw/x.csv',
-                                       '-c', str(p / 'octavo.config.py')]), 0)
+                                       '-c', str(p / 'octavo.toml')]), 0)
         self.assertEqual(gi.count('!data/raw/x.csv'), 1)             # 2度書かない
         if shutil.which('git'):
             subprocess.run(['git', 'init', '-q'], cwd=str(p), check=True)
@@ -12134,7 +13145,7 @@ class DataTrack(unittest.TestCase):
         (p / 'notes.txt').write_text('x', encoding='utf-8')
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(cli.main(['data', 'track', 'notes.txt',
-                                       '-c', str(p / 'octavo.config.py')]), 1)
+                                       '-c', str(p / 'octavo.toml')]), 1)
 
 
 @unittest.skipUnless(HAVE_PANDOC and shutil.which('typst'), 'pandoc と typst が要る')
@@ -12154,7 +13165,7 @@ class AppendixAfterReferences(unittest.TestCase):
         for line in front:
             text = text.replace('\noutputs:', f'\n{line}\noutputs:', 1)
         self.src.write_text(text, encoding='utf-8')
-        cfg = config.load(self.p / 'octavo.config.py')
+        cfg = config.load(self.p / 'octavo.toml')
         r = build.build_one(cfg, cfg.document('lec'), 'typst', citations=False, offline=True,
                             do_compile=True)
         self.assertTrue(r.ok, '\n'.join(r.report))
@@ -12195,14 +13206,14 @@ class AppendixAfterReferences(unittest.TestCase):
     def test_the_old_order_is_kept_by_a_setting(self):
         self.src.write_text(self.src.read_text(encoding='utf-8').replace(
             '\noutputs:', '\nappendix_after_references: false\noutputs:', 1), encoding='utf-8')
-        cfg = config.load(self.p / 'octavo.config.py')
+        cfg = config.load(self.p / 'octavo.toml')
         r = build.build_one(cfg, cfg.document('lec'), 'typst', citations=True, offline=True)
         body = self.body_of(r)
         self.assertLess(body.index('#show: octavo-appendix'), body.index('<refs>'))
         self.assertFalse(r.compiled)
 
     def test_the_references_are_placed_before_the_appendix(self):
-        cfg = config.load(self.p / 'octavo.config.py')
+        cfg = config.load(self.p / 'octavo.toml')
         r = build.build_one(cfg, cfg.document('lec'), 'typst', citations=True, offline=True)
         body = self.body_of(r)
         self.assertLess(body.index('<refs>'), body.index('#show: octavo-appendix'))
@@ -12211,7 +13222,7 @@ class AppendixAfterReferences(unittest.TestCase):
     def test_no_references_heading_when_nothing_is_cited(self):
         self.src.write_text(re.sub(r'\[?@\w+\]?', 'x', self.src.read_text(encoding='utf-8')),
                             encoding='utf-8')
-        cfg = config.load(self.p / 'octavo.config.py')
+        cfg = config.load(self.p / 'octavo.toml')
         r = build.build_one(cfg, cfg.document('lec'), 'typst', citations=True, offline=True)
         self.assertNotIn('<refs>', self.body_of(r))
 
@@ -12226,7 +13237,7 @@ class SlideNumbering(unittest.TestCase):
         src = p / 'docs/talk/talk.md'
         text = src.read_text(encoding='utf-8').replace('outputs: [slides]', f'outputs: [{outputs}]')
         src.write_text(text, encoding='utf-8')
-        return config.load(p / 'octavo.config.py')
+        return config.load(p / 'octavo.toml')
 
     def test_a_deck_alone_counts_straight_through(self):
         cfg = self.make('slides')
@@ -12262,10 +13273,7 @@ class PriorworkConnection(unittest.TestCase):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         p = make_project(d / 'p', docs=(), legacy=False, example=False)
-        cfgp = p / 'octavo.config.py'
-        cfgp.write_text(cfgp.read_text(encoding='utf-8').replace(
-            "CONFIG = {", "CONFIG = {\n    'zotero_collection': 'Main',\n    'zotero_linked': ['A', 'B'],", 1),
-            encoding='utf-8')
+        cfgp = add_config(p / 'octavo.toml', zotero_collection='Main', zotero_linked=['A', 'B'])
         out = io.StringIO()
         with contextlib.redirect_stdout(out), unittest.mock.patch.dict(
                 os.environ, {'HOME': str(d), 'ZOTERO_API_KEY': '', 'ZOTERO_USER_ID': ''}):
@@ -12288,15 +13296,15 @@ class TidierProject(unittest.TestCase):
         scaffold.init(self.d / 'p', quiet=True)
         self.assertTrue((self.d / 'p/literature/literature.bib').is_file())
         self.assertFalse((self.d / 'p/literature.bib').exists())
-        cfg = config.load(self.d / 'p/octavo.config.py')
+        cfg = config.load(self.d / 'p/octavo.toml')
         self.assertEqual(Path(cfg['bib_file']).relative_to(cfg.root).as_posix(), 'literature/literature.bib')
 
     def test_an_older_project_keeps_working_with_the_bib_at_the_root(self):
         p = make_project(self.d / 'p', docs=(), example=False)           # legacy: ルートの literature.bib
-        (p / 'octavo.config.py').write_text(
-            (p / 'octavo.config.py').read_text(encoding='utf-8').replace("    'bib_file': 'literature.bib',      #", "    #"),
+        (p / 'octavo.toml').write_text(
+            (p / 'octavo.toml').read_text(encoding='utf-8').replace("    'bib_file': 'literature.bib',      #", "    #"),
             encoding='utf-8')
-        cfg = config.load(p / 'octavo.config.py')
+        cfg = config.load(p / 'octavo.toml')
         self.assertEqual(Path(cfg['bib_file']), (p / 'literature.bib').resolve())    # 既定のまま
 
     def test_writing_in_notes_wins_over_the_older_folder(self):

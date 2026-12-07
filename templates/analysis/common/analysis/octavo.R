@@ -39,7 +39,7 @@ ov_root <- function() {
   if (nzchar(e) && dir.exists(e)) return(normalizePath(e, winslash = "/"))
   d <- normalizePath(getwd(), winslash = "/")
   repeat {
-    if (file.exists(file.path(d, "octavo.config.py"))) return(d)
+    if (file.exists(file.path(d, "octavo.toml")) || file.exists(file.path(d, "octavo.config.py"))) return(d)
     up <- dirname(d)
     if (identical(up, d)) break
     d <- up
@@ -48,7 +48,7 @@ ov_root <- function() {
 }
 
 # A file in an input: a folder (often another project) declared under `inputs` in
-# octavo.config.py, as in 'inputs': {'prep': '../survey-prep'}.
+# octavo.toml, as in [inputs] prep = "../survey-prep".
 #
 #     d <- read.csv(ov_input("prep", "data/derived/panel.csv"))
 #
@@ -76,10 +76,10 @@ ov_input <- function(name, path = NULL) {
   }
   if (!nzchar(d))
     stop("ov_input: no input named '", name, "'. Declare it under inputs in ",
-         "octavo.config.py, or set ", env, " to its folder.", call. = FALSE)
+         "octavo.toml, or set ", env, " to its folder.", call. = FALSE)
   if (!dir.exists(d))
     stop("ov_input: the folder of input '", name, "' is not there: ", d,
-         "\n  Set ", env, " to where it is, or fix inputs in octavo.config.py.",
+         "\n  Set ", env, " to where it is, or fix inputs in octavo.toml.",
          call. = FALSE)
   if (is.null(path)) return(normalizePath(d, winslash = "/"))
   f <- file.path(d, path)
@@ -89,7 +89,7 @@ ov_input <- function(name, path = NULL) {
   normalizePath(f, winslash = "/")
 }
 
-# Where to write. octavo passes it in environment variables (values_dir in octavo.config.py and
+# Where to write. octavo passes it in environment variables (values_dir in octavo.toml and
 # so on). When Quarto renders directly, it is under the default place, assets/.
 ov_dir <- function(kind = c("values", "figures", "tables")) {
   kind <- match.arg(kind)
@@ -286,7 +286,7 @@ ov_device <- function(path, fmt, width, height, dpi) {
 }
 
 #' Save a figure in assets/figures/. By default it writes both .pdf (for Typst and LaTeX) and
-#' .png (for Word), so figure_ext in octavo.config.py works as it is.
+#' .png (for Word), so figure_ext in octavo.toml works as it is.
 #'
 #' @param x      a ggplot, or a function that draws (base graphics)
 #' @param name   the file name, no extension. Match ![](assets/figures/<name>.png) in the manuscript

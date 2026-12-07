@@ -747,12 +747,12 @@ def status_json(cfg) -> dict:
 def unmatched_note(dep: str, why: str) -> str:
     """何にも当たらない deps の1行（octavo analysis と octavo check が同じ文で言う）。"""
     if why == 'no-input':
-        return t("{dep}: no input of that name is declared (inputs in octavo.config.py)",
+        return t("{dep}: no input of that name is declared (inputs in octavo.toml)",
                  dep=dep)
     if why == 'no-folder':
         name = dep.split(':', 1)[0]
         return t('{dep}: the folder of input {name} is not there (set {env}, or fix '
-                 'inputs in octavo.config.py)', dep=dep, name=name,
+                 'inputs in octavo.toml)', dep=dep, name=name,
                  env=inputmod.env_name(name))
     return t('{dep}: matches no file', dep=dep)
 

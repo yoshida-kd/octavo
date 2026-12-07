@@ -15,7 +15,7 @@
 //    octavo build <名前> --compile    # PDF（付録があれば <名前>-appendix.pdf も）
 //
 //  付録は既定で別の PDF（appendix_separate: True）。本文の続きに付けるなら、
-//  octavo.config.py か原稿の冒頭に appendix_separate: false と書く。
+//  octavo.toml か原稿の冒頭に appendix_separate: false と書く。
 //
 //  引用は既定で pandoc --citeproc が CSL で組み、書誌一覧も body.typ の末尾に入る
 //  （typst_citations: 'native' のときだけ、下の #bibliography(...) を使う）。
@@ -27,7 +27,7 @@
 #import "article.typ": octavo-article, octavo-abstract, octavo-part, octavo-paper
 #import "crossref.typ": octavo-crossref, octavo-appendix
 // 匿名審査（octavo build --anonymous）では、article.typ が著者・所属・メールを出さない
-//（伏せるものは octavo.config.py の anonymous_drop_meta）。ほかにも伏せたいものがあれば
+//（伏せるものは octavo.toml の anonymous_drop_meta）。ほかにも伏せたいものがあれば
 // #if anonymous { … } で分ける（flags.typ は組むたびに書き換わる）
 #import "flags.typ": anonymous
 

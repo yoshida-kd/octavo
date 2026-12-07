@@ -3,6 +3,90 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.8.0
+
+- **The settings file is now `octavo.toml`** (TOML instead of Python). A new project gets one. A project
+  made before keeps working: `octavo.config.py` is still read, with a note, and
+  `octavo migrate --toml` (or the sidebar's **Bring This Project Up to Date**) rewrites it as
+  `octavo.toml` — the same values, old key names updated, comments kept; the old file is removed only
+  after both are read back the same. TOML has no "no value": write `"none"` (as in front matter).
+  `octavo config set` and the sidebar edit `octavo.toml` one line at a time, as before.
+- Octavo now needs Python 3.11 or later.
+- **Octavo in Rust, inside the extension and the wheel.** The extension (Linux x64 / arm64, macOS arm64 /
+  x64, Windows x64) and `octavo-kit` from PyPI on those systems now carry a Rust `octavo` with Typst
+  built in. The Python `octavo` uses it for the text work of Typst builds and for the preview; the
+  output is the same as before. On a 14-session lecture, one session's deck now reaches the preview
+  about 0.08 seconds after a save (before: about 8), the handout about 0.07 (before: 0.36), and building
+  every deck and the handout with `--compile` takes 15 seconds instead of 68. On other systems, or with
+  `OCTAVO_RUST=off`, everything works as before. pandoc is still needed.
+- **An older `octavo` command is offered an update.** When the command is older than the extension,
+  the warning's button now runs only `uv tool install --force octavo-kit==<version>` (not the whole
+  setup), and opening a preview shows the warning again once per window: an older command lacks the
+  fast preview.
+- **No Typst command needed** where the Rust `octavo` is there: `octavo build --compile`, the session
+  handouts (`octavo extract`), the appendix PDF, the speaker script, drawn figures (`figures/*.typ`,
+  PDF and PNG) and `octavo doctor`'s font check all use the Typst inside it, with the same PDFs and
+  messages. Set up (and `octavo setup`) therefore installs the Typst command only where `octavo`
+  does not carry it (a clone, or another system). A Typst command already installed is left alone.
+  The licenses of what the Rust `octavo` contains are in `octavo-THIRD-PARTY.txt` beside it.
+- **The preview typesets with Typst inside Octavo.** When the Rust `octavo` is there, the preview keeps
+  Typst running inside it instead of `typst watch`: the same fonts, packages, output and error messages
+  as the Typst command, but a save on a 66-page lecture handout now reaches the preview in about 0.04
+  seconds instead of 0.35, and the handout's body and appendix PDFs are cut from the same layout right
+  after (before: a couple of seconds later, by running Typst again). Finding where an overfull slide
+  continues measures through it too: on the same lecture's slides a save that changes a slide took
+  about 56 seconds and now takes about 4. Without the Rust `octavo` the preview works as before.
+- **Slides:** a reference whose title has a parenthesis (`(Un)principled`) could make the
+  "(cont.)" split put a heading inside the reference list, and Typst then refused the deck ("pagebreaks
+  are not allowed inside of containers"). Breaks remembered by an older Octavo are searched again once.
+
+- The handout's and the paper's page layout is now written as plain, round values instead of being
+  derived from the LaTeX class's formulas (line pitch 1.6 times the type size, 40 characters × 36 lines
+  at 11pt; the English paper in 11pt instead of 10.95pt). The pages look the same, but lines sit up to
+  a couple of points differently, so page breaks can move. To keep an existing handout exactly as it is, copy the old
+  layout into the project first (`octavo template copy handout/handout.typ`, with the old Octavo).
+
+- **LaTeX:** a figure's note (`::: {.figure-note}`) is set inside the figure, under the caption, so it no
+  longer drifts away from it onto another page.
+- `octavo doctor` no longer reports the Harano Aji fonts missing on TeX Live 2023 and later.
+
+- **A faster preview.** Where a slide is split into "(cont.)" slides is remembered per slide
+  (`build/slides/<name>.octavo-cuts.json`), so saving no longer searches for the same breaks again; a
+  slide whose content changed is measured afresh, and the result is the same as building from scratch.
+  A handout with its appendix as a PDF of its own asks Typst once for both page marks and typesets the
+  body and the appendix at the same time; session handouts are typeset several at a time. The preview's
+  two columns are built at the same time. On a 66-page lecture handout and one session's deck, a save
+  took about 12 seconds to refresh both columns and now takes about 3.
+- **The preview in about a second.** The preview now keeps `octavo preview-server` running, which
+  keeps Typst running (`typst watch`, which reuses its last work), reuses processed citations while
+  they are unchanged, and leaves checks that do not change what is shown (cutting off the appendix,
+  finding new "(cont.)" breaks) until after the PDF is shown. Each preview column has its own, so the
+  two columns are built at the same time, and the preview draws the pages you are looking at first and
+  the rest just after. While previewing, only the top-level sections you changed go through pandoc
+  again (the output is the same as for the whole), and the `.bib` is read again only when it changes.
+  On the same lecture Octavo now hands over the PDF about 0.3 seconds after a save (handout) and 0.2
+  (deck). How long each step took goes to the Octavo output panel. A handout whose appendix is a PDF of its own is
+  previewed whole. With an older `octavo` the preview builds as before. If the computer feels slow or
+  the preview does not update, turn off `octavo.previewFast`: each save then builds from scratch, as
+  before, and nothing stays running. Typst also stops by itself after 10 minutes without a save.
+- **The preview follows edits made outside the editor** (an AI assistant, another tool) more reliably: a
+  file replaced rather than rewritten counts too, and the manuscript's own folder is watched even outside
+  the workspace.
+- **After reopening VS Code** (for example reconnecting over SSH) an empty preview tab no longer stays:
+  the preview is built again for the same manuscript, or the tab is closed if the manuscript is gone.
+- **`.qmd` without the Quarto extension.** Octavo now highlights `.qmd` files (Markdown, the YAML front
+  matter, R / Python / shell cells) and runs R and Python cells in the R or Python extension's terminal,
+  with the Quarto extension's buttons and keys: **Run Cell** / **Run Next Cell** / **Run Above** above each
+  cell, Ctrl+Enter (the line or selection), Ctrl+Shift+Enter (the cell), Ctrl+Alt+N / P (next / previous
+  cell), Ctrl+Shift+Alt+P / N (cells above / below), Ctrl+Alt+R (all). The Quarto extension is no longer installed with Octavo; if it is installed, its own
+  buttons are used and Octavo's stay hidden (disable it to have only Octavo's).
+- **A Priorwork mark no longer stops the PDF.** `@PRIORWORK:<DOI>` (a key with `/` in it) not yet in the
+  `.bib` shows as "key?" like any missing key, instead of Typst stopping on a missing label.
+- **`octavo bib tidy` finds Priorwork marks by their DOI** in the linked collections and plans to add those
+  works to the main collection (the add list says which mark it was). A cited key that is not found but
+  has a close key in Zotero (`hofstede1990` / `hofstede1990a`) is shown with that key as a likely typo. The
+  local copy of the library is read again once, to learn the DOIs.
+
 ## 0.7.4
 
 - **One settings file shared with Priorwork and Refolio:** `~/.config/refolio/env` (the same place on

@@ -16,7 +16,7 @@
 //    octavo build <name> --compile    # the PDF (and <name>-appendix.pdf if there is one)
 //
 //  The appendix is a separate PDF by default (appendix_separate: True). To put it
-//  after the text instead, write appendix_separate: false in octavo.config.py or at
+//  after the text instead, write appendix_separate: false in octavo.toml or at
 //  the top of the manuscript.
 //
 //  Citations are formatted by pandoc --citeproc with the CSL, the bibliography at
@@ -30,7 +30,7 @@
 #import "article.typ": octavo-article, octavo-abstract, octavo-part, octavo-paper
 #import "crossref.typ": octavo-crossref, octavo-appendix
 // Blind review (octavo build --anonymous): article.typ leaves out the authors,
-// affiliation and email (anonymous_drop_meta in octavo.config.py says which). To hide
+// affiliation and email (anonymous_drop_meta in octavo.toml says which). To hide
 // anything else, use #if anonymous { … } (flags.typ is rewritten on every build).
 #import "flags.typ": anonymous
 

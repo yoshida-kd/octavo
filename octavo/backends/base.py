@@ -366,6 +366,15 @@ class Backend:
     def after_compile(self, ctx: Ctx, path: Path) -> None:
         """組版が通ったあとに1度呼ぶ（組んだものを調べて知らせる）。既定は何もしない。"""
 
+    def prepare_source(self, ctx: Ctx, path: Path, text: str) -> str:
+        """変換した中身を path に書く直前に1度呼ぶ。既定はそのまま。"""
+        return text
+
+    def watch_output(self, ctx: Ctx, path: Path) -> Path:
+        """プレビューの常駐（typst watch）が書く PDF。組んだあとで PDF を書き換える形式
+        （付録を別の PDF に分ける A4 プリント）は別の名前にする。既定は組んだ PDF と同じ。"""
+        return self.compiled_pdf(ctx, path)
+
     def fmt_pagebreak(self, ctx: Ctx) -> str:
         """原稿の `\\newpage`。既定（Word）は改ページの段落。スライドは何もしない。"""
         if self.is_slides:

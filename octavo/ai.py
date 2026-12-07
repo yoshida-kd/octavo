@@ -13,7 +13,7 @@ llama.cpp の server・vLLM はどれもこれを出すので、手元のモデ�
   付録は上書きしない。
 - **共有できないもの**（`ai_private`。既定は `refs/private/`）は、手元の口（localhost と `ai_allow`）
   にしか送らない。
-- つなぎ先は 環境変数（OCTAVO_AI_URL など）→ octavo.config.py → 同じマシンの共通の設定ファイル
+- つなぎ先は 環境変数（OCTAVO_AI_URL など）→ octavo.toml → 同じマシンの共通の設定ファイル
   （`~/.config/refolio/env` の AI_URL など。sharedenv.py）の順。ai_allow / AI_ALLOW は足し合わせず、
   勝った側の値だけを使う。
 - 鍵は環境変数 `OCTAVO_AI_KEY` だけから読む（設定ファイルは git に入るので書かない。共通の設定ファイル
@@ -114,7 +114,7 @@ class Endpoint:
 def settings(cfg) -> dict:
     """{キー: (値, どこから)}。キーは url・model・timeout・allow、どこからは env・config・file・default。
 
-    順番は 環境変数（OCTAVO_AI_URL・OCTAVO_AI_MODEL）→ octavo.config.py → 共通の設定ファイル
+    順番は 環境変数（OCTAVO_AI_URL・OCTAVO_AI_MODEL）→ octavo.toml → 共通の設定ファイル
     （AI_URL・AI_MODEL・AI_TIMEOUT・AI_ALLOW）。接頭辞の無い AI_URL などの環境変数は読まない。"""
     from . import sharedenv
     shared = sharedenv.load()
@@ -150,11 +150,11 @@ def endpoint(cfg) -> Endpoint:
     got = settings(cfg)
     url, model = got['url'][0], got['model'][0]
     if not url:
-        raise AIError(t('no AI is set: write ai_url (and ai_model) in octavo.config.py, or AI_URL (and '
+        raise AIError(t('no AI is set: write ai_url (and ai_model) in octavo.toml, or AI_URL (and '
                         'AI_MODEL) in {path}, or set OCTAVO_AI_URL (for example http://localhost:11434/v1 '
                         'for Ollama)', path=sharedenv.path()))
     if not model:
-        raise AIError(t('no AI model is set: write ai_model in octavo.config.py, or AI_MODEL in {path}, or '
+        raise AIError(t('no AI model is set: write ai_model in octavo.toml, or AI_MODEL in {path}, or '
                         'set OCTAVO_AI_MODEL', path=sharedenv.path()))
     return Endpoint(url.rstrip('/'), model, got['timeout'][0], os.environ.get('OCTAVO_AI_KEY') or None,
                     got['allow'][0])

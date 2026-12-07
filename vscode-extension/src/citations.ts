@@ -189,7 +189,7 @@ export async function insertCitationCommand(cache: BibCache): Promise<void> {
     }
     if (!report || Object.keys(report.entries).length === 0) {
         void vscode.window.showWarningMessage(
-            vscode.l10n.t('No references loaded. Check octavo.config.py and literature.bib.'));
+            vscode.l10n.t('No references loaded. Check octavo.toml and literature.bib.'));
         return;
     }
 

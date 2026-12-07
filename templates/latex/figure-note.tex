@@ -1,0 +1,17 @@
+% ---- 図の出典・注（`::: {.figure-note}`）-------------------------------------------
+% latex/figure-note.lua が注を図（figure 環境）の中に \octavofigurenote{…} として入れる。
+% ここで覚えておいて、図の終わり（題の下）に小さい字で出す。注の字の形は \octavofigurenotestyle。
+\makeatletter
+\RequirePackage{etoolbox}
+\providecommand{\octavofigurenotestyle}{\footnotesize
+  \@ifpackageloaded{xcolor}{\color[gray]{0.235}}{}}
+\let\octavo@fignote\@empty
+\providecommand{\octavofigurenote}[1]{\long\gdef\octavo@fignote{#1}}
+\AtEndEnvironment{figure}{%
+  \ifx\octavo@fignote\@empty\else
+    % 図の \centering を外して、左寄せ・字下げなし（Typst と同じ）
+    \par\begingroup\leftskip\z@\rightskip\z@\parfillskip\z@\@plus1fil\parindent\z@
+    \octavofigurenotestyle\octavo@fignote\par\endgroup
+    \global\let\octavo@fignote\@empty
+  \fi}
+\makeatother

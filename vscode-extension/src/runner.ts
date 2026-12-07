@@ -135,10 +135,37 @@ export function refreshWindowsPath(): Promise<void> {
     });
 }
 
-/** 子プロセスに渡す環境（表示の言語と、足りない PATH）。 */
+// この環境向けの .vsix に入っている Rust の octavo（`bin/octavo[.exe]`、rust/package.py が入れる）。
+// CLI はこれで組版の文字の処理とプレビューの Typst を速くする（OCTAVO_RUST で渡す）
+let bundledRust: string | undefined;
+
+/** 拡張の置き場から、同梱の Rust の octavo を探しておく（activate で一度）。 */
+export function findBundledRust(extensionPath: string): void {
+    const exe = path.join(extensionPath, 'bin', process.platform === 'win32' ? 'octavo.exe' : 'octavo');
+    if (!fs.existsSync(exe)) {
+        bundledRust = undefined;
+        return;
+    }
+    if (process.platform !== 'win32') {
+        // .vsix を展開すると実行の許可が落ちることがある
+        try {
+            fs.chmodSync(exe, 0o755);
+        } catch {
+            // 書けない場所: そのまま（動かなければ CLI が Python だけで続ける）
+        }
+    }
+    bundledRust = exe;
+}
+
+/** 子プロセスに渡す環境（表示の言語と、足りない PATH、同梱の Rust の octavo）。 */
 function childEnv(): NodeJS.ProcessEnv {
     const env: NodeJS.ProcessEnv = { ...process.env, OCTAVO_LANG: octavoLang() };
     env[pathKey(env)] = [...extraPathDirs(), currentPath()].join(path.delimiter);
+    // 利用者が OCTAVO_RUST を決めていればそちら（off も含めて）。WSL の中の CLI には渡さない
+    // （この .vsix は Windows 用。WSL の CLI は wheel の中のものを使う）
+    if (bundledRust && !env.OCTAVO_RUST) {
+        env.OCTAVO_RUST = bundledRust;
+    }
     return env;
 }
 
@@ -276,7 +303,18 @@ export function runStreaming(cwd: string, args: string[], onText: (s: string) =>
     });
 }
 
-/** octavo.config.py をワークスペース内から探す（設定で明示されていればそれを優先）。 */
+/** octavo を動かしたままにする（プレビューの常駐 `octavo preview-server` など）。標準入出力でやりとりする。 */
+export function spawnTool(cwd: string, args: string[]): cp.ChildProcess {
+    const command = cfg().get<string>('command', 'octavo') || 'octavo';
+    const target = resolveTarget(cwd);
+    const env = childEnv();
+    if (target.mode === 'local') {
+        return cp.spawn(command, args, { cwd: target.resolvedCwd, env });
+    }
+    return cp.spawn('wsl.exe', wslArgs(wslInner(target.resolvedCwd, command, args)), { env });
+}
+
+/** 設定ファイル（octavo.toml、前の形の octavo.config.py）をワークスペース内から探す（設定で明示されていればそれを優先）。 */
 /** near: 開いているファイルの代わりに、このファイルのプロジェクトを選ぶ（画面の「いまのプロジェクト」は変えない）。 */
 export async function findConfig(near?: vscode.Uri): Promise<vscode.Uri | undefined> {
     const explicit = cfg().get<string>('configPath', '');
@@ -287,8 +325,8 @@ export async function findConfig(near?: vscode.Uri): Promise<vscode.Uri | undefi
     if (explicit) {
         return vscode.Uri.joinPath(folders[0].uri, explicit);
     }
-    const hits = await vscode.workspace.findFiles('**/octavo.config.py',
-        '**/{node_modules,build,.git,renv,.venv}/**', 50);
+    const hits = preferToml(await vscode.workspace.findFiles(CONFIG_GLOB,
+        '**/{node_modules,build,.git,renv,.venv}/**', 50));
     if (hits.length === 0) {
         lastConfig = undefined;
         return undefined;
@@ -299,6 +337,21 @@ export async function findConfig(near?: vscode.Uri): Promise<vscode.Uri | undefi
     lastConfig = pickConfig(hits.map((u) => u.fsPath),
                             vscode.window.activeTextEditor?.document.uri, lastConfig);
     return vscode.Uri.file(lastConfig);
+}
+
+/** 設定ファイルの名前。octavo.toml が今の形、octavo.config.py は書き換える前の形（まだ読める）。 */
+export const CONFIG_GLOB = '**/{octavo.toml,octavo.config.py}';
+
+export function isConfigFile(fileName: string): boolean {
+    const base = path.basename(fileName);
+    return base === 'octavo.toml' || base === 'octavo.config.py';
+}
+
+/** 同じフォルダに両方あれば octavo.toml（CLI も先に読む）。 */
+export function preferToml(hits: vscode.Uri[]): vscode.Uri[] {
+    const tomlDirs = new Set(hits.filter((u) => u.fsPath.endsWith('octavo.toml'))
+        .map((u) => path.dirname(u.fsPath)));
+    return hits.filter((u) => u.fsPath.endsWith('octavo.toml') || !tomlDirs.has(path.dirname(u.fsPath)));
 }
 
 /** 直前に選んだ設定（別のプロジェクトのファイルに移るまでは、それを使い続ける）。 */
@@ -399,6 +452,39 @@ export function describeMode(): string {
     return distro
         ? vscode.l10n.t('through wsl.exe ({0})', distro)
         : vscode.l10n.t('through wsl.exe');
+}
+
+/**
+ * octavo コマンドだけを拡張機能と同じ版にする（uv tool install。sudo は要らない）。
+ * セットアップ全体（pandoc・R …）を流し直すまでもないときに使う。閉じたら onClose。
+ */
+export function runCliUpdate(version: string, pressEnter: string, onClose: () => void): vscode.Terminal {
+    const target = resolveTarget(os.homedir());
+    const spec = `octavo-kit==${version}`;
+    let term: vscode.Terminal;
+    if (isWindowsNative()) {
+        // uv は ~\.local\bin にあり、まだ PATH に載っていないこともある
+        const line = `$u = (Get-Command uv -ErrorAction SilentlyContinue).Source; `
+            + `if (-not $u) { $u = Join-Path $HOME '.local\\bin\\uv.exe' }; `
+            + `& $u tool install --force ${psq(spec)}; Write-Host ''; Read-Host ${psq(pressEnter)}`;
+        term = vscode.window.createTerminal({
+            name: 'Octavo: update', shellPath: 'powershell.exe',
+            shellArgs: ['-NoProfile', '-Command', line] });
+    } else {
+        const line = `U="$(command -v uv || echo "$HOME/.local/bin/uv")"; `
+            + `"$U" tool install --force ${shq(spec)}; echo; read -r -p ${shq(pressEnter)} _`;
+        term = target.mode === 'local'
+            ? vscode.window.createTerminal({ name: 'Octavo: update', shellPath: '/bin/bash', shellArgs: ['-c', line] })
+            : vscode.window.createTerminal({ name: 'Octavo: update', shellPath: 'wsl.exe', shellArgs: wslArgs(line) });
+    }
+    const sub = vscode.window.onDidCloseTerminal((t) => {
+        if (t === term) {
+            sub.dispose();
+            onClose();
+        }
+    });
+    term.show();
+    return term;
 }
 
 /**

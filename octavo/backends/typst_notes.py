@@ -64,6 +64,13 @@ class TypstNotesBackend(TypstSlidesBackend):
 
     # -- 本文: ノートだけを取り出して、台本の関数に渡す ----------------------
     def final_markdown(self, body: str, ctx: Ctx) -> str:
+        from .. import prepare as prepmod
+        got = prepmod.rust_script(self, ctx, body)      # Rust の octavo があれば（同じ結果）
+        if got is not None:
+            return got
+        return self.python_final_markdown(body, ctx)
+
+    def python_final_markdown(self, body: str, ctx: Ctx) -> str:
         notes, defs, cur = [], [], None
         in_def = skip = False
         for line in body.split('\n'):
@@ -124,8 +131,14 @@ class TypstNotesBackend(TypstSlidesBackend):
 
     def compile(self, ctx: Ctx, path):
         from .. import build
-        r = build.build_one(ctx.cfg, ctx.document, 'typst-slides', do_compile=True,
-                            **ctx.build_opts)
+        # 台本はデッキのページを引くので、デッキは組み終わるまで（入りきらない1枚を分けるまで）
+        # ここで組む（プレビューの常駐に任せない）
+        held, build.COMPILER = build.COMPILER, None
+        try:
+            r = build.build_one(ctx.cfg, ctx.document, 'typst-slides', do_compile=True,
+                                **ctx.build_opts)
+        finally:
+            build.COMPILER = held
         deck = self.deck_pdf(ctx)
         if not r.ok or not deck.is_file():
             ctx.compile_error = (t('the slides could not be typeset, so the script has no '
@@ -133,17 +146,32 @@ class TypstNotesBackend(TypstSlidesBackend):
             return None
         deck_typ = deck.with_suffix('.typ')
         root = self.root_arg(ctx)
+        from .. import typstexec
+        got = typstexec.marks(deck_typ, root, ['octavo-deck-end', 'octavo-note-at'])
+        if got is not None and got.get('ok'):
+            m = got.get('marks') or {}
+            ends = [x['page'] for x in m.get('octavo-deck-end') or []]
+            data = {'count': ends[-1] if ends else None,
+                    'pages': [[x['value'], x['page']] for x in m.get('octavo-note-at') or []]}
+            return self._script_cmd(ctx, path, deck, root, data)
         expr = ('(count: query(<octavo-deck-end>).map(it => it.location().page()).last(), '
                 'pages: query(<octavo-note-at>).map(it => (it.value, it.location().page())))')
-        q = subprocess.run(['typst', 'eval', expr, '--in', deck_typ.name, '--root', root],
-                           cwd=str(deck.parent), capture_output=True, text=True,
-                           encoding='utf-8', errors='replace')
-        if q.returncode != 0:
+        try:
+            q = subprocess.run(['typst', 'eval', expr, '--in', deck_typ.name, '--root', root],
+                               cwd=str(deck.parent), capture_output=True, text=True,
+                               encoding='utf-8', errors='replace')
+            code, out, err = q.returncode, q.stdout, q.stderr
+        except OSError as e:                    # no Typst command (and no Rust octavo)
+            code, out, err = 1, '', str(e)
+        if code != 0:
             ctx.compile_error = (t('could not read where the notes are in the slides '
                                    '(typst eval needs Typst 0.15):') + '\n'
-                                 + (q.stdout + q.stderr).strip()[-800:])
+                                 + (out + err).strip()[-800:])
             return None
-        data = json.loads(q.stdout)
+        return self._script_cmd(ctx, path, deck, root, json.loads(out))
+
+    def _script_cmd(self, ctx: Ctx, path, deck, root, data: dict) -> list:
+        """The notes' slide pages written for the script; its compile command."""
         # ノートの通し番号 -> スライドの物理ページ
         pages = [0] * (max((v for v, _ in data['pages']), default=-1) + 1)
         for v, page in data['pages']:

@@ -162,7 +162,7 @@ def collect(cfg, anonymous: bool = False) -> list:
             ok=bool(srcs), fatal=True, label=t('manuscript'),
             detail=', '.join(cfg.rel(p) for _, p, _ in srcs) or t('none found'),
             hint=t('add one with octavo new paper|slides|lecture <name>, or check '
-                   'documents in octavo.config.py')))
+                   'documents in octavo.toml')))
     else:
         # .qmd だけで使うプロジェクト（レポート・課題）。原稿がないのは問題ではない
         items.append(Item(

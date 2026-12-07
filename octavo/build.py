@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -21,8 +22,11 @@ from . import crossref as xref
 from . import config as confmod
 from . import csl as cslmod
 from . import md as mdlib
+from . import mdconvert
 from . import pandocrun
+from . import prepare as prepmod
 from . import theorems
+from . import typstexec
 from . import values as valmod
 from .backends.base import Ctx
 from .i18n import t, tag
@@ -65,9 +69,29 @@ def sync_layout(cfg, doc, ctx: Ctx) -> None:
                                          file=cfg.rel(src), cmd=cmd))
         return
     text = src.read_text(encoding='utf-8')
-    if not dest.is_file() or dest.read_text(encoding='utf-8') != text:
-        dest.write_text(text, encoding='utf-8')
+    put_text(dest, text)
     ctx.say(f'{tag("layout")} {cfg.rel(src)}')
+
+
+def put_text(path: Path, text: str) -> bool:
+    """中身が変わったときだけ、1回で置き換えて書く（一時ファイル -> os.replace）。
+    プレビューの常駐の Typst（typst watch）は書き込みを見て組み直すので、同じ中身を書かない
+    （組み直しが起きない）、書きかけを読ませない（壊れた中身で組まない）。書いたら True。"""
+    path = Path(path)
+    try:
+        if path.read_text(encoding='utf-8') == text:
+            return False
+    except (OSError, UnicodeDecodeError):
+        pass
+    tmp = path.with_name(f'.{path.name}.{os.getpid()}.tmp')
+    tmp.write_text(text, encoding='utf-8')
+    os.replace(tmp, path)
+    global LAST_WRITE
+    LAST_WRITE = time.monotonic()
+    return True
+
+
+LAST_WRITE = 0.0        # put_text が最後に書いた時刻（常駐が、それより後に始まった組版を待つ）
 
 
 # ---------------------------------------------------------------- 前処理
@@ -84,6 +108,23 @@ def citation_filter(cfg, ctx: Ctx):
     return ctx.template('citations/japanese.lua')
 
 
+def citation_cache(ctx: Ctx, out_path: Path, lua_filter) -> tuple:
+    """引用の処理の結果を使い回すための (置くファイル, citecache.lua, citeproc.lua, 鍵に足すもの)。
+
+    引用・.bib・CSL・メタデータが前に組んだときと同じなら、citeproc を走らせずに前の結果を使う
+    （プレビューで保存するたびの組み直しが速くなる）。置くのは出力の隣の隠しファイル。
+    鍵には引用の処理のフィルターの中身と Octavo の版も入れる（直したら使わない）。"""
+    import hashlib
+    from . import __version__
+    around = ctx.template('citations/citecache.lua')
+    plain = ctx.template('citations/citeproc.lua')
+    h = hashlib.sha1(__version__.encode('utf-8'))
+    for f in (around, lua_filter or plain):
+        h.update(Path(f).read_bytes())
+    path = out_path.with_name(f'.{out_path.stem}.octavo-cites.json')
+    return (path.resolve(), around, plain, h.hexdigest())
+
+
 def citation_form_args(cfg, ctx: Ctx) -> list:
     """日本語の文献の形（japanese_citation_form）を、フィルターにメタデータで渡す。"""
     if citation_filter(cfg, ctx) is None:
@@ -93,7 +134,17 @@ def citation_form_args(cfg, ctx: Ctx) -> list:
 
 
 def preprocess(cfg, doc, backend, ctx: Ctx, raw: str) -> tuple:
-    """原稿を pandoc に渡せる形にする。(markdown, abstract) を返す。"""
+    """原稿を pandoc に渡せる形にする。(markdown, abstract) を返す。
+
+    Typst の出力は Rust の octavo があればそちらで（同じ結果。prepare.py）。"""
+    got = prepmod.rust_preprocess(cfg, doc, backend, ctx, raw)
+    if got is not None:
+        return got
+    return python_preprocess(cfg, doc, backend, ctx, raw)
+
+
+def python_preprocess(cfg, doc, backend, ctx: Ctx, raw: str) -> tuple:
+    """preprocess in Python (the reference the Rust port is checked against)."""
     meta, body = mdlib.split_front_matter(raw)
     # 分析が出した数値を先に入れる。以降の処理（要旨の切り出し、表・図の
     # 差し替え、分量の勘定）はすべて「数値が入ったあとの本文」を見る。
@@ -539,32 +590,42 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
     # 数式のマクロは本文と付録で共有する（回ごとに分ける前の、ファイル全体から集める）
     ctx.math_macros = mdlib.math_macros(*(
         mdlib.read(Path(p)) for p in (doc.src, doc.appendix) if p and Path(p).exists()))
-    sibling_crossrefs(cfg, doc, backend, ctx, appendix)
-    if fixes_numbers(doc, backend) and not appendix:
-        # スライドの図・表・式・ブロックの番号を、プリントでの番号に合わせる
-        raw = xref.autolabel(raw, ctx.envs)
-        handout = handout_numbers(cfg, doc, ctx)
-        ctx.fixed_numbers = {lab: it.number for lab, it in handout.items()}
-        ctx.crossrefs = {**ctx.crossrefs, **handout}
-    if cfg['slide_level'] and backend.is_slides:
-        ctx.slide_level = cfg['slide_level']        # 決めてあれば、デッキもその段（slide_level）
-    if doc.part is not None and not appendix:
-        # 1枚の見出しの段は、回に分ける前の講義ノート全体で決める（回の区切りを
-        # 書いても変わらないように）
-        ctx.slide_level = cfg['slide_level'] or mdlib.lecture_slide_level(valmod.mask_code(raw)[0])
-        raw = mdlib.section_part(raw, doc.part)
-        if raw is None:
+    # 回の切り出しと番号（デッキは Rust の octavo があればそちらで。同じ結果。prepare.py）
+    session = None if appendix else prepmod.rust_session(cfg, doc, backend, ctx, raw)
+    if session is not None:
+        ok, got = session
+        if not ok:
             res.ok = False
-            res.report.append(f'{tag("stopped")} ' + t(
-                '{file} has no session {part} (the `#` heading is gone, or its '
-                '{#id} changed)', file=Path(src).name, part=doc.part))
+            res.report += got
             return res
-        ctx.say(f'{tag("split")} ' + t('building only session {part} of {file}',
-                                       part=doc.part, file=Path(src).name))
-    # 図のパスは原稿から見た相対で書かれている。out_dir は原稿と階層の深さが
-    # 違うので、コピーする前に out_dir から見た相対に振り直す（さもないと
-    # `../assets/figures/…` が `build/assets/figures/…` を指して組版が落ちる）。
-    raw = mdlib.rebase_links(raw, Path(src).parent, out_dir)
+        raw = got
+    else:
+        sibling_crossrefs(cfg, doc, backend, ctx, appendix)
+        if fixes_numbers(doc, backend) and not appendix:
+            # スライドの図・表・式・ブロックの番号を、プリントでの番号に合わせる
+            raw = xref.autolabel(raw, ctx.envs)
+            handout = handout_numbers(cfg, doc, ctx)
+            ctx.fixed_numbers = {lab: it.number for lab, it in handout.items()}
+            ctx.crossrefs = {**ctx.crossrefs, **handout}
+        if cfg['slide_level'] and backend.is_slides:
+            ctx.slide_level = cfg['slide_level']        # 決めてあれば、デッキもその段（slide_level）
+        if doc.part is not None and not appendix:
+            # 1枚の見出しの段は、回に分ける前の講義ノート全体で決める（回の区切りを
+            # 書いても変わらないように）
+            ctx.slide_level = cfg['slide_level'] or mdlib.lecture_slide_level(valmod.mask_code(raw)[0])
+            raw = mdlib.section_part(raw, doc.part)
+            if raw is None:
+                res.ok = False
+                res.report.append(f'{tag("stopped")} ' + t(
+                    '{file} has no session {part} (the `#` heading is gone, or its '
+                    '{#id} changed)', file=Path(src).name, part=doc.part))
+                return res
+            ctx.say(f'{tag("split")} ' + t('building only session {part} of {file}',
+                                           part=doc.part, file=Path(src).name))
+        # 図のパスは原稿から見た相対で書かれている。out_dir は原稿と階層の深さが
+        # 違うので、コピーする前に out_dir から見た相対に振り直す（さもないと
+        # `../assets/figures/…` が `build/assets/figures/…` を指して組版が落ちる）。
+        raw = mdlib.rebase_links(raw, Path(src).parent, out_dir)
     body, abstract = preprocess(cfg, doc, backend, ctx, raw)
 
     # ---- CSL -------------------------------------------------------------
@@ -604,7 +665,8 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
         cite_args = pandocrun.citeproc_args(
             cfg['bib_file'], ctx.csl, cfg['csl_locale'],
             ref_title, cfg['link_citations'],
-            suppress_bibliography=suppress, lua_filter=citation_filter(cfg, ctx))
+            suppress_bibliography=suppress, lua_filter=citation_filter(cfg, ctx),
+            cache=citation_cache(ctx, out_dir / backend.out_name(ctx), citation_filter(cfg, ctx)))
         cite_args += citation_form_args(cfg, ctx)
         ctx.say(f'{tag("bib")} {Path(cfg["bib_file"]).name} + '
                 + (ctx.csl.name if ctx.csl
@@ -634,10 +696,23 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
             pandocrun.run_to_file(body, args, out_path, cwd=out_dir)
             text = ''
         else:
-            text = mdlib.drop_output_macros(pandocrun.run(body, args, cwd=out_dir),
-                                            ctx.math_macros)
-            text = backend.postprocess(text, ctx)
-            out_path.write_text(text, encoding='utf-8')
+            # Rust の octavo があれば本文はそれで変換し、引用だけを pandoc に通す（同じ出力）
+            out = mdconvert.run(body, args, out_dir,
+                                out_path.with_name(f'.{out_path.stem}.octavo-md2typst.json'))
+            if out is None and COMPILER is not None:
+                # プレビューの常駐: 直した区切りだけ pandoc に通す（全体と同じ出力）
+                from . import chunks
+                out = chunks.run(body, args, out_dir,
+                                 out_path.with_name(f'.{out_path.stem}.octavo-chunks.json'),
+                                 ctx.template('citations/citefill.lua'))
+            elif out is None:
+                out = pandocrun.run(body, args, cwd=out_dir)
+            text = prepmod.rust_finish(backend, ctx, out)
+            if text is None:
+                text = mdlib.drop_output_macros(out, ctx.math_macros)
+                text = backend.postprocess(text, ctx)
+            text = backend.prepare_source(ctx, out_path, text)
+            put_text(out_path, text)
     except pandocrun.PandocError as e:
         res.ok = False
         res.report.append(f'{tag("stopped")} {e}')
@@ -659,12 +734,12 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
     # 普通に組み直せば元に戻る（消し忘れで匿名版のまま出す事故を防ぐ）。
     flags = backend.flags(ctx)
     if flags and not ctx.standalone:
-        (out_dir / flags[0]).write_text(flags[1], encoding='utf-8')
+        put_text(out_dir / flags[0], flags[1])
         res.outputs.append(out_dir / flags[0])
     # 番号と参照の体裁（main.* が読み込む）。これも毎回書く
     if not ctx.standalone:
         for name, text_ in backend.crossref_files(ctx):
-            (out_dir / name).write_text(text_, encoding='utf-8')
+            put_text(out_dir / name, text_)
             res.outputs.append(out_dir / name)
 
     # ---- 要旨を別ファイルに出す形式 --------------------------------------
@@ -685,8 +760,11 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
                 cfg['link_citations'], suppress_bibliography=True,
                 lua_filter=citation_filter(cfg, ctx)) + citation_form_args(cfg, ctx)
         try:
-            ab = mdlib.drop_output_macros(
-                pandocrun.run(abstract, ab_args, cwd=out_dir, quiet=True), ctx.math_macros)
+            ab = mdconvert.run(abstract, ab_args, out_dir,
+                               out_dir / f'.abstract.octavo-md2typst.json')
+            if ab is None:
+                ab = pandocrun.run(abstract, ab_args, cwd=out_dir, quiet=True)
+            ab = mdlib.drop_output_macros(ab, ctx.math_macros)
         except pandocrun.PandocError:
             ab = abstract
         ab = re.sub(r'\\hypertarget\{[^}]*\}\{%\n(.*?)\}\n', r'\1\n', ab, flags=re.S)
@@ -728,46 +806,96 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
                     'this is the main.* arrangement, so --compile does not typeset '
                     'it ({next})', next=backend.next_step(ctx)))
         if cmd:
-            if not shutil.which(cmd[0]):
+            if not (typstexec.available() if cmd[0] == 'typst' else shutil.which(cmd[0])):
                 res.report.append(f'{tag("typeset")} ' + t('no {cmd}, so it was '
                                                            'skipped', cmd=cmd[0]))
-            else:
+            elif COMPILER is not None and cmd[:2] == ['typst', 'compile']:
+                # プレビューの常駐（octavo preview-server）: 動かし続けている typst watch に組ませ、
+                # 組んだあとのこと（付録を分ける、入りきらない1枚を分けるなど）は表示のあとに回す
+                watch_pdf = backend.watch_output(ctx, out_path)
+                code, output = COMPILER.compile(cmd, out_dir, watch_pdf)
                 res.report.append(f'{tag("typeset")} ' + ' '.join(cmd))
-                r = subprocess.run(cmd, cwd=str(out_dir), capture_output=True,
-                                   text=True, encoding='utf-8', errors='replace')
-                if r.returncode != 0:
+                if code != 0:
                     res.ok = False
-                    tail = compile_failure(r.stdout + r.stderr)
-                    res.report.append(f'{tag("typeset")} ' + t('failed:') + '\n' + tail)
+                    res.report.append(f'{tag("typeset")} ' + t('failed:') + '\n'
+                                      + compile_failure(output))
                 else:
-                    pdf = backend.compiled_pdf(ctx, out_path)
-                    res.compiled = pdf if pdf.exists() else None
-                    res.report.append(f'{tag("typeset")} '
-                                      + t('made {path}', path=res.compiled or out_dir))
-                    backend.after_compile(ctx, out_path)       # res.report は ctx.report と同じもの
-                    if backend.makes_reference_sheet and bib_mode in ('sheet', 'both') and cites \
-                            and use_citeproc:
-                        sheet = reference_sheet(cfg, doc, ctx, out_path, sheet_keys, mdlib.nocite_block(raw),
-                                                offline)
-                        # 別紙の組版の報告は、作った・失敗したことだけ
-                        res.report += [line for line in sheet.report
-                                       if line.startswith((tag('typeset'), tag('stopped')))]
-                        if sheet.compiled:
-                            res.outputs.append(sheet.compiled)
-                        elif not sheet.ok:
-                            res.ok = False
-                    elif backend.makes_reference_sheet:
-                        # 別紙をやめたら、前に作った別紙は消す（古いものが配られないように）
-                        for ext in ('.pdf', '.typ'):
-                            out_path.with_name(f'{out_path.stem}-references{ext}').unlink(missing_ok=True)
-                    if res.compiled and not ctx.standalone:
-                        # 論文は main.pdf（体裁ファイルの名前）。探しやすいように、文書の名前の
-                        # 写しを1つ上に置く（build/pdf/<名前>.pdf）
-                        named = out_dir.parent / (f'{doc.name}-appendix.pdf' if appendix
-                                                  else f'{doc.name}.pdf')
-                        shutil.copyfile(res.compiled, named)
-                        res.outputs.append(named)
+                    res.compiled = watch_pdf if watch_pdf.exists() else None
+                    final = backend.compiled_pdf(ctx, out_path)
+                    # 常駐の Typst が組んだ文書を覚えていれば（Rust）、本来の PDF もそこから書けて
+                    # 速いので、手の空くのを待たずに表示のすぐあとで
+                    if watch_pdf == final or getattr(COMPILER, 'in_memory', False):
+                        COMPILER.later(lambda: _after_typeset(cfg, doc, backend, ctx, res, out_path,
+                                                              appendix, bib_mode, cites, use_citeproc,
+                                                              sheet_keys, raw, offline, final),
+                                       now=True, key=str(out_path))
+                    else:
+                        COMPILER.later(lambda: _typeset(cfg, doc, backend, ctx, res, out_path, cmd,
+                                                        appendix, bib_mode, cites, use_citeproc,
+                                                        sheet_keys, raw, offline),
+                                       now=False, key=str(out_path))
+            else:
+                _typeset(cfg, doc, backend, ctx, res, out_path, cmd, appendix, bib_mode, cites,
+                         use_citeproc, sheet_keys, raw, offline)
     return res
+
+
+# プレビューの常駐が組版を引き受けるとき、その窓口（preview_server.Server）。ふだんは None
+COMPILER = None
+
+
+def _typeset(cfg, doc, backend, ctx, res, out_path, cmd, appendix, bib_mode, cites, use_citeproc,
+             sheet_keys, raw, offline) -> None:
+    """組んで（cmd）、組んだあとのことをする。"""
+    out_dir = ctx.out_dir
+    res.report.append(f'{tag("typeset")} ' + ' '.join(cmd))
+    if cmd[0] == 'typst':                       # the Rust octavo if there is one (typstexec)
+        code, output = typstexec.run(cmd, out_dir)
+    else:
+        r = subprocess.run(cmd, cwd=str(out_dir), capture_output=True,
+                           text=True, encoding='utf-8', errors='replace')
+        code, output = r.returncode, r.stdout + r.stderr
+    if code != 0:
+        res.ok = False
+        tail = compile_failure(output)
+        res.report.append(f'{tag("typeset")} ' + t('failed:') + '\n' + tail)
+        return
+    pdf = backend.compiled_pdf(ctx, out_path)
+    res.compiled = pdf if pdf.exists() else None
+    res.report.append(f'{tag("typeset")} ' + t('made {path}', path=res.compiled or out_dir))
+    _after_typeset(cfg, doc, backend, ctx, res, out_path, appendix, bib_mode, cites, use_citeproc,
+                   sheet_keys, raw, offline, None)
+
+
+def _after_typeset(cfg, doc, backend, ctx, res, out_path, appendix, bib_mode, cites, use_citeproc,
+                   sheet_keys, raw, offline, final) -> None:
+    """組み上がったあとのこと（付録を分ける、入りきらない1枚を分ける、書誌の別紙、名前の写し）。
+    final を渡すのはプレビューの常駐から（res.compiled はそのときの PDF のまま）。"""
+    out_dir = ctx.out_dir
+    compiled = final if final is not None else res.compiled
+    backend.after_compile(ctx, out_path)       # res.report は ctx.report と同じもの
+    if backend.makes_reference_sheet and bib_mode in ('sheet', 'both') and cites \
+            and use_citeproc:
+        sheet = reference_sheet(cfg, doc, ctx, out_path, sheet_keys, mdlib.nocite_block(raw),
+                                offline)
+        # 別紙の組版の報告は、作った・失敗したことだけ
+        res.report += [line for line in sheet.report
+                       if line.startswith((tag('typeset'), tag('stopped')))]
+        if sheet.compiled:
+            res.outputs.append(sheet.compiled)
+        elif not sheet.ok:
+            res.ok = False
+    elif backend.makes_reference_sheet:
+        # 別紙をやめたら、前に作った別紙は消す（古いものが配られないように）
+        for ext in ('.pdf', '.typ'):
+            out_path.with_name(f'{out_path.stem}-references{ext}').unlink(missing_ok=True)
+    if compiled and compiled.exists() and not ctx.standalone:
+        # 論文は main.pdf（体裁ファイルの名前）。探しやすいように、文書の名前の
+        # 写しを1つ上に置く（build/pdf/<名前>.pdf）
+        named = out_dir.parent / (f'{doc.name}-appendix.pdf' if appendix
+                                  else f'{doc.name}.pdf')
+        shutil.copyfile(compiled, named)
+        res.outputs.append(named)
 
 
 def compile_failure(output: str, limit: int = 25) -> str:
@@ -802,6 +930,18 @@ def slide_bib_mode(cfg, doc) -> str:
     return mode
 
 
+def reference_sheet_md(cfg, ctx: Ctx, keys: list, nocite: str) -> str:
+    """The reference sheet's manuscript: the deck's citations (and its nocite:) as nocite."""
+    title = cfg['reference_section_title'] or ('参考文献' if ctx.lang == 'ja' else 'References')
+    deck_title = str(ctx.meta.get('title') or '').strip()
+    head = f'{title} — {deck_title}' if deck_title else title
+    # 引いた文献と、デッキの冒頭の nocite: の文献。表紙は付けない（題名・著者を空に）
+    more = re.findall(r'@[\w*][\w:.#$%&+?<>~/-]*', nocite)
+    cite = ', '.join(dict.fromkeys(['@' + k for k in keys] + more))
+    return (f'---\ntitle: ""\nauthor: ""\ntoc: false\nnocite: "{cite}"\n---\n\n'
+            f'# {head} {{.unnumbered}}\n\n::: {{#refs}}\n:::\n')
+
+
 def reference_sheet(cfg, doc, ctx: Ctx, deck: Path, keys: list, nocite: str, offline: bool) -> Result:
     """デッキの参考文献だけの A4 の PDF（<デッキの名前>-references.pdf、デッキの隣）。
 
@@ -809,14 +949,9 @@ def reference_sheet(cfg, doc, ctx: Ctx, deck: Path, keys: list, nocite: str, off
     """
     from .config import Document
     stem = f'{deck.stem}-references'
-    title = cfg['reference_section_title'] or ('参考文献' if ctx.lang == 'ja' else 'References')
-    deck_title = str(ctx.meta.get('title') or '').strip()
-    head = f'{title} — {deck_title}' if deck_title else title
-    # 引いた文献と、デッキの冒頭の nocite: の文献。表紙は付けない（題名・著者を空に）
-    more = re.findall(r'@[\w*][\w:.#$%&+?<>~/-]*', nocite)
-    cite = ', '.join(dict.fromkeys(['@' + k for k in keys] + more))
-    md = (f'---\ntitle: ""\nauthor: ""\ntoc: false\nnocite: "{cite}"\n---\n\n'
-          f'# {head} {{.unnumbered}}\n\n::: {{#refs}}\n:::\n')
+    md = prepmod.rust_sheet(cfg, ctx, keys, nocite)
+    if md is None:
+        md = reference_sheet_md(cfg, ctx, keys, nocite)
     src = deck.parent / f'{stem}.md'
     src.write_text(md, encoding='utf-8')
     sheet = Document(name=stem, src=src, profile='handout', targets=('typst',), out=deck.parent,
@@ -891,7 +1026,7 @@ def run(cfg, doc_names=None, targets=None, appendix: bool = False,
     if not docs:
         sys.exit(t('no documents to build. Add a manuscript with '
                    'octavo new paper|slides|lecture <name>, or write it into '
-                   'documents in octavo.config.py'))
+                   'documents in octavo.toml'))
     results = []
     for doc in docs:
         tgts = targets or list(doc.targets)

@@ -63,7 +63,7 @@ octavo doctor --json          # what is installed
 
 ```
 study/
-  octavo.config.py   the project's settings (a Python dict, CONFIG = {...})
+  octavo.toml        the project's settings (TOML)
   literature/        literature.bib, and priorwork/ (what Priorwork delivers)
   AGENTS.md          the project's rules for AI assistants
   CLAUDE.md          one line, @AGENTS.md
@@ -91,7 +91,7 @@ The config registers every folder by a pattern (`docs/*/`, `analysis/*.qmd`), so
 document or an analysis never means editing it.
 
 The files the whole project shares (`AGENTS.md`, `README.md`, `.gitignore`, the comments in
-`octavo.config.py`, `data/raw/README.md`, `requirements.txt`) are in English whatever the language;
+`octavo.toml`, `data/raw/README.md`, `requirements.txt`) are in English whatever the language;
 `lang` (`--lang`) is the manuscripts' language. A project made when these were in Japanese keeps its Japanese
 files; `octavo migrate --rules` replaces the Japanese sections of `AGENTS.md` with the English ones.
 
@@ -135,6 +135,7 @@ octavo migrate --docs --dry-run    # papers/<n>/paper.md, slides/, lectures/ -> 
 octavo migrate --syntax --dry-run  # ::: {.session}, ::: {.slide}, .handout-only -> \session{}, \newslide, .no-slides
 octavo migrate --rules --dry-run   # Octavo's sections of AGENTS.md -> the current text (shows the diff)
 octavo migrate --helper --dry-run  # analysis/octavo.R, octavo_helper.py -> the current version
+octavo migrate --toml --dry-run    # octavo.config.py (Python) -> octavo.toml
 octavo migrate                     # a CLAUDE.md-only project's rules into AGENTS.md
 ```
 
@@ -145,7 +146,10 @@ identical. `--rules` replaces each `<!-- octavo:section X -->` part with the tem
 (anything written inside it is replaced; text before the first section is kept). Old configs
 (`papers/*/paper.md` with `profile` / `targets`) still build unchanged. `--helper` replaces a
 helper only if it is identical to a version Octavo shipped; a copy you edited is left and
-reported, and a missing one is put back if an analysis uses it. `octavo migrate --json` lists
+reported, and a missing one is put back if an analysis uses it. `--toml` writes the settings of a
+project made before (`octavo.config.py`, Python) as `octavo.toml`: the same values (a computed one
+as its result), old key names renamed, comments kept; it reads both back and removes the old file
+only if they agree. `octavo migrate --json` lists
 what could be brought up to date and changes nothing (the sidebar's **Bring This Project Up to
 Date** reads it, shows what would change, and runs the one you pick).
 
@@ -207,7 +211,7 @@ $$ {#eq-model}
   `@sec-analysis` "Section 2"; `[-@eq-model]` the number alone.
 - Numbered: headings (not `{.unnumbered}` / `{-}`), figures and tables with a caption,
   equations with a label. A figure or table with neither caption nor label is not counted.
-- `crossref_numbering`: `'document'` (1, 2, …; the default for papers) or `'section'` (2.1;
+- `crossref_numbering`: `"document"` (1, 2, …; the default for papers) or `"section"` (2.1;
   the default for lecture notes, slides and posters). In the appendix: A1 or A.1.
 - `{.unlisted}` keeps a heading out of the contents.
 - `octavo check` stops on a label that is missing or used twice; an unused label is a warning.
@@ -242,12 +246,11 @@ Unnumbered blocks need no label.
 - Numbers reset per `#` section, like figures. Word: paragraph style `Theorem`.
 - `theorem_envs` in the config renames or adds kinds:
 
-```python
-'theorem_envs': {
-    'case': 'Example case',
-    'claim': {'name': {'ja': '主張', 'en': 'Claim'}, 'counter': 'case'},
-    'hint': {'name': 'Hint', 'numbered': False},
-},
+```toml
+[theorem_envs]
+case = "Example case"
+claim = { name = { ja = "主張", en = "Claim" }, counter = "case" }
+hint = { name = "Hint", numbered = false }
 ```
 
 ### 3.4 Math
@@ -487,6 +490,17 @@ octavo targets                        # the output names
 - `--no-analysis` builds without running the analysis; `--json` reports where each output
   landed (`compiled`).
 - `octavo watch` rebuilds on every save.
+- `octavo preview-server` is what the VS Code preview runs: it stays running, builds when asked
+  (JSON lines on stdin/stdout) and keeps Typst running, so a save shows in about a second: inside
+  the Rust `octavo` when there is one (it comes inside the extension and the `octavo-kit` wheel for
+  Linux x64 / arm64, macOS arm64 / x64 and Windows x64; else it is found beside a development clone,
+  on `PATH`, or named by `OCTAVO_RUST`; `OCTAVO_RUST=off` turns it off), else `typst watch`. The Rust
+  `octavo` also does the text work of Typst builds (`octavo build` too), with the same result. The finished files in `build/` are the same as `octavo build`'s; a handout whose
+  appendix is a PDF of its own is previewed whole (`<name>.preview.pdf`).
+- Citations are processed again only when they change: the result is kept beside the output
+  (`.<name>.octavo-cites.json`) and reused while the citations, the `.bib`, the CSL and the
+  metadata stay the same. Where a slide was split into "(cont.)" slides is kept the same way
+  (`<deck>.octavo-cuts.json`).
 
 ### 4.2 Papers
 
@@ -514,12 +528,12 @@ with Inter.
 | Key | Default | What |
 |---|---|---|
 | `first_section` | `1` | `0` numbers a guidance session "0" |
-| `pagebreak` | `'session'` | `'section'`: at each `#`; `None`: only at markers |
-| `font`, `fontsize` | BIZ UDGothic + Inter, `'11pt'` | |
+| `pagebreak` | `"session"` | `"section"`: at each `#`; `"none"`: only at markers |
+| `font`, `fontsize` | BIZ UDGothic + Inter, `"11pt"` | |
 | `toc` | on with `sessions` | the contents |
-| `date_format` | `'%B %-d, %Y'` (Japanese `'%Y年%-m月%-d日'`) | |
-| `appendix_separate` | `True` | the appendix as `<name>-appendix.pdf` |
-| `appendix_after_references` | `True` | `False`: text, appendix, references |
+| `date_format` | `"%B %-d, %Y"` (Japanese `"%Y年%-m月%-d日"`) | |
+| `appendix_separate` | `true` | the appendix as `<name>-appendix.pdf` |
+| `appendix_after_references` | `true` | `false`: text, appendix, references |
 
 **One PDF per session**, cut from the typeset whole (page numbers, contents and numbers stay
 those of the whole):
@@ -534,13 +548,13 @@ octavo extract course --pages 12-19                # by printed page numbers
 
 | Key | Default | What |
 |---|---|---|
-| `slides_aspect` | `'16-9'` | `'4-3'` |
-| `slides_accent` | `'#0e2f92'` | `None`: black only |
-| `slides_numbering` | `None` | heading numbers (`'1.'`, `'1.1'`) |
-| `slides_section_slides` | `False` | a divider slide per `#` section |
-| `slide_level` | `None` | the heading level of one slide (`3` = `###`); `None` = from the manuscript (lecture notes `###`, other decks one below the shallowest). Beamer too |
-| `slide_deeper_headings` | `'subheading'` | headings deeper than that: `'subheading'` inside the slide, `'slide'` a slide each |
-| `slides_running_header` | `True` | the section in the top-left corner |
+| `slides_aspect` | `"16-9"` | `"4-3"` |
+| `slides_accent` | `"#0e2f92"` | `"none"`: black only |
+| `slides_numbering` | `"none"` | heading numbers (`"1."`, `"1.1"`) |
+| `slides_section_slides` | `false` | a divider slide per `#` section |
+| `slide_level` | `"none"` | the heading level of one slide (`3` = `###`); `"none"` = from the manuscript (lecture notes `###`, other decks one below the shallowest). Beamer too |
+| `slide_deeper_headings` | `"subheading"` | headings deeper than that: `"subheading"` inside the slide, `"slide"` a slide each |
+| `slides_running_header` | `true` | the section in the top-left corner |
 | `slides_font` | BIZ UDGothic + Inter | |
 | `slides_bibliography` | lecture decks `slide`, talks `off` | `slide`, `off`, `sheet` (an A4 `<deck>-references.pdf`), `both` |
 | `slides_select` | `all` | `marked`: only `.on-slides` content and the headings above it |
@@ -598,20 +612,23 @@ cannot be placed stops the build.
 
 ## 5. Settings
 
-### 5.1 octavo.config.py
+### 5.1 octavo.toml
 
-`CONFIG = {...}`, a Python dict. Unknown keys are warned about. The main keys:
+TOML: `key = value`, a group of keys under `[name]`, each analysis under `[[analysis]]`.
+TOML has no "no value"; write `"none"`. Unknown keys are warned about. A project made
+before has `octavo.config.py` (a Python dict, `CONFIG = {...}`); it is still read, with a note,
+and `octavo migrate --toml` turns it into `octavo.toml` ([2.4](#24-projects-from-earlier-versions)). The main keys:
 
 | Key | What |
 |---|---|
-| `documents` | which files are documents (`{'docs': {'src': 'docs/*/'}}`) |
-| `analysis` | the `.qmd` files: `[{'src': 'analysis/*.qmd'}]`, with `manual`, `deps` |
+| `documents` | which files are documents (`[documents.docs]` with `src = "docs/*/"`) |
+| `analysis` | the `.qmd` files: `[[analysis]]` with `src = "analysis/*.qmd"`, `manual`, `deps` |
 | `bib_file` | the `.bib` |
 | `csl`, `csl_locale` | citation style (an ID from zotero.org/styles, or a path), its locale |
 | `japanese_citation_form`, `citations_by_language` | Japanese works in the bibliography ([7.1](#71-the-bib-and-the-style)) |
 | `lang` | the manuscripts' language (`ja` / `en`); a manuscript's front matter wins. The Zotero collections `bib tidy` makes are named in the first document's language |
 | `meta` | `title`, `author`, `affiliation`, `email` defaults |
-| `crossref_numbering` | `'document'` / `'section'` |
+| `crossref_numbering` | `"document"` / `"section"` |
 | `theorem_envs` | numbered block kinds |
 | `figure_width`, `figure_ext` | figures |
 | `values_dir`, `figure_dir`, `table_dir`, `figure_src_dir`, `table_src_dir` | the folders |
@@ -645,7 +662,7 @@ names as in the config): `outputs`, `sessions`, `lang`, `csl`, `csl_locale`,
 
 ```bash
 octavo config                                  # the settings and their values
-octavo config set slides_aspect 4-3            # one line in octavo.config.py
+octavo config set slides_aspect 4-3            # one line in octavo.toml
 octavo config unset slides_aspect
 octavo config --doc my-paper set word_limit 8000   # one line in the manuscript's front matter
 ```
@@ -735,15 +752,18 @@ octavo check values --diff my-paper-v1-submitted   # since a git tag
 - `octavo build` runs a `.qmd` when its contents, or a `deps` file's, changed since the last
   run (a branch switch or a fresh clone does not count). A failing `.qmd` stops the build;
   missing Quarto only warns.
-- `manual: True` (slow data cleaning, fetching): `octavo build` never runs it, only reports it
+- `manual = true` (slow data cleaning, fetching): `octavo build` never runs it, only reports it
   out of date.
 - List `.qmd` files in order when one feeds another; each is re-checked as the run reaches it.
 
-```python
-'analysis': [
-    {'src': 'analysis/01-clean.qmd', 'manual': True},
-    {'src': 'analysis/02-model.qmd', 'deps': ['data/derived/*']},
-],
+```toml
+[[analysis]]
+src = "analysis/01-clean.qmd"
+manual = true
+
+[[analysis]]
+src = "analysis/02-model.qmd"
+deps = ["data/derived/*"]
 ```
 
 - A `.qmd` can say the same in its own front matter (an explicit config entry wins):
@@ -830,23 +850,21 @@ octavo data inputs --json
 
 - `data/` is not in git, so `data/raw/README.md` (where it came from) and `data/HASHES.json` (what it contained) are the record of the data that was used. Run `octavo data hash` when data is added or replaced. Never edit `HASHES.json` by hand.
 - The "data fingerprints" row of `octavo check` says when the record and the data differ (a warning). It does not reread a file whose size and modification time are what they were when last read (the notes are in `~/.cache/octavo/hashes/` and can be deleted). `octavo data status` reads everything.
-- `data/derived/` is recorded too by default. If "contents differ" after every rerun is a nuisance, `'data_hash_derived': False` records `data/raw/` and the inputs only.
+- `data/derived/` is recorded too by default. If "contents differ" after every rerun is a nuisance, `data_hash_derived = false` records `data/raw/` and the inputs only.
 - **A `deps` entry that matches no file** (a misspelt name, not made yet, a fresh clone with an empty `data/`) is named by `octavo analysis` and by `octavo check` ("analysis inputs", a warning). An entry that means "everything in this folder", like `data/derived/*`, is not reported while the folder exists, even empty.
 
 **Inputs**: when several projects use the same data, neither copy it nor write `../` in a `.qmd`; the project that uses it declares it.
 
-```python
-CONFIG = {
-    'inputs': {
-        'prep': '../survey-prep',            # relative to the project
-        'census': '/mnt/share/census-2020',  # absolute
-    },
-    'analysis': [
-        {'src': 'analysis/02-model.qmd',
-         'deps': ['prep:data/derived/panel.parquet', 'census:tables/*.csv']},
-    ],
-    'data_hash_derived': False,              # keep data/derived/ out of HASHES.json
-}
+```toml
+data_hash_derived = false              # keep data/derived/ out of HASHES.json
+
+[inputs]
+prep = "../survey-prep"                # relative to the project
+census = "/mnt/share/census-2020"      # absolute
+
+[[analysis]]
+src = "analysis/02-model.qmd"
+deps = ["prep:data/derived/panel.parquet", "census:tables/*.csv"]
 ```
 
 ```bash
@@ -903,18 +921,18 @@ Inside the package `ov_input()` reads `inputs/<name>/`, and `--standalone` rewri
   `octavo csl list` lists what is cached.
 - In a Japanese document, works with `langid = {japanese}` take one Japanese form whatever the
   style; `japanese_citation_form`: `standard` (山田太郎・田中花子（2020）「題」『誌名』12（3）: 1–20.),
-  `fullwidth` （2020）…12巻3号、1–20頁。, `period` ．2020．…. `citations_by_language: False` sets
+  `fullwidth` （2020）…12巻3号、1–20頁。, `period` ．2020．…. `citations_by_language: false` sets
   everything in `csl_locale`. Japanese names in the `.bib` need a comma (`山田, 太郎`).
 - A form is a set of parts (`templates/citations/japanese-forms.json`). `japanese_citation_forms`
-  in `octavo.config.py` adds forms, or changes parts of a built-in one; the new names appear in the
+  in `octavo.toml` adds forms, or changes parts of a built-in one; the new names appear in the
   sidebar with a sample. Only the reference list changes; citations in the text follow the style.
 
-  ```python
-  'japanese_citation_forms': {
-      'mine': {'base': 'fullwidth', 'head': '{author}［{year}］'},   # fullwidth, other brackets
-      'standard': {'stop': ''},                                     # only one part changed
-  },
-  'japanese_citation_form': 'mine',
+  ```toml
+  japanese_citation_form = "mine"
+
+  [japanese_citation_forms]
+  mine = { base = "fullwidth", head = "{author}［{year}］" }   # fullwidth, other brackets
+  standard = { stop = "" }                                     # only one part changed
   ```
 
   Parts (and what each may use): `head` (`{author}`, `{year}`), `article_title` and `book_title`
@@ -951,7 +969,7 @@ octavo bib tidy --apply --keys smith2020,doe2019
   each section that cites it. An entry cited nowhere moves into `<main> / Not cited` (`非引用文献`
   in a `lang: 'ja'` project) and stays in the `.bib`. Membership of collections the user made is
   kept.
-- `bib tidy --apply` needs `'zotero_write': True` and a key with write access. It changes which
+- `bib tidy --apply` needs `zotero_write = true` and a key with write access. It changes which
   collections entries are in, makes the section collections, and deletes those it made once
   they are empty (recorded in `zotero-collections.json` beside the `.bib`; keep it in git). With
   `--keys` it deletes nothing. It never deletes or edits an entry, and never moves an entry whose
@@ -1342,7 +1360,7 @@ ZOTERO_USER_ID=1234567
 ```
 
 - Octavo reads `AI_URL`, `AI_MODEL`, `AI_TIMEOUT`, `AI_ALLOW` (after `OCTAVO_AI_*` and
-  `octavo.config.py`) and `ZOTERO_API_KEY`, `ZOTERO_USER_ID` (after the environment variables of
+  `octavo.toml`) and `ZOTERO_API_KEY`, `ZOTERO_USER_ID` (after the environment variables of
   those names, and before `~/.config/octavo/zotero.env`, which earlier versions wrote and which is
   still read). It never reads an AI key from it.
 - `octavo bib login` writes the two Zotero lines, leaving the other lines and the comments as
@@ -1368,10 +1386,12 @@ copy replaces the whole file.
 | `slides/typst-slides.typ`, `slides/typst-notes.typ` | decks and scripts |
 | `poster/typst-poster.typ` | posters |
 | `handout/handout.typ` | the A4 handout |
+| `latex/figure-note.lua`, `latex/figure-note.tex` | a figure's note inside the figure in LaTeX |
 | `paper/article.typ`, `paper/<lang>/main.typ` | papers |
 | `manuscripts/<lang>/*.md` | what `octavo new` writes |
 | `typst/crossref.typ` | how numbers and references look |
 | `citations/japanese.lua` | Japanese works in the bibliography |
+| `citations/citecache.lua`, `citations/citeproc.lua`, `citations/citefill.lua` | reusing processed citations |
 | `claude/<lang>/*.md` | the sections of AGENTS.md |
 
 Fonts: papers BIZ UDMincho + Libertinus Serif, handouts and slides BIZ UDGothic + Inter
@@ -1384,6 +1404,7 @@ Fonts: papers BIZ UDMincho + Libertinus Serif, handouts and slides BIZ UDGothic 
 ```
 octavo build [documents...] [--to outputs] [--compile] [--appendix] [--sessions] [--no-analysis] [--anonymous] [--json]
 octavo watch [documents...] [--to outputs]
+octavo preview-server
 octavo extract <lecture> [--session IDS] [--pages 12-19] [--cover]
 octavo documents [--json]
 octavo outline [documents...] [--paragraphs [--contains] [--lines A-B]] [--json]

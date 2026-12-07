@@ -18,7 +18,7 @@ python3 tests/test_octavo.py
 Tests run with citations off and skip anything that needs a pandoc/TeX/Typst
 version newer than what's installed — a skip is expected in a minimal
 environment, not a failure. CI (`.github/workflows/tests.yml`) runs the same
-suite across Python 3.9–3.14 on every push and pull request.
+suite across Python 3.11–3.14 on every push and pull request.
 
 ## Where things are
 
@@ -29,11 +29,14 @@ octavo/
   setup.sh                 installs the tools on Linux / WSL2 (apt) and macOS (Homebrew);
                            octavo setup and the extension's "Set up" both run it
   setup.ps1                the same for Windows itself (winget)
-  config.example.py        configuration template (English)
-  config.example.ja.py     the same template in Japanese — keep the two in key-for-key sync
+  config.example.toml      every setting, with what it does (English)
+  config.example.ja.toml   the same in Japanese — keep the two in key-for-key sync
+  rust/                    the Rust octavo (cargo build; cargo test). Octavo is moving to one Rust
+                           binary; a command it does not have yet is handed, unchanged, to the
+                           Python octavo (src/handoff.rs). Its version is the package's
   octavo/
     cli.py                 subcommands
-    config.py              loads octavo.config.py and defines defaults
+    config.py              loads octavo.toml (or the old octavo.config.py) and defines defaults
     md.py                  format-agnostic preprocessing (headings, tables, figures, conditional blocks)
     values.py              substitutes analysis values into the {{...}}; diffs against the last run
     analysis.py            staleness check for .qmd files and quarto render
@@ -51,17 +54,20 @@ octavo/
     dataset.py             data fingerprints (data/HASHES.json)
     build.py               the preprocess -> pandoc -> postprocess pipeline
     pandocrun.py           invoking pandoc and checking its version
+    mdconvert.py           Markdown -> Typst by the Rust octavo, pandoc for the citations only
     bib.py                 .bib parsing and validation
     csl.py                 resolving and fetching CSL styles
     paths.py               where the bundled templates live (repo checkout vs. pip install)
     tmpl.py                finds a template: the project's, then yours, then the bundled one
     confedit.py            octavo config: which settings the sidebar offers, and the line-level edit
+    configmove.py          octavo migrate --toml: the old octavo.config.py -> octavo.toml
     i18n.py                the display language (OCTAVO_LANG); t() wraps every message
     lang_ja.py             the Japanese of every message (the source strings are English)
     check.py               octavo checkbib
     doctor.py              octavo doctor (--json is what the extension reads)
     envsetup.py            octavo env (the project's .venv and renv)
     selftest.py            octavo selftest
+    tomlio.py              reading and writing octavo.toml (stdlib tomllib; "none" = no value)
     scaffold.py            octavo init (the research project tree; --example adds the examples) and octavo new (add a manuscript)
     relocate.py            octavo migrate --docs (move manuscripts from papers/, slides/, lectures/ into docs/<name>/)
     jaforms.py             the forms of Japanese works in the reference list (japanese-forms.json + config)

@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import csv
+import os
 import io
 import re
 import unicodedata
@@ -279,7 +280,9 @@ def run(cfg, report: list, force: bool = False) -> bool:
         rel = cfg.rel(src)
         for dest in outputs(cfg, src):
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(WRITERS[dest.suffix](tb, rel), encoding='utf-8')
+            tmp = dest.with_name(f'.{dest.name}.{os.getpid()}')   # 書きかけを読ませない
+            tmp.write_text(WRITERS[dest.suffix](tb, rel), encoding='utf-8')
+            os.replace(tmp, dest)
         note = ' ' + t('(read as Shift_JIS)') if enc == 'shift_jis' else ''
         report.append(tag('table') + ' ' + t('made {file} -> .typ, .tex, .md', file=rel) + note)
     return True

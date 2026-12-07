@@ -26,6 +26,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from .base import Ctx
 from ..i18n import t, tag
@@ -102,17 +103,51 @@ class TypstSlidesBackend(TypstBackend):
         return ('\n```{=typst}\n#figure(\n'
                 f'  {img},\n  caption: [{typst_escape(cap)}],\n){tail}\n```\n')
 
+    def prepare_source(self, ctx: Ctx, path, text: str) -> str:
+        """前に見つけた「（続き）」の分け目を、組む前に入れておく（組んでから探し直さない）。"""
+        from .. import prepare as prepmod
+        cont = '（続き）' if ctx.lang == 'ja' else ' (cont.)'
+        got = prepmod.rust_cuts('precut', {
+            'typ': str(Path(path).resolve()), 'root': str(_root_path(self, ctx, path)),
+            'cont': cont, 'text': text})
+        if got is not None:                     # Rust の octavo（slidecuts.rs）。同じ結果
+            ctx.precut = (set(got['used']), list(got['done']))
+            return got['text']
+        if not __import__('shutil').which('typst'):
+            return text
+        text, used, done = apply_remembered_cuts(path, self.root_arg(ctx), cont, text)
+        ctx.precut = (used, done)
+        return text
+
     def after_compile(self, ctx: Ctx, typ) -> None:
         """組んだあと、入りきらずに次のページへ送られた1枚を「題（続き）」の1枚に分けて
         組み直し、分けたこととまだ入りきらないものを知らせる。"""
         root = self.root_arg(ctx)
         cont = '（続き）' if ctx.lang == 'ja' else ' (cont.)'
-        for title in continue_overflow(typ, root, cont):
+        from .. import build
+        from .. import prepare as prepmod
+        pre = getattr(ctx, 'precut', None)
+        # Rust の octavo があれば、組み込みの Typst で測って分ける（slidecuts.rs。同じ結果）
+        got = prepmod.rust_cuts('cuts', {
+            'typ': str(Path(typ).resolve()), 'root': str(_root_path(self, ctx, typ)),
+            'cont': cont, 'pre': [sorted(pre[0]), list(pre[1])] if pre is not None else None,
+            'compile_after': build.COMPILER is None})
+        if got is not None:
+            if got.get('written'):
+                build.LAST_WRITE = __import__('time').monotonic()
+            done = got['done']
+            left = None if got['left'] is None else [tuple(x) for x in got['left']]
+        else:
+            done, left = continue_overflow(typ, root, cont, pre=pre,
+                                           compile_after=build.COMPILER is None)
+        for title in done:
             ctx.say(f'{tag("slides")} ' + t(
                 'the slide "{title}" did not fit, so it goes on over a slide titled '
                 '"{title}{cont}" (add a \\newslide to choose where it breaks)',
                 title=title, cont=cont))
-        for title, page, pages in overflowing_slides(typ, root):
+        if left is None:                        # 最後の形をまだ測っていない
+            left = overflowing_slides(typ, root)
+        for title, page, pages in left:
             if title:
                 msg = t('the slide "{title}" (page {page}) did not fit and runs over {n} pages '
                         '— split it with \\newslide, or shorten it',
@@ -193,6 +228,11 @@ class TypstSlidesBackend(TypstBackend):
         slides = sum(1 for l in typ.split('\n') if heading_level(l) == level)
         ctx.say(f'{tag("slides")} ' + t('{n} {n|slide|slides} (title and section slides not counted)',
                                          n=slides))
+
+
+def _root_path(backend, ctx: Ctx, typ) -> Path:
+    """Typst's --root (root_arg, relative to the deck's folder) as an absolute path."""
+    return (Path(typ).resolve().parent / backend.root_arg(ctx)).resolve()
 
 
 def fitted_figure(rel: str, cap: str, tail: str) -> str:
@@ -283,13 +323,19 @@ def overflowing_slides(typ, root: str) -> list:
     ものを返す。読めなければ空。"""
     import json
     from .. import extract
-    expr = ('(starts: query(<octavo-slide-start>).map(it => (page: it.location().page(), '
-            'title: it.value)), last: query(<octavo-deck-end>).map(it => it.location().page()))')
-    try:
-        got = json.loads(extract._run(['typst', 'eval', expr, '--in', typ.name,
-                                       '--root', root], typ.parent) or '{}')
-    except Exception:                                        # 古い typst（eval がない）など
-        return []
+    res = extract.resident_marks(typ, root, ['octavo-slide-start', 'octavo-deck-end'])
+    if res is not None:
+        got = {'starts': [{'page': m['page'], 'title': m['value']}
+                          for m in res.get('octavo-slide-start') or []],
+               'last': [m['page'] for m in res.get('octavo-deck-end') or []]}
+    else:
+        expr = ('(starts: query(<octavo-slide-start>).map(it => (page: it.location().page(), '
+                'title: it.value)), last: query(<octavo-deck-end>).map(it => it.location().page()))')
+        try:
+            got = json.loads(extract._run(['typst', 'eval', expr, '--in', typ.name,
+                                           '--root', root], typ.parent) or '{}')
+        except Exception:                                    # 古い typst（eval がない）など
+            return []
     starts = got.get('starts') or []
     ends = got.get('last') or []
     last = ends[-1] if ends else 0        # 終わりの目印がなければ最後の1枚は見ない
@@ -312,8 +358,12 @@ LIST_ITEM = re.compile(r'^([-+/] |\d+\. )')
 
 
 def _depth_change(line: str) -> int:
-    """その行で括弧がいくつ開いたまま残るか（エスケープと文字列の中は数えない）。"""
-    s = re.sub(r'\\.', '', line)
+    """その行で括弧がいくつ開いたまま残るか（エスケープと文字列の中は数えない）。
+
+    ただし `\\(` は開きとして数える: pandoc は本文の `(` だけをエスケープし、対の `)` はそのまま
+    書く（`\\(Un)principled`）。数えないと閉じすぎて、箱の中を箱の外と取り違える。"""
+    s = re.sub(r'\\\(', '(', line)
+    s = re.sub(r'\\.', '', s)
     s = re.sub(r'"(?:[^"\\]|\\.)*"', '', s)
     return sum(s.count(c) for c in '([{') - sum(s.count(c) for c in ')]}')
 
@@ -379,10 +429,14 @@ def _measure(typ, root: str, text: str) -> dict:
     tmp = typ.with_name(typ.stem + '.octavo-measure.typ')
     tmp.write_text(text, encoding='utf-8')
     try:
-        out = extract._run(['typst', 'eval',
-                            'query(<octavo-at>).map(it => (v: it.value, p: it.location().page()))',
-                            '--in', tmp.name, '--root', root], typ.parent)
-        got = json.loads(out or '[]')
+        res = extract.resident_marks(tmp, root, ['octavo-at'])
+        if res is not None:
+            got = [{'v': m['value'], 'p': m['page']} for m in res.get('octavo-at') or []]
+        else:
+            out = extract._run(['typst', 'eval',
+                                'query(<octavo-at>).map(it => (v: it.value, p: it.location().page()))',
+                                '--in', tmp.name, '--root', root], typ.parent)
+            got = json.loads(out or '[]')
     except Exception:
         return {}
     finally:
@@ -394,8 +448,81 @@ def _measure(typ, root: str, text: str) -> dict:
     return pages
 
 
-def continue_overflow(typ, root: str, cont: str, rounds: int = 30) -> list:
-    """入りきらない題のある1枚を「題（続き）」の1枚に分けて組み直す。分けた題の並び。
+def _group_spans(lines: list, groups: list, end: int) -> list:
+    """各1枚の (始まりの行, 終わりの次の行)。終わり = 次の1枚の題の行（最後なら本文の終わり）。"""
+    out = []
+    for g, (i, _, _) in enumerate(groups):
+        out.append((i, groups[g + 1][0] if g + 1 < len(groups) else end))
+    return out
+
+
+_FILE_REF = re.compile(r'"([^"\n]+\.(?:png|jpe?g|gif|svg|webp|pdf|typ|csv|json|yaml|toml|txt|bib))"')
+
+
+# 分け目の選び方の版。分け目は「何番目の候補か」で覚えるので、候補の選び方を変えたら上げる
+# （前の版で覚えた分け目は使わず、探し直す）
+CUT_RULES = '2'
+
+
+def _cut_key(head: str, chunk: list, base, root: str) -> str:
+    """1枚の分け目を覚えておくときの鍵: 前置き（体裁・設定）・その1枚の中身・その中で
+    読むファイルの大きさと時刻。どれかが変われば、覚えた分け目は使わない。"""
+    import hashlib
+    import os
+    h = hashlib.sha256()
+    h.update(CUT_RULES.encode('utf-8') + b'\0')
+    h.update(head.encode('utf-8'))
+    h.update(b'\0')
+    text = '\n'.join(chunk)
+    h.update(text.encode('utf-8'))
+    for ref in sorted(set(_FILE_REF.findall(text))):
+        # root is Typst's --root as given, relative to the deck's folder
+        p = (base / root / ref.lstrip('/')) if ref.startswith('/') else (base / ref)
+        try:
+            st = os.stat(p)
+            h.update(f'\0{ref}\0{st.st_size}\0{st.st_mtime_ns}'.encode('utf-8'))
+        except OSError:
+            h.update(f'\0{ref}\0-'.encode('utf-8'))
+    return h.hexdigest()
+
+
+def _cut(lines: list, at: int, level: int, base: str, cont: str) -> list:
+    cand = list(lines)
+    cand[at:at] = ['', f'#heading(level: {level}, numbering: none)[{base}{cont}]', '']
+    return cand
+
+
+def _apply_cuts(lines: list, level: int, start: int, cont: str, cuts: dict, key_of) -> tuple:
+    """覚えておいた分け目を入れる。(行, 使った鍵の集まり, 分けた題の並び)。分けてできた
+    続きの1枚にも、覚えた分け目があれば続けて入れる。"""
+    used, done = set(), []
+    for _ in range(200):
+        groups = slide_groups(lines, level, start)
+        spans = _group_spans(lines, groups, len(lines))
+        hit = None
+        for g, (i, title, heads) in enumerate(groups):
+            key = key_of(lines[spans[g][0]:spans[g][1]])
+            k = cuts.get(key)
+            if key in used or not isinstance(k, int) or not 1 <= k < len(heads):
+                continue
+            hit = (key, title, heads[k])
+            break
+        if hit is None:
+            break
+        key, title, at = hit
+        used.add(key)
+        base = title[:-len(cont)] if title.endswith(cont) else title
+        lines = _cut(lines, at, level, base, cont)
+        if _plain_title(base) not in done:
+            done.append(_plain_title(base))
+    return lines, used, done
+
+
+def continue_overflow(typ, root: str, cont: str, rounds: int = 30, pre=None,
+                      compile_after: bool = True) -> tuple:
+    """入りきらない題のある1枚を「題（続き）」の1枚に分けて組み直す。
+    (分けた題の並び, 組み終わりの形でまだ入りきらない1枚 [(題, ページ, ページ数)]
+    — 測っていなければ None)。
 
     分け目の候補は、題のページより後に始まる最初のブロックの前。その前のブロックが
     途中でページをまたいでいる（入れ子の項目だけが次のページに出たなど）と、分けても
@@ -403,36 +530,60 @@ def continue_overflow(typ, root: str, cont: str, rounds: int = 30) -> list:
     前に動かす。続きの1枚がまた入りきらなければ、次の回でそれを分ける。.typ と PDF を
     書き換える。どのブロックの前で分けても入りきらない1枚（長い段落1つだけなど）は
     分けずに残す（知らせるのは呼ぶ側）。
+
+    分け目を探すには何度も組み直すので、見つけた分け目は 1枚の中身ごとに
+    `<名前>.octavo-cuts.json` に覚えておき、次に組むときは同じ中身の1枚にそのまま入れる
+    （プレビューで保存するたびに同じ分け目を探し直さない）。入れたあとも確かめるので、
+    新しくはみ出した1枚はいつもどおり分ける。pre は組む前に入れた分 (使った鍵, 分けた題)
+    （prepare_source）。compile_after が偽なら、書き換えた .typ を組み直さない（typst watch が組む）。
     """
-    import shutil
-    import subprocess
-    if not shutil.which('typst'):
-        return []
+    import json
+    from .. import typstexec
+    if not typstexec.available():
+        return [], None
     text = typ.read_text(encoding='utf-8')
-    m = re.search(r'slide-level: (\d+)', text)
-    body = text.rfind('#show: octavo-crossref-rules')
-    if not m or body < 0:
-        return []
-    level = int(m.group(1))
-    start = text.count('\n', 0, body) + 1
-    done, changed, given_up = [], False, set()
+    parsed = _parse_deck(typ, root, text)
+    if parsed is None:
+        return [], None
+    level, start, cuts, key_of = parsed
+    memo = _memo_path(typ)
+    if pre is not None:                 # 組む前に入れてある（prepare_source）
+        used, done = set(pre[0]), list(pre[1])
+        changed = False
+    else:
+        lines, used, done = _apply_cuts(text.split('\n'), level, start, cont, cuts, key_of)
+        changed = bool(used)
+        text = '\n'.join(lines)
+    keep = {k: cuts[k] for k in used if k in cuts}
+    given_up = set()
+    left = None
     for _ in range(rounds):
-        over = {page for t_, page, _n in overflowing_slides_text(typ, root, text) if t_}
-        over -= given_up
+        now = overflowing_slides_text(typ, root, text)       # いまの text の形で
+        left = now
+        over = {page for t_, page, _n in now if t_} - given_up
         if not over:
             break
+        left = None
         lines = text.split('\n')
         groups = slide_groups(lines, level, start)
         pages = _measure(typ, root, _with_marks(lines, groups))
         if not pages:
             break
-        # はみ出している1枚（始まりのページで見分ける）のうち、最初のもの
+        spans = _group_spans(lines, groups, len(lines))
+        # はみ出している1枚（始まりのページで見分ける）のうち、最初のもの。前に
+        # 「どこで分けても入りきらない」と分かった中身の1枚は探し直さない
         target = None
         for g, (_, title, heads) in enumerate(groups):
             if len(heads) >= 2 and pages.get((g, 0)) in over:
+                key = key_of(lines[spans[g][0]:spans[g][1]])
+                if cuts.get(key) == 0:
+                    keep[key] = 0
+                    given_up.add(pages[(g, 0)])
+                    continue
                 target = (g, title, heads)
                 break
         if target is None:
+            left = now                          # text は測ったときのまま
             break
         g, title, heads = target
         p0 = pages[(g, 0)]
@@ -441,26 +592,74 @@ def continue_overflow(typ, root: str, cont: str, rounds: int = 30) -> list:
         base = title[:-len(cont)] if title.endswith(cont) else title
         cut = None
         while k >= 1:
-            cand = list(lines)
-            cand[heads[k]:heads[k]] = ['', f'#heading(level: {level}, numbering: none)[{base}{cont}]', '']
-            cand_text = '\n'.join(cand)
+            cand_text = '\n'.join(_cut(lines, heads[k], level, base, cont))
             still = {page for _t, page, _n in overflowing_slides_text(typ, root, cand_text)}
             if p0 not in still:
                 cut = cand_text
                 break
             k -= 1
+        span = spans[g]
         if cut is None:
             given_up.add(p0)                 # どこで分けても入りきらない
+            keep[key_of(lines[span[0]:span[1]])] = 0
             continue
+        keep[key_of(lines[span[0]:span[1]])] = k
         text = cut
         changed = True
         if _plain_title(base) not in done:
             done.append(_plain_title(base))
+    try:
+        if keep:
+            memo.write_text(json.dumps(keep, indent=0), encoding='utf-8')
+        else:
+            memo.unlink(missing_ok=True)
+    except OSError:
+        pass
     if changed:
-        typ.write_text(text, encoding='utf-8')
-        subprocess.run(['typst', 'compile', '--root', root, typ.name], cwd=str(typ.parent),
-                       capture_output=True, text=True, encoding='utf-8', errors='replace')
-    return done
+        from ..build import put_text
+        put_text(typ, text)             # 1回で置き換える（常駐の typst watch に書きかけを読ませない）
+        if compile_after:               # プレビューの常駐なら、typst watch が組み直す
+            from .. import typstexec
+            typstexec.run(['typst', 'compile', '--root', root, typ.name], typ.parent)
+    return done, left
+
+
+def _memo_path(typ):
+    return typ.with_name(typ.stem + '.octavo-cuts.json')
+
+
+def _parse_deck(typ, root: str, text: str):
+    """(1枚の段, 本文の始まりの行, 覚えた分け目, 鍵を作る関数)。デッキでなければ None。"""
+    import json
+    m = re.search(r'slide-level: (\d+)', text)
+    body = text.rfind('#show: octavo-crossref-rules')
+    if not m or body < 0:
+        return None
+    level = int(m.group(1))
+    start = text.count('\n', 0, body) + 1
+    head = '\n'.join(text.split('\n')[:start])
+    try:
+        cuts = json.loads(_memo_path(typ).read_text(encoding='utf-8'))
+        cuts = cuts if isinstance(cuts, dict) else {}
+    except (OSError, ValueError):
+        cuts = {}
+
+    def key_of(chunk):
+        return _cut_key(head, chunk, typ.parent, root)
+
+    return level, start, cuts, key_of
+
+
+def apply_remembered_cuts(typ, root: str, cont: str, text: str) -> tuple:
+    """まだ書いていないデッキの中身 text に、覚えた分け目を入れる。(中身, 使った鍵, 分けた題)。"""
+    parsed = _parse_deck(typ, root, text)
+    if parsed is None:
+        return text, set(), []
+    level, start, cuts, key_of = parsed
+    if not cuts:
+        return text, set(), []
+    lines, used, done = _apply_cuts(text.split('\n'), level, start, cont, cuts, key_of)
+    return '\n'.join(lines), used, done
 
 
 def _plain_title(markup: str) -> str:

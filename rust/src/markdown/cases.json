@@ -1,0 +1,503 @@
+{
+ "pandoc": "pandoc 3.11",
+ "cases": [
+  {
+   "markdown": "a\nb\n\nc\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a\nb\n\nc\n"
+  },
+  {
+   "markdown": "a  \nb\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a \\ b\n"
+  },
+  {
+   "markdown": "a\\\nb\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a \\ b\n"
+  },
+  {
+   "markdown": "c\\\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "c \\\n"
+  },
+  {
+   "markdown": "Read it at **x**.  \n\nnext\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "Read it at #strong[x].\n\nnext\n"
+  },
+  {
+   "markdown": "a <!-- c --> b\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a b\n"
+  },
+  {
+   "markdown": "x\n\\session{T}\n{#w date=\"x\"}\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n{\\#w date=\"x\"}\n"
+  },
+  {
+   "markdown": "\\session{第1回} {#w1 date=\"x\"}\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "{\\#w1 date=\"x\"}\n"
+  },
+  {
+   "markdown": "日本\n語\n\n日本\n**語**\n\n[拡張](u)\nを\n\n`日本`\n語\n\n$x$\n語\n\n日\n^[注]\n語\n",
+   "east_asian": true,
+   "shift": 0,
+   "typst": "日本語\n\n日本#strong[語]\n\n#link(\"u\")[拡張]を\n\n`日本`語\n\n$x$\n語\n\n日\n#footnote[注]\n語\n"
+  },
+  {
+   "markdown": "**あ\n** b\n",
+   "east_asian": true,
+   "shift": 0,
+   "typst": "#strong[あ\n] b\n"
+  },
+  {
+   "markdown": "",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "\n"
+  },
+  {
+   "markdown": "# $ @ * _ \\\\ < > [ ] ` ~ a;b ;c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "= \\$ \\@ \\* \\_ \\\\ \\< \\> \\[ \\] \\` \\~ a;b \\;c\n<ab-c>\n"
+  },
+  {
+   "markdown": "a/b //c\n\n/d\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a/b /\\/c\n\n\\/d\n"
+  },
+  {
+   "markdown": "+a b\n\nc\n-a\n\n=a\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "\\+a b\n\nc\n\\-a\n\n\\=a\n"
+  },
+  {
+   "markdown": "**+a** **-** **x+** ~~+b~~ [+c]{.underline} ^+a^\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#strong[\\+a] #strong[\\-] #strong[x+] #strike[\\+b] #underline[\\+c] #super[\\+a]\n"
+  },
+  {
+   "markdown": "x^[+a]\n\n- +d\n\n> +e\n\nTerm\n:   +f\n\n![+g](i.png)\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x#footnote[+a]\n\n- +d\n\n#quote(block: true)[\n\\+e\n]\n\n/ Term: +f\n\n#figure(image(\"i.png\", alt: \"+g\"),\n  caption: [\n    \\+g\n  ]\n)\n"
+  },
+  {
+   "markdown": "**1. x** 1.5 x\n\n12\\. x\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#strong[\\1. x] 1.5 x\n\n\\12. x\n"
+  },
+  {
+   "markdown": "a(b) **a**(b) `c`(d) [e](u)(f) $x$(g) x\n(h) \"i\"(j)\n\n(p) x\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a(b) #strong[a]\\(b) `c`\\(d) #link(\"u\")[e]\\(f) $x$\\(g) x\n(h) \"i\"\\(j)\n\n#block[\n#set enum(numbering: \"(a)\", start: 16)\n+ x\n]\n"
+  },
+  {
+   "markdown": "'(x)' and '+y' \"+z\" \"=a\"\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "'\\(x)' and '+y' \"+z\" \"=a\"\n"
+  },
+  {
+   "markdown": "a .001 .x .. . a.5\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a \\.001 \\.x \\.. . a.5\n"
+  },
+  {
+   "markdown": "nbsp\\ here, en -- and em --- dashes, it's\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "nbsp~here, en -- and em --- dashes, it's\n"
+  },
+  {
+   "markdown": "e.g. this, cf. that, E.g. no, x e.g. *a* e.g. $a$ e.g. @k (cf. @k) （cf. y）\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "e.g.~this, cf.~that, E.g. no, x e.g.~#emph[a] e.g.~$a$ e.g. \\@k (cf. \\@k) （cf.~y）\n"
+  },
+  {
+   "markdown": "# A — B\n\n# by -- the usual way\n\n# a - b\n\n# a _ b\n\n# x, y\n\n# 1. Around\n\n## 1.1 The\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "= A --- B\n<a-b>\n= by -- the usual way\n<by-the-usual-way>\n= a - b\n<a---b>\n= a \\_ b\n<a-_-b>\n= x, y\n<x-y>\n= 1. Around\n<around>\n== 1.1 The\n<the>\n"
+  },
+  {
+   "markdown": "# Same\n\nSee [Same], [same], [SAME] and [Other].\n\n# Other {#oth}\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "= Same\n<same>\nSee #link(<same>)[Same], #link(<same>)[same], #link(<same>)[SAME] and #link(<oth>)[Other].\n\n= Other\n<oth>\n"
+  },
+  {
+   "markdown": "# +a\n\n# - x\n\n# Unnumbered {-}\n\n# Also {.unnumbered}\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "= +a\n<a>\n= - x\n<x>\n#heading(level: 1, numbering: none)[Unnumbered]\n<unnumbered>\n#heading(level: 1, numbering: none)[Also]\n<also>\n"
+  },
+  {
+   "markdown": "# T\n\n## A\n\n# Second\n\n### B\n",
+   "east_asian": false,
+   "shift": -1,
+   "typst": "= A\n<a>\nSecond\n\n== B\n<b>\n"
+  },
+  {
+   "markdown": "Setext\n======\n\nTwo\n---\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "= Setext\n<setext>\n== Two\n<two>\n"
+  },
+  {
+   "markdown": "- a\n- b\n\n- c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "- a\n\n- b\n\n- c\n"
+  },
+  {
+   "markdown": "1. a\n2. b\n   ```\n   x\n   ```\n3. c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "+ a\n\n+ b\n\n  ```\n  x\n  ```\n\n+ c\n"
+  },
+  {
+   "markdown": "- a\n- b\n  ```\n  x\n  ```\n\n  y\n- c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "- a\n\n- b\n\n  ```\n  x\n  ```\n\n  y\n\n- c\n"
+  },
+  {
+   "markdown": "- a\n  - b\n\n    c\n- d\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "- a\n  - b\n\n    c\n- d\n"
+  },
+  {
+   "markdown": "3. x\n4. y\n\n(a) p\n(b) q\n\n#. r\n#. s\n\ni. one\nii. two\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\n#set enum(numbering: \"1.\", start: 3)\n+ x\n+ y\n]\n\n#block[\n#set enum(numbering: \"(a)\", start: 1)\n+ p\n+ q\n]\n\n+ r\n+ s\n\n#block[\n#set enum(numbering: \"i.\", start: 1)\n+ one\n+ two\n]\n"
+  },
+  {
+   "markdown": "- (d)\n- 4. x\n- (1)\n- a\n  (3) b\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "- \\(d)\n- 4. x\n- #block[\n  #set enum(numbering: \"(1)\", start: 1)\n  +\n  ]\n- a\n  \\(3) b\n"
+  },
+  {
+   "markdown": "1. a\n   #14 b\n\n15. **x\n   これって\"), noting\n   #14 y\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "+ a\n  \\#14 b\n\n+ \\*\\*x\n  これって”), noting\n  \\#14 y\n"
+  },
+  {
+   "markdown": "- [ ] a\n- [x] b\n- [X] c\n- [ ]\n\n+\n+ a\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "- ☐ a\n\n- ☒ b\n\n- ☒ c\n\n- ☐\n\n-\n\n- a\n"
+  },
+  {
+   "markdown": "- a\n  b `code\n  spanning` c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "- a\n  b `code spanning` c\n"
+  },
+  {
+   "markdown": "1. a\n# b\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "+ a\n  \\# b\n"
+  },
+  {
+   "markdown": "Term\n:   def\n\nT\n\n: a\n\n: b\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "/ Term: def\n\n/ T: #block[\na\n\nb\n]\n"
+  },
+  {
+   "markdown": "T\n:   a\n    b\n\nU\n:   c\n\nV\n\n:   a\n\n    more\n\nW\n:   - x\n    - y\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "/ T: a\n    b\n\n/ U: c\n\n/ V: #block[\na\n\nmore\n]\n\n/ W: #block[\n- x\n- y\n]\n"
+  },
+  {
+   "markdown": "> a\n> b\n\n> **+**\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#quote(block: true)[\na\nb\n]\n\n#quote(block: true)[\n#strong[\\+]\n]\n"
+  },
+  {
+   "markdown": "```\ncode\n```\n\n```python\nx = 1\n```\n\n```\n\n```\n\n```\na\n\n```\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "```\ncode\n```\n\n```python\nx = 1\n```\n\n```\n```\n\n```\na\n```\n"
+  },
+  {
+   "markdown": "a\n```\nb\n\n```\nunclosed\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a\n\n```\nb\n```\n\nunclosed\n"
+  },
+  {
+   "markdown": "```{=typst}\n#pagebreak()\n```\n\n`#x`{=typst} and `\\y`{=latex}\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#pagebreak()\n#x and\n"
+  },
+  {
+   "markdown": "::: {.note #n1}\ninside\n:::\n\n:::{slides-only}\nx\n:::\n\n:::　\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\ninside\n\n] <n1>\n#block[\nx\n\n]\n#block[\n]\n"
+  },
+  {
+   "markdown": ":::{.nb}\nnever closed\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\nnever closed\n\n]\n"
+  },
+  {
+   "markdown": "::: {.x}\n- a\n:::\n\n- b\n:::\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\n- a\n\n]\n- b\n  :::\n"
+  },
+  {
+   "markdown": "::: {.x}\n- a\n::: {.y}\nb\n:::\n:::\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\n- a\n  ::: {.y}\n  b\n\n]\n:::\n"
+  },
+  {
+   "markdown": "::: {.x}\n## H\n::: {.y}\nb\n:::\n:::\npara\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\n== H\n<h>\n#block[\nb\n\n]\n]\npara\n"
+  },
+  {
+   "markdown": "::: {.x}\ntext\n:::　\n\n::: {.y}\nz\n:::\n:::\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\ntext\n:::　\n\n#block[\nz\n\n]\n]\n"
+  },
+  {
+   "markdown": "::: {.x}\n```\n:::\n```\n> q\n:::\nafter\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\n```\n:::\n```\n\n#quote(block: true)[\nq\n]\n\n]\nafter\n"
+  },
+  {
+   "markdown": "\\newpage\n\n\\foo{x}\nnext\n\n\\foo{x} text\n\n\\foo{x}\n: cap\n\n\\begin{tabular}{l}\na\n\\end{tabular}\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "next\n\ntext\n\n: cap\n"
+  },
+  {
+   "markdown": "\\newcommand{\\R}{\\mathbb{R}}\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n"
+  },
+  {
+   "markdown": "---\ntitle: x\n---\n\nbody\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "body\n"
+  },
+  {
+   "markdown": "***\n\nafter\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#divider()\n\nafter\n"
+  },
+  {
+   "markdown": "| a\n| b\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a \\ b\n"
+  },
+  {
+   "markdown": "**a *b c** *a **b c* **a *b* c** **a b* ***a b*** ***a* b** ***a** b* *a *\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#strong[a #emph[b c#strong[ #emph[a #strong[b c\\* ]a ]b\\* c] #strong[a b\\* ]]a b]\\* #strong[#emph[a] b] #emph[#strong[a] b] #emph[a ]\n"
+  },
+  {
+   "markdown": "_a_b_ _a _b_ __a__b __a__ b a_b_ c _a_. x*a* __a_b__ ****a****\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#emph[a\\_b] \\_a #emph[b] \\_\\_a\\_#emph[b #strong[a] b a\\_b] c #emph[a]. x#emph[a] #strong[a\\_b] \\*\\*\\*\\*a\\*\\*\\*\\*\n"
+  },
+  {
+   "markdown": "*a\n*\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#emph[a\n]\n"
+  },
+  {
+   "markdown": "`` ` `` and `` a`b `` and ``` `` ``` and `a`{.r}\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#raw(\"`\") and #raw(\"a`b\") and #raw(\"``\") and #raw(lang:\"r\", \"a\")\n"
+  },
+  {
+   "markdown": "~~strike~~ H~2~O x^2^ ^[inline note] [span]{.smallcaps} [mark]{.mark} [u]{.underline}\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#strike[strike] H#sub[2]O x#super[2] #footnote[inline note] #smallcaps[span] #highlight[mark] #underline[u]\n"
+  },
+  {
+   "markdown": "<https://x.org/a> <me@x.org> [t](https://x.org \"T\") ![alt](a.png){width=50%}\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#link(\"https://x.org/a\") #link(\"mailto:me@x.org\")[me\\@x.org] #link(\"https://x.org\")[t] #box(image(\"a.png\", width: 50.0%, alt: \"alt\"))\n"
+  },
+  {
+   "markdown": "[ref] and [text][ref] and [ref][]\n\n[ref]: https://x.org\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#link(\"https://x.org\")[ref] and #link(\"https://x.org\")[text] and #link(\"https://x.org\")[ref]\n"
+  },
+  {
+   "markdown": "Note[^1] and[^n].\n\n[^1]: One.\n[^n]: Two\n\n    paragraphs.\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "Note#footnote[One.] and#footnote[Two\n\nparagraphs.].\n"
+  },
+  {
+   "markdown": "a <年> b <a_b> <1x> <x y=\"1\"> <x.y> <画像の名前から \\.jpg を除いた> <a 1> <br/>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a b \\<1x\\> \\<x.y\\> \\<画像の名前から \\.jpg を除いた\\> \\<a 1\\>\n"
+  },
+  {
+   "markdown": "内の\"png\"、\"tiff\" \"a\"b \"a\", \"b\" \"x\": \"\", \"y\" x: \"\", 'a'b 'it's x' \"a \"b\" c\"\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "内の”png”、\"tiff\" \"a\"b \"a\", \"b\" \"x\": “\",\"y” x: “\", 'a'b 'it's x'\"a \"b\" c”\n"
+  },
+  {
+   "markdown": "@k says, @k [p. 3] and @k[p. 4], [@k; @j, p. 2], [-@k], [see @k]\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "\\@k says, \\@k \\[p. 3\\] and \\@k \\[p. 4\\], \\[\\@k; \\@j, p. 2\\], \\[-\\@k\\], \\[see \\@k\\]\n"
+  },
+  {
+   "markdown": "C:\\経済 and \\foo{x} text\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "C:and text\n"
+  },
+  {
+   "markdown": "$x^2$ $x_{ij}$ $\\frac{a}{b}$ $\\frac{a+b}{c}$ $\\sqrt[3]{x}$ $\\sum_{i=1}^{n} x_i$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$x^2$ $x_(i j)$ $a / b$ $frac(a + b, c)$ $root(3, x)$ $sum_(i = 1)^n x_i$\n"
+  },
+  {
+   "markdown": "$\\alpha \\varepsilon \\phi \\varphi \\leq \\neq \\cdot \\times \\pm \\infty$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$alpha epsilon phi.alt phi lt.eq eq.not dot.op times plus.minus oo$\n"
+  },
+  {
+   "markdown": "$\\mathbb{E}[Y]$ $\\mathbf{x}$ $\\mathrm{Var}(x)$ $\\text{if } x$ $\\hat{\\beta}$ $\\bar{x}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$bb(E)\\[Y\\]$ $upright(bold(x))$ $upright(V a r)\\(x\\)$ $upright(\"if \") x$ $hat(beta)$ $macron(x)$\n"
+  },
+  {
+   "markdown": "$\\left( x \\right)$ $\\{ x \\}$ $|x|$ $\\| x \\|$ $\\left| x \\right|$ $a \\mid b$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$(x)$ ${ x }$ $\\|x\\|$ $parallel x parallel$ $lr(|x|)$ $a divides b$\n"
+  },
+  {
+   "markdown": "$f(x) = \\begin{cases} 1 & x>0 \\\\ 0 & \\text{otherwise} \\end{cases}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$f\\(x\\)= cases(delim: \"{\", 1 & x > 0, 0 & upright(\"otherwise\"))$\n"
+  },
+  {
+   "markdown": "$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ $x\\quad y\\qquad z\\; w\\, v\\! u$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$mat(delim: \"(\", a, b; c, d)$ $x quad y #h(2em) z thick w thin v #h(-0.167em) u$\n"
+  },
+  {
+   "markdown": "$\\operatorname{logit}(p)$ $A^\\top$ $f'(x)$ $1{,}000$ $p < .001$ $10^{-3}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"logit\"\\(p\\)$ $A^top$ $f'\\(x\\)$ $1\\,000$ $p < .001$ $10^(- 3)$\n"
+  },
+  {
+   "markdown": "$$\ny_i = \\beta_0 + \\beta_1 x_i + \\varepsilon_i \\label{eq-model}\n$$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$ y_i = beta_0 + beta_1 x_i + epsilon_i $<eq-model>\n"
+  },
+  {
+   "markdown": "$$\\hat{\\beta} = (X^\\top X)^{-1} X^\\top y$$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$ hat(beta) =\\(X^top X\\)^(- 1) X^top y $\n"
+  },
+  {
+   "markdown": "$$\\begin{aligned} a &= b \\\\ c &= d \\end{aligned}$$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$ a & = b\\\nc & = d $\n"
+  },
+  {
+   "markdown": "| a | b |\n|---|------|\n| 1 | 2 |\n\n: Cap {#tbl-x}\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#figure(\n  align(center)[#table(\n    columns: 2,\n    align: (auto,auto,),\n    table.header([a], [b],),\n    table.hline(),\n    [1], [2],\n  )]\n  , caption: [Cap]\n  , kind: table\n  )\n<tbl-x>\n"
+  },
+  {
+   "markdown": "| a | b |\n|---|------|\n| 1 | 2 2222222222222222222222222222222222222222222222222222222222222222222 |\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#figure(\n  align(center)[#table(\n    columns: (33.33%, 66.67%),\n    align: (auto,auto,),\n    table.header([a], [b],),\n    table.hline(),\n    [1], [2 2222222222222222222222222222222222222222222222222222222222222222222],\n  )]\n  , kind: table\n  )\n"
+  },
+  {
+   "markdown": "| a | b | c |\n|:--|--:|:-:|\n| 1 | 2 | 3333333333333333333333333333333333333333333333333333333333333333333333 |\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#figure(\n  align(center)[#table(\n    columns: (33.33%, 33.33%, 33.33%),\n    align: (left,right,center,),\n    table.header([a], [b], [c],),\n    table.hline(),\n    [1], [2], [3333333333333333333333333333333333333333333333333333333333333333333333],\n  )]\n  , kind: table\n  )\n"
+  },
+  {
+   "markdown": "| a | b |\n|---|---|\n| 1 | 日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語 |\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#figure(\n  align(center)[#table(\n    columns: (50%, 50%),\n    align: (auto,auto,),\n    table.header([a], [b],),\n    table.hline(),\n    [1], [日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語日本語],\n  )]\n  , kind: table\n  )\n"
+  },
+  {
+   "markdown": "| a | b |\n|---|---|\n| `x\\|y` [z] | c |\n| `x|y` | ``x | y`` |\n| (c | +d |\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#figure(\n  align(center)[#table(\n    columns: 2,\n    align: (auto,auto,),\n    table.header([a], [b],),\n    table.hline(),\n    [`x\\|y` \\[z\\]], [c],\n    [`x|y`], [`x | y`],\n    [\\(c], [+d],\n  )]\n  , kind: table\n  )\n"
+  },
+  {
+   "markdown": "![A figure](fig.png){#fig-a width=80%}\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#figure(image(\"fig.png\", width: 80.0%, alt: \"A figure\"),\n  caption: [\n    A figure\n  ]\n)\n<fig-a>\n"
+  }
+ ]
+}

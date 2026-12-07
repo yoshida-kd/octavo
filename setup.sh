@@ -120,6 +120,60 @@ brew_tool() {  # brew_tool <コマンド> <固定の版> <formula|--cask> <名�
   fi
 }
 
+# clone から実行しているか（clone の octavo へのリンクを張る。Typst のコマンドも入れる）
+is_clone() { [ -f "$1/bin/octavo" ] && [ -f "$1/setup.sh" ] && [ -d "$1/octavo" ]; }
+
+# PyPI の octavo-kit は Linux x64/arm64・macOS では Typst を組み込んだ Rust の octavo を持っている
+# （octavo/bin/）。それが動くなら Typst のコマンドは要らない。octavo を入れたあとで確かめる
+TYPST_LATER=0
+typst_built_in() {
+  D="$(uv tool dir 2>/dev/null || true)"
+  [ -n "$D" ] || return 1
+  for f in "$D"/octavo-kit/lib/python*/site-packages/octavo/bin/octavo; do
+    [ -x "$f" ] && [ "$("$f" typst-server --probe 2>/dev/null)" = "octavo typst-server 1" ] && return 0
+  done
+  return 1
+}
+
+# Typst のコマンド。macOS は Homebrew、Linux は GitHub の配布物（musl のビルド）
+install_typst() {
+  say "Typst" "Typst"
+  if [ "$(uname -s)" = Darwin ]; then
+    brew_tool typst "$TYPST_VER" "" typst
+    return
+  fi
+  TV="$(typst --version 2>/dev/null | awk '{print $2}' || true)"
+  if [ -n "$TV" ] && ver_ge "$TV" "$TYPST_VER"; then
+    msg "入っている: $(typst --version)" "installed: $(typst --version)"
+  else
+    [ -n "$TV" ] && msg "いまの $TV は動作を確かめた $TYPST_VER より古いので入れ直す" \
+                        "$TV is older than the tested $TYPST_VER, reinstalling"
+    case "$ARCH" in
+      amd64) T_ARCH=x86_64-unknown-linux-musl ;;
+      arm64) T_ARCH=aarch64-unknown-linux-musl ;;
+      *) T_ARCH="" ;;
+    esac
+    if [ -n "$T_ARCH" ]; then
+      URL="https://github.com/typst/typst/releases/download/v${TYPST_VER}/typst-${T_ARCH}.tar.xz"
+      info "$URL"
+      if [ "$DRY" = 0 ]; then
+        TMP="$(mktemp -d)"
+        if curl -fsSL "$URL" | tar -xJ -C "$TMP" --strip-components=1; then
+          $SUDO install -m 0755 "$TMP/typst" /usr/local/bin/typst
+          msg "入れた: $(typst --version)" "installed: $(typst --version)"
+        else
+          msg "取得できなかった。https://github.com/typst/typst/releases から手で" \
+              "download failed. Install it by hand from https://github.com/typst/typst/releases"
+        fi
+        rm -rf "$TMP"
+      fi
+    else
+      msg "このアーキテクチャ用の配布が分からない。手で入れること" \
+          "no known build for this architecture. Install it by hand"
+    fi
+  fi
+}
+
 install_macos() {
   say "環境" "System"
   info "macOS $(sw_vers -productVersion 2>/dev/null || echo '?')  ($(uname -m))"
@@ -130,9 +184,10 @@ install_macos() {
 
   say "pandoc" "pandoc"
   brew_tool pandoc "$PANDOC_VER" "" pandoc
-  if [ "$WITH_TYPST" = 1 ]; then
-    say "Typst" "Typst"
-    brew_tool typst "$TYPST_VER" "" typst
+  if [ "$WITH_TYPST" = 1 ] && ! is_clone "$HERE"; then
+    TYPST_LATER=1
+  elif [ "$WITH_TYPST" = 1 ]; then
+    install_typst
   fi
   if [ "$WITH_CJK" = 1 ]; then
     # 既定の書体（octavo/backends/typst.py の FONTS）。どれもなくても、
@@ -252,38 +307,10 @@ if ! ver_ge "$PV" "$PANDOC_VER"; then
 fi
 
 # ---------------------------------------------------------------------
-if [ "$WITH_TYPST" = 1 ]; then
-  say "Typst" "Typst"
-  TV="$(typst --version 2>/dev/null | awk '{print $2}' || true)"
-  if [ -n "$TV" ] && ver_ge "$TV" "$TYPST_VER"; then
-    msg "入っている: $(typst --version)" "installed: $(typst --version)"
-  else
-    [ -n "$TV" ] && msg "いまの $TV は動作を確かめた $TYPST_VER より古いので入れ直す" \
-                        "$TV is older than the tested $TYPST_VER, reinstalling"
-    case "$ARCH" in
-      amd64) T_ARCH=x86_64-unknown-linux-musl ;;
-      arm64) T_ARCH=aarch64-unknown-linux-musl ;;
-      *) T_ARCH="" ;;
-    esac
-    if [ -n "$T_ARCH" ]; then
-      URL="https://github.com/typst/typst/releases/download/v${TYPST_VER}/typst-${T_ARCH}.tar.xz"
-      info "$URL"
-      if [ "$DRY" = 0 ]; then
-        TMP="$(mktemp -d)"
-        if curl -fsSL "$URL" | tar -xJ -C "$TMP" --strip-components=1; then
-          $SUDO install -m 0755 "$TMP/typst" /usr/local/bin/typst
-          msg "入れた: $(typst --version)" "installed: $(typst --version)"
-        else
-          msg "取得できなかった。https://github.com/typst/typst/releases から手で" \
-              "download failed. Install it by hand from https://github.com/typst/typst/releases"
-        fi
-        rm -rf "$TMP"
-      fi
-    else
-      msg "このアーキテクチャ用の配布が分からない。手で入れること" \
-          "no known build for this architecture. Install it by hand"
-    fi
-  fi
+if [ "$WITH_TYPST" = 1 ] && ! is_clone "$HERE"; then
+  TYPST_LATER=1
+elif [ "$WITH_TYPST" = 1 ]; then
+  install_typst
 fi
 
 # ---------------------------------------------------------------------
@@ -524,7 +551,6 @@ fi
 # clone へのリンクが既にあるなら上書きしない（開発している人の環境を壊さない）。
 say "octavo コマンド" "The octavo command"
 run mkdir -p "$BIN"
-is_clone() { [ -f "$1/bin/octavo" ] && [ -f "$1/setup.sh" ] && [ -d "$1/octavo" ]; }
 LINKED=""
 if [ -L "$BIN/octavo" ]; then
   LINKED="$(cd "$(dirname "$(readlink -f "$BIN/octavo")")/.." 2>/dev/null && pwd || true)"
@@ -562,6 +588,17 @@ if [ "$DRY" = 0 ]; then
            "To use it from a terminal, add this line to $RC (the VS Code extension does not need it):"
        echo '       export PATH="$HOME/.local/bin:$PATH"' ;;
   esac
+fi
+
+# ---------------------------------------------------------------------
+if [ "$TYPST_LATER" = 1 ]; then
+  if [ "$DRY" = 0 ] && typst_built_in; then
+    say "Typst" "Typst"
+    msg "octavo に組み込まれているので、Typst のコマンドは入れない" \
+        "built into octavo, so the Typst command is not installed"
+  else
+    install_typst
+  fi
 fi
 
 # ---------------------------------------------------------------------

@@ -244,6 +244,19 @@ def collect() -> dict:
             detail = f'{_first_line(out)}  ({p})'
         f[name] = (bool(p), detail)
 
+    # The Rust octavo (inside the wheel / the extension): Typst built in, so no Typst command needed
+    from . import prepare
+    rust = prepare.binary()
+    if rust:
+        _, out = _run([rust, '--version'])
+        f['rust'] = (True, f'{_first_line(out)}  ({rust})')
+        if not f['typst'][0]:
+            f['typst'] = (True, t('Typst {version}, built into the Rust octavo',
+                                  version=TYPST_IN_RUST))
+            f['typst_0_14'] = (True, TYPST_IN_RUST)
+    else:
+        f['rust'] = (False, t('not found (Octavo works without it, more slowly)'))
+
     # 分析（Quarto + R）。なくても変換はできるので「不足」ではなく「注意」。
     exe = shutil.which('quarto')
     if exe:
@@ -300,7 +313,10 @@ def collect() -> dict:
                        ('beamer.cls', 'Beamer'),
                        ('beamerthememetropolis.sty', t('Beamer theme metropolis')),
                        ('haranoaji.sty', t('Harano Aji fonts (for LaTeX)'))):
-        f['tex:' + cls] = (_kpsewhich(cls), label)
+        # 原ノ味は .sty を持たない（TeX Live 2023 で確かめた）。フォントのファイルで見る。
+        # 名前（tex:haranoaji.sty）は、ほかが読むので変えない
+        look = 'HaranoAjiMincho-Regular.otf' if cls == 'haranoaji.sty' else cls
+        f['tex:' + cls] = (_kpsewhich(look), label)
 
     # 日本語フォント（LaTeX 用）。macOS と Windows には fontconfig がないが、LuaLaTeX は
     # fc-list を使わずにフォントを探すので、ないことを問題として出さない。
@@ -317,8 +333,8 @@ def collect() -> dict:
     else:
         f['cjkfonts'] = (False, t('no fc-list, so this cannot be checked'))
 
-    if shutil.which('typst'):
-        _, out = _run(['typst', 'fonts'])
+    if shutil.which('typst') or rust:
+        _, out = _run(['typst', 'fonts'] if shutil.which('typst') else [rust, 'typst-fonts'])
         cjk = [l for l in out.split('\n')
                if any(k in l for k in ('CJK', 'Noto Sans JP', 'Noto Serif JP',
                                        'IPA', 'Hiragino', 'Yu ', 'Harano'))]
@@ -409,7 +425,10 @@ def _ok(f: dict, k: str) -> bool:
 SETUP_CMD = 'octavo setup'
 
 # なくても組める（代わりが使われる）ので「不足」ではなく「注意」で出すもの
-SOFT_TOOLS = ('typst_default_fonts', 'languageserver', 'r_quarto')
+SOFT_TOOLS = ('typst_default_fonts', 'languageserver', 'r_quarto', 'rust')
+
+# The Typst built into the Rust octavo (rust/Cargo.toml's `typst = "=…"`; a test compares)
+TYPST_IN_RUST = '0.15.1'
 
 HINTS = {
     'pandoc': 'sudo apt install pandoc (if it is old, take the .deb from GitHub)',
@@ -499,6 +518,7 @@ LABELS = {
     'lualatex': 'LuaLaTeX',
     'latexmk': 'latexmk',
     'typst': 'Typst',
+    'rust': '  └ Rust octavo',
     'biber': 'biber',
     'fc-list': 'fontconfig',
     'git': 'git',
@@ -518,7 +538,7 @@ def report(verbose: bool = False) -> int:
     head = '== ' + t('Tools') + ' '
     print(head + '=' * max(4, 58 - len(head)))
     for k in ('wsl', 'python', 'pandoc', 'pandoc_citeproc', 'pandoc_typst',
-              'typst', 'typst_cjk', 'typst_default_fonts', 'csl', 'lang'):
+              'typst', 'rust', 'typst_cjk', 'typst_default_fonts', 'csl', 'lang'):
         if k not in f:
             continue
         ok, detail = f[k]
@@ -614,7 +634,7 @@ def report(verbose: bool = False) -> int:
 
 def source_label(where: str) -> str:
     """値の出どころ（env・config・file・old・default）を言葉に。"""
-    return {'env': t('environment variable'), 'config': 'octavo.config.py', 'file': t('the shared file'),
+    return {'env': t('environment variable'), 'config': 'octavo.toml', 'file': t('the shared file'),
             'old': t('~/.config/octavo/zotero.env (older)'), 'default': t('default')}.get(where, where)
 
 
@@ -641,7 +661,7 @@ def shared_settings_report() -> None:
     for k, where in s['zotero'].items():
         print('  ' + t('{key}: {where}', key=k, where=source_label(where) if where else t('not set')))
     ai = [k for k, v in s['ai'].items() if v]
-    print('  ' + t('AI in the file: {keys} (octavo.config.py and OCTAVO_AI_* come first)',
+    print('  ' + t('AI in the file: {keys} (octavo.toml and OCTAVO_AI_* come first)',
                    keys=', '.join(ai) or t('none')))
     print('  ' + t('refolio (text from scanned PDFs): {where}', where=s['refolio'] or t('not found')))
 

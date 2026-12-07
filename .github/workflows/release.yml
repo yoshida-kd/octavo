@@ -2,6 +2,8 @@ name: release
 
 # 公開用リポジトリ（yoshida-kd/octavo）に v<版> のタグが push されたら、
 # CLI を PyPI に、拡張を VS Code Marketplace に出し、GitHub Release を作る。
+# Rust の octavo は5つの環境向けに組み（rust/package.py）、環境別の wheel と .vsix に入れ、
+# Release にも単体で添える。ほかの環境には、入っていない wheel と .vsix が当たる（Python だけで動く）。
 # タグは octavo-dev 側の tools/release.py が作る（1版＝1コミット）。
 #
 # 開発用の octavo-dev でも同じファイルが動くが、repository の条件で何もしない。
@@ -28,13 +30,54 @@ jobs:
         run: |
           py=$(sed -n "s/^__version__ = '\(.*\)'/\1/p" octavo/__init__.py)
           ext=$(node -p "require('./vscode-extension/package.json').version")
+          rs=$(sed -n 's/^version = "\(.*\)"/\1/p' rust/Cargo.toml | head -1)
           tag="${GITHUB_REF_NAME#v}"
-          echo "tag=$tag octavo=$py extension=$ext"
-          test "$tag" = "$py" && test "$tag" = "$ext"
+          echo "tag=$tag octavo=$py extension=$ext rust=$rs"
+          test "$tag" = "$py" && test "$tag" = "$ext" && test "$tag" = "$rs"
           echo "version=$tag" >> "$GITHUB_OUTPUT"
 
-  pypi:
+  binaries:
     needs: check
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { target: linux-x64, os: ubuntu-24.04, run: true }
+          - { target: linux-arm64, os: ubuntu-24.04, run: false }
+          - { target: darwin-arm64, os: macos-latest, run: true }
+          - { target: darwin-x64, os: macos-latest, run: false }
+          - { target: win32-x64, os: windows-latest, run: true }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: cargo-zigbuild (Linux is built for glibc 2.28)
+        if: startsWith(matrix.target, 'linux')
+        run: python3 -m pip install --quiet cargo-zigbuild ziglang
+      - name: Build
+        run: python3 rust/package.py build ${{ matrix.target }} --out rust-bin/${{ matrix.target }}
+      - name: It starts and answers the probes (where it can run here)
+        if: matrix.run
+        shell: bash
+        run: |
+          exe=rust-bin/${{ matrix.target }}/octavo; [ -f "$exe" ] || exe="$exe.exe"
+          test "$("$exe" typst-server --probe | tr -d '\r')" = "octavo typst-server 1"
+          test "$("$exe" prepare --probe | tr -d '\r')" = "octavo prepare 1"
+      - name: The file for the GitHub Release
+        run: python3 rust/package.py archive ${{ matrix.target }} rust-bin/${{ matrix.target }} ${{ needs.check.outputs.version }} --out archive
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.target }}
+          path: rust-bin/${{ matrix.target }}/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive-${{ matrix.target }}
+          path: archive/*
+
+  pypi:
+    needs: [check, binaries]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -45,6 +88,18 @@ jobs:
         with:
           python-version: '3.14'
       - run: python3 -m pip install --quiet build && python3 -m build
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bin-*
+          path: rust-bin
+      # the pure wheel stays for other platforms; one wheel per platform with the binary inside
+      - name: Platform wheels
+        run: |
+          for d in rust-bin/bin-*; do
+            t=${d#rust-bin/bin-}
+            python3 rust/package.py wheel "$t" dist/octavo_kit-*-py3-none-any.whl "$d" --out dist
+          done
+          ls -la dist
       - uses: pypa/gh-action-pypi-publish@release/v1
       - uses: actions/upload-artifact@v4
         with:
@@ -52,7 +107,7 @@ jobs:
           path: dist/*
 
   marketplace:
-    needs: check
+    needs: [check, binaries]
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -62,8 +117,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
       - run: npm ci
-      - run: npx vsce package -o octavo-${{ needs.check.outputs.version }}.vsix
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bin-*
+          path: rust-bin
+      # one .vsix per platform with the binary in bin/, and one without for the others
+      - name: Package
+        env:
+          V: ${{ needs.check.outputs.version }}
+        run: |
+          for d in ../rust-bin/bin-*; do
+            t=${d#../rust-bin/bin-}
+            python3 ../rust/package.py vsix "$t" "$d"
+            npx vsce package --target "$t" -o "octavo-$V-$t.vsix"
+          done
+          rm -rf bin
+          npx vsce package -o "octavo-$V.vsix"
+          ls -la *.vsix
       - name: Publish (skipped until the publisher id and VSCE_PAT are set)
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
@@ -73,7 +147,7 @@ jobs:
             echo "::notice::not published to the Marketplace (publisher=$publisher, VSCE_PAT set: $([ -n "$VSCE_PAT" ] && echo yes || echo no))"
             exit 0
           fi
-          npx vsce publish --packagePath octavo-${{ needs.check.outputs.version }}.vsix
+          npx vsce publish --packagePath *.vsix
       - uses: actions/upload-artifact@v4
         with:
           name: vsix
@@ -88,11 +162,20 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
+          name: dist
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: archive-*
           path: out
           merge-multiple: true
       # 本文は CHANGELOG のその版の節（公開側の履歴は版ごとの1コミットなので、
       # コミットから自動で作ると中身がない）
-      - name: Create the release with the wheel, sdist and .vsix attached
+      - name: Create the release with the wheels, sdist, .vsix files and binaries attached
         env:
           GH_TOKEN: ${{ github.token }}
           V: ${{ needs.check.outputs.version }}

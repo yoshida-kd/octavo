@@ -167,24 +167,52 @@ async function buildOutline() {
   add(items, 0);
 }
 
-async function render(data) {
-  if (rendering) { pending = data; return; }
+// 今見えているページ（前の PDF の並びで）。描き直すときは、これと前後を先に描く
+function visiblePages() {
+  const top = view.scrollTop, bottom = top + view.clientHeight;
+  const out = [];
+  pageBoxes.forEach((b, i) => {
+    if (b.offsetTop < bottom && b.offsetTop + b.offsetHeight > top) out.push(i);
+  });
+  return out;
+}
+
+async function drawPage(page, vp, box, dpr) {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.floor(vp.width * dpr);
+  canvas.height = Math.floor(vp.height * dpr);
+  canvas.style.width = Math.floor(vp.width) + 'px';
+  canvas.style.height = Math.floor(vp.height) + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  const old = box.querySelector('canvas');
+  if (old) old.replaceWith(canvas); else box.prepend(canvas);
+}
+
+// 描き直しの手順（長い文書でも保存してからすぐ見えるように）:
+//   1. 全ページの大きさだけを取って枠を並べる（描くより桁違いに速い）
+//   2. 今見えているページと前後を描く。他のページの枠には、前の PDF の絵を仮に置く
+//   3. 差し替えてスクロール位置を戻す（ここで見える）
+//   4. 残りのページを、見えている所に近い順に描いて仮の絵と替える。次の PDF が来たらやめる
+let generation = 0;
+async function render(data, timing) {
+  if (rendering) { pending = { data, timing }; return; }
   rendering = true;
   bytes = data;
+  const gen = ++generation;
   const keep = ratio();
+  const t0 = performance.now();
+  let rest = [];
+  let next = null, layers = [], dpr = 1;
   try {
     // getDocument は渡した配列を持っていくので、描き直せるように複製を渡す
-    const next = await pdfjs.getDocument({ data: data.slice(),
-                                           isEvalSupported: false }).promise;
-    if (doc) { try { await doc.destroy(); } catch (e) { /* 前のを捨てるだけ */ } }
-    doc = next;
-    const dpr = window.devicePixelRatio || 1;
+    next = await pdfjs.getDocument({ data: data.slice(), isEvalSupported: false }).promise;
+    dpr = window.devicePixelRatio || 1;
     const frag = document.createDocumentFragment();
-    const boxes = [];
-    const vps = [];
-    const layers = [];
-    for (let n = 1; n <= doc.numPages; n++) {
-      const page = await doc.getPage(n);
+    const boxes = [], vps = [];
+    for (let n = 1; n <= next.numPages; n++) {
+      const page = await next.getPage(n);
       const base = page.getViewport({ scale: 1 });
       // 幅に合わせるときは、余白を引いた表示幅から倍率を出す
       const s = scale || Math.max(0.1, (view.clientWidth - 28) / base.width);
@@ -193,20 +221,31 @@ async function render(data) {
       box.className = 'page';
       box.style.width = Math.floor(vp.width) + 'px';
       box.style.height = Math.floor(vp.height) + 'px';
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.floor(vp.width * dpr);
-      canvas.height = Math.floor(vp.height * dpr);
-      canvas.style.width = Math.floor(vp.width) + 'px';
-      canvas.style.height = Math.floor(vp.height) + 'px';
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-      await page.render({ canvasContext: ctx, viewport: vp }).promise;
-      box.appendChild(canvas);
       layers.push({ page, vp, box });
       frag.appendChild(box);
       boxes.push(box);
       vps.push(vp);
     }
+    // 先に描くページ: 見えているページと前後（初めてなら、覚えている割合のあたり）
+    let seen = visiblePages();
+    if (!seen.length) seen = [Math.min(next.numPages - 1, Math.floor(keep * next.numPages))];
+    const lo = Math.max(0, seen[0] - 1), hi = Math.min(next.numPages - 1, seen[seen.length - 1] + 1);
+    for (let i = lo; i <= hi; i++) await drawPage(layers[i].page, layers[i].vp, layers[i].box, dpr);
+    // 残りの枠には前の絵を仮に置く（同じページ番号の canvas を、新しい大きさに伸ばして）
+    const oldCanvases = pageBoxes.map((b) => b.querySelector('canvas'));
+    for (let i = 0; i < layers.length; i++) {
+      if (i >= lo && i <= hi) continue;
+      rest.push(i);
+      const c = oldCanvases[i];
+      if (c) {
+        c.style.width = layers[i].box.style.width;
+        c.style.height = layers[i].box.style.height;
+        layers[i].box.prepend(c);
+      }
+    }
+    rest.sort((a, b) => Math.abs(a - lo) - Math.abs(b - lo));
+    const old = doc;
+    doc = next;
     host.replaceChildren(frag);
     pageBoxes = boxes;
     viewports = vps;
@@ -214,15 +253,31 @@ async function render(data) {
     restore(keep);
     textIndex = null;
     message.classList.remove('on');
-    addLayers(layers, doc);
+    if (old) { try { await old.destroy(); } catch (e) { /* 前のを捨てるだけ */ } }
+    layers = layers.map((l, i) => ({ ...l, i }));
+    addLayers(layers.filter((l) => l.i >= lo && l.i <= hi), doc);
     buildOutline();
   } catch (e) {
     show_error(String(e && e.message ? e.message : e));
+    rest = [];
   } finally {
     rendering = false;
-    if (pending) { const b = pending; pending = null; render(b); }
+    if (pending) { const b = pending; pending = null; render(b.data, b.timing); }
     else if (pendingSync) { const m = pendingSync; pendingSync = null; applySync(m); }
   }
+  const tFirst = performance.now();
+  // 残りのページ（次の PDF が来たらやめる）
+  for (const i of rest) {
+    if (gen !== generation) return;
+    try { await drawPage(layers[i].page, layers[i].vp, layers[i].box, dpr); } catch (e) { return; }
+  }
+  if (gen !== generation) return;
+  const tAll = performance.now();
+  if (timing) {
+    vscode.postMessage({ type: 'timing', text: `${timing}; shown in ${Math.round(tFirst - t0)} ms, `
+                         + `all ${layers.length} pages drawn in ${Math.round(tAll - t0)} ms` });
+  }
+  addLayers(rest.map((i) => layers[i]), doc);
 }
 
 // ---- 原稿のカーソルに合わせてスクロールする（forward sync）
@@ -341,7 +396,9 @@ window.addEventListener('message', (ev) => {
   if (!m) return;
   if (m.type === 'pdf') {
     label.textContent = m.label || '';
-    render(b64(m.data));
+    render(b64(m.data), m.timing);
+  } else if (m.type === 'state') {
+    vscode.setState({ src: m.src });   // VS Code を開き直したとき、拡張機能がこれで組み直す
   } else if (m.type === 'error') {
     show_error(m.message || '');
   } else if (m.type === 'busy') {

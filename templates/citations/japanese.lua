@@ -167,6 +167,7 @@ local function japanese_entry(item, rendered, f)
 end
 
 function Pandoc(doc)
+  if doc.meta['octavo-cite-done'] then return nil end   -- citecache.lua が前の結果で埋めた
   local form = form_of(doc.meta)
   local lang = doc.meta.lang
   doc.meta.lang = pandoc.MetaString('en-US')

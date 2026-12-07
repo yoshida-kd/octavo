@@ -31,8 +31,25 @@ def parse(path: Path) -> dict:
 
     返り値: {key: {'type':…, '_src':…, '_order':…, フィールド名: 値, …}}
     """
-    if not path.exists():
+    path = Path(path)
+    try:
+        st = path.stat()
+    except OSError:
         return {}
+    # 同じファイルが変わっていなければ前に読んだもの（プレビューの常駐は保存のたびに読む。
+    # 数百件の .bib で 0.04 秒ほど）。呼ぶ側が書き換えてもよいように、写しを返す
+    stamp = (str(path.resolve()), st.st_size, st.st_mtime_ns)
+    if _PARSED.get('stamp') == stamp:
+        return {k: dict(v) for k, v in _PARSED['entries'].items()}
+    out = _parse(path)
+    _PARSED.update(stamp=stamp, entries=out)
+    return {k: dict(v) for k, v in out.items()}
+
+
+_PARSED: dict = {}
+
+
+def _parse(path: Path) -> dict:
     t = path.read_text(encoding='utf-8', errors='replace')
     out: dict = {}
     i = 0

@@ -41,7 +41,7 @@ def split_front_matter(md: str) -> tuple[dict, str]:
         keywords: [a, b]
 
     入れ子の辞書やブロックスカラー（`|`）は読まない。必要になったら
-    octavo.config.py の `meta` に書くこと。
+    octavo.toml の `meta` に書くこと。
     """
     m = FRONT_MATTER.match(md)
     if not m:

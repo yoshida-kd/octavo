@@ -56,18 +56,19 @@ class LatexBackend(Backend):
             # 番号の振り方（節ごと／通し）。main.tex を持たないので、ここで前置きに足す
             ctx.out_dir.mkdir(parents=True, exist_ok=True)
             cr = ctx.out_dir / f'{ctx.doc_name}-crossref.tex'
-            cr.write_text(crossref_tex(ctx), encoding='utf-8')
+            cr.write_text(crossref_tex(ctx) + figure_note_tex(ctx), encoding='utf-8')
             args += ['--include-in-header', str(cr)]
             args += no_babel_for_japanese(ctx)
             if ctx.profile_opt('toc'):
                 args += ['--toc', f'--toc-depth={ctx.cfg["toc_depth"]}']
         if ctx.profile_opt('number_sections'):
             args += ['--number-sections']
-        return args
+        return args + ['--lua-filter', str(ctx.template('latex/figure-note.lua'))]
 
     # -- 差し替え -----------------------------------------------------------
     def fmt_figure_note(self, part: str, kind: str, ctx: Ctx) -> str:
-        return latex_figure_note(part)
+        # 注は図（figure 環境）の中、題の下に入れる（latex/figure-note.lua が移す）
+        return {'open': '', 'middle': '::: {.octavo-figure-note}', 'close': ':::'}[part]
 
     def fmt_external_table(self, name: str, caption: str, label: str, ctx: Ctx) -> str:
         """分析が書いた表の中身（tables/<名前>.tex）を、table 環境・キャプション・
@@ -122,7 +123,9 @@ class LatexBackend(Backend):
         return bool(re.search(r'\\(?:input|include)\{appendix(?:\.tex)?\}', code))
 
     def crossref_files(self, ctx: Ctx) -> list:
-        return [('crossref.tex', crossref_tex(ctx))]
+        # 論文の main.tex は pandoc のテンプレートを通らないので、本文が使う pandoc の命令もここで足す
+        body = Path(ctx.template('paper/pandoc-body.tex')).read_text(encoding='utf-8')
+        return [('crossref.tex', crossref_tex(ctx) + body + figure_note_tex(ctx))]
 
     def uses_anonymous_guard(self, text: str) -> bool:
         code = '\n'.join(split_comment(l)[0] for l in text.split('\n'))
@@ -228,6 +231,11 @@ def latex_ref(item, short: bool, ctx: Ctx) -> str:
         return f'{item.word}{ref}' if ja else f'{item.word}~{ref}'
     word = {'fig': ('図', 'Figure'), 'tbl': ('表', 'Table'), 'eq': ('式', 'Equation')}
     return f'{word[item.kind][0]}{ref}' if ja else f'{word[item.kind][1]}~{ref}'
+
+
+def figure_note_tex(ctx: Ctx) -> str:
+    """図の出典・注を図の中に組む定義（latex/figure-note.lua と組）。"""
+    return '\n' + Path(ctx.template('latex/figure-note.tex')).read_text(encoding='utf-8')
 
 
 def crossref_tex(ctx: Ctx) -> str:

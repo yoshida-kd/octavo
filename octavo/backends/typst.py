@@ -266,6 +266,14 @@ class TypstBackend(Backend):
         if ctx.is_handout and not ctx.appendix:
             split_appendix(ctx, path)
 
+    def watch_output(self, ctx: Ctx, path: Path) -> Path:
+        pdf = self.compiled_pdf(ctx, path)
+        if ctx.is_handout and not ctx.appendix and ctx.has_inline_appendix \
+                and ctx.cfg['appendix_separate'] and ctx.cfg['appendix_after_references']:
+            # 組んだあとで本文だけの PDF に切るので、プレビューは付録までの1冊を別の名前に
+            return pdf.with_name(pdf.stem + '.preview.pdf')
+        return pdf
+
     def compile_main(self, ctx: Ctx) -> Path | None:
         main = ctx.out_dir / 'main.typ'
         return main if main.is_file() else None
@@ -330,8 +338,20 @@ def _closing(s: str, start: int) -> int:
     return -1
 
 
-CSL_LINK = re.compile(r'#link\(<ref-([^>]+)>\)\[')
-NATIVE_CITE = re.compile(r'#cite\(<([^>]+)>[^)]*\)')
+# pandoc は書誌へのリンクを `#link(<ref-キー>)[` と書くが、`<…>` に書けない文字（DOI の `/` など）を
+# 含むキーでは `#link(label("ref-キー"))[` と書く。どちらも拾う
+_STR = r'"((?:[^"\\]|\\.)*)"'
+CSL_LINK = re.compile(r'#link\((?:<ref-([^>]+)>|label\(' + _STR.replace('"(', '"ref-(') + r'\))\)\[')
+NATIVE_CITE = re.compile(r'#cite\((?:<([^>]+)>|label\(' + _STR + r'\))[^)]*\)')
+
+
+def _key(m) -> str:
+    """CSL_LINK / NATIVE_CITE の一致からキー（label("…") なら Typst の文字列の \\ を戻す）。"""
+    if m.group(1) is not None:
+        return m.group(1)
+    return re.sub(r'\\(.)', r'\1', m.group(2))
+
+
 NATIVE_AT = re.compile(r'(?<![\w\\])@([\w\-.:]+)(\[[^\[\]]*\])?')
 
 
@@ -347,12 +367,12 @@ def unlink_missing_citations(typ: str, entries: dict, native: bool = False) -> t
     gone: dict = {}
     out, pos = [], 0
     for m in CSL_LINK.finditer(typ):
-        if m.start() < pos or m.group(1) in entries:
+        if m.start() < pos or _key(m) in entries:
             continue
         end = _closing(typ, m.end() - 1)
         if end < 0:
             continue
-        gone[m.group(1)] = True
+        gone[_key(m)] = True
         out += [typ[pos:m.start()], typ[m.end():end]]
         pos = end + 1
     typ = ''.join(out) + typ[pos:]
@@ -363,7 +383,7 @@ def unlink_missing_citations(typ: str, entries: dict, native: bool = False) -> t
 
     if not native:
         return typ, list(gone)
-    typ = NATIVE_CITE.sub(lambda m: m.group(0) if m.group(1) in entries else strong(m.group(1)), typ)
+    typ = NATIVE_CITE.sub(lambda m: m.group(0) if _key(m) in entries else strong(_key(m)), typ)
 
     def at(m):
         k, tail = m.group(1), ''
@@ -433,8 +453,10 @@ def split_appendix(ctx: Ctx, typ: Path) -> Path | None:
         return None
     try:
         root = TypstBackend.root_arg(ctx)
-        marks = extract._marks(typ, root, 'octavo-appendix-page')
-        end = extract._marks(typ, root, 'octavo-end')
+        # Rust の octavo があれば、組んだばかりの文書から読んで切る（typst を3回起こさない）
+        from .. import typstexec
+        got = extract.marks_of(typ, root, ['octavo-appendix-page', 'octavo-end'])
+        marks, end = got['octavo-appendix-page'], got['octavo-end']
         if not marks or not end:
             ctx.say(f'{tag("appendix")} ' + t(
                 'could not find where the appendix starts, so it stays in the same PDF '
@@ -443,10 +465,19 @@ def split_appendix(ctx: Ctx, typ: Path) -> Path | None:
         first, last = int(marks[0]['page']), int(end[-1]['page'])
         if first <= 1 or first > last:
             return None
-        extract._run(['typst', 'compile', '--root', root, '--pages', f'{first}-{last}',
-                      typ.name, str(dest.resolve())], typ.parent)
-        extract._run(['typst', 'compile', '--root', root, '--pages', f'1-{first - 1}',
-                      typ.name, str(pdf.resolve())], typ.parent)
+        cuts = [(first, last, dest.resolve()), (1, first - 1, pdf.resolve())]
+        if typstexec.resident() is not None:
+            got = typstexec.marks(typ, root, [], exports=cuts)
+            if got is not None:
+                if not got['ok']:
+                    raise extract.ExtractError(t('typst failed:') + '\n' + got['output'])
+                cuts = []
+        # 付録と本文を同時に組む（本文の PDF は組み直したもので置き換わる）
+        extract.run_together([] if not cuts else [
+            ['typst', 'compile', '--root', root, '--pages', f'{first}-{last}',
+             typ.name, str(dest.resolve())],
+            ['typst', 'compile', '--root', root, '--pages', f'1-{first - 1}',
+             typ.name, str(pdf.resolve())]], typ.parent)
     except extract.ExtractError as e:
         ctx.say(f'{tag("appendix")} ' + str(e))
         return None

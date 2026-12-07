@@ -4,3 +4,4 @@ out/
 .vscode-test/
 media/pdfjs/
 setup/
+bin/

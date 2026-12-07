@@ -54,7 +54,7 @@ octavo doctor --json          # 何が入っているか
 
 ```
 study/
-  octavo.config.py   プロジェクトの設定（Python の辞書、CONFIG = {...}）
+  octavo.toml        プロジェクトの設定（TOML）
   literature/        literature.bib と priorwork/（Priorwork が届けるもの）
   AGENTS.md          AI アシスタント向けのプロジェクトの決まり
   CLAUDE.md          1行、@AGENTS.md
@@ -80,7 +80,7 @@ study/
 
 設定はフォルダをパターン（`docs/*/`、`analysis/*.qmd`）で登録しているので、文書や分析を足しても設定は書き換えない。
 
-プロジェクト全体で共有するファイル（`AGENTS.md`、`README.md`、`.gitignore`、`octavo.config.py` のコメント、`data/raw/README.md`、`requirements.txt`）は、言語にかかわらず英語で書く。`lang`（`--lang`）は原稿の言語を決める。これらを日本語で書いていたころに作ったプロジェクトは日本語のまま残る。`octavo migrate --rules` で `AGENTS.md` の日本語の節を英語の節に置き換えられる。
+プロジェクト全体で共有するファイル（`AGENTS.md`、`README.md`、`.gitignore`、`octavo.toml` のコメント、`data/raw/README.md`、`requirements.txt`）は、言語にかかわらず英語で書く。`lang`（`--lang`）は原稿の言語を決める。これらを日本語で書いていたころに作ったプロジェクトは日本語のまま残る。`octavo migrate --rules` で `AGENTS.md` の日本語の節を英語の節に置き換えられる。
 
 ### 2.2 文書とその名前
 
@@ -114,10 +114,11 @@ octavo migrate --docs --dry-run    # papers/<n>/paper.md、slides/、lectures/ -
 octavo migrate --syntax --dry-run  # ::: {.session}、::: {.slide}、.handout-only -> \session{}、\newslide、.no-slides
 octavo migrate --rules --dry-run   # AGENTS.md の Octavo の節 -> 今の文章（差分を表示）
 octavo migrate --helper --dry-run  # analysis/octavo.R、octavo_helper.py -> 今の版
+octavo migrate --toml --dry-run    # octavo.config.py（Python）-> octavo.toml
 octavo migrate                     # CLAUDE.md だけのプロジェクトの決まりを AGENTS.md へ
 ```
 
-`--docs`・`--syntax`・`--rules` は、コミットしていない変更があれば `--allow-dirty` なしでは断る。`--docs` は文書の名前を保ち、図のパスを直し、`outputs`/`sessions` を書き、設定に `docs/*/` を足す。`--syntax` は前後ですべての文書を組み、すべての出力が同じときだけ書き換えを残す。`--rules` は `<!-- octavo:section X -->` の部分をテンプレートのものに置き換える（その中に書いたものも置き換わる。最初の節より前は残る）。古い設定（`profile` / `targets` のある `papers/*/paper.md`）もそのまま組める。`--helper` は、Octavo が出したどれかの版と同じ中身のヘルパーだけを置き換える。手を入れたコピーはそのままにして知らせ、なくなっているものは分析が使っていれば置き直す。`octavo migrate --json` は今の形にできるものを並べるだけで、何も変えない（サイドバーの「**このプロジェクトを今の形にする**」がこれを読み、何が変わるかを見せてから、選んだものを実行する）。
+`--docs`・`--syntax`・`--rules` は、コミットしていない変更があれば `--allow-dirty` なしでは断る。`--docs` は文書の名前を保ち、図のパスを直し、`outputs`/`sessions` を書き、設定に `docs/*/` を足す。`--syntax` は前後ですべての文書を組み、すべての出力が同じときだけ書き換えを残す。`--rules` は `<!-- octavo:section X -->` の部分をテンプレートのものに置き換える（その中に書いたものも置き換わる。最初の節より前は残る）。古い設定（`profile` / `targets` のある `papers/*/paper.md`）もそのまま組める。`--helper` は、Octavo が出したどれかの版と同じ中身のヘルパーだけを置き換える。手を入れたコピーはそのままにして知らせ、なくなっているものは分析が使っていれば置き直す。`--toml` は、前に作ったプロジェクトの設定（`octavo.config.py`、Python）を `octavo.toml` に書き換える。値は同じ（計算しているものはその結果）で、前の名前の鍵は今の名前にし、コメントは写す。新旧を読み比べて同じときだけ前のファイルを消す。`octavo migrate --json` は今の形にできるものを並べるだけで、何も変えない（サイドバーの「**このプロジェクトを今の形にする**」がこれを読み、何が変わるかを見せてから、選んだものを実行する）。
 
 ---
 
@@ -171,7 +172,7 @@ $$ {#eq-model}
 - ラベル: `fig-`、`tbl-`、`eq-`、`sec-`（またはブロックの種類。[3.3](#33-番号付きのブロック)）に、ASCII の英数字・`-`・`_` が続く。日本語をすぐ後ろに続けてよい（`@fig-trendに示す`）。
 - `@fig-trend` は「図2.1」（英語では "Figure 2.1"）、`@eq-model` は「式(2.1)」、`@sec-analysis` は「第2節」、`[-@eq-model]` は番号だけ。
 - 番号が付くもの: 見出し（`{.unnumbered}` / `{-}` を除く）、キャプションのある図と表、ラベルのある式。キャプションもラベルもない図表は数えない。
-- `crossref_numbering`: `'document'`（通し番号。論文の既定）か `'section'`（2.1。講義ノート・スライド・ポスターの既定）。付録は A1 か A.1。
+- `crossref_numbering`: `"document"`（通し番号。論文の既定）か `"section"`（2.1。講義ノート・スライド・ポスターの既定）。付録は A1 か A.1。
 - `{.unlisted}` は見出しを目次に載せない。
 - 無いラベル・二重のラベルで `octavo check` は止まる。使っていないラベルは注意。
 
@@ -204,12 +205,11 @@ Unnumbered blocks need no label.
 - 番号は図と同じく `#` の節ごとに戻る。Word では段落スタイル `Theorem`。
 - 設定の `theorem_envs` で名前を変えたり種類を足したりする:
 
-```python
-'theorem_envs': {
-    'case': 'Example case',
-    'claim': {'name': {'ja': '主張', 'en': 'Claim'}, 'counter': 'case'},
-    'hint': {'name': 'Hint', 'numbered': False},
-},
+```toml
+[theorem_envs]
+case = "Example case"
+claim = { name = { ja = "主張", en = "Claim" }, counter = "case" }
+hint = { name = "Hint", numbered = false }
 ```
 
 ### 3.4 数式
@@ -395,6 +395,8 @@ octavo targets                        # the output names
 - `outputs:` がなければ `pdf`。前の名前（`typst`、`typst-slides`、`typst-notes`、`docx`、`latex`）と `targets:` も同じように読む。
 - `--no-analysis` は分析を実行せずに組む。`--json` は出力の場所（`compiled`）を返す。
 - `octavo watch` は保存のたびに組み直す。
+- `octavo preview-server` は VS Code のプレビューが動かすもの。動き続け、頼まれたら組み（標準入出力に1行1つの JSON）、Typst を動かしたままにするので、保存してから1秒ほどで映る。Rust 版の `octavo` があればその中で Typst を動かし（拡張と `octavo-kit` の wheel に入っている。Linux x64 / arm64、macOS arm64 / x64、Windows x64。ほかは開発用の clone の中、`PATH`、または `OCTAVO_RUST` に書いたもの。`OCTAVO_RUST=off` で使わない）、なければ `typst watch`。Rust 版の `octavo` は Typst で組むビルドの文字の処理も受け持つ（`octavo build` でも。結果は同じ）。`build/` にできるものは `octavo build` と同じ。付録を別の PDF にするプリントは、付録までの1冊（`<名前>.preview.pdf`）を映す。
+- 引用は、変わったときだけ組み直す。結果を出力の隣（`.<名前>.octavo-cites.json`）に置き、引用・`.bib`・CSL・メタデータが同じあいだは使い回す。スライドを「（続き）」に分けた場所も同じように覚えておく（`<デッキ>.octavo-cuts.json`）。
 
 ### 4.2 論文
 
@@ -411,12 +413,12 @@ octavo targets                        # the output names
 | キー | 既定 | 内容 |
 |---|---|---|
 | `first_section` | `1` | `0` でガイダンスの回を「0」にする |
-| `pagebreak` | `'session'` | `'section'`: `#` ごと、`None`: 区切りでだけ |
-| `font`、`fontsize` | BIZ UDゴシック + Inter、`'11pt'` | |
+| `pagebreak` | `"session"` | `"section"`: `#` ごと、`"none"`: 区切りでだけ |
+| `font`、`fontsize` | BIZ UDゴシック + Inter、`"11pt"` | |
 | `toc` | `sessions` のときオン | 目次 |
-| `date_format` | `'%Y年%-m月%-d日'`（英語は `'%B %-d, %Y'`） | |
-| `appendix_separate` | `True` | 付録を `<name>-appendix.pdf` に |
-| `appendix_after_references` | `True` | `False`: 本文・付録・文献の順 |
+| `date_format` | `"%Y年%-m月%-d日"`（英語は `"%B %-d, %Y"`） | |
+| `appendix_separate` | `true` | 付録を `<name>-appendix.pdf` に |
+| `appendix_after_references` | `true` | `false`: 本文・付録・文献の順 |
 
 **回ごとの PDF** は、全体を組んだものから切り出す（ページ番号・目次・番号は全体のまま）:
 
@@ -430,13 +432,13 @@ octavo extract course --pages 12-19                # 印刷されたページ番
 
 | キー | 既定 | 内容 |
 |---|---|---|
-| `slides_aspect` | `'16-9'` | `'4-3'` |
-| `slides_accent` | `'#0e2f92'` | `None` で黒だけ |
-| `slides_numbering` | `None` | 見出しの番号（`'1.'`、`'1.1'`） |
-| `slides_section_slides` | `False` | `#` の節ごとに区切りのスライド |
-| `slide_level` | `None` | 1枚のスライドになる見出しの段（`3` なら `###`）。`None` なら原稿から決める（講義ノートは `###`、ほかは いちばん浅い段の1つ下）。Beamer にも効く |
-| `slide_deeper_headings` | `'subheading'` | それより深い見出し: `'subheading'` は1枚の中の小見出し、`'slide'` はそれぞれ1枚 |
-| `slides_running_header` | `True` | 左上に節の名前 |
+| `slides_aspect` | `"16-9"` | `"4-3"` |
+| `slides_accent` | `"#0e2f92"` | `"none"` で黒だけ |
+| `slides_numbering` | `"none"` | 見出しの番号（`"1."`、`"1.1"`） |
+| `slides_section_slides` | `false` | `#` の節ごとに区切りのスライド |
+| `slide_level` | `"none"` | 1枚のスライドになる見出しの段（`3` なら `###`）。`"none"` なら原稿から決める（講義ノートは `###`、ほかは いちばん浅い段の1つ下）。Beamer にも効く |
+| `slide_deeper_headings` | `"subheading"` | それより深い見出し: `"subheading"` は1枚の中の小見出し、`"slide"` はそれぞれ1枚 |
+| `slides_running_header` | `true` | 左上に節の名前 |
 | `slides_font` | BIZ UDゴシック + Inter | |
 | `slides_bibliography` | 講義のスライドは `slide`、発表は `off` | `slide`、`off`、`sheet`（A4 の `<deck>-references.pdf`）、`both` |
 | `slides_select` | `all` | `marked`: `.on-slides` の部分とその上の見出しだけ |
@@ -490,20 +492,20 @@ poster_rows: [2, 1]
 
 ## 5. 設定
 
-### 5.1 octavo.config.py
+### 5.1 octavo.toml
 
-`CONFIG = {...}`、Python の辞書。知らないキーは注意が出る。主なキー:
+TOML: `キー = 値`、まとまりは `[名前]` の下、分析は1つずつ `[[analysis]]` の下に書く。TOML には「値なし」がないので `"none"` と書く。知らないキーは注意が出る。前に作ったプロジェクトは `octavo.config.py`（Python の辞書、`CONFIG = {...}`）で、注意を出しながらそのまま読み、`octavo migrate --toml` で `octavo.toml` に書き換えられる（[2.4](#24-前の版で作ったプロジェクト)）。主なキー:
 
 | キー | 内容 |
 |---|---|
-| `documents` | どのファイルが文書か（`{'docs': {'src': 'docs/*/'}}`） |
-| `analysis` | `.qmd`: `[{'src': 'analysis/*.qmd'}]`、`manual`、`deps` も |
+| `documents` | どのファイルが文書か（`[documents.docs]` に `src = "docs/*/"`） |
+| `analysis` | `.qmd`: `[[analysis]]` に `src = "analysis/*.qmd"`、`manual`、`deps` も |
 | `bib_file` | `.bib` |
 | `csl`、`csl_locale` | 引用のスタイル（zotero.org/styles の ID かパス）とそのロケール |
 | `japanese_citation_form`、`citations_by_language` | 文献一覧の日本語文献（[7.1](#71-bib-とスタイル)） |
 | `lang` | 原稿の言語（`ja` / `en`）。原稿の冒頭に書けばそちらが勝つ。`bib tidy` が Zotero に作るコレクションの名前は、最初の文書の言語 |
 | `meta` | `title`、`author`、`affiliation`、`email` の既定 |
-| `crossref_numbering` | `'document'` / `'section'` |
+| `crossref_numbering` | `"document"` / `"section"` |
 | `theorem_envs` | 番号付きブロックの種類 |
 | `figure_width`、`figure_ext` | 図 |
 | `values_dir`、`figure_dir`、`table_dir`、`figure_src_dir`、`table_src_dir` | フォルダ |
@@ -529,7 +531,7 @@ poster_rows: [2, 1]
 
 ```bash
 octavo config                                  # 設定とその値
-octavo config set slides_aspect 4-3            # octavo.config.py の1行
+octavo config set slides_aspect 4-3            # octavo.toml の1行
 octavo config unset slides_aspect
 octavo config --doc my-paper set word_limit 8000   # 原稿の冒頭の1行
 ```
@@ -606,14 +608,17 @@ octavo check values --diff my-paper-v1-submitted   # git のタグから
 ```
 
 - `octavo build` は、`.qmd` か `deps` のファイルの中身が前回の実行から変わったときに実行する（ブランチの切り替えや clone し直しでは古くならない）。`.qmd` が失敗すればビルドを止める。Quarto がなければ注意だけ。
-- `manual: True`（時間のかかるデータの整形・取得）: `octavo build` は実行せず、古いことを知らせるだけ。
+- `manual = true`（時間のかかるデータの整形・取得）: `octavo build` は実行せず、古いことを知らせるだけ。
 - 1つがもう1つの材料になるときは順に並べる。実行がそこに来たときに古さを確かめ直す。
 
-```python
-'analysis': [
-    {'src': 'analysis/01-clean.qmd', 'manual': True},
-    {'src': 'analysis/02-model.qmd', 'deps': ['data/derived/*']},
-],
+```toml
+[[analysis]]
+src = "analysis/01-clean.qmd"
+manual = true
+
+[[analysis]]
+src = "analysis/02-model.qmd"
+deps = ["data/derived/*"]
 ```
 
 - `.qmd` が自分の冒頭で同じことを言ってもよい（設定にそのファイルの項目があればそちらが勝つ）:
@@ -688,23 +693,21 @@ octavo data inputs --json
 
 - `data/` は git に入らないので、`data/raw/README.md`（どこから来たか）と `data/HASHES.json`（中身は何だったか）が「そのとき使ったデータ」の記録になる。データを足した・差し替えたときに `octavo data hash`。`HASHES.json` は手で書き換えない。
 - `octavo check` の「データのハッシュ値」は、記録と今の中身が違えば知らせる（警告）。大きさと更新時刻が前に読んだときと同じファイルは読み直さない（控えは `~/.cache/octavo/hashes/`。消してよい）。`octavo data status` は全部読む。
-- 既定では `data/derived/` も記録する。分析をやり直すたびに「中身が違う」と出るのが煩わしければ、`'data_hash_derived': False` で `data/raw/` と入力だけにする。
+- 既定では `data/derived/` も記録する。分析をやり直すたびに「中身が違う」と出るのが煩わしければ、`data_hash_derived = false` で `data/raw/` と入力だけにする。
 - **どのファイルにも当たらない `deps`**（名前の打ち間違い、まだ作っていない、clone した直後で `data/` が空）は、`octavo analysis` と `octavo check`（「分析の入力」、警告）が名指しする。`data/derived/*` のように「このフォルダーにあるもの全部」と書いたものは、フォルダーがあれば空でも知らせない。
 
 **入力**: 同じデータをいくつものプロジェクトで使うときは、複製も、`.qmd` に `../` を書くこともせず、使う側が宣言する。
 
-```python
-CONFIG = {
-    'inputs': {
-        'prep': '../survey-prep',            # プロジェクトからの相対パス
-        'census': '/mnt/share/census-2020',  # 絶対パス
-    },
-    'analysis': [
-        {'src': 'analysis/02-model.qmd',
-         'deps': ['prep:data/derived/panel.parquet', 'census:tables/*.csv']},
-    ],
-    'data_hash_derived': False,              # data/derived/ を HASHES.json に入れない
-}
+```toml
+data_hash_derived = false              # data/derived/ を HASHES.json に入れない
+
+[inputs]
+prep = "../survey-prep"                # プロジェクトからの相対パス
+census = "/mnt/share/census-2020"      # 絶対パス
+
+[[analysis]]
+src = "analysis/02-model.qmd"
+deps = ["prep:data/derived/panel.parquet", "census:tables/*.csv"]
 ```
 
 ```bash
@@ -756,15 +759,15 @@ ov_value("n_firms", prep["n_firms"]["value"])   # 本文では {{n_firms}}
 
 - `bib_file`（新しいプロジェクトは `literature/literature.bib`）は文献管理ソフトからエクスポートする（Zotero なら Better BibTeX の「自動更新」でキーが変わらない）。Octavo は書かない。
 - `csl` がすべての出力のスタイル。`octavo csl get <id>` で取得し、`octavo csl list` で手元にあるものを示す。
-- 日本語の文書では、`langid = {japanese}` の文献はスタイルによらず1つの日本語の形になる。`japanese_citation_form`: `standard`（山田太郎・田中花子（2020）「題」『誌名』12（3）: 1–20.）、`fullwidth`（（2020）…12巻3号、1–20頁。）、`period`（．2020．…）。`citations_by_language: False` で全体を `csl_locale` で組む。`.bib` の日本語の名前にはカンマが要る（`山田, 太郎`）。
-- 形は部品の組（`templates/citations/japanese-forms.json`）。`octavo.config.py` の `japanese_citation_forms` で形を足したり、組み込みの形の部品を変えたりできる。足した名前は、見本と一緒にサイドバーに出る。変わるのは文献一覧だけで、本文中の引用はスタイルのまま。
+- 日本語の文書では、`langid = {japanese}` の文献はスタイルによらず1つの日本語の形になる。`japanese_citation_form`: `standard`（山田太郎・田中花子（2020）「題」『誌名』12（3）: 1–20.）、`fullwidth`（（2020）…12巻3号、1–20頁。）、`period`（．2020．…）。`citations_by_language: false` で全体を `csl_locale` で組む。`.bib` の日本語の名前にはカンマが要る（`山田, 太郎`）。
+- 形は部品の組（`templates/citations/japanese-forms.json`）。`octavo.toml` の `japanese_citation_forms` で形を足したり、組み込みの形の部品を変えたりできる。足した名前は、見本と一緒にサイドバーに出る。変わるのは文献一覧だけで、本文中の引用はスタイルのまま。
 
-  ```python
-  'japanese_citation_forms': {
-      'mine': {'base': 'fullwidth', 'head': '{author}［{year}］'},   # fullwidth の括弧だけ変える
-      'standard': {'stop': ''},                                     # 部品を1つだけ変える
-  },
-  'japanese_citation_form': 'mine',
+  ```toml
+  japanese_citation_form = "mine"
+
+  [japanese_citation_forms]
+  mine = { base = "fullwidth", head = "{author}［{year}］" }   # fullwidth の括弧だけ変える
+  standard = { stop = "" }                                     # 部品を1つだけ変える
   ```
 
   部品（と使える差し込み口）: `head`（`{author}`・`{year}`）、`article_title` と `book_title`（`{title}`）、`container`（`{container}`）、`editor`（`{editor}`）、`volume`（`{volume}`）、`issue`（`{issue}`、巻のあと）と `issue_alone`（巻がないとき）、`pages`（`{pages}`）、`pages_sep`（巻・号と頁のあいだ）、`chapter_pages`（`{pages}`、章の頁）、`stop`（終わり）。値のない部品はまるごと出ないので、号のない論文に「号」は残らない。
@@ -783,7 +786,7 @@ octavo bib tidy --apply --keys smith2020,doe2019
 - 同じ機械の Zotero はローカル API で読む（Better BibTeX が先）。なければウェブ API で、キーは共通の設定ファイル（[9.9](#99-priorworkrefolio-と共通の設定ファイル)。プロジェクトには置かない）。どの読み方でも、固定した引用キーを使う。Better BibTeX が入っているのに答えないときは、`bib pull` はほかの読み方に切り替えずに止まる（キーが変わりうるため）。ウェブ API が混んでいるときはやり直す。文献が1つも来なかったときは、中身のある `.bib` をそのままにする。
 - `bib tidy` が読むのはメインと関連のコレクションだけ。どちらにもない引用はそう示す（`--library` を付けるとライブラリ全体も探す。1回目は時間がかかる）。写しを `~/.cache/octavo/` に持ち、2回目からは変わったところだけを読む。
 - `bib tidy` はメインのコレクションを原稿のいちばん上の段の節ごとに仕分ける。引用している項目は、引用している節それぞれの `<メイン> / 01 はじめに` に入れる（原稿の順に番号。付録の節は `A1 …`、最初の見出しより前の引用は `00 冒頭`、原稿が2本以上なら `<メイン> / <文書名> / 01 …`）。どこにも引用していない項目は `<メイン> / 非引用文献`（`lang: 'en'` のプロジェクトでは `Not cited`）に移り、`.bib` には残る。利用者が作ったコレクションへの所属はそのまま。
-- `bib tidy --apply` には `'zotero_write': True` と書き込みのできるキーが要る。変えるのは項目がどのコレクションにあるかと、節のコレクション（作る・自分で作ったものが空になったら消す。`.bib` の横の `zotero-collections.json` に記録する。git に入れる）だけ。`--keys` で絞ると何も消さない。項目を消したり直したりしない。Better BibTeX で引用キーを固定していない項目は動かさない。実行する前に利用者に尋ねる。
+- `bib tidy --apply` には `zotero_write = true` と書き込みのできるキーが要る。変えるのは項目がどのコレクションにあるかと、節のコレクション（作る・自分で作ったものが空になったら消す。`.bib` の横の `zotero-collections.json` に記録する。git に入れる）だけ。`--keys` で絞ると何も消さない。項目を消したり直したりしない。Better BibTeX で引用キーを固定していない項目は動かさない。実行する前に利用者に尋ねる。
 
 ### 7.3 Priorwork
 
@@ -1040,7 +1043,7 @@ ZOTERO_API_KEY=...
 ZOTERO_USER_ID=1234567
 ```
 
-- Octavo が読むのは `AI_URL`・`AI_MODEL`・`AI_TIMEOUT`・`AI_ALLOW`（`OCTAVO_AI_*` と `octavo.config.py` の後）と、`ZOTERO_API_KEY`・`ZOTERO_USER_ID`（同じ名前の環境変数の後。前の版が書いた `~/.config/octavo/zotero.env` より先。そちらも読み続ける）。AI の鍵はここから読まない。
+- Octavo が読むのは `AI_URL`・`AI_MODEL`・`AI_TIMEOUT`・`AI_ALLOW`（`OCTAVO_AI_*` と `octavo.toml` の後）と、`ZOTERO_API_KEY`・`ZOTERO_USER_ID`（同じ名前の環境変数の後。前の版が書いた `~/.config/octavo/zotero.env` より先。そちらも読み続ける）。AI の鍵はここから読まない。
 - `octavo bib login` は Zotero の2行だけを書き、ほかの行とコメントはそのまま残す。新しく作るファイルは本人だけが読める（権限 600）。ほかの人も読めるファイルには警告を出す。
 - `octavo doctor` は、ファイルがあるかと、Zotero の設定がどこから来るかを示す（値は出さない）。
 
@@ -1060,10 +1063,12 @@ octavo template diff slides/typst-slides.typ      # コピーしてから同梱�
 | `slides/typst-slides.typ`、`slides/typst-notes.typ` | スライドと台本 |
 | `poster/typst-poster.typ` | ポスター |
 | `handout/handout.typ` | A4 のプリント |
+| `latex/figure-note.lua`、`latex/figure-note.tex` | LaTeX で図の出典・注を図の中に入れる |
 | `paper/article.typ`、`paper/<lang>/main.typ` | 論文 |
 | `manuscripts/<lang>/*.md` | `octavo new` が書くもの |
 | `typst/crossref.typ` | 番号と参照の見た目 |
 | `citations/japanese.lua` | 文献一覧の日本語文献 |
+| `citations/citecache.lua`、`citations/citeproc.lua`、`citations/citefill.lua` | 引用の処理の使い回し |
 | `claude/<lang>/*.md` | AGENTS.md の節 |
 
 書体: 論文は BIZ UD明朝 + Libertinus Serif、プリントとスライドは BIZ UDゴシック + Inter（なければ Noto CJK、ヒラギノ、游）。
@@ -1075,6 +1080,7 @@ octavo template diff slides/typst-slides.typ      # コピーしてから同梱�
 ```
 octavo build [documents...] [--to outputs] [--compile] [--appendix] [--sessions] [--no-analysis] [--anonymous] [--json]
 octavo watch [documents...] [--to outputs]
+octavo preview-server
 octavo extract <lecture> [--session IDS] [--pages 12-19] [--cover]
 octavo documents [--json]
 octavo outline [documents...] [--paragraphs [--contains] [--lines A-B]] [--json]

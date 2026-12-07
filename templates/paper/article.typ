@@ -23,55 +23,34 @@
 //  付録だけの PDF は `typst compile --input octavo-part=appendix main.typ appendix.pdf`
 //  （octavo build が組む）。octavo-part がそれを受ける。
 //
-//  和文（lang: "ja"）は日本語 LaTeX の標準クラス jsarticle（11pt）、欧文は LaTeX の
-//  article（11pt、a4paper）の版面に合わせる。値の出どころ:
-//    jsarticle  A4 プリント（handout/handout.typ）と同じ式。\mag 1.095、行送り 16pt×mag、
-//               本文の幅は紙幅の 0.76 倍を全角の整数倍に、行数は (紙の高さ×0.83 − …) ÷ 行送り。
-//               見出しは \Large・\large（1.4 倍・1.2 倍）のゴシック、本文は明朝
-//    article    size11.clo の値（TeX の pt。1in = 72.27pt）: 本文 10.95pt、行送り 13.6pt、
-//               本文の幅 360pt、本文の高さ = (紙の高さ − 3.5in) ÷ 行送り の切り捨て × 行送り
-//               + \topskip 11pt、上下は \headheight 12pt・\headsep 25pt・\footskip 30pt を
-//               含めて中央、段落の字下げ 17pt。見出しは \Large 14.4pt・\large 12pt の太字
-//    表題       \maketitle: 表題 \LARGE、著者・日付 \large。要旨は \small で左右を下げる
+//  版面（Octavo 自身の値。LaTeX の出力とは揃えない）。はじめは和文を jsarticle（11pt）、欧文を
+//  LaTeX の article（11pt、a4paper）を参考に決めた:
+//               和文（11pt）                    欧文（11pt）
+//    行送り     17.6pt（1.6 倍）                13.6pt
+//    本文の幅   440pt（40 字）                  360pt
+//    行数       36 行                           43 行
+//    1行目      基準線は紙の上端から 120pt      138pt
+//    字下げ     1 全角                          17pt
+//    書体       本文は明朝、見出しと太字はゴシック / 本文も見出しもセリフ
+//    見出し     1.4 倍・1.2 倍のゴシック、前に 1 行・後ろに半行 / 14.4pt・12pt の太字
+//    図・表     上下は 0.75 行、図とキャプションは 0.3 行 / 上下 12pt、キャプションまで 10pt
+//    表題       表題は 1.728 倍、著者・日付は 1.2 倍。要旨は 0.9 倍で左右を下げる
 // =====================================================================
 
 #let octavo-part = sys.inputs.at("octavo-part", default: "body")
 #let ja = octavo-paper.lang == "ja"
-#let tpt = 1in / 72.27                       // TeX の pt
 
 // ---- 版面 ----------------------------------------------------------------
-#let size = if ja { 11pt } else { 10.95 * tpt }
+#let size = 11pt
+// 上の余白は 1 行目の字の上端まで、下の余白は最後の行の字の下端（+0.5pt）から
+#let page-box(first-baseline, lines, pitch) = {
+  let top = first-baseline - 0.88 * size
+  (top: top, bottom: 297mm - top - (lines - 1) * pitch - size - 0.5pt)
+}
 #let geometry = if ja {
-  let mag = 1.095
-  let ph = 297mm / mag
-  let pw = 210mm / mag
-  let zw-design = 9.62216pt
-  let footskip = 0.03367 * ph
-  let topskip = 1.38 * zw-design
-  let headsep = footskip - topskip
-  let lines = calc.floor((0.83 * ph - 10pt - headsep - footskip - topskip) / 16pt)
-  let text-height = lines * 16pt + topskip
-  let top-d = (ph - text-height - 10pt - headsep - footskip) / 2 + 20pt + headsep
-  let width = calc.floor(calc.floor(0.76 * pw / zw-design) * zw-design * mag / size) * size
-  let pitch = 16pt * mag
-  let top = top-d * mag + (topskip * mag - 0.88 * size)
-  (width: width, pitch: pitch, top: top,
-   bottom: 297mm - top - (lines - 1) * pitch - size - 0.5pt,
-   footer: footskip * mag - 0.88 * size, indent: 1em)
+  (width: 440pt, pitch: 17.6pt, indent: 1em, footer: 18pt, ..page-box(120pt, 36, 17.6pt))
 } else {
-  let pitch = 13.6 * tpt
-  let topskip = 11 * tpt
-  let n = calc.floor((297mm - 3.5in) / pitch)
-  let text-height = n * pitch + topskip
-  let headheight = 12 * tpt
-  let headsep = 25 * tpt
-  let footskip = 30 * tpt
-  let topmargin = (297mm - 2in - headheight - headsep - text-height - footskip) / 2
-  let text-top = 1in + topmargin + headheight + headsep
-  let top = text-top + topskip - 0.88 * size
-  (width: 360 * tpt, pitch: pitch, top: top,
-   bottom: 297mm - top - (n - 1) * pitch - size - 0.5pt,
-   footer: footskip - 0.88 * size, indent: 17 * tpt)
+  (width: 360pt, pitch: 13.6pt, indent: 17pt, footer: 20pt, ..page-box(138pt, 43, 13.6pt))
 }
 #let pitch = geometry.pitch
 
@@ -143,8 +122,9 @@
       if it.level == 1 { (1.4, pitch, 0.5 * pitch) } else if it.level == 2 { (1.2, pitch, 0.5 * pitch) }
       else { (1.0, pitch, 0pt) }
     } else {
-      if it.level == 1 { (14.4 / 10.95, 3.5 * 0.43 * size, 2.3 * 0.43 * size) }
-      else if it.level == 2 { (12 / 10.95, 3.25 * 0.43 * size, 1.5 * 0.43 * size) }
+      // 欧文: 前後の空きは x の高さ（約 0.43 字）の倍数で、節は前 3.5・後ろ 2.3、ほかは 3.25・1.5
+      if it.level == 1 { (14.4 / 11, 3.5 * 0.43 * size, 2.3 * 0.43 * size) }
+      else if it.level == 2 { (12 / 11, 3.25 * 0.43 * size, 1.5 * 0.43 * size) }
       else { (1.0, 3.25 * 0.43 * size, 1.5 * 0.43 * size) }
     }
     set text(font: if ja { octavo-paper.sans } else { octavo-paper.serif }, weight: "bold",
@@ -160,10 +140,10 @@
   }
   set list(indent: 1em, body-indent: 0.8em, spacing: pitch - size)
   set enum(indent: 1em, body-indent: 0.8em, spacing: pitch - size)
-  // 図・表の上下は \intextsep（12pt）、図とキャプションのあいだは \abovecaptionskip（10pt。jsarticle は 5pt）
-  let float-sep = if ja { 12pt * 1.095 } else { 12 * tpt }
+  // 図・表の上下の空きと、図とキャプションのあいだ
+  let float-sep = if ja { 0.75 * pitch } else { 12pt }
   state("octavo-float-sep", none).update(float-sep)
-  set figure(gap: if ja { 5pt * 1.095 } else { 10 * tpt })
+  set figure(gap: if ja { 0.3 * pitch } else { 10pt })
   show figure: it => if it.kind in (image, table) {
     context if state("octavo-in-figure-group", false).get() { it }
       else { block(above: float-sep, below: float-sep, it) }

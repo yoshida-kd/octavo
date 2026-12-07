@@ -1,6 +1,6 @@
 // literature.ts — Zotero のコレクションと、Priorwork（先行研究のサーベイ）への受け渡し。
 //
-// コレクションは octavo.config.py の zotero_collection に持つ（`octavo bib pull` が毎回それを使う）。
+// コレクションは octavo.toml の zotero_collection に持つ（`octavo bib pull` が毎回それを使う）。
 // 1つでも、いくつでもよい（1つのテーマのサーベイを、いくつもの論文で使えるように）。Zotero の
 // コレクションは木なので、パス（"親 / 子"）で書き、下のコレクションの文献も取る。
 // 一覧と書き換えは CLI を通す（`octavo bib collections --json` / `octavo config set`。bib.ts と同じ方針）。
@@ -69,7 +69,7 @@ export async function login(): Promise<boolean> {
     const configUri = await findConfig();
     const cwd = configUri ? dirOf(configUri) : undefined;
     if (!cwd) {
-        void vscode.window.showWarningMessage(vscode.l10n.t('No octavo.config.py in this workspace.'));
+        void vscode.window.showWarningMessage(vscode.l10n.t('No octavo.toml in this workspace.'));
         return false;
     }
     const uid = (await vscode.window.showInputBox({
@@ -107,7 +107,7 @@ export async function chooseCollection(onChange?: () => void,
                                        key: CollectionKey = 'zotero_collection'): Promise<string[] | undefined> {
     const configUri = await findConfig();
     if (!configUri) {
-        void vscode.window.showWarningMessage(vscode.l10n.t('No octavo.config.py in this workspace.'));
+        void vscode.window.showWarningMessage(vscode.l10n.t('No octavo.toml in this workspace.'));
         return undefined;
     }
     const cwd = dirOf(configUri);
@@ -188,10 +188,11 @@ export async function chooseCollection(onChange?: () => void,
 }
 
 /** `octavo bib tidy --json` の結果 */
-interface TidyEntry { key: string; title: string; to?: string[]; from?: string; where?: 'linked' | 'library' }
+interface TidyEntry { key: string; title: string; to?: string[]; from?: string; where?: 'linked' | 'library'; mark?: string }
 interface TidyReport {
     ok: boolean; error?: string; write?: boolean; main?: string; linked?: string[];
     add?: TidyEntry[]; sort?: TidyEntry[]; uncited?: TidyEntry[]; unpinned?: TidyEntry[]; not_found?: string[];
+    near?: Record<string, string>;
     create?: string[]; delete?: string[];
     done?: string[]; failed?: { key: string; why: string }[]; created?: string[]; deleted?: string[];
 }
@@ -203,7 +204,7 @@ interface TidyReport {
 export async function tidyCollection(onChange?: () => void): Promise<void> {
     const configUri = await findConfig();
     if (!configUri) {
-        void vscode.window.showWarningMessage(vscode.l10n.t('No octavo.config.py in this workspace.'));
+        void vscode.window.showWarningMessage(vscode.l10n.t('No octavo.toml in this workspace.'));
         return;
     }
     const cwd = dirOf(configUri);
@@ -239,7 +240,9 @@ export async function tidyCollection(onChange?: () => void): Promise<void> {
         plan.unpinned?.length ? vscode.l10n.t('{0} not cited but left alone (citation key not pinned): {1}',
                                               plan.unpinned.length, plan.unpinned.map((x) => x.key).join(', ')) : '',
         plan.not_found?.length ? vscode.l10n.t('{0} cited but in neither the main nor the linked collections: {1}',
-                                               plan.not_found.length, plan.not_found.join(', ')) : '',
+                                               plan.not_found.length,
+                                               plan.not_found.map((k) => plan.near?.[k] ? `${k} (→ ${plan.near[k]}?)` : k)
+                                                   .join(', ')) : '',
     ].filter(Boolean).join('\n');
     if (!plan.add?.length && !plan.sort?.length && !plan.uncited?.length && !plan.delete?.length) {
         void vscode.window.showInformationMessage(
@@ -254,7 +257,8 @@ export async function tidyCollection(onChange?: () => void): Promise<void> {
     const to = (x: TidyEntry): string => vscode.l10n.t('into {0}', (x.to ?? []).join(', '));
     if (plan.add?.length) {
         items.push({ label: vscode.l10n.t('Cited but not in the main collection: add'), kind: vscode.QuickPickItemKind.Separator });
-        items.push(...plan.add.map((x) => ({ label: `$(add) ${x.key}`, description: x.title,
+        items.push(...plan.add.map((x) => ({ label: `$(add) ${x.key}` + (x.mark ? `  ← ${x.mark}` : ''),
+                                             description: x.title,
                                              detail: (x.where === 'library'
                                                  ? vscode.l10n.t('from {0} (found outside the linked collections)', String(x.from))
                                                  : vscode.l10n.t('from {0}', String(x.from))) + ' — ' + to(x),
@@ -305,7 +309,7 @@ export async function tidyCollection(onChange?: () => void): Promise<void> {
         const allow = vscode.l10n.t('Allow and Change Zotero');
         const picked = await vscode.window.showWarningMessage(
             vscode.l10n.t('This project does not let Octavo change Zotero yet.'),
-            { modal: true, detail: vscode.l10n.t('Allowing it writes \'zotero_write\': True in octavo.config.py. Octavo then only sorts entries into collections under the main collection (one per section, and one for what is not cited), through the Zotero web API (the API key needs write access). It makes those collections and deletes the ones it made when they are empty; it never deletes or edits an entry.') },
+            { modal: true, detail: vscode.l10n.t('Allowing it writes zotero_write = true in octavo.toml. Octavo then only sorts entries into collections under the main collection (one per section, and one for what is not cited), through the Zotero web API (the API key needs write access). It makes those collections and deletes the ones it made when they are empty; it never deletes or edits an entry.') },
             allow);
         if (picked !== allow || !(await setConfig(cwd, 'zotero_write', 'true'))) {
             return;

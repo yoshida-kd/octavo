@@ -90,9 +90,6 @@ Update-Path
 Say 'pandoc' 'pandoc'
 Winget-Install 'pandoc' @('--version') 'JohnMacFarlane.Pandoc' $PANDOC_VER
 
-Say 'Typst' 'Typst'
-Winget-Install 'typst' @('--version') 'Typst.Typst' $TYPST_VER
-
 if (-not $NoQuarto) {
     Say 'quarto' 'quarto'
     Winget-Install 'quarto' @('--version') 'Posit.Quarto' $QUARTO_VER
@@ -292,6 +289,27 @@ if (-not $Check -and -not (($user -split ';') -contains $BIN)) {
     Info "$BIN を利用者の PATH に足した（新しく開いたターミナルから効く）" "added $BIN to your PATH (for terminals opened from now on)"
 }
 Update-Path
+
+# ---------------------------------------------------------------------
+# Typst. The octavo-kit wheel for Windows x64 carries the Rust octavo with Typst built in
+# (octavo\bin\octavo.exe): when it runs, the Typst command is not needed.
+Say 'Typst' 'Typst'
+$builtIn = $false
+if (-not $Check) {
+    $toolDir = (& uv tool dir 2>$null)
+    if ($toolDir) {
+        $exe = Join-Path $toolDir 'octavo-kit\Lib\site-packages\octavo\bin\octavo.exe'
+        if (Test-Path $exe) {
+            $probe = (& $exe typst-server --probe 2>$null)
+            $builtIn = ($probe -eq 'octavo typst-server 1')
+        }
+    }
+}
+if ($builtIn) {
+    Info 'octavo に組み込まれているので、Typst のコマンドは入れない' 'built into octavo, so the Typst command is not installed'
+} else {
+    Winget-Install 'typst' @('--version') 'Typst.Typst' $TYPST_VER
+}
 
 # ---------------------------------------------------------------------
 if ((Get-Command octavo -ErrorAction SilentlyContinue) -and -not $Check) {

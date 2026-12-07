@@ -55,7 +55,7 @@ export async function runTask(log: (s: string) => void, target?: vscode.Uri): Pr
     }
     const configUri = await findConfig(uri);
     if (!configUri) {
-        void vscode.window.showErrorMessage(vscode.l10n.t('No octavo.config.py above this file.'));
+        void vscode.window.showErrorMessage(vscode.l10n.t('No octavo.toml above this file.'));
         return;
     }
     const cwd = dirOf(configUri);

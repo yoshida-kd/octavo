@@ -25,6 +25,7 @@ import { TableEditorProvider } from './tableEditor';
 import { PdfViewProvider, openPdfWhenReady } from './pdfView';
 import { showProjectForm } from './projectForm';
 import { QmdPreview } from './qmdPreview';
+import { registerQmdCells } from './qmdCells';
 import { RPackageCheck } from './rpackages';
 import { quietVenvActivation } from './venvActivation';
 import { migrateProject } from './migrate';
@@ -34,7 +35,8 @@ import { copyMaterial, markMatched, openSection, TranslationSection } from './tr
 import { runTask } from './ai';
 import { markFine, openFinding, ReviseFinding } from './revise';
 import {
-    describeMode, dirOf, extraPathDirs, findConfig, refreshWindowsPath, resolvePathFromTool,
+    CONFIG_GLOB, describeMode, dirOf, extraPathDirs, findBundledRust, findConfig, isConfigFile, refreshWindowsPath,
+    resolvePathFromTool,
     runInTerminal, runStreaming,
 } from './runner';
 import { SetupManager } from './setup';
@@ -57,6 +59,7 @@ function targetItems(): (vscode.QuickPickItem & { id: string })[] {
 }
 
 export function activate(context: vscode.ExtensionContext): void {
+    findBundledRust(context.extensionPath);
     const output = vscode.window.createOutputChannel('Octavo');
     // 文献の操作はターミナルを開かずに走らせ、出力は出力パネルに残す。
     // 進み具合は通知に、失敗したら出力を見るボタンを出す
@@ -91,6 +94,7 @@ export function activate(context: vscode.ExtensionContext): void {
     const valuesCache = new ValuesCache();
     const valueDiagnostics = new ValueDiagnostics(valuesCache);
     const preview = new PreviewManager(context, (line) => output.appendLine(line));
+    registerQmdCells(context);
     const qmdPreview = new QmdPreview((line) => output.appendLine(line), () => analysisRunning);
     const handouts = new HandoutManager(preview, (line) => output.appendLine(line));
     const rPackages = new RPackageCheck((line) => output.appendLine(line));
@@ -177,7 +181,7 @@ export function activate(context: vscode.ExtensionContext): void {
         }),
         vscode.workspace.onDidSaveTextDocument((doc) => {
             const isRelevant = doc.languageId === 'markdown' || doc.fileName.endsWith('.bib') ||
-                doc.fileName.endsWith('octavo.config.py');
+                isConfigFile(doc.fileName);
             if (isRelevant && vscode.workspace.getConfiguration('octavo')
                 .get<boolean>('diagnosticsOnSave', true)) {
                 void cache.refresh(true);
@@ -223,7 +227,7 @@ export function activate(context: vscode.ExtensionContext): void {
         const configUri = await findConfig();
         if (!configUri) {
             const choice = await vscode.window.showWarningMessage(
-                vscode.l10n.t('No octavo.config.py in this workspace.'),
+                vscode.l10n.t('No octavo.toml in this workspace.'),
                 vscode.l10n.t('New project'), vscode.l10n.t('Cancel'));
             if (choice === vscode.l10n.t('New project')) {
                 await vscode.commands.executeCommand('octavo.init');
@@ -260,7 +264,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
             const docName = await vscode.window.showInputBox({
                 title: vscode.l10n.t(
-                    'Document name (empty builds every document in octavo.config.py)'),
+                    'Document name (empty builds every document in octavo.toml)'),
                 placeHolder: vscode.l10n.t(
                     'e.g. example-paper / example-talk / example-lecture / example-lecture-03'),
             });
@@ -328,7 +332,7 @@ export function activate(context: vscode.ExtensionContext): void {
             }
         }),
 
-        vscode.commands.registerCommand('octavo.preview', () => preview.open()),
+        vscode.commands.registerCommand('octavo.preview', () => { void setup.warnIfOutdated(); return preview.open(); }),
 
         // -- アクティビティバー ------------------------------------------------
         vscode.commands.registerCommand('octavo.sidebarRefresh', () => tree.refresh()),
@@ -386,6 +390,7 @@ export function activate(context: vscode.ExtensionContext): void {
             const uri = node?.doc ? resolvePathFromTool(node.doc.src) : undefined;
             if (!uri) return;
             await vscode.window.showTextDocument(uri, { viewColumn: vscode.ViewColumn.One });
+            void setup.warnIfOutdated();
             await preview.open();
         }),
         vscode.commands.registerCommand('octavo.buildDoc', async (node: { doc?: { name: string } }) => {
@@ -591,7 +596,7 @@ export function activate(context: vscode.ExtensionContext): void {
             } else {
                 void vscode.window.showWarningMessage(
                     vscode.l10n.t(
-                        'Could not refresh: no octavo.config.py or literature.bib found.'));
+                        'Could not refresh: no octavo.toml or literature.bib found.'));
             }
         }),
 
@@ -603,7 +608,7 @@ export function activate(context: vscode.ExtensionContext): void {
                         Object.keys(report.values).length, report.missing.length));
             } else {
                 void vscode.window.showWarningMessage(
-                    vscode.l10n.t('Could not refresh: no octavo.config.py found.'));
+                    vscode.l10n.t('Could not refresh: no octavo.toml found.'));
             }
         }),
 
@@ -634,7 +639,7 @@ export function activate(context: vscode.ExtensionContext): void {
         void findConfig().then((u) => vscode.commands.executeCommand(
             'setContext', 'octavo.hasConfig', u !== undefined));
     };
-    const cfgWatcher = vscode.workspace.createFileSystemWatcher('**/octavo.config.py');
+    const cfgWatcher = vscode.workspace.createFileSystemWatcher(CONFIG_GLOB);
     context.subscriptions.push(cfgWatcher, cfgWatcher.onDidCreate(syncHasConfig),
                                cfgWatcher.onDidDelete(syncHasConfig));
     syncHasConfig();

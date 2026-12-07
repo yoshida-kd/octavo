@@ -13,7 +13,7 @@
   3. 同じ文献が二重に入っていないか（Zotero の取り込み事故）
 
 書誌の正本は Zotero。**このツールは .bib を書き換えない。**
-承知のうえで直さない項目は octavo.config.py の `bib_accepted` に書く。
+承知のうえで直さない項目は octavo.toml の `bib_accepted` に書く。
 
 `collect()` が検査そのもの（構造化データを返す）で、`run()`（文字で表示）と
 `run_json()`（JSON で吐く）はその結果を整形して出すだけ。**判定ロジックは

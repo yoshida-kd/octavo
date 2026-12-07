@@ -17,7 +17,7 @@ name = "octavo-kit"
 dynamic = ["version"]
 description = "Build papers, handouts, slides and Word files from one Markdown source, with unified citations and no hand-typed results."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [{ name = "Takahiro Yoshida" }]
 keywords = ["pandoc", "typst", "latex", "beamer", "quarto", "citation", "markdown", "academic-writing"]
@@ -29,8 +29,6 @@ classifiers = [
     "Natural Language :: English",
     "Natural Language :: Japanese",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -59,8 +57,8 @@ packages = ["octavo"]
 # 今までどおり）。paths.py が「repo 直下になければパッケージの中」で拾う。
 [tool.hatch.build.targets.wheel.force-include]
 "templates" = "octavo/templates"
-"config.example.py" = "octavo/config.example.py"
-"config.example.ja.py" = "octavo/config.example.ja.py"
+"config.example.toml" = "octavo/config.example.toml"
+"config.example.ja.toml" = "octavo/config.example.ja.toml"
 "setup.sh" = "octavo/setup.sh"
 "setup.ps1" = "octavo/setup.ps1"
 "docs/reference.md" = "octavo/docs/reference.md"
@@ -71,8 +69,8 @@ include = [
     "octavo",
     "templates",
     "tests",
-    "config.example.py",
-    "config.example.ja.py",
+    "config.example.toml",
+    "config.example.ja.toml",
     "bin",
     "setup.sh",
     "setup.ps1",

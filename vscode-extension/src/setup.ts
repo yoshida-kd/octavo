@@ -7,7 +7,7 @@
 // ボタン1つで済む（clone も pip も要らない）。
 import * as os from 'os';
 import * as vscode from 'vscode';
-import { refreshWindowsPath, runCapture, runSetupScript, runStreaming } from './runner';
+import { refreshWindowsPath, runCapture, runCliUpdate, runSetupScript, runStreaming } from './runner';
 
 /** `octavo doctor --json` のうち、ここで読むもの。 */
 export interface DoctorReport {
@@ -95,7 +95,17 @@ export class SetupManager {
         return `${vscode.env.remoteName ?? 'local'}:${os.hostname()}:${this.version}`;
     }
 
+    /** 最後に確かめた結果（プレビューを開いたときの知らせに使う）。 */
+    private lastState: ToolState | undefined;
+    /** この窓で、古い octavo コマンドのことをプレビューで知らせたか。 */
+    private warnedOutdated = false;
+
     async check(): Promise<ToolState> {
+        this.lastState = await this.checkNow();
+        return this.lastState;
+    }
+
+    private async checkNow(): Promise<ToolState> {
         const r = await runCapture(os.homedir(), ['doctor', '--json'], 90000);
         const text = r.stdout.trim();
         const at = text.lastIndexOf('\n{');
@@ -150,17 +160,64 @@ export class SetupManager {
         const never = vscode.l10n.t('Don\'t ask again');
         // clone は setup では更新されないので、「セットアップ」の代わりに git pull を渡す
         const clone = state.kind === 'outdated' ? state.clone : undefined;
-        const act = clone ? vscode.l10n.t('Copy the git pull command') : vscode.l10n.t('Set up');
+        const update = state.kind === 'outdated' && !clone;
+        const act = clone ? vscode.l10n.t('Copy the git pull command')
+            : update ? vscode.l10n.t('Update octavo') : vscode.l10n.t('Set up');
+        if (update) {
+            this.warnedOutdated = true;
+        }
         const picked = await vscode.window.showWarningMessage(this.describe(state), act, later, never);
         if (picked === act) {
             if (clone) {
                 await this.copyPull(clone);
+            } else if (update) {
+                this.updateCli();
             } else {
                 this.runSetup();
             }
         } else if (picked === never) {
             await this.remember('octavo.setupDismissed');
         }
+    }
+
+    /**
+     * プレビューを開くとき。octavo コマンドが拡張機能より古ければ、この窓で一度だけ知らせる
+     * （古いコマンドは速いプレビューの仕組みを持たない。起動時の知らせは見落とされやすい）。
+     */
+    async warnIfOutdated(): Promise<void> {
+        const dismissed = this.context.globalState.get<string[]>('octavo.setupDismissed', []);
+        if (this.warnedOutdated || dismissed.includes(this.hostKey)) {
+            return;
+        }
+        this.warnedOutdated = true;
+        const state = this.lastState ?? await this.check();
+        if (state.kind !== 'outdated') {
+            return;
+        }
+        const act = state.clone ? vscode.l10n.t('Copy the git pull command') : vscode.l10n.t('Update octavo');
+        const picked = await vscode.window.showWarningMessage(vscode.l10n.t(
+            'Octavo: the octavo command ({0}) is older than this extension ({1}), so the preview runs the old, slower way. Update it, then reload the window.',
+            state.have, this.version), act);
+        if (picked === act) {
+            if (state.clone) {
+                await this.copyPull(state.clone);
+            } else {
+                this.updateCli();
+            }
+        }
+    }
+
+    /** octavo コマンドだけを拡張機能と同じ版に入れ替える。 */
+    updateCli(): void {
+        if (this.running) {
+            void vscode.window.showInformationMessage(vscode.l10n.t('Octavo: the setup is already running.'));
+            return;
+        }
+        this.running = true;
+        runCliUpdate(this.version, vscode.l10n.t('Press Enter to close this terminal'), () => {
+            this.running = false;
+            void this.afterSetup();
+        });
     }
 
     private async copyPull(clone: string): Promise<void> {

@@ -6,7 +6,7 @@ VS Code のアクティビティバーの「設定」はこれの薄い窓口（
 拡張は `octavo config --json` の結果を並べて、選ばれた値を `octavo config set`
 に渡すだけ。
 
-`octavo.config.py` は手で書く Python なので、書き換えは慎重にやる:
+`octavo.toml` は手で書く Python なので、書き換えは慎重にやる:
 
   * 書き換えるのは `CONFIG = {` 直下（4字下げ）の **1行で書かれた** `'鍵': 値,`
     だけ。行末のコメントは残す。複数行にまたがる値は触らずに断る
@@ -17,7 +17,7 @@ VS Code のアクティビティバーの「設定」はこれの薄い窓口（
   * unset はその1行を消す（既定値に戻る）
 
 ここにない鍵（documents・analysis・フォントの並びなど）は、構造が大きく画面で
-選ばせる意味が薄いので、`octavo.config.py` を手で直す。
+選ばせる意味が薄いので、`octavo.toml` を手で直す。
 
 **文書ごとの設定**（`--doc NAME`）は、その原稿の冒頭（front matter）の1行を書き換える。
 投稿先・発表ごとに変わるもの（CSL・投稿規定の上限・スライドの体裁・出力形式）だけで、
@@ -137,7 +137,7 @@ def knob(key: str) -> Knob:
     for k in KNOBS:
         if k.key == key:
             return k
-    raise EditError(t('{key} cannot be changed from here — edit octavo.config.py',
+    raise EditError(t('{key} cannot be changed from here — edit octavo.toml',
                       key=key))
 
 
@@ -287,13 +287,13 @@ def _edit_text(text: str, key: str, value, remove: bool = False) -> str:
     # 見落とすと「書いていない」と判断して末尾にもう1つ足し、鍵が二重になる。
     head = re.search(r"^    (['\"])" + re.escape(key) + r"\1\s*:", text, re.M)
     if head and (not m or m.start() != head.start()):
-        raise EditError(t('{key} spans several lines in octavo.config.py — edit it by '
+        raise EditError(t('{key} spans several lines in octavo.toml — edit it by '
                           'hand', key=key))
     if m:
         try:
             ast.literal_eval(m.group('val'))
         except (ValueError, SyntaxError):
-            raise EditError(t('{key} spans several lines in octavo.config.py — edit it by '
+            raise EditError(t('{key} spans several lines in octavo.toml — edit it by '
                               'hand', key=key))
         if remove:
             start = m.start()
@@ -306,14 +306,82 @@ def _edit_text(text: str, key: str, value, remove: bool = False) -> str:
     # CONFIG の閉じ括弧（行頭の `}`）の直前に足す
     close = list(re.finditer(r'^\}\s*$', text, re.M))
     if not close:
-        raise EditError(t('could not find the end of CONFIG in octavo.config.py'))
+        raise EditError(t('could not find the end of CONFIG in octavo.toml'))
     at = close[-1].start()
     return text[:at] + f"    '{key}': {value!r},\n" + text[at:]
 
 
+def _toml_edit(text: str, key: str, value, remove: bool = False) -> str:
+    """octavo.toml の最上位の1行 `鍵 = 値` を書き換える（なければ最初の表の前に足す）。
+
+    行末のコメントは残す。値が次の行へ続く（複数行の並び）なら触らずに断る。前の名前で書いて
+    ある行は今の名前に直す。
+    """
+    from . import tomlio
+    lines = text.split('\n')
+    first_table = next((i for i, l in enumerate(lines) if re.match(r'\s*\[', l)), len(lines))
+
+    def find(k):
+        rx = re.compile(r'^(?:' + re.escape(k) + '|"' + re.escape(k) + r'")\s*=')
+        return next((i for i in range(first_table) if rx.match(lines[i])), None)
+
+    at = find(key)
+    if at is None:
+        for old in configmod.aliases_of(key):
+            i = find(old)
+            if i is not None:
+                lines[i] = f'{key} ' + lines[i][lines[i].index('='):]
+                at = i
+                break
+    if at is not None:
+        line = lines[at]
+        val = line[line.index('=') + 1:]
+        tail = ''
+        # 行末のコメント: 値として読める最も短い前の部分で切る（文字列の中の # は切らない）
+        for m in [*re.finditer('#', val), None]:
+            code = val if m is None else val[:m.start()]
+            try:
+                tomlio.loads('x =' + code)
+            except ValueError:
+                continue
+            tail = '' if m is None else '  ' + val[m.start():].strip()
+            break
+        else:
+            raise EditError(t('{key} spans several lines in octavo.toml — edit it by hand', key=key))
+        if remove:
+            del lines[at]
+            # 足したときに入れた空行も戻す（前後とも空行なら1つにする）
+            if 0 < at < len(lines) and lines[at - 1] == '' and lines[at] == '':
+                del lines[at]
+        else:
+            lines[at] = f'{tomlio.key(key)} = {tomlio.value(value)}{tail}'
+        return '\n'.join(lines)
+    if remove:
+        return text
+    # 最上位の値の終わり（最初の表とその上に付いたコメントの前）に、空行で区切って足す。
+    # 前に足した行があれば、その続きに
+    new = f'{tomlio.key(key)} = {tomlio.value(value)}'
+    is_value = re.compile(r'^[A-Za-z0-9_"-][^=]*=')
+    if first_table == len(lines):
+        while lines and lines[-1] == '':
+            lines.pop()
+        lines += [new, '']
+        return '\n'.join(lines)
+    p = first_table
+    while p > 0 and lines[p - 1].lstrip().startswith('#'):
+        p -= 1
+    if p > 1 and lines[p - 1] == '' and is_value.match(lines[p - 2]):
+        lines.insert(p - 1, new)
+    elif p > 0 and lines[p - 1] == '':
+        lines[p:p] = [new, '']
+    else:
+        lines.insert(p, new)
+    return '\n'.join(lines)
+
+
 def _validate(path: Path, text: str) -> None:
     """書き換えた中身が設定として読めるかを、同じフォルダの一時ファイルで確かめる。"""
-    fd, tmp = tempfile.mkstemp(prefix='.octavo-config-', suffix='.py', dir=str(path.parent))
+    fd, tmp = tempfile.mkstemp(prefix='.octavo-config-', suffix=path.suffix, dir=str(path.parent))
     try:
         with os.fdopen(fd, 'w', encoding='utf-8') as fh:
             fh.write(text)
@@ -370,6 +438,9 @@ def _edit_front_matter(text: str, key: str, value, remove: bool = False) -> str:
                               key=key))
         if remove:
             del lines[at]
+            # 足したときに入れた空行も戻す（前後とも空行なら1つにする）
+            if 0 < at < len(lines) and lines[at - 1] == '' and lines[at] == '':
+                del lines[at]
         else:
             lines[at] = line
     return text[:m.start(1)] + '\n'.join(lines) + text[m.end(1):]
@@ -411,12 +482,13 @@ def set_value(path: Path, key: str, raw: str | None) -> object:
     if not k.project:
         raise EditError(t('{key} is set per document — use --doc NAME', key=key))
     text = path.read_text(encoding='utf-8')
+    edit = _toml_edit if path.suffix == '.toml' else _edit_text
     if raw is None:
-        new = _edit_text(text, key, None, remove=True)
+        new = edit(text, key, None, remove=True)
         value = configmod.DEFAULTS.get(key)
     else:
         value = parse_value(k, raw)
-        new = _edit_text(text, key, value)
+        new = edit(text, key, value)
     if new == text:
         return value
     _validate(path, new)

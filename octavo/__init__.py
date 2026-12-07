@@ -4,8 +4,8 @@
 使うのは CLI（`octavo`）から。ライブラリとして直接叩くこともできる:
 
     from octavo import config, build
-    cfg = config.load('my-paper/octavo.config.py')
+    cfg = config.load('my-paper/octavo.toml')
     build.run(cfg, targets=['latex', 'docx'])
 """
 
-__version__ = '0.7.4'
+__version__ = '0.8.0'

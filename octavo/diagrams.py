@@ -18,8 +18,7 @@ Typst の出力にしか図が出ず、ラベルも Octavo から見えない。
 """
 from __future__ import annotations
 
-import shutil
-import subprocess
+import os
 from pathlib import Path
 
 from .i18n import t, tag
@@ -68,8 +67,8 @@ def run(cfg, report: list, force: bool = False) -> bool:
     todo = sources(cfg) if force else stale(cfg)
     if not todo:
         return True
-    typst = shutil.which('typst')
-    if typst is None:
+    from . import typstexec
+    if not typstexec.available():
         report.append(tag('figure') + ' ' + t(
             'Typst is not installed, so {n|this figure was|these # figures were} not drawn: {files}',
             n=len(todo), files=', '.join(cfg.rel(p) for p in todo)))
@@ -78,11 +77,16 @@ def run(cfg, report: list, force: bool = False) -> bool:
         pdf, png = outputs(cfg, src)
         pdf.parent.mkdir(parents=True, exist_ok=True)
         for dest, extra in ((pdf, []), (png, ['--format', 'png', '--ppi', str(PPI)])):
-            r = subprocess.run([typst, 'compile', '--root', str(cfg.root), *extra,
-                                str(src), str(dest)],
-                               capture_output=True, text=True, encoding='utf-8')
-            if r.returncode != 0:
-                lines = [l for l in (r.stderr or r.stdout).strip().splitlines() if l.strip()]
+            # 別の名前に組んでから置き換える（プレビューの2つの列が同時に組んでも、
+            # 書きかけの図を読まない）
+            tmp = dest.with_name(f'.{dest.stem}.{os.getpid()}{dest.suffix}')
+            code, output = typstexec.run(['typst', 'compile', '--root', str(cfg.root), *extra,
+                                          str(src), str(tmp)], cfg.root)
+            if code == 0:
+                os.replace(tmp, dest)
+            else:
+                tmp.unlink(missing_ok=True)
+                lines = [l for l in output.strip().splitlines() if l.strip()]
                 report.append(tag('figure') + ' ' + t('could not draw {file}', file=cfg.rel(src)))
                 report += ['  ' + l for l in lines[:12]]
                 return False

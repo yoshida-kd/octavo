@@ -125,7 +125,7 @@ def run_to_file(md: str, args: list, out: Path, cwd: Path | None = None,
 def citeproc_args(bib: Path, csl: Path | None, locale: str | None,
                   ref_title: str | None, link_citations: bool = True,
                   suppress_bibliography: bool = False,
-                  lua_filter: Path | None = None) -> list:
+                  lua_filter: Path | None = None, cache=None) -> list:
     """--citeproc 一式。CSL に一本化しているので全バックエンドが同じものを使う。
 
     suppress_bibliography=True は「引用は組むが、末尾の書誌一覧は出さない」。
@@ -133,9 +133,17 @@ def citeproc_args(bib: Path, csl: Path | None, locale: str | None,
     lua_filter を渡すと --citeproc の代わりにそれを使う（中で pandoc.utils.citeproc を
     呼ぶフィルター。日本語の文書の文献を言語ごとに組む）。pandoc 2.19.1 より前には
     その関数がないので、そのときは --citeproc に戻す。
+    cache を渡すと、引用の処理の結果を使い回す（templates/citations/citecache.lua）。
     """
     require(2, 11, why=t('needed for CSL citation processing (--citeproc)'))
-    if lua_filter and at_least(2, 19, 1):
+    if cache and at_least(2, 19, 1):
+        # cache = (結果を置くファイル, citecache.lua, citeproc.lua, 鍵に足すもの)。引用の処理の
+        # 前後に citecache.lua を置き、前と同じ引用なら前の結果を使う
+        path, around, plain, salt = cache
+        args = ['--lua-filter', str(around), '--lua-filter', str(lua_filter or plain),
+                '--lua-filter', str(around), '--bibliography', str(bib),
+                '-M', f'octavo-cite-cache={path}', '-M', f'octavo-cite-salt={salt}']
+    elif lua_filter and at_least(2, 19, 1):
         args = ['--lua-filter', str(lua_filter), '--bibliography', str(bib)]
     else:
         args = ['--citeproc', '--bibliography', str(bib)]

@@ -91,7 +91,7 @@ MESSAGES: dict = {
     'Formats you can produce': '出力できる形式',
     'Harano Aji fonts (for LaTeX)': '原ノ味フォント（LaTeX 用）',
     'If it is a result:  add ov_value("name", value) to the .qmd and write {{name}} in the text': '分析結果なら:  .qmd に ov_value("名前", 値) を足し、本文を {{名前}} にする',
-    'If it is not:       add the string to lint_accepted in octavo.config.py': '結果でないなら: octavo.config.py の lint_accepted にその文字列を足す',
+    'If it is not:       add the string to lint_accepted in octavo.toml': '結果でないなら: octavo.toml の lint_accepted にその文字列を足す',
     'If you did not, something went wrong — the raw data has been overwritten': '差し替えた覚えがないなら、原データが書き換えられている',
     'If you replaced the data on purpose: octavo analysis run --force, then octavo data hash to record it again': 'データを差し替えたなら octavo analysis run --force のうえ octavo data hash で記録し直す',
     'Japanese document class ltjsarticle': '日本語文書クラス ltjsarticle',
@@ -118,7 +118,7 @@ MESSAGES: dict = {
     'Typst output (-t typst)': 'Typst 出力（-t typst）',
     'What to add': '足すもの',
     'Wrote a project skeleton in {path}:': '{path} にひな型を作った:',
-    'Wrote {path}. Open it in Word, set up the styles (Heading 1, Body Text, Table Caption and so on), then write this in octavo.config.py:': '{path} を作った。Word で開いてスタイル（見出し 1、本文、Table Caption 等）を整え、octavo.config.py に次を書く:',
+    'Wrote {path}. Open it in Word, set up the styles (Heading 1, Body Text, Table Caption and so on), then write this in octavo.toml:': '{path} を作った。Word で開いてスタイル（見出し 1、本文、Table Caption 等）を整え、octavo.toml に次を書く:',
     'Zotero collection name (default: zotero_collection in the config, or the whole library)':
         'Zotero のコレクション名（省略すると設定の zotero_collection、それも無ければライブラリ全体）',
     'machine-readable output (collections)': '機械可読の出力（collections）',
@@ -139,8 +139,8 @@ MESSAGES: dict = {
         '先にメインのコレクション（zotero_collection）を決めておく。octavo bib tidy は、そのコレクションを原稿の引用と揃える',
     'octavo bib tidy reads Zotero through the web API: octavo bib login':
         'octavo bib tidy は Zotero をウェブ API で読む: octavo bib login',
-    "Octavo may not change Zotero in this project. To allow it, set 'zotero_write': True in octavo.config.py":
-        "このプロジェクトでは Octavo に Zotero の書き換えを許していない。許すなら octavo.config.py に 'zotero_write': True を書く",
+    "Octavo may not change Zotero in this project. To allow it, set 'zotero_write': True in octavo.toml":
+        "このプロジェクトでは Octavo に Zotero の書き換えを許していない。許すなら octavo.toml に 'zotero_write': True を書く",
     '(found outside the linked collections)': '（関連のコレクションの外で見つけた）',
     'the library (in no collection)': 'ライブラリ（どのコレクションにも無い）',
     'cited but nowhere in the Zotero library ({n}): {keys}':
@@ -365,15 +365,15 @@ MESSAGES: dict = {
     'not in the .bib, shown as "key?" (the PDF is made anyway; octavo check cites lists them): {keys}':
         '.bib に無い文献は「キー?」と出した（PDF は作った。octavo check cites が一覧にする）: {keys}',
     'a CJK font for Typst': 'Typst 用の日本語フォント',
-    "a Typst numbering string ('1.' and the like) or None": "Typst の numbering 文字列（'1.' など）か None",
+    'a Typst numbering string ("1." and the like) or "none"': 'Typst の numbering 文字列（"1." など）か "none"',
     'a Word file for your coauthors': '共著者に渡す Word ファイル',
     'a conditional': '条件分岐',
     'a document called {name} already exists ({path})': '同じ名前の文書が既にある: {name}（{path}）',
-    "a hex colour like '#0e2f92', or None": "'#0e2f92' のような16進数のカラーコードか None",
+    'a hex colour like "#0e2f92", or "none"': '"#0e2f92" のような16進数のカラーコードか "none"',
     'a style ID or an alias': 'スタイル ID か別名',
     'install TeX to use this (missing: {what})': 'TeX を入れれば出力できる（足りない: {what}）',
     'add a manuscript (as many as you like)': '原稿を足す（何本でも）',
-    'add one with octavo new paper|slides|lecture <name>, or check documents in octavo.config.py': 'octavo new paper|slides|lecture <名前> で足すか、octavo.config.py の documents を確かめる',
+    'add one with octavo new paper|slides|lecture <name>, or check documents in octavo.toml': 'octavo new paper|slides|lecture <名前> で足すか、octavo.toml の documents を確かめる',
     'add the blind-review checks as well (self-citations and the like)': '匿名審査で出すときの検査も足す（自己引用など）',
     'added': '追加された値',
     'aliases:': '別名:',
@@ -435,7 +435,7 @@ MESSAGES: dict = {
     'do not run the .qmd (build with assets/values/ as it is)': '.qmd を実行しない（いまの assets/values/ のまま変換する）',
     'document names (default: all of them)': '文書の名前（既定: 全部）',
     'documents': '文書',
-    'documents in octavo.config.py is not picking up {glob} — check it': 'octavo.config.py の documents が {glob} に一致していない。documents を確認する',
+    'documents in octavo.toml is not picking up {glob} — check it': 'octavo.toml の documents が {glob} に一致していない。documents を確認する',
     "documents['{name}'] has a bad profile: {got} (one of {allowed})": "documents['{name}'] の profile が不正: {got}（{allowed}）",
     "documents['{name}'] has bad targets: {bad}": "documents['{name}'] の targets が不正: {bad}",
     "documents['{name}'] needs at least 'src'": "documents['{name}'] には少なくとも 'src' が要る",
@@ -608,11 +608,11 @@ MESSAGES: dict = {
     '({name} lives beside the manuscript)': '（{name} は原稿の隣に置く）',
     'no BibTeX came back (check the Zotero version and settings)': 'BibTeX が返ってこなかった（Zotero の版と設定を確認）',
     'no _session in the value files': '値のファイルに _session がない',
-    'no analysis is registered. Write this in octavo.config.py:': '分析は登録されていない。octavo.config.py に次を書く:',
+    'no analysis is registered. Write this in octavo.toml:': '分析は登録されていない。octavo.toml に次を書く:',
     'no collection called {name}.': 'コレクション {name} がない。',
     'no config file at {path}': '設定ファイルがない: {path}',
     'no documents registered. Add one with e.g. octavo new paper <name>': '文書が登録されていない。octavo new paper <名前> などで足す',
-    'no documents to build. Add a manuscript with octavo new paper|slides|lecture <name>, or write it into documents in octavo.config.py': '作る文書がない。octavo new paper|slides|lecture <名前> で原稿を足すか、octavo.config.py の documents に書くこと',
+    'no documents to build. Add a manuscript with octavo new paper|slides|lecture <name>, or write it into documents in octavo.toml': '作る文書がない。octavo new paper|slides|lecture <名前> で原稿を足すか、octavo.toml の documents に書くこと',
     'no fc-list, so this cannot be checked': 'fc-list がないので確認できない',
     'no locale set': 'ロケール未設定',
     'no manuscript at {path}': '原稿がない: {path}',
@@ -625,6 +625,10 @@ MESSAGES: dict = {
     'no such file: {path}': 'ファイルがない: {path}',
     'no tracked changes and no comments': '変更履歴もコメントも見つからなかった',
     'no typst, so this cannot be checked': 'typst がないので確認できない',
+    'Typst {version}, built into the Rust octavo': 'Typst {version}（Rust 版の octavo に内蔵）',
+    'not found (Octavo works without it, more slowly)': '見つからない（なくても動くが、遅くなる）',
+    'Typst is needed here (octavo setup installs it)': 'ここには Typst が要る（octavo setup が入れる）',
+    '  └ Rust octavo': '  └ Rust 版の octavo',
     'no {cmd}, so it was skipped': '{cmd} がないので飛ばした',
     'no {pattern} in {dir} (run octavo build {doc} --to {target} first)': '{dir} に {pattern} がない（先に octavo build {doc} --to {target}）',
     'none found': '見つからない',
@@ -749,7 +753,6 @@ MESSAGES: dict = {
     'the slides, one PDF per session': 'スライドを回ごとに PDF まで',
     'the slides, through to PDF': 'スライドを PDF まで',
     'the style to try': '試す書式',
-    'then edit bib_file in it.': 'として作り、bib_file を書き換えること。',
     'available: {names}': 'ある: {names}',
     'there was no data/HASHES.json, so it was written': 'data/HASHES.json がなかったので作った',
     'these are real values': '本物の値が入っている',
@@ -782,7 +785,6 @@ MESSAGES: dict = {
     'what came back is not a CSL (check the ID)': '取得したものが CSL ではない（ID の綴りを確認）',
     'what changed since the analysis last ran; pass a git tag or commit to compare with that version': '前に分析を実行したときからの変化。git のタグやコミットを渡すとその版と比べる',
     'what moved since last time (or a git version)': '前回（か git の版）からの数値の変化',
-    'where octavo.config.py is (default: here)': 'octavo.config.py の場所（既定: カレント）',
     'where to write it (default: bib_file from the config)': '出力先（既定: config の bib_file）',
     'where to write it (default: submission-<name>.zip)': '出力先（既定: submission-<名前>.zip）',
     'which paper to pack (you can leave this out if there is only one)': 'まとめる論文の名前（論文が1本だけなら省略できる）',
@@ -790,7 +792,7 @@ MESSAGES: dict = {
     "without Word's Track Changes on, edits leave no trace": 'Word の「変更履歴の記録」が入っていないと、直した跡は残らない',
     'words (without/with tables): {excl} / {incl}   characters (without spaces): {chars}': '語数（表除く/含む）: {excl} / {incl}\u3000文字数（空白等除く）: {chars}',
     'working in: {path}': '作業場所: {path}',
-    "write  'csl': '{id}',  in octavo.config.py": "octavo.config.py に  'csl': '{id}',  と書く",
+    'write  csl = "{id}"  in octavo.toml': 'octavo.toml に  csl = "{id}"  と書く',
     'write a Word reference .docx': 'Word のスタイル定義用 .docx を作る',
     'write a project skeleton': 'プロジェクトのひな型を作る',
     'write a project skeleton (add manuscripts with octavo new)': 'プロジェクトのひな型を作る（原稿は octavo new で足す）',
@@ -892,13 +894,13 @@ MESSAGES: dict = {
     'Documents': '文書',
     'Slides': 'スライド',
     'Submission limits': '投稿規定',
-    '{key} cannot be changed from here — edit octavo.config.py': '{key} はここからは変えられない。octavo.config.py を直すこと',
+    '{key} cannot be changed from here — edit octavo.toml': '{key} はここからは変えられない。octavo.toml を直すこと',
     '{key} cannot be empty': '{key} は空にできない',
     '{key} takes true or false': '{key} は true か false',
     '{key} takes a whole number': '{key} は正の整数',
     '{key} takes one of {allowed}': '{key} は {allowed} のどれか',
-    '{key} spans several lines in octavo.config.py — edit it by hand': '{key} は octavo.config.py で複数行にまたがっている。手で直すこと',
-    'could not find the end of CONFIG in octavo.config.py': 'octavo.config.py の CONFIG の終わりが見つからない',
+    '{key} spans several lines in octavo.toml — edit it by hand': '{key} は octavo.toml で複数行にまたがっている。手で直すこと',
+    'could not find the end of CONFIG in octavo.toml': 'octavo.toml の CONFIG の終わりが見つからない',
     'the result is not a valid config': '書き換えると設定として読めなくなる',
 
     # ---- octavo template -------------------------------------------------
@@ -913,7 +915,7 @@ MESSAGES: dict = {
     'Start your own with octavo template copy <name> [--user].': '自分用は octavo template copy <名前> [--user] で作り始める。',
     'which template? (octavo template list shows them)': 'どのテンプレートか（octavo template list で一覧が出る）',
     'no bundled template called {name} (octavo template list shows them)': '{name} という同梱のテンプレートはない（octavo template list で一覧が出る）',
-    'not inside a project (no octavo.config.py here) — add --user to copy it for all your projects': 'プロジェクトの中ではない（octavo.config.py がない）— 全プロジェクト用にコピーするなら --user を付ける',
+    'not inside a project (no octavo.toml here) — add --user to copy it for all your projects': 'プロジェクトの中ではない（octavo.toml がない）— 全プロジェクト用にコピーするなら --user を付ける',
     '{path} is already there (--force overwrites it)': '{path} はもうある（--force で上書き）',
     'wrote {path} — edit it; it is used instead of the bundled one': '{path} にコピーした。これを直せば、同梱のものの代わりにこちらが使われる',
     '{name} is not overridden — the bundled one is in use': '{name} は上書きされていない（同梱のものを使っている）',
@@ -1143,8 +1145,6 @@ MESSAGES: dict = {
     'the cell {name} does not fit at {at} in the {cols}×{rows} grid (it is outside the grid or on top of another cell)':
         'マス「{name}」を {cols}×{rows} の格子の {at} に置けない（格子の外か、ほかのマスと重なる）',
     '{n} {n|cell|cells} in a {cols}×{rows} grid': '{cols}×{rows} の格子に {n} マス',
-    "a {kind} needs the docs/ layout: run octavo migrate --docs first, or add 'docs': {'src': 'docs/*/'} to documents in octavo.config.py":
-        "{kind} は docs/ の置き方でしか作れない。先に octavo migrate --docs を実行するか、octavo.config.py の documents に 'docs': {'src': 'docs/*/'} を足す",
     'the poster, through to PDF': 'ポスターを PDF まで',
     'Paper size': '判型',
     'Orientation': '向き',
@@ -1161,8 +1161,8 @@ MESSAGES: dict = {
         '{n} 本が前からの置き場所にある（{files}）。octavo migrate --docs で docs/<名前>/ に移せる',
     '{name}: docs/{name}/ is already there, so it was left alone': '{name}: docs/{name}/ がもうあるので、そのままにした',
     'nothing to move: every manuscript is already in docs/': '移すものはない（原稿はすべて docs/ にある）',
-    'add this to documents in octavo.config.py so docs/ is read:':
-        'docs/ を読むように、octavo.config.py の documents にこれを足す:',
+    'add this to documents in octavo.toml so docs/ is read:':
+        'docs/ を読むように、octavo.toml の documents にこれを足す:',
     'moved {n} {n|manuscript|manuscripts} into docs/. The document names are the same, so builds, tags and the preview carry on as before':
         '原稿 {n} 本を docs/ に移した。文書の名前は同じなので、組版・タグ・プレビューは今までどおり',
     'there are uncommitted changes in the manuscripts or the config — commit them first, then run this again':
@@ -1269,16 +1269,16 @@ MESSAGES: dict = {
     'inputs:': '入力:',
     'folder': 'フォルダー',
     'Octavo project': 'Octavo のプロジェクト',
-    'no such folder (set {env}, or fix inputs in octavo.config.py)': 'フォルダーがありません（{env} を設定するか、octavo.config.py の inputs を直す）',
+    'no such folder (set {env}, or fix inputs in octavo.toml)': 'フォルダーがありません（{env} を設定するか、octavo.toml の inputs を直す）',
     'input {name}: {n} {n|file|files}': '入力 {name}: {n} 件',
-    'no inputs are declared. To use data from another project or folder, write this in octavo.config.py:': '入力は宣言されていません。ほかのプロジェクトやフォルダーのデータを使うには、octavo.config.py にこう書きます:',
-    'from {env} (octavo.config.py says {declared})': '{env} から（octavo.config.py では {declared}）',
+    'no inputs are declared. To use data from another project or folder, write this in octavo.toml:': '入力は宣言されていません。ほかのプロジェクトやフォルダーのデータを使うには、octavo.toml にこう書きます:',
+    'from {env} (octavo.toml says {declared})': '{env} から（octavo.toml では {declared}）',
     '{n} of the deps {n|matches|match} no file': 'deps のうち {n} 件が、どのファイルにも当たりません',
     '{dep}: matches no file': '{dep}: どのファイルにも当たりません',
     'every one of the deps matches a file': 'deps はすべてファイルに当たっています',
     'input {name}: its folder is not there, so nothing of it goes in': '入力 {name}: フォルダーが無いので、何も入れません',
-    '{dep}: no input of that name is declared (inputs in octavo.config.py)': '{dep}: その名前の入力は宣言されていません（octavo.config.py の inputs）',
-    'no input named {name} (inputs in octavo.config.py)': '{name} という入力はありません（octavo.config.py の inputs）',
+    '{dep}: no input of that name is declared (inputs in octavo.toml)': '{dep}: その名前の入力は宣言されていません（octavo.toml の inputs）',
+    'no input named {name} (inputs in octavo.toml)': '{name} という入力はありません（octavo.toml の inputs）',
     'analysis inputs': '分析の入力',
     '(with uncommitted changes)': '（コミットしていない変更あり）',
     'input name {name}: use two or more letters, digits, - or _, starting with a letter': '入力の名前 {name}: 英字で始まる2文字以上の英数字・-・_ にしてください',
@@ -1286,7 +1286,7 @@ MESSAGES: dict = {
     'commit {commit}': 'コミット {commit}',
     "inputs takes names and folders: {{'prep': '../survey-prep'}}": "inputs には名前とフォルダーを書きます: {{'prep': '../survey-prep'}}",
     'input {name}: give the folder as text': '入力 {name}: フォルダーを文字列で書いてください',
-    '{dep}: the folder of input {name} is not there (set {env}, or fix inputs in octavo.config.py)': '{dep}: 入力 {name} のフォルダーがありません（{env} を設定するか、octavo.config.py の inputs を直す）',
+    '{dep}: the folder of input {name} is not there (set {env}, or fix inputs in octavo.toml)': '{dep}: 入力 {name} のフォルダーがありません（{env} を設定するか、octavo.toml の inputs を直す）',
     '{unit} there has changed since it last ran (run it in that project; octavo does not run it from here)': 'そちらの {unit} は、最後の実行のあとで変わっています（そのプロジェクトで実行してください。ここからは実行しません）',
     'check the spelling, or run the analysis that makes the file': '綴りを確かめるか、そのファイルを作る分析を実行してください',
     'the files of input {name} are not included ({n} named in deps; --with-raw-data adds them, once you have checked they may be shared)': '入力 {name} のファイルは入れていません（deps にあるのは {n} 件。配ってよいか確かめたうえで --with-raw-data を付けると入ります）',
@@ -1372,8 +1372,8 @@ MESSAGES: dict = {
     '{file}: put back (an analysis here uses it)': '{file}: 置き直した（ここの分析が使っている）',
     '{file}: would be replaced with the current version': '{file}: 今の版に置き換える',
     '{file}: replaced with the current version': '{file}: 今の版に置き換えた',
-    'note: the old copy wrote values to results/ and figures and tables to figures/ and tables/; the current one writes where octavo.config.py says (assets/ unless set)':
-        '注意: 前の版は数値を results/ に、図表を figures/・tables/ に書いていた。今の版は octavo.config.py の置き場（指定がなければ assets/）に書く',
+    'note: the old copy wrote values to results/ and figures and tables to figures/ and tables/; the current one writes where octavo.toml says (assets/ unless set)':
+        '注意: 前の版は数値を results/ に、図表を figures/・tables/ に書いていた。今の版は octavo.toml の置き場（指定がなければ assets/）に書く',
     'The results on disk were made by the old copy; to make them again: {cmd}': 'いまある結果は前の版で作ったもの。作り直すなら: {cmd}',
     '{files}: an older copy of the analysis helper; to update it: {cmd}': '{files}: 分析のヘルパーが前の版。更新するなら: {cmd}',
     'replace analysis/octavo.R and octavo_helper.py with the current version, unless you have edited them':
@@ -1402,7 +1402,7 @@ MESSAGES: dict = {
     # 見出しの段（slide_level / slide_deeper_headings）
     'Heading level of one slide (# count; empty = from the manuscript)': '1枚のスライドになる見出しの段（# の数。空なら原稿から決める）',
     'Headings deeper than a slide (subheading = inside it, slide = one each)': 'それより深い見出し（subheading = 1枚の中の小見出し、slide = それぞれ1枚）',
-    'a whole number from 1 to 6, or None': '1 から 6 の整数か None',
+    'a whole number from 1 to 6, or "none"': '1 から 6 の整数か "none"',
     # Zotero（zotero.py）
     'Better BibTeX did not export the references ({why}).': 'Better BibTeX が文献を書き出しませんでした（{why}）。',
     'Octavo does not switch to another way of reading Zotero here, because the citation keys could change. Try again (a large collection can take a while the first time), or use --source web.':
@@ -1509,8 +1509,8 @@ MESSAGES: dict = {
         '文字列の並び',
     'it answers':
         '応答あり',
-    'an http:// or https:// address, or None':
-        'http:// か https:// のアドレス、または None',
+    'an http:// or https:// address, or "none"':
+        'http:// か https:// のアドレス、または "none"',
     'pdftoppm could not read {file}':
         'pdftoppm が {file} を読めなかった',
     'the task {task} does not take images (it takes: {kinds})':
@@ -1555,8 +1555,8 @@ MESSAGES: dict = {
         '{url} の AI の答えは {code}: {detail}',
     '--lines takes FROM-TO, such as 12-40':
         '--lines は 始め-終わり（例: 12-40）',
-    'no AI is set: write ai_url (and ai_model) in octavo.config.py, or AI_URL (and AI_MODEL) in {path}, or set OCTAVO_AI_URL (for example http://localhost:11434/v1 for Ollama)':
-        'AI が設定されていない。octavo.config.py に ai_url（と ai_model）を書くか、{path} に AI_URL（と AI_MODEL）を書くか、OCTAVO_AI_URL を設定する（Ollama なら例えば http://localhost:11434/v1）',
+    'no AI is set: write ai_url (and ai_model) in octavo.toml, or AI_URL (and AI_MODEL) in {path}, or set OCTAVO_AI_URL (for example http://localhost:11434/v1 for Ollama)':
+        'AI が設定されていない。octavo.toml に ai_url（と ai_model）を書くか、{path} に AI_URL（と AI_MODEL）を書くか、OCTAVO_AI_URL を設定する（Ollama なら例えば http://localhost:11434/v1）',
     'page {n} of {total}':
         '{total} ページ中 {n} ページ目',
     '{file} is in {where}, which is sent only to an AI on this machine (localhost, or ai_allow); {url} is not':
@@ -1573,8 +1573,8 @@ MESSAGES: dict = {
         'PDF のページを読むには pdftoppm（poppler-utils / poppler）が要る',
     'reading a PDF needs pdftotext (poppler-utils / poppler)':
         'PDF を読むには pdftotext（poppler-utils / poppler）が要る',
-    'no AI model is set: write ai_model in octavo.config.py, or AI_MODEL in {path}, or set OCTAVO_AI_MODEL':
-        'AI のモデルが設定されていない。octavo.config.py に ai_model を書くか、{path} に AI_MODEL を書くか、OCTAVO_AI_MODEL を設定する',
+    'no AI model is set: write ai_model in octavo.toml, or AI_MODEL in {path}, or set OCTAVO_AI_MODEL':
+        'AI のモデルが設定されていない。octavo.toml に ai_model を書くか、{path} に AI_MODEL を書くか、OCTAVO_AI_MODEL を設定する',
     'octavo ai run <task> <file>; the tasks: {names}':
         'octavo ai run <仕事> <ファイル>。仕事: {names}',
     '{file} has no text to read (a scan? transcribe it with the ocr task first, or install Refolio: pip install refolio)':
@@ -1595,8 +1595,8 @@ MESSAGES: dict = {
     'not there': 'ない',
     'not set': '設定されていない',
     '{key}: {where}': '{key}: {where}',
-    'AI in the file: {keys} (octavo.config.py and OCTAVO_AI_* come first)':
-        'ファイルの AI の設定: {keys}（octavo.config.py と OCTAVO_AI_* が先）',
+    'AI in the file: {keys} (octavo.toml and OCTAVO_AI_* come first)':
+        'ファイルの AI の設定: {keys}（octavo.toml と OCTAVO_AI_* が先）',
     'refolio (text from scanned PDFs): {where}': 'refolio（スキャンした PDF の文字）: {where}',
     'from: {list}': 'どこから: {list}',
     'environment variable': '環境変数',
@@ -1788,4 +1788,29 @@ MESSAGES: dict = {
         '知らない Scope {value}（使えるもの: {names}）',
     'an abbreviation used before it is defined':
         '定義より前に使った略語',
+    '(cited as {mark}, found by its DOI)':
+        '（原稿では {mark} として引用。DOI で見つけた）',
+    'cited keys not found, with a key in Zotero that looks close — a typo in the manuscript? ({n}):':
+        '見つからないキーのうち、Zotero に近いキーのあるもの — 原稿の打ち間違いでは？（{n}）:',
+    'stay running for the VS Code preview: build on request, keeping Typst warm (JSON lines on stdin/stdout)':
+        'VS Code のプレビューのために動き続ける: 頼まれたら組む。Typst を動かしたままにする（標準入出力に1行1つの JSON）',
+    'a figure or table could not be made (octavo build says why)':
+        '図か表を作れなかった（octavo build で理由が分かる）',
+    'typst watch stopped':
+        'typst watch が止まった',
+    'would write {new} and remove {old}': '{new} を書き、{old} を消す',
+    '{path} is not valid TOML: {error}': '{path} は TOML として読めない: {error}',
+    'renamed: {pairs}': '名前を変えた鍵: {pairs}',
+    'could not convert {path}: {error}': '{path} を書き換えられなかった: {error}',
+    'no {file} here': 'ここに {file} はない',
+    'wrote {new} (from {old}, now removed)': '{new} を書いた（{old} から。{old} は消した）',
+    'Turn octavo.config.py into octavo.toml': 'octavo.config.py を octavo.toml に書き換える',
+    'turn the old settings file octavo.config.py into octavo.toml': '前の設定ファイル octavo.config.py を octavo.toml に書き換える',
+    '{file} is already the settings file': '設定ファイルは既に {file}',
+    '{path} computes some values; octavo.toml gets their results': '{path} は値を計算している。octavo.toml には計算した結果を書く',
+    'note: {path} is the old settings file; `octavo migrate --toml` turns it into octavo.toml': '注意: {path} は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる',
+    'dropped (the current name is also written): {keys}': '今の名前でも書いてあるので落とした鍵: {keys}',
+    'the converted settings differ from {path}; nothing was changed': '書き換えた設定が {path} と食い違う。何も変えていない',
+    'the settings file, octavo.toml, or its folder (default: here)': '設定ファイル octavo.toml か、そのフォルダ（既定: ここ）',
+    'a {kind} needs the docs/ layout: run octavo migrate --docs first, or add [documents.docs] src = "docs/*/" to octavo.toml': '{kind} は docs/ の置き方でしか作れない。先に octavo migrate --docs を実行するか、octavo.toml に [documents.docs] src = "docs/*/" を足す',
 }

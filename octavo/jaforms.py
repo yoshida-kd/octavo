@@ -2,7 +2,7 @@
 """日本語の文献の形（japanese_citation_form）。参考文献の一覧の1件をどう組むか。
 
 形は templates/citations/japanese-forms.json に部品ごとに書いてある（組み込みは standard /
-fullwidth / period）。プロジェクトの octavo.config.py の japanese_citation_forms で、形を足したり、
+fullwidth / period）。プロジェクトの octavo.toml の japanese_citation_forms で、形を足したり、
 組み込みの形の部品を変えたりできる（`base` に土台の形の名前、変えたい部品だけを書く）。
 templates/ の上書きの決まり（プロジェクト → 利用者 → 同梱）で、JSON ごと置き換えてもよい。
 

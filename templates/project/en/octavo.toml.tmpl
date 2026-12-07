@@ -1,0 +1,50 @@
+# Settings for @@NAME@@. This file is all Octavo reads (TOML; "none" means no value).
+
+# ---- Bibliography --------------------------------------------------
+bib_file = "literature/literature.bib"  # exported from your reference manager (e.g. Zotero)
+# zotero_collection = "My paper"  # the Zotero collection octavo bib pull fetches it from
+# Match the journal. Add styles with octavo csl list / octavo csl get <id>
+csl = "chicago-author-date"
+
+# ---- Language ------------------------------------------------------
+lang = "@@LANG@@"  # the manuscripts' language ("ja" | "en"); a manuscript's front matter wins
+
+# ---- Where things go (the defaults; write a key only to change it) --
+# What you make by hand:
+#   figure_src_dir = "figures"      # figures drawn in Typst (<name>.typ), photos
+#   table_src_dir = "tables"        # tables (<name>.csv)
+# What the analysis and octavo build write (never edited by hand):
+#   figure_dir = "assets/figures"   # the manuscript places figures from here
+#   table_dir = "assets/tables"
+#   values_dir = "assets/values"    # the numbers behind {{…}}
+
+# Figure, table and equation numbers: "section" (Figure 2.1) or
+# "document" (Figure 1, straight through)
+# crossref_numbering = "section"
+
+# ---- Word ----------------------------------------------------------
+# octavo template copy word writes templates/word/reference.docx; set up its styles in
+# Word and Word output uses it from then on (or name another .docx here)
+# docx_reference = "reference.docx"
+
+# ---- Slides --------------------------------------------------------
+slides_aspect = "16-9"  # or "4-3"
+# To change the whole look, copy the bundled template into this project
+# and edit it:
+#   octavo template copy slides/typst-slides.typ   # -> templates/slides/typst-slides.typ
+
+# ---- Title block (a manuscript's front matter wins) ----------------
+[meta]
+title = "@@NAME@@"
+author = "@@AUTHOR@@"
+
+# ---- Manuscripts ---------------------------------------------------
+@@DOCUMENTS@@
+
+# ---- Analysis (Quarto) ---------------------------------------------
+# analysis/*.qmd writes assets/values/*.json (the {{…}} in the text), assets/figures/
+# and assets/tables/. octavo build runs quarto render when a .qmd or its deps
+# are newer than the last run.
+[[analysis]]
+src = "analysis/*.qmd"
+deps = ["data/raw/*", "data/derived/*"]

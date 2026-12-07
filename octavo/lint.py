@@ -25,7 +25,7 @@
     URL・DOI（`10.1093/…`）               版数のような小数
 
 慣例的な定数（`0.05`、`1.96` など）は既定で見逃す。追加は
-`octavo.config.py` の `lint_accepted` に**一致する文字列**を並べる。
+`octavo.toml` の `lint_accepted` に**一致する文字列**を並べる。
 
     'lint_accepted': ['0.5', '2.5'],   # 理論値としてよく書くもの
 
@@ -389,7 +389,7 @@ def run(cfg, quiet: bool = False) -> int:
     print('\n  ' + t('If it is a result:  add ov_value("name", value) to the .qmd '
                      'and write {{name}} in the text'))
     print('  ' + t('If it is not:       add the string to lint_accepted in '
-                   'octavo.config.py'))
+                   'octavo.toml'))
     return 1
 
 

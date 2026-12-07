@@ -10,7 +10,7 @@ This package alone reproduces every number, figure and table in the paper.
     assets/values/  the numbers the analysis produced (the ones in the text) and a record of the software
     assets/figures/ assets/tables/  the figures and tables in the paper
     figures/        figures drawn by hand in Typst (<name>.typ), if any
-    octavo.config.py  settings
+    octavo.toml       settings
     literature.bib    bibliography
     renv.lock requirements.txt  the package versions used (when the project has them)
 

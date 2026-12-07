@@ -2,7 +2,7 @@
   "name": "octavo",
   "displayName": "Octavo",
   "description": "%extension.description%",
-  "version": "0.7.4",
+  "version": "0.8.0",
   "publisher": "yoshida-kd",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -24,7 +24,6 @@
     "Snippets"
   ],
   "extensionPack": [
-    "quarto.quarto",
     "REditorSupport.r",
     "ms-python.python"
   ],
@@ -41,11 +40,34 @@
   ],
   "activationEvents": [
     "onStartupFinished",
-    "workspaceContains:**/octavo.config.py"
+    "workspaceContains:**/octavo.toml",
+    "workspaceContains:**/octavo.config.py",
+    "onWebviewPanel:octavo.preview"
   ],
   "main": "./out/extension.js",
   "l10n": "./l10n",
   "contributes": {
+    "languages": [
+      {
+        "id": "quarto",
+        "aliases": ["Quarto", "quarto"],
+        "extensions": [".qmd"],
+        "configuration": "./syntaxes/qmd.language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "quarto",
+        "scopeName": "text.html.octavo-qmd",
+        "path": "./syntaxes/qmd.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.r": "r",
+          "meta.embedded.block.python": "python",
+          "meta.embedded.block.shellscript": "shellscript",
+          "meta.embedded.block.frontmatter": "yaml"
+        }
+      }
+    ],
     "viewsContainers": {
       "activitybar": [
         { "id": "octavo", "title": "Octavo", "icon": "media/octavo.svg" }
@@ -61,6 +83,48 @@
       { "view": "octavo.project", "contents": "%view.project.welcomeNoFolder%", "when": "workbenchState == empty" }
     ],
     "commands": [
+      {
+        "command": "octavo.qmdRunCell",
+        "title": "%command.qmdRunCell.title%",
+        "category": "Octavo",
+        "enablement": "!octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.qmdRunNext",
+        "title": "%command.qmdRunNext.title%",
+        "category": "Octavo",
+        "enablement": "!octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.qmdRunPrevious",
+        "title": "%command.qmdRunPrevious.title%",
+        "category": "Octavo",
+        "enablement": "!octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.qmdRunAbove",
+        "title": "%command.qmdRunAbove.title%",
+        "category": "Octavo",
+        "enablement": "!octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.qmdRunBelow",
+        "title": "%command.qmdRunBelow.title%",
+        "category": "Octavo",
+        "enablement": "!octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.qmdRunAll",
+        "title": "%command.qmdRunAll.title%",
+        "category": "Octavo",
+        "enablement": "!octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.qmdRunLine",
+        "title": "%command.qmdRunLine.title%",
+        "category": "Octavo",
+        "enablement": "!octavo.quartoExtension"
+      },
       {
         "command": "octavo.sidebarRefresh",
         "title": "%command.sidebarRefresh.title%",
@@ -597,7 +661,7 @@
         },
         {
           "command": "octavo.build",
-          "when": "resourceFilename == octavo.config.py",
+          "when": "resourceFilename =~ /^octavo\\.(toml|config\\.py)$/",
           "group": "octavo"
         }
       ]
@@ -608,6 +672,48 @@
         "key": "ctrl+alt+@",
         "mac": "cmd+alt+@",
         "when": "editorLangId == markdown && editorTextFocus"
+      },
+      {
+        "command": "octavo.qmdRunLine",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorLangId == quarto && editorTextFocus && !octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.qmdRunCell",
+        "key": "ctrl+shift+enter",
+        "mac": "cmd+shift+enter",
+        "when": "editorLangId == quarto && editorTextFocus && !octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.qmdRunPrevious",
+        "key": "ctrl+alt+p",
+        "mac": "cmd+alt+p",
+        "when": "editorLangId == quarto && editorTextFocus && !octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.qmdRunNext",
+        "key": "ctrl+alt+n",
+        "mac": "cmd+alt+n",
+        "when": "editorLangId == quarto && editorTextFocus && !octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.qmdRunAbove",
+        "key": "ctrl+shift+alt+p",
+        "mac": "cmd+shift+alt+p",
+        "when": "editorLangId == quarto && editorTextFocus && !octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.qmdRunBelow",
+        "key": "ctrl+shift+alt+n",
+        "mac": "cmd+shift+alt+n",
+        "when": "editorLangId == quarto && editorTextFocus && !octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.qmdRunAll",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorLangId == quarto && editorTextFocus && !octavo.quartoExtension"
       }
     ],
     "configuration": {
@@ -701,6 +807,11 @@
           "type": "boolean",
           "default": true,
           "description": "%config.previewCloseWithManuscript.description%"
+        },
+        "octavo.previewFast": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.previewFast.description%"
         },
         "octavo.previewFollowCursor": {
           "type": "boolean",

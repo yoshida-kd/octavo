@@ -39,7 +39,7 @@ renv/python/
 .Rhistory
 .RData
 
-# Python's cache from reading octavo.config.py
+# Python's cache (an analysis in Python, or the old octavo.config.py)
 __pycache__/
 
 # Quarto's working files (assets/values/*.json is output and is committed)

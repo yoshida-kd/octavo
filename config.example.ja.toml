@@ -1,0 +1,140 @@
+# Octavo が読む設定のすべてと、その働き。`octavo init` は短い octavo.toml を
+# 書くので、要るものをここから写す。
+#
+# (English version: config.example.toml)
+#
+# `octavo` はカレントの octavo.toml（`--config` で渡せばそれ）を読む。パスはすべて
+# octavo.toml のあるフォルダからの相対。書いていない項目は既定値になり、知らない
+# 鍵を書くと警告が出る（誤字よけ）。TOML には「値なし」がないので "none" と書く。
+
+# ================================================================
+# 書誌（Zotero → .bib → 雑誌の書式）
+# ================================================================
+# 正本は1つの .bib。Zotero の書き出しをそのまま置く。
+#   octavo checkbib                         引用キーとの突き合わせ
+bib_file = "literature.bib"
+
+# octavo bib pull が .bib を取ってくる Zotero のコレクション（"none" ならライブラリ全体）。
+# Priorwork（先行研究のサーベイ）も、このプロジェクトの原稿には同じコレクションを使う
+zotero_collection = "none"
+
+# 投稿先の書式。CSL のスタイル ID か .csl へのパス。
+#   octavo csl list          手元にあるもの
+#   octavo csl get apa       取ってくる（https://www.zotero.org/styles で ID を探す）
+# 別名も使える: apa / chicago / ieee / mla / nature / …
+csl = "chicago-author-date"
+
+# ================================================================
+# 言語
+# ================================================================
+lang = "ja"  # "ja" | "en"
+
+# ================================================================
+# 図・表
+# ================================================================
+# 手で作るもの: Typst で描く図（<名前>.typ）や写真、表（<名前>.csv）
+figure_src_dir = "figures"
+table_src_dir = "tables"
+
+# 分析と octavo build が書くもの（原稿はここの図を貼る）
+figure_dir = "assets/figures"
+table_dir = "assets/tables"
+
+# ================================================================
+# 分析（Quarto の .qmd）
+# ================================================================
+# 論文に出す数値・図・表を作る .qmd。octavo build は .qmd が新しければ
+# 自動で quarto render を実行する（Quarto がなければ警告して素通り）。
+#   分析側: ov_value("n_obs", nrow(d)) / ov_figure(p, "trend")
+#           ov_table(tab, "summary")          ← octavo.R のヘルパー
+#   原稿側: {{n_obs}} / ![推移](../../assets/figures/trend.png){#fig-trend} /
+#           `: 記述統計 {#tbl-summary}`（分析が作った表がここに入る）
+analysis = []  # 例: ['analysis/*.qmd']
+
+# 分析が出した数値の置き場と、{{…}} の既定の書式
+values_dir = "assets/values"
+
+# ================================================================
+# 原稿
+# ================================================================
+# 原稿は docs/<名前>/<名前>.md に置く（付録 appendix.md・論文の体裁 main.typ も同じ
+# フォルダ）。フォルダごとに1つの文書で、名前はフォルダ名。何を作るかは原稿の冒頭に書く:
+#   outputs: [pdf, slides]   # pdf / word / tex / slides / beamer / script（書かなければ pdf）
+#   sessions: true           # 何回分かの授業でできている（スライドは回ごと）
+[documents.docs]
+src = "docs/*/"
+
+# ================================================================
+# タイトル部分（原稿の YAML front matter が優先。ここは既定値）
+# ================================================================
+[meta]
+
+# title = "論文タイトル"
+# author = "山田 太郎"
+# institute = "○○大学"
+# affiliation = "○○大学"  # この2つは octavo new analysis の .qmd の冒頭に入る
+# email = "taro@example.org"
+# ================================================================
+# 出力先（既定は build/ の下）
+# ================================================================
+# out_dirs = { latex = "build/tex", docx = "build/word" }
+# ================================================================
+# LaTeX
+# ================================================================
+# latex_engine = "lualatex"
+# latex_documentclass = "ltjsarticle"  # 既定は lang から
+# latex_classoptions = ["11pt", "a4paper"]
+# プリアンブルは octavo template copy handout/handout-header.tex でコピーして直す
+# 番号の付くブロック（::: {.question #question-why}）: case 事例・question 論点・aside 余談・
+# nb 注意・memo 付記・theorem 定理…は最初からある。見出し語を変える・足すなら（手引き「原稿を書く」）:
+# theorem_envs = { claim = { name = { ja = "主張", en = "Claim" }, counter = "case" } }
+# ================================================================
+# Typst
+# ================================================================
+# typst_citations = "csl"  # "csl"（他形式と同じ書式）| "native"
+# A4 プリント（講義ノート）。体裁は templates/handout/handout.typ。
+# 書体の既定は BIZ UDゴシック。欧文は Inter
+# font = ["BIZ UDMincho", "Noto Serif CJK JP"]
+# fontsize = "11pt"
+# pagebreak = "session"  # "session" | "section"（# ごと）| "none"（回の区切りでだけ）
+# ================================================================
+# スライド（Typst。TeX 無しで組む）
+# ================================================================
+# slides_aspect = "16-9"  # "16-9" | "4-3"
+# 既定は BIZ UDゴシック＋欧文 Inter。並びを書けばそのまま使う
+# slides_font = ["BIZ UDGothic", "Noto Sans CJK JP"]
+# 見出しに番号を振る（Typst の numbering 文字列）。"none" なら振らない
+# slides_numbering = "1.1"
+# '#' の節ごとに扉のスライドを作る（既定は作らず、番号だけ進める）
+# slides_section_slides = true
+# アクセントカラー。**これを書くと体裁が切り替わる**（題を色で立てて太字をやめる、
+# 箇条書きの印を ▶ に、ページ番号を「4 / 11」に、リンクにも色）。
+# 既定はこの青。従来どおり黒一色にしたいときは "none" にする
+# slides_accent = "#0e2f92"
+# 左上にいまの '#' の節を小さく出す（既定で出る。節がなければデッキのタイトル）
+# slides_running_header = false
+# 体裁を丸ごと変えるなら、同梱のテンプレートをコピーして直す（手引き「自分用にする」）:
+#   octavo template copy slides/typst-slides.typ
+# ================================================================
+# 台本（script）。スライドの各ページを A4 に並べ、スライドが落とす
+# ::: notes を付けて組む。上の slides_* はそのまま効く。
+# 毎回作るなら原稿の冒頭の outputs に足す。要るときだけなら
+#   octavo build <名前> --to script
+# 体裁は octavo template copy slides/typst-notes.typ でコピーして直す
+# ================================================================
+# ================================================================
+# スライド（Beamer。TeX を入れたときだけ）
+# ================================================================
+# beamer_theme = "metropolis"  # 既定は "default"
+# beamer_aspectratio = "169"
+# beamer_slide_level = 2  # '## 見出し' が1枚
+# beamer_notes = false  # true で発表者ノートを刷り込む
+# slides_bibliography = "none"  # "slide" | "off" | "sheet"（A4 の別紙）| "both"。
+#                                  # "none" なら講義の回ごとのスライドは "slide"、発表は "off"
+# ================================================================
+# Word
+# ================================================================
+# octavo template copy word で templates/word/reference.docx を作り、Word でスタイルを
+# 整えれば、Word の出力はそれを使う。別の .docx を使うならここに書く。中身は空でよい
+# （スタイル定義だけ使う）。
+# docx_reference = "reference.docx"

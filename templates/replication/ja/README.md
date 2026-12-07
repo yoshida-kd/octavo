@@ -10,7 +10,7 @@
     assets/values/  分析が出した数値（本文に入るもの）と実行環境の記録
     assets/figures/ assets/tables/  論文の図と表
     figures/        Typst で手で描いた図（<名前>.typ。あれば）
-    octavo.config.py  設定
+    octavo.toml       設定
     literature.bib    書誌
     renv.lock requirements.txt  使ったパッケージの版（ある場合）
 

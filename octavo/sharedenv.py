@@ -8,7 +8,7 @@
 形は .env: 1行に KEY=value、`#` で始まる行はコメント、値は "…" / '…' で囲んでもよい。
 export も ${…} の展開もしない。知らないキーは黙って無視する。
 
-Octavo が読むのは AI_URL・AI_MODEL・AI_TIMEOUT・AI_ALLOW（octavo.config.py に書いていないとき）と
+Octavo が読むのは AI_URL・AI_MODEL・AI_TIMEOUT・AI_ALLOW（octavo.toml に書いていないとき）と
 ZOTERO_API_KEY・ZOTERO_USER_ID。**AI の鍵はここから読まない**（OCTAVO_AI_KEY は環境変数だけ）。
 書くのは `octavo bib login` だけで、書き換えるのは渡したキーの行だけ（ほかの行とコメントは残す）。
 """

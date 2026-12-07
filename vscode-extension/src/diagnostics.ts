@@ -126,7 +126,7 @@ export class DiagnosticsManager implements vscode.Disposable {
             const d = new vscode.Diagnostic(rangeForKey(p.key),
                 `${p.key}: ${p.issue}${p.detail ? '　' + p.detail : ''}\n` +
                 vscode.l10n.t(
-                    'List it in bib_accepted in octavo.config.py, with a reason, to silence this.'),
+                    'List it in bib_accepted in octavo.toml, with a reason, to silence this.'),
                 vscode.DiagnosticSeverity.Information);
             d.source = 'Octavo';
             d.code = 'bib-quality';

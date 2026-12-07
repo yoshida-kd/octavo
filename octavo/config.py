@@ -823,7 +823,7 @@ class Config:
             bad('crossref_numbering', "'section'/'document'")
         if v['ai_url'] is not None and not (isinstance(v['ai_url'], str)
                                             and v['ai_url'].startswith(('http://', 'https://'))):
-            bad('ai_url', t('an http:// or https:// address, or None'))
+            bad('ai_url', t('an http:// or https:// address, or "none"'))
         if not isinstance(v['ai_timeout'], int) or v['ai_timeout'] <= 0:
             bad('ai_timeout', t('a whole number of seconds'))
         for k in ('revise_sentence_words', 'revise_sentence_chars'):
@@ -838,7 +838,7 @@ class Config:
             bad('slides_aspect', t("'16-9' or '4-3'"))
         if v['slides_numbering'] is not None and not isinstance(v['slides_numbering'], str):
             bad('slides_numbering',
-                t("a Typst numbering string ('1.' and the like) or None"))
+                t('a Typst numbering string ("1." and the like) or "none"'))
         if not isinstance(v['first_section'], int) or v['first_section'] < 0:
             bad('first_section', t('a whole number, 0 or more'))
         if v['slides_bibliography'] is not None and slide_bib(v['slides_bibliography']) not in SLIDE_BIB:
@@ -853,7 +853,7 @@ class Config:
         if v['slide_level'] is not None and (not isinstance(v['slide_level'], int)
                                              or isinstance(v['slide_level'], bool)
                                              or not 1 <= v['slide_level'] <= 6):
-            bad('slide_level', t('a whole number from 1 to 6, or None'))
+            bad('slide_level', t('a whole number from 1 to 6, or "none"'))
         if v['slide_deeper_headings'] not in ('subheading', 'slide'):
             bad('slide_deeper_headings', "'subheading'/'slide'")
         for k in ('slides_select', 'poster_select'):
@@ -881,7 +881,7 @@ class Config:
         acc = v['slides_accent']
         if acc is not None and not (isinstance(acc, str)
                                     and re.fullmatch(r'#[0-9A-Fa-f]{6}', acc)):
-            bad('slides_accent', t("a hex colour like '#0e2f92', or None"))
+            bad('slides_accent', t('a hex colour like "#0e2f92", or "none"'))
         unknown = sorted(set(v['out_dirs']) - set(BACKENDS))
         if unknown:
             sys.exit(t('unknown formats in out_dirs: {names}', names=', '.join(unknown)))
@@ -927,17 +927,45 @@ def fill_stars(pattern: str, stars: list) -> str:
     return re.sub(r'\*', lambda _: next(it, '*'), pattern)
 
 
-def load(path: str | Path = 'octavo.config.py') -> Config:
-    p = Path(path).resolve()
-    if p.is_dir():
-        p = p / 'octavo.config.py'
-    if not p.exists():
-        example = paths.example_config()
-        sys.exit(t('no config file at {path}', path=p) + '\n'
-                 + f'  cp {example} {p}\n  '
-                 + t('then edit bib_file in it.') + '\n  '
-                 + t('To start from scratch: octavo init my-paper'))
+# 設定ファイルの名前。octavo.toml が今の形、octavo.config.py は前の形（Python。読めるが、
+# `octavo migrate --config` で書き換えるよう知らせる。Rust 版は前の形を読まない）
+CONFIG_FILE = 'octavo.toml'
+OLD_CONFIG_FILE = 'octavo.config.py'
+CONFIG_FILES = (CONFIG_FILE, OLD_CONFIG_FILE)
+_warned_old: set = set()
 
+
+def find(folder: str | Path) -> Path | None:
+    """フォルダの設定ファイル（octavo.toml を先に）。なければ None。"""
+    for name in CONFIG_FILES:
+        p = Path(folder) / name
+        if p.is_file():
+            return p
+    return None
+
+
+def resolve(path: str | Path | None) -> Path:
+    """渡された場所から、読む設定ファイルを決める。
+
+    フォルダなら中の設定ファイル。octavo.config.py と名指しされても、それがなく横に octavo.toml が
+    あればそちら（書き換えたあとも、前の名前を渡す拡張や手順がそのまま動く）。
+    """
+    p = Path(path if path is not None else '.').resolve()
+    if p.is_dir():
+        return find(p) or p / CONFIG_FILE
+    if not p.exists() and p.name in CONFIG_FILES:
+        return find(p.parent) or p
+    return p
+
+
+def read_values(p: Path) -> dict:
+    """設定ファイルの中身（鍵 -> 値）。TOML は tomllib、前の形は Python として実行する。"""
+    if p.suffix == '.toml':
+        from . import tomlio
+        try:
+            return tomlio.load(p)
+        except ValueError as e:                     # tomllib.TOMLDecodeError
+            sys.exit(t('{path} is not valid TOML: {error}', path=p, error=e))
     spec = importlib.util.spec_from_file_location('octavo_config', p)
     mod = importlib.util.module_from_spec(spec)
     # 研究プロジェクトの直下に __pycache__/ を作らない（設定を読むだけのため）
@@ -948,4 +976,16 @@ def load(path: str | Path = 'octavo.config.py') -> Config:
         sys.dont_write_bytecode = saved
     if not hasattr(mod, 'CONFIG'):
         sys.exit(t('{path} has no CONFIG dictionary', path=p))
-    return Config(p.parent, mod.CONFIG, source=p)
+    if str(p) not in _warned_old:
+        _warned_old.add(str(p))
+        print(t('note: {path} is the old settings file; `octavo migrate --toml` turns it into '
+                'octavo.toml', path=p), file=sys.stderr)
+    return mod.CONFIG
+
+
+def load(path: str | Path | None = None) -> Config:
+    p = resolve(path)
+    if not p.exists():
+        sys.exit(t('no config file at {path}', path=p) + '\n  '
+                 + t('To start from scratch: octavo init my-paper'))
+    return Config(p.parent, read_values(p), source=p)

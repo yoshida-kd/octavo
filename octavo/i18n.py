@@ -24,7 +24,7 @@
 
 ここで訳すのは **CLI が画面に出すものだけ**。`octavo init` が書き出す
 CLAUDE.md や README、複製パッケージの README は「プロジェクトの言語」
-（`octavo.config.py` の `lang`）で決まるもので、こことは別。
+（`octavo.toml` の `lang`）で決まるもので、こことは別。
 """
 from __future__ import annotations
 
