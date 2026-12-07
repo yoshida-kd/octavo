@@ -3788,7 +3788,7 @@ class TomlSettings(unittest.TestCase):
         """)
 
     def setUp(self):
-        self.d = Path(tempfile.mkdtemp())
+        self.d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.d, ignore_errors=True)
 
     def old(self, text=None) -> Path:
@@ -4233,7 +4233,7 @@ slides_bibliography: both
                 report = r.stdout.replace(str(root), '<root>')
             for p in sorted((root / 'build').rglob('*')):
                 if p.suffix == '.typ' or p.name.endswith(('.octavo-cuts.json', '.notes.json')):
-                    files[str(p.relative_to(root))] = p.read_text(encoding='utf-8')
+                    files[p.relative_to(root).as_posix()] = p.read_text(encoding='utf-8')
             got[mode] = (files, report)
         files, report = got['rust']
         self.assertNotIn('typst was run', report)
@@ -12048,7 +12048,7 @@ class PreviewServer(unittest.TestCase):
             if server is not None:
                 self.assertIn('prepare', used)
                 self.assertIn('deck', used)
-            got[mode] = {str(p.relative_to(root)): p.read_text(encoding='utf-8')
+            got[mode] = {p.relative_to(root).as_posix(): p.read_text(encoding='utf-8')
                          for p in sorted((root / 'build').rglob('*'))
                          if p.suffix == '.typ' or p.name.endswith('.octavo-cuts.json')}
         self.assertIn('build/slides/lec-slides-w1.typ', got['resident'])

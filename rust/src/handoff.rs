@@ -250,7 +250,8 @@ mod tests {
             candidates(&look)
                 .into_iter()
                 .filter(|c| !c.probe)
-                .map(|c| c.argv.iter().map(|a| a.to_string_lossy().into_owned()).collect())
+                // Windows joins a found folder and the name with `\`; compared as written here
+                .map(|c| c.argv.iter().map(|a| a.to_string_lossy().replace('\\', "/")).collect())
                 .collect()
         }
     }
