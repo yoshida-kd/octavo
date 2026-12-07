@@ -4206,7 +4206,7 @@ slides_bibliography: both
         probe = subprocess.run([str(exe), 'prepare', '--probe'], capture_output=True, text=True,
                                encoding='utf-8')
         self.assertEqual(probe.stdout.strip(), prepare.PROBE)       # the Rust side is really used
-        d = Path(tempfile.mkdtemp())
+        d = Path(tempfile.mkdtemp()).resolve()  # Windows: not the short RUNNER~1 form
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         items = '\n'.join(f'- 項目 {i}' for i in range(30))
         got = {}
@@ -4230,7 +4230,7 @@ slides_bibliography: both
                                     '--compile', '--no-analysis', '--offline'], cwd=root,
                                    capture_output=True, text=True, encoding='utf-8', env=env)
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-                report = r.stdout.replace(str(root), '<root>')
+                report = r.stdout.replace(str(root.resolve()), '<root>').replace(str(root), '<root>')
             for p in sorted((root / 'build').rglob('*')):
                 if p.suffix == '.typ' or p.name.endswith(('.octavo-cuts.json', '.notes.json')):
                     files[p.relative_to(root).as_posix()] = p.read_text(encoding='utf-8')
