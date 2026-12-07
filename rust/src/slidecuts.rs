@@ -467,7 +467,7 @@ fn memo_json(keep: &[(String, i64)]) -> String {
 
 /// Write `text` whole, only if it differs (as build.put_text). True if written.
 fn put_text(path: &Path, text: &str) -> std::io::Result<bool> {
-    if std::fs::read_to_string(path).is_ok_and(|t| t == text) {
+    if read_text(path).is_ok_and(|t| t == text) {
         return Ok(false);
     }
     let name = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
@@ -477,8 +477,14 @@ fn put_text(path: &Path, text: &str) -> std::io::Result<bool> {
     Ok(true)
 }
 
+/// A text file read as Python's `read_text` reads it: CRLF (Python writes it on Windows) as LF.
+fn read_text(path: &Path) -> std::io::Result<String> {
+    let t = std::fs::read_to_string(path)?;
+    Ok(if t.contains('\r') { t.replace("\r\n", "\n").replace('\r', "\n") } else { t })
+}
+
 fn cuts(doc: &mut Doc, base: &Request, r: &CutRequest) -> Value {
-    let text = match std::fs::read_to_string(&r.typ) {
+    let text = match read_text(&r.typ) {
         Ok(t) => t,
         Err(e) => return json!({"id": base.id, "ok": false, "error": format!("{}: {e}", r.typ.display())}),
     };
@@ -560,6 +566,18 @@ pub fn command() -> std::process::ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_deck_written_with_crlf_reads_as_python_reads_it() {
+        // Python writes text with CRLF on Windows and reads it back as LF; the keys must agree
+        let d = std::env::temp_dir().join(format!("octavo-crlf-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let p = d.join("deck.typ");
+        std::fs::write(&p, "a\r\nb\r\n").unwrap();
+        assert_eq!(read_text(&p).unwrap(), "a\nb\n");
+        assert!(!put_text(&p, "a\nb\n").unwrap());
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 
     fn v(lines: &[&str]) -> Vec<String> {
         lines.iter().map(|s| s.to_string()).collect()
