@@ -702,7 +702,41 @@ pub fn py_resolve(path: &Path) -> Result<PathBuf, Refused> {
             }
         }
     }
+    #[cfg(windows)]
+    {
+        resolved = windows_long_path(&resolved);
+    }
     Ok(resolved)
+}
+
+/// Windows: what `os.path.realpath` (so `Path.resolve`) gives there — the longest existing
+/// ancestor as the file system names it (long names for 8.3 short ones such as `RUNNER~1`, the
+/// stored letter case), without the `\\?\` prefix, with the rest of the path appended.
+#[cfg(windows)]
+fn windows_long_path(p: &Path) -> PathBuf {
+    let mut base = p.to_path_buf();
+    let mut rest: Vec<OsString> = Vec::new();
+    loop {
+        if let Ok(found) = fs::canonicalize(&base) {
+            let s = found.to_string_lossy();
+            let s = match s.strip_prefix(r"\\?\UNC\") {
+                Some(unc) => format!(r"\\{unc}"),
+                None => s.strip_prefix(r"\\?\").unwrap_or(&s).to_string(),
+            };
+            let mut out = PathBuf::from(s);
+            for r in rest.iter().rev() {
+                out.push(r);
+            }
+            return out;
+        }
+        match (base.file_name().map(|n| n.to_os_string()), base.parent()) {
+            (Some(name), Some(parent)) => {
+                rest.push(name);
+                base = parent.to_path_buf();
+            }
+            _ => return p.to_path_buf(),
+        }
+    }
 }
 
 fn fnmatch_regex(pat: &str) -> Result<Regex, Refused> {

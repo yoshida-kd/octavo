@@ -2276,14 +2276,14 @@ mod tests {
         let res = run_with(&tex_json, opts_demo).unwrap();
         assert_eq!(res.code, 0);
         let j: Value = serde_json::from_str(&res.stdout).unwrap();
-        assert!(j["open"].as_str().unwrap().ends_with("docs/example-paper/main.tex"));
+        assert!(j["open"].as_str().unwrap().replace('\\', "/").ends_with("docs/example-paper/main.tex"));
         assert!(root.join("demo/docs/example-paper/main.tex").is_file());
 
         let ap_json = parse_args(&v(&["new", "paper", "example-paper", "--appendix", "--json"])).unwrap();
         let res = run_with(&ap_json, opts_demo).unwrap();
         assert_eq!(res.code, 0);
         let j: Value = serde_json::from_str(&res.stdout).unwrap();
-        assert!(j["open"].as_str().unwrap().ends_with("docs/example-paper/appendix.md"));
+        assert!(j["open"].as_str().unwrap().replace('\\', "/").ends_with("docs/example-paper/appendix.md"));
 
         // Figure clash with existing analysis figure (trend.png) -> exit 1.
         let fig_clash = parse_args(&v(&["new", "figure", "trend"])).unwrap();
