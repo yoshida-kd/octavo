@@ -3,6 +3,25 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.8.1
+
+- **PDF output no longer needs pandoc.** Citations are formatted by the Rust octavo with the same
+  engine pandoc uses (citeproc, ported), so the references and in-text citations come out exactly as
+  before, in English and Japanese. pandoc is still used for Word and LaTeX, and for the rare
+  bibliography entry or document the Rust octavo does not handle yet.
+- **The preview runs in Rust.** `octavo preview-server` is answered by the Rust octavo: reading the
+  settings, the Typst build and typesetting no longer go through Python (the same files and PDFs as
+  before). What it cannot do yet (LaTeX, Word, posters, figures or tables to remake, unusual settings)
+  it hands to the Python command, as before.
+- The sidebar's lists (`documents`, `config`, `values`, `analysis`, `checkbib`, `migrate` with `--json`) are
+  answered by the Rust octavo inside the extension, which hands anything else to the `octavo` command.
+- `octavo init`, `octavo new`, `octavo check` (the whole check and `check values|cites|lint`) and
+  `octavo lint` are answered by the Rust octavo too, with the same output. Projects whose writing
+  packs are pinned to a git version, with a translation, or with `bib_accepted` are still checked by
+  the Python command.
+- A citation style (CSL) that is not on the computer yet is downloaded by the Rust octavo, so the
+  preview no longer goes through Python the first time a new style is used.
+
 ## 0.8.0
 
 - **The settings file is now `octavo.toml`** (TOML instead of Python). A new project gets one. A project

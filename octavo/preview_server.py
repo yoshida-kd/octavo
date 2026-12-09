@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 import json
+import os
 import queue
 import re
 import subprocess
@@ -347,6 +348,25 @@ class Server:
             w.stop()
         if self.rust is not None and not keep_rust:
             self.rust.stop()
+
+
+SERVER_PROBE = 'octavo preview-server 1'    # = rust/src/preview.rs
+
+
+def rust_server() -> str | None:
+    """The first Rust octavo that answers the preview itself (`preview-server --probe`)."""
+    from . import paths
+    if os.environ.get('OCTAVO_RUST', '').strip().lower() == 'off':
+        return None
+    for exe in paths.rust_octavos():
+        try:
+            r = subprocess.run([str(exe), 'preview-server', '--probe'], capture_output=True,
+                               text=True, encoding='utf-8', timeout=10, stdin=subprocess.DEVNULL)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if r.returncode == 0 and r.stdout.strip() == SERVER_PROBE:
+            return str(exe)
+    return None
 
 
 def _results(results: list) -> list:

@@ -22,6 +22,7 @@ from pathlib import Path
 from . import backends as be
 from . import build as buildmod
 from . import config as configmod
+from . import mdconvert
 from . import pandocrun
 from .i18n import t, tag
 
@@ -247,7 +248,11 @@ def run(targets=None, csl: str = 'chicago-author-date', keep: bool = False,
     cfg = configmod.load(proj / 'octavo.toml')
     doc = cfg.document('paper')
 
-    print(f'pandoc {pandocrun.version_str()} / CSL {csl}')
+    try:
+        pv = pandocrun.version_str()
+    except pandocrun.PandocError:
+        pv = '—'
+    print(f'pandoc {pv} / CSL {csl}')
     print(t('working in: {path}', path=proj) + '\n')
 
     names = targets or list(be.ALL)
@@ -255,7 +260,8 @@ def run(targets=None, csl: str = 'chicago-author-date', keep: bool = False,
     for name in names:
         backend = be.get(name)
         print(f'== {name}  ({t(backend.label)})')
-        if not pandocrun.at_least(*backend.min_pandoc):
+        rust_typst = backend.pandoc_to == 'typst' and mdconvert.binary() and mdconvert.cite_binary()
+        if not pandocrun.at_least(*backend.min_pandoc) and not rust_typst:
             print('   ' + t('skipped: needs pandoc {ver} or newer',
                             ver='.'.join(map(str, backend.min_pandoc))) + '\n')
             continue

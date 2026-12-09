@@ -26,26 +26,59 @@ pub struct Options {
     pub shift_headings: i32,
 }
 
-/// The document without its YAML front matter.
-fn body(text: &str) -> &str {
-    let Some(rest) = text.strip_prefix("---\n") else { return text };
+/// The document's YAML front matter (the lines between the fences, if present) and body.
+pub(crate) fn split_front_matter(text: &str) -> (Option<&str>, &str) {
+    let Some(rest) = text.strip_prefix("---\n") else { return (None, text) };
     if rest.starts_with('\n') {
-        return text;
+        return (None, text);
     }
     let mut pos = 0;
     for line in rest.split_inclusive('\n') {
         let l = line.trim_end();
         if pos > 0 && (l == "---" || l == "...") {
-            return &rest[pos + line.len()..];
+            return (Some(&rest[..pos]), &rest[pos + line.len()..]);
         }
         pos += line.len();
     }
-    text
+    (None, text)
+}
+
+/// The document without its YAML front matter.
+fn body(text: &str) -> &str {
+    split_front_matter(text).1
 }
 
 /// Read a document into the tree.
 pub fn read(text: &str, opts: Options) -> Result<Vec<Block>, String> {
     read_with_meta(text, opts).map(|(b, _)| b)
+}
+
+/// Parse inline Markdown text without link/footnote definitions (used for metadata fields).
+pub(crate) fn parse_inlines(text: &str, east_asian: bool) -> Vec<Inline> {
+    let defs = Defs::default();
+    let headers = HashMap::new();
+    let look = |_: &str| None;
+    let cx = inlines::Ctx { defs: &defs, headers: &headers, note: &look };
+    let mut v = inlines::parse(text, &cx);
+    if east_asian {
+        inlines::east_asian_breaks(&mut v);
+    }
+    v
+}
+
+/// Parsed document blocks alongside raw YAML front matter and any later YAML blocks.
+pub(crate) struct DocWithMeta {
+    pub blocks: Vec<Block>,
+    pub front_matter: Option<String>,
+    pub later_yaml: Vec<String>,
+}
+
+/// The tree, the YAML front matter (if any), and any later metadata blocks.
+pub(crate) fn read_with_all_meta(text: &str, opts: Options) -> Result<DocWithMeta, String> {
+    let norm = text.replace("\r\n", "\n");
+    let front_matter = split_front_matter(&norm).0.map(str::to_string);
+    let (blocks, later_yaml) = read_with_meta(&norm, opts)?;
+    Ok(DocWithMeta { blocks, front_matter, later_yaml })
 }
 
 /// The tree and the metadata blocks after the front matter.
@@ -202,10 +235,12 @@ fn mark_inlines(ils: &mut [Inline], st: &mut Marking) -> Result<(), String> {
                 st.cites.push(src);
             }
             Inline::Emph(x)
+            | Inline::Underline(x)
             | Inline::Strong(x)
             | Inline::Strikeout(x)
             | Inline::Superscript(x)
             | Inline::Subscript(x)
+            | Inline::SmallCaps(x)
             | Inline::Quoted(_, x)
             | Inline::Span(_, x)
             | Inline::Link(_, x, _, _) => mark_inlines(x, st)?,
@@ -226,10 +261,12 @@ fn has_cite(ils: &[Inline]) -> bool {
     ils.iter().any(|il| match il {
         Inline::Cite(..) => true,
         Inline::Emph(x)
+        | Inline::Underline(x)
         | Inline::Strong(x)
         | Inline::Strikeout(x)
         | Inline::Superscript(x)
         | Inline::Subscript(x)
+        | Inline::SmallCaps(x)
         | Inline::Quoted(_, x)
         | Inline::Span(_, x)
         | Inline::Link(_, x, _, _)
@@ -450,10 +487,12 @@ fn id_text(ils: &[Inline]) -> String {
             Inline::Code(_, t) | Inline::Math(_, t) => s.push_str(t),
             Inline::Note(_) | Inline::RawInline(..) => {}
             Inline::Emph(x)
+            | Inline::Underline(x)
             | Inline::Strong(x)
             | Inline::Strikeout(x)
             | Inline::Superscript(x)
             | Inline::Subscript(x)
+            | Inline::SmallCaps(x)
             | Inline::Quoted(_, x)
             | Inline::Span(_, x)
             | Inline::Link(_, x, _, _)

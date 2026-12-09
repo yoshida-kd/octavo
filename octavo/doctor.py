@@ -244,8 +244,9 @@ def collect() -> dict:
             detail = f'{_first_line(out)}  ({p})'
         f[name] = (bool(p), detail)
 
-    # The Rust octavo (inside the wheel / the extension): Typst built in, so no Typst command needed
-    from . import prepare
+    # The Rust octavo (inside the wheel / the extension): Typst, Markdown->Typst, and CSL
+    # citations for Typst are built in, so Typst builds need neither typst nor pandoc
+    from . import mdconvert, prepare
     rust = prepare.binary()
     if rust:
         _, out = _run([rust, '--version'])
@@ -256,6 +257,10 @@ def collect() -> dict:
             f['typst_0_14'] = (True, TYPST_IN_RUST)
     else:
         f['rust'] = (False, t('not found (Octavo works without it, more slowly)'))
+    if mdconvert.binary() and not f['pandoc_typst'][0]:
+        f['pandoc_typst'] = (True, t('built into the Rust octavo'))
+    if mdconvert.cite_binary():
+        f['rust_cite'] = (True, t('built into the Rust octavo'))
 
     # 分析（Quarto + R）。なくても変換はできるので「不足」ではなく「注意」。
     exe = shutil.which('quarto')
@@ -421,6 +426,13 @@ CHECKED_ON_SOME = ('r_syslibs',)
 def _ok(f: dict, k: str) -> bool:
     return bool(f.get(k, (k in CHECKED_ON_SOME, ''))[0])
 
+
+def _lacks(target: str, f: dict) -> list:
+    lack = [n for n in NEEDS[target] if not f.get(n, (False, ''))[0]]
+    if target.startswith('typst') and f.get('rust_cite', (False, ''))[0]:
+        lack = [n for n in lack if n != 'pandoc_citeproc']
+    return lack
+
 # 道具を入れるコマンド（clone でも pip / uv で入れても使える）
 SETUP_CMD = 'octavo setup'
 
@@ -568,8 +580,8 @@ def report(verbose: bool = False) -> int:
     print(head + '=' * max(4, 59 - len(head)))
     missing_all = []
     tex_missing = False
-    for target, needs in NEEDS.items():
-        lack = [n for n in needs if not f.get(n, (False, ''))[0]]
+    for target in NEEDS:
+        lack = _lacks(target, f)
         if not lack:
             print(f'[{OK}] {target}')
             continue
@@ -670,8 +682,8 @@ def as_json() -> dict:
     """`octavo doctor --json`。拡張機能は ready と analysis を見て「セットアップ」を出す。"""
     f = collect()
     formats, missing = {}, []
-    for target, needs in NEEDS.items():
-        lack = [n for n in needs if not f.get(n, (False, ''))[0]]
+    for target in NEEDS:
+        lack = _lacks(target, f)
         formats[target] = not lack
         if target not in TEX_TARGETS:
             missing += [n for n in lack if n not in missing]

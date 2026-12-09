@@ -5,12 +5,34 @@
 //! standard input and output, the same exit code. So the binary can replace `octavo` on PATH, or
 //! in the editor extension, at any step of the move.
 
+mod audit;
+mod bib;
+#[allow(dead_code)]
+mod bibread;
+mod build;
+#[cfg(test)]
+mod check_cases;
+mod citeproc;
+mod citestep;
+#[cfg(test)]
+mod cli_cases;
+mod cli_json;
+mod cli_json_known;
+mod collation;
+mod config;
 mod handoff;
 mod i18n;
+mod lint;
 mod markdown;
 mod prepare;
+mod preview;
+mod scaffold;
+#[cfg(test)]
+mod scaffold_cases;
 mod slidecuts;
 mod typeset;
+mod values;
+mod writing;
 
 use std::process::ExitCode;
 
@@ -26,6 +48,8 @@ enum Native {
     TypstServerProbe,
     /// Markdown to Typst on standard input/output (`markdown/`); internal, for comparing with pandoc.
     Md2Typst,
+    /// Citation formatting on standard input/output (`citestep/`); internal.
+    CiteFormat,
     /// Markdown preprocessing on standard input/output (`prepare/`); internal.
     Prepare,
     /// `prepare --probe`: which version of the prepare / deck / slide-cuts requests it reads.
@@ -36,21 +60,52 @@ enum Native {
     SlideCuts,
     /// The font families Typst sees (`typst fonts`), for `octavo doctor`; internal.
     TypstFonts,
+    /// Project settings dump (`config/`); internal.
+    ConfigDump,
+    /// Typst build without typesetting (`build/`); internal.
+    BuildTypst,
+    /// Resident preview server (`preview.rs`).
+    PreviewServer(Option<std::path::PathBuf>),
+    PreviewServerProbe,
+    /// Read-only `--json` CLI queries (`documents`, `config`, `values`, `analysis`, `checkbib`,
+    /// `migrate`; `cli_json.rs`).
+    JsonQuery(cli_json::Command),
+    /// Project and document scaffolding (`init`, `new`; `scaffold.rs`).
+    Scaffold(scaffold::Command),
 }
 
 /// Which command the arguments ask for, if this binary has it. Options before the command are
 /// left to the Python CLI (it knows which of them take a value).
 fn native(args: &[String]) -> Option<Native> {
+    let force_python = std::env::var_os(preview::FORCE_PYTHON_VAR).is_some_and(|v| !v.is_empty());
+    native_with(args, force_python)
+}
+
+fn native_with(args: &[String], force_python_preview: bool) -> Option<Native> {
     match args.first().map(String::as_str) {
         Some("--version") if args.len() == 1 => Some(Native::Version),
         Some("typst-server") if args.len() == 1 => Some(Native::TypstServer),
         Some("typst-server") if args.len() == 2 && args[1] == "--probe" => Some(Native::TypstServerProbe),
         Some("md2typst") => Some(Native::Md2Typst),
+        Some("cite-format") => Some(Native::CiteFormat),
         Some("prepare") if args.len() == 2 && args[1] == "--probe" => Some(Native::PrepareProbe),
         Some("prepare") => Some(Native::Prepare),
         Some("deck") => Some(Native::Deck),
         Some("slide-cuts") => Some(Native::SlideCuts),
         Some("typst-fonts") if args.len() == 1 => Some(Native::TypstFonts),
+        Some("config-dump") => Some(Native::ConfigDump),
+        Some("build-typst") => Some(Native::BuildTypst),
+        Some("preview-server") if !force_python_preview => {
+            if args.len() == 2 && args[1] == "--probe" {
+                Some(Native::PreviewServerProbe)
+            } else {
+                preview::parse_args(&args[1..]).map(Native::PreviewServer)
+            }
+        }
+        Some("documents" | "config" | "values" | "check" | "lint" | "analysis" | "checkbib" | "migrate") => {
+            cli_json::parse_args(args).map(Native::JsonQuery)
+        }
+        Some("init" | "new") => scaffold::parse_args(args).map(Native::Scaffold),
         _ => None,
     }
 }
@@ -69,6 +124,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Some(Native::Md2Typst) => markdown::command(&args[1..]),
+        Some(Native::CiteFormat) => citestep::command(&args[1..]),
         Some(Native::PrepareProbe) => {
             println!("{}", prepare::PROBE);
             ExitCode::SUCCESS
@@ -77,6 +133,34 @@ fn main() -> ExitCode {
         Some(Native::Deck) => prepare::deck::command(),
         Some(Native::SlideCuts) => slidecuts::command(),
         Some(Native::TypstFonts) => typeset::list_fonts(),
+        Some(Native::ConfigDump) => config::command(&args[1..]),
+        Some(Native::BuildTypst) => build::command(&args[1..]),
+        Some(Native::PreviewServer(cfg)) => preview::serve(cfg),
+        Some(Native::PreviewServerProbe) => {
+            println!("{}", preview::PROBE);
+            ExitCode::SUCCESS
+        }
+        Some(Native::JsonQuery(ref cmd)) => match cli_json::run(cmd) {
+            Ok((out, code)) => {
+                print!("{out}");
+                code
+            }
+            Err(why) => {
+                // OCTAVO_RUST_WHY=1 says why the Rust octavo handed the command to Python
+                if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
+                    eprintln!("octavo (rust): handed to Python: {why}");
+                }
+                handoff::run(&args)
+            }
+        },
+        Some(Native::Scaffold(ref cmd)) => match scaffold::run(cmd) {
+            Ok(out) => {
+                print!("{}", out.stdout);
+                eprint!("{}", out.stderr);
+                ExitCode::from(out.code)
+            }
+            Err(_) => handoff::run(&args),
+        },
         None => handoff::run(&args),
     }
 }
@@ -97,10 +181,171 @@ mod tests {
         assert_eq!(native(&v(&[])), None);
         assert_eq!(native(&v(&["typst-server"])), Some(Native::TypstServer));
         assert_eq!(native(&v(&["typst-server", "--probe"])), Some(Native::TypstServerProbe));
+        assert_eq!(native(&v(&["cite-format", "--probe"])), Some(Native::CiteFormat));
+        assert_eq!(
+            native(&v(&["cite-format", "/tmp", "--", "-t", "typst-citations"])),
+            Some(Native::CiteFormat)
+        );
         assert_eq!(native(&v(&["prepare"])), Some(Native::Prepare));
         assert_eq!(native(&v(&["prepare", "--probe"])), Some(Native::PrepareProbe));
         assert_eq!(native(&v(&["deck"])), Some(Native::Deck));
         assert_eq!(native(&v(&["slide-cuts"])), Some(Native::SlideCuts));
         assert_eq!(native(&v(&["typst-fonts"])), Some(Native::TypstFonts));
+        assert_eq!(native(&v(&["config-dump", "octavo.toml"])), Some(Native::ConfigDump));
+        assert_eq!(
+            native(&v(&["build-typst", "octavo.toml", "paper", "typst"])),
+            Some(Native::BuildTypst)
+        );
+        assert_eq!(
+            native_with(&v(&["preview-server"]), false),
+            Some(Native::PreviewServer(None))
+        );
+        assert_eq!(
+            native_with(&v(&["preview-server", "--config", "octavo.toml"]), false),
+            Some(Native::PreviewServer(Some(std::path::PathBuf::from("octavo.toml"))))
+        );
+        assert_eq!(
+            native_with(&v(&["preview-server", "-c", "sub"]), false),
+            Some(Native::PreviewServer(Some(std::path::PathBuf::from("sub"))))
+        );
+        assert_eq!(
+            native_with(&v(&["preview-server", "--probe"]), false),
+            Some(Native::PreviewServerProbe)
+        );
+        assert_eq!(native_with(&v(&["preview-server", "--help"]), false), None);
+        assert_eq!(native_with(&v(&["preview-server"]), true), None);
+        assert_eq!(native_with(&v(&["preview-server", "--probe"]), true), None);
+        assert_eq!(
+            native(&v(&["documents", "--json"])),
+            Some(Native::JsonQuery(cli_json::Command::Documents { config: None }))
+        );
+        assert_eq!(native(&v(&["documents"])), None);
+        assert_eq!(
+            native(&v(&["config", "--doc", "paper", "--json"])),
+            Some(Native::JsonQuery(cli_json::Command::Config {
+                config: None,
+                doc: Some("paper".into()),
+            }))
+        );
+        assert_eq!(native(&v(&["config", "set", "lang", "en", "--json"])), None);
+        assert_eq!(
+            native(&v(&["values", "-c", "sub", "--json"])),
+            Some(Native::JsonQuery(cli_json::Command::Values {
+                config: Some(std::path::PathBuf::from("sub")),
+            }))
+        );
+        assert_eq!(native(&v(&["values", "--diff", "--json"])), None);
+        assert_eq!(
+            native(&v(&["analysis", "--json"])),
+            Some(Native::JsonQuery(cli_json::Command::Analysis { config: None }))
+        );
+        assert_eq!(
+            native(&v(&["analysis", "status", "-c", "sub", "--json"])),
+            Some(Native::JsonQuery(cli_json::Command::Analysis {
+                config: Some(std::path::PathBuf::from("sub")),
+            }))
+        );
+        assert_eq!(native(&v(&["analysis", "run", "--json"])), None);
+        assert_eq!(native(&v(&["analysis", "prose", "a.qmd", "--json"])), None);
+        assert_eq!(native(&v(&["analysis", "missing", "--json"])), None);
+        assert_eq!(native(&v(&["analysis", "install", "--json"])), None);
+        assert_eq!(native(&v(&["analysis", "mark-fresh", "a.qmd", "--json"])), None);
+        assert_eq!(
+            native(&v(&["checkbib", "--json"])),
+            Some(Native::JsonQuery(cli_json::Command::Checkbib { config: None }))
+        );
+        assert_eq!(
+            native(&v(&["checkbib", "--list", "--unused", "--config", "p", "--json"])),
+            Some(Native::JsonQuery(cli_json::Command::Checkbib {
+                config: Some(std::path::PathBuf::from("p")),
+            }))
+        );
+        assert_eq!(
+            native(&v(&["checkbib"])),
+            Some(Native::JsonQuery(cli_json::Command::CheckbibText {
+                config: None,
+                list: false,
+                unused: false,
+            }))
+        );
+        assert_eq!(
+            native(&v(&["check"])),
+            Some(Native::JsonQuery(cli_json::Command::Check {
+                config: None,
+                strict: false,
+                verbose: false,
+                anonymous: false,
+            }))
+        );
+        assert_eq!(
+            native(&v(&["check", "--strict", "-v", "--anonymous", "--json", "-c", "sub"])),
+            Some(Native::JsonQuery(cli_json::Command::Check {
+                config: Some(std::path::PathBuf::from("sub")),
+                strict: true,
+                verbose: true,
+                anonymous: true,
+            }))
+        );
+        assert_eq!(native(&v(&["check", "unknown"])), None);
+        assert_eq!(
+            native(&v(&["check", "cites", "--list", "--unused"])),
+            Some(Native::JsonQuery(cli_json::Command::CheckbibText {
+                config: None,
+                list: true,
+                unused: true,
+            }))
+        );
+        assert_eq!(native(&v(&["check", "cites", "--json"])), None);
+        assert_eq!(
+            native(&v(&["check", "lint", "-c", "p"])),
+            Some(Native::JsonQuery(cli_json::Command::LintText {
+                config: Some(std::path::PathBuf::from("p")),
+            }))
+        );
+        assert_eq!(native(&v(&["check", "lint", "--json"])), None);
+        assert_eq!(native(&v(&["check", "lint", "--unused"])), None);
+        assert_eq!(native(&v(&["lint"])), Some(Native::JsonQuery(cli_json::Command::LintText { config: None })));
+        assert_eq!(native(&v(&["lint", "--json"])), None);
+        assert_eq!(
+            native(&v(&["migrate", "--json"])),
+            Some(Native::JsonQuery(cli_json::Command::Migrate { config: None }))
+        );
+        assert_eq!(
+            native(&v(&["migrate", "-c", "sub", "--json"])),
+            Some(Native::JsonQuery(cli_json::Command::Migrate {
+                config: Some(std::path::PathBuf::from("sub")),
+            }))
+        );
+        assert_eq!(native(&v(&["migrate", "--docs", "--json"])), None);
+        assert_eq!(native(&v(&["migrate", "--rules"])), None);
+        assert_eq!(
+            native(&v(&["init", "proj", "--lang", "en"])),
+            Some(Native::Scaffold(scaffold::Command::Init {
+                dir: std::path::PathBuf::from("proj"),
+                lang: "en".into(),
+                with_parts: None,
+                all: false,
+                example: false,
+                engine: "r".into(),
+                force: false,
+            }))
+        );
+        assert_eq!(native(&v(&["init", "proj", "--env"])), None);
+        assert_eq!(
+            native(&v(&["new", "paper", "p1", "--json"])),
+            Some(Native::Scaffold(scaffold::Command::New {
+                config: None,
+                kind: "paper".into(),
+                name: "p1".into(),
+                example: false,
+                appendix: false,
+                tex: false,
+                lang: None,
+                engine: "r".into(),
+                json: true,
+                force: false,
+            }))
+        );
+        assert_eq!(native(&v(&["new", "analysis", "a1", "--env"])), None);
     }
 }

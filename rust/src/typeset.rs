@@ -631,6 +631,32 @@ pub fn doc_for<'a>(docs: &'a mut HashMap<Key, Doc>, req: &Request, fonts: &Arc<F
     Ok(docs.get_mut(&key).expect("just made"))
 }
 
+/// Compile (or reuse cached layout) in `docs`, returning the `Answer` as `typst-server` does.
+pub fn compile_in(
+    docs: &mut HashMap<Key, Doc>,
+    req: &Request,
+    fonts: &Arc<FontStore>,
+) -> Answer {
+    let doc = match doc_for(docs, req, fonts) {
+        Ok(d) => d,
+        Err(e) => {
+            return Answer {
+                id: req.id.clone(),
+                ok: false,
+                changed: false,
+                output: format!("error: {e}\n"),
+                pages: 0,
+                seconds: 0.0,
+                marks: None,
+            };
+        }
+    };
+    if let Some(ref cwd) = req.cwd {
+        doc.cwd = cwd.clone();
+    }
+    doc.compile(req)
+}
+
 pub fn serve() -> std::process::ExitCode {
     let fonts = Arc::new(fonts());
     let mut docs: HashMap<Key, Doc> = HashMap::new();

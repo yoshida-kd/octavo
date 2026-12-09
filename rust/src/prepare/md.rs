@@ -45,23 +45,23 @@ static ANY_HEADING: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^(?P<hash>#{1,6})[ 　]+(?P<title>.*?)[ 　]*(?:\{(?P<attr>[^}]*)\})?[ 　]*$")
         .unwrap()
 });
-static FENCE_LINE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\s*(```|~~~)").unwrap());
+pub(crate) static FENCE_LINE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\s*(```|~~~)").unwrap());
 static SETEXT_UNDER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\s*(?:-+|=+)\s*$").unwrap());
 static ATX_START: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^#{1,6}[ \t]").unwrap());
 
 static SESSION_OPEN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^:{3,}\s*\{(?P<attr>(?:[^}]*\s)?\.session(?:\s[^}]*)?)\}\s*$").unwrap()
 });
-static SESSION_LINE: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static SESSION_LINE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^\s*\\session\{(?P<title>[^}]*)\}\s*(?:\{(?P<attr>[^}]*)\})?\s*$").unwrap()
 });
 static SESSION_ID: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?:^|\s)#([\w.:-]+)").unwrap());
-static DIV_OPEN: LazyLock<Regex> =
+pub(crate) static DIV_OPEN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(:{3,})\s*(?:\{([^}]*)\}|([A-Za-z][\w.-]*))\s*$").unwrap());
-static DIV_CLOSE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^:{3,}\s*$").unwrap());
+pub(crate) static DIV_CLOSE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^:{3,}\s*$").unwrap());
 
-static NEWPAGE: LazyLock<Regex> =
+pub(crate) static NEWPAGE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^\s*\\(?:newpage|clearpage)\s*$").unwrap());
 
 static SLIDE_MARK: LazyLock<Regex> = LazyLock::new(|| {
@@ -71,15 +71,15 @@ static NO_TITLE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?:^|\s)\.no-title(?:\s|$)").unwrap());
 static SAME_SLIDE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?:^|\s)\.same-slide(?:\s|$)").unwrap());
-static NEWSLIDE: LazyLock<Regex> =
+pub(crate) static NEWSLIDE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^\s*\\newslide(?:\{(?P<title>[^}]*)\})?\s*$").unwrap());
 static DEEPER_HEADING: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(#{1,6})([ 　].*)$").unwrap());
 
-static ONLY: LazyLock<Regex> =
+pub(crate) static ONLY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(?:only-(.+)|(.+)-only)$").unwrap());
-static NOT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(?:no|not)-(.+)$").unwrap());
-static SPAN: LazyLock<FancyRegex> = LazyLock::new(|| {
+pub(crate) static NOT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(?:no|not)-(.+)$").unwrap());
+pub(crate) static SPAN: LazyLock<FancyRegex> = LazyLock::new(|| {
     FancyRegex::new(r"(?<![!\]\\])\[((?:[^\[\]\n]|\[[^\[\]\n]*\])*)\]\{([^{}\n]*)\}").unwrap()
 });
 static CLASS_TOKEN: LazyLock<Regex> =
@@ -551,6 +551,26 @@ pub fn sections(body: &str) -> (String, Vec<Section>, Vec<usize>) {
     }
     let out = parts.into_iter().map(|(k, t, b, a)| (k, t, b.join("\n"), a)).collect();
     (head.join("\n"), out, at)
+}
+
+/// `md.section_spans`: `(key, title, start_line, end_line)` — 1-based line numbers in the original
+/// manuscript, shifted by front matter and excluding a trailing References section.
+pub fn section_spans(md: &str) -> Vec<(String, String, usize, usize)> {
+    let (_, body) = split_front_matter(md);
+    let offset = md[..md.len() - body.len()].matches('\n').count();
+    let (_, parts, at) = sections(&body);
+    let kept_str = drop_references(&body);
+    let mut kept: Vec<&str> = kept_str.split('\n').collect();
+    if kept.len() > 1 && kept.last() == Some(&"") {
+        kept.pop();
+    }
+    let last = kept.len() - 1;
+    let mut out = Vec::with_capacity(parts.len());
+    for (i, (key, title, _, _)) in parts.into_iter().enumerate() {
+        let end = if i + 1 < at.len() { at[i + 1] - 1 } else { last };
+        out.push((key, title.unwrap_or_default(), offset + at[i] + 1, offset + end + 1));
+    }
+    out
 }
 
 /// `md.section_part`: one session's manuscript (its title block first), None if no such session.
@@ -1066,11 +1086,16 @@ pub fn rebase_links(md: &str, src_dir: &Path, out_dir: &Path) -> String {
 
 // ---------------------------------------------------------------- conditional blocks and spans
 
-fn is_condition(c: &str) -> bool {
+/// `mdlib.one_line_mark`: a line written as `\newslide`, `\newpage` or `\session{…}`.
+pub(crate) fn one_line_mark(line: &str) -> bool {
+    NEWSLIDE.is_match(line) || NEWPAGE.is_match(line) || SESSION_LINE.is_match(line)
+}
+
+pub(crate) fn is_condition(c: &str) -> bool {
     !NOT_CONDITIONS.contains(&c) && (ONLY.is_match(c) || NOT.is_match(c))
 }
 
-fn classes<'a>(attr: Option<&'a str>, bare: Option<&'a str>) -> Vec<&'a str> {
+pub(crate) fn classes<'a>(attr: Option<&'a str>, bare: Option<&'a str>) -> Vec<&'a str> {
     if let Some(b) = bare
         && !b.is_empty()
     {
@@ -1549,6 +1574,98 @@ pub fn drop_output_macros(text: &str, macros: &[&str]) -> String {
 /// Strip HTML comments (`<!-- ... -->`).
 pub fn strip_comments(md: &str) -> String {
     COMMENT.replace_all(md, "").into_owned()
+}
+
+/// Byte offset immediately after leading YAML front matter, if present (`FRONT_MATTER.match`).
+pub fn front_matter_end(md: &str) -> Option<usize> {
+    FRONT_MATTER.find(md).map(|m| m.end())
+}
+
+static CJK_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"[\u{3000}-\u{30ff}\u{3400}-\u{4dbf}\u{4e00}-\u{9fff}\u{ff00}-\u{ffef}]").unwrap());
+static FOOTNOTE_DEF_START: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^\[\^[^\]\s]+\]:").unwrap());
+static INLINE_FOOTNOTE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\^\[(?:[^\[\]]|\[[^\[\]]*\])*\]").unwrap());
+static FOOTNOTE_REF: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\[\^[^\]\s]+\]").unwrap());
+static PROSE_ATTR: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\{[#.][^}\n]*\}").unwrap());
+static PROSE_LINK: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(!?\[[^\]\n]*\])\([^)\n]*\)").unwrap());
+static PROSE_BRACKET: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"!?\[([^\]\n]*)\]").unwrap());
+static WORD_PUNCT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[*_>#`]").unwrap());
+
+/// `md.has_cjk`.
+pub fn has_cjk(text: &str) -> bool {
+    CJK_RE.is_match(text)
+}
+
+/// `md.cjk_lines`.
+pub fn cjk_lines(text: &str) -> Vec<String> {
+    text.split('\n')
+        .filter(|l| CJK_RE.is_match(l))
+        .map(|l| {
+            let joined = py_split_ws(l).join(" ");
+            joined.chars().take(70).collect()
+        })
+        .collect()
+}
+
+/// `md.drop_footnotes`.
+pub fn drop_footnotes(md: &str) -> String {
+    let mut out: Vec<&str> = Vec::new();
+    let mut skip = false;
+    for line in md.split('\n') {
+        if FOOTNOTE_DEF_START.is_match(line) {
+            skip = true;
+            continue;
+        }
+        if skip && (line.starts_with("    ") || line.starts_with('\t') || py_strip(line).is_empty()) {
+            if !py_strip(line).is_empty() {
+                continue;
+            }
+            skip = false;
+        } else {
+            skip = false;
+        }
+        out.push(line);
+    }
+    let md = out.join("\n");
+    let md = INLINE_FOOTNOTE.replace_all(&md, "");
+    FOOTNOTE_REF.replace_all(&md, "").into_owned()
+}
+
+/// `md._prose`.
+fn prose(md: &str) -> String {
+    let md = strip_comments(md);
+    let md = PROSE_ATTR.replace_all(&md, "");
+    let md = PROSE_LINK.replace_all(&md, "$1");
+    PROSE_BRACKET.replace_all(&md, "$1").into_owned()
+}
+
+/// `md.word_count`: (words excluding pipe-table lines, words including all lines).
+pub fn word_count(md: &str) -> (usize, usize) {
+    let md = prose(md);
+    let wc = |t: &str| {
+        let s = WORD_PUNCT.replace_all(t, " ");
+        py_split_ws(&s).len()
+    };
+    let excl_text: String = md
+        .split('\n')
+        .filter(|l| !py_strip(l).starts_with('|'))
+        .collect::<Vec<_>>()
+        .join("\n");
+    (wc(&excl_text), wc(&md))
+}
+
+/// `md.char_count`: character count excluding whitespace and Markdown punctuation.
+pub fn char_count(md: &str) -> usize {
+    prose(md)
+        .chars()
+        .filter(|&c| !is_py_ws(c) && !matches!(c, '*' | '_' | '>' | '#' | '`' | '|'))
+        .count()
 }
 
 #[cfg(test)]

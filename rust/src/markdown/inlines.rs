@@ -84,10 +84,12 @@ pub fn east_asian_breaks(v: &mut Vec<Inline>) {
 fn children(il: &mut Inline) -> Option<&mut Vec<Inline>> {
     match il {
         Inline::Emph(x)
+        | Inline::Underline(x)
         | Inline::Strong(x)
         | Inline::Strikeout(x)
         | Inline::Superscript(x)
         | Inline::Subscript(x)
+        | Inline::SmallCaps(x)
         | Inline::Quoted(_, x)
         | Inline::Span(_, x)
         | Inline::Link(_, x, _, _)
@@ -102,10 +104,12 @@ fn edge(il: &Inline, last: bool) -> Option<char> {
     match il {
         Inline::Str(t) | Inline::Code(_, t) => pick(t),
         Inline::Emph(x)
+        | Inline::Underline(x)
         | Inline::Strong(x)
         | Inline::Strikeout(x)
         | Inline::Superscript(x)
         | Inline::Subscript(x)
+        | Inline::SmallCaps(x)
         | Inline::Span(_, x)
         | Inline::Link(_, x, _, _)
         | Inline::Cite(_, x) => {
@@ -662,25 +666,35 @@ impl P<'_, '_> {
         }
         let (key, j) = self.cite_key(i, to)?;
         let mut content = vec![Inline::Str(format!("@{key}"))];
-        let mut suffix = vec![];
+        let mut cites = vec![Citation {
+            id: key,
+            prefix: vec![],
+            suffix: vec![],
+            mode: CiteMode::AuthorInText,
+        }];
         let mut end = j;
-        // a locator after it: `@key [p. 3]`
+        // a locator or bracketed continuation after it: `@key [p. 3]` or `@key [see @other]`
         let mut k = j;
         while k < to && self.c[k] == ' ' {
             k += 1;
         }
         if self.at(k) == Some('[')
             && let Some(e) = self.matching(k, to, '[', ']')
-            && !self.c[k + 1..e].contains(&'@')
             && !matches!(self.at(e + 1), Some('(' | '{' | '['))
         {
-            suffix = normalize(self.run(k + 1, e));
-            content.push(Inline::Space);
-            content.extend(words(&self.sub(k, e + 1)));
-            end = e + 1;
+            if !self.c[k + 1..e].contains(&'@') {
+                cites[0].suffix = normalize(self.run(k + 1, e));
+                content.push(Inline::Space);
+                content.extend(words(&self.sub(k, e + 1)));
+                end = e + 1;
+            } else if let Some(Inline::Cite(more, _)) = self.bracket_cite(k, e) {
+                cites.extend(more);
+                content.push(Inline::Space);
+                content.extend(words(&self.sub(k, e + 1)));
+                end = e + 1;
+            }
         }
-        let cite = Citation { id: key, prefix: vec![], suffix, mode: CiteMode::AuthorInText };
-        Some((vec![Inline::Cite(vec![cite], content)], end))
+        Some((vec![Inline::Cite(cites, content)], end))
     }
 
     fn bracket(&mut self, i: usize, to: usize, image: bool) -> Option<(Vec<Inline>, usize)> {
@@ -787,9 +801,9 @@ impl P<'_, '_> {
             let suppress = at > pstart && self.c[at - 1] == '-';
             let pre_end = if suppress { at - 1 } else { at };
             let prefix = normalize(self.run(pstart, pre_end));
-            let mut suffix = normalize(self.run(kend, pend));
-            if matches!(suffix.first(), Some(Inline::Str(s)) if s == ",") {
-                suffix.remove(0);
+            let mut suffix = normalize_kept(self.run(kend, pend));
+            while matches!(suffix.last(), Some(Inline::Space | Inline::SoftBreak)) {
+                suffix.pop();
             }
             cites.push(Citation {
                 id: key,

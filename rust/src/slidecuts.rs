@@ -511,14 +511,78 @@ fn cuts(doc: &mut Doc, base: &Request, r: &CutRequest) -> Value {
 }
 
 fn precut(r: &PrecutRequest) -> Value {
-    let Some(deck) = Deck::parse(&r.typ, &r.root, &r.text) else {
-        return json!({"ok": true, "text": r.text, "used": [], "done": []});
+    let (text, used, done) = precut_text(&r.typ, &r.root, &r.cont, &r.text);
+    json!({"ok": true, "text": text, "used": used, "done": done})
+}
+
+/// Apply remembered slide cuts to `text` in-process (same as `apply_remembered_cuts`).
+pub fn precut_text(typ: &Path, root: &Path, cont: &str, text: &str) -> (String, Vec<String>, Vec<String>) {
+    let Some(deck) = Deck::parse(typ, root, text) else {
+        return (text.to_string(), Vec::new(), Vec::new());
     };
     if deck.cuts.is_empty() {
-        return json!({"ok": true, "text": r.text, "used": [], "done": []});
+        return (text.to_string(), Vec::new(), Vec::new());
     }
-    let (lines, used, done) = deck.apply(r.text.split('\n').map(str::to_string).collect(), &r.cont);
-    json!({"ok": true, "text": lines.join("\n"), "used": used, "done": done})
+    let (lines, used, done) = deck.apply(text.split('\n').map(str::to_string).collect(), cont);
+    (lines.join("\n"), used, done)
+}
+
+/// Result of running `run_cuts` in-process.
+pub struct CutOutcome {
+    pub done: Vec<String>,
+    pub left: Option<Vec<Over>>,
+}
+
+/// Run `continue_overflow` in-process, writing the memo and updated deck (and recompiling if
+/// `compile_after` is true), mirroring `cuts`.
+pub fn run_cuts(
+    r: &CutRequest,
+    fonts: &Arc<FontStore>,
+    docs: &mut HashMap<Key, Doc>,
+) -> Result<CutOutcome, String> {
+    let text = read_text(&r.typ).map_err(|e| format!("{}: {e}", r.typ.display()))?;
+    let doc_req = Request { root: r.root.clone(), main: r.typ.clone(), ..Default::default() };
+    let doc = crate::typeset::doc_for(docs, &doc_req, fonts)?;
+    let mut m = InDoc { doc, req: doc_req };
+    let out = continue_overflow(&mut m, &r.typ, &r.root, &text, &r.cont, r.pre.as_ref(), 30);
+    let memo = memo_path(&r.typ);
+    if Deck::parse(&r.typ, &r.root, &text).is_some() {
+        let _ = if out.memo.is_empty() {
+            std::fs::remove_file(&memo).or(Ok(()))
+        } else {
+            std::fs::write(&memo, memo_json(&out.memo))
+        };
+    }
+    if let Some(t) = &out.text {
+        let _ = put_text(&r.typ, t);
+        if r.compile_after {
+            let req = Request {
+                root: r.root.clone(),
+                main: r.typ.clone(),
+                pdf: Some(r.typ.with_extension("pdf")),
+                force: true,
+                ..Default::default()
+            };
+            m.doc.compile(&req);
+        }
+    }
+    Ok(CutOutcome { done: out.done, left: out.left })
+}
+
+/// Read overflowing slides from a compiled document's marks (`overflowing_slides`).
+pub fn overflowing_from_marks(marks: &Map<String, Value>) -> Vec<Over> {
+    let list = |l: &str| marks.get(l).and_then(Value::as_array).cloned().unwrap_or_default();
+    let starts = list("octavo-slide-start");
+    let last = list("octavo-deck-end").last().and_then(|m| m["page"].as_i64()).unwrap_or(0);
+    let page = |v: &Value| v["page"].as_i64().unwrap_or(0);
+    let mut out = Vec::new();
+    for (i, s) in starts.iter().enumerate() {
+        let end = starts.get(i + 1).map_or(last, |n| page(n) - 1);
+        if end > page(s) {
+            out.push((py_strip(&plain_text(&s["value"])).to_string(), page(s), end - page(s) + 1));
+        }
+    }
+    out
 }
 
 /// The answer to a `cuts` / `precut` request, with the kept documents.

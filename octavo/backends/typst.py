@@ -19,7 +19,7 @@ import os
 import re
 from pathlib import Path
 
-from .. import pandocrun
+from .. import mdconvert, pandocrun
 from .. import crossref as xref
 from .base import Backend, Ctx, missing_table
 from ..i18n import t, tag
@@ -51,8 +51,10 @@ class TypstBackend(Backend):
         （citations 拡張が既定で有効）。それだと CSL の書式が捨てられ、main.typ に
         書誌がないので typst compile が止まる。CSL で組むときは切る。
         """
-        if self.uses_citeproc(ctx) and 'citations' in pandocrun.writer_extensions('typst'):
-            return 'typst-citations'
+        if self.uses_citeproc(ctx):
+            exts = pandocrun.writer_extensions('typst')
+            if 'citations' in exts or (not exts and mdconvert.binary() is not None):
+                return 'typst-citations'
         return 'typst'
 
     def pandoc_args(self, ctx: Ctx) -> list:

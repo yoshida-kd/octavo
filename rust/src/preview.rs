@@ -1,0 +1,1778 @@
+//! `octavo preview-server`: resident preview server in Rust (ported from
+//! `octavo/preview_server.py`, `octavo/build.py`, and the Typst backends).
+//!
+//! Reads one JSON request per line on stdin and writes one JSON answer per line on stdout:
+//!
+//! ```text
+//! {"id": 1, "doc": "<name>", "to": "<target>"}
+//!   -> {"id": 1, "ok": ..., "results": [...]}
+//!   -> later (if a post-typeset step rewrote the .typ): {"event": "updated", "id": 1, "compiled": "<pdf>"}
+//! {"quit": true} or EOF -> stop any fallback child and exit 0
+//! ```
+//!
+//! Typst targets (`typst`, `typst-slides`, `typst-slides-handout`, `typst-notes`) are built with
+//! `crate::build` and typeset in-process with `crate::typeset` (keeping one `Doc` per document as
+//! `typst-server` does). Any request Rust cannot answer identically (non-Typst targets,
+//! `typst-poster`, stale `figures/*.typ` or `tables/*.csv`, or any config/build refusal) is
+//! transparently relayed to a lazily-started Python `preview-server` child with
+//! `OCTAVO_PREVIEW_PYTHON=1`.
+
+use std::collections::{HashMap, HashSet};
+use std::fs;
+use std::io::{BufRead, BufReader, Stdout, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, ChildStdin, ExitCode};
+use std::sync::{Arc, Mutex, mpsc};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant, SystemTime};
+
+use fancy_regex::Regex as FancyRegex;
+use serde_json::{Map, Value, json};
+use typst_kit::fonts::FontStore;
+
+use crate::build::{self, BuildRefused, CompileInfo};
+use crate::config::{self, BackendAttrs, Config, Document, py_resolve};
+use crate::handoff;
+use crate::prepare::{deck, md};
+use crate::prepare::preprocess::{py_strip, py_truthy};
+use crate::slidecuts::{self, CutRequest};
+use crate::typeset::{self, Doc, Export, Key, Request};
+
+/// Printed by `octavo preview-server --probe`.
+pub const PROBE: &str = "octavo preview-server 1";
+
+/// Env var that disables the native Rust preview server and hands off to Python.
+pub const FORCE_PYTHON_VAR: &str = "OCTAVO_PREVIEW_PYTHON";
+
+/// Idle time before running deferred idle jobs (seconds; matches `preview_server.IDLE`).
+const IDLE_SECS: f64 = 1.5;
+
+/// Quiet time before releasing cached Typst worlds (seconds; matches `preview_server.REST`).
+const REST_SECS: u64 = 600;
+
+/// Parse `preview-server` CLI arguments (`--config` / `-c`, matching `cli.py::with_config`).
+/// Returns `None` for `--help`, unknown flags, missing option values, or positional arguments
+/// (so `main.rs` hands them off to Python's argparse).
+pub fn parse_args(args: &[String]) -> Option<Option<PathBuf>> {
+    let mut config: Option<PathBuf> = None;
+    let mut i = 0;
+    while i < args.len() {
+        let a = args[i].as_str();
+        if a == "--config" || a == "-c" {
+            let val = args.get(i + 1)?;
+            config = Some(PathBuf::from(val));
+            i += 2;
+        } else if let Some(val) = a.strip_prefix("--config=") {
+            config = Some(PathBuf::from(val));
+            i += 1;
+        } else if let Some(val) = a.strip_prefix("-c")
+            && !val.is_empty()
+        {
+            config = Some(PathBuf::from(val));
+            i += 1;
+        } else {
+            return None;
+        }
+    }
+    Some(config)
+}
+
+// ---------------------------------------------------------------- diagrams & tables staleness
+
+/// Check whether `octavo/diagrams.py::stale` would remake any `figures/*.typ`.
+pub fn diagrams_stale(cfg: &Config) -> bool {
+    let Some(src_dir) = cfg.values.get("figure_src_dir").and_then(Value::as_str) else {
+        return false;
+    };
+    let Some(out_dir) = cfg.values.get("figure_dir").and_then(Value::as_str) else {
+        return false;
+    };
+    let src_dir = Path::new(src_dir);
+    let out_dir = Path::new(out_dir);
+    if !src_dir.is_dir() {
+        return false;
+    }
+    let Ok(entries) = fs::read_dir(src_dir) else {
+        return false;
+    };
+
+    let mut shared: Option<SystemTime> = None;
+    let mut sources: Vec<PathBuf> = Vec::new();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        if !name.ends_with(".typ") {
+            continue;
+        }
+        if name.starts_with('_') {
+            if let Ok(m) = fs::metadata(&path).and_then(|m| m.modified()) {
+                shared = Some(match shared {
+                    Some(prev) if prev > m => prev,
+                    _ => m,
+                });
+            }
+        } else if !name.starts_with('.') {
+            sources.push(path);
+        }
+    }
+    sources.sort();
+
+    for src in sources {
+        let Ok(src_mtime) = fs::metadata(&src).and_then(|m| m.modified()) else {
+            return true;
+        };
+        let newest = match shared {
+            Some(s) if s > src_mtime => s,
+            _ => src_mtime,
+        };
+        let stem = src
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        for ext in [".pdf", ".png"] {
+            let out = out_dir.join(format!("{stem}{ext}"));
+            let Ok(om) = fs::metadata(&out).and_then(|m| m.modified()) else {
+                return true;
+            };
+            if om < newest {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Check whether `octavo/handtables.py::conflicts` or `stale` would run on any `tables/*.csv`.
+pub fn tables_need_work(cfg: &Config) -> bool {
+    let Some(src_dir) = cfg.values.get("table_src_dir").and_then(Value::as_str) else {
+        return false;
+    };
+    let Some(out_dir) = cfg.values.get("table_dir").and_then(Value::as_str) else {
+        return false;
+    };
+    let src_dir = Path::new(src_dir);
+    let out_dir = Path::new(out_dir);
+    if !src_dir.is_dir() {
+        return false;
+    }
+    let Ok(entries) = fs::read_dir(src_dir) else {
+        return false;
+    };
+
+    let mut sources: Vec<PathBuf> = Vec::new();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        if name.ends_with(".csv") && !name.starts_with('_') && !name.starts_with('.') {
+            sources.push(path);
+        }
+    }
+    sources.sort();
+
+    for src in sources {
+        let stem = src
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let outs = [
+            out_dir.join(format!("{stem}.typ")),
+            out_dir.join(format!("{stem}.tex")),
+            out_dir.join(format!("{stem}.md")),
+        ];
+        // handtables.conflicts
+        for o in &outs {
+            if o.exists() && is_foreign_table(o) {
+                return true;
+            }
+        }
+        // handtables.stale
+        let Ok(src_mtime) = fs::metadata(&src).and_then(|m| m.modified()) else {
+            return true;
+        };
+        for o in &outs {
+            let Ok(om) = fs::metadata(o).and_then(|m| m.modified()) else {
+                return true;
+            };
+            if om < src_mtime {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Port of `octavo/handtables.py::_foreign`.
+fn is_foreign_table(path: &Path) -> bool {
+    let Ok(text) = fs::read_to_string(path) else {
+        return false;
+    };
+    let first = text.split('\n').next().unwrap_or("");
+    !first.contains("octavo build") && !first.contains("octavo:placeholder")
+}
+
+// ---------------------------------------------------------------- lecture session helpers
+
+/// Port of `octavo/build.py::empty_sessions`.
+pub fn empty_sessions(doc: &Document) -> HashSet<String> {
+    let Ok(text) = build::read_md(&doc.src) else {
+        return HashSet::new();
+    };
+    let (_, parts, _) = md::sections(&text);
+    parts
+        .into_iter()
+        .filter(|(_, _, body, _)| py_strip(&md::strip_comments(body)).is_empty())
+        .map(|(key, _, _, _)| key)
+        .collect()
+}
+
+/// Port of `octavo/build.py::unmarked_sessions`.
+pub fn unmarked_sessions(doc: &Document, mark: &str) -> HashSet<String> {
+    let Ok(text) = build::read_md(&doc.src) else {
+        return HashSet::new();
+    };
+    let pat = format!(r"\.{}(?![\w-])", regex::escape(mark));
+    let Ok(rx) = FancyRegex::new(&pat) else {
+        return HashSet::new();
+    };
+    let (_, parts, _) = md::sections(&text);
+    parts
+        .into_iter()
+        .filter(|(_, _, body, _)| !rx.is_match(body).unwrap_or(false))
+        .map(|(key, _, _, _)| key)
+        .collect()
+}
+
+/// Port of `octavo/build.py::marked_only` (returns just the mark class).
+fn marked_only(cfg: &Config, backend: &BackendAttrs) -> Option<String> {
+    let (key, mark, _) = backend.select_mark.as_ref()?;
+    if cfg.values.get(key).and_then(Value::as_str) == Some("marked") {
+        Some(mark.clone())
+    } else {
+        None
+    }
+}
+
+/// Port of `octavo/build.py::clear_old_sessions`.
+pub fn clear_old_sessions(cfg: &Config, doc: &Document, tgt: &str, built: &[String]) -> Vec<String> {
+    let Ok(out_dir) = cfg.out_dir(tgt, Some(doc)) else {
+        return Vec::new();
+    };
+    if !out_dir.is_dir() {
+        return Vec::new();
+    }
+    let Some(backend) = config::backend_attrs(tgt) else {
+        return Vec::new();
+    };
+    let others: HashSet<&str> = cfg
+        .documents
+        .iter()
+        .map(|d| d.name.as_str())
+        .filter(|&n| n != doc.name)
+        .collect();
+    let keep: HashSet<String> = built
+        .iter()
+        .map(|b| {
+            let part = b.get(doc.name.len() + 1..).unwrap_or("");
+            build::file_stem(backend, b, Some(part))
+        })
+        .collect();
+    let keep_json: HashSet<&str> = built.iter().map(String::as_str).collect();
+
+    let Ok(entries) = fs::read_dir(&out_dir) else {
+        return Vec::new();
+    };
+    let mut paths: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
+    paths.sort();
+
+    let doc_prefix = format!("{}-", doc.name);
+    let mut gone = Vec::new();
+    for f in paths {
+        let Some(fname) = f.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        let stem = fname.split('.').next().unwrap_or("");
+        // Python Path.suffix: empty for dotfiles without another dot, else ".<last>"
+        let suffix = py_suffix(fname);
+        if !matches!(suffix, ".typ" | ".pdf" | ".tex" | ".json") || !stem.starts_with(&doc_prefix) {
+            continue;
+        }
+        if let Some(base) = stem.strip_suffix("-references")
+            && keep.contains(base)
+        {
+            continue;
+        }
+        let in_keep = if suffix == ".json" {
+            keep_json.contains(stem)
+        } else {
+            keep.contains(stem)
+        };
+        if in_keep
+            || others.contains(stem)
+            || others
+                .iter()
+                .any(|o| o.len() > doc.name.len() && stem.starts_with(&format!("{o}-")))
+        {
+            continue;
+        }
+        if fs::remove_file(&f).is_ok() {
+            gone.push(fname.to_string());
+        }
+    }
+    gone
+}
+
+/// Python `Path(name).suffix` on a file name.
+fn py_suffix(name: &str) -> &str {
+    let trimmed = name.trim_start_matches('.');
+    match trimmed.rfind('.') {
+        Some(pos) => {
+            let lead = name.len() - trimmed.len();
+            &name[lead + pos..]
+        }
+        None => "",
+    }
+}
+
+// ---------------------------------------------------------------- build + compile + after_typeset
+
+#[derive(Debug, Clone)]
+struct PreviewResult {
+    doc: String,
+    target: String,
+    ok: bool,
+    outputs: Vec<PathBuf>,
+    compiled: Option<PathBuf>,
+    report: Vec<String>,
+}
+
+impl PreviewResult {
+    fn to_json(&self) -> Value {
+        json!({
+            "doc": self.doc,
+            "target": self.target,
+            "ok": self.ok,
+            "outputs": self.outputs.iter().map(|p| p.to_string_lossy().into_owned()).collect::<Vec<_>>(),
+            "compiled": self.compiled.as_ref().map(|p| p.to_string_lossy().into_owned()),
+            "report": self.report,
+        })
+    }
+}
+
+/// Deferred post-typeset job scheduled via `Server.later`.
+struct AfterJob {
+    info: CompileInfo,
+    compile_path: PathBuf,
+    final_pdf: PathBuf,
+    today: String,
+}
+
+struct PreviewState {
+    fonts: Arc<FontStore>,
+    docs: HashMap<Key, Doc>,
+    resting: bool,
+    now: Vec<(String, AfterJob)>,
+    idle: Vec<(String, AfterJob)>,
+    touched: Vec<Request>,
+}
+
+impl PreviewState {
+    fn new(fonts: Arc<FontStore>) -> Self {
+        Self {
+            fonts,
+            docs: HashMap::new(),
+            resting: true,
+            now: Vec::new(),
+            idle: Vec::new(),
+            touched: Vec::new(),
+        }
+    }
+
+    fn later(&mut self, key: String, job: AfterJob, now: bool) {
+        self.idle.retain(|(k, _)| k != &key);
+        if now {
+            self.now.push((key, job));
+        } else {
+            self.idle.push((key, job));
+        }
+    }
+
+    fn rest(&mut self) {
+        self.docs.clear();
+        comemo::evict(0);
+        self.resting = true;
+    }
+}
+
+/// Port of `octavo/build.py::compile_failure`.
+pub fn compile_failure(output: &str, limit: usize) -> String {
+    let trimmed = py_strip(output);
+    let lines: Vec<&str> = trimmed.split('\n').collect();
+    let mut blocks: Vec<Vec<&str>> = Vec::new();
+    let mut in_block = false;
+    for &line in &lines {
+        if line.starts_with("error:") {
+            blocks.push(vec![line]);
+            in_block = true;
+        } else if line.starts_with("warning:") {
+            in_block = false;
+        } else if in_block
+            && let Some(cur) = blocks.last_mut()
+        {
+            cur.push(line);
+        }
+    }
+    if blocks.is_empty() {
+        let kept: Vec<&str> = lines
+            .iter()
+            .copied()
+            .filter(|l| !l.starts_with("warning: unknown font family"))
+            .collect();
+        let src = if kept.is_empty() { &lines } else { &kept };
+        let start = src.len().saturating_sub(limit);
+        return src[start..].join("\n");
+    }
+    let out: String = blocks
+        .into_iter()
+        .map(|b| {
+            let joined = b.join("\n");
+            joined.trim_end_matches(|c: char| c.is_whitespace()).to_string()
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let out_lines: Vec<&str> = out.split('\n').collect();
+    let take = out_lines.len().min(limit * 2);
+    out_lines[..take].join("\n")
+}
+
+/// Port of `TypstBackend.compiled_pdf`.
+fn compiled_pdf(info: &CompileInfo, path: &Path) -> PathBuf {
+    if path.file_name().and_then(|n| n.to_str()) == Some("main.typ")
+        && info.appendix
+        && info.appendix_apart
+    {
+        return path.with_file_name("appendix.pdf");
+    }
+    path.with_extension("pdf")
+}
+
+/// Port of `TypstBackend.watch_output`.
+fn watch_output(info: &CompileInfo, path: &Path) -> PathBuf {
+    let pdf = compiled_pdf(info, path);
+    if info.is_handout
+        && !info.appendix
+        && info.has_inline_appendix
+        && info.cfg.values.get("appendix_separate").is_some_and(py_truthy)
+        && info
+            .cfg
+            .values
+            .get("appendix_after_references")
+            .is_some_and(py_truthy)
+    {
+        let stem = pdf
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        return pdf.with_file_name(format!("{stem}.preview.pdf"));
+    }
+    pdf
+}
+
+/// Port of `TypstBackend.compile_main`.
+fn compile_main(info: &CompileInfo) -> Option<PathBuf> {
+    let main = info.out_dir.join("main.typ");
+    main.is_file().then_some(main)
+}
+
+/// Port of `TypstBackend.next_step` / `TypstNotesBackend.next_step`.
+fn next_step(info: &CompileInfo) -> String {
+    if info.backend_name == "typst-notes" {
+        return format!(
+            "octavo build {} --to typst-notes --compile (it typesets the slides first and lays the notes under them)",
+            info.doc_name
+        );
+    }
+    if info.standalone {
+        format!(
+            "cd {} && typst compile --root {} {}",
+            info.out_dir.display(),
+            info.root_arg,
+            info.out_name
+        )
+    } else {
+        format!(
+            "cd {} && typst compile --root {} main.typ   (main.typ lives beside the manuscript)",
+            info.out_dir.display(),
+            info.root_arg
+        )
+    }
+}
+
+/// Port of `TypstBackend.compile` (pure command builder for `typst`, `typst-slides`, `typst-slides-handout`).
+fn typst_compile_cmd(info: &CompileInfo, path: &Path) -> Vec<String> {
+    let name = path
+        .file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    if name == "main.typ" && info.appendix && info.appendix_apart {
+        vec![
+            "typst".into(),
+            "compile".into(),
+            "--root".into(),
+            info.root_arg.clone(),
+            "--input".into(),
+            "octavo-part=appendix".into(),
+            name,
+            "appendix.pdf".into(),
+        ]
+    } else {
+        vec![
+            "typst".into(),
+            "compile".into(),
+            "--root".into(),
+            info.root_arg.clone(),
+            name,
+        ]
+    }
+}
+
+/// Port of `preview_server.py::typst_request`.
+fn build_typst_request(cmd: &[String], cwd: &Path, pdf: &Path) -> Result<Request, BuildRefused> {
+    let cwd_res = py_resolve(cwd).map_err(|_| BuildRefused("resolve cwd"))?;
+    let mut root = cwd_res.clone();
+    let mut inputs: HashMap<String, String> = HashMap::new();
+    let mut files: Vec<&str> = Vec::new();
+    let args = cmd.get(2..).unwrap_or(&[]);
+    let mut i = 0;
+    while i < args.len() {
+        let a = args[i].as_str();
+        if a == "--root" && i + 1 < args.len() {
+            root = py_resolve(&cwd_res.join(&args[i + 1]))
+                .map_err(|_| BuildRefused("resolve root"))?;
+            i += 2;
+        } else if a == "--input" && i + 1 < args.len() {
+            let (k, v) = args[i + 1].split_once('=').unwrap_or((&args[i + 1], ""));
+            inputs.insert(k.to_string(), v.to_string());
+            i += 2;
+        } else {
+            files.push(a);
+            i += 1;
+        }
+    }
+    let first = files.first().ok_or(BuildRefused("missing main file in cmd"))?;
+    let main = py_resolve(&cwd_res.join(first)).map_err(|_| BuildRefused("resolve main"))?;
+    let pdf_res = py_resolve(pdf).map_err(|_| BuildRefused("resolve pdf"))?;
+    Ok(Request {
+        root,
+        main,
+        pdf: Some(pdf_res),
+        inputs,
+        cwd: Some(cwd_res),
+        ..Default::default()
+    })
+}
+
+/// Format `notes.json` with Python's `json.dumps({"count": ..., "pages": [...]}) + "\n"` spacing.
+fn format_notes_json(count: Option<i64>, pages: &[i64]) -> String {
+    let count_str = match count {
+        Some(n) => n.to_string(),
+        None => "null".to_string(),
+    };
+    let pages_str = pages
+        .iter()
+        .map(i64::to_string)
+        .collect::<Vec<_>>()
+        .join(", ");
+    format!("{{\"count\": {count_str}, \"pages\": [{pages_str}]}}\n")
+}
+
+/// Port of `TypstNotesBackend.compile`: synchronously builds & compiles the slides deck,
+/// queries `<octavo-deck-end>` and `<octavo-note-at>`, writes `<doc>.notes.json`, and returns
+/// the compile command for the script `.typ` (or an error string on failure).
+fn compile_notes_prereq(
+    state: &mut PreviewState,
+    info: &CompileInfo,
+    path: &Path,
+    report: &mut Vec<String>,
+    today: &str,
+) -> Result<Result<Vec<String>, String>, BuildRefused> {
+    // Synchronously build & compile typst-slides (as TypstNotesBackend.compile holds build.COMPILER = None)
+    let r = build_and_compile_one(
+        state,
+        &info.cfg,
+        &info.doc,
+        "typst-slides",
+        false,
+        true,
+        false,
+        today,
+    )?;
+
+    let slides_attrs = config::backend_attrs("typst-slides")
+        .ok_or(BuildRefused("missing typst-slides attrs"))?;
+    let slides_stem = build::file_stem(slides_attrs, &info.doc_name, info.doc.part.as_deref());
+    let deck_pdf = info
+        .cfg
+        .out_dir("typst-slides", Some(&info.doc))
+        .map_err(|_| BuildRefused("typst-slides out_dir failed"))?
+        .join(format!("{slides_stem}.pdf"));
+
+    if !r.ok || !deck_pdf.is_file() {
+        let start = r.report.len().saturating_sub(12);
+        let tail = r.report[start..].join("\n");
+        return Ok(Err(format!(
+            "the slides could not be typeset, so the script has no pictures:\n{tail}"
+        )));
+    }
+
+    let deck_typ = deck_pdf.with_extension("typ");
+    let deck_dir = deck_typ
+        .parent()
+        .ok_or(BuildRefused("deck_typ has no parent"))?;
+    let deck_dir_res = py_resolve(deck_dir).map_err(|_| BuildRefused("resolve deck_dir"))?;
+    let deck_root = py_resolve(&deck_dir_res.join(&info.root_arg))
+        .map_err(|_| BuildRefused("resolve deck root"))?;
+    let deck_main = py_resolve(&deck_typ).map_err(|_| BuildRefused("resolve deck_typ"))?;
+
+    let req = Request {
+        root: deck_root,
+        main: deck_main,
+        pdf: None,
+        cwd: Some(deck_dir_res),
+        marks: vec!["octavo-deck-end".into(), "octavo-note-at".into()],
+        ..Default::default()
+    };
+    let ans = typeset::compile_in(&mut state.docs, &req, &state.fonts);
+    if !ans.ok {
+        let trimmed = ans.output.trim();
+        let tail: String = trimmed
+            .chars()
+            .rev()
+            .take(800)
+            .collect::<String>()
+            .chars()
+            .rev()
+            .collect();
+        return Ok(Err(format!(
+            "could not read where the notes are in the slides (typst eval needs Typst 0.15):\n{tail}"
+        )));
+    }
+
+    let marks = ans.marks.unwrap_or_default();
+    let count = marks
+        .get("octavo-deck-end")
+        .and_then(Value::as_array)
+        .and_then(|a| a.last())
+        .and_then(|x| x.get("page"))
+        .and_then(Value::as_i64);
+    let mut pairs: Vec<(usize, i64)> = Vec::new();
+    let mut max_idx: Option<usize> = None;
+    for item in marks
+        .get("octavo-note-at")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        if let (Some(v), Some(page)) = (
+            item.get("value").and_then(Value::as_u64),
+            item.get("page").and_then(Value::as_i64),
+        ) {
+            let idx = v as usize;
+            max_idx = Some(max_idx.map_or(idx, |m| m.max(idx)));
+            pairs.push((idx, page));
+        }
+    }
+    let mut pages = vec![0i64; max_idx.map_or(0, |m| m + 1)];
+    for (idx, page) in pairs {
+        if idx < pages.len() {
+            pages[idx] = page;
+        }
+    }
+    let notes_path = info.out_dir.join(format!("{}.notes.json", info.doc_name));
+    let _ = fs::write(&notes_path, format_notes_json(count, &pages));
+
+    let n_str = count.map_or_else(|| "None".to_string(), |n| n.to_string());
+    let word = if count == Some(1) { "slide" } else { "slides" };
+    report.push(format!(
+        "[script] {n_str} {word} from {}",
+        info.cfg.rel(&deck_pdf)
+    ));
+    Ok(Ok(typst_compile_cmd(info, path)))
+}
+
+/// Port of `octavo/build.py::_build_one` (build + compile / schedule after-typeset).
+#[allow(clippy::too_many_arguments)]
+fn build_and_compile_one(
+    state: &mut PreviewState,
+    base_cfg: &Config,
+    doc: &Document,
+    target: &str,
+    appendix: bool,
+    do_compile: bool,
+    preview_mode: bool,
+    today: &str,
+) -> Result<PreviewResult, BuildRefused> {
+    let prep = build::build_typst_doc(
+        base_cfg, doc, target, appendix, false, true, false, today,
+    )?;
+    let mut res = PreviewResult {
+        doc: doc.name.clone(),
+        target: target.to_string(),
+        ok: prep.ok,
+        outputs: prep.outputs,
+        compiled: None,
+        report: prep.report,
+    };
+    if !res.ok || !do_compile {
+        return Ok(res);
+    }
+    let Some(info) = prep.info else {
+        return Ok(res);
+    };
+
+    let mut compile_path = info.out_path.clone();
+    let mut cmd: Option<Vec<String>> = if info.backend_name == "typst-notes" {
+        match compile_notes_prereq(state, &info, &compile_path, &mut res.report, today)? {
+            Ok(c) => Some(c),
+            Err(err) => {
+                res.ok = false;
+                res.report.push(format!("[typeset] failed:\n{err}"));
+                return Ok(res);
+            }
+        }
+    } else {
+        Some(typst_compile_cmd(&info, &compile_path))
+    };
+
+    if cmd.is_some() && !info.standalone {
+        if let Some(main) = compile_main(&info) {
+            compile_path = main;
+            cmd = Some(typst_compile_cmd(&info, &compile_path));
+        } else {
+            cmd = None;
+            res.report.push(format!(
+                "[typeset] this is the main.* arrangement, so --compile does not typeset it ({})",
+                next_step(&info)
+            ));
+        }
+    }
+
+    let Some(cmd) = cmd else {
+        return Ok(res);
+    };
+
+    if preview_mode {
+        let watch_pdf = watch_output(&info, &compile_path);
+        let req = build_typst_request(&cmd, &info.out_dir, &watch_pdf)?;
+        state.resting = false;
+        let ans = typeset::compile_in(&mut state.docs, &req, &state.fonts);
+        state.touched.push(req);
+        res.report.push(format!("[typeset] {}", cmd.join(" ")));
+        if !ans.ok {
+            res.ok = false;
+            res.report
+                .push(format!("[typeset] failed:\n{}", compile_failure(&ans.output, 25)));
+        } else {
+            res.compiled = watch_pdf.exists().then_some(watch_pdf);
+            let final_pdf = compiled_pdf(&info, &compile_path);
+            let key = compile_path.to_string_lossy().into_owned();
+            // in_memory is always true in Rust, so every after-typeset job runs with now = true
+            state.later(
+                key,
+                AfterJob {
+                    info,
+                    compile_path,
+                    final_pdf,
+                    today: today.to_string(),
+                },
+                true,
+            );
+        }
+    } else {
+        // Synchronous `_typeset`
+        res.report.push(format!("[typeset] {}", cmd.join(" ")));
+        let final_pdf = compiled_pdf(&info, &compile_path);
+        let req = build_typst_request(&cmd, &info.out_dir, &final_pdf)?;
+        state.resting = false;
+        let ans = typeset::compile_in(&mut state.docs, &req, &state.fonts);
+        if !ans.ok {
+            res.ok = false;
+            res.report
+                .push(format!("[typeset] failed:\n{}", compile_failure(&ans.output, 25)));
+            return Ok(res);
+        }
+        res.compiled = final_pdf.exists().then_some(final_pdf.clone());
+        let shown = res
+            .compiled
+            .as_deref()
+            .unwrap_or(&info.out_dir)
+            .display()
+            .to_string();
+        res.report.push(format!("[typeset] made {shown}"));
+        after_typeset(
+            state,
+            &info,
+            &compile_path,
+            Some(&final_pdf),
+            false,
+            today,
+            Some(&mut res),
+        );
+    }
+
+    Ok(res)
+}
+
+/// Port of `TypstBackend.after_compile` -> `split_appendix`.
+fn split_appendix(
+    state: &mut PreviewState,
+    info: &CompileInfo,
+    typ: &Path,
+    report: &mut Vec<String>,
+) {
+    let pdf = typ.with_extension("pdf");
+    let dest = typ.with_file_name(format!("{}-appendix.pdf", info.doc_name));
+    let own = info.doc.appendix.is_none();
+    let sep = info
+        .cfg
+        .values
+        .get("appendix_separate")
+        .is_some_and(py_truthy);
+    let after_refs = info
+        .cfg
+        .values
+        .get("appendix_after_references")
+        .is_some_and(py_truthy);
+    if !(info.has_inline_appendix && sep && after_refs) {
+        if own {
+            let _ = fs::remove_file(&dest);
+        }
+        return;
+    }
+
+    let Ok(typ_res) = py_resolve(typ) else { return };
+    let Ok(dir_res) = py_resolve(&info.out_dir) else { return };
+    let req = Request {
+        root: info.root_path.clone(),
+        main: typ_res.clone(),
+        pdf: None,
+        cwd: Some(dir_res.clone()),
+        marks: vec!["octavo-appendix-page".into(), "octavo-end".into()],
+        ..Default::default()
+    };
+    let ans = typeset::compile_in(&mut state.docs, &req, &state.fonts);
+    if !ans.ok {
+        report.push(format!(
+            "[appendix] typst failed:\n{}",
+            compile_failure(&ans.output, 15)
+        ));
+        return;
+    }
+    let marks = ans.marks.unwrap_or_default();
+    let first = marks
+        .get("octavo-appendix-page")
+        .and_then(Value::as_array)
+        .and_then(|a| a.first())
+        .and_then(|m| m.get("value"))
+        .and_then(|v| v.get("page"))
+        .and_then(Value::as_u64);
+    let last = marks
+        .get("octavo-end")
+        .and_then(Value::as_array)
+        .and_then(|a| a.last())
+        .and_then(|m| m.get("value"))
+        .and_then(|v| v.get("page"))
+        .and_then(Value::as_u64);
+    let (Some(first), Some(last)) = (first, last) else {
+        report.push(
+            "[appendix] could not find where the appendix starts, so it stays in the same PDF (a templates/typst/crossref.typ of your own may need updating)".to_string(),
+        );
+        return;
+    };
+    if first <= 1 || first > last {
+        return;
+    }
+    let Ok(dest_res) = py_resolve(&dest) else { return };
+    let Ok(pdf_res) = py_resolve(&pdf) else { return };
+    let export_req = Request {
+        root: info.root_path.clone(),
+        main: typ_res,
+        pdf: None,
+        cwd: Some(dir_res),
+        exports: vec![
+            Export {
+                from: first as usize,
+                to: last as usize,
+                pdf: dest_res,
+                ranges: Vec::new(),
+            },
+            Export {
+                from: 1,
+                to: (first - 1) as usize,
+                pdf: pdf_res,
+                ranges: Vec::new(),
+            },
+        ],
+        ..Default::default()
+    };
+    let exp_ans = typeset::compile_in(&mut state.docs, &export_req, &state.fonts);
+    if !exp_ans.ok {
+        report.push(format!("[appendix] typst failed:\n{}", exp_ans.output));
+        return;
+    }
+    report.push(format!(
+        "[appendix] the appendix is a PDF of its own: {}",
+        dest.display()
+    ));
+}
+
+/// Port of `TypstSlidesBackend.after_compile`.
+fn slides_after_compile(
+    state: &mut PreviewState,
+    info: &CompileInfo,
+    typ: &Path,
+    preview_mode: bool,
+    report: &mut Vec<String>,
+) {
+    let cont = if info.lang == "ja" {
+        "（続き）"
+    } else {
+        " (cont.)"
+    };
+    let Ok(typ_res) = py_resolve(typ) else { return };
+    let cut_req = CutRequest {
+        typ: typ_res.clone(),
+        root: info.root_path.clone(),
+        cont: cont.to_string(),
+        pre: info.precut.clone(),
+        compile_after: !preview_mode,
+    };
+    let Ok(out) = slidecuts::run_cuts(&cut_req, &state.fonts, &mut state.docs) else {
+        return;
+    };
+    for title in &out.done {
+        report.push(format!(
+            "[slides] the slide \"{title}\" did not fit, so it goes on over a slide titled \"{title}{cont}\" (add a \\newslide to choose where it breaks)"
+        ));
+    }
+    let left = match out.left {
+        Some(l) => l,
+        None => {
+            let req = Request {
+                root: info.root_path.clone(),
+                main: typ_res,
+                pdf: None,
+                marks: vec!["octavo-slide-start".into(), "octavo-deck-end".into()],
+                ..Default::default()
+            };
+            let ans = typeset::compile_in(&mut state.docs, &req, &state.fonts);
+            if ans.ok {
+                slidecuts::overflowing_from_marks(&ans.marks.unwrap_or_default())
+            } else {
+                Vec::new()
+            }
+        }
+    };
+    for (title, page, pages) in left {
+        let msg = if !title.is_empty() {
+            format!(
+                "the slide \"{title}\" (page {page}) did not fit and runs over {pages} pages — split it with \\newslide, or shorten it"
+            )
+        } else {
+            format!(
+                "the untitled slide on page {page} did not fit and runs over {pages} pages — split it with \\newslide, or shorten it"
+            )
+        };
+        report.push(format!("[slides] {msg}"));
+    }
+}
+
+/// Port of `octavo/build.py::reference_sheet`.
+fn build_reference_sheet(
+    state: &mut PreviewState,
+    info: &CompileInfo,
+    deck_path: &Path,
+    today: &str,
+) -> Option<PreviewResult> {
+    let deck_stem = deck_path
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let stem = format!("{deck_stem}-references");
+    let parent = deck_path.parent()?.to_path_buf();
+
+    let sheet_req = json!({
+        "stage": "sheet",
+        "lang": info.lang,
+        "reference_section_title": info.cfg.values.get("reference_section_title").cloned().unwrap_or(Value::Null),
+        "title": info.meta_title.clone().unwrap_or(Value::Null),
+        "keys": info.sheet_keys,
+        "nocite": info.nocite_block,
+    });
+    let sheet_ans = deck::deck(&sheet_req);
+    let md_text = sheet_ans.get("text").and_then(Value::as_str)?;
+
+    let src = parent.join(format!("{stem}.md"));
+    if fs::write(&src, md_text).is_err() {
+        return None;
+    }
+
+    let mut meta = Map::new();
+    if let Some(lang) = info.doc.meta.get("lang")
+        && py_truthy(lang)
+    {
+        meta.insert("lang".to_string(), lang.clone());
+    }
+    let sheet_doc = Document {
+        name: stem,
+        src: src.clone(),
+        profile: "handout".to_string(),
+        targets: vec!["typst".to_string()],
+        appendix: None,
+        out: Some(parent),
+        meta,
+        sessions: false,
+        part: None,
+        config_targets: Vec::new(),
+        derived: false,
+        translation_of: None,
+        lang: None,
+    };
+
+    let res = build_and_compile_one(
+        state,
+        &info.cfg,
+        &sheet_doc,
+        "typst",
+        false,
+        true,
+        false,
+        today,
+    )
+    .ok();
+    let _ = fs::remove_file(&src);
+    res
+}
+
+/// Port of `octavo/build.py::_after_typeset`.
+fn after_typeset(
+    state: &mut PreviewState,
+    info: &CompileInfo,
+    compile_path: &Path,
+    final_pdf: Option<&Path>,
+    preview_mode: bool,
+    today: &str,
+    mut res: Option<&mut PreviewResult>,
+) {
+    let mut dummy_report = Vec::new();
+    let report = match res.as_deref_mut() {
+        Some(r) => &mut r.report,
+        None => &mut dummy_report,
+    };
+
+    match info.backend_name {
+        "typst" => {
+            if info.is_handout && !info.appendix {
+                split_appendix(state, info, compile_path, report);
+            }
+        }
+        "typst-slides" | "typst-slides-handout" => {
+            slides_after_compile(state, info, compile_path, preview_mode, report);
+        }
+        _ => {}
+    }
+
+    if info.makes_reference_sheet
+        && (info.bib_mode == "sheet" || info.bib_mode == "both")
+        && info.cites
+        && info.use_citeproc
+    {
+        if let Some(sheet) = build_reference_sheet(state, info, compile_path, today)
+            && let Some(r) = res.as_deref_mut()
+        {
+            for line in sheet.report {
+                if line.starts_with("[typeset]") || line.starts_with("[stopped]") {
+                    r.report.push(line);
+                }
+            }
+            if let Some(c) = sheet.compiled {
+                r.outputs.push(c);
+            } else if !sheet.ok {
+                r.ok = false;
+            }
+        }
+    } else if info.makes_reference_sheet {
+        let stem = compile_path
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        for ext in [".pdf", ".typ"] {
+            let _ = fs::remove_file(compile_path.with_file_name(format!("{stem}-references{ext}")));
+        }
+    }
+
+    let compiled: Option<PathBuf> = final_pdf
+        .map(Path::to_path_buf)
+        .or_else(|| res.as_deref().and_then(|r| r.compiled.clone()));
+    if let Some(compiled) = compiled
+        && compiled.exists()
+        && !info.standalone
+        && let Some(parent) = info.out_dir.parent()
+    {
+        let named_file = if info.appendix {
+            format!("{}-appendix.pdf", info.doc.name)
+        } else {
+            format!("{}.pdf", info.doc.name)
+        };
+        let named = parent.join(named_file);
+        if fs::copy(&compiled, &named).is_ok()
+            && let Some(r) = res
+        {
+            r.outputs.push(named);
+        }
+    }
+}
+
+/// Port of `octavo/build.py::run` for one document and one target.
+fn run_one_target(
+    state: &mut PreviewState,
+    base_cfg: &Config,
+    doc: &Document,
+    target: &str,
+    today: &str,
+) -> Result<Vec<PreviewResult>, BuildRefused> {
+    let backend = config::backend_attrs(target).ok_or(BuildRefused("unknown backend"))?;
+    let parts = if doc.sessions && doc.part.is_none() {
+        Some(
+            base_cfg
+                .parts(doc)
+                .map_err(|_| BuildRefused("config::parts failed"))?,
+        )
+    } else {
+        None
+    };
+    let with_appendix = doc.appendix.is_some() && doc.profile == "paper";
+    let mut results = Vec::new();
+
+    if let Some(parts) = parts
+        && backend.is_slides
+    {
+        if parts.is_empty() {
+            let src_name = doc
+                .src
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            results.push(PreviewResult {
+                doc: doc.name.clone(),
+                target: target.to_string(),
+                ok: false,
+                outputs: Vec::new(),
+                compiled: None,
+                report: vec![format!(
+                    "[stopped] {src_name} has no `#` headings, so the slides cannot be split by session"
+                )],
+            });
+        }
+        let empty = empty_sessions(doc);
+        let doc_cfg = base_cfg
+            .for_document(doc)
+            .map_err(|_| BuildRefused("for_document refused"))?;
+        let sel_mark = marked_only(&doc_cfg, backend);
+        let unmarked = sel_mark
+            .as_deref()
+            .map(|m| unmarked_sessions(doc, m))
+            .unwrap_or_default();
+        let mut built = Vec::new();
+
+        for part in parts {
+            let key = part.part.as_deref().unwrap_or("");
+            if unmarked.contains(key) && !empty.contains(key) {
+                let mark = sel_mark.as_deref().unwrap_or("");
+                results.push(PreviewResult {
+                    doc: part.name.clone(),
+                    target: target.to_string(),
+                    ok: true,
+                    outputs: Vec::new(),
+                    compiled: None,
+                    report: vec![format!(
+                        "[split] session {key} has nothing marked .{mark}, so it gets no slides"
+                    )],
+                });
+                continue;
+            }
+            if empty.contains(key) {
+                results.push(PreviewResult {
+                    doc: part.name.clone(),
+                    target: target.to_string(),
+                    ok: true,
+                    outputs: Vec::new(),
+                    compiled: None,
+                    report: vec![format!(
+                        "[split] session {key} has nothing in it yet, so it gets no slides"
+                    )],
+                });
+                continue;
+            }
+            built.push(part.name.clone());
+            results.push(build_and_compile_one(
+                state, base_cfg, &part, target, false, true, true, today,
+            )?);
+        }
+
+        let gone = clear_old_sessions(base_cfg, doc, target, &built);
+        if !gone.is_empty()
+            && let Some(last) = results.last_mut()
+        {
+            let word = if gone.len() == 1 { "file" } else { "files" };
+            last.report.push(format!(
+                "[split] removed {} old session {word} that no longer match the notes: {}",
+                gone.len(),
+                gone.join(", ")
+            ));
+        }
+        return Ok(results);
+    }
+
+    let doc_cfg = base_cfg
+        .for_document(doc)
+        .map_err(|_| BuildRefused("for_document refused"))?;
+    let defer =
+        with_appendix && doc.profile == "paper" && !build::appendix_apart(&doc_cfg, doc, backend);
+
+    results.push(build_and_compile_one(
+        state, base_cfg, doc, target, false, !defer, true, today,
+    )?);
+    if with_appendix {
+        results.push(build_and_compile_one(
+            state, base_cfg, doc, target, true, true, true, today,
+        )?);
+    }
+    Ok(results)
+}
+
+// ---------------------------------------------------------------- Python fallback child
+
+struct PythonFallback {
+    child: Child,
+    stdin: Option<ChildStdin>,
+    answer_rx: mpsc::Receiver<()>,
+    reader: Option<JoinHandle<()>>,
+}
+
+impl PythonFallback {
+    fn start(
+        config_path: Option<&Path>,
+        out: Arc<Mutex<Stdout>>,
+    ) -> Result<Self, String> {
+        let mut args = vec!["preview-server".to_string()];
+        if let Some(p) = config_path {
+            args.push("--config".to_string());
+            args.push(p.to_string_lossy().into_owned());
+        }
+        let mut child = handoff::spawn_python_cli(&args, &[(FORCE_PYTHON_VAR, "1")])?;
+        let stdin = child.stdin.take();
+        let stdout = child
+            .stdout
+            .take()
+            .ok_or_else(|| "fallback preview-server had no stdout".to_string())?;
+        let (answer_tx, answer_rx) = mpsc::channel();
+        let reader = thread::spawn(move || {
+            let buf = BufReader::new(stdout);
+            for line in buf.lines() {
+                let Ok(line) = line else { break };
+                let is_event = serde_json::from_str::<Value>(&line)
+                    .ok()
+                    .and_then(|v| v.get("event").cloned())
+                    .is_some();
+                write_line(&out, &line);
+                if !is_event {
+                    let _ = answer_tx.send(());
+                }
+            }
+        });
+        Ok(Self {
+            child,
+            stdin,
+            answer_rx,
+            reader: Some(reader),
+        })
+    }
+
+    fn alive(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(None))
+    }
+
+    fn relay(&mut self, raw_line: &str) -> Result<(), String> {
+        let Some(stdin) = self.stdin.as_mut() else {
+            return Err("fallback preview-server stdin closed".to_string());
+        };
+        writeln!(stdin, "{raw_line}").map_err(|e| e.to_string())?;
+        stdin.flush().map_err(|e| e.to_string())?;
+        self.answer_rx
+            .recv()
+            .map_err(|_| "fallback preview-server stopped".to_string())
+    }
+
+    fn stop(mut self) {
+        if let Some(mut stdin) = self.stdin.take() {
+            let _ = writeln!(stdin, "{{\"quit\": true}}");
+            let _ = stdin.flush();
+        }
+        let deadline = Instant::now() + Duration::from_secs(5);
+        loop {
+            match self.child.try_wait() {
+                Ok(Some(_)) => break,
+                Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(10)),
+                _ => {
+                    let _ = self.child.kill();
+                    let _ = self.child.wait();
+                    break;
+                }
+            }
+        }
+        if let Some(handle) = self.reader.take() {
+            let _ = handle.join();
+        }
+    }
+}
+
+fn write_line(out: &Arc<Mutex<Stdout>>, line: &str) {
+    let mut guard = out.lock().unwrap();
+    let _ = writeln!(guard, "{line}");
+    let _ = guard.flush();
+}
+
+fn send_json(out: &Arc<Mutex<Stdout>>, val: &Value) {
+    if let Ok(line) = serde_json::to_string(val) {
+        write_line(out, &line);
+    }
+}
+
+fn relay_fallback(
+    fallback: &mut Option<PythonFallback>,
+    config_path: Option<&Path>,
+    out: &Arc<Mutex<Stdout>>,
+    raw_line: &str,
+    rid: &Value,
+) {
+    let need_start = match fallback.as_mut() {
+        Some(f) => !f.alive(),
+        None => true,
+    };
+    if need_start {
+        if let Some(old) = fallback.take() {
+            old.stop();
+        }
+        match PythonFallback::start(config_path, Arc::clone(out)) {
+            Ok(child) => *fallback = Some(child),
+            Err(e) => {
+                send_json(
+                    out,
+                    &json!({"id": rid, "ok": false, "results": [], "error": e}),
+                );
+                return;
+            }
+        }
+    }
+    if let Some(f) = fallback.as_mut()
+        && let Err(e) = f.relay(raw_line)
+    {
+        send_json(
+            out,
+            &json!({"id": rid, "ok": false, "results": [], "error": e}),
+        );
+    }
+}
+
+// ---------------------------------------------------------------- main server loop
+
+enum InboxMsg {
+    Request(String, Value),
+    Quit,
+}
+
+/// Try to handle a request natively in Rust. Returns `Some(results)` if handled natively,
+/// or `None` if it must be handed to the Python fallback preview server.
+fn try_native(
+    state: &mut PreviewState,
+    config_path: Option<&Path>,
+    req: &Value,
+) -> Option<Vec<PreviewResult>> {
+    let doc_name = req.get("doc").and_then(Value::as_str)?;
+    let target = req.get("to").and_then(Value::as_str)?;
+    if !build::DECK_BACKENDS.contains(&target) {
+        return None;
+    }
+    let base_cfg = config::load(config_path).ok()?;
+    if diagrams_stale(&base_cfg) || tables_need_work(&base_cfg) {
+        return None;
+    }
+    let doc = base_cfg.document(doc_name).ok()?;
+    let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+    let saved_now = state.now.len();
+    let saved_touched = state.touched.len();
+    match run_one_target(state, &base_cfg, &doc, target, &today) {
+        Ok(results) => Some(results),
+        Err(_) => {
+            state.now.truncate(saved_now);
+            state.touched.truncate(saved_touched);
+            None
+        }
+    }
+}
+
+/// Run `octavo preview-server`.
+pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
+    let out = Arc::new(Mutex::new(std::io::stdout()));
+    let (tx, rx) = mpsc::channel::<InboxMsg>();
+
+    let reader_out = Arc::clone(&out);
+    thread::spawn(move || {
+        let stdin = std::io::stdin();
+        for line in stdin.lock().lines() {
+            let Ok(line) = line else { break };
+            let trimmed = line.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            match serde_json::from_str::<Value>(trimmed) {
+                Ok(val) => {
+                    if tx.send(InboxMsg::Request(trimmed.to_string(), val)).is_err() {
+                        return;
+                    }
+                }
+                Err(_) => {
+                    let snippet: String = trimmed.chars().take(200).collect();
+                    send_json(
+                        &reader_out,
+                        &json!({"ok": false, "error": format!("not JSON: {snippet}")}),
+                    );
+                }
+            }
+        }
+        let _ = tx.send(InboxMsg::Quit);
+    });
+
+    let fonts = Arc::new(typeset::fonts());
+    let mut state = PreviewState::new(fonts);
+    let mut fallback: Option<PythonFallback> = None;
+    let mut last_busy = Instant::now();
+
+    loop {
+        let msg = match rx.recv_timeout(Duration::from_millis(250)) {
+            Ok(m) => m,
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                if !state.resting
+                    && state.idle.is_empty()
+                    && last_busy.elapsed() >= Duration::from_secs(REST_SECS)
+                {
+                    state.rest();
+                }
+                if !state.idle.is_empty()
+                    && last_busy.elapsed() >= Duration::from_secs_f64(IDLE_SECS)
+                {
+                    let (_, job) = state.idle.remove(0);
+                    after_typeset(
+                        &mut state,
+                        &job.info,
+                        &job.compile_path,
+                        Some(&job.final_pdf),
+                        true,
+                        &job.today,
+                        None,
+                    );
+                    last_busy = Instant::now();
+                }
+                continue;
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => break,
+        };
+
+        let (raw_line, req) = match msg {
+            InboxMsg::Quit => break,
+            InboxMsg::Request(raw, val) => (raw, val),
+        };
+        if req.get("quit").is_some_and(py_truthy) {
+            break;
+        }
+
+        let rid = req.get("id").cloned().unwrap_or(Value::Null);
+        state.touched.clear();
+
+        if let Some(results) = try_native(&mut state, config_path.as_deref(), &req) {
+            let all_ok = results.iter().all(|r| r.ok);
+            let serialized: Vec<Value> = results.iter().map(PreviewResult::to_json).collect();
+            send_json(
+                &out,
+                &json!({
+                    "id": rid,
+                    "ok": all_ok,
+                    "results": serialized,
+                }),
+            );
+
+            let jobs = std::mem::take(&mut state.now);
+            for (_, job) in jobs {
+                after_typeset(
+                    &mut state,
+                    &job.info,
+                    &job.compile_path,
+                    Some(&job.final_pdf),
+                    true,
+                    &job.today,
+                    None,
+                );
+            }
+
+            let touched = std::mem::take(&mut state.touched);
+            for t_req in touched {
+                let ans = typeset::compile_in(&mut state.docs, &t_req, &state.fonts);
+                if ans.changed {
+                    for r in &results {
+                        if let Some(ref compiled) = r.compiled {
+                            send_json(
+                                &out,
+                                &json!({
+                                    "event": "updated",
+                                    "id": rid,
+                                    "compiled": compiled.to_string_lossy(),
+                                }),
+                            );
+                        }
+                    }
+                    break;
+                }
+            }
+        } else {
+            relay_fallback(&mut fallback, config_path.as_deref(), &out, &raw_line, &rid);
+        }
+
+        last_busy = Instant::now();
+    }
+
+    if let Some(child) = fallback {
+        child.stop();
+    }
+    ExitCode::SUCCESS
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn v(a: &[&str]) -> Vec<String> {
+        a.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn parse_args_matches_with_config() {
+        assert_eq!(parse_args(&v(&[])), Some(None));
+        assert_eq!(
+            parse_args(&v(&["--config", "octavo.toml"])),
+            Some(Some(PathBuf::from("octavo.toml")))
+        );
+        assert_eq!(
+            parse_args(&v(&["-c", "dir"])),
+            Some(Some(PathBuf::from("dir")))
+        );
+        assert_eq!(
+            parse_args(&v(&["--config=sub/octavo.toml"])),
+            Some(Some(PathBuf::from("sub/octavo.toml")))
+        );
+        assert_eq!(
+            parse_args(&v(&["-cdir"])),
+            Some(Some(PathBuf::from("dir")))
+        );
+        assert_eq!(parse_args(&v(&["--config"])), None);
+        assert_eq!(parse_args(&v(&["--help"])), None);
+        assert_eq!(parse_args(&v(&["extra"])), None);
+    }
+
+    #[test]
+    fn compile_failure_prioritizes_errors_and_strips_font_warnings() {
+        let with_err = "warning: unknown font family\nerror: bad var\n  ┌─ a.typ:1:1\nwarning: tail\n";
+        assert_eq!(compile_failure(with_err, 25), "error: bad var\n  ┌─ a.typ:1:1");
+
+        let only_warn = "warning: unknown font family: Hiragino\nline 1\nline 2\n";
+        assert_eq!(compile_failure(only_warn, 25), "line 1\nline 2");
+    }
+
+    #[test]
+    fn notes_json_matches_python_spacing() {
+        assert_eq!(
+            format_notes_json(Some(12), &[1, 3, 7]),
+            "{\"count\": 12, \"pages\": [1, 3, 7]}\n"
+        );
+        assert_eq!(
+            format_notes_json(None, &[]),
+            "{\"count\": null, \"pages\": []}\n"
+        );
+    }
+
+    #[test]
+    fn staleness_detects_missing_or_older_diagrams_and_tables() {
+        let dir = std::env::temp_dir().join(format!("octavo-stale-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("figures")).unwrap();
+        fs::create_dir_all(dir.join("tables")).unwrap();
+        fs::create_dir_all(dir.join("assets/figures")).unwrap();
+        fs::create_dir_all(dir.join("assets/tables")).unwrap();
+        fs::write(dir.join("octavo.toml"), "lang = \"en\"\n").unwrap();
+
+        let cfg = config::load(Some(&dir.join("octavo.toml"))).unwrap();
+        assert!(!diagrams_stale(&cfg));
+        assert!(!tables_need_work(&cfg));
+
+        // underscore-prefixed diagram is ignored when no regular diagram exists
+        fs::write(dir.join("figures/_shared.typ"), "// shared\n").unwrap();
+        assert!(!diagrams_stale(&cfg));
+
+        // regular diagram without outputs is stale
+        fs::write(dir.join("figures/dag.typ"), "hi\n").unwrap();
+        assert!(diagrams_stale(&cfg));
+
+        // outputs newer than source make it fresh
+        thread::sleep(Duration::from_millis(20));
+        fs::write(dir.join("assets/figures/dag.pdf"), b"%PDF").unwrap();
+        fs::write(dir.join("assets/figures/dag.png"), b"PNG").unwrap();
+        assert!(!diagrams_stale(&cfg));
+
+        // CSV without outputs is stale
+        fs::write(dir.join("tables/t1.csv"), "a,b\n1,2\n").unwrap();
+        assert!(tables_need_work(&cfg));
+
+        // foreign output (not made by octavo build) triggers conflict -> true
+        thread::sleep(Duration::from_millis(20));
+        fs::write(dir.join("assets/tables/t1.typ"), "// made by ov_table\n").unwrap();
+        fs::write(dir.join("assets/tables/t1.tex"), "% octavo build\n").unwrap();
+        fs::write(dir.join("assets/tables/t1.md"), "<!-- octavo build -->\n").unwrap();
+        assert!(tables_need_work(&cfg));
+
+        // octavo-generated outputs newer than CSV are fresh
+        fs::write(dir.join("assets/tables/t1.typ"), "// octavo build\n").unwrap();
+        assert!(!tables_need_work(&cfg));
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn py_suffix_matches_pathlib() {
+        assert_eq!(py_suffix("foo.typ"), ".typ");
+        assert_eq!(py_suffix("foo.notes.json"), ".json");
+        assert_eq!(py_suffix(".hidden"), "");
+        assert_eq!(py_suffix(".hidden.json"), ".json");
+        assert_eq!(py_suffix("noext"), "");
+    }
+
+    #[test]
+    fn empty_unmarked_and_clear_old_sessions() {
+        let dir = std::env::temp_dir().join(format!("octavo-sess-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("docs/lec")).unwrap();
+        fs::create_dir_all(dir.join("build/slides")).unwrap();
+        fs::write(
+            dir.join("octavo.toml"),
+            "lang = \"en\"\n[documents.docs]\nsrc = \"docs/*/\"\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("docs/lec/lec.md"),
+            "---\ntitle: Lec\noutputs: [pdf, slides]\n---\n\n\
+             # Session One {#s1}\n\nHello {.on-slides}\n\n\
+             # Session Two {#s2}\n\n<!-- only comment -->\n\n\
+             # Session Three {#s3}\n\nNo mark here.\n",
+        )
+        .unwrap();
+
+        let cfg = config::load(Some(&dir.join("octavo.toml"))).unwrap();
+        let doc = cfg.document("lec").unwrap();
+        let empty = empty_sessions(&doc);
+        assert_eq!(empty, HashSet::from(["s2".to_string()]));
+        let unmarked = unmarked_sessions(&doc, "on-slides");
+        assert_eq!(unmarked, HashSet::from(["s2".to_string(), "s3".to_string()]));
+
+        // Simulate old & current files in build/slides
+        let sdir = dir.join("build/slides");
+        fs::write(sdir.join("lec-slides-s1.pdf"), b"%PDF").unwrap();
+        fs::write(sdir.join("lec-slides-s1-references.pdf"), b"%PDF").unwrap();
+        fs::write(sdir.join("lec-slides-old.pdf"), b"%PDF").unwrap();
+        fs::write(sdir.join("lec-old.notes.json"), b"{}").unwrap();
+        fs::write(sdir.join("lec-s1.notes.json"), b"{}").unwrap();
+
+        let gone = clear_old_sessions(&cfg, &doc, "typst-slides", &["lec-s1".to_string()]);
+        assert_eq!(gone, vec!["lec-old.notes.json", "lec-slides-old.pdf"]);
+        assert!(sdir.join("lec-slides-s1.pdf").is_file());
+        assert!(sdir.join("lec-slides-s1-references.pdf").is_file());
+        assert!(sdir.join("lec-s1.notes.json").is_file());
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn in_process_typeset_notes_and_inline_appendix() {
+        let dir = std::env::temp_dir().join(format!("octavo-inproc-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("docs/deck")).unwrap();
+        fs::create_dir_all(dir.join("docs/note")).unwrap();
+        fs::write(
+            dir.join("octavo.toml"),
+            "lang = \"en\"\n[documents.docs]\nsrc = \"docs/*/\"\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("docs/deck/deck.md"),
+            "---\ntitle: Talk\noutputs: [slides, script]\n---\n\n\
+             # First\n\nSlide text.\n\n::: notes\nSpeaker note here.\n:::\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("docs/note/note.md"),
+            "---\ntitle: Handout\noutputs: [pdf]\n---\n\n\
+             # Intro\n\nMain body.\n\n# Extra {.appendix}\n\nAppendix body.\n",
+        )
+        .unwrap();
+
+        let cfg = config::load(Some(&dir.join("octavo.toml"))).unwrap();
+        let mut store = FontStore::new();
+        store.extend(typst_kit::fonts::embedded());
+        let mut state = PreviewState::new(Arc::new(store));
+
+        // 1. Speaker script (typst-notes): builds slides + writes notes.json + compiles script
+        let deck_doc = cfg.document("deck").unwrap();
+        let res = run_one_target(&mut state, &cfg, &deck_doc, "typst-notes", "2026-01-01").unwrap();
+        assert_eq!(res.len(), 1);
+        assert!(res[0].ok, "report: {:?}", res[0].report);
+        assert!(res[0].compiled.as_ref().is_some_and(|p| p.is_file()));
+        assert!(dir.join("build/script/deck.notes.json").is_file());
+        assert!(dir.join("build/slides/deck.pdf").is_file());
+
+        // 2. Handout with inline appendix: preview.pdf first, then split_appendix writes pdf + appendix.pdf
+        state.now.clear();
+        let note_doc = cfg.document("note").unwrap();
+        let res = run_one_target(&mut state, &cfg, &note_doc, "typst", "2026-01-01").unwrap();
+        assert_eq!(res.len(), 1);
+        assert!(res[0].ok, "report: {:?}", res[0].report);
+        let compiled = res[0].compiled.as_ref().unwrap();
+        assert!(compiled.ends_with("note.preview.pdf"));
+        assert!(compiled.is_file());
+        for (_, job) in std::mem::take(&mut state.now) {
+            after_typeset(
+                &mut state,
+                &job.info,
+                &job.compile_path,
+                Some(&job.final_pdf),
+                true,
+                &job.today,
+                None,
+            );
+        }
+        assert!(dir.join("build/pdf/note.pdf").is_file());
+        assert!(dir.join("build/pdf/note-appendix.pdf").is_file());
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+}

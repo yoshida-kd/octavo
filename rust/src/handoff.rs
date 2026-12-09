@@ -163,6 +163,45 @@ fn command_word(args: &[String]) -> &str {
     ""
 }
 
+pub fn spawn_python_cli(
+    args: &[String],
+    extra_env: &[(&str, &str)],
+) -> Result<std::process::Child, String> {
+    let look = Look {
+        env: &|k| std::env::var_os(k),
+        is_file: &|p| p.is_file(),
+        canonical: &|p| std::fs::canonicalize(p).ok(),
+        exe: std::env::current_exe().unwrap_or_default(),
+        windows: cfg!(windows),
+    };
+    let skip = skip_value(&look);
+    let mut last_error = None;
+    for c in candidates(&look) {
+        if c.probe && !has_package(&c.argv) {
+            continue;
+        }
+        let (head, rest) = c.argv.split_first().expect("a command");
+        let mut cmd = Command::new(head);
+        cmd.args(rest)
+            .args(args)
+            .env(SKIP_VAR, &skip)
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::inherit());
+        for (k, v) in extra_env {
+            cmd.env(k, v);
+        }
+        match cmd.spawn() {
+            Ok(child) => return Ok(child),
+            Err(e) => last_error = Some((head.to_string_lossy().into_owned(), e)),
+        }
+    }
+    match last_error {
+        Some((command, error)) => Err(format!("could not run {command}: {error}")),
+        None => Err("Python octavo was not found".to_string()),
+    }
+}
+
 pub fn run(args: &[String]) -> ExitCode {
     let look = Look {
         env: &|k| std::env::var_os(k),

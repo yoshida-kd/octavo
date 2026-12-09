@@ -989,3 +989,31 @@ def load(path: str | Path | None = None) -> Config:
         sys.exit(t('no config file at {path}', path=p) + '\n  '
                  + t('To start from scratch: octavo init my-paper'))
     return Config(p.parent, read_values(p), source=p)
+
+
+def rust_tables() -> dict:
+    """The tables the Rust octavo reads settings with (`rust/src/config/tables.json`; a test keeps
+    the file equal to this)."""
+    from . import backends as be
+    return {'defaults': DEFAULTS, 'backends': list(BACKENDS), 'profiles': list(PROFILES),
+            'outputs': OUTPUTS, 'slide_outputs': list(SLIDE_OUTPUTS), 'key_aliases': KEY_ALIASES,
+            'path_keys': list(PATH_KEYS), 'doc_keys': list(DOC_KEYS), 'slide_bib': list(SLIDE_BIB),
+            'translation_shared_keys': list(TRANSLATION_SHARED_KEYS),
+            'translation_langs': list(TRANSLATION_LANGS), 'lang_derived': list(LANG_DERIVED),
+            'list_doc_keys': list(LIST_DOC_KEYS), 'int_doc_keys': list(INT_DOC_KEYS),
+            'bool_doc_keys': list(BOOL_DOC_KEYS),
+            'always_standalone': sorted(b for b in BACKENDS if be.get(b).always_standalone),
+            # each backend's plain attributes (is_slides, keeps_notes, select_mark …)
+            'backend_attrs': {b: _plain_attrs(type(be.get(b))) for b in BACKENDS},
+            'config_file': CONFIG_FILE}
+
+
+def _plain_attrs(cls) -> dict:
+    out = {}
+    for klass in reversed(cls.__mro__):
+        for k, v in vars(klass).items():
+            if k.startswith('_') or callable(v) or isinstance(v, (property, staticmethod, classmethod)):
+                continue
+            if v is None or isinstance(v, (str, int, float, bool, tuple, list)):
+                out[k] = v
+    return dict(sorted(out.items()))

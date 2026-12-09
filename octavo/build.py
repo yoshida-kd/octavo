@@ -534,13 +534,15 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
     backend = be.get(target)
     res = Result(doc=doc.name, target=target, appendix=appendix)
 
-    try:
-        pandocrun.require(*backend.min_pandoc,
-                          why=t('needed to write {what}', what=t(backend.label)))
-    except pandocrun.PandocError as e:
-        res.ok = False
-        res.report.append(f'{tag("stopped")} {e}')
-        return res
+    rust_typst = backend.pandoc_to == 'typst' and mdconvert.binary() is not None
+    if not rust_typst:
+        try:
+            pandocrun.require(*backend.min_pandoc,
+                              why=t('needed to write {what}', what=t(backend.label)))
+        except pandocrun.PandocError as e:
+            res.ok = False
+            res.report.append(f'{tag("stopped")} {e}')
+            return res
 
     src = doc.appendix if appendix else doc.src
     if not src or not Path(src).is_file():
@@ -662,11 +664,13 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
             body = (body.rstrip('\n') + f"\n\n{'#' * (1 - ctx.shift_headings)} {ref_title}"
                     " {.unnumbered}\n\n::: {#refs}\n:::\n")
             ref_title = None
+        rust_cite = backend.pandoc_to == 'typst' and mdconvert.cite_binary() is not None
         cite_args = pandocrun.citeproc_args(
             cfg['bib_file'], ctx.csl, cfg['csl_locale'],
             ref_title, cfg['link_citations'],
             suppress_bibliography=suppress, lua_filter=citation_filter(cfg, ctx),
-            cache=citation_cache(ctx, out_dir / backend.out_name(ctx), citation_filter(cfg, ctx)))
+            cache=citation_cache(ctx, out_dir / backend.out_name(ctx), citation_filter(cfg, ctx)),
+            rust_cite=rust_cite)
         cite_args += citation_form_args(cfg, ctx)
         ctx.say(f'{tag("bib")} {Path(cfg["bib_file"]).name} + '
                 + (ctx.csl.name if ctx.csl
@@ -696,17 +700,20 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
             pandocrun.run_to_file(body, args, out_path, cwd=out_dir)
             text = ''
         else:
-            # Rust の octavo があれば本文はそれで変換し、引用だけを pandoc に通す（同じ出力）
+            # Rust の octavo があれば本文も引用もそれで変換し、断られたときだけ pandoc に通す（同じ出力）
             out = mdconvert.run(body, args, out_dir,
                                 out_path.with_name(f'.{out_path.stem}.octavo-md2typst.json'))
-            if out is None and COMPILER is not None:
-                # プレビューの常駐: 直した区切りだけ pandoc に通す（全体と同じ出力）
-                from . import chunks
-                out = chunks.run(body, args, out_dir,
-                                 out_path.with_name(f'.{out_path.stem}.octavo-chunks.json'),
-                                 ctx.template('citations/citefill.lua'))
-            elif out is None:
-                out = pandocrun.run(body, args, cwd=out_dir)
+            if out is None:
+                pandocrun.require(*backend.min_pandoc,
+                                  why=t('needed to write {what}', what=t(backend.label)))
+                if COMPILER is not None:
+                    # プレビューの常駐: 直した区切りだけ pandoc に通す（全体と同じ出力）
+                    from . import chunks
+                    out = chunks.run(body, args, out_dir,
+                                     out_path.with_name(f'.{out_path.stem}.octavo-chunks.json'),
+                                     ctx.template('citations/citefill.lua'))
+                else:
+                    out = pandocrun.run(body, args, cwd=out_dir)
             text = prepmod.rust_finish(backend, ctx, out)
             if text is None:
                 text = mdlib.drop_output_macros(out, ctx.math_macros)
@@ -758,11 +765,15 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
             ab_args += pandocrun.citeproc_args(
                 cfg['bib_file'], ctx.csl, cfg['csl_locale'], None,
                 cfg['link_citations'], suppress_bibliography=True,
-                lua_filter=citation_filter(cfg, ctx)) + citation_form_args(cfg, ctx)
+                lua_filter=citation_filter(cfg, ctx),
+                rust_cite=backend.pandoc_to == 'typst' and mdconvert.cite_binary() is not None,
+            ) + citation_form_args(cfg, ctx)
         try:
             ab = mdconvert.run(abstract, ab_args, out_dir,
                                out_dir / f'.abstract.octavo-md2typst.json')
             if ab is None:
+                pandocrun.require(*backend.min_pandoc,
+                                  why=t('needed to write {what}', what=t(backend.label)))
                 ab = pandocrun.run(abstract, ab_args, cwd=out_dir, quiet=True)
             ab = mdlib.drop_output_macros(ab, ctx.math_macros)
         except pandocrun.PandocError:

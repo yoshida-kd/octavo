@@ -59,6 +59,83 @@ pub struct Numbering {
     pub items: Vec<Item>,
 }
 
+/// Build the `{class_name: Env}` table in Python dict order (`octavo/crossref.py::theorem_envs`).
+pub fn theorem_envs(
+    cfg_envs: Option<&serde_json::Map<String, serde_json::Value>>,
+    lang: &str,
+) -> Option<Vec<(String, Env)>> {
+    use serde_json::Value;
+
+    let ja = lang == "ja";
+    let mut out: Vec<(String, Env)> = THEOREMS
+        .iter()
+        .map(|&(k, ja_w, en_w, c)| {
+            (
+                k.to_string(),
+                Env {
+                    name: k.to_string(),
+                    word: (if ja { ja_w } else { en_w }).to_string(),
+                    counter: c.map(str::to_string),
+                },
+            )
+        })
+        .collect();
+
+    let Some(extra) = cfg_envs else {
+        return Some(out);
+    };
+
+    for (k, v) in extra {
+        let existing_idx = out.iter().position(|(name, _)| name == k);
+        let base = existing_idx.map(|i| &out[i].1);
+        let env = if let Some(s) = v.as_str() {
+            Env {
+                name: k.clone(),
+                word: s.to_string(),
+                counter: base.map_or_else(|| Some(k.clone()), |b| b.counter.clone()),
+            }
+        } else {
+            let map = match v {
+                Value::Null => None,
+                Value::Object(m) => Some(m),
+                _ => return None,
+            };
+            let word = match map.and_then(|m| m.get("name")) {
+                None => base.map_or_else(|| k.clone(), |b| b.word.clone()),
+                Some(Value::Object(nm)) => {
+                    let chosen = nm
+                        .get(lang)
+                        .filter(|x| super::preprocess::py_truthy(x))
+                        .or_else(|| nm.get("en").filter(|x| super::preprocess::py_truthy(x)))
+                        .or_else(|| nm.values().next())?;
+                    super::preprocess::py_str(chosen)
+                }
+                Some(other) => super::preprocess::py_str(other),
+            };
+            let counter = if map.and_then(|m| m.get("numbered")) == Some(&Value::Bool(false)) {
+                None
+            } else {
+                match map.and_then(|m| m.get("counter")) {
+                    None => base.map_or_else(|| Some(k.clone()), |b| b.counter.clone()),
+                    Some(Value::Null) => None,
+                    Some(Value::String(s)) => Some(s.clone()),
+                    Some(_) => return None,
+                }
+            };
+            Env {
+                name: k.clone(),
+                word,
+                counter,
+            }
+        };
+        match existing_idx {
+            Some(i) => out[i].1 = env,
+            None => out.push((k.clone(), env)),
+        }
+    }
+    Some(out)
+}
+
 impl Numbering {
     /// Map of label -> item in document order (later duplicate overwrites value in place).
     pub fn labels_ordered(&self) -> Vec<(String, Item)> {
@@ -687,6 +764,40 @@ pub fn autolabel(md: &str, envs: Option<&[(String, Env)]>) -> String {
         }
     }
     lines.join("\n")
+}
+
+static INLINE_CODE_SIMPLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"`[^`\n]*`").unwrap());
+static RESTATE_LABEL: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"#({NAME_PAT})")).unwrap());
+
+/// Port of `octavo/crossref.py::references`: `(label, short, 0-based line)`.
+pub(crate) fn references(md: &str, kinds: Option<&[&str]>) -> Vec<(String, bool, usize)> {
+    let ref_re = ref_pattern(kinds);
+    let mut out = Vec::new();
+    for (i, line) in lines_outside_code(md) {
+        let s = line.trim();
+        if let Some(m) = DIV_OPEN.captures(s) {
+            let attr = div_attr(&m);
+            if div_classes(&attr).iter().any(|c| c == "restate") {
+                if let Some(lab) = RESTATE_LABEL.captures(&attr) {
+                    out.push((lab[1].to_string(), false, i));
+                }
+                continue;
+            }
+        }
+        let cleaned = INLINE_CODE_SIMPLE.replace_all(&line, "");
+        for caps in ref_re.captures_iter(&cleaned).filter_map(Result::ok) {
+            let lab = caps
+                .name("blabel")
+                .or_else(|| caps.name("label"))
+                .unwrap()
+                .as_str()
+                .to_string();
+            let short = caps.name("short").is_some();
+            out.push((lab, short, i));
+        }
+    }
+    out
 }
 
 /// Convert `$$ ... $$ {#eq-x}` to `\label{eq-x}` or a custom tag inside the display math.

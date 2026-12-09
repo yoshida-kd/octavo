@@ -6,14 +6,14 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex as FancyRegex;
 use regex::Regex;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value as JsonValue, json};
 
 use super::Msg;
 
 // `{{name}}` / `{{ name : .3f }}`. Starting with an ASCII letter or `_` avoids LaTeX double braces
 // like `\newcommand{\x}{{\bf y}}`.
-static PLACEHOLDER: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static PLACEHOLDER: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\{\{\s*(?P<name>[A-Za-z_][\w.]*)\s*(?::(?P<spec>[^{}]*?))?\s*\}\}").unwrap()
 });
 
@@ -33,7 +33,7 @@ pub struct Config {
 }
 
 /// A named value loaded from `assets/values/*.json`.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Value {
     pub name: String,
     pub value: JsonValue,
@@ -348,7 +348,7 @@ fn shift_right_by_2(fixed: &str, alt: bool) -> String {
     }
 }
 
-fn py_float_str(x: f64) -> String {
+pub fn py_float_str(x: f64) -> String {
     if x.is_nan() {
         return "nan".to_string();
     }
@@ -667,6 +667,16 @@ pub fn render(val: &Value, spec: &str, cfg: &Config) -> String {
         JsonValue::String(s) => s.clone(),
         JsonValue::Object(_) => py_str(v),
     }
+}
+
+/// Names of `{{…}}` placeholders referenced in `text`, ignoring plain code blocks and inline code.
+/// Matches `octavo/values.py::referenced`.
+pub fn referenced(text: &str) -> BTreeSet<String> {
+    let (masked, _) = mask_code(text);
+    PLACEHOLDER
+        .captures_iter(&masked)
+        .map(|caps| caps["name"].to_string())
+        .collect()
 }
 
 /// Replace `{{name}}` / `{{name:spec}}` placeholders outside code blocks and inline code.

@@ -436,10 +436,12 @@ pub fn plain_text(ils: &[Inline]) -> String {
                 s.push(b);
             }
             Inline::Emph(x)
+            | Inline::Underline(x)
             | Inline::Strong(x)
             | Inline::Strikeout(x)
             | Inline::Superscript(x)
             | Inline::Subscript(x)
+            | Inline::SmallCaps(x)
             | Inline::Span(_, x)
             | Inline::Link(_, x, _, _)
             | Inline::Image(_, x, _, _)
@@ -452,14 +454,14 @@ pub fn plain_text(ils: &[Inline]) -> String {
 
 /// Inlines as Typst markup.
 pub fn inlines(ils: &[Inline]) -> String {
-    let mut w = InlineWriter { s: String::new(), opened: Some(0) };
+    let mut w = InlineWriter { s: String::new(), opened: Some(0), nested: None };
     w.write(ils);
     trim_lines(&w.s)
 }
 
 /// Inlines after something on the same line (a heading's `= `): their start is not a line's.
 fn inlines_after(ils: &[Inline]) -> String {
-    let mut w = InlineWriter { s: String::new(), opened: None };
+    let mut w = InlineWriter { s: String::new(), opened: None, nested: None };
     w.write(ils);
     trim_lines(&w.s)
 }
@@ -476,6 +478,9 @@ struct InlineWriter {
     s: String,
     /// Where content in brackets (`#strong[`) last began: it is read like the start of a line.
     opened: Option<usize>,
+    /// Where an unwrapped container (`Cite`, plain `Span`) last began: `(` there has no preceding
+    /// space within the container, so pandoc escapes it (`\(`).
+    nested: Option<usize>,
 }
 
 impl InlineWriter {
@@ -500,7 +505,11 @@ impl InlineWriter {
         match il {
             Inline::Str(t) => {
                 let start = self.at_line_start();
-                let prev = self.s.chars().last();
+                let prev = if self.nested == Some(self.s.len()) {
+                    None
+                } else {
+                    self.s.chars().last()
+                };
                 self.s.push_str(&escape(t, start, prev));
             }
             // as pandoc's layout does: no space at a line's start, none doubled, and one line
@@ -520,17 +529,26 @@ impl InlineWriter {
             }
             Inline::LineBreak => self.s.push_str(" \\ "),
             Inline::Emph(x) => self.wrapped("emph", x),
+            Inline::Underline(x) => self.wrapped("underline", x),
             Inline::Strong(x) => self.wrapped("strong", x),
             Inline::Strikeout(x) => self.wrapped("strike", x),
             Inline::Superscript(x) => self.wrapped("super", x),
             Inline::Subscript(x) => self.wrapped("sub", x),
+            Inline::SmallCaps(x) => self.wrapped("smallcaps", x),
             Inline::Quoted(double, x) => {
                 let q = if *double { "\"" } else { "'" };
                 self.s.push_str(q);
                 self.write(x);
                 self.s.push_str(q);
             }
-            Inline::Cite(_, x) => self.write(x),
+            Inline::Cite(_, x) => {
+                let saved = self.nested;
+                self.nested = Some(self.s.len());
+                self.write(x);
+                if self.nested == Some(self.s.len()) {
+                    self.nested = saved;
+                }
+            }
             Inline::Code(attr, t) => {
                 if let Some(lang) = attr.classes.first() {
                     self.s.push_str(&format!("#raw(lang:\"{}\", \"{}\")", esc_string(lang), esc_string(t)));
@@ -577,7 +595,14 @@ impl InlineWriter {
                     self.s.push_str(&format!("#{f}["));
                     self.opened = Some(self.s.len());
                 }
+                let saved = self.nested;
+                if wraps.is_empty() {
+                    self.nested = Some(self.s.len());
+                }
                 self.write(x);
+                if wraps.is_empty() && self.nested == Some(self.s.len()) {
+                    self.nested = saved;
+                }
                 for _ in &wraps {
                     self.s.push(']');
                 }
@@ -640,7 +665,7 @@ fn escape(t: &str, start: bool, prev: Option<char>) -> String {
                 out.push('\\');
                 out.push(c);
             }
-            '#' | '$' | '@' | '*' | '_' | '\\' | '<' | '>' | '[' | ']' | '`' | '~' => {
+            '#' | '$' | '@' | '*' | '_' | '\\' | '<' | '>' | '[' | ']' | '`' | '~' | '"' | '\'' => {
                 out.push('\\');
                 out.push(c);
             }

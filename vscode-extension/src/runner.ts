@@ -169,6 +169,23 @@ function childEnv(): NodeJS.ProcessEnv {
     return env;
 }
 
+// 同梱の Rust の octavo が自分で答えるコマンド（できないものは Python の CLI に渡す）。
+// ほかのコマンド（--version など、CLI の版を見るもの）は今までどおり octavo.command を呼ぶ
+const RUST_FIRST = new Set(['documents', 'config', 'values', 'analysis', 'checkbib', 'migrate', 'new',
+                            'preview-server']);
+
+/** 呼ぶもの: 同梱の Rust の octavo（Python の CLI は OCTAVO_PYTHON_CLI で渡す）か、octavo.command。 */
+function localCommand(command: string, args: string[], env: NodeJS.ProcessEnv): string {
+    if (!bundledRust || !RUST_FIRST.has(args[0] ?? '')
+        || (env.OCTAVO_RUST ?? '').trim().toLowerCase() === 'off') {
+        return command;
+    }
+    if (!env.OCTAVO_PYTHON_CLI) {
+        env.OCTAVO_PYTHON_CLI = command;
+    }
+    return bundledRust;
+}
+
 /** wsl.exe の bash -lc に渡す1行。~/.local/bin はログインシェルでも入っていないことがある。 */
 function wslInner(cwd: string, command: string, args: string[]): string {
     return `export PATH="$HOME/.local/bin:$PATH"; cd ${shq(cwd)} && OCTAVO_LANG=${octavoLang()} `
@@ -271,7 +288,8 @@ export function runCapture(cwd: string, args: string[], timeoutMs = 20000): Prom
             resolve({ code, stdout, stderr });
         };
         if (target.mode === 'local') {
-            cp.execFile(command, args, { ...execOpts, cwd: target.resolvedCwd }, done);
+            cp.execFile(localCommand(command, args, execOpts.env), args,
+                        { ...execOpts, cwd: target.resolvedCwd }, done);
         } else {
             cp.execFile('wsl.exe', wslArgs(wslInner(target.resolvedCwd, command, args)),
                         execOpts, done);
@@ -309,7 +327,7 @@ export function spawnTool(cwd: string, args: string[]): cp.ChildProcess {
     const target = resolveTarget(cwd);
     const env = childEnv();
     if (target.mode === 'local') {
-        return cp.spawn(command, args, { cwd: target.resolvedCwd, env });
+        return cp.spawn(localCommand(command, args, env), args, { cwd: target.resolvedCwd, env });
     }
     return cp.spawn('wsl.exe', wslArgs(wslInner(target.resolvedCwd, command, args)), { env });
 }

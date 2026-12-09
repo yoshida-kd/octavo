@@ -23,6 +23,20 @@ class PandocError(RuntimeError):
     pass
 
 
+# The pandoc version `octavo cite-format` reproduces (used to build citation args when pandoc is absent).
+RUST_CITESTEP_VERSION = (3, 11)
+
+
+def _not_found() -> PandocError:
+    return PandocError(t('pandoc not found.') + '\n'
+                       '  Ubuntu/WSL: sudo apt install pandoc\n'
+                       '  macOS: brew install pandoc\n'
+                       '  Windows: winget install JohnMacFarlane.Pandoc\n  '
+                       + t('For a newer one, take the .deb from '
+                           'https://github.com/jgm/pandoc/releases '
+                           "(apt's is often old)"))
+
+
 def _vtuple(s: str) -> tuple:
     return tuple(int(x) for x in re.findall(r'\d+', s)[:4])
 
@@ -31,13 +45,7 @@ def _vtuple(s: str) -> tuple:
 def version() -> tuple:
     exe = shutil.which('pandoc')
     if not exe:
-        raise PandocError(t('pandoc not found.') + '\n'
-                          '  Ubuntu/WSL: sudo apt install pandoc\n'
-                          '  macOS: brew install pandoc\n'
-                          '  Windows: winget install JohnMacFarlane.Pandoc\n  '
-                          + t('For a newer one, take the .deb from '
-                              'https://github.com/jgm/pandoc/releases '
-                              "(apt's is often old)"))
+        raise _not_found()
     out = subprocess.run([exe, '-v'], capture_output=True, text=True,
                          encoding='utf-8', errors='replace').stdout
     return _vtuple(out.split('\n')[0].split()[1])
@@ -98,8 +106,11 @@ def run(md: str, args: list, cwd: Path | None = None,
         quiet: bool = False) -> str:
     """pandoc を実行して標準出力を返す。失敗したら PandocError。"""
     cmd = ['pandoc'] + [str(a) for a in args]
-    r = subprocess.run(cmd, input=md, capture_output=True, text=True,
-                       encoding='utf-8', cwd=str(cwd) if cwd else None)
+    try:
+        r = subprocess.run(cmd, input=md, capture_output=True, text=True,
+                           encoding='utf-8', cwd=str(cwd) if cwd else None)
+    except FileNotFoundError:
+        raise _not_found() from None
     if r.returncode != 0:
         raise PandocError(t('pandoc failed:') + '\n  ' + ' '.join(cmd)
                           + '\n' + r.stderr)
@@ -113,8 +124,11 @@ def run_to_file(md: str, args: list, out: Path, cwd: Path | None = None,
     """バイナリ出力（docx など）向け。pandoc に直接ファイルを書かせる。"""
     out.parent.mkdir(parents=True, exist_ok=True)
     cmd = ['pandoc'] + [str(a) for a in args] + ['-o', str(out)]
-    r = subprocess.run(cmd, input=md, capture_output=True, text=True,
-                       encoding='utf-8', cwd=str(cwd) if cwd else None)
+    try:
+        r = subprocess.run(cmd, input=md, capture_output=True, text=True,
+                           encoding='utf-8', cwd=str(cwd) if cwd else None)
+    except FileNotFoundError:
+        raise _not_found() from None
     if r.returncode != 0:
         raise PandocError(t('pandoc failed:') + '\n  ' + ' '.join(cmd)
                           + '\n' + r.stderr)
@@ -125,7 +139,8 @@ def run_to_file(md: str, args: list, out: Path, cwd: Path | None = None,
 def citeproc_args(bib: Path, csl: Path | None, locale: str | None,
                   ref_title: str | None, link_citations: bool = True,
                   suppress_bibliography: bool = False,
-                  lua_filter: Path | None = None, cache=None) -> list:
+                  lua_filter: Path | None = None, cache=None,
+                  rust_cite: bool = False) -> list:
     """--citeproc 一式。CSL に一本化しているので全バックエンドが同じものを使う。
 
     suppress_bibliography=True は「引用は組むが、末尾の書誌一覧は出さない」。
@@ -134,16 +149,23 @@ def citeproc_args(bib: Path, csl: Path | None, locale: str | None,
     呼ぶフィルター。日本語の文書の文献を言語ごとに組む）。pandoc 2.19.1 より前には
     その関数がないので、そのときは --citeproc に戻す。
     cache を渡すと、引用の処理の結果を使い回す（templates/citations/citecache.lua）。
+    rust_cite=True のとき、pandoc がなくても Rust の cite-format（pandoc 3.11 相当）向けの
+    引数を組む。
     """
-    require(2, 11, why=t('needed for CSL citation processing (--citeproc)'))
-    if cache and at_least(2, 19, 1):
+    if rust_cite and not at_least(3, 1):
+        ver = RUST_CITESTEP_VERSION
+    else:
+        require(2, 11, why=t('needed for CSL citation processing (--citeproc)'))
+        ver = version()
+    has_lua_citeproc = ver >= (2, 19, 1)
+    if cache and has_lua_citeproc:
         # cache = (結果を置くファイル, citecache.lua, citeproc.lua, 鍵に足すもの)。引用の処理の
         # 前後に citecache.lua を置き、前と同じ引用なら前の結果を使う
         path, around, plain, salt = cache
         args = ['--lua-filter', str(around), '--lua-filter', str(lua_filter or plain),
                 '--lua-filter', str(around), '--bibliography', str(bib),
                 '-M', f'octavo-cite-cache={path}', '-M', f'octavo-cite-salt={salt}']
-    elif lua_filter and at_least(2, 19, 1):
+    elif lua_filter and has_lua_citeproc:
         args = ['--lua-filter', str(lua_filter), '--bibliography', str(bib)]
     else:
         args = ['--citeproc', '--bibliography', str(bib)]

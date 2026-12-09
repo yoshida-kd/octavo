@@ -284,6 +284,15 @@ def print_results_json(results: list) -> int:
 
 def cmd_preview_server(args) -> int:
     from . import preview_server
+    exe = None if os.environ.get('OCTAVO_PREVIEW_PYTHON') else preview_server.rust_server()
+    if exe:
+        # the Rust octavo answers the preview itself; what it cannot do it hands back to this
+        # command (with OCTAVO_PREVIEW_PYTHON set, so it is not sent there again)
+        argv = [exe, 'preview-server'] + (['--config', str(args.config)] if args.config else [])
+        sys.stdout.flush()
+        if os.name == 'nt':
+            return subprocess.call(argv)
+        os.execv(exe, argv)
     return preview_server.serve(args.config)
 
 

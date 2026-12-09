@@ -103,10 +103,12 @@ pub struct Citation {
 pub enum Inline {
     Str(String),
     Emph(Vec<Inline>),
+    Underline(Vec<Inline>),
     Strong(Vec<Inline>),
     Strikeout(Vec<Inline>),
     Superscript(Vec<Inline>),
     Subscript(Vec<Inline>),
+    SmallCaps(Vec<Inline>),
     /// true = double quotes
     Quoted(bool, Vec<Inline>),
     Cite(Vec<Citation>, Vec<Inline>),

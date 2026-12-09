@@ -130,6 +130,8 @@ def notice(rust_target: str) -> str:
         refs = [f'{k}: the full text is under {v}' for k, v in kinds.items() if k in lic]
         parts[at] = (f'Copyright (c) {authors}. Licensed under {lic}.\n'
                      + ''.join(f'{r}.\n' for r in refs))
+    # code and data ported into Octavo's own source (citeproc, the collation, the CSL locales)
+    parts.append('=' * 78 + '\n' + (RUST / 'THIRD-PARTY-PORTED.txt').read_text(encoding='utf-8'))
     return '\n'.join(parts)
 
 

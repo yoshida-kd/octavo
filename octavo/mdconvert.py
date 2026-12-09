@@ -25,8 +25,12 @@ from pathlib import Path
 from . import md as mdlib
 from . import pandocrun
 from . import paths
+from .i18n import t
 
 PROBE = 'octavo md2typst 1'
+CITE_PROBE = 'octavo cite-format 1'
+# Kept-result key marker in place of pandoc's version when pandoc is absent (matches rust/src/build/mdconvert.rs).
+RUST_CITESTEP_KEY = 'rust-citestep-1'
 CITE_FILTERS = ('citecache.lua', 'japanese.lua', 'citeproc.lua')
 _EXTS = {'raw_attribute', 'east_asian_line_breaks'}
 _MARK = re.compile('([^]*)')
@@ -42,12 +46,48 @@ def binary() -> str | None:
     for exe in paths.rust_octavos():
         try:
             r = subprocess.run([str(exe), 'md2typst', '--probe'], capture_output=True, text=True,
-                               encoding='utf-8', timeout=10)
+                               encoding='utf-8', timeout=10, stdin=subprocess.DEVNULL)
         except (OSError, subprocess.SubprocessError):
             continue
         if r.returncode == 0 and r.stdout.strip() == PROBE:
             return str(exe)
     return None
+
+
+@functools.lru_cache(maxsize=None)
+def cite_binary() -> str | None:
+    """The first Rust octavo that has `cite-format`."""
+    for exe in paths.rust_octavos():
+        try:
+            r = subprocess.run([str(exe), 'cite-format', '--probe'], capture_output=True, text=True,
+                               encoding='utf-8', timeout=10, stdin=subprocess.DEVNULL)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if r.returncode == 0 and r.stdout.strip() == CITE_PROBE:
+            return str(exe)
+    return None
+
+
+def _cite_format(doc: str, args: list, cwd: Path) -> str | None:
+    """Format citations with the Rust octavo (`octavo cite-format`), or None if absent / refused."""
+    exe = cite_binary()
+    if exe is None:
+        return None
+    try:
+        r = subprocess.run([exe, 'cite-format', str(cwd), '--'] + [str(a) for a in args],
+                           input=doc, capture_output=True, text=True, encoding='utf-8')
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def _cite_version_key() -> str:
+    try:
+        return pandocrun.version_str()
+    except pandocrun.PandocError:
+        if cite_binary() is not None:
+            return RUST_CITESTEP_KEY
+        raise
 
 
 def _parse(args: list):
@@ -142,7 +182,7 @@ def _formatted(md: str, marked: dict, args: list, cwd: Path, store: Path | None)
                 files.append((Path(cwd) / p).read_bytes())
             except OSError:
                 files.append(b'')
-    key = _digest([FORMAT, pandocrun.version_str(), doc, json.dumps([str(a) for a in args])]
+    key = _digest([FORMAT, _cite_version_key(), doc, json.dumps([str(a) for a in args])]
                   + files)
     if store is not None:
         try:
@@ -151,7 +191,10 @@ def _formatted(md: str, marked: dict, args: list, cwd: Path, store: Path | None)
                 return kept['pieces']
         except (OSError, ValueError, KeyError):
             pass
-    out = pandocrun.run(doc, args, cwd=cwd)
+    out = _cite_format(doc, args, cwd)
+    if out is None:
+        pandocrun.require(3, 1, why=t('needed to write {what}', what='Typst'))
+        out = pandocrun.run(doc, args, cwd=cwd)
     pieces = _SEP_OUT.split(out)
     if len(pieces) != len(marked['cites']) + 1:
         return None
