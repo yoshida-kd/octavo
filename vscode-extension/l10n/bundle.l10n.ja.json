@@ -498,5 +498,7 @@
   "Could not run the cell: {0} (the R / Python extension runs it)": "セルを実行できません: {0}（実行するのは R / Python の拡張機能です）",
   "The cursor is not in an R or Python cell.": "カーソルが R / Python のセルの中にありません。",
   "Update octavo": "octavo を更新",
-  "Octavo: the octavo command ({0}) is older than this extension ({1}), so the preview runs the old, slower way. Update it, then reload the window.": "Octavo: octavo コマンド（{0}）がこの拡張機能（{1}）より古いため、プレビューが古い遅いやり方で動きます。更新してから、ウィンドウを読み込み直してください。"
+  "Octavo: the octavo command ({0}) is older than this extension ({1}), so the preview runs the old, slower way. Update it, then reload the window.": "Octavo: octavo コマンド（{0}）がこの拡張機能（{1}）より古いため、プレビューが古い遅いやり方で動きます。更新してから、ウィンドウを読み込み直してください。",
+  "The PDF is protected by a password. Enter it to open {0}.": "この PDF はパスワードで守られています。{0} を開くパスワードを入れてください。",
+  "Wrong password. Enter the password of {0} again.": "パスワードが違います。{0} のパスワードをもう一度入れてください。"
 }

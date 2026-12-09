@@ -243,6 +243,16 @@ export class PdfPanel {
                 void vscode.env.openExternal(vscode.Uri.parse(m.url));
                 return;
             }
+            if (m?.type === 'password') {
+                // パスワードのある PDF: 入力欄は VS Code の側に出す（空のまま閉じれば読み込みをやめる）
+                void vscode.window.showInputBox({
+                    password: true, ignoreFocusOut: true,
+                    prompt: (m as { incorrect?: boolean }).incorrect
+                        ? vscode.l10n.t('Wrong password. Enter the password of {0} again.', title)
+                        : vscode.l10n.t('The PDF is protected by a password. Enter it to open {0}.', title),
+                }).then((pw) => void this.panel.webview.postMessage({ type: 'password', password: pw }));
+                return;
+            }
             if (m?.type === 'toggleFollow') {
                 onToggleFollow();
                 return;
@@ -299,9 +309,12 @@ export class PdfPanel {
         this.post({ type: 'busy', on });
     }
 
-    /** PDF の中身を渡す。webview には base64 で送る（postMessage は JSON なので）。 */
+    /** PDF の中身を渡す。ただの Uint8Array に写して送る（Refolio と同じ形）: 型付き配列は postMessage で
+     *  JSON にならずにバイト列のまま渡るので、base64 より速い（5 MB で数ミリ秒と約 30 ミリ秒）。
+     *  Node の Buffer をそのまま渡すと、SSH などでつないだ VS Code では JSON の {type, data} になり、
+     *  空の PDF が届いた（Buffer はプールの一部を指すことがあるので、写しにする）。 */
     show(bytes: Uint8Array, label: string, timing?: string): void {
-        this.post({ type: 'pdf', label, timing, data: Buffer.from(bytes).toString('base64') });
+        this.post({ type: 'pdf', label, timing, data: new Uint8Array(bytes) });
     }
 
     error(message: string): void {
@@ -331,10 +344,10 @@ export class PdfPanel {
             `default-src 'none'`,
             `img-src ${w.cspSource} blob: data:`,
             `style-src ${w.cspSource} 'unsafe-inline'`,
-            `script-src 'nonce-${nonce}' ${w.cspSource}`,
+            `script-src 'nonce-${nonce}' ${w.cspSource} 'wasm-unsafe-eval'`,
             `worker-src ${w.cspSource} blob:`,
             `connect-src ${w.cspSource} blob:`,
-            `font-src ${w.cspSource}`,
+            `font-src ${w.cspSource} data:`,
         ].join('; ');
         return `<!DOCTYPE html>
 <html lang="${vscode.env.language}">

@@ -93,7 +93,10 @@ the one the file you are editing belongs to.
   the deck, the speaker script and a plain two-column layout. Text can be
   selected and copied, links (contents, cross-references, URLs) work — a URL
   opens in your browser — and ☰ lists the PDF's bookmarks. The PDF is
-  drawn by a bundled copy of [pdf.js]; nothing is fetched at runtime.
+  drawn by a bundled copy of [pdf.js] (with its CJK character maps, standard fonts and image
+  decoders, under their own licences in `media/pdfjs/`); nothing is fetched from the network. Only
+  the pages near the view are drawn, so long PDFs open quickly; the viewer is the same as the Refolio
+  extension's.
 - **Handouts per session.** For lecture notes with session markers, "Make the
   session handouts" under the notes in the sidebar cuts the A4 handout into one
   PDF per session in `build/handouts/` (`octavo extract`), keeping the page

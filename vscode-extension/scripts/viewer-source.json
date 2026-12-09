@@ -1,0 +1,9 @@
+{
+  "source": "refolio-dev",
+  "commit": "c1a8b37f1d170b6930d2afddd92f52ac8b45c9bf",
+  "pdfjs-dist": "6.4.299",
+  "files": {
+    "media/preview.js": "374985bf1520f9306beab60c1f6fa6fd7573a72ba18f4c3c277f25390145da67",
+    "media/preview.css": "204552ff246adbab5963884fcb98f7dd972bc0006046918e778b8ddba4cce1aa"
+  }
+}

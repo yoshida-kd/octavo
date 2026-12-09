@@ -2,7 +2,7 @@
   "name": "octavo",
   "displayName": "Octavo",
   "description": "%extension.description%",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "publisher": "yoshida-kd",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -880,7 +880,7 @@
     "@types/node": "^20.11.0",
     "@types/vscode": "^1.85.0",
     "@vscode/vsce": "^2.24.0",
-    "pdfjs-dist": "^4.0.379",
+    "pdfjs-dist": "6.4.299",
     "typescript": "^5.4.0"
   }
 }

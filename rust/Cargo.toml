@@ -1,7 +1,7 @@
 [package]
 name = "octavo"
 # Octavo の版（octavo/__init__.py の __version__ と同じにする。テストが見張る）
-version = "0.8.1"
+version = "0.8.2"
 edition = "2024"
 description = "Octavo: one Markdown manuscript to PDF, slides and Word, with the paper's numbers from the analysis"
 license = "MIT"

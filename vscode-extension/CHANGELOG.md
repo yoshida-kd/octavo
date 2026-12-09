@@ -3,6 +3,13 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.8.2
+
+- **A faster PDF viewer.** The preview and Octavo's PDF view now use the same viewer as the Refolio
+  extension (pdf.js 6): only the pages near the view are drawn, so the first page of a long PDF
+  shows in a fraction of a second; PDFs with non-embedded Japanese fonts, JPEG 2000 / JBIG2 images
+  and passwords open too. Octavo works the same with or without Refolio installed.
+
 ## 0.8.1
 
 - **PDF output no longer needs pandoc.** Citations are formatted by the Rust octavo with the same

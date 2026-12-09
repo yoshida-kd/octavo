@@ -85,7 +85,7 @@ img { max-width: 100%; height: auto; display: block; }
   font-weight: 700;
   font-size: 18px;
 }
-.brand svg { width: 28px; height: 28px; flex: none; }
+.brand img { width: 28px; height: 28px; flex: none; }
 .top nav { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; font-size: 15px; margin-left: auto; }
 .top nav .nav-end { display: flex; align-items: center; gap: 12px; padding-left: 18px; border-left: 1px solid var(--line); }
 .top nav .icon { display: flex; }

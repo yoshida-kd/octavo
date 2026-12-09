@@ -13,6 +13,7 @@ import ast
 import argparse
 import contextlib
 import difflib
+import hashlib
 import importlib.util
 import io
 import json
@@ -4919,6 +4920,22 @@ class Messages(unittest.TestCase):
 
 
 # =====================================================================
+class SharedViewer(unittest.TestCase):
+    """The PDF viewer's webview code is a pinned, unedited copy of Refolio's (one source, in Refolio).
+    To change it: change it in Refolio, then `python3 tools/sync_viewer.py`."""
+
+    def test_the_viewer_files_are_the_recorded_copy_of_refolios(self):
+        ext = ROOT / 'vscode-extension'
+        record = json.loads((ext / 'scripts' / 'viewer-source.json').read_text(encoding='utf-8'))
+        for name, want in record['files'].items():
+            data = (ext / name).read_bytes().replace(b'\r\n', b'\n')
+            self.assertEqual(hashlib.sha256(data).hexdigest(), want,
+                             f'{name} differs from Refolio {record["commit"][:7]}: edit it in Refolio '
+                             'and run tools/sync_viewer.py, never here')
+        pkg = json.loads((ext / 'package.json').read_text(encoding='utf-8'))
+        self.assertEqual(pkg['devDependencies']['pdfjs-dist'], record['pdfjs-dist'])
+
+
 class VSCodeExtensionL10n(unittest.TestCase):
     """拡張の表示文字列が英語で書かれ、日本語訳が揃っていること。
 
@@ -11989,9 +12006,13 @@ class ExtensionProjectForm(unittest.TestCase):
             name = props[key]['description'].strip('%')
             self.assertIn(name, nls)
             self.assertIn(name, ja)
-        # プレビュー側だけを自分でスクロールできる（スクロールそのものは奪わない）
+        # プレビュー側だけを自分でスクロールできる（スクロールそのものは奪わない）: スクロールを
+        # 見るのは近くのページを描くためだけで、passive、追従の切り替えはしない
         js = (self.EXT / 'media/preview.js').read_text(encoding='utf-8')
-        self.assertNotIn("addEventListener('scroll'", js)
+        for m in re.finditer(r"addEventListener\('scroll',(.*?)\}, \{ passive: true \}\);", js, re.S):
+            self.assertNotRegex(m.group(1), r'(?i)follow')
+        self.assertEqual(js.count("addEventListener('scroll'"),
+                         len(re.findall(r"addEventListener\('scroll',.*?\}, \{ passive: true \}\);", js, re.S)))
         # .qmd を保存で組み直すのは設定がオンのときだけで、判断は CLI に任せる
         q = (self.EXT / 'src/qmdPreview.ts').read_text(encoding='utf-8')
         self.assertIs(props['octavo.qmdPreviewOnSave']['default'], False)
