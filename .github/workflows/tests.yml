@@ -142,9 +142,17 @@ jobs:
           OCTAVO_LANG=en bash /tmp/ext/setup.sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      # setup.sh は PyPI の公開版を入れる。以下はこのブランチの octavo で確かめる
+      # setup.sh は PyPI の公開版を入れる。以下はこのブランチの octavo で確かめる。公開版の
+      # wheel には Rust の octavo が入っている（だから setup.sh は Typst のコマンドを入れない）が、
+      # ソースから入れたこのブランチには入らないので、公開版のものを OCTAVO_RUST で渡す
       - name: This branch's octavo
-        run: uv tool install --force .
+        run: |
+          rust="$(find "$HOME/.local/share/uv/tools/octavo-kit" -path '*/octavo/bin/octavo' -type f | head -1)"
+          if [ -n "$rust" ]; then
+            cp "$rust" "$RUNNER_TEMP/octavo-rust"
+            echo "OCTAVO_RUST=$RUNNER_TEMP/octavo-rust" >> "$GITHUB_ENV"
+          fi
+          uv tool install --force .
 
       - name: Everything the extension asks about is there
         run: |
@@ -202,8 +210,17 @@ jobs:
       - name: R packages for the knitr engine
         run: Rscript -e 'install.packages(c("knitr", "rmarkdown"), lib = Sys.getenv("R_LIBS_USER"), repos = "https://cloud.r-project.org")'
 
+      # 公開版の wheel の Rust の octavo を、ソースから入れるこのブランチに OCTAVO_RUST で渡す
+      # （setup.ps1 はそれがあるので Typst のコマンドを入れない）
       - name: This branch's octavo
-        run: uv tool install --force .
+        run: |
+          $rust = Get-ChildItem -Recurse -File -Filter octavo.exe "$env:APPDATA\uv\tools\octavo-kit", "$HOME\AppData\Roaming\uv\tools\octavo-kit" -ErrorAction SilentlyContinue |
+            Where-Object { $_.Directory.Name -eq 'bin' -and $_.Directory.Parent.Name -eq 'octavo' } | Select-Object -First 1
+          if ($rust) {
+            Copy-Item $rust.FullName "$env:RUNNER_TEMP\octavo-rust.exe"
+            "OCTAVO_RUST=$env:RUNNER_TEMP\octavo-rust.exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          }
+          uv tool install --force .
 
       - name: Everything the extension asks about is there
         run: |
@@ -213,7 +230,7 @@ jobs:
       # BIZ UD と Inter（利用者のフォント）と游書体が、書いてある名前で Typst に見えること
       - name: Fonts are visible to Typst under the names octavo uses
         run: |
-          typst fonts | Out-File -Encoding utf8 fonts.txt
+          & $env:OCTAVO_RUST typst-fonts | Out-File -Encoding utf8 fonts.txt
           python -c "import sys; sys.path.insert(0, '.'); from octavo.backends.typst import FONTS, PLATFORM_FALLBACKS as P, OPTIONAL_FONTS as O; seen={l.strip() for l in open('fonts.txt', encoding='utf-8-sig')}; want={n for l, c in FONTS.values() for n in (l, *c)} - set(P['darwin']) - set(O) - {'Noto Serif CJK JP', 'Noto Sans CJK JP'}; lack=sorted(want-seen); print('missing:', lack or 'none'); sys.exit(1 if lack else 0)"
 
       # テストは関数を直に呼んで標準出力に日本語を書くので UTF-8 にする（octavo

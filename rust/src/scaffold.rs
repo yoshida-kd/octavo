@@ -2269,7 +2269,8 @@ mod tests {
         let res = run_with(&tr_json, opts_demo).unwrap();
         assert_eq!(res.code, 0);
         let j: Value = serde_json::from_str(&res.stdout).unwrap();
-        assert!(j["open"].as_str().unwrap().ends_with("docs/example-paper/example-paper.en.md"));
+        // a native path (backslashes on Windows, as Python prints str(path) there)
+        assert!(j["open"].as_str().unwrap().replace('\\', "/").ends_with("docs/example-paper/example-paper.en.md"));
 
         let tex_json = parse_args(&v(&["new", "paper", "example-paper", "--tex", "--json"])).unwrap();
         let res = run_with(&tex_json, opts_demo).unwrap();

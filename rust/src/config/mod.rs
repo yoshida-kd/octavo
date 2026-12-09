@@ -2187,7 +2187,7 @@ slides_bibliography: true
         let got = py_glob(&dir, "*/p.md").unwrap();
         let rels: Vec<String> = got
             .iter()
-            .map(|p| p.strip_prefix(&dir).unwrap().to_string_lossy().into_owned())
+            .map(|p| p.strip_prefix(&dir).unwrap().to_string_lossy().replace('\\', "/"))
             .collect();
         // Component order: ".dot" < "a" < "a-b" (whereas full-string order puts "a-b/p.md" before "a/p.md")
         assert_eq!(rels, vec![".dot/p.md", "a/p.md", "a-b/p.md"]);
