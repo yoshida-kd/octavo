@@ -78,8 +78,9 @@ Beamer の出力にだけ要る（ターミナルから `octavo setup --with-tex
   握り潰さずパネルに出す。「プレビュー: 3列目に表示するもの…」で、講義ノートの
   3列目をスライド／台本／表示しない（2分割）から選ぶ。文字は選んでコピーでき、
   リンク（目次・相互参照・URL）も効く（URL はブラウザーで開く）。☰ で PDF のしおりを
-  開ける。PDF は同梱の [pdf.js]（日本語の文字の対応表・基本の書体・画像の復号器も同梱。使用許諾は
-  `media/pdfjs/` にある）で描くので、ネットから何かを取りに行くことはない。見えているあたりのページだけを
+  開ける。PDF は同梱の [PDFium]（WebAssembly。PDFium と組み込まれたライブラリーの使用許諾は
+  `media/pdfium/LICENSES.md`）で描き、PDF に埋め込まれていない日本語は同梱の Noto Sans CJK JP
+  （SIL Open Font License、`media/fonts/OFL.txt`）で描くので、ネットから何かを取りに行くことはない。見えているあたりのページだけを
   描くので、長い PDF もすぐ開く。PDF の画面は Refolio の拡張機能と同じもの。
 - **回ごとの配布資料**: 回の区切りのある講義ノートは、サイドバーで開いた中の「回ごとの配布資料を
   作る」で、A4 プリントを回ごとの PDF に切り分けて `build/handouts/` に置く（`octavo extract`。
@@ -195,4 +196,4 @@ npx @vscode/vsce package    # -> octavo-<version>.vsix
 
 MIT
 
-[pdf.js]: https://mozilla.github.io/pdf.js/
+[PDFium]: https://pdfium.googlesource.com/pdfium/

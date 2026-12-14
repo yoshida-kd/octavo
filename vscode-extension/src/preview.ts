@@ -223,8 +223,8 @@ export class PdfPanel {
         if (typeof place === 'number') {
             this.panel = vscode.window.createWebviewPanel(
                 'octavo.preview', title, { viewColumn: place, preserveFocus: true },
-                // enableFindWidget: 画面をクリックして Ctrl+F（Mac は Cmd+F）で、PDF の文字（pdf.js の
-                // 文字の層）を探せる。retainContextWhenHidden が要る（付けている）
+                // enableFindWidget: 画面をクリックして Ctrl+F（Mac は Cmd+F）で、PDF の文字（PDFium の
+                // 字の位置から作る文字の層）を探せる。retainContextWhenHidden が要る（付けている）
                 { enableScripts: true, retainContextWhenHidden: true, enableFindWidget: true,
                   localResourceRoots: [media] });
         } else {
@@ -250,7 +250,14 @@ export class PdfPanel {
                     prompt: (m as { incorrect?: boolean }).incorrect
                         ? vscode.l10n.t('Wrong password. Enter the password of {0} again.', title)
                         : vscode.l10n.t('The PDF is protected by a password. Enter it to open {0}.', title),
-                }).then((pw) => void this.panel.webview.postMessage({ type: 'password', password: pw }));
+                }).then((pw) => {
+                    void this.panel.webview.postMessage({ type: 'password', password: pw });
+                    if (typeof pw !== 'string') {
+                        // ビューアは何も出さずに開くのをやめる。知らせはホストが出す（Refolio と同じ文）
+                        this.post({ type: 'error', message: vscode.l10n.t(
+                            '{0} was not opened: no password was given.', title) });
+                    }
+                });
                 return;
             }
             if (m?.type === 'toggleFollow') {
@@ -339,7 +346,8 @@ export class PdfPanel {
             () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[
                 Math.floor(Math.random() * 62)]).join('');
         const uri = (f: string): vscode.Uri => w.asWebviewUri(vscode.Uri.joinPath(this.media, f));
-        // pdf.js はワーカーを blob から起こす。script-src に nonce、worker-src に blob:。
+        // ビューア（Refolio の写し）は PDFium の WebAssembly を blob の module worker で動かす。script-src に nonce と
+        // 'wasm-unsafe-eval'、worker-src に blob:、connect-src に cspSource（engine.js が pdfium/ と fonts/ を fetch する）。
         const csp = [
             `default-src 'none'`,
             `img-src ${w.cspSource} blob: data:`,

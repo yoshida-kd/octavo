@@ -3,6 +3,14 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.8.3
+
+- **The PDF viewer draws with PDFium.** The preview and Octavo's PDF view use Refolio's new viewer,
+  which draws with PDFium (as WebAssembly) instead of pdf.js: the first page shows sooner, and
+  scanned PDFs are drawn much faster. Text selection, search (Ctrl+F), links, bookmarks, following
+  the cursor and passwords work as before. "Whole page" now scrolls the page in the middle of the
+  view to fit exactly.
+
 ## 0.8.2
 
 - **A faster PDF viewer.** The preview and Octavo's PDF view now use the same viewer as the Refolio

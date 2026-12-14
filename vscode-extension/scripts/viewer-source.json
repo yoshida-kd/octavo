@@ -1,9 +1,17 @@
 {
   "source": "refolio-dev",
-  "commit": "c1a8b37f1d170b6930d2afddd92f52ac8b45c9bf",
-  "pdfjs-dist": "6.4.299",
+  "commit": "dcf351e3e063f9523bd95e937db0690632a2ee75",
+  "pdfium": {
+    "release": "8046d",
+    "sha256": "062d10055de90a01120acf307ce16e0022021a32203f4aeae4877750f9a08427"
+  },
   "files": {
-    "media/preview.js": "374985bf1520f9306beab60c1f6fa6fd7573a72ba18f4c3c277f25390145da67",
-    "media/preview.css": "204552ff246adbab5963884fcb98f7dd972bc0006046918e778b8ddba4cce1aa"
+    "media/preview.js": "dc1e590cc07e987d5528be83a16746910b877d6a6f8e96f80eb6cfabe9339975",
+    "media/preview.css": "3e4ba61752a669d56a3c936aa728d5a9502b12cf90d21ca45e6bfe3ed467c1c0",
+    "media/engine.js": "8b0a90a34d27018814de3eb3e475ff6dce5dc21e9f72a87c47cd4f5c5cfce044",
+    "media/pdfium_worker.js": "bfeceae8e0978f4a0b0e70da3384b5503f96c40b46080e2b71eaf41baf3e9005",
+    "media/fonts/NotoSansJP-Regular.otf": "33b588530c4334c2938d7411c4422905c4564318146316af4c1279e3aeae6e7d",
+    "media/fonts/OFL.txt": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
+    "third_party/pdfium/LICENSES.md": "30d72278e7d39ce708f8fccbb766b6f2437b4712ebf3927a640b00f0043d9839"
   }
 }

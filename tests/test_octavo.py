@@ -4932,8 +4932,17 @@ class SharedViewer(unittest.TestCase):
             self.assertEqual(hashlib.sha256(data).hexdigest(), want,
                              f'{name} differs from Refolio {record["commit"][:7]}: edit it in Refolio '
                              'and run tools/sync_viewer.py, never here')
+        # PDFium is downloaded at prepublish by scripts/fetch-pdfium.mjs, pinned to Refolio's release + SHA-256
+        self.assertRegex(record['pdfium']['release'], r'^\w+$')
+        self.assertRegex(record['pdfium']['sha256'], r'^[0-9a-f]{64}$')
+        fetch = (ext / 'scripts' / 'fetch-pdfium.mjs').read_text(encoding='utf-8')
+        self.assertIn('viewer-source.json', fetch)
         pkg = json.loads((ext / 'package.json').read_text(encoding='utf-8'))
-        self.assertEqual(pkg['devDependencies']['pdfjs-dist'], record['pdfjs-dist'])
+        self.assertIn('fetch-pdfium.mjs', pkg['scripts']['assets'])
+        self.assertNotIn('pdfjs-dist', pkg['devDependencies'])
+        # the viewer loads PDFium and the font from media/, which the vsix must carry
+        ignore = (ext / '.vscodeignore').read_text(encoding='utf-8')
+        self.assertNotRegex(ignore, r'(?m)^media/(\*\*|pdfium|fonts)')
 
 
 class VSCodeExtensionL10n(unittest.TestCase):

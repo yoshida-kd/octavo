@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = mkdtempSync(join(tmpdir(), 'octavo-media-'));
-for (const f of ['preview.js']) {
+for (const f of ['preview.js', 'engine.js', 'pdfium_worker.js']) {
   const as = join(tmp, f.replace(/\.js$/, '.mjs'));
   copyFileSync(join(root, 'media', f), as);
   execFileSync(process.execPath, ['--check', as], { stdio: 'inherit' });

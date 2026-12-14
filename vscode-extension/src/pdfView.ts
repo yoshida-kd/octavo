@@ -1,4 +1,4 @@
-// pdfView.ts — PDF を Octavo のビューア（プレビューと同じ pdf.js の画面）で開き、書き換わるたびに読み直す。
+// pdfView.ts — PDF を Octavo のビューア（プレビューと同じ PDFium の画面）で開き、書き換わるたびに読み直す。
 //
 // 「この Typst ファイルをプレビューする」（typst watch）が書き出す PDF を、ほかの拡張機能に頼らずに
 // 見るためのもの。ふつうの PDF の開き方は変えない（priority は option。タブの「Open With…」か
