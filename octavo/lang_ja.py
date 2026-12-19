@@ -254,6 +254,8 @@ MESSAGES: dict = {
         'どこでも引用していない — メインに残したまま「非引用文献」へ移す（{n}件）:',
     'cited — to sort into the sections they are cited in ({n}):':
         '引用している — 引用している節へ仕分ける（{n}件）:',
+    'collections Octavo made whose section number changed — to rename ({n}):':
+        'Octavo の作ったコレクションで、節の番号が変わったもの — 名前を変える（{n}件）:',
     'collections to make ({n}):': '作るコレクション（{n}件）:',
     'collections Octavo made that are now empty — to delete ({n}):':
         'Octavo が作って空になったコレクション — 消す（{n}件）:',
@@ -538,6 +540,8 @@ MESSAGES: dict = {
     'make the post-acceptance replication package (a different set of files)': '採択後の再現用パッケージを作る（投稿用とは中身が異なる）',
     'manuscript': '原稿',
     'matches the record from {when} ({n} {n|file|files})': '{when} の記録と一致（{n} 件）',
+    'install pandoc to use this (missing: {what})': 'pandoc を入れれば出力できる（足りない: {what}）',
+    'not found (only needed for Word and LaTeX: octavo tool-get pandoc)': 'なし（Word と LaTeX にだけ要る: octavo tool-get pandoc）',
     'missing: {what}': '足りない: {what}',
     'name': '名前',
     'next:': '次:',
@@ -868,6 +872,11 @@ MESSAGES: dict = {
     'To rebuild the R packages built for an older R (projects with renv are not affected):': '古い R 向けの R パッケージを入れ直す（renv を使うプロジェクトには影響しない）:',
     ' none ': ' 不足 ',
     'all there: {names}': '揃っている: {names}',
+    'fetching the fonts the layouts use ({names}); only this once':
+        'レイアウトが使うフォント（{names}）を取得しています（初回だけです）',
+    'the fonts {names} could not be fetched ({why}); a fallback font is used, so the pages may break differently':
+        'フォント {names} を取得できませんでした（{why}）。代わりのフォントで組むので、頁の区切りが変わることがあります',
+    'no answer': '応答なし',
     'missing: {names} (a fallback font is used instead)': 'ない: {names}（代わりのフォントで組む）',
     '  └ default typefaces': '  └ 既定の書体',
     'For the default typefaces:': '既定の書体を入れるなら:',
@@ -887,7 +896,11 @@ MESSAGES: dict = {
     'Character limit (text)': '文字数の上限（本文）',
     'Word limit (abstract)': '語数の上限（要旨）',
     'Character limit (abstract)': '文字数の上限（要旨）',
-    'Documents': '文書',
+    'Documents': '原稿全般',
+    'Citations': '引用',
+    'Writing': '書き方',
+    'AI': 'AI',
+    'Zotero': 'Zotero',
     'Slides': 'スライド',
     'Submission limits': '投稿規定',
     '{key} cannot be changed from here — edit octavo.toml': '{key} はここからは変えられない。octavo.toml を直すこと',
@@ -968,7 +981,10 @@ MESSAGES: dict = {
     '  └ uv (Python)': '  └ uv（Python）',
     'not found (sets up .venv for a Python .qmd)': 'ない（Python の .qmd に使う .venv を作る）',
     'For the analysis ({what}): {cmd}': '分析に使うもの（{what}）: {cmd}',
-    'install the tools (pandoc, Typst, quarto, R, uv, fonts)': 'ツールを入れる（pandoc・Typst・Quarto・R・uv・フォント）',
+    'install the tools (Typst, quarto, R, uv, fonts; pandoc only if needed)': 'ツールを入れる（Typst・Quarto・R・uv・フォント。pandoc は要るときだけ）',
+    'pandoc too (for Word and LaTeX)': 'pandoc も（Word と LaTeX に要る）',
+    'put pandoc, uv, quarto or the Python part of Octavo (octavo-kit) in ~/.local/bin, without administrator rights': 'pandoc・uv・quarto・Octavo の Python の部分（octavo-kit）を、管理者の権限なしで ~/.local/bin に入れる',
+    'this needs the Rust octavo (in the octavo-kit wheel for Linux, macOS and Windows, or the VS Code extension); install {tool} yourself instead': 'これには Rust の octavo（Linux・macOS・Windows 用の octavo-kit の wheel か、VS Code の拡張機能に入っている）が要る。代わりに {tool} を自分で入れること',
     "set up this project's R and Python packages for the analysis (.venv and renv)":
         'このプロジェクトの分析で使う R と Python のパッケージを整える（.venv と renv）',
     'TeX Live too (several GB)': 'TeX Live も入れる（数 GB）',
@@ -1071,6 +1087,7 @@ MESSAGES: dict = {
     '[pages]': '[ページ]',
     '[handout]': '[配布資料]',
     'typst is needed to cut the handout (octavo setup installs it)': '講義ノートを切り分けるには typst が要る（octavo setup で入る）',
+    "a table of citation keys, each 'first' or 'style'": "引用キーの表（それぞれ 'first' か 'style'）",
     'a whole number, 0 or more': '0 以上の整数',
     'cut these printed page numbers instead (12-19,21)': '回の代わりに、このページ番号（印字の番号）で切る（12-19,21）',
     'typst failed:': 'typst が失敗した:',
@@ -1098,6 +1115,8 @@ MESSAGES: dict = {
     'Number of the first section': '最初の節の番号',
     'New page at': '改ページする位置',
     'too shallow to nest (it becomes a separate list)': '字下げが足りず入れ子にならない（別の箇条書きになる）',
+    'a full-width space in the indent (not read as a list item; use half-width spaces)':
+        '字下げに全角の空白がある（箇条書きにならない。半角の空白にする）',
     'Japanese and English works in their own forms': '日本語と英語の文献を別の形で組む',
     'Form of Japanese works': '日本語の文献の形',
     'unknown engine: {engine} (one of {allowed})': '不明なエンジン: {engine}（{allowed} のどれか）',

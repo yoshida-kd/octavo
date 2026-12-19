@@ -6,6 +6,7 @@
 // 使わないのは、ターミナルに慣れていない人でもボタンだけで済むようにするためと、
 // 終わったことを拡張が知ってプレビューやサイドバーを更新するため。
 import * as vscode from 'vscode';
+import { NO_PYTHON_EXIT, offerTool } from './needs';
 import { runCapture, runStreaming } from './runner';
 
 export interface AnalysisUnit {
@@ -54,6 +55,11 @@ export function staleNames(report: AnalysisReport | undefined): string[] {
  */
 export async function runAnalysisWithProgress(cwd: string, names: string[],
                                               output: vscode.OutputChannel): Promise<boolean> {
+    // Quarto が無ければ、実行しても何もできない。取ってくるかを聞く（断られたらやめる）
+    const before = await fetchAnalysis(cwd);
+    if (before && !before.quarto && !await offerTool('quarto', output)) {
+        return false;
+    }
     const title = names.length
         ? vscode.l10n.t('Octavo: running {0}', names.join(', '))
         : vscode.l10n.t('Octavo: running the analysis');
@@ -74,6 +80,10 @@ export async function runAnalysisWithProgress(cwd: string, names: string[],
     if (code === 0) {
         void vscode.window.showInformationMessage(vscode.l10n.t('Octavo: the analysis finished.'));
         return true;
+    }
+    if (code === NO_PYTHON_EXIT) {
+        // 分析の実行は Octavo の Python の部分がする。入れたら、もう一度実行する
+        return offerTool('octavo-kit', output, () => runAnalysisWithProgress(cwd, names, output));
     }
     const msg = code === null
         ? vscode.l10n.t('Octavo: the analysis was stopped, or could not be started.')

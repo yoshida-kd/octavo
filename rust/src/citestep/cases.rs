@@ -204,3 +204,101 @@ fn refuses_unsupported_args_filters_styles_and_metadata() {
     let r = super::run("---\ncsl-locale: de-DE\n---\n\nX [@a]\n", &s(&["-f", "markdown+raw_attribute", "-t", "typst-citations", "--citeproc", "--bibliography", &bib_s, "--csl", &csl_a]), &td.0);
     assert!(r.unwrap_err().0.contains("unsupported key csl-locale"));
 }
+
+#[test]
+fn hyphen_initials_and_cite_context() {
+    let td = TempDir::new("names-ctx");
+    let csl = td.0.join("style.csl");
+    fs::write(
+        &csl,
+        r#"<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0">
+  <info><title>Test</title><id>test</id></info>
+  <citation disambiguate-add-givenname="true" givenname-disambiguation-rule="by-cite">
+    <layout prefix="(" suffix=")" delimiter="; ">
+      <group delimiter=", ">
+        <names variable="author"><name form="short" initialize-with=". "/></names>
+        <date variable="issued"><date-part name="year"/></date>
+      </group>
+    </layout>
+  </citation>
+  <bibliography>
+    <layout>
+      <names variable="author"><name initialize-with=". " name-as-sort-order="all"/></names>
+      <text value=" ("/><date variable="issued"><date-part name="year"/></date><text value="). "/>
+      <text variable="title"/>
+    </layout>
+  </bibliography>
+</style>"#,
+    )
+    .unwrap();
+    let bib = td.0.join("refs.bib");
+    fs::write(
+        &bib,
+        concat!(
+            "@article{chen2020,\n  author = {Chen, Chung-An},\n  title = {Public Service Motivation},\n  year = {2020}\n}\n",
+            "@article{chen2020y,\n  author = {Chen, Yvonne Jie},\n  title = {Another Study},\n  year = {2020}\n}\n",
+            "@book{sartre1943,\n  author = {Sartre, Jean-Paul},\n  title = {Being and Nothingness},\n  year = {1943}\n}\n",
+        ),
+    )
+    .unwrap();
+
+    let s = |a: &[&str]| a.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+    let csl_s = csl.to_string_lossy().into_owned();
+    let bib_s = bib.to_string_lossy().into_owned();
+    let doc = "See [@chen2020; @sartre1943].\n\n::: {#refs}\n:::\n";
+
+    // Plain --citeproc ignores octavo-hyphen-initials and octavo-cite-context
+    let plain = super::run(
+        doc,
+        &s(&[
+            "-f", "markdown+raw_attribute", "-t", "typst-citations", "--citeproc",
+            "--bibliography", &bib_s, "--csl", &csl_s,
+            "-M", "octavo-hyphen-initials=first",
+            "-M", "octavo-cite-context=chen2020,chen2020y",
+        ]),
+        &td.0,
+    )
+    .unwrap();
+    assert!(plain.contains("Chen, 2020; Sartre, 1943"), "{plain}");
+    assert!(plain.contains("Chen, C.-A."), "{plain}");
+    assert!(plain.contains("Sartre, J.-P."), "{plain}");
+
+    // citeproc.lua: first + except sartre1943 + context adding chen2020y
+    let lua = super::run(
+        doc,
+        &s(&[
+            "-f", "markdown+raw_attribute", "-t", "typst-citations",
+            "--lua-filter", "citeproc.lua",
+            "--bibliography", &bib_s, "--csl", &csl_s,
+            "-M", "octavo-hyphen-initials=first",
+            "-M", "octavo-hyphen-initials-except=sartre1943",
+            "-M", "octavo-cite-context=chen2020,chen2020y",
+        ]),
+        &td.0,
+    )
+    .unwrap();
+    assert!(lua.contains("C. Chen, 2020; Sartre, 1943"), "{lua}");
+    assert!(lua.contains("Chen, C. (2020)"), "{lua}");
+    assert!(lua.contains("Sartre, J.-P. (1943)"), "{lua}");
+    assert!(!lua.contains("ref-chen2020y"), "{lua}");
+
+    // japanese.lua: same keys work and preserve original-lang title parsing when changed
+    let ja = super::run(
+        doc,
+        &s(&[
+            "-f", "markdown+raw_attribute", "-t", "typst-citations",
+            "--lua-filter", "japanese.lua",
+            "--bibliography", &bib_s, "--csl", &csl_s,
+            "-M", "lang=ja-JP",
+            "-M", "octavo-hyphen-initials=first",
+            "-M", "octavo-hyphen-initials-except=sartre1943",
+            "-M", "octavo-cite-context=chen2020,chen2020y",
+        ]),
+        &td.0,
+    )
+    .unwrap();
+    assert!(ja.contains("C. Chen, 2020; Sartre, 1943"), "{ja}");
+    assert!(ja.contains("Chen, C. (2020). Public Service Motivation"), "{ja}");
+    assert!(!ja.contains("ref-chen2020y"), "{ja}");
+}

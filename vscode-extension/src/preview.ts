@@ -19,6 +19,7 @@ import * as vscode from 'vscode';
 import { AnalysisReport, fetchAnalysis } from './analysis';
 import { dirOf, findConfig, readToolFile, resolvePathFromTool, runCapture, spawnTool } from './runner';
 import * as cp from 'child_process';
+import { NO_PYTHON_EXIT, neededTools, offerTool } from './needs';
 import { showIfOldCli } from './setup';
 
 export interface Part {
@@ -44,6 +45,8 @@ export interface DocInfo {
     handouts: boolean;       // 回の区切りがあり、回ごとの配布資料に切り出せる
     translation_of: string | null;   // 言語違いの原稿（<名前>.en.md）なら主の文書の名前
     lang: string;            // 原稿の言語（ja / en）
+    // 形式ごとに、その PDF に載らない囲みの行範囲 [開き, 閉じ]（1 始まり）。CLI が決める
+    hidden: Record<string, number[][]>;
 }
 
 interface DocumentsReport { root: string; config: string | null; documents: DocInfo[] }
@@ -102,7 +105,7 @@ class PreviewServer {
     private readonly waiting = new Map<number, (r: BuildReport | undefined) => void>();
 
     constructor(private readonly cwd: string, private readonly log: (s: string) => void,
-                private readonly onUpdated: (compiled: string) => void) {}
+                private readonly onUpdated: (compiled: string, lines?: number[][]) => void) {}
 
     get usable(): boolean {
         return !this.failed;
@@ -150,7 +153,8 @@ class PreviewServer {
             if (!line) {
                 continue;
             }
-            let msg: { id?: number; event?: string; compiled?: string; error?: string } & Partial<BuildReport>;
+            let msg: { id?: number; event?: string; compiled?: string; error?: string;
+                       lines?: number[][] } & Partial<BuildReport>;
             try {
                 msg = JSON.parse(line);
             } catch {
@@ -158,7 +162,7 @@ class PreviewServer {
             }
             if (msg.event === 'updated') {
                 if (msg.compiled) {
-                    this.onUpdated(msg.compiled);
+                    this.onUpdated(msg.compiled, msg.lines ?? undefined);
                 }
                 continue;
             }
@@ -209,17 +213,46 @@ class PreviewServer {
 
 // --------------------------------------------------------------------- 表示
 /** PDF を1つ映す webview。中身の差し替えでスクロール位置は保つ。 */
+/** ビューアが知らせてくる今の様子（エディタ上部のボタン・ステータスバーが使う。viewerControls.ts）。 */
+export interface ViewerState {
+    page: number;
+    pageCount: number;
+    labels: string[] | null;
+    zoom: number;
+    fit: string | null;
+    outline: { title: string; level: number; page: number | null }[];
+    back: boolean;
+    forward: boolean;
+}
+
 export class PdfPanel {
+    /** 最後に前に出たビューア（エディタ上部のボタンは、ほかの列にいるあいだも出ているので、
+     *  前に出ていなくてもこれに効く。閉じたら残りの一つ） */
+    static active: PdfPanel | undefined;
+    private static readonly all = new Set<PdfPanel>();
+    /** 組んでいる最中のビューア */
+    static readonly busyPanels = new Set<PdfPanel>();
+    private static readonly changedEmitter = new vscode.EventEmitter<void>();
+    /** どれかのビューアの様子・前後・組んでいるかが変わった */
+    static readonly onChanged = PdfPanel.changedEmitter.event;
+
     readonly panel: vscode.WebviewPanel;
+    readonly state: ViewerState = { page: 1, pageCount: 0, labels: null, zoom: 100, fit: null, outline: [],
+                                    back: false, forward: false };
+    /** カーソルに合わせて動くか（原稿の無い PDF のエディタでは undefined） */
+    following: boolean | undefined;
     private ready = false;
     private queued: unknown[] = [];
+    /** 最後に送った「ここへ」（新しい PDF を読み終えたら送り直す） */
+    private lastSync?: { type: string; needles: string[]; ratio: number; at?: { page: number; y: number } };
 
     /** place: 新しく開く列、または VS Code が渡した画面（PDF のエディタ、pdfView.ts）。
      *  原稿のないとき（PDF のエディタ）は「カーソルに合わせる」のボタンを出さない。 */
     constructor(private readonly media: vscode.Uri, place: vscode.ViewColumn | vscode.WebviewPanel,
-                title: string, onDispose: () => void, onToggleFollow: () => void,
-                onStale: (action: 'mark' | 'dismiss') => void, private readonly followable = true,
+                title: string, onDispose: () => void, readonly toggleFollow: () => void,
+                onStale: (action: 'mark' | 'dismiss') => void, followable = true,
                 log?: (s: string) => void) {
+        this.following = followable ? false : undefined;
         if (typeof place === 'number') {
             this.panel = vscode.window.createWebviewPanel(
                 'octavo.preview', title, { viewColumn: place, preserveFocus: true },
@@ -232,7 +265,50 @@ export class PdfPanel {
             this.panel.webview.options = { enableScripts: true, localResourceRoots: [media] };
         }
         this.panel.webview.html = this.html();
-        this.panel.webview.onDidReceiveMessage((m: { type?: string; url?: string; text?: string }) => {
+        // 前に出たビューアを覚える（エディタ上部のボタンとステータスバーは、それに効く）
+        const focus = () => {
+            if (this.panel.active || !PdfPanel.active) {
+                PdfPanel.active = this;
+            }
+            PdfPanel.changedEmitter.fire();
+        };
+        PdfPanel.all.add(this);
+        this.panel.onDidChangeViewState(focus);
+        focus();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        this.panel.webview.onDidReceiveMessage((m: any) => {
+            if (m?.type === 'view' && m.labels !== undefined && this.lastSync) {
+                // 新しい PDF を並べ終えた（labels が付くのはそのときだけ）。読み込み中に届いた
+                // 「ここへ」はビューアが捨てていることがあるので、最後のものを送り直す
+                this.post(this.lastSync);
+            }
+            // ビューアの様子（Refolio の pdfView.ts と同じ受け取り方）
+            if (m?.type === 'view') {
+                this.state.page = Number(m.page) || 1;
+                this.state.pageCount = Number(m.pageCount) || 0;
+                this.state.zoom = Number(m.zoom) || 100;
+                this.state.fit = typeof m.fit === 'string' ? m.fit : null;
+                if (Array.isArray(m.labels) || m.labels === null) {
+                    this.state.labels = m.labels;
+                }
+                focus();
+                return;
+            }
+            if (m?.type === 'outline' && Array.isArray(m.items)) {
+                this.state.outline = m.items;
+                focus();
+                return;
+            }
+            if (m?.type === 'history') {
+                this.state.back = !!m.back;
+                this.state.forward = !!m.forward;
+                focus();
+                return;
+            }
+            if (m?.type === 'askPage') {
+                void vscode.commands.executeCommand('octavo.pdf.goToPage');
+                return;
+            }
             if (m?.type === 'timing' && typeof m.text === 'string') {
                 log?.(`[preview] ${m.text}`);
                 return;
@@ -261,7 +337,7 @@ export class PdfPanel {
                 return;
             }
             if (m?.type === 'toggleFollow') {
-                onToggleFollow();
+                this.toggleFollow();
                 return;
             }
             if (m?.type === 'runAnalysis') {
@@ -280,7 +356,20 @@ export class PdfPanel {
                 this.queued = [];
             }
         });
-        this.panel.onDidDispose(onDispose);
+        this.panel.onDidDispose(() => {
+            PdfPanel.busyPanels.delete(this);
+            PdfPanel.all.delete(this);
+            if (PdfPanel.active === this) {
+                PdfPanel.active = [...PdfPanel.all].pop();
+            }
+            PdfPanel.changedEmitter.fire();
+            onDispose();
+        });
+    }
+
+    /** エディタ上部のボタンから: ビューアへの頼み（zoom・history・thumbnails・goToPage・goToOutline）。 */
+    send(msg: unknown): void {
+        this.post(msg);
     }
 
     private post(msg: unknown): void {
@@ -293,13 +382,21 @@ export class PdfPanel {
 
     /** 原稿のカーソルに合わせてスクロールするか（ツールバーのボタンの見た目も合わせる）。 */
     follow(on: boolean): void {
+        if (this.following !== undefined) {
+            this.following = on;
+            PdfPanel.changedEmitter.fire();
+        }
         this.post({ type: 'follow', on });
     }
 
     /** 原稿のカーソルの位置へ。needles は PDF の文字から探す文字列（先に出てくるものから）、
      *  ratio は文書の中の割合（探して見つからないときの代わり）。 */
-    sync(needles: string[], ratio: number): void {
-        this.post({ type: 'sync', needles, ratio });
+    sync(needles: string[], ratio: number, place?: number[]): void {
+        // place = [行, 頁（1 始まり）, 頁の上からの割合]: 組んだときに分かった本当の位置。あれば探さずにそこへ
+        this.lastSync = place
+            ? { type: 'sync', needles, ratio, at: { page: place[1] - 1, y: place[2] } }
+            : { type: 'sync', needles, ratio };
+        this.post(this.lastSync);
     }
 
     /** どの原稿のプレビューかを webview に覚えさせる（VS Code を開き直したとき、
@@ -313,7 +410,13 @@ export class PdfPanel {
     }
 
     busy(on: boolean): void {
-        this.post({ type: 'busy', on });
+        // 印はステータスバーに（viewerControls.ts。短い組み直しでは出さない）
+        if (on) {
+            PdfPanel.busyPanels.add(this);
+        } else {
+            PdfPanel.busyPanels.delete(this);
+        }
+        PdfPanel.changedEmitter.fire();
     }
 
     /** PDF の中身を渡す。ただの Uint8Array に写して送る（Refolio と同じ形）: 型付き配列は postMessage で
@@ -365,10 +468,13 @@ export class PdfPanel {
 <link rel="stylesheet" href="${uri('preview.css')}">
 </head>
 <body>
-<div id="bar">
+<div id="bar" style="display:none">
   <span id="label"></span>
+  <button id="thumbs" title="${vscode.l10n.t('Page thumbnails')}">▤</button>
   <span id="spacer"></span>
-  <button id="follow" title="${vscode.l10n.t('Scroll along with the cursor in the manuscript')}"${this.followable ? '' : ' style="display:none"'}>⇅</button>
+  <button id="back" title="${vscode.l10n.t('Back (Alt+Left)')}" disabled>←</button>
+  <button id="forward" title="${vscode.l10n.t('Forward (Alt+Right)')}" disabled>→</button>
+  <button id="follow" style="display:none">⇅</button>
   <button id="out" title="${vscode.l10n.t('Zoom out')}">−</button>
   <button id="fit" title="${vscode.l10n.t('Fit to width')}">⤢</button>
   <button id="in" title="${vscode.l10n.t('Zoom in')}">＋</button>
@@ -398,6 +504,12 @@ export class PreviewManager implements vscode.Disposable {
     private part?: Part;
     private building = false;
     private again = false;
+    /** 組んでいるあいだに来た頼みが、どれも3列目だけだったか（1つでも全体なら、次の周は全体を組む） */
+    private againSideOnly = true;
+    /** いま走っている組版（終わるのを待てるように） */
+    private running: Promise<void> = Promise.resolve();
+    /** 3列目を別の回に組み直している最中（そのあいだ3列目には位置を送らない） */
+    private sideSwitching = false;
     private followOverride?: boolean;       // ツールバーで切り替えたら、その回だけ設定より優先
     private syncTimer?: NodeJS.Timeout;
     private lastSyncLine = -1;
@@ -412,6 +524,8 @@ export class PreviewManager implements vscode.Disposable {
     private readonly servers = new Map<'main' | 'side', PreviewServer>();
     private serverCwd = '';
     private readonly shown = new Map<PdfPanel, string>();
+    // 列ごとの「原稿の行 → PDF の位置」[行, 頁, 割合]（常駐の Rust octavo が組んだときだけ）
+    private readonly places = new Map<PdfPanel, number[][]>();
     private restoreTimer?: NodeJS.Timeout;
     /** 原稿ごとに、最後に組んだときの中身（保存で組んだあと、同じ中身で二度組まない） */
     private readonly lastText = new Map<string, string>();
@@ -421,7 +535,8 @@ export class PreviewManager implements vscode.Disposable {
     readonly onBusy = this.busyEmitter.event;
 
     constructor(context: vscode.ExtensionContext,
-                private readonly log: (s: string) => void) {
+                private readonly log: (s: string) => void,
+                private readonly output?: vscode.OutputChannel) {
         this.media = vscode.Uri.joinPath(context.extensionUri, 'media');
         this.subs.push(
             vscode.workspace.onDidSaveTextDocument((d) => this.onSave(d)),
@@ -683,8 +798,9 @@ export class PreviewManager implements vscode.Disposable {
         if (!this.doc?.split_slides) {
             return undefined;
         }
-        return this.doc.parts.find((p) => line >= p.start_line && line <= p.end_line)
-            ?? this.doc.parts[0];
+        const parts = this.doc.parts;
+        return parts.find((p) => line >= p.start_line && line <= p.end_line)
+            ?? (parts.length && line > parts[parts.length - 1].end_line ? parts[parts.length - 1] : parts[0]);
     }
 
     // -- 何をどの列に ---------------------------------------------------
@@ -728,9 +844,20 @@ export class PreviewManager implements vscode.Disposable {
             return;
         }
         if (this.building) {
-            this.again = true;          // 走っているあいだの保存は1回にまとめる
+            // 走っているあいだの頼みは1回にまとめる。呼んだ側は、その周が終わるまで待てる
+            this.againSideOnly = this.again ? this.againSideOnly && !!opt.sideOnly : !!opt.sideOnly;
+            this.again = true;
+            return this.running;
+        }
+        this.running = this.buildLoop(!!opt.sideOnly);
+        return this.running;
+    }
+
+    private async buildLoop(firstSideOnly: boolean): Promise<void> {
+        if (!this.doc || !this.configUri) {
             return;
         }
+        let sideOnly = firstSideOnly;
         this.watchDocFolder();
         this.main?.remember(this.doc.src);
         this.side?.remember(this.doc.src);
@@ -739,15 +866,17 @@ export class PreviewManager implements vscode.Disposable {
         try {
             do {
                 this.again = false;
+                this.againSideOnly = true;
                 // 2つの列は別々の出力（build/ の別のフォルダー）なので、同時に組む
                 // （図・表を書き直すときは、CLI が別の名前に書いてから置き換える）
                 const part = this.part?.name ?? this.doc.name;
                 await Promise.all([
-                    opt.sideOnly ? Promise.resolve()
+                    sideOnly ? Promise.resolve()
                         : this.buildInto(this.main, this.doc.name, this.mainTarget()),
                     this.buildInto(this.side, part, this.sideTarget()),
                 ]);
                 await this.showStale();
+                sideOnly = this.againSideOnly;
             } while (this.again);
         } finally {
             this.building = false;
@@ -801,7 +930,7 @@ export class PreviewManager implements vscode.Disposable {
         const slot = panel === this.side ? 'side' : 'main';
         let got = fast ? await this.previewServer(cwd, slot).build(docName, target) : undefined;
         let how = 'preview-server';
-        let r = { stdout: '', stderr: '' };
+        let r: { stdout: string; stderr: string; code?: number | null } = { stdout: '', stderr: '' };
         if (!got) {
             how = 'build';
             r = await runCapture(cwd, ['build', docName, '--to', target, '--compile', '--json',
@@ -809,6 +938,12 @@ export class PreviewManager implements vscode.Disposable {
             got = lastJson<BuildReport>(r.stdout);
         }
         panel.busy(false);
+        // 足りない道具（pandoc、Octavo の Python の部分）は、入れるかを聞いて、入れたら組み直す
+        if (this.output && !got && r.code === NO_PYTHON_EXIT) {
+            void offerTool('octavo-kit', this.output, () => this.rebuildIfOpen());
+        } else if (this.output && got && neededTools(got).length) {
+            void offerTool('pandoc', this.output, () => this.rebuildIfOpen());
+        }
         if (!got) {
             const why = (r.stderr.trim() || r.stdout.trim()).split('\n').slice(-12).join('\n');
             panel.error(why || vscode.l10n.t('octavo build --json returned nothing'));
@@ -830,6 +965,8 @@ export class PreviewManager implements vscode.Disposable {
         // 組むのにかかった時間。描くのにかかった時間は、描き終えた webview が足して「出力」に出す
         panel.show(bytes, name, `${name}: ${how} ${((Date.now() - t0) / 1000).toFixed(2)} s`);
         this.shown.set(panel, one.compiled);
+        // 常駐の Rust octavo は、原稿の各行が PDF のどこに組まれたかを返す（ほかの組み方では無い）
+        this.places.set(panel, (one as BuildOne & { lines?: number[][] | null }).lines ?? []);
     }
 
     private previewServer(cwd: string, slot: 'main' | 'side'): PreviewServer {
@@ -839,7 +976,8 @@ export class PreviewManager implements vscode.Disposable {
         }
         let server = this.servers.get(slot);
         if (!server) {
-            server = new PreviewServer(cwd, this.log, (compiled) => void this.reloadShown(compiled));
+            server = new PreviewServer(cwd, this.log,
+                                       (compiled, lines) => void this.reloadShown(compiled, lines));
             this.servers.set(slot, server);
         }
         return server;
@@ -853,9 +991,10 @@ export class PreviewManager implements vscode.Disposable {
     }
 
     /** 常駐が組んだあとで PDF を書き換えた（入りきらないスライドを分けた）: その PDF の列を読み直す。 */
-    private async reloadShown(compiled: string): Promise<void> {
+    private async reloadShown(compiled: string, lines?: number[][]): Promise<void> {
         for (const [panel, path_] of this.shown) {
             if (path_ === compiled) {
+                this.places.set(panel, lines ?? []);
                 const bytes = await readToolFile(compiled);
                 if (bytes) {
                     const name = compiled.split(/[\\/]/).pop() ?? compiled;
@@ -869,6 +1008,7 @@ export class PreviewManager implements vscode.Disposable {
         if (!this.live) {
             this.stopServers();
             this.shown.clear();
+            this.places.clear();
         }
     }
 
@@ -993,13 +1133,18 @@ export class PreviewManager implements vscode.Disposable {
         const line = e.selections[0].active.line;
         const part = this.partAt(line + 1);
         if (this.doc.split_slides && this.side && part && part.name !== this.part?.name) {
-            // 別の回に移った: 3列目をその回のスライドに差し替え、組めたらその位置へ
+            // 別の回に移った: 3列目をその回のスライドに差し替え、組めたらその位置へ。
+            // A4 の列は組み直しを待たずに付いていく。ほかの組版の最中でも、その回のスライドが
+            // 組み上がるまで待ってから送る（build はまとめた周が終わると解ける）
             this.part = part;
-            void this.build({ sideOnly: true }).then(() => {
-                this.lastSyncLine = -1;
-                this.scheduleSync(0);
+            this.sideSwitching = true;
+            void this.build({ sideOnly: true }).finally(() => {
+                if (this.part === part) {
+                    this.sideSwitching = false;
+                    this.lastSyncLine = -1;
+                    this.scheduleSync(0);
+                }
             });
-            return;
         }
         this.scheduleSync(150);
     }
@@ -1022,15 +1167,27 @@ export class PreviewManager implements vscode.Disposable {
             return;                         // 同じ行の中で動いただけなら、画面は動かさない
         }
         this.lastSyncLine = line;
-        const needles = syncNeedles(editor.document, line);
+        // その列の PDF に載らない囲みの中の文は探さない（同じ語が遠くの別の所で見つかってしまう）
+        const hiddenIn = (target: string | undefined): number[][] =>
+            (target && this.doc?.hidden?.[target]) || [];
         const last = Math.max(1, editor.document.lineCount - 1);
-        this.main?.sync(needles, line / last);
-        if (this.side) {
+        const part = this.doc?.parts.find((x) => line + 1 >= x.start_line && line + 1 <= x.end_line);
+        const span = part ? [part.start_line, part.end_line] : undefined;
+        if (this.main) {
+            const hidden = hiddenIn(this.mainTarget());
+            this.main.sync(syncNeedles(editor.document, line, hidden), line / last,
+                           placeAt(this.places.get(this.main) ?? [], editor.document, line, hidden,
+                                   { span }));
+        }
+        if (this.side && !this.sideSwitching) {
             // 3列目は「その回」の中での位置の割合
             const p = this.partAt(line + 1);
             const span = p ? Math.max(1, p.end_line - p.start_line) : last;
             const within = p ? (line + 1 - p.start_line) / span : line / last;
-            this.side.sync(needles, within);
+            const hidden = hiddenIn(this.sideTarget());
+            this.side.sync(syncNeedles(editor.document, line, hidden), within,
+                           placeAt(this.places.get(this.side) ?? [], editor.document, line, hidden,
+                                   { span: p ? [p.start_line, p.end_line] : undefined, deck: true }));
         }
     }
 }
@@ -1053,15 +1210,114 @@ export function plainText(line: string): string {
     return longest.slice(0, 14);
 }
 
-/** カーソルの行 → 探す文字列の候補（その行の頭、なければ直前の見出し）。 */
-export function syncNeedles(doc: vscode.TextDocument, line: number): string[] {
+const HEADING_LINE = /^(#{1,6}\s+\S|\\session\{|\\newslide\b)/;
+
+/**
+ * カーソルの行（0 始まり）に合う本当の位置 [行, 頁, 割合]。places は組んだときに分かった
+ * 段落・箇条書きの頭の位置（行の順）。印の無い行（見出し、空行、囲みの行、続きの行）は:
+ * 前の印との間に見出しが無ければ前の印、あれば次の印（その見出しの中身の頭。同じ回の中に限る）。
+ * 表示中の PDF に載らない囲み（hidden）の中なら、囲みの手前の行として扱う。無ければ undefined。
+ */
+export function placeAt(places: number[][], doc: { lineAt(i: number): { text: string }; lineCount: number },
+                        line: number, hidden: number[][] = [],
+                        opts: { span?: number[]; deck?: boolean } = {}): number[] | undefined {
+    if (!places.length) {
+        return undefined;
+    }
+    let l = line + 1;
+    // 冒頭の設定（front matter）は表紙、スライドの \session{…} はその回の表紙（どちらも 1 頁目）
+    if (doc.lineCount > 0 && doc.lineAt(0).text.trim() === '---') {
+        for (let n = 1; n < Math.min(doc.lineCount, 200); n++) {
+            if (['---', '...'].includes(doc.lineAt(n).text.trim())) {
+                if (l <= n + 1) {
+                    return [l, 1, 0];
+                }
+                break;
+            }
+        }
+    }
+    if (opts.deck && /^\\session\{/.test(doc.lineAt(l - 1).text)) {
+        return [l, 1, 0];
+    }
+    for (let h = hiddenAt(hidden, l - 1); h && l > 0; h = hiddenAt(hidden, l - 1)) {
+        l = h[0] - 1;
+    }
+    const heading = (n: number): boolean => n >= 1 && HEADING_LINE.test(doc.lineAt(n - 1).text);
+    const headingIn = (from: number, to: number): boolean => {     // from < n <= to
+        for (let n = from + 1; n <= to; n++) {
+            if (heading(n)) {
+                return true;
+            }
+        }
+        return false;
+    };
+    let lo = 0;
+    let hi = places.length;
+    while (lo < hi) {                       // 行が l 以上の最初の印
+        const mid = (lo + hi) >> 1;
+        if (places[mid][0] < l) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    if (lo < places.length && places[lo][0] === l) {
+        return places[lo];
+    }
+    const prev = lo > 0 ? places[lo - 1] : undefined;
+    const next = lo < places.length ? places[lo] : undefined;
+    if (prev && !headingIn(prev[0], l)) {
+        return prev;
+    }
+    // 次の印はその回の中にあるときだけ（中身の無い章から、参考文献を越えて次の回へ飛ばない）
+    if (next && (!opts.span || next[0] <= opts.span[1])) {
+        return next;
+    }
+    return prev ?? next;
+}
+
+/** 0 始まりの行が、[開き, 閉じ]（1 始まり）のどれかの中にあれば、その範囲。 */
+function hiddenAt(hidden: number[][], line: number): number[] | undefined {
+    return hidden.find(([a, b]) => line + 1 >= a && line + 1 <= b);
+}
+
+/**
+ * カーソルの行 → 探す文字列の候補（その行の頭、なければ直前の見出し）。
+ * `hidden`（表示中の PDF に載らない囲み）の中にいれば、その囲みの手前の、載る行から探す。
+ */
+export function syncNeedles(doc: { lineAt(i: number): { text: string } }, line: number,
+                            hidden: number[][] = []): string[] {
+    let moved = false;
+    for (let h = hiddenAt(hidden, line); h && line >= 0; h = hiddenAt(hidden, line)) {
+        line = h[0] - 2;                    // 開きの行の1つ上（0 始まり）
+        moved = true;
+    }
     const out: string[] = [];
-    const here = plainText(doc.lineAt(line).text);
+    if (line < 0) {
+        return out;
+    }
+    let here = plainText(doc.lineAt(line).text);
+    // 囲みの手前に出たときは、その上の、PDF に載る文のある行まで上がる（見出しで止まる）
+    for (let i = line; moved && here.length < 3 && i > 0
+            && !/^#{1,6}\s+\S/.test(doc.lineAt(i).text); ) {
+        i--;
+        const h = hiddenAt(hidden, i);
+        if (h) {
+            i = h[0] - 1;
+            continue;
+        }
+        here = /^\s*(```|~~~)/.test(doc.lineAt(i).text) ? '' : plainText(doc.lineAt(i).text);
+    }
     if (here.length >= 3) {
         out.push(here);
     }
     let fence = false;
     for (let i = line; i >= 0; i--) {
+        const h = hiddenAt(hidden, i);
+        if (h) {
+            i = h[0] - 1;                   // 載らない囲みの見出しは使わない（次は開きの上の行）
+            continue;
+        }
         const t = doc.lineAt(i).text;
         if (/^\s*(```|~~~)/.test(t)) {
             fence = !fence;
@@ -1100,6 +1356,20 @@ export function staleText(report: AnalysisReport | undefined,
  * 「元に戻す」を実行し、まだ違えば、そのエディタを一度前に出して実行してから元の
  * エディタに戻す。
  */
+function tabsOf(uri: vscode.Uri): vscode.Tab[] {
+    return vscode.window.tabGroups.all.flatMap(g => g.tabs).filter(t =>
+        t.input instanceof vscode.TabInputText && t.input.uri.toString() === uri.toString());
+}
+
+function columnOf(uri: vscode.Uri): vscode.ViewColumn | undefined {
+    const shown = vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === uri.toString());
+    if (shown?.viewColumn) {
+        return shown.viewColumn;
+    }
+    const tab = tabsOf(uri)[0];
+    return tab?.group.viewColumn;
+}
+
 async function reloadFromDisk(doc: vscode.TextDocument, disk: string): Promise<void> {
     try {
         await vscode.commands.executeCommand('workbench.action.files.revert', doc.uri);
@@ -1110,8 +1380,20 @@ async function reloadFromDisk(doc: vscode.TextDocument, disk: string): Promise<v
         return;
     }
     const before = vscode.window.activeTextEditor;
-    await vscode.window.showTextDocument(doc, { preview: false, preserveFocus: false });
+    // すでに開いている列で前に出す（列を渡さないと、いま使っている列（AI の会話や
+    // プレビューの列）に同じ原稿のタブがもう1つ開く）。裏に隠れたタブは
+    // visibleTextEditors に出ないので tabGroups から探す
+    const column = columnOf(doc.uri);
+    const tabsBefore = column === undefined ? tabsOf(doc.uri).length : -1;
+    await vscode.window.showTextDocument(doc, { preview: false, preserveFocus: false, viewColumn: column });
     await vscode.commands.executeCommand('workbench.action.files.revert');
+    if (column === undefined && tabsBefore === 0) {
+        // どこにも開いていなかった原稿は、読み直しのために開いたタブを閉じる
+        const opened = tabsOf(doc.uri);
+        if (opened.length) {
+            await vscode.window.tabGroups.close(opened, true);
+        }
+    }
     if (before && before.document !== doc) {
         await vscode.window.showTextDocument(before.document,
             { viewColumn: before.viewColumn, preserveFocus: false });

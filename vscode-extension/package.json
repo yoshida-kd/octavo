@@ -2,7 +2,7 @@
   "name": "octavo",
   "displayName": "Octavo",
   "description": "%extension.description%",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "publisher": "yoshida-kd",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -66,6 +66,14 @@
           "meta.embedded.block.shellscript": "shellscript",
           "meta.embedded.block.frontmatter": "yaml"
         }
+      },
+      {
+        "scopeName": "octavo.citations.injection",
+        "path": "./syntaxes/citations.tmLanguage.json",
+        "injectTo": [
+          "text.html.markdown",
+          "text.html.octavo-qmd"
+        ]
       }
     ],
     "viewsContainers": {
@@ -229,6 +237,11 @@
         "title": "%command.watchTypstFile.title%",
         "category": "Octavo",
         "icon": "$(eye)"
+      },
+      {
+        "command": "octavo.stopWatching",
+        "title": "%command.stopWatching.title%",
+        "category": "Octavo"
       },
       {
         "command": "octavo.checkbib",
@@ -430,7 +443,18 @@
         "command": "octavo.showOutput",
         "title": "%command.showOutput.title%",
         "category": "Octavo"
-      }
+      },
+      { "command": "octavo.pdf.goToPage", "title": "%command.pdfGoToPage.title%", "category": "Octavo" },
+      { "command": "octavo.pdf.goToSection", "title": "%command.pdfGoToSection.title%", "category": "Octavo", "icon": "$(list-tree)" },
+      { "command": "octavo.pdf.thumbnails", "title": "%command.pdfThumbnails.title%", "category": "Octavo", "icon": "$(layout-sidebar-left)" },
+      { "command": "octavo.pdf.back", "title": "%command.pdfBack.title%", "category": "Octavo", "icon": "$(arrow-left)", "enablement": "octavo.pdf.canGoBack" },
+      { "command": "octavo.pdf.forward", "title": "%command.pdfForward.title%", "category": "Octavo", "icon": "$(arrow-right)", "enablement": "octavo.pdf.canGoForward" },
+      { "command": "octavo.pdf.follow", "title": "%command.pdfFollow.title%", "category": "Octavo", "icon": "$(link)" },
+      { "command": "octavo.pdf.unfollow", "title": "%command.pdfUnfollow.title%", "category": "Octavo", "icon": "$(link-external)" },
+      { "command": "octavo.pdf.zoomOut", "title": "%command.pdfZoomOut.title%", "category": "Octavo", "icon": "$(zoom-out)" },
+      { "command": "octavo.pdf.fitWidth", "title": "%command.pdfFitWidth.title%", "category": "Octavo", "icon": "$(arrow-both)" },
+      { "command": "octavo.pdf.zoomIn", "title": "%command.pdfZoomIn.title%", "category": "Octavo", "icon": "$(zoom-in)" },
+      { "command": "octavo.pdf.selectZoom", "title": "%command.pdfSelectZoom.title%", "category": "Octavo" }
     ],
     "menus": {
       "view/title": [
@@ -457,6 +481,17 @@
         { "command": "octavo.chooseLinkedCollections", "when": "view == octavo.project && viewItem == octavo.collections.linked", "group": "inline" }
       ],
       "commandPalette": [
+        { "command": "octavo.pdf.goToPage", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
+        { "command": "octavo.pdf.goToSection", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
+        { "command": "octavo.pdf.thumbnails", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
+        { "command": "octavo.pdf.back", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
+        { "command": "octavo.pdf.forward", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
+        { "command": "octavo.pdf.follow", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
+        { "command": "octavo.pdf.unfollow", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
+        { "command": "octavo.pdf.zoomOut", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
+        { "command": "octavo.pdf.fitWidth", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
+        { "command": "octavo.pdf.zoomIn", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
+        { "command": "octavo.pdf.selectZoom", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
         { "command": "octavo.editSetting", "when": "false" },
         { "command": "octavo.editTable", "when": "resourceExtname == .csv" },
         { "command": "octavo.showQmdHtml", "when": "resourceExtname == .qmd" },
@@ -622,6 +657,15 @@
         }
       ],
       "editor/title": [
+        { "command": "octavo.pdf.thumbnails", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')", "group": "navigation@20" },
+        { "command": "octavo.pdf.back", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')", "group": "navigation@21" },
+        { "command": "octavo.pdf.forward", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')", "group": "navigation@22" },
+        { "command": "octavo.pdf.follow", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf') && octavo.pdf.followable && !octavo.pdf.following", "group": "navigation@23" },
+        { "command": "octavo.pdf.unfollow", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf') && octavo.pdf.followable && octavo.pdf.following", "group": "navigation@24" },
+        { "command": "octavo.pdf.zoomOut", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')", "group": "navigation@25" },
+        { "command": "octavo.pdf.fitWidth", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')", "group": "navigation@26" },
+        { "command": "octavo.pdf.zoomIn", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')", "group": "navigation@27" },
+        { "command": "octavo.pdf.goToSection", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf') && octavo.pdf.hasOutline", "group": "navigation@28" },
         {
           "command": "octavo.analysisRunOne",
           "when": "resourceExtname == .qmd && octavo.hasConfig",

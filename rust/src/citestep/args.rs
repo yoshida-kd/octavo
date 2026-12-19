@@ -9,7 +9,8 @@ use super::Refused;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FilterMode {
-    Citeproc,
+    Plain,
+    CiteprocLua,
     Japanese,
 }
 
@@ -110,7 +111,7 @@ pub fn parse(args: &[String], cwd: &Path) -> Result<ParsedArgs, Refused> {
                 if mode.is_some() {
                     return refuse("args: multiple citeproc filters");
                 }
-                mode = Some(FilterMode::Citeproc);
+                mode = Some(FilterMode::Plain);
                 i += 1;
             }
             "--lua-filter" => {
@@ -197,7 +198,7 @@ fn apply_lua_filter(path: &str, mode: &mut Option<FilterMode>) -> Result<(), Ref
             if mode.is_some() {
                 return refuse("args: multiple citeproc filters");
             }
-            *mode = Some(FilterMode::Citeproc);
+            *mode = Some(FilterMode::CiteprocLua);
             Ok(())
         }
         "japanese.lua" => {

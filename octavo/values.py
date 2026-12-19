@@ -190,10 +190,15 @@ def mask_code(text: str) -> tuple:
     return INLINE_CODE.sub(hide, text), kept
 
 
+_MASKED = re.compile(re.escape(_MASK).replace('%d', r'(\d+)'))
+
+
 def unmask_code(text: str, kept: list) -> str:
-    for i, original in enumerate(kept):
-        text = text.replace(_MASK % i, original)
-    return text
+    # 一度なめるだけ（伏せた数だけ置き換えると、コードの多い原稿で遅い）
+    if not kept:
+        return text
+    return _MASKED.sub(lambda m: kept[int(m.group(1))] if int(m.group(1)) < len(kept)
+                       else m.group(0), text)
 
 
 def substitute(text: str, values: dict, cfg, report: list | None = None) -> str:

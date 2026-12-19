@@ -40,6 +40,8 @@ os.environ['XDG_CONFIG_HOME'] = tempfile.mkdtemp(prefix='octavo-test-config-')
 os.environ['XDG_CACHE_HOME'] = tempfile.mkdtemp(prefix='octavo-test-cache-')
 # Priorwork・Refolio と共通の設定ファイル（~/.config/refolio/env）も、開発者自身のものを読まない
 os.environ['REFOLIO_CONFIG'] = str(Path(tempfile.mkdtemp(prefix='octavo-test-shared-')) / 'env')
+# 組むたびにフォントを取りに行かない（取得そのものは FontFetch が偽の octavo で確かめる）
+os.environ['OCTAVO_FONTS_FETCH'] = 'off'
 sys.path.insert(0, str(ROOT))
 
 import octavo                                                        # noqa: E402
@@ -216,6 +218,51 @@ class Structure(unittest.TestCase):
 
 # =====================================================================
 class ConditionalDivs(unittest.TestCase):
+    def test_hidden_spans_are_the_source_lines_filter_divs_drops(self):
+        # The preview does not search the PDF for text these lines hold (it is not there)
+        src = ded('''
+            ---
+            title: x
+            ---
+            共通。
+
+            ::: {.slides-only}
+            スライド。
+            ::: {.no-slides}
+            中の囲みは外側と一緒に。
+            :::
+            :::
+
+            ```
+            ::: {.slides-only}
+            コードの中は囲みではない。
+            ```
+
+            ::: notes
+            ノート。
+            :::
+
+            - 項目
+              ::: {.pdf-only}
+              字下げされた囲み。
+              :::
+
+            ::: {.handout-only}
+            閉じない。''')
+        handout = {'print', 'doc', 'typst', 'handout', 'pdf'}
+        self.assertEqual(md.hidden_spans(src, handout), [(6, 11), (18, 20)])
+        self.assertEqual(md.hidden_spans(src, handout, keep_notes=True), [(6, 11)])
+        print_only = {'print', 'doc', 'latex', 'paper', 'tex'}      # handout-only, never closed
+        self.assertEqual(md.hidden_spans(src, print_only)[-1], (27, 28))
+        deck = {'slides', 'slide', 'typst-slides', 'screen'}
+        self.assertEqual(md.hidden_spans(src, deck), [(8, 10), (18, 20), (23, 25), (27, 28)])
+        # the lines that remain are what filter_divs keeps
+        kept = md.filter_divs(src, handout)
+        for a, b in md.hidden_spans(src, handout):
+            for line in src.split('\n')[a - 1:b]:
+                if line.strip() and not line.strip().startswith(':::'):
+                    self.assertNotIn(line.strip(), kept)
+
     SRC = ded('''
         共通の文。
 
@@ -714,6 +761,60 @@ class DisplayDate(unittest.TestCase):
                          datetime.date.today().isoformat())
 
 
+@unittest.skipIf(os.name == 'nt', 'the fake octavo is a shell script')
+class FontFetch(unittest.TestCase):
+    """Before a build the Rust octavo is asked which of the layouts' fonts are missing, and fetches them."""
+
+    def fake(self, d: Path, missing: str, error: str = 'null') -> Path:
+        exe = d / 'octavo'
+        exe.write_text('#!/bin/sh\n'
+                       f'echo "$@" >> {d}/calls\n'
+                       'if [ "$2" = "--get" ]; then\n'
+                       f'  echo \'{{"dir":"x","missing":[],"got":{missing},"error":{error}}}\'\n'
+                       'else\n'
+                       f'  echo \'{{"dir":"x","missing":{missing},"got":[],"error":null}}\'\n'
+                       'fi\n', encoding='utf-8')
+        exe.chmod(0o755)
+        return exe
+
+    def run_ensure(self, exe: Path, **kw) -> str:
+        from octavo import fontfetch
+        err = io.StringIO()
+        with unittest.mock.patch.dict(os.environ, {'OCTAVO_FONTS_FETCH': '', 'OCTAVO_LANG': 'en'}), \
+                unittest.mock.patch('octavo.prepare.binary', return_value=str(exe)), \
+                contextlib.redirect_stderr(err):
+            fontfetch.ensure(**kw)
+        return err.getvalue()
+
+    def test_missing_fonts_are_fetched_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            err = self.run_ensure(self.fake(d, '["BIZ UDGothic"]'))
+            self.assertEqual((d / 'calls').read_text().split('\n')[:2], ['font-cache', 'font-cache --get'])
+            self.assertIn('BIZ UDGothic', err)
+            self.assertNotIn('could not', err)
+
+    def test_nothing_is_fetched_when_nothing_is_missing_or_offline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            self.assertEqual(self.run_ensure(self.fake(d, '[]')), '')
+            self.assertEqual((d / 'calls').read_text(), 'font-cache\n')
+            self.run_ensure(self.fake(d, '["Inter"]'), offline=True)
+            self.assertEqual((d / 'calls').read_text(), 'font-cache\n')
+
+    def test_a_failed_fetch_is_a_warning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            err = self.run_ensure(self.fake(Path(tmp), '["Inter"]', error='"offline"'))
+            self.assertIn('could not be fetched (offline)', err)
+
+    def test_the_folder_is_where_the_rust_octavo_keeps_it(self):
+        from octavo import fontfetch
+        src = (ROOT / 'rust' / 'src' / 'fontget.rs').read_text(encoding='utf-8')
+        self.assertIn(f'const SET: &str = "{fontfetch.SET}";', src)
+        with unittest.mock.patch.dict(os.environ, {'XDG_CACHE_HOME': '/c'}):
+            self.assertEqual(fontfetch.fonts_dir().as_posix(), f'/c/octavo/fonts/{fontfetch.SET}')
+
+
 class ListIndents(unittest.TestCase):
     def test_shallow_and_mixed(self):
         src = '- a\n  - b\n    - c\n- d\n    - e\n\n1. one\n  - two\n   - three\n'
@@ -726,6 +827,12 @@ class ListIndents(unittest.TestCase):
 
     def test_consistent_four_spaces_is_fine(self):
         self.assertEqual(lint.list_indents('- a\n    - b\n        - c\n'), [])
+
+    def test_a_full_width_space_in_the_indent_is_reported(self):
+        # 全角の空白は字下げにならず、行が上の項目の続きになる（中身のない項目も）
+        src = '- 親\n\u3000- \n\u3000- 子\n\u3000\u30001. 番号\n\u3000段落の字下げはそのまま\n  - 半角\n'
+        self.assertEqual([(l, k) for l, k, _ in lint.list_indents(src)],
+                         [(2, 'fullwidth'), (3, 'fullwidth'), (4, 'fullwidth')])
 
 
 class AnalysisHeader(unittest.TestCase):
@@ -2478,16 +2585,55 @@ class ZoteroTidy(unittest.TestCase):
         self.assertNotIn('GONE', self.record()['made'])                          # もう無いものは忘れる
 
     def test_several_manuscripts_get_one_collection_each(self):
-        from octavo import md as mdlib, zotero
-        docs = [('a', mdlib.cited_by_section('# One\n\n@x\n\n# Two\n\n# Three\n\n@y @x\n'), False),
-                ('a', mdlib.cited_by_section('# Extra\n\n@z\n'), True),
-                ('b', mdlib.cited_by_section('Before @w.\n\n# Intro\n\n@x\n'), False)]
+        from octavo import crossref as xref, zotero
+        docs = [('a', xref.printed_sections('# One\n\n@x\n\n# Two\n\n# Three\n\n@y @x\n'), False),
+                ('a', xref.printed_sections('# Extra\n\n@z\n', appendix=True), True),
+                ('b', xref.printed_sections('Before @w.\n\n# Intro\n\n@x\n'), False)]
         self.assertEqual(zotero.section_paths(docs, 'en'),
                          [(('a', '01 One'), {'x'}), (('a', '03 Three'), {'x', 'y'}),
                           (('a', 'A1 Extra'), {'z'}), (('b', '00 Opening'), {'w'}),
                           (('b', '01 Intro'), {'x'})])
         self.assertEqual(zotero.section_paths(docs[:1], 'ja'),
                          [(('01 One',), {'x'}), (('03 Three',), {'x', 'y'})])
+
+    def test_sections_are_numbered_as_in_the_handout(self):
+        """番号はプリントの章番号: スライドだけの見出しは数えず（引用は前の章へ）、first_section に従い、
+        `{.appendix}` から後ろは A1, A2, …。00 の章があれば、冒頭は「0 冒頭」で前に並ぶ。"""
+        from octavo import crossref as xref, zotero
+        src = ('Before @w.\n\n# Guidance\n\n@g\n\n# Hiring\n\n@h\n\n'
+               '::: {.slides-only}\n# Reaction papers\n\n@r\n:::\n\n# Promotion\n\n@p\n\n'
+               '# Notes {.appendix}\n\n@n\n')
+        keep = {'print', 'doc', 'typst', 'pdf', 'handout'}
+        got = xref.printed_sections(src, keep=keep, start=0)
+        self.assertEqual([(n, t) for n, t, _ in got],
+                         [(None, None), ('0', 'Guidance'), ('1', 'Hiring'), ('2', 'Promotion'), ('A1', 'Notes')])
+        self.assertEqual(sorted(got[2][2]), ['h', 'r'])                          # スライドの節の引用は前の章へ
+        self.assertEqual([p for p, _ in zotero.section_paths([('a', got, False)], 'en')],
+                         [('0 Opening',), ('00 Guidance',), ('01 Hiring',), ('02 Promotion',), ('A1 Notes',)])
+
+    def test_a_renumbered_section_is_renamed_not_made_again(self):
+        """節の番号が変わっただけなら、Octavo の作ったコレクションの名前を変える（作り直さない）。"""
+        from octavo import zotero
+        _, got = self.run_cli()
+        want = [c for c in got['create'] if 'はじめに' in c][0].split(' / ')[-1]
+        self.cols += [{'key': 'OLD', 'version': 3, 'data': {'name': '09 はじめに', 'parentCollection': 'M'}}]
+        self.items['OLD'] = [self.item('A', 'kept', ['OLD'])]
+        self.items['M'] = [self.items['OLD'][0]]
+        self.items['MS'] = []
+        self.items['top'] = [self.items['OLD'][0], *self.items['S']]
+        self.record_path().write_text(json.dumps({'made': {'OLD': 'Paper / 09 はじめに'}}), encoding='utf-8')
+        code, got = self.run_cli()
+        self.assertEqual(got['rename'], [{'from': 'Paper / 09 はじめに', 'to': f'Paper / {want}'}])
+        self.assertNotIn(f'Paper / {want}', got['create'])
+        self.assertEqual(got['delete'], [])
+        renamed = []
+        with unittest.mock.patch.object(zotero, '_web_rename_collection',
+                                        lambda key, version, name: renamed.append((key, version, name))):
+            code, got = self.run_cli('--apply', write=True)
+        self.assertEqual(code, 0, got)
+        self.assertEqual(renamed, [('OLD', 3, want)])
+        self.assertEqual(self.record()['made']['OLD'], f'Paper / {want}')
+        self.assertNotIn(('A', 7, {'collections': ['OLD']}), self.patches)
 
     def test_apply_only_the_keys_given(self):
         code, got = self.run_cli('--apply', '--keys', 'wanted', write=True)
@@ -4022,6 +4168,25 @@ class RustBinary(unittest.TestCase):
         values.mkdir(parents=True, exist_ok=True)
         (values / 'more.json').write_text('{"n_obs": 12, "share": 0.25, "big": 1523.0}',
                                           encoding='utf-8')
+        notes = root / 'docs' / 'notes' / 'notes.md'
+        notes.write_text(notes.read_text(encoding='utf-8') + ded('''
+
+            ::: {.slides-only}
+            ::: {.no-slides}
+            x
+            :::
+            :::
+
+            ~~~
+            ::: {.pdf-only}
+            ~~~
+
+            ::: notes
+            n
+            :::
+
+            ::: {.script-only}
+            unclosed'''), encoding='utf-8')
         cases = [['documents', '--json'], ['config', '--json'], ['values', '--json'],
                  ['analysis', '--json'], ['checkbib', '--json'], ['migrate', '--json']]
         cases += [['config', '--doc', n, '--json'] for n in ('pp', 'notes')]
@@ -4382,6 +4547,240 @@ slides_bibliography: both
         for name in files:
             self.assertEqual(files[name], got['python'][0][name], name)
         self.assertEqual(report, got['python'][1])
+
+
+class RustBuildCommand(unittest.TestCase):
+    """`octavo build --json` answered by the Rust octavo itself (no Python): the same results, the
+    same files and the same PDFs as the Python CLI; what it cannot do it hands to the Python CLI."""
+
+    PAPER = """---
+title: Paper
+outputs: [pdf]
+---
+
+# Intro {#sec-intro}
+
+Text [@smith2003] and @sec-more.
+
+# More {#sec-more}
+
+Done.
+"""
+    APPENDIX = """# Extra {#sec-extra}
+
+More text, see @sec-intro.
+"""
+
+    def project(self, root_parent: Path) -> Path:
+        root = make_project(root_parent, docs=(), analysis=False, legacy=False, example=True)
+        (root / 'docs' / 'lec').mkdir(parents=True)
+        items = '\n'.join(f'- 項目 {i}' for i in range(30))
+        (root / 'docs' / 'lec' / 'lec.md').write_text(
+            RustBuild.LECTURE.replace('@@ITEMS@@', items), encoding='utf-8')
+        (root / 'docs' / 'paper').mkdir(parents=True)
+        (root / 'docs' / 'paper' / 'paper.md').write_text(self.PAPER, encoding='utf-8')
+        (root / 'docs' / 'paper' / 'appendix.md').write_text(self.APPENDIX, encoding='utf-8')
+        return root
+
+    def run_build(self, argv: list, root: Path, env: dict) -> tuple:
+        r = subprocess.run(argv, cwd=root, capture_output=True, text=True, encoding='utf-8', env=env)
+        masked = r.stdout.replace(str(root.resolve()), '<root>').replace(str(root), '<root>')
+        return r.returncode, masked, r.stderr
+
+    def snapshot(self, root: Path) -> dict:
+        files = {}
+        for p in sorted((root / 'build').rglob('*')):
+            rel = p.relative_to(root).as_posix()
+            if p.suffix == '.typ' or p.name.endswith(('.octavo-cuts.json', '.notes.json')):
+                files[rel] = p.read_text(encoding='utf-8')
+            elif p.suffix == '.pdf':
+                txt = subprocess.run(['pdftotext', '-enc', 'UTF-8', str(p), '-'], capture_output=True,
+                                     text=True, encoding='utf-8').stdout
+                files[rel] = txt
+        return files
+
+    def test_the_same_results_files_and_pdfs_as_python(self):
+        self.same_as_python('en')
+
+    def test_the_same_report_in_japanese(self):
+        # the report lines are a person's text: in Japanese when the display language is
+        self.same_as_python('ja')
+
+    def same_as_python(self, lang: str):
+        if not (shutil.which('cargo') and HAVE_PANDOC and shutil.which('pdftotext')):
+            self.skipTest('cargo, pandoc と pdftotext が要る')
+        if os.name == 'nt':
+            self.skipTest('the fake Python CLI is a shell script')
+        exe = RustBinary.binary()
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        fake = d / 'fake-python-cli'
+        fake.write_text('#!/bin/sh\necho "handed to python: $*" >&2\nexit 7\n', encoding='utf-8')
+        fake.chmod(0o755)
+        args = ['build', '--compile', '--json', '--no-analysis', '--offline']
+        got = {}
+        for mode in ('python', 'rust'):
+            root = self.project(d / mode)
+            env = dict(os.environ, OCTAVO_RUST=str(exe), OCTAVO_LANG=lang)
+            if mode == 'python':
+                argv = [sys.executable, str(ROOT / 'bin' / 'octavo'), *args]
+            else:
+                argv = [str(exe), *args]
+                env['OCTAVO_PYTHON_CLI'] = str(fake)        # a hand-off would fail loudly
+            for _ in range(2):          # the second build reuses what the first kept
+                code, out, err = self.run_build(argv, root, env)
+                self.assertNotIn('handed to python', err)
+                self.assertEqual(code, 0, out + err)
+            got[mode] = (json.loads(out), self.snapshot(root))
+        (pj, pf), (rj, rf) = got['python'], got['rust']
+        self.assertEqual(rj, pj)
+        self.assertIn('build/slides/lec-slides-w1.pdf', rf)
+        self.assertIn('build/pdf/paper.pdf', rf)
+        self.assertEqual(sorted(rf), sorted(pf))
+        for name in rf:
+            self.assertEqual(rf[name], pf[name], name)
+
+    def test_what_it_cannot_do_goes_to_the_python_cli(self):
+        if not shutil.which('cargo'):
+            self.skipTest('cargo が要る')
+        if os.name == 'nt':
+            self.skipTest('the fake Python CLI is a shell script')
+        exe = RustBinary.binary()
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        fake = d / 'fake-python-cli'
+        fake.write_text('#!/bin/sh\necho "handed to python: $*" >&2\nexit 7\n', encoding='utf-8')
+        fake.chmod(0o755)
+        root = self.project(d / 'p')
+        env = dict(os.environ, OCTAVO_RUST=str(exe), OCTAVO_LANG='en', OCTAVO_PYTHON_CLI=str(fake))
+        for extra in (['--to', 'word'], ['--sessions'], []):
+            # without --json the report is printed for a person (translated): still Python's
+            argv = [str(exe), 'build', '--compile', '--no-analysis', '--offline', *extra] + (
+                ['--json'] if extra else [])
+            code, _, err = self.run_build(argv, root, env)
+            self.assertEqual(code, 7, extra)
+            self.assertIn('handed to python: build', err)
+
+
+class PreviewLinePositions(unittest.TestCase):
+    """The preview's Rust octavo tells where each manuscript line went in the PDF (marks that are
+    Typst comments, read back from the glyphs' sources), so the preview follows the cursor without
+    searching text. The marks change nothing in the layout."""
+
+    def test_each_marked_line_is_on_its_page_and_the_pdf_is_unchanged(self):
+        if not (shutil.which('cargo') and HAVE_PANDOC and shutil.which('pdftotext')):
+            self.skipTest('cargo, pandoc と pdftotext が要る')
+        exe = RustBinary.binary()
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        root = RustBuildCommand().project(d / 'p')
+        env = dict(os.environ, OCTAVO_RUST=str(exe), OCTAVO_LANG='en')
+        ask = ''.join(json.dumps(x) + '\n' for x in (
+            {'id': 1, 'doc': 'lec', 'to': 'typst'}, {'id': 2, 'doc': 'lec-w1', 'to': 'typst-slides'},
+            {'quit': True}))
+        r = subprocess.run([str(exe), 'preview-server'], input=ask, cwd=root, capture_output=True,
+                           text=True, encoding='utf-8', env=env, timeout=300)
+        got = {}
+        for line in r.stdout.splitlines():
+            m = json.loads(line)
+            if 'results' in m:
+                got[m['id']] = m['results'][0]
+            elif m.get('event') == 'updated' and m.get('lines') is not None:
+                got[m['id']]['lines'] = m['lines']
+        src = (root / 'docs' / 'lec' / 'lec.md').read_text(encoding='utf-8').split('\n')
+        shown = {}
+        for rid, res in got.items():
+            self.assertTrue(res['ok'], res['report'])
+            lines = res['lines']
+            self.assertTrue(lines, rid)
+            self.assertEqual([x[0] for x in lines], sorted(x[0] for x in lines))
+            for line, page, y in lines:
+                self.assertTrue(0 <= y <= 1)
+                text = subprocess.run(['pdftotext', '-enc', 'UTF-8', '-f', str(page), '-l', str(page),
+                                       res['compiled'], '-'], capture_output=True, text=True,
+                                      encoding='utf-8').stdout
+                # the line's first plain words (references and citations print otherwise)
+                plain = re.sub(r'@[\w:-]+|\[[^\]]*\]', ' ', re.sub(r'^\s*([-*+]|\d+[.)])\s+', '',
+                                                                   src[line - 1]))
+                self.assertIn(plain.split()[0], text, (rid, line, page))
+            shown[rid] = Path(res['compiled']).read_bytes()
+        # the same layout as `octavo build` (which has no marks): the words in the same places
+        subprocess.run([str(exe), 'build', '--compile', '--json', '--no-analysis', '--offline'],
+                       cwd=root, capture_output=True, env=env, check=True)
+        for rid, built in ((1, root / 'build' / 'pdf' / 'lec.pdf'),
+                           (2, root / 'build' / 'slides' / 'lec-slides-w1.pdf')):
+            boxes = []
+            for pdf in (got[rid]['compiled'], built):
+                x = subprocess.run(['pdftotext', '-bbox', str(pdf), '-'], capture_output=True,
+                                   text=True, encoding='utf-8').stdout
+                boxes.append(re.findall(r'<word .*?</word>', x))
+            self.assertEqual(boxes[0], boxes[1], rid)
+
+
+class TypstErrorsInTheManuscript(unittest.TestCase):
+    """A Typst error points at the generated .typ; beside each .typ the Rust build writes
+    `<name>.typ.octavo-lines.json` ({"source", "sha256" of the .typ, "lines": [[typ_line, md_line], ...]}:
+    from typ_line on, line typ_line + k came from md_line + k), so the extension can show the error at
+    the manuscript's line. The .typ itself is the same as without it."""
+
+    MD = """---
+title: Paper
+outputs: [pdf]
+---
+
+# Intro {#sec-intro}
+
+First paragraph
+on two lines.
+
+- an item
+- another
+
+```{=typst}
+#let ok = 1
+#nosuchfunc()
+```
+
+Last paragraph.
+"""
+
+    def test_the_error_maps_to_the_manuscript_line(self):
+        if not shutil.which('cargo'):
+            self.skipTest('cargo が要る')
+        exe = RustBinary.binary()
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        root = make_project(d / 'p', docs=(), analysis=False, legacy=False, example=False)
+        (root / 'docs' / 'paper').mkdir(parents=True, exist_ok=True)
+        src = root / 'docs' / 'paper' / 'paper.md'
+        src.write_text(self.MD, encoding='utf-8')
+        env = dict(os.environ, OCTAVO_RUST=str(exe), OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off')
+        r = subprocess.run([str(exe), 'build', 'paper', '--compile', '--json', '--no-analysis', '--offline',
+                            '--no-citations'], cwd=root, capture_output=True, text=True, encoding='utf-8',
+                           env=env)
+        got = json.loads(r.stdout)
+        res = got['results'][0]
+        self.assertFalse(res['ok'])
+        report = '\n'.join(res['report'])
+        m = re.search(r'error: unknown variable: nosuchfunc\n\s*┌─ (\S+?):(\d+):\d+', report)
+        self.assertIsNotNone(m, report)
+        body = Path(res['outputs'][0]).parent / m.group(1)
+        side = Path(str(body) + '.octavo-lines.json')
+        self.assertTrue(side.is_file(), sorted(p.name for p in body.parent.iterdir()))
+        info = json.loads(side.read_text(encoding='utf-8'))
+        self.assertEqual(Path(info['source']).resolve(), src.resolve())
+        import hashlib
+        self.assertEqual(info['sha256'], hashlib.sha256(body.read_bytes()).hexdigest())
+        typ_line = int(m.group(2))
+        start = max((e for e in info['lines'] if e[0] <= typ_line), key=lambda e: e[0])
+        md_line = start[1] + (typ_line - start[0])
+        self.assertEqual(self.MD.split('\n')[md_line - 1], '#nosuchfunc()')
+        # the paragraphs map too: the generated line of "Last paragraph." -> its manuscript line
+        typ = body.read_text(encoding='utf-8').split('\n')
+        t = next(i + 1 for i, l in enumerate(typ) if 'Last paragraph.' in l)
+        start = max((e for e in info['lines'] if e[0] <= t), key=lambda e: e[0])
+        self.assertEqual(self.MD.split('\n')[start[1] + (t - start[0]) - 1], 'Last paragraph.')
+        self.assertNotIn('/*o:', '\n'.join(typ))
 
 
 class RustConversion(unittest.TestCase):
@@ -5116,6 +5515,27 @@ class PreviewContract(unittest.TestCase):
         got = json.loads(buf.getvalue())
         self.assertEqual(self.fields('BuildReport') - set(got), set())
         self.assertEqual(self.fields('BuildOne') - set(got['results'][0]), set())
+
+    def test_build_and_check_json_have_every_field_the_runs_read(self):
+        """runs.ts（サイドバーのビルド・チェックを出力パネルと「問題」欄に出す）が読む項目。"""
+        from octavo import cli
+        import io, contextlib
+        runs = ROOT / 'vscode-extension' / 'src' / 'runs.ts'
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            cli.print_results_json([build.Result(doc='x', target='typst')])
+        got = json.loads(buf.getvalue())
+        self.assertEqual(self.fields('RunBuildReport', runs) - set(got), set())
+        self.assertEqual(self.fields('RunBuildOne', runs) - set(got['results'][0]), set())
+        doc = self.cfg_path.parent / 'docs'
+        md = next(doc.rglob('*.md')) if doc.is_dir() else next(self.cfg_path.parent.rglob('paper.md'))
+        md.write_text(md.read_text(encoding='utf-8') + '\nSee @fig-nowhere.\n', encoding='utf-8')
+        got = self.cli_json('check', '--json')
+        self.assertEqual(self.fields('CheckReport', runs) - set(got), set())
+        self.assertEqual(self.fields('CheckItem', runs) - set(got['items'][0]), set())
+        places = [p for i in got['items'] for p in i['places']]
+        self.assertTrue(any(p['line'] for p in places), places)
+        self.assertEqual(self.fields('CheckPlace', runs) - set(places[0]), set())
 
     def test_config_json_has_every_field_the_sidebar_reads(self):
         got = self.cli_json('config', '--json')
@@ -8626,6 +9046,27 @@ class PreviewCli(unittest.TestCase):
         self.assertIsNone(got['results'][0]['compiled'])
         self.assertIn('[組版] 失敗', got['results'][0]['report'])
 
+    def test_build_json_says_pandoc_is_needed_when_it_is_missing(self):
+        # a Word output without pandoc: the extension reads `needs` and offers to fetch pandoc
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        root = make_project(d / 'p', docs=(), analysis=False, legacy=False, example=False)
+        (root / 'docs' / 'w').mkdir(parents=True)
+        (root / 'docs' / 'w' / 'w.md').write_text('---\ntitle: W\noutputs: [word]\n---\n\nText.\n',
+                                                  encoding='utf-8')
+        env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_RUST='off')
+        r = TypstWithoutPandoc._without_pandoc(
+            [sys.executable, str(ROOT / 'bin' / 'octavo'), 'build', '--json', '--no-analysis', '--offline'],
+            cwd=root, capture_output=True, text=True, encoding='utf-8', env=env)
+        got = json.loads(r.stdout.strip().split('\n')[-1])
+        self.assertFalse(got['ok'])
+        self.assertEqual(got['needs'], ['pandoc'])
+        # with nothing missing there is no `needs` (the Rust octavo's JSON has none either)
+        buf = __import__('io').StringIO()
+        with __import__('contextlib').redirect_stdout(buf):
+            __import__('octavo.cli', fromlist=['cli']).print_results_json(
+                [build.Result(doc='x', target='typst')])
+        self.assertNotIn('needs', json.loads(buf.getvalue()))
 
 # =====================================================================
 class Anonymous(unittest.TestCase):

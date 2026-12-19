@@ -4,8 +4,11 @@
 #  Installs what octavo needs. WSL / Ubuntu (apt) and macOS (Homebrew).
 #
 #    bash setup.sh                ふだん使う一式 / the everyday set:
-#                                 pandoc, Typst, quarto, fonts, R (CRAN), renv, uv, octavo
-#    bash setup.sh --with-tex     TeX Live も / TeX Live too (LaTeX / Beamer; several GB)
+#                                 Typst, quarto, fonts, R (CRAN), renv, uv, octavo
+#                                 （pandoc は octavo が Typst を自分で組めないときだけ /
+#                                  pandoc only when octavo cannot set Typst itself）
+#    bash setup.sh --with-pandoc  pandoc も（Word / LaTeX に要る）/ pandoc too (for Word / LaTeX)
+#    bash setup.sh --with-tex     TeX Live と pandoc も / TeX Live and pandoc too (LaTeX / Beamer; several GB)
 #    bash setup.sh --minimal      pandoc と日本語フォントだけ / pandoc and CJK fonts only
 #    bash setup.sh --no-typst     Typst を入れない / leave out Typst
 #    bash setup.sh --no-quarto    Quarto を入れない / leave out Quarto
@@ -32,11 +35,15 @@ UV_VER="0.12.18"           # プロジェクトの .venv と octavo 本体を入
 # R は版を固定しない（CRAN の最新）。パッケージはプロジェクトごとに renv で持つ。
 
 WITH_TEX=0; WITH_TYPST=1; WITH_QUARTO=1; WITH_CJK=1; WITH_R=1; MINIMAL=0; DRY=0
+# pandoc は Word / LaTeX のときだけ要る（Typst の PDF は octavo の中の Rust の octavo が組む）。
+# 入れないときは、octavo を入れたあとで Rust の octavo が動くかを見て、動かなければ入れる
+WITH_PANDOC=0
 OCTAVO_VERSION=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --minimal) MINIMAL=1; WITH_TEX=0; WITH_TYPST=0; WITH_QUARTO=0; WITH_R=0 ;;
-    --with-tex) WITH_TEX=1 ;;
+    --minimal) MINIMAL=1; WITH_TEX=0; WITH_TYPST=0; WITH_QUARTO=0; WITH_R=0; WITH_PANDOC=1 ;;
+    --with-pandoc) WITH_PANDOC=1 ;;
+    --with-tex) WITH_TEX=1; WITH_PANDOC=1 ;;
     --no-typst) WITH_TYPST=0 ;;
     --no-quarto) WITH_QUARTO=0 ;;
     --no-r) WITH_R=0 ;;
@@ -65,6 +72,8 @@ if [ "$(id -u)" != 0 ] && [ "$(uname -s)" != Darwin ]; then
   command -v sudo >/dev/null && SUDO="sudo" || {
     m "root でもなく sudo もない。パッケージを入れられない" \
       "Not root and no sudo, so nothing can be installed"; echo; exit 1; }
+  # VS Code の拡張機能から（ターミナル無し）: パスワードは SUDO_ASKPASS の助けが聞く（VS Code の入力欄）
+  if [ -n "$SUDO" ] && [ -n "${SUDO_ASKPASS:-}" ]; then SUDO="sudo -A"; fi
 fi
 
 # $1 >= $2 か（版の比較）。sort -V は古い macOS の sort になく、macOS の bash は
@@ -126,6 +135,7 @@ is_clone() { [ -f "$1/bin/octavo" ] && [ -f "$1/setup.sh" ] && [ -d "$1/octavo" 
 # PyPI の octavo-kit は Linux x64/arm64・macOS では Typst を組み込んだ Rust の octavo を持っている
 # （octavo/bin/）。それが動くなら Typst のコマンドは要らない。octavo を入れたあとで確かめる
 TYPST_LATER=0
+PANDOC_LATER=0
 typst_built_in() {
   D="$(uv tool dir 2>/dev/null || true)"
   [ -n "$D" ] || return 1
@@ -174,6 +184,42 @@ install_typst() {
   fi
 }
 
+# pandoc。Word / LaTeX と、Rust の octavo がないときの Typst に要る。
+# macOS は Homebrew、Linux は apt（古ければ GitHub の .deb）
+install_pandoc() {
+  say "pandoc" "pandoc"
+  if [ "$(uname -s)" = Darwin ]; then
+    brew_tool pandoc "$PANDOC_VER" "" pandoc
+    return
+  fi
+  run $SUDO apt-get install -y --no-install-recommends pandoc
+  PV="$(pandoc -v 2>/dev/null | head -1 | awk '{print $2}' || echo 0)"
+  msg "いま: $PV" "now: $PV"
+  if ! ver_ge "$PV" "$PANDOC_VER"; then
+    if ver_ge "$PV" "$PANDOC_MIN"; then
+      msg "動作を確かめた $PANDOC_VER より古い（Typst の書き出しや引用の組み方が違うことがある）" \
+          "older than the tested $PANDOC_VER (Typst output and citations may differ)"
+    else
+      msg "CSL 引用（--citeproc）に $PANDOC_MIN 以上が要る" "CSL citations (--citeproc) need $PANDOC_MIN or newer"
+    fi
+    DEB="pandoc-${PANDOC_VER}-1-${ARCH}.deb"
+    URL="https://github.com/jgm/pandoc/releases/download/${PANDOC_VER}/${DEB}"
+    msg "GitHub から $PANDOC_VER を入れる: $URL" "installing $PANDOC_VER from GitHub: $URL"
+    if [ "$DRY" = 0 ]; then
+      TMP="$(mktemp -d)"
+      if curl -fsSL -o "$TMP/$DEB" "$URL"; then
+        $SUDO apt-get install -y "$TMP/$DEB" || $SUDO dpkg -i "$TMP/$DEB"
+        rm -rf "$TMP"
+      else
+        msg "取得できなかった。手で入れること: https://github.com/jgm/pandoc/releases" \
+            "download failed. Install it by hand: https://github.com/jgm/pandoc/releases"
+      fi
+    fi
+    msg "いま: $(pandoc -v 2>/dev/null | head -1 | awk '{print $2}')" \
+        "now: $(pandoc -v 2>/dev/null | head -1 | awk '{print $2}')"
+  fi
+}
+
 install_macos() {
   say "環境" "System"
   info "macOS $(sw_vers -productVersion 2>/dev/null || echo '?')  ($(uname -m))"
@@ -182,8 +228,11 @@ install_macos() {
       "Homebrew is missing. Install it with the one line at https://brew.sh, then run this again"
     echo; exit 1; }
 
-  say "pandoc" "pandoc"
-  brew_tool pandoc "$PANDOC_VER" "" pandoc
+  if [ "$WITH_PANDOC" = 1 ] || is_clone "$HERE"; then
+    install_pandoc
+  else
+    PANDOC_LATER=1
+  fi
   if [ "$WITH_TYPST" = 1 ] && ! is_clone "$HERE"; then
     TYPST_LATER=1
   elif [ "$WITH_TYPST" = 1 ]; then
@@ -247,7 +296,7 @@ say "apt の更新" "Updating apt"
 run $SUDO apt-get update -qq
 
 # xz-utils: Typst の配布物（.tar.xz）を展開するのに要る。最小構成の Ubuntu にはない
-PKGS=(pandoc fontconfig curl ca-certificates xz-utils)
+PKGS=(fontconfig curl ca-certificates xz-utils)
 if [ "$WITH_CJK" = 1 ]; then
   PKGS+=(fonts-noto-cjk fonts-noto-cjk-extra)
 fi
@@ -279,31 +328,10 @@ info "${PKGS[*]}"
 run $SUDO apt-get install -y --no-install-recommends "${PKGS[@]}"
 
 # ---------------------------------------------------------------------
-say "pandoc の版を確かめる" "Checking the pandoc version"
-PV="$(pandoc -v 2>/dev/null | head -1 | awk '{print $2}' || echo 0)"
-msg "いま: $PV" "now: $PV"
-if ! ver_ge "$PV" "$PANDOC_VER"; then
-  if ver_ge "$PV" "$PANDOC_MIN"; then
-    msg "動作を確かめた $PANDOC_VER より古い（Typst の書き出しや引用の組み方が違うことがある）" \
-        "older than the tested $PANDOC_VER (Typst output and citations may differ)"
-  else
-    msg "CSL 引用（--citeproc）に $PANDOC_MIN 以上が要る" "CSL citations (--citeproc) need $PANDOC_MIN or newer"
-  fi
-  DEB="pandoc-${PANDOC_VER}-1-${ARCH}.deb"
-  URL="https://github.com/jgm/pandoc/releases/download/${PANDOC_VER}/${DEB}"
-  msg "GitHub から $PANDOC_VER を入れる: $URL" "installing $PANDOC_VER from GitHub: $URL"
-  if [ "$DRY" = 0 ]; then
-    TMP="$(mktemp -d)"
-    if curl -fsSL -o "$TMP/$DEB" "$URL"; then
-      $SUDO apt-get install -y "$TMP/$DEB" || $SUDO dpkg -i "$TMP/$DEB"
-      rm -rf "$TMP"
-    else
-      msg "取得できなかった。手で入れること: https://github.com/jgm/pandoc/releases" \
-          "download failed. Install it by hand: https://github.com/jgm/pandoc/releases"
-    fi
-  fi
-  msg "いま: $(pandoc -v 2>/dev/null | head -1 | awk '{print $2}')" \
-      "now: $(pandoc -v 2>/dev/null | head -1 | awk '{print $2}')"
+if [ "$WITH_PANDOC" = 1 ] || is_clone "$HERE"; then
+  install_pandoc
+else
+  PANDOC_LATER=1
 fi
 
 # ---------------------------------------------------------------------
@@ -522,7 +550,7 @@ for (lib in unique(old[, "LibPath"])) {
             echo "       sudo apt upgrade"; apt_said=1
           fi ;;
         *)
-          pre=""; [ "$writable" = TRUE ] || pre="${SUDO:+$SUDO }"
+          pre=""; [ "$writable" = TRUE ] || pre="${SUDO:+sudo }"
           echo "       ${pre}Rscript -e \"update.packages(lib.loc='$lib', checkBuilt=TRUE, ask=FALSE)\"" ;;
       esac
     done
@@ -591,6 +619,16 @@ if [ "$DRY" = 0 ]; then
 fi
 
 # ---------------------------------------------------------------------
+if [ "$PANDOC_LATER" = 1 ]; then
+  if [ "$DRY" = 0 ] && typst_built_in; then
+    say "pandoc" "pandoc"
+    msg "octavo が PDF を自分で組むので入れない（Word / LaTeX に使うなら bash setup.sh --with-pandoc。VS Code は要るときに取ってくる）" \
+        "not installed: octavo sets PDFs itself (for Word / LaTeX: bash setup.sh --with-pandoc; VS Code fetches it when needed)"
+  else
+    install_pandoc
+  fi
+fi
+
 if [ "$TYPST_LATER" = 1 ]; then
   if [ "$DRY" = 0 ] && typst_built_in; then
     say "Typst" "Typst"

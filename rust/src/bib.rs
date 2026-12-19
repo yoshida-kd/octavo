@@ -165,18 +165,23 @@ pub fn parse(path: &Path) -> Entries {
     out
 }
 
-/// Uncached port of `octavo/bib.py::_parse`.
-pub fn _parse(path: &Path) -> Entries {
-    let Ok(bytes) = fs::read(path) else {
-        return Entries::new();
-    };
-    let decoded = String::from_utf8_lossy(&bytes);
+/// Parse BibTeX raw bytes directly (for content-keyed preview caches).
+pub fn parse_bytes(bytes: &[u8], path: &Path) -> Entries {
+    let decoded = String::from_utf8_lossy(bytes);
     let text = normalize_newlines(&decoded);
     let src = path
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     parse_str(&text, &src)
+}
+
+/// Uncached port of `octavo/bib.py::_parse`.
+pub fn _parse(path: &Path) -> Entries {
+    let Ok(bytes) = fs::read(path) else {
+        return Entries::new();
+    };
+    parse_bytes(&bytes, path)
 }
 
 /// Parse BibTeX text directly (the body of `_parse`, separated for testing).

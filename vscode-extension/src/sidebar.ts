@@ -9,6 +9,7 @@
 //   文章   octavo writing --for DOC --all --json（原稿ごとの、文章のルールのパック。writing.ts）
 // どの鍵を出すか、値として正しいかは confedit.py が決める。ここでは判断しない。
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { AnalysisReport, AnalysisUnit, fetchAnalysis } from './analysis';
@@ -55,13 +56,13 @@ interface RequestsReport { ok: boolean; requests?: PriorworkRequest[] }
 type Node =
     | { kind: 'group'; id: 'docs' | 'analysis' | 'literature' | 'settings' | 'tools' }
     // 文献の欄の中の見出し: Zotero / メインのコレクション / 関連のコレクション / Priorwork / 送った依頼
-    | { kind: 'sub'; id: 'zotero' | 'main' | 'linked' | 'priorwork' | 'requests' }
+    | { kind: 'sub'; id: 'zotero' | 'main' | 'linked' | 'priorwork' | 'requests' | 'envcheck' }
     // コレクション1つ（名前が行の名前、親のパスは後ろに。長いパスでも名前が切れないように）
     | { kind: 'collection'; path: string; role: 'main' | 'linked' }
     | { kind: 'survey'; s: Survey }
     | { kind: 'request'; q: PriorworkRequest }
     | { kind: 'info'; label: string; description?: string; icon: string; tooltip?: string;
-        command?: string }
+        command?: string; args?: unknown[] }
     | { kind: 'unit'; u: AnalysisUnit }
     | { kind: 'doc'; doc: DocInfo }
     | { kind: 'part'; doc: DocInfo; part: Part }
@@ -82,6 +83,27 @@ type Node =
     | { kind: 'action'; label: string; command: string; icon: string; args?: unknown[]; tooltip?: string;
         description?: string }
     | { kind: 'message'; label: string };
+
+/** `octavo doctor --json` のうち、環境の確認に使うところ。 */
+interface DoctorJson {
+    version: string;
+    clone: string | null;
+    analysis?: Record<string, boolean>;
+    formats?: Record<string, boolean>;
+    tools?: Record<string, { ok: boolean; detail: string }>;
+}
+
+/** a が b より古い版か（数字の並びで比べる）。 */
+function older(a: string, b: string): boolean {
+    const x = a.split(/[.-]/).map((n) => parseInt(n, 10) || 0);
+    const y = b.split(/[.-]/).map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) {
+        if ((x[i] ?? 0) !== (y[i] ?? 0)) {
+            return (x[i] ?? 0) < (y[i] ?? 0);
+        }
+    }
+    return false;
+}
 
 function lastJson<T>(text: string): T | undefined {
     const s = text.trim();
@@ -116,6 +138,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
     private connection?: Connection;
     private requests?: PriorworkRequest[];
     private updates?: MigrateReport | null;         // null = 読めなかった（古い CLI）
+    private env?: Node[];                            // 環境の確認の行（doctor --json から）
     private readonly writing = new Map<string, WritingReport | null>();     // null = 読めなかった
     private readonly translation = new Map<string, TranslationReport | null>();
     private readonly revising = new Map<string, ReviseReport | null>();
@@ -155,6 +178,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
         this.surveys = undefined;
         this.requests = undefined;
         this.updates = undefined;
+        this.env = undefined;
         this.writing.clear();
         this.translation.clear();
         this.revising.clear();
@@ -258,6 +282,67 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
         return this.updates;
     }
 
+    /**
+     * 環境の確認: `octavo doctor --json` を、一行ずつの ✓ / ⚠ にする。足りないものには、その場で
+     * 直すボタン（pandoc・Quarto・uv・octavo コマンドは取ってくる、R などは環境の更新）。詳しい報告は
+     * 最後の行から出力パネルへ。Python の部分が無ければ doctor は動かないので、そう言う。
+     */
+    private async envRows(): Promise<Node[]> {
+        if (this.env) {
+            return this.env;
+        }
+        const ok = (label: string, detail?: string): Node =>
+            ({ kind: 'info', icon: 'check', label, description: detail });
+        const bad = (label: string, why: string, command: string, args: unknown[] = [], tooltip?: string): Node =>
+            ({ kind: 'info', icon: 'warning', label, description: why, command, args, tooltip });
+        const optional = (label: string, why: string): Node =>
+            ({ kind: 'info', icon: 'circle-outline', label, description: why });
+        const r = await runCapture(os.homedir(), ['doctor', '--json'], 90000);
+        const d = lastJson<DoctorJson>(r.stdout);
+        const rows: Node[] = [];
+        if (!d) {
+            rows.push(ok(vscode.l10n.t('PDF, slides and the preview'), vscode.l10n.t('built into the extension')),
+                      bad(vscode.l10n.t('The Python part of Octavo'),
+                          vscode.l10n.t('missing: needed for Word, the analysis and these checks'),
+                          'octavo.fetchTool', ['octavo-kit']));
+            this.env = rows;
+            return rows;
+        }
+        const detail = (k: string) => d.tools?.[k]?.detail?.replace(/\s+\(.*\)$/, '');
+        const mine = String(vscode.extensions.getExtension('yoshida-kd.octavo')?.packageJSON?.version ?? '');
+        if (mine && older(d.version, mine) && !d.clone) {
+            rows.push(bad(vscode.l10n.t('The octavo command'), vscode.l10n.t('{0}, older than the extension ({1})', d.version, mine),
+                          'octavo.updateCli'));
+        } else {
+            rows.push(ok(vscode.l10n.t('The octavo command'), d.clone ? `${d.version} (git clone)` : d.version));
+        }
+        const f = d.formats ?? {};
+        const typst = ['typst', 'typst-slides', 'typst-notes'].every((k) => f[k] !== false);
+        rows.push(typst ? ok(vscode.l10n.t('PDF and slides'))
+            : bad(vscode.l10n.t('PDF and slides'), vscode.l10n.t('cannot be made'), 'octavo.setup'));
+        rows.push(f.docx !== false ? ok(vscode.l10n.t('Word'), detail('pandoc') ? `pandoc ${detail('pandoc')}` : undefined)
+            : bad(vscode.l10n.t('Word'), vscode.l10n.t('needs pandoc: click to fetch it'), 'octavo.fetchTool', ['pandoc']));
+        rows.push(f.latex !== false ? ok('LaTeX')
+            : optional('LaTeX', vscode.l10n.t('needs TeX (only if you use LaTeX)')));
+        const a = d.analysis ?? {};
+        rows.push(a.quarto ? ok('Quarto', detail('quarto'))
+            : bad('Quarto', vscode.l10n.t('missing: needed to run an analysis; click to fetch it'), 'octavo.fetchTool', ['quarto']));
+        rows.push(a.R ? ok('R', detail('R')?.replace(/^Rscript \(R\) version /, ''))
+            : bad('R', vscode.l10n.t('missing: needed for R analyses; click to update the environment'), 'octavo.setup'));
+        if (a.R) {
+            rows.push(a.renv ? ok('renv')
+                : bad('renv', vscode.l10n.t('missing: click to update the environment'), 'octavo.setup'));
+            rows.push(a.r_syslibs !== false ? ok(vscode.l10n.t('Libraries for R packages'))
+                : bad(vscode.l10n.t('Libraries for R packages'), vscode.l10n.t('missing: click to update the environment'), 'octavo.setup'));
+        }
+        rows.push(a.uv ? ok('uv', detail('uv')?.replace(/^uv /, '').replace(/ \(.*$/, ''))
+            : bad('uv', vscode.l10n.t('missing: needed for the analysis environment; click to fetch it'), 'octavo.fetchTool', ['uv']));
+        rows.push({ kind: 'action', label: vscode.l10n.t('Show the Full Report'), command: 'octavo.doctor', icon: 'output' });
+        this.env = rows;
+        this.changed.fire(undefined);   // 見出しの「足りないもの n」を出し直す
+        return rows;
+    }
+
     /** Priorwork から受け取ったもの（無ければ空）。 */
     private async loadSurveys(): Promise<Survey[]> {
         const cwd = await this.cwd();
@@ -293,7 +378,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
     }
 
     /** 文献の欄の Zotero: メイン・関連のコレクション、ウェブ API のキー、取ってくる・整える・検査する。 */
-    private zoteroRows(): Node[] {
+    private async zoteroRows(): Promise<Node[]> {
         const c = this.connect();
         const rows: Node[] = [{ kind: 'sub', id: 'main' }, { kind: 'sub', id: 'linked' }];
         if (c && (c.main.length || c.linked.length) && !c.zotero_key) {
@@ -310,6 +395,12 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
               tooltip: vscode.l10n.t('Make the main collection hold exactly what the manuscripts cite') },
             { kind: 'action', label: vscode.l10n.t('Check the Bibliography (checkbib)'),
               command: 'octavo.checkbib', icon: 'book' });
+        // Zotero の設定のうち、コレクション（上の二つの見出し）でないもの
+        for (const st of (await this.loadSettings()) ?? []) {
+            if (st.section === 'literature' && st.kind !== 'collections') {
+                rows.push({ kind: 'setting', s: st });
+            }
+        }
         return rows;
     }
 
@@ -350,8 +441,8 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
                 return [];
             }
             await this.loadSurveys();       // コレクションの設定（connection）もここで読む
-            return [{ kind: 'group', id: 'docs' }, { kind: 'group', id: 'analysis' }, { kind: 'group', id: 'literature' },
-                    { kind: 'group', id: 'tools' }, { kind: 'group', id: 'settings' }];
+            return [{ kind: 'group', id: 'analysis' }, { kind: 'group', id: 'docs' }, { kind: 'group', id: 'literature' },
+                    { kind: 'group', id: 'settings' }, { kind: 'group', id: 'tools' }];
         }
         if (node.kind === 'group' && node.id === 'literature') {
             await this.loadSurveys();
@@ -364,6 +455,8 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
                     return this.zoteroRows();
                 case 'priorwork':
                     return this.priorworkRows();
+                case 'envcheck':
+                    return this.envRows();
                 case 'requests':        // 新しいものから、全部
                     return (await this.loadRequests()).map((q): Node => ({ kind: 'request', q }));
                 case 'main':
@@ -412,7 +505,9 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
             }
             const rows: Node[] = docs.map((d) => ({ kind: 'doc', doc: d }));
             rows.push({ kind: 'action', label: vscode.l10n.t('Add a manuscript…'),
-                        command: 'octavo.new', icon: 'add', args: ['manuscript'] });
+                        command: 'octavo.new', icon: 'add', args: ['manuscript'] },
+                      { kind: 'action', label: vscode.l10n.t('Check before submitting (check)'),
+                        command: 'octavo.check', icon: 'checklist' });
             return rows;
         }
         if (node.kind === 'doc') {
@@ -521,18 +616,21 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
             // 表も分析が書くほか、手で作って足せる（tables/<名前>.csv、表の画面で編集）
             const table: Node = { kind: 'action', label: vscode.l10n.t('Add a table made by hand…'),
                                   command: 'octavo.new', icon: 'table', args: ['table'] };
+            // このプロジェクトの .venv と renv を作る・そろえる（分析を足すと自動でも走る）
+            const env: Node = { kind: 'action', label: vscode.l10n.t('Set Up This Project\'s Analysis Environment (env)'),
+                                command: 'octavo.envSetup', icon: 'package' };
             if (!a.units.length) {
                 return [{ kind: 'message', label: vscode.l10n.t('No analysis yet.') }, add, draw, table];
             }
             const rows: Node[] = a.units.map((u) => ({ kind: 'unit', u }));
             if (!a.quarto) {
                 rows.push({ kind: 'message',
-                            label: vscode.l10n.t('Quarto is not installed, so nothing can be run (see Diagnose the Environment).') });
+                            label: vscode.l10n.t('Quarto is not installed: running an analysis offers to fetch it.') });
             } else if (a.stale) {
                 rows.push({ kind: 'action', label: vscode.l10n.t('Run the stale ones ({0})', a.stale),
                             command: 'octavo.analysisRun', icon: 'run-all' });
             }
-            rows.push(add, draw, table);
+            rows.push(add, draw, table, env);
             return rows;
         }
         if (node.kind === 'group' && node.id === 'settings') {
@@ -540,14 +638,20 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
             if (settings === undefined) {
                 return [{ kind: 'message', label: vscode.l10n.t('No octavo.toml in this workspace.') }];
             }
+            // 何に効くかの欄ごとに、決まった順に。Zotero の設定は「文献」の欄に出す
             const sections: Node[] = [];
+            const order = ['document', 'citations', 'handout', 'slides', 'poster', 'limits', 'writing', 'ai'];
+            const rank = (k: string) => (order.indexOf(k) + order.length + 1) % (order.length + 1);
+            const bySection = new Map<string, Setting[]>();
             for (const s of settings) {
-                const last = sections[sections.length - 1];
-                if (last && last.kind === 'section' && last.label === s.section_label) {
-                    last.items.push(s);
-                } else {
-                    sections.push({ kind: 'section', label: s.section_label, items: [s] });
+                if (s.section === 'literature') {
+                    continue;
                 }
+                bySection.set(s.section, [...(bySection.get(s.section) ?? []), s]);
+            }
+            for (const key of [...bySection.keys()].sort((a, b) => rank(a) - rank(b))) {
+                const items = bySection.get(key) ?? [];
+                sections.push({ kind: 'section', label: items[0].section_label, items });
             }
             sections.push({ kind: 'action', label: vscode.l10n.t('Open octavo.toml'),
                             command: 'octavo.openConfig', icon: 'go-to-file' });
@@ -557,49 +661,39 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
             return node.items.map((s) => ({ kind: 'setting', s }));
         }
         if (node.kind === 'group' && node.id === 'tools') {
-            // 使う順: 道具を入れる → 確かめる → プロジェクトを今の形に → 分析の環境 → 分析 →
-            // 書誌 → 投稿前の点検
+            // 環境: 確かめる（開くと一行ずつ）→ 足りないものを入れる → このプロジェクトを今の形に
             const up = await this.loadUpdates();
-            const migrate: Node[] = up ? [
-                { kind: 'action', label: vscode.l10n.t('Bring This Project Up to Date (migrate)'),
+            return [
+                { kind: 'sub', id: 'envcheck' },
+                { kind: 'action', label: vscode.l10n.t('Update the Environment'),
+                  command: 'octavo.setup', icon: 'tools',
+                  tooltip: vscode.l10n.t('Install what is missing or old on this machine (Quarto, R, fonts, uv, the octavo command). It asks for your password once.') },
+                { kind: 'action', label: vscode.l10n.t('Update the Project'),
                   command: 'octavo.migrate', icon: 'arrow-circle-up',
-                  description: up.updates.length ? vscode.l10n.t('{0} to update', up.updates.length)
+                  description: !up ? undefined : up.updates.length ? vscode.l10n.t('{0} to update', up.updates.length)
                       : vscode.l10n.t('up to date'),
-                  tooltip: up.updates.length
+                  tooltip: up?.updates.length
                       ? up.updates.map((u) => u.detail ? `${u.label} (${u.detail})` : u.label).join('\n')
                       : vscode.l10n.t('What an older project can take from the current Octavo: where the manuscripts are, the notation, the rules file, the analysis helper') },
-            ] : [];
-            return [
-                { kind: 'action', label: vscode.l10n.t('Install or Update the Tools (setup)'),
-                  command: 'octavo.setup', icon: 'tools' },
-                { kind: 'action', label: vscode.l10n.t('Diagnose the Environment (doctor)'),
-                  command: 'octavo.doctor', icon: 'pulse' },
-                ...migrate,
-                { kind: 'action', label: vscode.l10n.t('Set Up This Project\'s Analysis Environment (env)'),
-                  command: 'octavo.envSetup', icon: 'package' },
-                { kind: 'action', label: vscode.l10n.t('Run the analysis (analysis run)'),
-                  command: 'octavo.analysisRun', icon: 'graph' },
-                { kind: 'action', label: vscode.l10n.t('Check before submitting (check)'),
-                  command: 'octavo.check', icon: 'checklist' },
             ];
         }
         return [];
     }
 
     getTreeItem(node: Node): vscode.TreeItem {
-        const E = vscode.TreeItemCollapsibleState.Expanded;
         const C = vscode.TreeItemCollapsibleState.Collapsed;
         const N = vscode.TreeItemCollapsibleState.None;
         switch (node.kind) {
             case 'group': {
                 const label = { docs: vscode.l10n.t('Manuscripts'), analysis: vscode.l10n.t('Analysis'),
                                 literature: vscode.l10n.t('Literature'),
-                                settings: vscode.l10n.t('Settings'), tools: vscode.l10n.t('Tools') }[node.id];
-                // 設定は普段は使わないので畳んでおく（プロジェクト全体の既定。文書ごとの
-                // 設定は各文書の下）
-                const it = new vscode.TreeItem(label, node.id === 'settings' ? C : E);
+                                settings: vscode.l10n.t('Project Settings'), tools: vscode.l10n.t('Environment') }[node.id];
+                // どの項目も畳んだ状態で始める（開いた項目は VS Code が覚えておく）
+                const it = new vscode.TreeItem(label, C);
+                it.id = `octavo.group.${node.id}`;
                 if (node.id === 'settings') {
-                    it.description = vscode.l10n.t('project defaults');
+                    it.description = vscode.l10n.t('each manuscript\'s own settings win');
+                    it.tooltip = vscode.l10n.t('Settings in octavo.toml, for the whole project. A manuscript\'s own settings (under the manuscript, in Manuscripts) win over these.');
                 }
                 // プロジェクトがいくつもあるワークスペースでは、どれを見ているかを出す
                 // （開いているファイルのプロジェクト。runner.pickConfig）
@@ -635,16 +729,23 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
                 const c = this.connect();
                 const n = (node.id === 'main' ? c?.main : node.id === 'linked' ? c?.linked : undefined)?.length ?? 0;
                 const label = {
-                    zotero: 'Zotero', priorwork: 'Priorwork',
+                    zotero: 'Zotero', priorwork: 'Priorwork', envcheck: vscode.l10n.t('Check the Environment'),
                     main: vscode.l10n.t('Main collection (the .bib)'),
                     linked: vscode.l10n.t('Linked collections (surveys)'),
                     requests: vscode.l10n.t('Requests sent'),
                 }[node.id];
-                // 関連と送った依頼は、数が多くなりうるので畳んでおく
-                const folded = node.id === 'linked' || node.id === 'requests';
-                const it = new vscode.TreeItem(label, folded ? C : E);
+                const it = new vscode.TreeItem(label, C);
+                it.id = `octavo.sub.${node.id}`;
                 it.iconPath = new vscode.ThemeIcon({ zotero: 'library', priorwork: 'telescope', main: 'book',
-                                                     linked: 'references', requests: 'mail' }[node.id]);
+                                                     linked: 'references', requests: 'mail',
+                                                     envcheck: 'pulse' }[node.id]);
+                if (node.id === 'envcheck') {
+                    it.tooltip = vscode.l10n.t('What is installed on this machine and what each output needs. Open it to see.');
+                    if (this.env) {
+                        const bad = this.env.filter((r) => r.kind === 'info' && r.icon === 'warning').length;
+                        it.description = bad ? vscode.l10n.t('{0} missing', bad) : vscode.l10n.t('ready');
+                    }
+                }
                 if (node.id === 'linked' || node.id === 'main') {
                     // 見出しの行の ＋ で、いつでも選び直せる・足せる（今のものに印が付いた一覧が開く）
                     it.contextValue = `octavo.collections.${node.id}`;
@@ -737,7 +838,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
                 return it;
             }
             case 'section':
-                return new vscode.TreeItem(node.label, E);
+                return new vscode.TreeItem(node.label, C);
             case 'docSettings': {
                 const it = new vscode.TreeItem(vscode.l10n.t('Settings for this document'), C);
                 it.iconPath = new vscode.ThemeIcon('settings-gear');
@@ -869,7 +970,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
                 it.tooltip = node.tooltip;
                 it.iconPath = new vscode.ThemeIcon(node.icon);
                 if (node.command) {
-                    it.command = { command: node.command, title: node.label };
+                    it.command = { command: node.command, title: node.label, arguments: node.args ?? [] };
                 }
                 return it;
             }

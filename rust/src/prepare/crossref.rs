@@ -223,7 +223,7 @@ static CODE_OR_COMMENT: LazyLock<Regex> =
 
 static DEFAULT_LABEL_RE: LazyLock<FancyRegex> =
     LazyLock::new(|| build_label_re(&kinds_of(None)));
-static REF_CACHE: LazyLock<Mutex<HashMap<Vec<String>, Arc<FancyRegex>>>> =
+static REF_CACHE: LazyLock<Mutex<HashMap<Vec<String>, Arc<Regex>>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 static KIND_LABEL_CACHE: LazyLock<Mutex<HashMap<String, Arc<FancyRegex>>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
@@ -251,15 +251,15 @@ fn build_label_re(kinds: &[String]) -> FancyRegex {
     FancyRegex::new(&pat).unwrap()
 }
 
-fn build_ref_re(kinds: &[String]) -> FancyRegex {
+fn build_ref_re(kinds: &[String]) -> Regex {
     let alt = kind_alt(kinds);
     let pat = format!(
-        r"(?:\[(?P<short>-)?@(?P<blabel>(?:{alt})-{NAME_PAT})\]|(?<![A-Za-z0-9_.@-])@(?P<label>(?:{alt})-{NAME_PAT}))"
+        r"(?:\[(?P<short>-)?@(?P<blabel>(?:{alt})-{NAME_PAT})\]|@(?P<label>(?:{alt})-{NAME_PAT}))"
     );
-    FancyRegex::new(&pat).unwrap()
+    Regex::new(&pat).unwrap()
 }
 
-fn ref_pattern(kinds: Option<&[&str]>) -> Arc<FancyRegex> {
+fn ref_pattern(kinds: Option<&[&str]>) -> Arc<Regex> {
     let key: Vec<String> = match kinds {
         Some(k) if !k.is_empty() => k.iter().map(|&s| s.to_string()).collect(),
         _ => kinds_of(None),
@@ -271,8 +271,17 @@ fn ref_pattern(kinds: Option<&[&str]>) -> Arc<FancyRegex> {
         .clone()
 }
 
+/// Exact lookbehind check `(?<![A-Za-z0-9_.@-])` for bare `@label` matches.
+fn valid_bare_ref_start(text: &str, start: usize) -> bool {
+    start == 0
+        || !matches!(
+            text.as_bytes()[start - 1],
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'_' | b'.' | b'@' | b'-'
+        )
+}
+
 pub(crate) fn label_in(attr: Option<&str>, kind: Option<&str>) -> Option<String> {
-    let attr = attr.filter(|a| !a.is_empty())?;
+    let attr = attr.filter(|a| a.contains('#'))?;
     if let Some(k) = kind {
         let re = {
             let mut cache = KIND_LABEL_CACHE.lock().unwrap();
@@ -352,7 +361,7 @@ pub(crate) fn attr_value(attr: &str, key: &str) -> Option<String> {
     Some(v.replace("\\\"", "\""))
 }
 
-pub(crate) fn lines_outside_code(md: &str) -> Vec<(usize, String)> {
+pub(crate) fn lines_outside_code(md: &str) -> Vec<(usize, std::borrow::Cow<'_, str>)> {
     let mut out = Vec::new();
     let mut fence: Option<u8> = None;
     let mut comment = false;
@@ -363,8 +372,9 @@ pub(crate) fn lines_outside_code(md: &str) -> Vec<(usize, String)> {
             }
             continue;
         }
-        if let Some(m) = FENCE.captures(raw) {
-            let mark = m.get(1).unwrap().as_str().as_bytes()[0];
+        let trimmed_start = raw.trim_start();
+        if trimmed_start.starts_with("```") || trimmed_start.starts_with("~~~") {
+            let mark = trimmed_start.as_bytes()[0];
             fence = match fence {
                 None => Some(mark),
                 Some(open) if open == mark => None,
@@ -375,6 +385,10 @@ pub(crate) fn lines_outside_code(md: &str) -> Vec<(usize, String)> {
         if fence.is_some() {
             continue;
         }
+        if !raw.contains("<!--") {
+            out.push((i, std::borrow::Cow::Borrowed(raw)));
+            continue;
+        }
         let mut line = INLINE_COMMENT.replace_all(raw, "").into_owned();
         if let Some(pos) = line.find("<!--") {
             comment = true;
@@ -383,7 +397,7 @@ pub(crate) fn lines_outside_code(md: &str) -> Vec<(usize, String)> {
                 continue;
             }
         }
-        out.push((i, line));
+        out.push((i, std::borrow::Cow::Owned(line)));
     }
     out
 }
@@ -462,7 +476,7 @@ pub fn number(
 
     let mut in_math = false;
     for (i, line) in lines_outside_code(md) {
-        let s = line.trim();
+        let s = crate::linemap::strip_leading_inline_mark(line.trim());
         if !in_math
             && let Some(rest) = s.strip_prefix("$$")
         {
@@ -515,7 +529,9 @@ pub fn number(
             continue;
         }
 
-        if let Some(m) = HEADING.captures(&line) {
+        if line.starts_with('#')
+            && let Some(m) = HEADING.captures(&line)
+        {
             let depth = m.name("hash").unwrap().as_str().len() as isize - top as isize + 1;
             let attr = m.name("attr").map(|a| a.as_str());
             if depth == 1 && appendix_heading(attr) && !appendix {
@@ -559,7 +575,9 @@ pub fn number(
             continue;
         }
 
-        if let Some(m) = DIV_OPEN.captures(s) {
+        if s.starts_with(":::")
+            && let Some(m) = DIV_OPEN.captures(s)
+        {
             let attr = div_attr(&m);
             if let Some(env) = theorem_env(&attr, envs)
                 && let Some(ref counter) = env.counter
@@ -582,7 +600,9 @@ pub fn number(
             continue;
         }
 
-        if let Some(m) = IMAGE.captures(s) {
+        if s.starts_with("![")
+            && let Some(m) = IMAGE.captures(s)
+        {
             let attr = m.name("attr").map(|a| a.as_str());
             let lab = label_in(attr, Some("fig"));
             if !m.name("alt").unwrap().as_str().trim().is_empty() || lab.is_some() {
@@ -603,8 +623,8 @@ pub fn number(
             continue;
         }
 
-        if let Some(m) = TABLE_CAPTION.captures(s)
-            && (s.starts_with(':') || s.starts_with("Table:"))
+        if (s.starts_with(':') || s.starts_with("Table:"))
+            && let Some(m) = TABLE_CAPTION.captures(s)
         {
             let attr = m.name("attr").map(|a| a.as_str());
             let lab = label_in(attr, Some("tbl"));
@@ -692,11 +712,15 @@ fn sha1_hex8(data: &[u8]) -> String {
 /// Assign internal deterministic labels to unlabeled figures, tables, and numbered blocks.
 pub fn autolabel(md: &str, envs: Option<&[(String, Env)]>) -> String {
     let envs = envs.unwrap_or(&THEOREM_DEFAULT);
-    let mut lines: Vec<String> = md.split('\n').map(str::to_string).collect();
+    let raw_lines: Vec<&str> = md.split('\n').collect();
+    let mut lines: Vec<std::borrow::Cow<'_, str>> =
+        raw_lines.iter().map(|&l| std::borrow::Cow::Borrowed(l)).collect();
+    let mut changed = false;
     let mut seen: HashMap<(String, String), usize> = HashMap::new();
 
     let mut make_name = |kind: &str, line: &str| -> String {
-        let h = sha1_hex8(line.trim().as_bytes());
+        let clean = crate::linemap::strip_inline_marks(line);
+        let h = sha1_hex8(clean.trim().as_bytes());
         let entry = seen.entry((kind.to_string(), h.clone())).or_insert(0);
         *entry += 1;
         let n = *entry;
@@ -724,7 +748,9 @@ pub fn autolabel(md: &str, envs: Option<&[(String, Env)]>) -> String {
 
     for (i, line) in lines_outside_code(md) {
         let s = line.trim();
-        if let Some(m) = DIV_OPEN.captures(s) {
+        if s.starts_with(":::")
+            && let Some(m) = DIV_OPEN.captures(s)
+        {
             let attr = div_attr(&m);
             if let Some(env) = theorem_env(&attr, envs)
                 && env.counter.as_deref().is_some_and(|c| !c.is_empty())
@@ -732,36 +758,43 @@ pub fn autolabel(md: &str, envs: Option<&[(String, Env)]>) -> String {
             {
                 let lab = make_name(&env.name, &line);
                 if let Some(a) = m.name("attr") {
-                    lines[i] = with_label(&line, Some(a.as_str()), &lab);
+                    lines[i] = std::borrow::Cow::Owned(with_label(&line, Some(a.as_str()), &lab));
                 } else {
                     let bare = m.name("bare").unwrap().as_str();
-                    lines[i] = line.replacen(bare, &format!("{{.{bare} #{lab}}}"), 1);
+                    lines[i] = std::borrow::Cow::Owned(line.replacen(bare, &format!("{{.{bare} #{lab}}}"), 1));
                 }
+                changed = true;
             }
             continue;
         }
-        if let Some(m) = IMAGE.captures(s) {
+        if s.starts_with("![")
+            && let Some(m) = IMAGE.captures(s)
+        {
             let attr = m.name("attr").map(|a| a.as_str());
             if !m.name("alt").unwrap().as_str().trim().is_empty()
                 && label_in(attr, Some("fig")).is_none()
             {
                 let lab = make_name("fig", &line);
-                lines[i] = with_label(&line, attr, &lab);
+                lines[i] = std::borrow::Cow::Owned(with_label(&line, attr, &lab));
+                changed = true;
             }
             continue;
         }
-        if let Some(m) = TABLE_CAPTION.captures(s)
-            && (s.starts_with(':') || s.starts_with("Table:"))
+        if (s.starts_with(':') || s.starts_with("Table:"))
+            && let Some(m) = TABLE_CAPTION.captures(s)
         {
             let attr = m.name("attr").map(|a| a.as_str());
-            if label_in(attr, Some("tbl")).is_none() {
-                let line_refs: Vec<&str> = lines.iter().map(String::as_str).collect();
-                if is_table_neighbour(&line_refs, i, -1) || is_table_neighbour(&line_refs, i, 1) {
-                    let lab = make_name("tbl", &line);
-                    lines[i] = with_label(&line, attr, &lab);
-                }
+            if label_in(attr, Some("tbl")).is_none()
+                && (is_table_neighbour(&raw_lines, i, -1) || is_table_neighbour(&raw_lines, i, 1))
+            {
+                let lab = make_name("tbl", &line);
+                lines[i] = std::borrow::Cow::Owned(with_label(&line, attr, &lab));
+                changed = true;
             }
         }
+    }
+    if !changed {
+        return md.to_string();
     }
     lines.join("\n")
 }
@@ -785,8 +818,17 @@ pub(crate) fn references(md: &str, kinds: Option<&[&str]>) -> Vec<(String, bool,
                 continue;
             }
         }
+        if !line.contains('@') {
+            continue;
+        }
         let cleaned = INLINE_CODE_SIMPLE.replace_all(&line, "");
-        for caps in ref_re.captures_iter(&cleaned).filter_map(Result::ok) {
+        let mut pos = 0;
+        while let Some(caps) = ref_re.captures_at(&cleaned, pos) {
+            let whole = caps.get(0).unwrap();
+            if caps.name("blabel").is_none() && !valid_bare_ref_start(&cleaned, whole.start()) {
+                pos = whole.start() + 1;
+                continue;
+            }
             let lab = caps
                 .name("blabel")
                 .or_else(|| caps.name("label"))
@@ -795,6 +837,7 @@ pub(crate) fn references(md: &str, kinds: Option<&[&str]>) -> Vec<(String, bool,
                 .to_string();
             let short = caps.name("short").is_some();
             out.push((lab, short, i));
+            pos = whole.end();
         }
     }
     out
@@ -802,6 +845,9 @@ pub(crate) fn references(md: &str, kinds: Option<&[&str]>) -> Vec<(String, bool,
 
 /// Convert `$$ ... $$ {#eq-x}` to `\label{eq-x}` or a custom tag inside the display math.
 pub fn label_equations(md: &str, mut tag_for: Option<&mut dyn FnMut(&str) -> String>) -> String {
+    if !md.contains("$$") {
+        return md.to_string();
+    }
     let mut out = Vec::new();
     for line in md.split('\n') {
         let m = if line.contains("$$") && line.contains('{') {
@@ -838,6 +884,9 @@ pub type FigureNote = (usize, usize, usize, &'static str);
 
 /// Find `::: {.figure-note}` divs following figures or tables, plus stray ones.
 pub fn figure_notes(lines: &[&str]) -> (Vec<FigureNote>, Vec<usize>) {
+    if !lines.iter().any(|l| l.contains(FIGURE_NOTE)) {
+        return (Vec::new(), Vec::new());
+    }
     let mut found = Vec::new();
     let mut stray = Vec::new();
     let text = lines.join("\n");
@@ -924,22 +973,45 @@ fn split_keep_matches<'a>(re: &Regex, text: &'a str) -> Vec<&'a str> {
     parts
 }
 
-fn fancy_replace_all(
-    re: &FancyRegex,
+fn ref_replace_all(
+    re: &Regex,
     text: &str,
-    mut f: impl FnMut(&fancy_regex::Captures<'_>) -> String,
+    mut f: impl FnMut(&regex::Captures<'_>) -> String,
 ) -> String {
+    if !text.contains('@') {
+        return text.to_string();
+    }
     let mut out = String::with_capacity(text.len());
     let mut last = 0;
-    for caps in re.captures_iter(text) {
-        let caps = caps.expect("regex match");
+    let mut pos = 0;
+    while let Some(caps) = re.captures_at(text, pos) {
         let m = caps.get(0).unwrap();
+        if caps.name("blabel").is_none() && !valid_bare_ref_start(text, m.start()) {
+            pos = m.start() + 1;
+            continue;
+        }
         out.push_str(&text[last..m.start()]);
         out.push_str(&f(&caps));
         last = m.end();
+        pos = m.end();
     }
     out.push_str(&text[last..]);
     out
+}
+
+fn has_valid_ref(re: &Regex, text: &str) -> bool {
+    if !text.contains('@') {
+        return false;
+    }
+    let mut pos = 0;
+    while let Some(caps) = re.captures_at(text, pos) {
+        let m = caps.get(0).unwrap();
+        if caps.name("blabel").is_some() || valid_bare_ref_start(text, m.start()) {
+            return true;
+        }
+        pos = m.start() + 1;
+    }
+    false
 }
 
 /// Replace `@fig-x` / `[@fig-x]` / `[-@fig-x]` references outside code and comments via `fmt`.
@@ -950,20 +1022,25 @@ pub fn replace_references(
     report: Option<&mut Vec<Msg>>,
     kinds: Option<&[&str]>,
 ) -> String {
+    if !md.contains('@') {
+        return md.to_string();
+    }
     let ref_re = ref_pattern(kinds);
     let mut missing: Vec<String> = Vec::new();
-    let mut out: Vec<String> = md.split('\n').map(str::to_string).collect();
+    let mut out: Vec<std::borrow::Cow<'_, str>> =
+        md.split('\n').map(std::borrow::Cow::Borrowed).collect();
+    let mut changed = false;
     for (i, line) in lines_outside_code(md) {
-        if !ref_re.is_match(&line).expect("ref regex") {
+        if !has_valid_ref(&ref_re, &line) {
             continue;
         }
-        let whole = out[i].clone();
+        let whole = out[i].as_ref();
         let mut rebuilt = String::with_capacity(whole.len());
-        for p in split_keep_matches(&CODE_OR_COMMENT, &whole) {
+        for p in split_keep_matches(&CODE_OR_COMMENT, whole) {
             if p.starts_with('`') || p.starts_with("<!--") {
                 rebuilt.push_str(p);
             } else {
-                let replaced = fancy_replace_all(&ref_re, p, |m| {
+                let replaced = ref_replace_all(&ref_re, p, |m| {
                     let lab = m
                         .name("blabel")
                         .or_else(|| m.name("label"))
@@ -982,7 +1059,8 @@ pub fn replace_references(
                 rebuilt.push_str(&replaced);
             }
         }
-        out[i] = rebuilt;
+        out[i] = std::borrow::Cow::Owned(rebuilt);
+        changed = true;
     }
     if !missing.is_empty()
         && let Some(rep) = report
@@ -997,6 +1075,9 @@ pub fn replace_references(
             "no such {n|label|labels}: {names} (written as ??)",
             [("n", json!(missing.len())), ("names", json!(names))],
         ));
+    }
+    if !changed {
+        return md.to_string();
     }
     out.join("\n")
 }

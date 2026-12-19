@@ -187,6 +187,11 @@ DEFAULTS: dict = {
     #（日本語なら「参考文献」、英語なら "References"）。'' なら見出し無し。
     'reference_section_title': None,
     'link_citations': True,        # 引用から書誌一覧へリンクを張る
+    # ハイフンでつないだ名を略すとき: 'first' は最初の文字だけ（Chung-An -> C.。中国語・韓国語の
+    # ローマ字の名はハイフンで音節をつなぐ1つの名）、'style' は CSL のとおり（Jean-Paul -> J.-P.）
+    'hyphenated_initials': 'first',
+    # 文献ごとに変える: {'sartre1943': 'style'}（キー -> 'first' | 'style'）
+    'hyphenated_initials_by_entry': {},
     # スライドの参考文献一覧: 'slide'（最後の1枚）| 'off'（出さない）| 'sheet'（参考文献だけの
     # A4 の PDF を別に作る。<デッキの名前>-references.pdf）| 'both'。None なら、講義の回ごとの
     # スライドは 'slide'、発表スライドは 'off'。True / False は 'slide' / 'off' と読む
@@ -839,6 +844,11 @@ class Config:
         if v['slides_numbering'] is not None and not isinstance(v['slides_numbering'], str):
             bad('slides_numbering',
                 t('a Typst numbering string ("1." and the like) or "none"'))
+        if v['hyphenated_initials'] not in ('first', 'style'):
+            bad('hyphenated_initials', "'first'/'style'")
+        by_entry = v['hyphenated_initials_by_entry']
+        if not isinstance(by_entry, dict) or any(x not in ('first', 'style') for x in by_entry.values()):
+            bad('hyphenated_initials_by_entry', t("a table of citation keys, each 'first' or 'style'"))
         if not isinstance(v['first_section'], int) or v['first_section'] < 0:
             bad('first_section', t('a whole number, 0 or more'))
         if v['slides_bibliography'] is not None and slide_bib(v['slides_bibliography']) not in SLIDE_BIB:

@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
+#[cfg(test)]
 use fancy_regex::Regex as FancyRegex;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -16,13 +17,6 @@ use super::Msg;
 pub(crate) static PLACEHOLDER: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\{\{\s*(?P<name>[A-Za-z_][\w.]*)\s*(?::(?P<spec>[^{}]*?))?\s*\}\}").unwrap()
 });
-
-// Plain fenced code blocks and inline code spans whose `{{...}}` should not be substituted.
-static PLAIN_FENCE: LazyLock<FancyRegex> = LazyLock::new(|| {
-    FancyRegex::new(r"(?sm)^([ \t]*)(`{3,}|~{3,})([^\n]*)\n(.*?)^\1\2[ \t]*$").unwrap()
-});
-static INLINE_CODE: LazyLock<FancyRegex> =
-    LazyLock::new(|| FancyRegex::new(r"(`+)(?![`\n])[^\n]*?\1(?!`)").unwrap());
 
 /// Subset of Octavo's configuration used when formatting and reporting values.
 #[derive(Debug, Clone, Deserialize)]
@@ -51,6 +45,7 @@ fn py_strip(s: &str) -> &str {
     s.trim_matches(|c: char| c.is_whitespace() || matches!(c, '\x1c'..='\x1f'))
 }
 
+#[cfg(test)]
 fn fancy_replace_all(
     re: &FancyRegex,
     text: &str,
@@ -69,35 +64,352 @@ fn fancy_replace_all(
     out
 }
 
+/// Linear-time scanner equivalent to `(?sm)^([ \t]*)(`{3,}|~{3,})([^\n]*)\n(.*?)^\1\2[ \t]*$`.
+/// Returns `(whole_start, whole_end, info_str)` for each non-overlapping fenced block.
+fn find_plain_fences(text: &str) -> Vec<(usize, usize, &str)> {
+    if !text.contains("```") && !text.contains("~~~") {
+        return Vec::new();
+    }
+    let bytes = text.as_bytes();
+    let len = bytes.len();
+    let mut lines: Vec<(usize, usize)> = Vec::new();
+    let mut pos = 0;
+    while pos <= len {
+        let nl = bytes[pos..]
+            .iter()
+            .position(|&b| b == b'\n')
+            .map_or(len, |off| pos + off);
+        lines.push((pos, nl));
+        if nl == len {
+            break;
+        }
+        pos = nl + 1;
+    }
+
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < lines.len() {
+        let (ls, le) = lines[i];
+        let mut p = ls;
+        while p < le && matches!(bytes[p], b' ' | b'\t') {
+            p += 1;
+        }
+        let ws_end = p;
+        if p + 3 <= le && matches!(bytes[p], b'`' | b'~') {
+            let ch = bytes[p];
+            let mut run_end = p + 1;
+            while run_end < le && bytes[run_end] == ch {
+                run_end += 1;
+            }
+            let run_len = run_end - ws_end;
+            if run_len >= 3 && le < len {
+                let mut matched: Option<(usize, usize)> = None;
+                for k in (3..=run_len).rev() {
+                    let prefix = &bytes[ls..ws_end + k];
+                    for (j, &(cs, ce)) in lines.iter().enumerate().skip(i + 1) {
+                        if ce - cs >= prefix.len()
+                            && &bytes[cs..cs + prefix.len()] == prefix
+                            && bytes[cs + prefix.len()..ce]
+                                .iter()
+                                .all(|&b| b == b' ' || b == b'\t')
+                        {
+                            matched = Some((j, k));
+                            break;
+                        }
+                    }
+                    if matched.is_some() {
+                        break;
+                    }
+                }
+                if let Some((close_idx, k)) = matched {
+                    let close_end = lines[close_idx].1;
+                    let info = &text[ws_end + k..le];
+                    out.push((ls, close_end, info));
+                    i = close_idx + 1;
+                    continue;
+                }
+            }
+        }
+        i += 1;
+    }
+    out
+}
+
+/// Byte ranges of the fenced code blocks `mask_code` hides (raw `{=…}` blocks are not hidden).
+pub(crate) fn code_fences(text: &str) -> Vec<(usize, usize)> {
+    find_plain_fences(text)
+        .into_iter()
+        .filter(|&(_, _, info)| !py_strip(info).starts_with("{="))
+        .map(|(s, e, _)| (s, e))
+        .collect()
+}
+
+/// Replace inline code spans matching `(`+)(?![`\n])[^\n]*?\1(?!`)` in linear time.
+fn mask_inline_code_slice<'a>(text: &'a str, out: &mut String, kept: &mut Vec<&'a str>) {
+    use std::fmt::Write;
+    let bytes = text.as_bytes();
+    let len = bytes.len();
+    let mut last = 0;
+    let mut i = 0;
+    while i < len {
+        if bytes[i] != b'`' {
+            i += 1;
+            continue;
+        }
+        let mut end_open = i + 1;
+        while end_open < len && bytes[end_open] == b'`' {
+            end_open += 1;
+        }
+        let k = end_open - i;
+        if end_open < len && bytes[end_open] != b'\n' {
+            let mut p = end_open;
+            let mut found_end: Option<usize> = None;
+            while p < len && bytes[p] != b'\n' {
+                if bytes[p] == b'`' {
+                    let mut run_end = p + 1;
+                    while run_end < len && bytes[run_end] == b'`' {
+                        run_end += 1;
+                    }
+                    if run_end - p >= k {
+                        found_end = Some(run_end);
+                        break;
+                    }
+                    p = run_end;
+                } else {
+                    p += 1;
+                }
+            }
+            if let Some(m_end) = found_end {
+                out.push_str(&text[last..i]);
+                let idx = kept.len();
+                kept.push(&text[i..m_end]);
+                let _ = write!(out, "\x00octavo-code-{idx}\x00");
+                last = m_end;
+                i = m_end;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    out.push_str(&text[last..]);
+}
+
+fn mask_inline_code(text: &str, kept: &mut Vec<String>) -> String {
+    use std::fmt::Write;
+    if !text.contains('`') {
+        return text.to_string();
+    }
+    let bytes = text.as_bytes();
+    let len = bytes.len();
+    let mut out = String::with_capacity(len);
+    let mut last = 0;
+    let mut i = 0;
+    while i < len {
+        if bytes[i] != b'`' {
+            i += 1;
+            continue;
+        }
+        let mut end_open = i + 1;
+        while end_open < len && bytes[end_open] == b'`' {
+            end_open += 1;
+        }
+        let k = end_open - i;
+        if end_open < len && bytes[end_open] != b'\n' {
+            // Find the first backtick run on the same line of length >= k.
+            let mut p = end_open;
+            let mut found_end: Option<usize> = None;
+            while p < len && bytes[p] != b'\n' {
+                if bytes[p] == b'`' {
+                    let mut run_end = p + 1;
+                    while run_end < len && bytes[run_end] == b'`' {
+                        run_end += 1;
+                    }
+                    if run_end - p >= k {
+                        found_end = Some(run_end);
+                        break;
+                    }
+                    p = run_end;
+                } else {
+                    p += 1;
+                }
+            }
+            if let Some(m_end) = found_end {
+                out.push_str(&text[last..i]);
+                let idx = kept.len();
+                kept.push(text[i..m_end].to_string());
+                let _ = write!(out, "\x00octavo-code-{idx}\x00");
+                last = m_end;
+                i = m_end;
+                continue;
+            }
+        }
+        // No match starting at `i`; advance by 1 (allowing a shorter suffix of this backtick run).
+        i += 1;
+    }
+    if last == 0 {
+        return text.to_string();
+    }
+    out.push_str(&text[last..]);
+    out
+}
+
+/// Mask only non-raw fenced code blocks, leaving inline code untouched.
+pub(crate) fn mask_fences_only(text: &str) -> std::borrow::Cow<'_, str> {
+    use std::fmt::Write;
+    let fences = code_fences(text);
+    if fences.is_empty() {
+        return std::borrow::Cow::Borrowed(text);
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut last = 0;
+    for (idx, (start, end)) in fences.into_iter().enumerate() {
+        out.push_str(&text[last..start]);
+        let _ = write!(out, "\x00octavo-code-{idx}\x00");
+        last = end;
+    }
+    out.push_str(&text[last..]);
+    std::borrow::Cow::Owned(out)
+}
+
+/// Mask only non-raw fenced code blocks, returning borrowed slices for `unmask_code_refs`.
+pub(crate) fn mask_fences_refs<'a>(text: &'a str) -> (std::borrow::Cow<'a, str>, Vec<&'a str>) {
+    use std::fmt::Write;
+    let fences = code_fences(text);
+    if fences.is_empty() {
+        return (std::borrow::Cow::Borrowed(text), Vec::new());
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut kept = Vec::with_capacity(fences.len());
+    let mut last = 0;
+    for (start, end) in fences {
+        out.push_str(&text[last..start]);
+        let idx = kept.len();
+        kept.push(&text[start..end]);
+        let _ = write!(out, "\x00octavo-code-{idx}\x00");
+        last = end;
+    }
+    out.push_str(&text[last..]);
+    (std::borrow::Cow::Owned(out), kept)
+}
+
+/// Zero-copy-kept version of `mask_code`: borrows kept spans directly from `text`.
+pub(crate) fn mask_code_refs<'a>(text: &'a str) -> (std::borrow::Cow<'a, str>, Vec<&'a str>) {
+    use std::fmt::Write;
+    let fences = code_fences(text);
+    if fences.is_empty() && !text.contains('`') {
+        return (std::borrow::Cow::Borrowed(text), Vec::new());
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut kept: Vec<&'a str> = Vec::new();
+    let mut last = 0;
+    for (start, end) in fences {
+        let gap = &text[last..start];
+        if gap.contains('`') {
+            mask_inline_code_slice(gap, &mut out, &mut kept);
+        } else {
+            out.push_str(gap);
+        }
+        let idx = kept.len();
+        kept.push(&text[start..end]);
+        let _ = write!(out, "\x00octavo-code-{idx}\x00");
+        last = end;
+    }
+    let tail = &text[last..];
+    if tail.contains('`') {
+        mask_inline_code_slice(tail, &mut out, &mut kept);
+    } else {
+        out.push_str(tail);
+    }
+    if kept.is_empty() {
+        return (std::borrow::Cow::Borrowed(text), kept);
+    }
+    (std::borrow::Cow::Owned(out), kept)
+}
+
+/// Restore masked code spans produced by `mask_code_refs` or `mask_fences_refs`.
+pub(crate) fn unmask_code_refs(text: &str, kept: &[&str]) -> String {
+    const OPEN: &str = "\x00octavo-code-";
+    if kept.is_empty() || !text.contains(OPEN) {
+        return text.to_string();
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(OPEN) {
+        out.push_str(&rest[..at]);
+        let after = &rest[at + OPEN.len()..];
+        let digits = after.bytes().take_while(u8::is_ascii_digit).count();
+        let index = after[..digits].parse::<usize>().ok();
+        match (index, after[digits..].strip_prefix('\x00')) {
+            (Some(i), Some(tail)) if i < kept.len() => {
+                out.push_str(kept[i]);
+                rest = tail;
+            }
+            _ => {
+                out.push_str(OPEN);
+                rest = after;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
 /// Hide fenced code blocks (except raw `{=...}` passthrough blocks) and inline code spans.
 /// Returns `(masked_text, kept)` for later restoration with `unmask_code`.
 pub fn mask_code(text: &str) -> (String, Vec<String>) {
+    use std::fmt::Write;
     let mut kept: Vec<String> = Vec::new();
-    let text = fancy_replace_all(&PLAIN_FENCE, text, |m| {
-        if py_strip(&m[3]).starts_with("{=") {
-            // Raw passthrough block (`{=latex}`, `{=typst}`, ...): keep unmasked so values enter it.
-            m[0].to_string()
-        } else {
-            let idx = kept.len();
-            kept.push(m[0].to_string());
-            format!("\x00octavo-code-{idx}\x00")
+    let fences = find_plain_fences(text);
+    let after_fence = if fences.is_empty() {
+        std::borrow::Cow::Borrowed(text)
+    } else {
+        let mut out = String::with_capacity(text.len());
+        let mut last = 0;
+        for (start, end, info) in fences {
+            out.push_str(&text[last..start]);
+            if py_strip(info).starts_with("{=") {
+                // Raw passthrough block (`{=latex}`, `{=typst}`, ...): keep unmasked so values enter it.
+                out.push_str(&text[start..end]);
+            } else {
+                let idx = kept.len();
+                kept.push(text[start..end].to_string());
+                let _ = write!(out, "\x00octavo-code-{idx}\x00");
+            }
+            last = end;
         }
-    });
-    let text = fancy_replace_all(&INLINE_CODE, &text, |m| {
-        let idx = kept.len();
-        kept.push(m[0].to_string());
-        format!("\x00octavo-code-{idx}\x00")
-    });
-    (text, kept)
+        out.push_str(&text[last..]);
+        std::borrow::Cow::Owned(out)
+    };
+    let masked = mask_inline_code(&after_fence, &mut kept);
+    (masked, kept)
 }
 
 /// Restore masked code spans produced by `mask_code`.
 pub fn unmask_code(text: &str, kept: &[String]) -> String {
-    let mut out = text.to_string();
-    for (i, original) in kept.iter().enumerate() {
-        let token = format!("\x00octavo-code-{i}\x00");
-        out = out.replace(&token, original);
+    // One pass over the text: a replace per span was quadratic with many code spans.
+    const OPEN: &str = "\x00octavo-code-";
+    if kept.is_empty() || !text.contains(OPEN) {
+        return text.to_string();
     }
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(OPEN) {
+        out.push_str(&rest[..at]);
+        let after = &rest[at + OPEN.len()..];
+        let digits = after.bytes().take_while(u8::is_ascii_digit).count();
+        let index = after[..digits].parse::<usize>().ok();
+        match (index, after[digits..].strip_prefix('\x00')) {
+            (Some(i), Some(tail)) if i < kept.len() => {
+                out.push_str(&kept[i]);
+                rest = tail;
+            }
+            _ => {
+                out.push_str(OPEN);
+                rest = after;
+            }
+        }
+    }
+    out.push_str(rest);
     out
 }
 
@@ -672,7 +984,10 @@ pub fn render(val: &Value, spec: &str, cfg: &Config) -> String {
 /// Names of `{{…}}` placeholders referenced in `text`, ignoring plain code blocks and inline code.
 /// Matches `octavo/values.py::referenced`.
 pub fn referenced(text: &str) -> BTreeSet<String> {
-    let (masked, _) = mask_code(text);
+    if !text.contains("{{") {
+        return BTreeSet::new();
+    }
+    let (masked, _) = mask_code_refs(text);
     PLACEHOLDER
         .captures_iter(&masked)
         .map(|caps| caps["name"].to_string())
@@ -687,24 +1002,28 @@ pub fn substitute(
     cfg: &Config,
     report: Option<&mut Vec<Msg>>,
 ) -> (String, Vec<String>) {
-    let (masked, kept) = mask_code(text);
+    if !text.contains("{{") {
+        return (text.to_string(), Vec::new());
+    }
+    let (masked, kept) = mask_code_refs(text);
     let mut used: HashSet<String> = HashSet::new();
     let mut missing: BTreeSet<String> = BTreeSet::new();
 
-    let replaced = PLACEHOLDER
-        .replace_all(&masked, |caps: &regex::Captures<'_>| {
-            let name = &caps["name"];
-            let spec = caps.name("spec").map_or("", |m| py_strip(m.as_str()));
-            let Some(val) = values.get(name) else {
-                missing.insert(name.to_string());
-                return caps[0].to_string();
-            };
-            used.insert(name.to_string());
-            render(val, spec, cfg)
-        })
-        .into_owned();
+    let replaced = PLACEHOLDER.replace_all(&masked, |caps: &regex::Captures<'_>| {
+        let name = &caps["name"];
+        let spec = caps.name("spec").map_or("", |m| py_strip(m.as_str()));
+        let Some(val) = values.get(name) else {
+            missing.insert(name.to_string());
+            return caps[0].to_string();
+        };
+        used.insert(name.to_string());
+        render(val, spec, cfg)
+    });
 
-    let out = unmask_code(&replaced, &kept);
+    let out = match replaced {
+        std::borrow::Cow::Borrowed(_) => text.to_string(),
+        std::borrow::Cow::Owned(s) => unmask_code_refs(&s, &kept),
+    };
     let missing_vec: Vec<String> = missing.into_iter().collect();
     if let Some(rep) = report {
         if !used.is_empty() {
@@ -738,6 +1057,32 @@ mod tests {
     use super::*;
     use crate::prepare::cases::{check, s};
     use serde_json::json;
+
+    #[test]
+    fn mask_inline_code_matches_regex_on_edge_cases() {
+        let re = FancyRegex::new(r"(`+)(?![`\n])[^\n]*?\1(?!`)").unwrap();
+        for sample in [
+            "plain text without ticks",
+            "`a` and ``b`` and `c`",
+            "``a` unmatched then `b`",
+            "`a`` extra closing ticks",
+            "```a`` triple then double",
+            "``\n`across` newline",
+            "日本語 `/*ol:10*/`{=typst} と `code` と ``x ` y``",
+            "trailing `",
+            "empty `` and ````",
+        ] {
+            let mut want_kept = Vec::new();
+            let want = fancy_replace_all(&re, sample, |m| {
+                let idx = want_kept.len();
+                want_kept.push(m[0].to_string());
+                format!("\x00octavo-code-{idx}\x00")
+            });
+            let mut got_kept = Vec::new();
+            let got = mask_inline_code(sample, &mut got_kept);
+            assert_eq!((got, got_kept), (want, want_kept), "sample={sample:?}");
+        }
+    }
 
     #[test]
     fn mask_code_as_python() {

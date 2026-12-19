@@ -61,7 +61,7 @@ We analyse {{n_obs}} observations. @fig-trend shows the trend.
 
 ## 5. 確かめる
 
-Octavo のサイドバーの「ツール」で「**投稿前に検査する (check)**」を押します。図や引用の抜け、
+Octavo のサイドバーの「原稿」で「**投稿前に検査する (check)**」を押します。図や引用の抜け、
 手で書いた数値、字数・語数の上限を見つけます。
 
 

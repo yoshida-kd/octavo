@@ -2,11 +2,13 @@
 
 > This is the source of the install guide. Read it at **<https://yoshida-kd.github.io/octavo/install/>**. <!-- pages:skip -->
 
-Octavo needs a few tools besides itself: **pandoc** (conversion), **Typst** (typesetting to
-PDF — on Linux x64 / arm64, macOS and Windows x64 it comes built into `octavo`, so setup leaves
-the Typst command out), **Quarto**, **R** and **Python** (the analysis), the **fonts**, and
-**uv** (which installs the `octavo` command). **The VS Code extension installs all of them with one
-button.** Pick your system:
+Octavo needs a few tools besides itself: **Typst** (typesetting to PDF — on Linux x64 / arm64,
+macOS and Windows x64 it comes built into `octavo`, so setup leaves the Typst command out),
+**Quarto**, **R** and **Python** (the analysis), the **fonts**, and **uv** (which installs the
+`octavo` command). **pandoc** is needed only for Word and LaTeX: setup leaves it out where
+`octavo` sets PDFs itself (`octavo setup --with-pandoc` adds it; the VS Code extension fetches
+it when a build needs it). **The VS Code extension installs all of them with one button.** Pick
+your system:
 
 | You use | Read |
 |---|---|
@@ -31,9 +33,11 @@ the distribution doesn't package is replaced by Noto). You need a user who can u
    on the server.
 2. Install the **Octavo** extension (search "Octavo" in the Extensions view, publisher
    yoshida-kd). Over Remote-SSH, click **Install in SSH: …** so it lands on the server.
-3. Open a folder. The extension checks the tools and offers **Set up**. Press it: a
-   terminal opens, asks for your password once (for `sudo`), and installs everything.
-   It takes a while the first time (R and the fonts are the large part).
+3. Open a folder. The extension checks the tools and offers **Set up**. Press it: it asks
+   for your password once (for `sudo`, in a box at the top of VS Code) and installs
+   everything, showing its progress in the corner and the details in the output panel
+   (a WSL window uses a terminal instead). It takes a while the first time (R and the
+   fonts are the large part).
 4. When it finishes, the extension checks again. Nothing to report means you are done.
 
 R is the latest release from CRAN, and its packages come ready-made from Posit Package
@@ -47,7 +51,7 @@ used by quanteda.textplots, needs GLPK); Set up installs those too.
 curl -LsSf https://astral.sh/uv/install.sh | sh   # uv
 source ~/.local/bin/env                           # put uv on PATH in this terminal (or open a new one)
 uv tool install octavo-kit                        # the octavo command
-octavo setup                                      # pandoc, Typst, Quarto, fonts, R, renv (asks for your password)
+octavo setup                                      # Typst, Quarto, fonts, R, renv (asks for your password)
 octavo doctor                                     # everything should read ok
 ```
 
@@ -66,8 +70,9 @@ Follow what it prints at the end (on Apple Silicon it asks you to add Homebrew t
 `PATH`), then open a new Terminal window.
 
 1. Install [VS Code](https://code.visualstudio.com/) and the **Octavo** extension.
-2. Open a folder and press **Set up** when the extension offers it. A terminal opens and
-   installs everything through Homebrew (your password may be asked for R and Quarto).
+2. Open a folder and press **Set up** when the extension offers it. It installs everything
+   through Homebrew, with its progress in the corner (your password may be asked for R and
+   Quarto, in a box at the top of VS Code).
 3. If the extension says it cannot find `octavo` afterwards, quit VS Code completely
    (⌘Q) and start it again — it was started before the new command existed.
 
@@ -80,7 +85,7 @@ R is CRAN's own build, so CRAN's binary packages work.
 curl -LsSf https://astral.sh/uv/install.sh | sh   # uv
 source ~/.local/bin/env                           # put uv on PATH in this terminal (or open a new one)
 uv tool install octavo-kit                        # the octavo command
-octavo setup                                      # pandoc, Typst, Quarto, fonts, R, renv (with Homebrew)
+octavo setup                                      # Typst, Quarto, fonts, R, renv (with Homebrew)
 octavo doctor                                     # everything should read ok
 ```
 
@@ -133,7 +138,7 @@ Close PowerShell and open a new one (so it finds `uv`), then:
 
 ```powershell
 uv tool install octavo-kit    # the octavo command
-octavo setup                  # pandoc, Typst, Quarto, fonts, R, renv (with winget)
+octavo setup                  # Typst, Quarto, fonts, R, renv (with winget)
 ```
 
 Open a new PowerShell once more and check:
@@ -150,8 +155,9 @@ the manuscript writes them — Windows does not tell `Trend.png` from `trend.png
 
 ## 4. Check that it works
 
-- In the Octavo sidebar, **Tools → Diagnose the Environment** lists what is installed. Anything
-  missing comes with what installs it; **Tools → Install or Update the Tools** fixes it.
+- In the Octavo sidebar, open **Environment → Check the Environment**: each tool is shown with
+  ✓ or ⚠, and anything missing has a button beside it that installs it (**Environment → Update
+  the Environment** installs everything missing at once).
 - From the Command Palette (Ctrl+Shift+P, ⌘⇧P on a Mac), **Octavo: Check How Citations Come
   Out** typesets a small sample with English and Japanese references, a table, a figure and
   cross-references, and shows how the citations came out. Run it once per machine and read it.
@@ -159,7 +165,7 @@ the manuscript writes them — Windows does not tell `Trend.png` from `trend.png
 ## 5. Updating
 
 Update the extension in the Extensions view (or let VS Code do it), then press
-**Tools → Install or Update the Tools** in the Octavo sidebar: it brings the `octavo` command
+**Environment → Update the Environment** in the Octavo sidebar: it brings the `octavo` command
 and the tools up to the versions the extension expects. What is already there is skipped. The
 extension also offers this by itself when the command is older than the extension.
 

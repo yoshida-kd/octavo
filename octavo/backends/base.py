@@ -137,19 +137,7 @@ class Ctx:
             typst-slides-handout slides (slide), <形式名>（配布用。screen は無い）
             latex/typst/docx     print, doc, <形式名>, <profile>
         """
-        b = self.backend.name
-        # `slide` は `slides` の打ち間違いが多いので、同じ意味に受ける（`.slide-only`）
-        keep = ({'slides', 'slide', b} | ({'screen'} if self.backend.on_screen else set())
-                if self.backend.is_slides else {'print', 'doc', b, self.profile})
-        # 出力の名前でも出し分けられる（`.pdf-only` `.word-only` `.script-only`）
-        from ..config import OUTPUT_OF
-        if b in OUTPUT_OF:
-            keep.add(OUTPUT_OF[b])
-        if self.anonymous:
-            # `::: {.no-anonymous}` で囲んだ謝辞・自己紹介がこれで落ちる。
-            # 新しい機構ではなく、既にある条件付きブロックに印を1つ足すだけ。
-            keep.add('anonymous')
-        return keep
+        return keep_for(self.backend, self.profile, self.anonymous)
 
     @property
     def lang(self) -> str:
@@ -486,3 +474,20 @@ def bold_head(head: str, title: str, body: str, lang: str) -> str:
             lines[i] = lead + ln.lstrip()
             return '\n'.join(lines)
     return lead.rstrip()
+
+
+def keep_for(backend, profile: str, anonymous: bool = False) -> set:
+    """`Ctx.keep_classes` の中身（`octavo documents --json` の `hidden` も使う）。"""
+    b = backend.name
+    # `slide` は `slides` の打ち間違いが多いので、同じ意味に受ける（`.slide-only`）
+    keep = ({'slides', 'slide', b} | ({'screen'} if backend.on_screen else set())
+            if backend.is_slides else {'print', 'doc', b, profile})
+    # 出力の名前でも出し分けられる（`.pdf-only` `.word-only` `.script-only`）
+    from ..config import OUTPUT_OF
+    if b in OUTPUT_OF:
+        keep.add(OUTPUT_OF[b])
+    if anonymous:
+        # `::: {.no-anonymous}` で囲んだ謝辞・自己紹介がこれで落ちる。
+        # 新しい機構ではなく、既にある条件付きブロックに印を1つ足すだけ。
+        keep.add('anonymous')
+    return keep

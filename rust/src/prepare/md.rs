@@ -82,6 +82,9 @@ pub(crate) static NOT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(?:no|no
 pub(crate) static SPAN: LazyLock<FancyRegex> = LazyLock::new(|| {
     FancyRegex::new(r"(?<![!\]\\])\[((?:[^\[\]\n]|\[[^\[\]\n]*\])*)\]\{([^{}\n]*)\}").unwrap()
 });
+static SPAN_PLAIN: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"\[((?:[^\[\]\n]|\[[^\[\]\n]*\])*)\]\{([^{}\n]*)\}").unwrap()
+});
 static CLASS_TOKEN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?:^|\s)\.([\w-]+)").unwrap());
 static FOOTNOTE_DEF: LazyLock<Regex> =
@@ -104,21 +107,15 @@ static SCHEME: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[A-Za-z][A-Za-z0-9+.-]*://").unwrap());
 static WINDRIVE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[A-Za-z]:[\\/]").unwrap());
 
-// From `values.py` (`mask_code` / `unmask_code`), used by `rebase_links`.
-static PLAIN_FENCE: LazyLock<FancyRegex> = LazyLock::new(|| {
-    FancyRegex::new(r"(?sm)^([ \t]*)(`{3,}|~{3,})([^\n]*)\n(.*?)^\1\2[ \t]*$").unwrap()
-});
-static INLINE_CODE: LazyLock<FancyRegex> =
-    LazyLock::new(|| FancyRegex::new(r"(`+)(?![`\n])[^\n]*?\1(?!`)").unwrap());
-
 static POSCITE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\\poscite\{([\w:.#$%&+?<>~/-]+)\}").unwrap());
-static CITE_KEY: LazyLock<FancyRegex> =
-    LazyLock::new(|| FancyRegex::new(r"(?:(?<![\w.@-])|(?<=[\[;\s]-))@([\w][\w:.#$%&+?<>~/-]*)").unwrap());
-static BRACED_KEY: LazyLock<FancyRegex> =
-    LazyLock::new(|| FancyRegex::new(r"(?:(?<![\w.@-])|(?<=[\[;\s]-))@\{([^}\n]+)\}").unwrap());
+static CITE_KEY_PLAIN: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"@([\w][\w:.#$%&+?<>~/-]*)").unwrap());
+static BRACED_KEY_PLAIN: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"@\{([^}\n]+)\}").unwrap());
+static WORD_CHAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\A\w\z").unwrap());
+static WS_CHAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\A\s\z").unwrap());
 static CITE_FENCE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?sm)^```.*?^```").unwrap());
-static CITE_INLINE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"`[^`\n]*`").unwrap());
 
 static MACRO_LINE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
@@ -146,14 +143,34 @@ const DEFAULT_KINDS: &[&str] = &[
 
 // ---------------------------------------------------------------- front matter
 
+/// Parse leading YAML front matter without allocating a copy of the body.
+pub fn parse_front_matter(md: &str) -> Map<String, Value> {
+    if !md.starts_with("---") {
+        return Map::new();
+    }
+    let Some(m) = FRONT_MATTER.captures(md) else {
+        return Map::new();
+    };
+    parse_front_matter_body(&m[1])
+}
+
 /// Extract leading YAML front matter as a map and the remaining body.
 pub fn split_front_matter(md: &str) -> (Map<String, Value>, String) {
+    if !md.starts_with("---") {
+        return (Map::new(), md.to_string());
+    }
     let Some(m) = FRONT_MATTER.captures(md) else {
         return (Map::new(), md.to_string());
     };
+    let meta = parse_front_matter_body(&m[1]);
+    let end = m.get(0).unwrap().end();
+    (meta, md[end..].to_string())
+}
+
+fn parse_front_matter_body(block: &str) -> Map<String, Value> {
     let mut meta: Map<String, Value> = Map::new();
     let mut key: Option<String> = None;
-    for raw in m[1].split('\n') {
+    for raw in block.split('\n') {
         if raw.trim().is_empty() || raw.trim_start().starts_with('#') {
             continue;
         }
@@ -189,12 +206,9 @@ pub fn split_front_matter(md: &str) -> (Map<String, Value>, String) {
             meta.insert(k, Value::String(unquote(val)));
         }
     }
-    let meta: Map<String, Value> = meta
-        .into_iter()
+    meta.into_iter()
         .filter(|(_, v)| !matches!(v, Value::Array(a) if a.is_empty()))
-        .collect();
-    let end = m.get(0).unwrap().end();
-    (meta, md[end..].to_string())
+        .collect()
 }
 
 fn unquote(s: &str) -> String {
@@ -340,18 +354,28 @@ fn placeholder_only(lines: &[&str]) -> bool {
 pub fn drop_references(md: &str) -> String {
     let mut lines: Vec<&str> = md.split('\n').collect();
     let mut heads: Vec<(usize, usize, bool)> = Vec::new();
+    let mut has_ref = false;
     let mut fence = false;
     for (i, &ln) in lines.iter().enumerate() {
-        if FENCE_LINE.is_match(ln) {
+        if fence_mark(ln).is_some() {
             fence = !fence;
             continue;
         }
         if fence {
             continue;
         }
-        if let Some(m) = ANY_HEADING.captures(ln) {
-            heads.push((i, m[1].len(), REFERENCES_LINE.is_match(ln)));
+        if ln.starts_with('#')
+            && let Some(m) = ANY_HEADING.captures(ln)
+        {
+            let is_ref = REFERENCES_LINE.is_match(ln);
+            if is_ref {
+                has_ref = true;
+            }
+            heads.push((i, m[1].len(), is_ref));
         }
+    }
+    if !has_ref {
+        return md.to_string();
     }
     let top = heads
         .iter()
@@ -359,6 +383,7 @@ pub fn drop_references(md: &str) -> String {
         .map(|&(_, lvl, _)| lvl)
         .min()
         .unwrap_or(1);
+    let mut changed = false;
     for (k, &(i, lvl, is_ref)) in heads.iter().enumerate() {
         if !is_ref {
             continue;
@@ -378,10 +403,14 @@ pub fn drop_references(md: &str) -> String {
             continue;
         };
         if placeholder_only(&lines[i + 1..end]) {
+            changed = true;
             for slot in &mut lines[i..end] {
                 *slot = "";
             }
         }
+    }
+    if !changed {
+        return md.to_string();
     }
     lines.join("\n")
 }
@@ -417,14 +446,24 @@ fn session_attrs(attr: &str) -> BTreeMap<String, String> {
     out
 }
 
+fn fence_mark(line: &str) -> Option<&'static str> {
+    let t = line.trim_start();
+    if t.starts_with("```") {
+        Some("```")
+    } else if t.starts_with("~~~") {
+        Some("~~~")
+    } else {
+        None
+    }
+}
+
 fn marker_lines(lines: &[&str]) -> Vec<(usize, Option<usize>, BTreeMap<String, String>)> {
     let mut out = Vec::new();
     let mut fence: Option<&str> = None;
     let mut i = 0;
     while i < lines.len() {
         let line = lines[i];
-        if let Some(f) = FENCE_LINE.captures(line) {
-            let mark = f.get(1).unwrap().as_str();
+        if let Some(mark) = fence_mark(line) {
             fence = match fence {
                 Some(open) if open == mark => None,
                 Some(open) => Some(open),
@@ -434,7 +473,9 @@ fn marker_lines(lines: &[&str]) -> Vec<(usize, Option<usize>, BTreeMap<String, S
             continue;
         }
         if fence.is_none() {
-            if let Some(one) = SESSION_LINE.captures(line) {
+            if line.contains("\\session{")
+                && let Some(one) = SESSION_LINE.captures(line)
+            {
                 let mut a = session_attrs(one.name("attr").map_or("", |m| m.as_str()));
                 let title = one.name("title").unwrap().as_str().trim();
                 if !title.is_empty() {
@@ -444,18 +485,22 @@ fn marker_lines(lines: &[&str]) -> Vec<(usize, Option<usize>, BTreeMap<String, S
                 i += 1;
                 continue;
             }
-            if let Some(m) = SESSION_OPEN.captures(line) {
+            if line.starts_with(":::")
+                && let Some(m) = SESSION_OPEN.captures(line)
+            {
                 let mut depth = 1usize;
                 let mut close = None;
                 for (j, &ln) in lines.iter().enumerate().skip(i + 1) {
-                    if DIV_CLOSE.is_match(ln) {
-                        depth -= 1;
-                        if depth == 0 {
-                            close = Some(j);
-                            break;
+                    if ln.starts_with(":::") {
+                        if DIV_CLOSE.is_match(ln) {
+                            depth -= 1;
+                            if depth == 0 {
+                                close = Some(j);
+                                break;
+                            }
+                        } else if DIV_OPEN.is_match(ln) {
+                            depth += 1;
                         }
-                    } else if DIV_OPEN.is_match(ln) {
-                        depth += 1;
                     }
                 }
                 out.push((i, close, session_attrs(m.name("attr").unwrap().as_str())));
@@ -527,11 +572,15 @@ pub fn sections(body: &str) -> (String, Vec<Section>, Vec<usize>) {
     }
     let mut fence: Option<&str> = None;
     for (i, line) in lines.iter().enumerate() {
-        let f = FENCE_LINE.captures(line);
-        if let Some(f) = &f {
-            fence = toggle_fence(fence, f.get(1).unwrap().as_str());
+        let f = fence_mark(line);
+        if let Some(mark) = f {
+            fence = toggle_fence(fence, mark);
         }
-        let m = if fence.is_some() || f.is_some() { None } else { SECTION_HEADING.captures(line) };
+        let m = if fence.is_some() || f.is_some() || !line.starts_with('#') {
+            None
+        } else {
+            SECTION_HEADING.captures(line)
+        };
         if let Some(m) = m {
             let attr = m.name("attr").map_or("", |a| a.as_str());
             let key = HEADING_ID
@@ -604,21 +653,27 @@ pub fn section_part(md: &str, key: &str) -> Option<String> {
 /// `md.session_start_sections`: (numbered `#` sections before the session, whether the session's
 /// deck has a `#` of its own).
 pub fn session_start_sections(md: &str, key: &str) -> (usize, bool) {
-    let (_, body) = split_front_matter(md);
-    let (_, parts, at) = sections(&body);
+    let body = match front_matter_end(md) {
+        Some(end) => &md[end..],
+        None => md,
+    };
+    let (_, parts, at) = sections(body);
     let Some(idx) = parts.iter().position(|p| p.0 == key) else { return (0, false) };
     let Some(a) = &parts[idx].3 else { return (idx + 1, false) };
-    let kept = drop_references(&body);
+    let kept = drop_references(body);
     let lines: Vec<&str> = kept.split('\n').collect();
     let numbered = |m: &regex::Captures<'_>| !UNNUMBERED_ATTR.is_match(m.name("attr").map_or("", |a| a.as_str()));
     let mut fence: Option<&str> = None;
     let mut before = 0;
     for line in &lines[..at[idx]] {
-        if let Some(f) = FENCE_LINE.captures(line) {
-            fence = toggle_fence(fence, f.get(1).unwrap().as_str());
+        if let Some(mark) = fence_mark(line) {
+            fence = toggle_fence(fence, mark);
             continue;
         }
-        if fence.is_none() && SECTION_HEADING.captures(line).is_some_and(|m| numbered(&m)) {
+        if fence.is_none()
+            && line.starts_with('#')
+            && SECTION_HEADING.captures(line).is_some_and(|m| numbered(&m))
+        {
             before += 1;
         }
     }
@@ -629,16 +684,77 @@ pub fn session_start_sections(md: &str, key: &str) -> (usize, bool) {
     {
         before += 1;
     }
-    let part = section_part(md, key).unwrap_or_default();
-    let (_, ptext) = split_front_matter(&part);
-    let own = ptext.split('\n').any(|l| SECTION_HEADING.is_match(l) && !FENCE_LINE.is_match(l));
+    let trimmed = parts[idx].2.trim_start_matches('\n');
+    let ptext = if a.get("title").is_none_or(|t| t.is_empty()) {
+        LEADING_HEADING.replacen(trimmed, 1, "")
+    } else {
+        std::borrow::Cow::Borrowed(trimmed)
+    };
+    let ptext = ptext.trim_start_matches('\n');
+    let own = ptext
+        .split('\n')
+        .any(|l| l.starts_with('#') && SECTION_HEADING.is_match(l));
     (before, own)
 }
 
 /// Whether the document contains any session markers outside code fences.
 pub fn has_session_markers(md: &str) -> bool {
-    let lines: Vec<&str> = md.split('\n').collect();
-    !marker_lines(&lines).is_empty()
+    if !md.contains("\\session{") && !md.contains(".session") {
+        return false;
+    }
+    let mut fence: Option<&str> = None;
+    for line in md.split('\n') {
+        if let Some(mark) = fence_mark(line) {
+            fence = toggle_fence(fence, mark);
+            continue;
+        }
+        if fence.is_none() {
+            if line.contains("\\session{") && SESSION_LINE.is_match(line) {
+                return true;
+            }
+            if line.starts_with(":::") && SESSION_OPEN.is_match(line) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Exact equivalent of `has_session_markers(&values::mask_code(text).0)` without masking inline
+/// code on the whole file.
+pub(crate) fn has_session_markers_raw(text: &str) -> bool {
+    if !text.contains("\\session{") && !text.contains(".session") {
+        return false;
+    }
+    let masked = super::values::mask_fences_only(text);
+    let mut fence: Option<&str> = None;
+    for line in masked.split('\n') {
+        if let Some(mark) = fence_mark(line) {
+            fence = toggle_fence(fence, mark);
+            continue;
+        }
+        if fence.is_none() {
+            if line.contains("\\session{") && SESSION_LINE.is_match(line) {
+                if !line.contains('`') {
+                    return true;
+                }
+                let (m, _) = super::values::mask_code_refs(line);
+                if SESSION_LINE.is_match(&m) {
+                    return true;
+                }
+            }
+            if line.starts_with(":::") && line.contains(".session") && SESSION_OPEN.is_match(line) {
+                if !line.contains('`') {
+                    return true;
+                }
+                let (m, _) = super::values::mask_code_refs(line);
+                if SESSION_OPEN.is_match(&m) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
 }
 
 /// Replace session marker divs / `\session{...}` lines with `fmt(attrs)`.
@@ -692,16 +808,12 @@ fn heading_levels(md: &str) -> BTreeSet<usize> {
     let mut levels = BTreeSet::new();
     let mut fence: Option<&str> = None;
     for line in md.split('\n') {
-        if let Some(f) = FENCE_LINE.captures(line) {
-            let mark = f.get(1).unwrap().as_str();
-            fence = match fence {
-                Some(open) if open == mark => None,
-                Some(open) => Some(open),
-                None => Some(mark),
-            };
+        if let Some(mark) = fence_mark(line) {
+            fence = toggle_fence(fence, mark);
             continue;
         }
         if fence.is_none()
+            && line.starts_with('#')
             && let Some(h) = ANY_HEADING.captures(line)
         {
             levels.insert(h.name("hash").unwrap().as_str().len());
@@ -723,29 +835,33 @@ pub fn deck_slide_level(md: &str) -> usize {
 
 /// Promote headings deeper than `level` up to `level` outside code fences.
 pub fn deeper_headings_to_slides(md: &str, level: usize) -> String {
-    let mut out: Vec<String> = Vec::new();
+    let mut out = String::with_capacity(md.len());
     let mut fence: Option<&str> = None;
+    let mut first = true;
     for line in md.split('\n') {
-        let f = FENCE_LINE.captures(line);
-        if let Some(ref f) = f {
-            let mark = f.get(1).unwrap().as_str();
-            fence = match fence {
-                Some(open) if open == mark => None,
-                Some(open) => Some(open),
-                None => Some(mark),
-            };
+        if !first {
+            out.push('\n');
+        }
+        first = false;
+        let fm = fence_mark(line);
+        if let Some(mark) = fm {
+            fence = toggle_fence(fence, mark);
         }
         if fence.is_none()
-            && f.is_none()
+            && fm.is_none()
+            && line.starts_with('#')
             && let Some(m) = DEEPER_HEADING.captures(line)
             && m[1].len() > level
         {
-            out.push(format!("{}{}", "#".repeat(level), &m[2]));
+            for _ in 0..level {
+                out.push('#');
+            }
+            out.push_str(&m[2]);
         } else {
-            out.push(line.to_string());
+            out.push_str(line);
         }
     }
-    out.join("\n")
+    out
 }
 
 /// Slide heading depth for a whole lecture note (ignoring the outermost session heading level).
@@ -781,8 +897,7 @@ pub fn slide_marks(md: &str, slides: bool, lang: &str, level: Option<usize>) -> 
     let mut i = 0;
     while i < lines.len() {
         let line = lines[i];
-        if let Some(f) = FENCE_LINE.captures(line) {
-            let mark = f.get(1).unwrap().as_str();
+        if let Some(mark) = fence_mark(line) {
             fence = match fence {
                 Some(open) if open == mark => None,
                 Some(open) => Some(open),
@@ -797,7 +912,9 @@ pub fn slide_marks(md: &str, slides: bool, lang: &str, level: Option<usize>) -> 
             i += 1;
             continue;
         }
-        if let Some(n) = NEWSLIDE.captures(line) {
+        if line.contains("\\newslide")
+            && let Some(n) = NEWSLIDE.captures(line)
+        {
             let title_group = n.name("title").map(|m| m.as_str());
             let trimmed = title_group.map(py_strip).unwrap_or("");
             if slides && trimmed.is_empty() && (title_group.is_some() || last_title.is_empty()) {
@@ -819,12 +936,14 @@ pub fn slide_marks(md: &str, slides: bool, lang: &str, level: Option<usize>) -> 
             i += 1;
             continue;
         }
-        if let Some(m) = SLIDE_MARK.captures(line) {
+        if line.starts_with(":::")
+            && let Some(m) = SLIDE_MARK.captures(line)
+        {
             let mut j = i + 1;
             while j < lines.len() && py_strip(lines[j]).is_empty() {
                 j += 1;
             }
-            let end = if j < lines.len() && DIV_CLOSE.is_match(lines[j]) {
+            let end = if j < lines.len() && lines[j].starts_with(":::") && DIV_CLOSE.is_match(lines[j]) {
                 j
             } else {
                 i
@@ -845,6 +964,11 @@ pub fn slide_marks(md: &str, slides: bool, lang: &str, level: Option<usize>) -> 
                 out.push(String::new());
             }
             i = end + 1;
+            continue;
+        }
+        if !line.starts_with('#') {
+            out.push(line.to_string());
+            i += 1;
             continue;
         }
         let mut line_owned = line.to_string();
@@ -886,11 +1010,10 @@ pub fn slide_marks(md: &str, slides: bool, lang: &str, level: Option<usize>) -> 
 /// read that line as a setext underline). Code is not looked at.
 pub fn keep_atx_headings(md: &str) -> String {
     let mut out: Vec<&str> = Vec::new();
-    let mut fence: Option<String> = None;
+    let mut fence: Option<&str> = None;
     let mut prev_heading = false;
     for line in md.split('\n') {
-        if let Some(f) = FENCE_LINE.captures(line) {
-            let mark = f[1].to_string();
+        if let Some(mark) = fence_mark(line) {
             fence = match fence {
                 Some(open) if open == mark => None,
                 Some(open) => Some(open),
@@ -901,7 +1024,7 @@ pub fn keep_atx_headings(md: &str) -> String {
             if prev_heading && SETEXT_UNDER.is_match(line) {
                 out.push("");
             }
-            prev_heading = ATX_START.is_match(line);
+            prev_heading = line.starts_with('#') && ATX_START.is_match(line);
         }
         out.push(line);
     }
@@ -910,17 +1033,19 @@ pub fn keep_atx_headings(md: &str) -> String {
 
 /// Replace standalone `\newpage` / `\clearpage` lines outside code fences with `repl`.
 pub fn page_breaks(md: &str, repl: &str) -> String {
+    if !md.contains("\\newpage") && !md.contains("\\clearpage") {
+        return md.to_string();
+    }
     let mut out: Vec<&str> = Vec::new();
     let mut fence: Option<&str> = None;
     for line in md.split('\n') {
-        if let Some(f) = FENCE_LINE.captures(line) {
-            let mark = f.get(1).unwrap().as_str();
+        if let Some(mark) = fence_mark(line) {
             fence = match fence {
                 Some(open) if open == mark => None,
                 Some(open) => Some(open),
                 None => Some(mark),
             };
-        } else if fence.is_none() && NEWPAGE.is_match(line) {
+        } else if fence.is_none() && line.contains('\\') && NEWPAGE.is_match(line) {
             if repl.is_empty() {
                 out.push("");
             } else {
@@ -937,58 +1062,25 @@ pub fn page_breaks(md: &str, repl: &str) -> String {
 
 /// Remove horizontal rules and draft format notes, collapsing extra blank lines.
 pub fn tidy_headings(md: &str) -> String {
-    let md = TIDY_HR.replace_all(md, "");
-    let md = TIDY_NOTE.replace_all(&md, "");
-    let md = MULTI_NL.replace_all(&md, "\n\n");
-    format!("{}\n", md.trim())
+    let s1 = if md.contains("---") {
+        TIDY_HR.replace_all(md, "")
+    } else {
+        std::borrow::Cow::Borrowed(md)
+    };
+    let s2 = if s1.contains("*(") {
+        TIDY_NOTE.replace_all(&s1, "")
+    } else {
+        s1
+    };
+    let s3 = if s2.contains("\n\n\n") {
+        MULTI_NL.replace_all(&s2, "\n\n")
+    } else {
+        s2
+    };
+    format!("{}\n", s3.trim())
 }
 
 // ---------------------------------------------------------------- figures and links
-
-fn fancy_replace_all(
-    re: &FancyRegex,
-    text: &str,
-    mut f: impl FnMut(&fancy_regex::Captures<'_>) -> String,
-) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut last = 0;
-    for caps in re.captures_iter(text) {
-        let caps = caps.expect("regex match");
-        let m = caps.get(0).unwrap();
-        out.push_str(&text[last..m.start()]);
-        out.push_str(&f(&caps));
-        last = m.end();
-    }
-    out.push_str(&text[last..]);
-    out
-}
-
-fn mask_code(text: &str) -> (String, Vec<String>) {
-    let mut kept: Vec<String> = Vec::new();
-    let text = fancy_replace_all(&PLAIN_FENCE, text, |m| {
-        if m[3].trim().starts_with("{=") {
-            m[0].to_string()
-        } else {
-            let idx = kept.len();
-            kept.push(m[0].to_string());
-            format!("\x00octavo-code-{idx}\x00")
-        }
-    });
-    let text = fancy_replace_all(&INLINE_CODE, &text, |m| {
-        let idx = kept.len();
-        kept.push(m[0].to_string());
-        format!("\x00octavo-code-{idx}\x00")
-    });
-    (text, kept)
-}
-
-fn unmask_code(mut text: String, kept: &[String]) -> String {
-    for (i, original) in kept.iter().enumerate() {
-        let token = format!("\x00octavo-code-{i}\x00");
-        text = text.replace(&token, original);
-    }
-    text
-}
 
 fn is_external(target: &str) -> bool {
     target.starts_with('/')
@@ -1051,37 +1143,41 @@ fn relpath(target: &Path, base: &Path) -> String {
 
 /// Rebase relative image links from `src_dir` to `out_dir`, leaving code blocks untouched.
 pub fn rebase_links(md: &str, src_dir: &Path, out_dir: &Path) -> String {
+    if !md.contains("![") {
+        return md.to_string();
+    }
     let src_dir = resolve_path(src_dir);
     let out_dir = resolve_path(out_dir);
     if src_dir == out_dir {
         return md.to_string();
     }
-    let (masked, kept) = mask_code(md);
-    let replaced = IMAGE_LINK
-        .replace_all(&masked, |m: &regex::Captures<'_>| {
-            let target = &m[2];
-            let angled = target.starts_with('<');
-            let bare = if angled {
-                let mut chars = target.chars();
-                chars.next();
-                chars.next_back();
-                chars.as_str()
-            } else {
-                target
-            };
-            if bare.is_empty() || is_external(bare) {
-                return m[0].to_string();
-            }
-            let resolved = resolve_path(&src_dir.join(bare));
-            let rel = relpath(&resolved, &out_dir);
-            if angled {
-                format!("{}<{rel}>{}", &m[1], &m[3])
-            } else {
-                format!("{}{rel}{}", &m[1], &m[3])
-            }
-        })
-        .into_owned();
-    unmask_code(replaced, &kept)
+    let (masked, kept) = super::values::mask_code_refs(md);
+    let replaced = IMAGE_LINK.replace_all(&masked, |m: &regex::Captures<'_>| {
+        let target = &m[2];
+        let angled = target.starts_with('<');
+        let bare = if angled {
+            let mut chars = target.chars();
+            chars.next();
+            chars.next_back();
+            chars.as_str()
+        } else {
+            target
+        };
+        if bare.is_empty() || is_external(bare) {
+            return m[0].to_string();
+        }
+        let resolved = resolve_path(&src_dir.join(bare));
+        let rel = relpath(&resolved, &out_dir);
+        if angled {
+            format!("{}<{rel}>{}", &m[1], &m[3])
+        } else {
+            format!("{}{rel}{}", &m[1], &m[3])
+        }
+    });
+    match replaced {
+        std::borrow::Cow::Borrowed(_) => md.to_string(),
+        std::borrow::Cow::Owned(s) => super::values::unmask_code_refs(&s, &kept),
+    }
 }
 
 // ---------------------------------------------------------------- conditional blocks and spans
@@ -1331,7 +1427,21 @@ pub fn select_marked(md: &str, mark: &str, keep_also: &[&str]) -> String {
 
 /// Filter conditional inline spans (`[text]{.slides-only}`), dropping or unwrapping them.
 pub fn filter_spans(md: &str, keep: &HashSet<&str>) -> String {
-    fancy_replace_all(&SPAN, md, |m| {
+    if !md.contains("]{") {
+        return md.to_string();
+    }
+    let bytes = md.as_bytes();
+    let mut out = String::with_capacity(md.len());
+    let mut last = 0;
+    let mut search = 0;
+    while let Some(m) = SPAN_PLAIN.captures_at(md, search) {
+        let whole = m.get(0).unwrap();
+        let start = whole.start();
+        if start > 0 && matches!(bytes[start - 1], b'!' | b']' | b'\\') {
+            search = start + 1;
+            continue;
+        }
+        out.push_str(&md[last..start]);
         let toks = py_split_ws(&m[2]);
         let cond: Vec<&str> = toks
             .iter()
@@ -1339,22 +1449,28 @@ pub fn filter_spans(md: &str, keep: &HashSet<&str>) -> String {
             .filter(|c| is_condition(c))
             .collect();
         if cond.is_empty() {
-            return m[0].to_string();
+            out.push_str(whole.as_str());
+        } else if wanted(&cond, keep) {
+            let rest: Vec<&str> = toks
+                .iter()
+                .copied()
+                .filter(|x| !x.strip_prefix('.').is_some_and(|c| cond.contains(&c)))
+                .collect();
+            if rest.is_empty() {
+                out.push_str(&m[1]);
+            } else {
+                out.push('[');
+                out.push_str(&m[1]);
+                out.push_str("]{");
+                out.push_str(&rest.join(" "));
+                out.push('}');
+            }
         }
-        if !wanted(&cond, keep) {
-            return String::new();
-        }
-        let rest: Vec<&str> = toks
-            .iter()
-            .copied()
-            .filter(|x| !x.strip_prefix('.').is_some_and(|c| cond.contains(&c)))
-            .collect();
-        if rest.is_empty() {
-            m[1].to_string()
-        } else {
-            format!("[{}]{{{}}}", &m[1], rest.join(" "))
-        }
-    })
+        last = whole.end();
+        search = whole.end();
+    }
+    out.push_str(&md[last..]);
+    out
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1373,17 +1489,46 @@ pub fn filter_divs(
     notes_mark: Option<&str>,
     report: Option<&mut Vec<Msg>>,
 ) -> String {
-    let (masked, kept) = super::values::mask_code(md);
-    let md = filter_spans(&masked, keep);
-    let mut out: Vec<String> = Vec::new();
-    let mut stack: Vec<(DivKind, bool, String)> = Vec::new();
+    let has_spans = md.contains("]{");
+    let need_inline_mask = has_spans
+        || (md.contains(":::")
+            && md.contains('`')
+            && md
+                .split('\n')
+                .any(|l| py_strip(l).starts_with(":::") && l.contains('`')));
+    let (masked, kept) = if need_inline_mask {
+        super::values::mask_code_refs(md)
+    } else {
+        super::values::mask_fences_refs(md)
+    };
+    let filtered = if has_spans {
+        std::borrow::Cow::Owned(filter_spans(&masked, keep))
+    } else {
+        masked
+    };
+    let mut out = String::with_capacity(filtered.len());
+    let mut first_out = true;
+    let mut stack: Vec<(DivKind, bool, &str)> = Vec::new();
     let mut dropped = 0usize;
     let mut note_no = 0usize;
 
-    let dropping = |stack: &[(DivKind, bool, String)]| stack.iter().any(|&(_, d, _)| d);
+    let dropping = |stack: &[(DivKind, bool, &str)]| stack.iter().any(|&(_, d, _)| d);
+    let push_line = |out: &mut String, first_out: &mut bool, line: &str| {
+        if !*first_out {
+            out.push('\n');
+        }
+        *first_out = false;
+        out.push_str(line);
+    };
 
-    for line in md.split('\n') {
+    for line in filtered.split('\n') {
         let bare = py_strip(line);
+        if !bare.starts_with(":::") {
+            if !dropping(&stack) {
+                push_line(&mut out, &mut first_out, line);
+            }
+            continue;
+        }
         let indent = &line[..line.len() - py_lstrip(line).len()];
         let open_match = if !DIV_CLOSE.is_match(bare) {
             DIV_OPEN.captures(bare)
@@ -1393,24 +1538,34 @@ pub fn filter_divs(
         if let Some(m) = open_match {
             let cls = classes(m.get(2).map(|x| x.as_str()), m.get(3).map(|x| x.as_str()));
             if dropping(&stack) {
-                stack.push((DivKind::Plain, false, indent.to_string()));
+                stack.push((DivKind::Plain, false, indent));
                 continue;
             }
             if cls.iter().any(|&c| c == "notes" || c == "speaker-notes") {
                 if keep_notes
                     && let Some((open, _)) = notes_wrap
                 {
-                    stack.push((DivKind::Notes, false, indent.to_string()));
-                    out.push(format!("{indent}{open}"));
+                    stack.push((DivKind::Notes, false, indent));
+                    if !first_out {
+                        out.push('\n');
+                    }
+                    first_out = false;
+                    out.push_str(indent);
+                    out.push_str(open);
                 } else if keep_notes {
-                    stack.push((DivKind::Plain, false, indent.to_string()));
-                    out.push(line.to_string());
+                    stack.push((DivKind::Plain, false, indent));
+                    push_line(&mut out, &mut first_out, line);
                 } else {
-                    stack.push((DivKind::Cond, true, indent.to_string()));
+                    stack.push((DivKind::Cond, true, indent));
                     if let Some(nm) = notes_mark.filter(|s| !s.is_empty()) {
                         let mark = nm.replace("{i}", &note_no.to_string());
                         let indented = mark.replace('\n', &format!("\n{indent}"));
-                        out.push(format!("{indent}{indented}"));
+                        if !first_out {
+                            out.push('\n');
+                        }
+                        first_out = false;
+                        out.push_str(indent);
+                        out.push_str(&indented);
                     } else {
                         dropped += 1;
                     }
@@ -1421,14 +1576,14 @@ pub fn filter_divs(
             let cond: Vec<&str> = cls.into_iter().filter(|c| is_condition(c)).collect();
             if !cond.is_empty() {
                 let want = wanted(&cond, keep);
-                stack.push((DivKind::Cond, !want, indent.to_string()));
+                stack.push((DivKind::Cond, !want, indent));
                 if !want {
                     dropped += 1;
                 }
                 continue;
             }
-            stack.push((DivKind::Plain, false, indent.to_string()));
-            out.push(line.to_string());
+            stack.push((DivKind::Plain, false, indent));
+            push_line(&mut out, &mut first_out, line);
             continue;
         }
 
@@ -1440,17 +1595,22 @@ pub fn filter_divs(
             if kind == DivKind::Notes
                 && let Some((_, close)) = notes_wrap
             {
-                out.push(format!("{ind}{close}"));
+                if !first_out {
+                    out.push('\n');
+                }
+                first_out = false;
+                out.push_str(ind);
+                out.push_str(close);
                 continue;
             }
-            out.push(line.to_string());
+            push_line(&mut out, &mut first_out, line);
             continue;
         }
 
         if dropping(&stack) {
             continue;
         }
-        out.push(line.to_string());
+        push_line(&mut out, &mut first_out, line);
     }
 
     if dropped > 0
@@ -1462,39 +1622,191 @@ pub fn filter_divs(
             [("n", json!(dropped))],
         ));
     }
-    super::values::unmask_code(&out.join("\n"), &kept)
+    if kept.is_empty() {
+        out
+    } else {
+        super::values::unmask_code_refs(&out, &kept)
+    }
+}
+
+/// `mdlib.hidden_spans`: 1-based source lines `(open, close)` of the blocks `filter_divs`
+/// drops (outermost only; an unclosed one runs to the end), for `octavo documents --json`.
+pub fn hidden_spans(md: &str, keep: &HashSet<&str>, keep_notes: bool) -> Vec<(usize, usize)> {
+    let lines: Vec<&str> = md.split('\n').collect();
+    let mut code = vec![false; lines.len()];
+    for (a, b) in super::values::code_fences(md) {
+        let first = md[..a].matches('\n').count();
+        let last = first + md[a..b].matches('\n').count();
+        for c in code
+            .iter_mut()
+            .take((last + 1).min(lines.len()))
+            .skip(first)
+        {
+            *c = true;
+        }
+    }
+    let mut out = Vec::new();
+    let mut stack: Vec<(bool, usize)> = Vec::new();
+    for (i, line) in lines.iter().enumerate() {
+        let n = i + 1;
+        if code[i] {
+            continue;
+        }
+        let bare = py_strip(line);
+        let open_match = if !DIV_CLOSE.is_match(bare) {
+            DIV_OPEN.captures(bare)
+        } else {
+            None
+        };
+        if let Some(m) = open_match {
+            let cls = classes(m.get(2).map(|x| x.as_str()), m.get(3).map(|x| x.as_str()));
+            let drop = if stack.iter().any(|&(d, _)| d) {
+                false
+            } else if cls.iter().any(|&c| c == "notes" || c == "speaker-notes") {
+                !keep_notes
+            } else {
+                let cond: Vec<&str> = cls.into_iter().filter(|c| is_condition(c)).collect();
+                !cond.is_empty() && !wanted(&cond, keep)
+            };
+            stack.push((drop, n));
+            continue;
+        }
+        if DIV_CLOSE.is_match(bare)
+            && let Some((drop, start)) = stack.pop()
+            && drop
+        {
+            out.push((start, n));
+        }
+    }
+    for (drop, start) in stack {
+        if drop {
+            out.push((start, lines.len()));
+        }
+    }
+    out.sort();
+    out
 }
 
 // ---------------------------------------------------------------- citations
 
 /// Expand possessive citations (`\poscite{key}`) using `formatter`.
 pub fn replace_poscite(md: &str, mut formatter: impl FnMut(&str) -> String) -> String {
+    if !md.contains("\\poscite{") {
+        return md.to_string();
+    }
     POSCITE
         .replace_all(md, |m: &regex::Captures<'_>| formatter(&m[1]))
         .into_owned()
 }
 
+fn is_regex_word(c: char) -> bool {
+    if c.is_ascii() {
+        c.is_ascii_alphanumeric() || c == '_'
+    } else {
+        let mut buf = [0u8; 4];
+        WORD_CHAR.is_match(c.encode_utf8(&mut buf))
+    }
+}
+
+fn is_regex_ws(c: char) -> bool {
+    if c.is_ascii() {
+        c.is_ascii_whitespace()
+    } else {
+        let mut buf = [0u8; 4];
+        WS_CHAR.is_match(c.encode_utf8(&mut buf))
+    }
+}
+
+/// Exact lookbehind check for `(?:(?<![\w.@-])|(?<=[\[;\s]-))` immediately before `at`.
+fn valid_cite_prefix(text: &str, at: usize) -> bool {
+    let before = &text[..at];
+    let Some(prev) = before.chars().next_back() else {
+        return true;
+    };
+    if prev == '-' {
+        let before2 = &before[..before.len() - 1];
+        return before2
+            .chars()
+            .next_back()
+            .is_some_and(|p2| p2 == '[' || p2 == ';' || is_regex_ws(p2));
+    }
+    !(is_regex_word(prev) || prev == '.' || prev == '@')
+}
+
+/// Strip single-line `` `[^`\n]*` `` spans (exact equivalent of `CITE_INLINE.replace_all(s, "")`).
+fn strip_cite_inline(s: &str) -> std::borrow::Cow<'_, str> {
+    let bytes = s.as_bytes();
+    let len = bytes.len();
+    let mut out = String::with_capacity(len);
+    let mut last = 0;
+    let mut i = 0;
+    while i < len {
+        if bytes[i] == b'`' {
+            let mut j = i + 1;
+            while j < len && bytes[j] != b'`' && bytes[j] != b'\n' {
+                j += 1;
+            }
+            if j < len && bytes[j] == b'`' {
+                out.push_str(&s[last..i]);
+                last = j + 1;
+                i = j + 1;
+                continue;
+            }
+            i = j;
+        } else {
+            i += 1;
+        }
+    }
+    if last == 0 {
+        std::borrow::Cow::Borrowed(s)
+    } else {
+        out.push_str(&s[last..]);
+        std::borrow::Cow::Owned(out)
+    }
+}
+
 /// Collect citation keys before the References section, excluding cross-reference prefixes.
 pub fn cited_keys(md: &str, kinds: Option<&[&str]>) -> BTreeSet<String> {
+    if !md.contains('@') && !md.contains("\\poscite{") {
+        return BTreeSet::new();
+    }
     let kinds = match kinds {
         Some(k) if !k.is_empty() => k,
         _ => DEFAULT_KINDS,
     };
     let body = drop_references(md);
-    let body = CITE_FENCE.replace_all(&body, "");
-    let body = CITE_INLINE.replace_all(&body, "");
+    let body = if body.contains("```") {
+        CITE_FENCE.replace_all(&body, "")
+    } else {
+        std::borrow::Cow::Borrowed(body.as_str())
+    };
+    let body = if body.contains('`') {
+        strip_cite_inline(&body)
+    } else {
+        body
+    };
 
     let mut raw_keys: HashSet<String> = HashSet::new();
-    for caps in CITE_KEY.captures_iter(&body) {
-        let caps = caps.expect("cite key regex");
-        raw_keys.insert(caps[1].to_string());
+    if body.contains('@') {
+        for caps in CITE_KEY_PLAIN.captures_iter(&body) {
+            let m = caps.get(0).unwrap();
+            if valid_cite_prefix(&body, m.start()) {
+                raw_keys.insert(caps[1].to_string());
+            }
+        }
+        if body.contains("@{") {
+            for caps in BRACED_KEY_PLAIN.captures_iter(&body) {
+                let m = caps.get(0).unwrap();
+                if valid_cite_prefix(&body, m.start()) {
+                    raw_keys.insert(caps[1].to_string());
+                }
+            }
+        }
     }
-    for caps in POSCITE.captures_iter(&body) {
-        raw_keys.insert(caps[1].to_string());
-    }
-    for caps in BRACED_KEY.captures_iter(&body) {
-        let caps = caps.expect("braced key regex");
-        raw_keys.insert(caps[1].to_string());
+    if body.contains("\\poscite{") {
+        for caps in POSCITE.captures_iter(&body) {
+            raw_keys.insert(caps[1].to_string());
+        }
     }
 
     raw_keys
@@ -1511,11 +1823,17 @@ pub fn cited_keys(md: &str, kinds: Option<&[&str]>) -> BTreeSet<String> {
 // ---------------------------------------------------------------- math macros and comments
 
 fn macro_lines(md: &str) -> Vec<(usize, String)> {
+    if !md.contains("\\newcommand")
+        && !md.contains("\\renewcommand")
+        && !md.contains("\\providecommand")
+        && !md.contains("\\DeclareMathOperator")
+    {
+        return Vec::new();
+    }
     let mut out = Vec::new();
     let mut fence: Option<&str> = None;
     for (i, line) in md.split('\n').enumerate() {
-        if let Some(m) = FENCE_LINE.captures(line) {
-            let mark = m.get(1).unwrap().as_str();
+        if let Some(mark) = fence_mark(line) {
             fence = match fence {
                 Some(open) if open == mark => None,
                 Some(open) => Some(open),
@@ -1524,7 +1842,7 @@ fn macro_lines(md: &str) -> Vec<(usize, String)> {
             continue;
         }
         let trimmed = line.trim();
-        if fence.is_none() && MACRO_LINE.is_match(trimmed) {
+        if fence.is_none() && trimmed.starts_with('\\') && MACRO_LINE.is_match(trimmed) {
             out.push((i, trimmed.to_string()));
         }
     }
@@ -1581,8 +1899,6 @@ pub fn front_matter_end(md: &str) -> Option<usize> {
     FRONT_MATTER.find(md).map(|m| m.end())
 }
 
-static CJK_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"[\u{3000}-\u{30ff}\u{3400}-\u{4dbf}\u{4e00}-\u{9fff}\u{ff00}-\u{ffef}]").unwrap());
 static FOOTNOTE_DEF_START: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^\[\^[^\]\s]+\]:").unwrap());
 static INLINE_FOOTNOTE: LazyLock<Regex> =
@@ -1599,13 +1915,24 @@ static WORD_PUNCT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[*_>#`]").unw
 
 /// `md.has_cjk`.
 pub fn has_cjk(text: &str) -> bool {
-    CJK_RE.is_match(text)
+    if text.is_ascii() {
+        return false;
+    }
+    text.chars().any(|c| {
+        matches!(
+            c,
+            '\u{3000}'..='\u{30ff}'
+                | '\u{3400}'..='\u{4dbf}'
+                | '\u{4e00}'..='\u{9fff}'
+                | '\u{ff00}'..='\u{ffef}'
+        )
+    })
 }
 
 /// `md.cjk_lines`.
 pub fn cjk_lines(text: &str) -> Vec<String> {
     text.split('\n')
-        .filter(|l| CJK_RE.is_match(l))
+        .filter(|l| has_cjk(l))
         .map(|l| {
             let joined = py_split_ws(l).join(" ");
             joined.chars().take(70).collect()

@@ -64,6 +64,9 @@ pub struct Request {
     /// order (`typst eval 'query(<label>).map(it => (value: it.value, page: it.location().page()))'`).
     #[serde(default)]
     pub marks: Vec<String>,
+    /// Report where each manuscript line marked by `syncmarks::insert` went (`lines`).
+    #[serde(default)]
+    pub lines: bool,
     /// Pages written to PDFs of their own (`typst compile --pages`), after `pdf`.
     #[serde(default)]
     pub exports: Vec<Export>,
@@ -113,6 +116,9 @@ pub struct Answer {
     pub seconds: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub marks: Option<Marks>,
+    /// `[[line, page, y], …]` (`syncmarks::positions`), when asked for.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lines: Option<serde_json::Value>,
 }
 
 /// A downloader that does not download: packages come from the local folders only (the Typst CLI
@@ -268,6 +274,7 @@ impl Doc {
         }
         let (mut ok, mut output) = self.last.clone().unwrap_or_default();
         let mut marks = None;
+        let mut lines = None;
         if let (Some(doc), Some(pdf)) = (&self.laid, &req.pdf)
             && !self.written.contains(pdf)
         {
@@ -284,6 +291,19 @@ impl Doc {
         if let Some(doc) = &self.laid {
             if !req.marks.is_empty() {
                 marks = Some(marks_of(doc, &req.marks));
+            }
+            if req.lines {
+                let t = Instant::now();
+                let found = crate::syncmarks::positions(&*self, doc);
+                if std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some() {
+                    eprintln!("octavo typeset times: lines {:.1} ms", t.elapsed().as_secs_f64() * 1000.0);
+                }
+                lines = Some(serde_json::json!(
+                    found
+                        .iter()
+                        .map(|&(l, p, y)| serde_json::json!([l, p, (y * 10000.0).round() / 10000.0]))
+                        .collect::<Vec<_>>()
+                ));
             }
             for e in &req.exports {
                 // the file now holds some pages only
@@ -302,6 +322,7 @@ impl Doc {
             pages: self.laid.as_ref().map_or(0, |d| d.pages().len()),
             seconds: start.elapsed().as_secs_f64(),
             marks,
+            lines,
         }
     }
 
@@ -332,14 +353,17 @@ impl Doc {
         self.time.reset();
         self.laid = None;
         self.written.clear();
+        let timing = std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some();
+        let t0 = Instant::now();
         let result = typst::compile::<PagedDocument>(&*self);
+        let t1 = Instant::now();
         let mut diags: Vec<SourceDiagnostic> = Vec::new();
         let mut tail = String::new();
         match result.output {
             Ok(doc) => match &req.pdf {
                 None => self.laid = Some(doc),
                 Some(pdf) => match out_bytes(&doc, pdf, req.ppi) {
-                    Ok(bytes) => match write_whole(pdf, &bytes) {
+                    Ok(bytes) => match write_timed(timing, t0, t1, pdf, &bytes) {
                         Ok(()) => {
                             self.written.insert(pdf.clone());
                             self.laid = Some(doc);
@@ -449,6 +473,18 @@ fn export(doc: &PagedDocument, e: &Export) -> Result<(), String> {
 }
 
 /// The PDF written as a whole: to a file beside it, then renamed, so a viewer never reads half.
+/// `write_whole`, first saying (with OCTAVO_PREVIEW_TIMES) how long the layout and the PDF took.
+fn write_timed(timing: bool, t0: Instant, t1: Instant, pdf: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    if timing {
+        eprintln!(
+            "octavo typeset times: layout {:.1} ms, pdf {:.1} ms",
+            (t1 - t0).as_secs_f64() * 1000.0,
+            t1.elapsed().as_secs_f64() * 1000.0
+        );
+    }
+    write_whole(pdf, bytes)
+}
+
 fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let tmp = path.with_extension("pdf.octavo-tmp");
     std::fs::write(&tmp, bytes)?;
@@ -581,7 +617,7 @@ fn relative(path: &Path, base: &Path) -> Option<PathBuf> {
     Some(out)
 }
 
-/// The fonts, in the CLI's order: TYPST_FONT_PATHS, the system's, Typst's own.
+/// The fonts, in the CLI's order: TYPST_FONT_PATHS, the system's, those Octavo fetched, Typst's own.
 pub fn fonts() -> FontStore {
     let mut store = FontStore::new();
     if let Some(paths) = std::env::var_os("TYPST_FONT_PATHS") {
@@ -591,6 +627,14 @@ pub fn fonts() -> FontStore {
     }
     if std::env::var_os("TYPST_IGNORE_SYSTEM_FONTS").is_none() {
         store.extend(typst_kit::fonts::system());
+    }
+    // the layouts' fonts Octavo fetched (`octavo font-cache --get`); an installed copy comes first
+    // (skipped when TYPST_FONT_PATHS names it already: the Python CLI passes it on to `typst`)
+    let fetched = crate::fontget::dir();
+    let named = std::env::var_os("TYPST_FONT_PATHS")
+        .is_some_and(|p| std::env::split_paths(&p).any(|d| d == fetched));
+    if fetched.is_dir() && !named {
+        store.extend(typst_kit::fonts::scan(&fetched));
     }
     store.extend(typst_kit::fonts::embedded());
     store
@@ -648,6 +692,7 @@ pub fn compile_in(
                 pages: 0,
                 seconds: 0.0,
                 marks: None,
+                lines: None,
             };
         }
     };
@@ -704,7 +749,7 @@ pub fn serve() -> std::process::ExitCode {
             Err(e) => {
                 let a = Answer { id: req.id.clone(), ok: false, changed: false,
                                  output: format!("error: {e}\n"), pages: 0, seconds: 0.0,
-                                 marks: None };
+                                 marks: None, lines: None };
                 let _ = writeln!(stdout, "{}", serde_json::to_string(&a).unwrap_or_default());
                 let _ = stdout.flush();
                 continue;

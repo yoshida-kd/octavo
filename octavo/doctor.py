@@ -399,6 +399,9 @@ NEEDS = {
 # TeX は任意（setup.sh --with-tex で足す）。これらの形式が出せないことは
 # 「不足」ではなく「注意」にとどめ、doctor の終了コードにも数えない。
 TEX_TARGETS = ('latex', 'beamer')
+# pandoc だけが要る形式。Rust の octavo があれば Typst の形式に pandoc は要らないので、pandoc も
+# TeX と同じく任意（拡張機能は Word を組もうとしたときに入れるかを聞く: octavo tool-get pandoc）
+PANDOC_TARGETS = ('docx',)
 TEX_TOOLS = ('lualatex', 'latexmk', 'biber', 'cjkfonts')
 
 # 「足りない」一覧に出すときの短い名前
@@ -425,6 +428,11 @@ CHECKED_ON_SOME = ('r_syslibs',)
 
 def _ok(f: dict, k: str) -> bool:
     return bool(f.get(k, (k in CHECKED_ON_SOME, ''))[0])
+
+
+def _optional_pandoc(f: dict) -> bool:
+    """Typst の形式が pandoc なしで組めるなら、pandoc は Word / LaTeX のためだけの任意の道具。"""
+    return not _lacks('typst', f)
 
 
 def _lacks(target: str, f: dict) -> list:
@@ -556,6 +564,11 @@ def report(verbose: bool = False) -> int:
         ok, detail = f[k]
         # 既定の書体がないのは「組めない」ではない（Noto に落ちる）ので注意止まり
         bad = WARN if k in SOFT_TOOLS else NG
+        if not ok and k == 'pandoc' and _optional_pandoc(f):
+            # Typst の形式は組める。pandoc は Word / LaTeX のときだけ（入れるのは octavo tool-get pandoc）
+            bad, detail = WARN, t('not found (only needed for Word and LaTeX: octavo tool-get pandoc)')
+        elif not ok and k == 'pandoc_citeproc' and _optional_pandoc(f):
+            bad = WARN
         print(f'[{OK if ok else bad}] {t(LABELS.get(k, k)):<22} {detail}')
 
     head = '\n== ' + t('Analysis (only when you use a .qmd)') + ' '
@@ -586,18 +599,26 @@ def report(verbose: bool = False) -> int:
             print(f'[{OK}] {target}')
             continue
         if target in TEX_TARGETS:
-            # pandoc の不足は typst / docx の行で「不足」として出ている
+            # pandoc の不足は typst / docx の行で出ている
             tex_lack = [n for n in lack if not n.startswith('pandoc')]
             if tex_lack:
                 tex_missing = True
                 print(f'[{WARN}] {target:<13} ' + t(
                     'install TeX to use this (missing: {what})',
                     what=', '.join(t(NEED_LABELS.get(n, n)) for n in tex_lack)))
+            elif _optional_pandoc(f):
+                print(f'[{WARN}] {target:<13} ' + t(
+                    'install pandoc to use this (missing: {what})',
+                    what=', '.join(t(NEED_LABELS.get(n, n)) for n in lack)))
             else:
                 missing_all += lack
                 print(f'[{NG}] {target:<13} ' + t(
                     'missing: {what}',
                     what=', '.join(t(NEED_LABELS.get(n, n)) for n in lack)))
+        elif target in PANDOC_TARGETS and _optional_pandoc(f):
+            print(f'[{WARN}] {target:<13} ' + t(
+                'install pandoc to use this (missing: {what})',
+                what=', '.join(t(NEED_LABELS.get(n, n)) for n in lack)))
         else:
             missing_all += lack
             print(f'[{NG}] {target:<13} ' + t(
@@ -685,7 +706,7 @@ def as_json() -> dict:
     for target in NEEDS:
         lack = _lacks(target, f)
         formats[target] = not lack
-        if target not in TEX_TARGETS:
+        if target not in TEX_TARGETS and not (target in PANDOC_TARGETS and _optional_pandoc(f)):
             missing += [n for n in lack if n not in missing]
     return {
         'version': __version__,

@@ -247,7 +247,7 @@ pub fn unmarked_sessions(doc: &Document, mark: &str) -> HashSet<String> {
 }
 
 /// Port of `octavo/build.py::marked_only` (returns just the mark class).
-fn marked_only(cfg: &Config, backend: &BackendAttrs) -> Option<String> {
+pub(crate) fn marked_only(cfg: &Config, backend: &BackendAttrs) -> Option<String> {
     let (key, mark, _) = backend.select_mark.as_ref()?;
     if cfg.values.get(key).and_then(Value::as_str) == Some("marked") {
         Some(mark.clone())
@@ -305,7 +305,10 @@ pub fn clear_old_sessions(cfg: &Config, doc: &Document, tgt: &str, built: &[Stri
         {
             continue;
         }
-        let in_keep = if suffix == ".json" {
+        let is_line_sidecar = fname.ends_with(".typ.octavo-lines.json");
+        let in_keep = if is_line_sidecar {
+            keep.contains(stem)
+        } else if suffix == ".json" {
             keep_json.contains(stem)
         } else {
             keep.contains(stem)
@@ -318,7 +321,7 @@ pub fn clear_old_sessions(cfg: &Config, doc: &Document, tgt: &str, built: &[Stri
         {
             continue;
         }
-        if fs::remove_file(&f).is_ok() {
+        if fs::remove_file(&f).is_ok() && !is_line_sidecar {
             gone.push(fname.to_string());
         }
     }
@@ -339,26 +342,50 @@ fn py_suffix(name: &str) -> &str {
 
 // ---------------------------------------------------------------- build + compile + after_typeset
 
+/// Options passed down through `build_and_compile_one` (matching `Ctx.build_opts`).
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct BuildOpts {
+    pub anonymous: bool,
+    pub citations: bool,
+    pub offline: bool,
+}
+
+impl Default for BuildOpts {
+    fn default() -> Self {
+        Self {
+            anonymous: false,
+            citations: true,
+            offline: false,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
-struct PreviewResult {
-    doc: String,
-    target: String,
-    ok: bool,
-    outputs: Vec<PathBuf>,
-    compiled: Option<PathBuf>,
-    report: Vec<String>,
+pub(crate) struct PreviewResult {
+    pub(crate) doc: String,
+    pub(crate) target: String,
+    pub(crate) ok: bool,
+    pub(crate) outputs: Vec<PathBuf>,
+    pub(crate) compiled: Option<PathBuf>,
+    pub(crate) report: Vec<String>,
+    /// The preview's: where each manuscript line went (`syncmarks::positions`); not in `build --json`.
+    pub(crate) lines: Option<Value>,
 }
 
 impl PreviewResult {
-    fn to_json(&self) -> Value {
-        json!({
+    pub(crate) fn to_json(&self) -> Value {
+        let mut out = json!({
             "doc": self.doc,
             "target": self.target,
             "ok": self.ok,
             "outputs": self.outputs.iter().map(|p| p.to_string_lossy().into_owned()).collect::<Vec<_>>(),
             "compiled": self.compiled.as_ref().map(|p| p.to_string_lossy().into_owned()),
             "report": self.report,
-        })
+        });
+        if let Some(lines) = &self.lines {
+            out["lines"] = lines.clone();
+        }
+        out
     }
 }
 
@@ -367,20 +394,22 @@ struct AfterJob {
     info: CompileInfo,
     compile_path: PathBuf,
     final_pdf: PathBuf,
+    offline: bool,
     today: String,
 }
 
-struct PreviewState {
+pub(crate) struct PreviewState {
     fonts: Arc<FontStore>,
     docs: HashMap<Key, Doc>,
     resting: bool,
     now: Vec<(String, AfterJob)>,
     idle: Vec<(String, AfterJob)>,
     touched: Vec<Request>,
+    cache: build::cache::PreviewCache,
 }
 
 impl PreviewState {
-    fn new(fonts: Arc<FontStore>) -> Self {
+    pub(crate) fn new(fonts: Arc<FontStore>) -> Self {
         Self {
             fonts,
             docs: HashMap::new(),
@@ -388,6 +417,7 @@ impl PreviewState {
             now: Vec::new(),
             idle: Vec::new(),
             touched: Vec::new(),
+            cache: build::cache::PreviewCache::new(),
         }
     }
 
@@ -402,6 +432,7 @@ impl PreviewState {
 
     fn rest(&mut self) {
         self.docs.clear();
+        self.cache.clear();
         comemo::evict(0);
         self.resting = true;
     }
@@ -490,9 +521,9 @@ fn compile_main(info: &CompileInfo) -> Option<PathBuf> {
 /// Port of `TypstBackend.next_step` / `TypstNotesBackend.next_step`.
 fn next_step(info: &CompileInfo) -> String {
     if info.backend_name == "typst-notes" {
-        return format!(
-            "octavo build {} --to typst-notes --compile (it typesets the slides first and lays the notes under them)",
-            info.doc_name
+        return build::tr_text(
+            "octavo build {name} --to typst-notes --compile (it typesets the slides first and lays the notes under them)",
+            &[("name", json!(info.doc_name))],
         );
     }
     if info.standalone {
@@ -504,9 +535,13 @@ fn next_step(info: &CompileInfo) -> String {
         )
     } else {
         format!(
-            "cd {} && typst compile --root {} main.typ   (main.typ lives beside the manuscript)",
+            "cd {} && typst compile --root {} main.typ   {}",
             info.out_dir.display(),
-            info.root_arg
+            info.root_arg,
+            build::tr_text(
+                "({name} lives beside the manuscript)",
+                &[("name", json!("main.typ"))],
+            )
         )
     }
 }
@@ -596,6 +631,7 @@ fn compile_notes_prereq(
     state: &mut PreviewState,
     info: &CompileInfo,
     path: &Path,
+    opts: BuildOpts,
     report: &mut Vec<String>,
     today: &str,
 ) -> Result<Result<Vec<String>, String>, BuildRefused> {
@@ -608,6 +644,7 @@ fn compile_notes_prereq(
         false,
         true,
         false,
+        opts,
         today,
     )?;
 
@@ -624,7 +661,11 @@ fn compile_notes_prereq(
         let start = r.report.len().saturating_sub(12);
         let tail = r.report[start..].join("\n");
         return Ok(Err(format!(
-            "the slides could not be typeset, so the script has no pictures:\n{tail}"
+            "{}\n{tail}",
+            build::tr_text(
+                "the slides could not be typeset, so the script has no pictures:",
+                &[],
+            )
         )));
     }
 
@@ -657,7 +698,11 @@ fn compile_notes_prereq(
             .rev()
             .collect();
         return Ok(Err(format!(
-            "could not read where the notes are in the slides (typst eval needs Typst 0.15):\n{tail}"
+            "{}\n{tail}",
+            build::tr_text(
+                "could not read where the notes are in the slides (typst eval needs Typst 0.15):",
+                &[],
+            )
         )));
     }
 
@@ -694,18 +739,21 @@ fn compile_notes_prereq(
     let notes_path = info.out_dir.join(format!("{}.notes.json", info.doc_name));
     let _ = fs::write(&notes_path, format_notes_json(count, &pages));
 
-    let n_str = count.map_or_else(|| "None".to_string(), |n| n.to_string());
-    let word = if count == Some(1) { "slide" } else { "slides" };
-    report.push(format!(
-        "[script] {n_str} {word} from {}",
-        info.cfg.rel(&deck_pdf)
+    let n_val = match count {
+        Some(n) => json!(n),
+        None => Value::Null,
+    };
+    report.push(build::tr_tagged(
+        "script",
+        "{n} {n|slide|slides} from {deck}",
+        &[("n", n_val), ("deck", json!(info.cfg.rel(&deck_pdf)))],
     ));
     Ok(Ok(typst_compile_cmd(info, path)))
 }
 
 /// Port of `octavo/build.py::_build_one` (build + compile / schedule after-typeset).
 #[allow(clippy::too_many_arguments)]
-fn build_and_compile_one(
+pub(crate) fn build_and_compile_one(
     state: &mut PreviewState,
     base_cfg: &Config,
     doc: &Document,
@@ -713,10 +761,21 @@ fn build_and_compile_one(
     appendix: bool,
     do_compile: bool,
     preview_mode: bool,
+    opts: BuildOpts,
     today: &str,
 ) -> Result<PreviewResult, BuildRefused> {
+    let started = Instant::now();
     let prep = build::build_typst_doc(
-        base_cfg, doc, target, appendix, false, true, false, today,
+        base_cfg,
+        doc,
+        target,
+        appendix,
+        opts.anonymous,
+        opts.citations,
+        opts.offline,
+        today,
+        preview_mode,
+        Some(&mut state.cache),
     )?;
     let mut res = PreviewResult {
         doc: doc.name.clone(),
@@ -724,22 +783,27 @@ fn build_and_compile_one(
         ok: prep.ok,
         outputs: prep.outputs,
         compiled: None,
+        lines: None,
         report: prep.report,
     };
     if !res.ok || !do_compile {
         return Ok(res);
     }
-    let Some(info) = prep.info else {
+    let Some(mut info) = prep.info else {
         return Ok(res);
     };
 
     let mut compile_path = info.out_path.clone();
     let mut cmd: Option<Vec<String>> = if info.backend_name == "typst-notes" {
-        match compile_notes_prereq(state, &info, &compile_path, &mut res.report, today)? {
+        match compile_notes_prereq(state, &info, &compile_path, opts, &mut res.report, today)? {
             Ok(c) => Some(c),
             Err(err) => {
                 res.ok = false;
-                res.report.push(format!("[typeset] failed:\n{err}"));
+                res.report.push(format!(
+                    "{} {}\n{err}",
+                    build::tag("typeset"),
+                    build::tr_text("failed:", &[])
+                ));
                 return Ok(res);
             }
         }
@@ -753,9 +817,10 @@ fn build_and_compile_one(
             cmd = Some(typst_compile_cmd(&info, &compile_path));
         } else {
             cmd = None;
-            res.report.push(format!(
-                "[typeset] this is the main.* arrangement, so --compile does not typeset it ({})",
-                next_step(&info)
+            res.report.push(build::tr_tagged(
+                "typeset",
+                "this is the main.* arrangement, so --compile does not typeset it ({next})",
+                &[("next", json!(next_step(&info)))],
             ));
         }
     }
@@ -764,18 +829,55 @@ fn build_and_compile_one(
         return Ok(res);
     };
 
+    let write_error_linemaps = |info: &mut CompileInfo, typst_output: &str| {
+        build::write_line_map_from_info(info);
+        if !info.standalone && info.doc.appendix.is_some() {
+            let sibling_name = if info.appendix { "body.typ" } else { "appendix.typ" };
+            if typst_output.contains(sibling_name) {
+                build::write_line_map_for_sibling(
+                    base_cfg,
+                    doc,
+                    target,
+                    !info.appendix,
+                    opts.anonymous,
+                    opts.citations,
+                    opts.offline,
+                    today,
+                    preview_mode,
+                );
+            }
+        }
+    };
+
     if preview_mode {
         let watch_pdf = watch_output(&info, &compile_path);
-        let req = build_typst_request(&cmd, &info.out_dir, &watch_pdf)?;
+        let mut req = build_typst_request(&cmd, &info.out_dir, &watch_pdf)?;
+        req.lines = true;
         state.resting = false;
+        let text_done = Instant::now();
         let ans = typeset::compile_in(&mut state.docs, &req, &state.fonts);
+        if std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some() {
+            // どこに時間がかかったか（調べるときだけ）: 文の処理と、Typst の組版
+            eprintln!(
+                "octavo preview times: text {:.1} ms, typeset {:.1} ms",
+                (text_done - started).as_secs_f64() * 1000.0,
+                text_done.elapsed().as_secs_f64() * 1000.0
+            );
+        }
+        res.lines = ans.lines.clone();
         state.touched.push(req);
-        res.report.push(format!("[typeset] {}", cmd.join(" ")));
+        res.report.push(format!("{} {}", build::tag("typeset"), cmd.join(" ")));
         if !ans.ok {
+            write_error_linemaps(&mut info, &ans.output);
             res.ok = false;
-            res.report
-                .push(format!("[typeset] failed:\n{}", compile_failure(&ans.output, 25)));
+            res.report.push(format!(
+                "{} {}\n{}",
+                build::tag("typeset"),
+                build::tr_text("failed:", &[]),
+                compile_failure(&ans.output, 25)
+            ));
         } else {
+            info.linemap = None;
             res.compiled = watch_pdf.exists().then_some(watch_pdf);
             let final_pdf = compiled_pdf(&info, &compile_path);
             let key = compile_path.to_string_lossy().into_owned();
@@ -786,6 +888,7 @@ fn build_and_compile_one(
                     info,
                     compile_path,
                     final_pdf,
+                    offline: opts.offline,
                     today: today.to_string(),
                 },
                 true,
@@ -793,17 +896,23 @@ fn build_and_compile_one(
         }
     } else {
         // Synchronous `_typeset`
-        res.report.push(format!("[typeset] {}", cmd.join(" ")));
+        res.report.push(format!("{} {}", build::tag("typeset"), cmd.join(" ")));
         let final_pdf = compiled_pdf(&info, &compile_path);
         let req = build_typst_request(&cmd, &info.out_dir, &final_pdf)?;
         state.resting = false;
         let ans = typeset::compile_in(&mut state.docs, &req, &state.fonts);
         if !ans.ok {
+            write_error_linemaps(&mut info, &ans.output);
             res.ok = false;
-            res.report
-                .push(format!("[typeset] failed:\n{}", compile_failure(&ans.output, 25)));
+            res.report.push(format!(
+                "{} {}\n{}",
+                build::tag("typeset"),
+                build::tr_text("failed:", &[]),
+                compile_failure(&ans.output, 25)
+            ));
             return Ok(res);
         }
+        info.linemap = None;
         res.compiled = final_pdf.exists().then_some(final_pdf.clone());
         let shown = res
             .compiled
@@ -811,16 +920,21 @@ fn build_and_compile_one(
             .unwrap_or(&info.out_dir)
             .display()
             .to_string();
-        res.report.push(format!("[typeset] made {shown}"));
+        res.report.push(build::tr_tagged(
+            "typeset",
+            "made {path}",
+            &[("path", json!(shown))],
+        ));
         after_typeset(
             state,
             &info,
             &compile_path,
             Some(&final_pdf),
             false,
+            opts.offline,
             today,
             Some(&mut res),
-        );
+        )?;
     }
 
     Ok(res)
@@ -866,7 +980,9 @@ fn split_appendix(
     let ans = typeset::compile_in(&mut state.docs, &req, &state.fonts);
     if !ans.ok {
         report.push(format!(
-            "[appendix] typst failed:\n{}",
+            "{} {}\n{}",
+            build::tag("appendix"),
+            build::tr_text("typst failed:", &[]),
             compile_failure(&ans.output, 15)
         ));
         return;
@@ -887,9 +1003,11 @@ fn split_appendix(
         .and_then(|v| v.get("page"))
         .and_then(Value::as_u64);
     let (Some(first), Some(last)) = (first, last) else {
-        report.push(
-            "[appendix] could not find where the appendix starts, so it stays in the same PDF (a templates/typst/crossref.typ of your own may need updating)".to_string(),
-        );
+        report.push(build::tr_tagged(
+            "appendix",
+            "could not find where the appendix starts, so it stays in the same PDF (a templates/typst/crossref.typ of your own may need updating)",
+            &[],
+        ));
         return;
     };
     if first <= 1 || first > last {
@@ -920,12 +1038,18 @@ fn split_appendix(
     };
     let exp_ans = typeset::compile_in(&mut state.docs, &export_req, &state.fonts);
     if !exp_ans.ok {
-        report.push(format!("[appendix] typst failed:\n{}", exp_ans.output));
+        report.push(format!(
+            "{} {}\n{}",
+            build::tag("appendix"),
+            build::tr_text("typst failed:", &[]),
+            exp_ans.output
+        ));
         return;
     }
-    report.push(format!(
-        "[appendix] the appendix is a PDF of its own: {}",
-        dest.display()
+    report.push(build::tr_tagged(
+        "appendix",
+        "the appendix is a PDF of its own: {path}",
+        &[("path", json!(dest.display().to_string()))],
     ));
 }
 
@@ -954,8 +1078,10 @@ fn slides_after_compile(
         return;
     };
     for title in &out.done {
-        report.push(format!(
-            "[slides] the slide \"{title}\" did not fit, so it goes on over a slide titled \"{title}{cont}\" (add a \\newslide to choose where it breaks)"
+        report.push(build::tr_tagged(
+            "slides",
+            "the slide \"{title}\" did not fit, so it goes on over a slide titled \"{title}{cont}\" (add a \\newslide to choose where it breaks)",
+            &[("title", json!(title)), ("cont", json!(cont))],
         ));
     }
     let left = match out.left {
@@ -977,16 +1103,24 @@ fn slides_after_compile(
         }
     };
     for (title, page, pages) in left {
-        let msg = if !title.is_empty() {
-            format!(
-                "the slide \"{title}\" (page {page}) did not fit and runs over {pages} pages — split it with \\newslide, or shorten it"
+        let line = if !title.is_empty() {
+            build::tr_tagged(
+                "slides",
+                "the slide \"{title}\" (page {page}) did not fit and runs over {n} pages — split it with \\newslide, or shorten it",
+                &[
+                    ("title", json!(title)),
+                    ("page", json!(page)),
+                    ("n", json!(pages)),
+                ],
             )
         } else {
-            format!(
-                "the untitled slide on page {page} did not fit and runs over {pages} pages — split it with \\newslide, or shorten it"
+            build::tr_tagged(
+                "slides",
+                "the untitled slide on page {page} did not fit and runs over {n} pages — split it with \\newslide, or shorten it",
+                &[("page", json!(page)), ("n", json!(pages))],
             )
         };
-        report.push(format!("[slides] {msg}"));
+        report.push(line);
     }
 }
 
@@ -995,14 +1129,17 @@ fn build_reference_sheet(
     state: &mut PreviewState,
     info: &CompileInfo,
     deck_path: &Path,
+    offline: bool,
     today: &str,
-) -> Option<PreviewResult> {
+) -> Result<Option<PreviewResult>, BuildRefused> {
     let deck_stem = deck_path
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
     let stem = format!("{deck_stem}-references");
-    let parent = deck_path.parent()?.to_path_buf();
+    let Some(parent) = deck_path.parent().map(Path::to_path_buf) else {
+        return Ok(None);
+    };
 
     let sheet_req = json!({
         "stage": "sheet",
@@ -1013,11 +1150,13 @@ fn build_reference_sheet(
         "nocite": info.nocite_block,
     });
     let sheet_ans = deck::deck(&sheet_req);
-    let md_text = sheet_ans.get("text").and_then(Value::as_str)?;
+    let Some(md_text) = sheet_ans.get("text").and_then(Value::as_str) else {
+        return Ok(None);
+    };
 
     let src = parent.join(format!("{stem}.md"));
     if fs::write(&src, md_text).is_err() {
-        return None;
+        return Ok(None);
     }
 
     let mut meta = Map::new();
@@ -1026,6 +1165,7 @@ fn build_reference_sheet(
     {
         meta.insert("lang".to_string(), lang.clone());
     }
+    let sheet_typ = parent.join(format!("{stem}.typ"));
     let sheet_doc = Document {
         name: stem,
         src: src.clone(),
@@ -1042,6 +1182,11 @@ fn build_reference_sheet(
         lang: None,
     };
 
+    let sheet_opts = BuildOpts {
+        anonymous: false,
+        citations: true,
+        offline,
+    };
     let res = build_and_compile_one(
         state,
         &info.cfg,
@@ -1050,23 +1195,26 @@ fn build_reference_sheet(
         false,
         true,
         false,
+        sheet_opts,
         today,
-    )
-    .ok();
+    );
     let _ = fs::remove_file(&src);
-    res
+    crate::linemap::remove_sidecar(&sheet_typ);
+    res.map(Some)
 }
 
 /// Port of `octavo/build.py::_after_typeset`.
+#[allow(clippy::too_many_arguments)]
 fn after_typeset(
     state: &mut PreviewState,
     info: &CompileInfo,
     compile_path: &Path,
     final_pdf: Option<&Path>,
     preview_mode: bool,
+    offline: bool,
     today: &str,
     mut res: Option<&mut PreviewResult>,
-) {
+) -> Result<(), BuildRefused> {
     let mut dummy_report = Vec::new();
     let report = match res.as_deref_mut() {
         Some(r) => &mut r.report,
@@ -1090,11 +1238,13 @@ fn after_typeset(
         && info.cites
         && info.use_citeproc
     {
-        if let Some(sheet) = build_reference_sheet(state, info, compile_path, today)
+        if let Some(sheet) = build_reference_sheet(state, info, compile_path, offline, today)?
             && let Some(r) = res.as_deref_mut()
         {
+            let typeset_tag = build::tag("typeset");
+            let stopped_tag = build::tag("stopped");
             for line in sheet.report {
-                if line.starts_with("[typeset]") || line.starts_with("[stopped]") {
+                if line.starts_with(&typeset_tag) || line.starts_with(&stopped_tag) {
                     r.report.push(line);
                 }
             }
@@ -1109,7 +1259,7 @@ fn after_typeset(
             .file_stem()
             .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or_default();
-        for ext in [".pdf", ".typ"] {
+        for ext in [".pdf", ".typ", ".typ.octavo-lines.json"] {
             let _ = fs::remove_file(compile_path.with_file_name(format!("{stem}-references{ext}")));
         }
     }
@@ -1134,6 +1284,7 @@ fn after_typeset(
             r.outputs.push(named);
         }
     }
+    Ok(())
 }
 
 /// Port of `octavo/build.py::run` for one document and one target.
@@ -1144,8 +1295,10 @@ fn run_one_target(
     target: &str,
     today: &str,
 ) -> Result<Vec<PreviewResult>, BuildRefused> {
+    let timing = std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some();
+    let t_target0 = timing.then(Instant::now);
     let backend = config::backend_attrs(target).ok_or(BuildRefused("unknown backend"))?;
-    let parts = if doc.sessions && doc.part.is_none() {
+    let parts = if backend.is_slides && doc.sessions && doc.part.is_none() {
         Some(
             base_cfg
                 .parts(doc)
@@ -1154,6 +1307,7 @@ fn run_one_target(
     } else {
         None
     };
+    let t_parts = timing.then(Instant::now);
     let with_appendix = doc.appendix.is_some() && doc.profile == "paper";
     let mut results = Vec::new();
 
@@ -1172,8 +1326,11 @@ fn run_one_target(
                 ok: false,
                 outputs: Vec::new(),
                 compiled: None,
-                report: vec![format!(
-                    "[stopped] {src_name} has no `#` headings, so the slides cannot be split by session"
+                lines: None,
+                report: vec![build::tr_tagged(
+                    "stopped",
+                    "{file} has no `#` headings, so the slides cannot be split by session",
+                    &[("file", json!(src_name))],
                 )],
             });
         }
@@ -1198,8 +1355,11 @@ fn run_one_target(
                     ok: true,
                     outputs: Vec::new(),
                     compiled: None,
-                    report: vec![format!(
-                        "[split] session {key} has nothing marked .{mark}, so it gets no slides"
+                    lines: None,
+                    report: vec![build::tr_tagged(
+                        "split",
+                        "session {key} has nothing marked .{mark}, so it gets no slides",
+                        &[("key", json!(key)), ("mark", json!(mark))],
                     )],
                 });
                 continue;
@@ -1211,15 +1371,26 @@ fn run_one_target(
                     ok: true,
                     outputs: Vec::new(),
                     compiled: None,
-                    report: vec![format!(
-                        "[split] session {key} has nothing in it yet, so it gets no slides"
+                    lines: None,
+                    report: vec![build::tr_tagged(
+                        "split",
+                        "session {key} has nothing in it yet, so it gets no slides",
+                        &[("key", json!(key))],
                     )],
                 });
                 continue;
             }
             built.push(part.name.clone());
             results.push(build_and_compile_one(
-                state, base_cfg, &part, target, false, true, true, today,
+                state,
+                base_cfg,
+                &part,
+                target,
+                false,
+                true,
+                true,
+                BuildOpts::default(),
+                today,
             )?);
         }
 
@@ -1227,28 +1398,54 @@ fn run_one_target(
         if !gone.is_empty()
             && let Some(last) = results.last_mut()
         {
-            let word = if gone.len() == 1 { "file" } else { "files" };
-            last.report.push(format!(
-                "[split] removed {} old session {word} that no longer match the notes: {}",
-                gone.len(),
-                gone.join(", ")
+            last.report.push(build::tr_tagged(
+                "split",
+                "removed {n} old session {n|file|files} that no longer match the notes: {files}",
+                &[("n", json!(gone.len())), ("files", json!(gone.join(", ")))],
             ));
         }
         return Ok(results);
     }
 
-    let doc_cfg = base_cfg
-        .for_document(doc)
-        .map_err(|_| BuildRefused("for_document refused"))?;
-    let defer =
-        with_appendix && doc.profile == "paper" && !build::appendix_apart(&doc_cfg, doc, backend);
+    let defer = if with_appendix && doc.profile == "paper" {
+        let doc_cfg = base_cfg
+            .for_document(doc)
+            .map_err(|_| BuildRefused("for_document refused"))?;
+        !build::appendix_apart(&doc_cfg, doc, backend)
+    } else {
+        false
+    };
+    if let (Some(t0), Some(tp)) = (t_target0, t_parts) {
+        let now = Instant::now();
+        eprintln!(
+            "octavo target times: parts {:.2} ms, for_doc {:.2} ms",
+            (tp - t0).as_secs_f64() * 1000.0,
+            (now - tp).as_secs_f64() * 1000.0,
+        );
+    }
 
     results.push(build_and_compile_one(
-        state, base_cfg, doc, target, false, !defer, true, today,
+        state,
+        base_cfg,
+        doc,
+        target,
+        false,
+        !defer,
+        true,
+        BuildOpts::default(),
+        today,
     )?);
     if with_appendix {
         results.push(build_and_compile_one(
-            state, base_cfg, doc, target, true, true, true, today,
+            state,
+            base_cfg,
+            doc,
+            target,
+            true,
+            true,
+            true,
+            BuildOpts::default(),
+            today,
         )?);
     }
     Ok(results)
@@ -1402,16 +1599,40 @@ fn try_native(
     config_path: Option<&Path>,
     req: &Value,
 ) -> Option<Vec<PreviewResult>> {
+    state.cache.begin_request();
+    let res = try_native_inner(state, config_path, req);
+    state.cache.end_request();
+    res
+}
+
+fn try_native_inner(
+    state: &mut PreviewState,
+    config_path: Option<&Path>,
+    req: &Value,
+) -> Option<Vec<PreviewResult>> {
+    let timing = std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some();
+    let t0 = timing.then(Instant::now);
     let doc_name = req.get("doc").and_then(Value::as_str)?;
     let target = req.get("to").and_then(Value::as_str)?;
     if !build::DECK_BACKENDS.contains(&target) {
         return None;
     }
-    let base_cfg = config::load(config_path).ok()?;
+    let base_cfg = state.cache.load_config(config_path).ok()?;
+    let t_cfg = timing.then(Instant::now);
     if diagrams_stale(&base_cfg) || tables_need_work(&base_cfg) {
         return None;
     }
-    let doc = base_cfg.document(doc_name).ok()?;
+    let t_stale = timing.then(Instant::now);
+    let doc = state.cache.document(&base_cfg, doc_name).ok()?;
+    let t_doc = timing.then(Instant::now);
+    if let (Some(t0), Some(t_cfg), Some(t_stale), Some(t_doc)) = (t0, t_cfg, t_stale, t_doc) {
+        eprintln!(
+            "octavo req times: cfg_load {:.2} ms, stale {:.2} ms, doc_lookup {:.2} ms",
+            (t_cfg - t0).as_secs_f64() * 1000.0,
+            (t_stale - t_cfg).as_secs_f64() * 1000.0,
+            (t_doc - t_stale).as_secs_f64() * 1000.0,
+        );
+    }
     let today = chrono::Local::now().format("%Y-%m-%d").to_string();
     let saved_now = state.now.len();
     let saved_touched = state.touched.len();
@@ -1476,12 +1697,13 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
                     && last_busy.elapsed() >= Duration::from_secs_f64(IDLE_SECS)
                 {
                     let (_, job) = state.idle.remove(0);
-                    after_typeset(
+                    let _ = after_typeset(
                         &mut state,
                         &job.info,
                         &job.compile_path,
                         Some(&job.final_pdf),
                         true,
+                        job.offline,
                         &job.today,
                         None,
                     );
@@ -1500,10 +1722,13 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
             break;
         }
 
+        let timing = std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some();
+        let req_start = timing.then(Instant::now);
         let rid = req.get("id").cloned().unwrap_or(Value::Null);
         state.touched.clear();
 
         if let Some(results) = try_native(&mut state, config_path.as_deref(), &req) {
+            let t_before_send = timing.then(Instant::now);
             let all_ok = results.iter().all(|r| r.ok);
             let serialized: Vec<Value> = results.iter().map(PreviewResult::to_json).collect();
             send_json(
@@ -1514,15 +1739,24 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
                     "results": serialized,
                 }),
             );
+            if let (Some(rs), Some(bs)) = (req_start, t_before_send) {
+                let now = Instant::now();
+                eprintln!(
+                    "octavo serve times: total {:.2} ms (send {:.2} ms)",
+                    (now - rs).as_secs_f64() * 1000.0,
+                    (now - bs).as_secs_f64() * 1000.0,
+                );
+            }
 
             let jobs = std::mem::take(&mut state.now);
             for (_, job) in jobs {
-                after_typeset(
+                let _ = after_typeset(
                     &mut state,
                     &job.info,
                     &job.compile_path,
                     Some(&job.final_pdf),
                     true,
+                    job.offline,
                     &job.today,
                     None,
                 );
@@ -1540,6 +1774,7 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
                                     "event": "updated",
                                     "id": rid,
                                     "compiled": compiled.to_string_lossy(),
+                                    "lines": ans.lines,
                                 }),
                             );
                         }
@@ -1760,12 +1995,13 @@ mod tests {
         assert!(compiled.ends_with("note.preview.pdf"));
         assert!(compiled.is_file());
         for (_, job) in std::mem::take(&mut state.now) {
-            after_typeset(
+            let _ = after_typeset(
                 &mut state,
                 &job.info,
                 &job.compile_path,
                 Some(&job.final_pdf),
                 true,
+                job.offline,
                 &job.today,
                 None,
             );

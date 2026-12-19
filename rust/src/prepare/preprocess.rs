@@ -396,6 +396,43 @@ pub(crate) fn content_escape(s: &str) -> String {
     typst_escape(s).replace('[', "\\[").replace(']', "\\]")
 }
 
+/// A caption starting with line mark(s) (`` `/*o:N*/`{=typst} `` and/or `` `/*ol:N*/`{=typst} ``):
+/// the marks as Typst comments, and the remaining caption text.
+fn take_line_mark(mut alt: &str) -> (String, &str) {
+    let mut marks = String::new();
+    loop {
+        let prefix = if alt.starts_with("`/*ol:") {
+            Some(("`/*ol:", "/*ol:"))
+        } else if alt.starts_with("`/*o:") {
+            Some(("`/*o:", "/*o:"))
+        } else {
+            None
+        };
+        let Some((open, typ_open)) = prefix else { break };
+        let rest = &alt[open.len()..];
+        if let Some(end) = rest.find("*/`{=typst}")
+            && !rest[..end].is_empty()
+            && rest[..end].bytes().all(|b| b.is_ascii_digit())
+        {
+            marks.push_str(typ_open);
+            marks.push_str(&rest[..end]);
+            marks.push_str("*/");
+            alt = &rest[end + "*/`{=typst}".len()..];
+            continue;
+        }
+        break;
+    }
+    (marks, alt)
+}
+
+/// Put the line mark before the figure's image call (nothing if there is no mark).
+fn with_mark(mark: &str, typst: String) -> String {
+    if mark.is_empty() {
+        return typst;
+    }
+    typst.replacen("image(\"", &format!("{mark}image(\""), 1)
+}
+
 fn fitted_figure(rel: &str, cap: &str, tail: &str) -> String {
     let c = typst_escape(cap);
     format!(
@@ -501,7 +538,7 @@ fn fmt_figure(
             .filter(|l| !l.is_empty())
             .map(str::to_string)
             .or_else(|| {
-                let s: String = alt.chars().take(30).collect();
+                let s: String = take_line_mark(alt).1.chars().take(30).collect();
                 (!s.is_empty()).then_some(s)
             })
             .unwrap_or_else(|| "-".to_string());
@@ -516,6 +553,8 @@ fn fmt_figure(
 
     // TypstSlidesBackend.fmt_figure (used by typst-slides, typst-slides-handout, typst-notes, typst-poster).
     let rel = ctx.figure_target(path_arg, backend, cfg);
+    // the preview's line mark (`syncmarks`) goes before the image call, not into the caption's text
+    let (mark, alt) = take_line_mark(alt);
     let stripped = FOOTNOTE_REF.replace_all(alt, "");
     let cap = py_split_ws(&stripped).join(" ");
     let display_label = label
@@ -538,31 +577,31 @@ fn fmt_figure(
     let fig_box = backend.figure_box.as_deref().unwrap_or("height: 1fr");
     if note && fig_box == "height: 1fr" {
         if cap.is_empty() && label.is_none_or(str::is_empty) {
-            return format!(
+            return with_mark(&mark, format!(
                 "\n```{{=typst}}\n#block(width: 100%, height: h, align(center + horizon,\n  image(\"{rel}\", width: 100%, height: 100%, fit: \"contain\")))\n```\n"
-            );
+            ));
         }
-        return format!(
+        return with_mark(&mark, format!(
             "\n```{{=typst}}\n#block(width: 100%, height: h, {})\n```\n",
             fitted_figure(&rel, &cap, &tail)
-        );
+        ));
     }
     let img = format!(
         "block(width: 100%, {fig_box}, align(center + horizon,\n  image(\"{rel}\", width: 100%, height: 100%, fit: \"contain\")))"
     );
     if cap.is_empty() && label.is_none_or(str::is_empty) {
-        return format!("\n```{{=typst}}\n#{img}\n```\n");
+        return with_mark(&mark, format!("\n```{{=typst}}\n#{img}\n```\n"));
     }
     if fig_box == "height: 1fr" {
-        return format!(
+        return with_mark(&mark, format!(
             "\n```{{=typst}}\n#block(width: 100%, height: 1fr, {})\n```\n",
             fitted_figure(&rel, &cap, &tail)
-        );
+        ));
     }
-    format!(
+    with_mark(&mark, format!(
         "\n```{{=typst}}\n#figure(\n  {img},\n  caption: [{}],\n){tail}\n```\n",
         typst_escape(&cap)
-    )
+    ))
 }
 
 fn fmt_figure_note(part: &str, kind: &str, backend: &BackendCfg) -> String {
@@ -860,7 +899,9 @@ fn apply_crossrefs(
     let mut appendix_started = ctx.appendix;
     for (i, line) in lines_outside_code(&body) {
         let s = py_strip(&line);
-        if let Some(m) = IMAGE.captures(s) {
+        if s.starts_with("![")
+            && let Some(m) = IMAGE.captures(s)
+        {
             let lab = label_in(m.name("attr").map(|a| a.as_str()), Some("fig"));
             lines[i] = fmt_figure(&m, lab.as_deref(), noted.contains(&i), backend, cfg, ctx);
             continue;
@@ -875,8 +916,10 @@ fn apply_crossrefs(
             lines[i] = fmt_external_table(name, cap, lab, backend, cfg, ctx);
             continue;
         }
-        if let Some(h) = HEADING.captures(&line)
-            && !appendix_started
+        if !appendix_started
+            && line.starts_with('#')
+            && line.contains(".appendix")
+            && let Some(h) = HEADING.captures(&line)
             && appendix_heading(h.name("attr").map(|a| a.as_str()))
         {
             appendix_started = true;
@@ -1167,7 +1210,7 @@ pub fn preprocess(req: &Value) -> Value {
     );
     if backend.is_slides && cfg.slide_deeper_headings == "slide" {
         let level = ctx.slide_level.filter(|&l| l != 0).unwrap_or_else(|| {
-            let (masked, _) = values::mask_code(&body);
+            let masked = values::mask_fences_only(&body);
             md::deck_slide_level(&masked)
         });
         body = md::deeper_headings_to_slides(&body, level);
@@ -1269,8 +1312,11 @@ pub fn session(req: &Value) -> Value {
     };
     let keep: HashSet<&str> = ctx.keep_classes.iter().map(String::as_str).collect();
     let prepared = |text: &str| {
-        let (_, body) = md::split_front_matter(text);
-        let mut body = md::drop_math_macros(&md::drop_references(&body));
+        let body = match md::front_matter_end(text) {
+            Some(end) => &text[end..],
+            None => text,
+        };
+        let mut body = md::drop_math_macros(&md::drop_references(body));
         if ctx.abstract_opt {
             body = md::split_abstract(&body).1;
         }
@@ -1304,8 +1350,11 @@ pub fn session(req: &Value) -> Value {
     if s["fixes_numbers"].as_bool().unwrap_or(false) {
         // the deck's numbers are the handout's
         raw = crossref::autolabel(&raw, Some(&ctx.envs));
-        let (_, body) = md::split_front_matter(&whole);
-        let body = crossref::autolabel(&md::drop_math_macros(&md::drop_references(&body)), Some(&ctx.envs));
+        let body = match md::front_matter_end(&whole) {
+            Some(end) => &whole[end..],
+            None => whole.as_str(),
+        };
+        let body = crossref::autolabel(&md::drop_math_macros(&md::drop_references(body)), Some(&ctx.envs));
         let mut hk: HashSet<&str> = ["print", "doc", "typst", "pdf", doc.profile.as_str()].into();
         if ctx.anonymous {
             hk.insert("anonymous");
@@ -1324,7 +1373,7 @@ pub fn session(req: &Value) -> Value {
     let mut slide_level = if backend.is_slides { cfg_level } else { None };
     if let Some(part) = &doc.part {
         // the slide level is found over the whole notes, before they are cut into sessions
-        slide_level = Some(cfg_level.unwrap_or_else(|| md::lecture_slide_level(&values::mask_code(&raw).0)));
+        slide_level = Some(cfg_level.unwrap_or_else(|| md::lecture_slide_level(&values::mask_fences_only(&raw))));
         let Some(cut) = md::section_part(&raw, part) else {
             let m = Msg::new(
                 Some("stopped"),

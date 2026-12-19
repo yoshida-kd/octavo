@@ -23,6 +23,10 @@ zotero_collection = "none"
 #   octavo csl get apa       取ってくる（https://www.zotero.org/styles で ID を探す）
 # 別名も使える: apa / chicago / ieee / mla / nature / …
 csl = "chicago-author-date"
+# ハイフンでつないだ名の略し方: "first"（Chung-An -> C.。中国語・韓国語のローマ字の名は、
+# 1つの名の音節をハイフンでつなぐ）| "style"（CSL のとおり。Jean-Paul -> J.-P.）
+# hyphenated_initials = "first"
+# hyphenated_initials_by_entry = { sartre1943 = "style" }   # 文献のキーごと
 
 # ================================================================
 # 言語

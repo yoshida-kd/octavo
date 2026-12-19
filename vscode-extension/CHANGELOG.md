@@ -3,6 +3,100 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.8.4
+
+- **The PDF viewer looks like Refolio's.** The bar above the PDF is gone: its buttons are in the
+  editor's title bar (thumbnails, back / forward, follow the cursor, zoom, bookmarks) and the page
+  and zoom are in the status bar, where clicking them goes to a page or picks a zoom. Nothing above
+  the PDF moves on a save any more; a rebuild that takes longer than 0.3 s shows a mark in the
+  status bar.
+- **A long handout previews faster.** Finding where each line was typeset (for following the
+  cursor) took longer than laying out the pages, and the text work before typesetting redid what had
+  not changed; a 61-page handout now shows a save in about 0.09 s instead of 0.2 s, a deck in 0.025 s,
+  with the same output.
+- **The sidebar, tidied.** Top to bottom: **Analysis**, **Manuscripts**, **Literature**, **Project
+  Settings**, **Environment**. **Tools** became **Environment** with three items: **Check the
+  Environment** opens in place — each tool with ✓ or ⚠, and a button beside what is missing (fetch
+  pandoc, Quarto, uv, update the octavo command, or update the environment), the full report one
+  click further —, **Update the Environment** (was Install or Update the Tools) and **Update the
+  Project** (was Bring This Project Up to Date). Setting up the analysis environment moved to
+  **Analysis**, Check before submitting to **Manuscripts**, and the duplicate Run the analysis is
+  gone. **Project Settings** (was Settings) is grouped by what each setting affects — manuscripts,
+  citations, PDF, slides, poster, limits, writing, AI — and says that a manuscript's own settings
+  win; the Zotero settings moved to **Literature**. The config keys and commands are unchanged.
+- **Less terminal still.** **Set up** on Linux and macOS runs in the background: the password for
+  `sudo` is asked in a masked box at the top of VS Code (passed only to sudo, never kept), progress in
+  the corner, details in the output panel (Windows and WSL windows still use a terminal). Updating
+  the `octavo` command, **Watch** and the Typst file preview no longer open a terminal either: the
+  watches run in the background, report in the output panel and the Problems view, and the status
+  bar's "watching" stops them. The Typst file preview no longer needs the Typst command.
+- **Quarto when the analysis needs it.** Running an analysis without Quarto offers to fetch it
+  (Quarto 1.10.18 into `~/.local`, no administrator rights; `octavo tool-get quarto` in a terminal).
+- **Typst errors at the manuscript's line.** An error in a build points at the line of your
+  Markdown (or the appendix) in the Problems view, not at the generated `.typ`.
+- **The wrong folder open.** Opening a manuscript or a `.qmd` while VS Code has a folder above the
+  project open (Run Cell's R then misses renv and `analysis/octavo.R`), a folder inside it, or none,
+  shows one notice offering to open the project folder.
+- **pandoc and the Python part are installed only when needed.** The extension's own octavo makes
+  the PDFs and the preview with nothing else installed, so the first start no longer asks for Set up.
+  Building Word or LaTeX without pandoc offers to fetch it (pandoc 3.11 into `~/.local/bin`; no
+  administrator rights, no terminal); something only the Python part of Octavo does (Word, the
+  analysis, other commands) offers to install it (octavo-kit with uv, the same way). In a terminal:
+  `octavo tool-get pandoc|uv|octavo-kit`. `setup.sh` / `setup.ps1` no longer install pandoc where
+  octavo sets the PDFs itself (`--with-pandoc` / `-WithPandoc` adds it; `--with-tex` too), and
+  `octavo doctor` counts pandoc as optional, as TeX is.
+- **Build, Check and the tool check no longer open a terminal.** The sidebar's Build and Check
+  buttons (and Build / Build all / Doctor / Self-test in the command palette) run in the background
+  with a progress note. The report goes to the Octavo output panel; Check's findings that point at
+  a line of a file (a broken reference, a typed-in number, a template leftover …) appear in the
+  Problems view, red when fatal; a Typst error appears there too, at its place in the generated
+  file. When a build has made a PDF, the note offers to open it. `octavo check --json` gives the
+  same findings to other tools.
+- **The build's report is in your language again.** The reports the extension's own octavo writes
+  (the preview's, and a build's) were in English whatever the display language; they now follow it,
+  word for word as the Python CLI's.
+- **The fonts are fetched when they are missing.** If the computer lacks the fonts Octavo's layouts
+  use (Inter, BIZ UDGothic, BIZ UDMincho), they are downloaded once into your cache folder (about
+  17 MB; no administrator rights), so a PDF is set the same everywhere. Without a network a fallback
+  font is used, as before.
+- **PDFs without Python.** The extension's own octavo now builds the Typst outputs (PDF, slides,
+  handouts, scripts) itself; Python is needed only for the analysis, Word / LaTeX / posters and the
+  other commands.
+- **The preview follows the cursor to the exact place.** The preview now knows on which page and at
+  which height each paragraph, list item, figure and footnote of the manuscript was typeset, and
+  goes there instead of searching the PDF for the line's words (which could land on the same words
+  elsewhere, or miss a figure). The front matter goes to the title page, and a session's first line
+  to its title slide. The PDF itself is unchanged.
+- **Faster with many code spans.** Manuscripts with a great many `` `code` `` spans were converted
+  slowly; they no longer are.
+- **Following the cursor no longer jumps away from blocks the PDF leaves out.** With the cursor in
+  a `::: {.slides-only}` block (or notes, or `.pdf-only` text in the slides column), the preview
+  used to search the PDF for text that is not there and could land on the same words far away
+  (for example the reference list). It now goes to the place just before the block.
+- **Hyphenated given names give one initial.** When the style shortens names to initials (to tell
+  apart two authors with the same family name), Chung-An Chen is now "C. Chen", not "C.-A. Chen".
+  `hyphenated_initials = "style"` keeps the style's way (Jean-Paul -> "J.-P."), and
+  `[hyphenated_initials_by_entry]` sets it per citation key. Existing documents change where such
+  names were shortened.
+- **A lecture's slides cite as its handout does.** A session's deck now tells authors apart with the
+  whole lecture notes' citations, so a citation looks the same on the slides and in the handout.
+- **`octavo bib tidy` numbers its Zotero collections as the handout numbers its sections**: headings
+  that only the slides show are not counted, `first_section` is followed and `{.appendix}` sections
+  are A1, A2, …. Collections Octavo made earlier are renamed, not made again.
+- **`octavo lint` reports a list item indented with a full-width space** (Markdown does not read it as
+  a list item).
+- **Citations are coloured in the editor**, several in one bracket (`[@a; @b, p. 3]`) and bare ones
+  (`@a`) too; cross-references (`@fig-x`) in another colour.
+- **Back and forward in the PDF view.** After following a link (a citation to the references, a
+  cross-reference, a bookmark), Alt+← or the back button in the title bar goes back to where you were, Alt+→ forward
+  again; rebuilding the PDF keeps the history (Refolio's viewer).
+- **Page thumbnails in the PDF view** (a button in the title bar): a strip of small pages at the left; a click jumps there
+  (and Back returns). Ctrl+F searches the whole of a PDF over 100 MB when it has text, and selecting
+  text follows the letters where a line's spacing is uneven (Refolio's viewer).
+- **The preview**: it follows the cursor into a session's slides once they are built, and the handout
+  does not wait for them; a manuscript changed on disk (by an AI assistant) is reloaded in its own
+  tab instead of a second one. The sidebar starts with every section folded.
+
 ## 0.8.3
 
 - **The PDF viewer draws with PDFium.** The preview and Octavo's PDF view use Refolio's new viewer,

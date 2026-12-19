@@ -82,6 +82,7 @@ pub enum Command {
         strict: bool,
         verbose: bool,
         anonymous: bool,
+        json: bool,
     },
     /// `octavo checkbib` (or `check cites`) without `--json`: the text report.
     CheckbibText {
@@ -258,9 +259,9 @@ fn parse_check(args: &[String]) -> Option<Command> {
         }
         return Some(Command::ValuesText { config, unused });
     }
-    // Whole-project `octavo check` (no part). Note Python's `cmd_check` accepts `--json` on the
-    // subparser (shared with `check values|cites|lint`) and ignores it when no part is given.
+    // Whole-project `octavo check` (no part); `--json` gives the items, their places and the text.
     let mut config: Option<PathBuf> = None;
+    let mut json = false;
     let mut strict = false;
     let mut verbose = false;
     let mut anonymous = false;
@@ -277,6 +278,7 @@ fn parse_check(args: &[String]) -> Option<Command> {
             anonymous = true;
             i += 1;
         } else if a == "--json" {
+            json = true;
             i += 1;
         } else if let Some((path, next)) = parse_config_flag(args, i) {
             config = Some(path);
@@ -290,6 +292,7 @@ fn parse_check(args: &[String]) -> Option<Command> {
         strict,
         verbose,
         anonymous,
+        json,
     })
 }
 
@@ -469,7 +472,11 @@ fn write_py_json_str(out: &mut String, s: &str) {
 
 const JA_MESSAGES: &[(&str, &str)] = &[
     ("{id} is a dependent style -> fetching its parent {parent}", "{id} は従属スタイル -> 親の {parent} を取得する"),
-    ("Documents", "文書"),
+    ("Documents", "原稿全般"),
+    ("Citations", "引用"),
+    ("Writing", "書き方"),
+    ("AI", "AI"),
+    ("Zotero", "Zotero"),
     ("[placeholder]", "[仮の値]"),
     ("p value", "p 値"),
     ("sample size", "標本サイズ"),
@@ -479,6 +486,7 @@ const JA_MESSAGES: &[(&str, &str)] = &[
     ("{n} {n|place is|places are} still the template (replace {n|it|them} with your own content and delete the octavo:example {n|mark|marks})", "ひな型のままの箇所 {n} 件（自分の内容に置き換えて octavo:example の印ごと消す）"),
     ("{n} nested list {n|item is|items are} out of line (line a nested item up with its parent's text: 2 spaces under \"- \", 3 under \"1. \")", "入れ子の箇条書きで字下げが揃っていないものが {n} 個ある（子の項目は親の本文の桁に揃える: 「- 」の下なら 2 字、「1. 」の下なら 3 字）"),
     ("too shallow to nest (it becomes a separate list)", "字下げが足りず入れ子にならない（別の箇条書きになる）"),
+    ("a full-width space in the indent (not read as a list item; use half-width spaces)", "字下げに全角の空白がある（箇条書きにならない。半角の空白にする）"),
     ("a different width from the rest of this file", "この原稿のほかの箇所と字下げの幅が違う"),
     ("{n} ::: {n|block is|blocks are} written so that pandoc or octavo will not read {n|it|them} as meant", "::: の囲み {n} 個が、pandoc か octavo に思ったとおりに読まれない書き方になっている"),
     ("not read as a block — put a blank line before the opening :::", "囲みとして読まれない — 開きの ::: の前に空行を入れる"),
@@ -918,6 +926,220 @@ const JA_MESSAGES: &[(&str, &str)] = &[
     ("Stage: lookup needs a Flag: the entry is read only when its Flag matches the text", "Stage: lookup には Flag が要る（Flag が本文に当たったときだけ読まれるので）"),
     ("the Flag misses the Bad example: {text}", "Flag が悪い例に当たらない: {text}"),
     ("the Flag matches the Good example: {text}", "Flag が良い例に当たる: {text}"),
+    (
+        "fetching the fonts the layouts use ({names}); only this once",
+        "レイアウトが使うフォント（{names}）を取得しています（初回だけです）",
+    ),
+    (
+        "the fonts {names} could not be fetched ({why}); a fallback font is used, so the pages may break differently",
+        "フォント {names} を取得できませんでした（{why}）。代わりのフォントで組むので、頁の区切りが変わることがあります",
+    ),
+    ("no answer", "応答なし"),
+    // -- build / prepare / preview report lines (`octavo/build.py`, `octavo/backends/`) --
+    ("[abstract]", "[要旨]"),
+    ("[anonymous]", "[匿名]"),
+    ("[appendix]", "[付録]"),
+    ("[assets]", "[素材]"),
+    ("[bib]", "[書誌]"),
+    ("[CJK]", "[日本語]"),
+    ("[conditional]", "[条件付き]"),
+    ("[crossref]", "[相互参照]"),
+    ("[figure]", "[図]"),
+    ("[layout]", "[体裁]"),
+    ("[length]", "[分量]"),
+    ("[script]", "[台本]"),
+    ("[select]", "[抜き出し]"),
+    ("[settings]", "[設定]"),
+    ("[slides]", "[スライド]"),
+    ("[split]", "[分割]"),
+    ("[stopped]", "[中止]"),
+    ("[table]", "[表]"),
+    ("[typeset]", "[組版]"),
+    ("[wrote]", "[書いた]"),
+    ("cannot read {file}: {why}", "{file} を読めない: {why}"),
+    (
+        "{path} is missing (octavo analysis run, or write {csv} and octavo build)",
+        "{path} がない（octavo analysis run か、{csv} を書いて octavo build）",
+    ),
+    (
+        "\\poscite{{{key}}}: no such key in the .bib",
+        "\\poscite{{{key}}}: .bib にキーがない",
+    ),
+    (
+        "only the parts marked .{mark} ({key}: marked)",
+        ".{mark} の印の所だけ（{key}: marked）",
+    ),
+    ("the label {label} is used twice", "ラベル {label} が2回使われている"),
+    (
+        "line {n}: ::: {.figure-note} is not right after a figure or table, so it is set as a plain paragraph",
+        "{n} 行目: ::: {.figure-note} が図表のすぐ後にないので、ふつうの段落として組む",
+    ),
+    (
+        "{file} has no session {part} (the `#` heading is gone, or its {#id} changed)",
+        "{file} に「{part}」の回がない（`#` 見出しが消えたか、{#id} が変わった）",
+    ),
+    ("building only session {part} of {file}", "{file} の {part} 回だけを組む"),
+    (
+        "dropped {n} {n|block that does|blocks that do} not belong in this output",
+        "用途に合わないブロック {n} 個を落とした",
+    ),
+    (
+        "not in the .bib, shown as \"key?\" (the PDF is made anyway; octavo check cites lists them): {keys}",
+        ".bib に無い文献は「キー?」と出した（PDF は作った。octavo check cites が一覧にする）: {keys}",
+    ),
+    (
+        "{n} {n|note|notes} under the slides of {deck}",
+        "{deck} のスライドの下にノート {n} 個",
+    ),
+    (
+        "no such {n|label|labels}: {names} (written as ??)",
+        "存在しないラベル: {names}（?? と書いた）",
+    ),
+    ("substituted {n}", "{n} 個を差し込んだ"),
+    (
+        "{name} is not in {dir}/ (left as it is)",
+        "{name} が {dir}/ にない（そのまま残した）",
+    ),
+    (
+        "nothing to restate for {names} (no block with that label)",
+        "{names} は再掲できない（そのラベルのブロックがない）",
+    ),
+    (
+        "no {file} beside the manuscript — add it with: {cmd}",
+        "原稿の隣に {file} がない。足すなら: {cmd}",
+    ),
+    ("OK", "OK"),
+    ("MISSING", "欠落"),
+    (
+        "{n} missing — typesetting will fail as it is",
+        "{n} 件足りない — このまま組版すると失敗する",
+    ),
+    (
+        "unresolved {ref} — not reachable from the output ({dir}/)",
+        "{ref} が見つからない — 出力（{dir}/）から辿れない",
+    ),
+    (
+        "{n} {n|reference points|references point} nowhere — typesetting will fail as it is",
+        "指し先を解決できない参照 {n} 件 — このまま組版すると落ちる",
+    ),
+    (
+        "{lines} {lines|line|lines} of text / {files} table {files|file|files} — {hint}",
+        "本文 {lines} 行 / 表 {files} ファイル — {hint}",
+    ),
+    (
+        "main.typ must set a CJK font (check it is installed with: typst fonts)",
+        "main.typ が CJK フォントを設定していること（typst fonts で入っているか確認）",
+    ),
+    (
+        "the CJK font in slides_font must be installed (check with: typst fonts)",
+        "slides_font の日本語フォントが入っていること（typst fonts で確認）",
+    ),
+    (
+        "{n} {n|slide|slides} (title and section slides not counted)",
+        "{n} 枚（タイトルスライドと節の区切りを除く）",
+    ),
+    ("no manuscript at {path}", "原稿がない: {path}"),
+    ("from the manuscript: {settings}", "原稿の冒頭から: {settings}"),
+    (
+        "{wrote} is not a setting and is ignored — did you mean {key}?",
+        "{wrote} という設定は無いので効かない — {key} のことか",
+    ),
+    (
+        "building with anything identifying hidden (::: {.no-anonymous} blocks and the title-block metadata)",
+        "著者が分かる箇所を伏せて組む（::: {.no-anonymous} で囲んだ部分と、タイトル部分のメタデータ）",
+    ),
+    (
+        "{file} is still the starter values octavo wrote. The numbers in the text are fake (octavo analysis run makes them real)",
+        "{file} は octavo が置いた仮の値のまま。本文の数字は仮のもの（octavo analysis run で本物にする）",
+    ),
+    (
+        "--no-citations: leaving citations unresolved (for a draft)",
+        "--no-citations: 引用を解決しない（下書き用）",
+    ),
+    (
+        "pandoc's default (chicago-author-date)",
+        "pandoc 既定 (chicago-author-date)",
+    ),
+    ("(no bibliography list)", "（一覧は出さない）"),
+    (
+        "words (without/with tables): {excl} / {incl}   characters (without spaces): {chars}",
+        "語数（表除く/含む）: {excl} / {incl}　文字数（空白等除く）: {chars}",
+    ),
+    (
+        "the CSL style {id} is not in the local cache.",
+        "CSL スタイル {id} がローカルにない。",
+    ),
+    ("fetch it with: octavo csl get {id}", "octavo csl get {id} で取得できる"),
+    ("pandoc not found.", "pandoc が見つからない。"),
+    (
+        "For a newer one, take the .deb from https://github.com/jgm/pandoc/releases (apt's is often old)",
+        "新しい版が要るなら https://github.com/jgm/pandoc/releases から .deb を入れる（apt の版は古いことが多い）",
+    ),
+    (
+        "pandoc {need} or newer is required (this is {got})",
+        "pandoc {need} 以上が要る（いま {got}）",
+    ),
+    (
+        "take a newer .deb from https://github.com/jgm/pandoc/releases",
+        "https://github.com/jgm/pandoc/releases から新しい .deb を入れる",
+    ),
+    ("needed to write {what}", "{what} の書き出しに要る"),
+    ("Typst", "Typst"),
+    ("pandoc failed:", "pandoc が失敗した:"),
+    (
+        "{file} has no `#` headings, so the slides cannot be split by session",
+        "{file} に `#` 見出しがないのでスライドを回ごとに分けられない",
+    ),
+    (
+        "session {key} has nothing marked .{mark}, so it gets no slides",
+        "回「{key}」には .{mark} の印がないので、スライドを作らない",
+    ),
+    (
+        "session {key} has nothing in it yet, so it gets no slides",
+        "回 {key} にはまだ中身がないので、スライドは作らない",
+    ),
+    (
+        "removed {n} old session {n|file|files} that no longer match the notes: {files}",
+        "講義ノートにもう無い回のファイル {n} 個を消した: {files}",
+    ),
+    (
+        "octavo build {name} --to typst-notes --compile (it typesets the slides first and lays the notes under them)",
+        "octavo build {name} --to typst-notes --compile（先にスライドを組み、その下にノートを置く）",
+    ),
+    ("({name} lives beside the manuscript)", "（{name} は原稿の隣に置く）"),
+    (
+        "the slides could not be typeset, so the script has no pictures:",
+        "スライドが組めないので、台本に貼る絵がない:",
+    ),
+    (
+        "could not read where the notes are in the slides (typst eval needs Typst 0.15):",
+        "ノートがスライドのどこにあるか読めなかった（typst eval には Typst 0.15 が要る）:",
+    ),
+    ("{n} {n|slide|slides} from {deck}", "{deck} からスライド {n} 枚"),
+    ("failed:", "失敗:"),
+    (
+        "this is the main.* arrangement, so --compile does not typeset it ({next})",
+        "main.* 方式なので --compile では組まない（{next}）",
+    ),
+    ("made {path}", "できた: {path}"),
+    ("typst failed:", "typst が失敗した:"),
+    (
+        "could not find where the appendix starts, so it stays in the same PDF (a templates/typst/crossref.typ of your own may need updating)",
+        "付録の始まりが見つからなかったので、同じ PDF に入れたままにした（自分で用意した templates/typst/crossref.typ は更新が要るかもしれない）",
+    ),
+    ("the appendix is a PDF of its own: {path}", "付録は別の PDF にした: {path}"),
+    (
+        "the slide \"{title}\" did not fit, so it goes on over a slide titled \"{title}{cont}\" (add a \\newslide to choose where it breaks)",
+        "スライド「{title}」が入りきらないので、「{title}{cont}」の1枚に続けた（分ける場所を選ぶなら \\newslide を入れる）",
+    ),
+    (
+        "the slide \"{title}\" (page {page}) did not fit and runs over {n} pages — split it with \\newslide, or shorten it",
+        "スライド「{title}」（{page} ページ）が入りきらず {n} ページになった — \\newslide で分けるか、短くする",
+    ),
+    (
+        "the untitled slide on page {page} did not fit and runs over {n} pages — split it with \\newslide, or shorten it",
+        "{page} ページの題のないスライドが入りきらず {n} ページになった — \\newslide で分けるか、短くする",
+    ),
 ];
 
 pub(crate) fn ja_of(en: &str) -> Option<&'static str> {
@@ -1061,6 +1283,7 @@ pub fn run_with(
             strict,
             verbose,
             anonymous,
+            json,
         } => crate::audit::run_text(
             config.as_deref(),
             cwd,
@@ -1068,6 +1291,7 @@ pub fn run_with(
             *strict,
             *verbose,
             *anonymous,
+            *json,
         ),
         Command::LintText { config } => crate::lint::run_text(config.as_deref(), cwd, lang),
         Command::Migrate { config } => run_migrate(config.as_deref(), cwd, lang),
@@ -1087,6 +1311,22 @@ fn run_documents(config_arg: Option<&Path>, cwd: Option<&Path>) -> Result<(Strin
         let exists = d.src.is_file();
         let mut handouts = false;
         let mut parts: Vec<Value> = Vec::new();
+        // Per backend, the line ranges its PDF leaves out (the preview does not search them).
+        let mut hidden = Map::new();
+        if exists {
+            let text = read_text_universal(&d.src)?;
+            for name in config::backend_names() {
+                let b = config::backend_attrs(name).ok_or("config: unknown backend")?;
+                let keep = crate::build::keep_for(b, &d.profile, false);
+                let keep: HashSet<&str> = keep.iter().map(String::as_str).collect();
+                let spans = md::hidden_spans(&text, &keep, b.keeps_notes)
+                    .into_iter()
+                    .map(|(a, z)| serde_json::json!([a, z]))
+                    .collect();
+                hidden.insert(name.to_string(), Value::Array(spans));
+            }
+        }
+
 
         if d.sessions && exists {
             let text = read_text_universal(&d.src)?;
@@ -1140,6 +1380,7 @@ fn run_documents(config_arg: Option<&Path>, cwd: Option<&Path>) -> Result<(Strin
             "lang".into(),
             view.values.get("lang").cloned().unwrap_or(Value::Null),
         );
+        row.insert("hidden".into(), Value::Object(hidden));
         rows.push(Value::Object(row));
     }
 
@@ -1207,7 +1448,7 @@ const KNOBS: &[Knob] = &[
     },
     Knob {
         key: "reference_section_title",
-        section: "document",
+        section: "citations",
         kind: "text",
         label: "Heading of the reference list",
         choices: &[],
@@ -1216,7 +1457,7 @@ const KNOBS: &[Knob] = &[
     },
     Knob {
         key: "csl",
-        section: "document",
+        section: "citations",
         kind: "suggest",
         label: "Citation style (CSL)",
         choices: CSL_CHOICES,
@@ -1225,7 +1466,7 @@ const KNOBS: &[Knob] = &[
     },
     Knob {
         key: "zotero_collection",
-        section: "document",
+        section: "literature",
         kind: "collections",
         label: "Main Zotero collection (the .bib)",
         choices: &[],
@@ -1234,7 +1475,7 @@ const KNOBS: &[Knob] = &[
     },
     Knob {
         key: "zotero_linked",
-        section: "document",
+        section: "literature",
         kind: "collections",
         label: "Linked Zotero collections (surveys)",
         choices: &[],
@@ -1243,7 +1484,7 @@ const KNOBS: &[Knob] = &[
     },
     Knob {
         key: "zotero_write",
-        section: "document",
+        section: "literature",
         kind: "bool",
         label: "Let octavo bib tidy change the Zotero collection",
         choices: &[],
@@ -1252,7 +1493,7 @@ const KNOBS: &[Knob] = &[
     },
     Knob {
         key: "ai_url",
-        section: "document",
+        section: "ai",
         kind: "text",
         label: "AI address (OpenAI-compatible, e.g. http://localhost:11434/v1)",
         choices: &[],
@@ -1261,7 +1502,7 @@ const KNOBS: &[Knob] = &[
     },
     Knob {
         key: "ai_model",
-        section: "document",
+        section: "ai",
         kind: "text",
         label: "AI model",
         choices: &[],
@@ -1270,7 +1511,7 @@ const KNOBS: &[Knob] = &[
     },
     Knob {
         key: "writing",
-        section: "document",
+        section: "writing",
         kind: "packs",
         label: "Writing rule packs (general first)",
         choices: &[],
@@ -1279,7 +1520,7 @@ const KNOBS: &[Knob] = &[
     },
     Knob {
         key: "writing_off",
-        section: "document",
+        section: "writing",
         kind: "list",
         label: "Writing rules turned off",
         choices: &[],
@@ -1414,7 +1655,7 @@ const KNOBS: &[Knob] = &[
     },
     Knob {
         key: "citations_by_language",
-        section: "document",
+        section: "citations",
         kind: "bool",
         label: "Japanese and English works in their own forms",
         choices: &[],
@@ -1423,7 +1664,7 @@ const KNOBS: &[Knob] = &[
     },
     Knob {
         key: "japanese_citation_form",
-        section: "document",
+        section: "citations",
         kind: "choice",
         label: "Form of Japanese works",
         choices: &[], // filled from JA_FORM_CHOICES / JA_FORM_SAMPLES
@@ -1566,10 +1807,14 @@ const KNOBS: &[Knob] = &[
 fn section_label(section: &str) -> &'static str {
     match section {
         "document" => "Documents",
+        "citations" => "Citations",
         "handout" => "PDF (built-in layout)",
         "slides" => "Slides",
-        "limits" => "Submission limits",
         "poster" => "Poster",
+        "limits" => "Submission limits",
+        "writing" => "Writing",
+        "ai" => "AI",
+        "literature" => "Zotero",
         _ => "",
     }
 }
@@ -1832,7 +2077,7 @@ fn py_stem(p: &Path) -> String {
 pub(crate) struct AnalysisUnit {
     pub(crate) src: PathBuf,
     pub(crate) deps: Vec<PathBuf>,
-    manual: bool,
+    pub(crate) manual: bool,
     pub(crate) unmatched: Vec<(String, &'static str)>,
 }
 
@@ -4186,6 +4431,7 @@ mod tests {
                 strict: false,
                 verbose: false,
                 anonymous: false,
+                json: false,
             })
         );
         assert_eq!(
@@ -4195,6 +4441,7 @@ mod tests {
                 strict: true,
                 verbose: true,
                 anonymous: true,
+                json: true,
             })
         );
         assert_eq!(parse_args(&v(&["check", "--unknown"])), None);
@@ -4353,7 +4600,7 @@ src = "docs/*/"
         .unwrap();
         assert_eq!(cfg_rc, 0);
         let cfg_json: Value = serde_json::from_str(&cfg_ja).unwrap();
-        assert_eq!(cfg_json["settings"][0]["section_label"], json!("文書"));
+        assert_eq!(cfg_json["settings"][0]["section_label"], json!("原稿全般"));
         assert_eq!(cfg_json["settings"][0]["label"], json!("文書の言語"));
 
         // values --json in Japanese (missing key => rc 1, appendix label translated, warnings translated)

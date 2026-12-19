@@ -468,6 +468,11 @@ def _web_delete_collection(key: str, version: int) -> None:
     _web_send('DELETE', f'/collections/{key}', None, version)
 
 
+def _web_rename_collection(key: str, version: int, name: str) -> None:
+    """コレクションの名前だけを変える（中の文献も、親も変わらない）。"""
+    _web_send('PATCH', f'/collections/{key}', {'name': name}, version)
+
+
 class WriteRefused(ZoteroError):
     """キーに書き込みの権限が無い。1つで分かるので、残りも試さない。"""
 
@@ -591,26 +596,40 @@ NAMES = {'ja': {'uncited': '非引用文献', 'before': '冒頭'},
 
 
 def section_paths(documents: list, lang: str = 'ja') -> list:
-    """[(文書名, [(見出し, キーの集合)], 付録か)] を、メインの下の置き場所 [(パス, キー)] にする。
+    """[(文書名, [(番号, 見出し, キーの集合)], 付録か)] を、メインの下の置き場所 [(パス, キー)] にする。
 
-    文書が1つならメインの直下に「01 はじめに」、2つ以上なら「論文名 / 01 はじめに」。番号は Zotero が
-    名前の順に並べるので、原稿の順に並ぶように付ける（付録は A1, A2, …）。最初の見出しより前の引用は
-    「00 冒頭」。引用の無い節は作らない。
+    節は crossref.printed_sections() の形（番号はプリントの章番号、付録は 'A1' …）。文書が1つなら
+    メインの直下に「04 採用・退職」、2つ以上なら「論文名 / 04 採用・退職」。番号は Zotero が名前の順に
+    並べるので2桁にそろえる。最初の見出しより前の引用は「00 冒頭」（00 の章があれば「0 冒頭」にして、
+    その前に並ぶようにする）。引用の無い節は作らない。
     """
     words = NAMES.get(lang, NAMES['en'])
     several = len({d for d, _, _ in documents}) > 1
-    out, count = [], {}
+    out = []
+
+    def label(number) -> str:
+        if number is None:
+            return '00'
+        return f'{int(number):02d}' if str(number).isdigit() else str(number)
+
     for doc, sections, appendix in documents:
-        for title, keys in sections:
-            n = count.setdefault((doc, appendix), [0])
+        zero = any(title is not None and label(n) == '00' for n, title, _ in sections)
+        for number, title, keys in sections:
             if title is None:
-                name = f"00 {words['before']}"
+                name = ('0 ' if zero else '00 ') + words['before']
             else:
-                n[0] += 1
-                name = (f'A{n[0]} ' if appendix else f'{n[0]:02d} ') + title
+                name = f'{label(number)} {title}'
             if keys:
                 out.append(((doc, name) if several else (name,), set(keys)))
     return out
+
+
+_NUMBERED = re.compile(r'^(?:\d+|A\d+)\s+')
+
+
+def _title_of(name: str) -> str:
+    """「07 採用・退職」の「採用・退職」（番号の変わった同じ節を見分ける）。"""
+    return _NUMBERED.sub('', name)
 
 
 def _clean_name(s: str) -> str:
@@ -655,7 +674,11 @@ def tidy_plan(main, linked, cited, whole_library: bool = False, sections=None, m
     # 置き場所: メインの下のパス -> 今あるコレクションのキー、無ければ 'new:<パス>'（作る）
     child = {(c['parent'], c['name']): c['key'] for c in cols}
     create: list = []
+    rename: list = []
     slot: dict = {}
+    # 今の名前のまま使うもの（名前を変えて使い回す相手にしない）
+    taken = {child[(p, _clean_name(r[-1]))] for r, _ in (sections or [])
+             for p in [c['key'] for c in cols] + [home['key']] if (p, _clean_name(r[-1])) in child}
 
     def place(rel: tuple) -> str:
         if rel in slot:
@@ -663,6 +686,16 @@ def tidy_plan(main, linked, cited, whole_library: bool = False, sections=None, m
         parent = place(rel[:-1]) if len(rel) > 1 else home['key']
         name = _clean_name(rel[-1])
         key = child.get((parent, name))
+        if not key:
+            # Octavo が前に作った、番号だけ違う同じ節があれば、作り直さずに名前を変える
+            old = [c for c in cols if c['key'] in made and c['parent'] == parent
+                   and c['name'] != name and _title_of(c['name']) == _title_of(name)
+                   and c['key'] not in slot.values() and c['key'] not in taken]
+            if old:
+                key = old[0]['key']
+                taken.add(key)
+                rename.append({'key': key, 'name': name, 'version': old[0]['version'],
+                               'from': old[0]['path'], 'path': old[0]['path'].rsplit(' / ', 1)[0] + ' / ' + name})
         if not key:
             key = 'new:' + ' / '.join(_clean_name(x) for x in rel)
             create.append({'ref': key, 'name': name, 'parent': parent,
@@ -777,7 +810,7 @@ def tidy_plan(main, linked, cited, whole_library: bool = False, sections=None, m
             'linked': [c['path'] for c in in_linked],
             'add': sorted(add, key=by), 'sort': sorted(sort, key=by), 'uncited': sorted(uncited, key=by),
             'unpinned': sorted(unpinned, key=by), 'not_found': not_found, 'near': near,
-            'create': create, 'delete': delete, 'made': made}
+            'create': create, 'rename': rename, 'delete': delete, 'made': made}
 
 
 PRIORWORK = 'PRIORWORK:'
@@ -810,6 +843,15 @@ def tidy_apply(plan: dict, keys=None, record=None) -> tuple:
     needed = {r for j in jobs for r in j['new'] if r.startswith('new:')}
     real: dict = {}
     done, failed = [], []
+    for c in plan.get('rename', []):           # 番号の変わった節: 作り直さずに名前を変える
+        try:
+            _web_rename_collection(c['key'], c['version'], c['name'])
+            made[c['key']] = c['path']
+            record.setdefault('renamed', []).append(f"{c['from']} → {c['path']}")
+        except WriteRefused as e:
+            return done, [(t('collection {path}', path=c['from']), str(e))]
+        except ZoteroError as e:
+            failed.append((t('collection {path}', path=c['from']), str(e)))
     for c in plan['create']:                   # 親が先に並んでいる
         parent = real.get(c['parent'], c['parent'])
         if c['ref'] not in needed and not any(n.startswith(c['ref'] + ' / ') for n in needed):

@@ -90,6 +90,10 @@ static TEMPLATE_MARK: LazyLock<FancyRegex> =
 static LIST_ITEM: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^(?P<indent>[ \t]*)(?P<marker>[-*+]|\d+[.)])(?P<gap>[ \t]+)\S").unwrap()
 });
+/// `lint.py::FULLWIDTH_ITEM`: a list marker after a full-width space in the indent.
+static FULLWIDTH_ITEM: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^[ \t]*\x{3000}[ \t\x{3000}]*(?:[-*+]|\d+[.)])(?:[ \t]|$)").unwrap()
+});
 static BLOCK_START: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
         r"^\s*(?:#{1,6}(?:\s|$)|:{3,}|\||>|<|\\|:\s|\[\^[^\]]+\]:|\{#|\[[-A-Za-z0-9_]+\]:\s|(?:-{3,}|={3,}|\*{3,}|_{3,})\s*$)",
@@ -447,6 +451,10 @@ fn list_indents(text: &str) -> Vec<(usize, &'static str, String)> {
             continue;
         }
         if fence.is_some() || py_strip(line).is_empty() {
+            continue;
+        }
+        if FULLWIDTH_ITEM.is_match(line) {
+            out.push((offset + i + 1, "fullwidth", py_strip(line).to_string()));
             continue;
         }
         let Some(m) = LIST_ITEM.captures(line) else {
@@ -814,6 +822,8 @@ pub fn run_text(
             }
             let why = if it.kind == "shallow" {
                 tr("too shallow to nest (it becomes a separate list)", lang)
+            } else if it.kind == "fullwidth" {
+                tr("a full-width space in the indent (not read as a list item; use half-width spaces)", lang)
             } else {
                 tr("a different width from the rest of this file", lang)
             };
@@ -971,4 +981,16 @@ pub fn run_text(
         )
     );
     Ok((out, 1))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_full_width_space_in_the_indent_is_reported() {
+        let src = "- 親\n\u{3000}- \n\u{3000}- 子\n\u{3000}\u{3000}1. 番号\n\u{3000}段落\n  - 半角\n";
+        let got: Vec<(usize, &str)> = list_indents(src).into_iter().map(|(l, k, _)| (l, k)).collect();
+        assert_eq!(got, vec![(2, "fullwidth"), (3, "fullwidth"), (4, "fullwidth")]);
+    }
 }

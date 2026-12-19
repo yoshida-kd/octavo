@@ -503,6 +503,7 @@ TOML: `キー = 値`、まとまりは `[名前]` の下、分析は1つずつ `
 | `bib_file` | `.bib` |
 | `csl`、`csl_locale` | 引用のスタイル（zotero.org/styles の ID かパス）とそのロケール |
 | `japanese_citation_form`、`citations_by_language` | 文献一覧の日本語文献（[7.1](#71-bib-とスタイル)） |
+| `hyphenated_initials`、`hyphenated_initials_by_entry` | ハイフンでつないだ名の略し方（[7.1](#71-bib-とスタイル)） |
 | `lang` | 原稿の言語（`ja` / `en`）。原稿の冒頭に書けばそちらが勝つ。`bib tidy` が Zotero に作るコレクションの名前は、最初の文書の言語 |
 | `meta` | `title`、`author`、`affiliation`、`email` の既定 |
 | `crossref_numbering` | `"document"` / `"section"` |
@@ -759,6 +760,7 @@ ov_value("n_firms", prep["n_firms"]["value"])   # 本文では {{n_firms}}
 
 - `bib_file`（新しいプロジェクトは `literature/literature.bib`）は文献管理ソフトからエクスポートする（Zotero なら Better BibTeX の「自動更新」でキーが変わらない）。Octavo は書かない。
 - `csl` がすべての出力のスタイル。`octavo csl get <id>` で取得し、`octavo csl list` で手元にあるものを示す。
+- スタイルが名をイニシャルにするとき（同じ姓の別人を区別するときなど）、ハイフンでつないだ名は1文字にする。Chung-An Chen は「C. Chen」になる。中国語・韓国語のローマ字の名は、1つの名の音節をハイフンでつなぐため。`hyphenated_initials = "style"` でスタイルのとおりにし（Jean-Paul は「J.-P.」）、`[hyphenated_initials_by_entry]` で引用キーごとに変えられる（`sartre1943 = "style"`）。文献一覧の名は略さない。プリントも作る文書のスライドは、プリントと同じ相手との区別で組むので、同じ引用が同じ形になる。
 - 日本語の文書では、`langid = {japanese}` の文献はスタイルによらず1つの日本語の形になる。`japanese_citation_form`: `standard`（山田太郎・田中花子（2020）「題」『誌名』12（3）: 1–20.）、`fullwidth`（（2020）…12巻3号、1–20頁。）、`period`（．2020．…）。`citations_by_language: false` で全体を `csl_locale` で組む。`.bib` の日本語の名前にはカンマが要る（`山田, 太郎`）。
 - 形は部品の組（`templates/citations/japanese-forms.json`）。`octavo.toml` の `japanese_citation_forms` で形を足したり、組み込みの形の部品を変えたりできる。足した名前は、見本と一緒にサイドバーに出る。変わるのは文献一覧だけで、本文中の引用はスタイルのまま。
 
@@ -1109,7 +1111,8 @@ octavo init <dir> [--lang ja|en] [--with PARTS | --all] [--engine r|python] [--e
 octavo new paper|slides|lecture|poster|analysis|figure|table <name> [--lang ja|en] [--example] [--appendix] [--tex] [--engine r|python] [--env] [--json]
 octavo template list|copy|diff [name] [--user]
 octavo migrate [--docs|--syntax|--rules|--helper] [--dry-run] [--allow-dirty] [--json]
-octavo setup [--with-tex] [--check] [--r-editor]
+octavo setup [--with-pandoc] [--with-tex] [--check] [--r-editor]
+octavo tool-get pandoc|uv|quarto|octavo-kit
 octavo doctor [--json]
 octavo selftest
 octavo docs [section] [--search WORD] [--all] [--lang ja|en]
@@ -1121,7 +1124,7 @@ octavo docs [section] [--search WORD] [--all] [--lang ja|en]
 
 ## 12. うまくいかないとき
 
-- **道具が足りない**: `octavo doctor` がそれと入れるコマンドを示す。`octavo setup` がすべてを入れ、更新する。
+- **道具が足りない**: `octavo doctor` がそれと入れるコマンドを示す。`octavo setup` がすべてを入れ、更新する。pandoc は Word と LaTeX にだけ要る: `octavo tool-get pandoc` が管理者の権限なしで `~/.local/bin` に入れる（VS Code の拡張機能は、ビルドに要るときに入れるかを聞く）。
 - **Quarto の Preview で .qmd を実行して「there is no package called …」**: Octavo から実行する（`octavo analysis run <qmd>`）か、`octavo analysis install <qmd>`。
 - **チャンクだけを実行して「cannot open file 'octavo.R'」**: その `.qmd` は `source("octavo.R")` で読んでいる。[6.2](#62-r-の補助octavor) の行にする。
 - **パッケージは入るのに読み込めない**（「cannot open shared object file」）: システムのライブラリが足りない。`octavo doctor` が apt の行を示す。

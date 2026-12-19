@@ -10,8 +10,10 @@
 //   setup.ts        道具がそろっているかを見て、足りなければ setup.sh を実行する
 //   handouts.ts     講義ノートの回ごとの配布資料（手で、また保存のたびに）
 
+import { fetchFonts } from './fonts';
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { Runs } from './runs';
 import { AnalysisUnit, fetchAnalysis, runAnalysisWithProgress } from './analysis';
 import { BibCache } from './bib';
 import { CitationCompletionProvider, CitationHoverProvider, fixMissingReferences, insertCitationCommand } from './citations';
@@ -23,9 +25,13 @@ import { askPriorwork, chooseCollection, choosePriorworkWorkspace, currentCollec
 import { DocInfo, PreviewManager } from './preview';
 import { TableEditorProvider } from './tableEditor';
 import { PdfViewProvider, openPdfWhenReady } from './pdfView';
+import { registerViewerControls } from './viewerControls';
 import { showProjectForm } from './projectForm';
 import { QmdPreview } from './qmdPreview';
 import { registerQmdCells } from './qmdCells';
+import { FolderCheck } from './folderCheck';
+import { Watches } from './watches';
+import { fetchTool, Tool } from './needs';
 import { RPackageCheck } from './rpackages';
 import { quietVenvActivation } from './venvActivation';
 import { migrateProject } from './migrate';
@@ -37,7 +43,7 @@ import { markFine, openFinding, ReviseFinding } from './revise';
 import {
     CONFIG_GLOB, describeMode, dirOf, extraPathDirs, findBundledRust, findConfig, isConfigFile, refreshWindowsPath,
     resolvePathFromTool,
-    runInTerminal, runStreaming,
+    runStreaming,
 } from './runner';
 import { SetupManager } from './setup';
 import { ValuesCache } from './values';
@@ -61,6 +67,13 @@ function targetItems(): (vscode.QuickPickItem & { id: string })[] {
 export function activate(context: vscode.ExtensionContext): void {
     findBundledRust(context.extensionPath);
     const output = vscode.window.createOutputChannel('Octavo');
+    // ビルド・チェック・診断はターミナルを開かず、出力パネルと「問題」欄に出す
+    const runs = new Runs(output, () => tree.refresh());
+    const watches = new Watches(output);
+    context.subscriptions.push(watches);
+    context.subscriptions.push(runs);
+    // レイアウトのフォントが機械に無ければ取ってくる（裏で。済んでいれば何もしない）
+    void fetchFonts(output);
     // 文献の操作はターミナルを開かずに走らせ、出力は出力パネルに残す。
     // 進み具合は通知に、失敗したら出力を見るボタンを出す
     let lastLine = '';
@@ -93,8 +106,9 @@ export function activate(context: vscode.ExtensionContext): void {
     const diagnostics = new DiagnosticsManager(cache);
     const valuesCache = new ValuesCache();
     const valueDiagnostics = new ValueDiagnostics(valuesCache);
-    const preview = new PreviewManager(context, (line) => output.appendLine(line));
+    const preview = new PreviewManager(context, (line) => output.appendLine(line), output);
     registerQmdCells(context);
+    context.subscriptions.push(new FolderCheck(context));
     const qmdPreview = new QmdPreview((line) => output.appendLine(line), () => analysisRunning);
     const handouts = new HandoutManager(preview, (line) => output.appendLine(line));
     const rPackages = new RPackageCheck((line) => output.appendLine(line));
@@ -103,7 +117,8 @@ export function activate(context: vscode.ExtensionContext): void {
     context.subscriptions.push(valuesCache, valueDiagnostics, preview, qmdPreview, handouts, rPackages, cards, tree,
         vscode.window.registerTreeDataProvider('octavo.project', tree),
         TableEditorProvider.register(context),
-        PdfViewProvider.register(context));
+        PdfViewProvider.register(context),
+        registerViewerControls());
     // 原稿・分析を足したあと: 一覧・値・引用を読み直す（見本なら値と書誌も増える）
     const afterAdding = (): void => {
         tree.refresh();
@@ -281,13 +296,13 @@ export function activate(context: vscode.ExtensionContext): void {
             if (docName.trim()) args.push(docName.trim());
             if (targets.length > 0) args.push('--to', targets.join(','));
             if (compilePick.value) args.push('--compile');
-            runInTerminal('build', dirOf(configUri), args);
+            await runs.build(dirOf(configUri), args, docName.trim() || undefined);
         }),
 
         vscode.commands.registerCommand('octavo.buildAll', async () => {
             const configUri = await requireConfig();
             if (!configUri) return;
-            runInTerminal('build', dirOf(configUri), ['build', '--to', 'all']);
+            await runs.build(dirOf(configUri), ['build', '--to', 'all']);
         }),
 
         vscode.commands.registerCommand('octavo.watch', async () => {
@@ -297,7 +312,7 @@ export function activate(context: vscode.ExtensionContext): void {
             if (targets === undefined) return;
             const args = ['watch'];
             if (targets.length > 0) args.push('--to', targets.join(','));
-            runInTerminal('watch', dirOf(configUri), args);
+            watches.startOctavo(dirOf(configUri), args);
         }),
 
         // octavo.watch（原稿の Markdown をmtime監視してpandocで作り直す）とは別物。
@@ -313,24 +328,24 @@ export function activate(context: vscode.ExtensionContext): void {
                 return;
             }
             const fileUri = doc.uri;
-            const cwd = dirOf(fileUri);
-            const fileName = path.basename(fileUri.fsPath);
-            const typstCommand = vscode.workspace.getConfiguration('octavo')
-                .get<string>('typstCommand', 'typst') || 'typst';
-            runInTerminal('typst-watch', cwd, ['watch', fileName], true, typstCommand);
-
             const autoOpen = vscode.workspace.getConfiguration('octavo')
                 .get<boolean>('typstAutoOpenPdf', true);
-            if (!autoOpen) return;
-
-            // PDF は Octavo のビューアで横に開き、typst が書き換えるたびに読み直す（pdfView.ts）
-            const pdfUri = fileUri.with({ path: fileUri.path.replace(/\.typ$/i, '.pdf') });
-            if (!await openPdfWhenReady(pdfUri)) {
-                void vscode.window.showWarningMessage(vscode.l10n.t(
-                    'Octavo: {0} has not been written yet. The terminal "typst-watch" says why.',
-                    path.basename(pdfUri.fsPath)));
+            // PDF は Octavo のビューアで横に開き、書き換わるたびに読み直す（pdfView.ts）。
+            // 組めなければ、出力パネルと「問題」欄がわけを言う
+            watches.startTypst(fileUri.fsPath, (pdf) => {
+                if (autoOpen) {
+                    void openPdfWhenReady(vscode.Uri.file(pdf));
+                }
+            });
+        }),
+        vscode.commands.registerCommand('octavo.stopWatching', () => watches.pickAndStop()),
+        // サイドバーの「環境の確認」の行から: 足りない道具を取ってくる / octavo コマンドを入れ替える
+        vscode.commands.registerCommand('octavo.fetchTool', async (tool: Tool) => {
+            if (await fetchTool(tool, output)) {
+                tree.refresh();
             }
         }),
+        vscode.commands.registerCommand('octavo.updateCli', () => setup.updateCli()),
 
         vscode.commands.registerCommand('octavo.preview', () => { void setup.warnIfOutdated(); return preview.open(); }),
 
@@ -396,12 +411,12 @@ export function activate(context: vscode.ExtensionContext): void {
         vscode.commands.registerCommand('octavo.buildDoc', async (node: { doc?: { name: string } }) => {
             const configUri = await requireConfig();
             if (!configUri || !node?.doc) return;
-            runInTerminal('build', dirOf(configUri), ['build', node.doc.name, '--compile'], true);
+            await runs.build(dirOf(configUri), ['build', node.doc.name, '--compile'], node.doc.name);
         }),
         vscode.commands.registerCommand('octavo.check', async () => {
             const configUri = await requireConfig();
             if (!configUri) return;
-            runInTerminal('check', dirOf(configUri), ['check'], true);
+            await runs.check(dirOf(configUri));
         }),
         // 分析はターミナルではなく、通知の進み具合＋出力パネルで実行する。
         // 終わったことが分かるので、サイドバー・プレビュー・{{…}} の候補を更新できる。
@@ -484,7 +499,7 @@ export function activate(context: vscode.ExtensionContext): void {
                     vscode.l10n.t('No workspace is open.'));
                 return;
             }
-            runInTerminal('doctor', cwd, ['doctor']);
+            await runs.text(cwd, ['doctor'], vscode.l10n.t('Octavo: checking the tools'));
         }),
 
         vscode.commands.registerCommand('octavo.selftest', async () => {
@@ -496,7 +511,7 @@ export function activate(context: vscode.ExtensionContext): void {
                     vscode.l10n.t('No workspace is open.'));
                 return;
             }
-            runInTerminal('selftest', cwd, ['selftest']);
+            await runs.text(cwd, ['selftest'], vscode.l10n.t('Octavo: self-test'));
         }),
 
         vscode.commands.registerCommand('octavo.init', () => showProjectForm(context, {

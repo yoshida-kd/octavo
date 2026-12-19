@@ -20,6 +20,7 @@ from . import analysis as analysismod
 from . import audit as auditmod
 from .i18n import language, t, tag
 from . import backends as be
+from . import fontfetch
 from . import bib as bibmod
 from . import bundle as bundlemod
 from . import build as buildmod
@@ -65,7 +66,7 @@ USAGE_LINES = (
     ('octavo bib pull --collection X', 'fetch the .bib from Zotero'),
     ('octavo csl get apa', "fetch a journal's style (CSL)"),
     ('octavo doctor', 'diagnose the environment'),
-    ('octavo setup', 'install the tools (pandoc, Typst, quarto, R, uv, fonts)'),
+    ('octavo setup', 'install the tools (Typst, quarto, R, uv, fonts; pandoc only if needed)'),
     ('octavo env', "set up this project's R and Python packages for the analysis (.venv and renv)"),
     ('octavo init 2026-study', 'write a project skeleton'),
     ('octavo new paper|slides|lecture|analysis|figure|table name', 'add a manuscript, an analysis, a figure or a table'),
@@ -186,6 +187,8 @@ def cmd_build(args) -> int:
     targets = be.resolve_targets(args.to, 'paper') if args.to else None
     if run_analysis(cfg, args, quiet=quiet):
         return 1
+    # the layouts' fonts, if the system lacks them (figures/*.typ use them too)
+    fontfetch.ensure(offline=args.offline, quiet=quiet)
     if run_diagrams(cfg, quiet=quiet) or run_tables(cfg, quiet=quiet):
         return 1
     if docs is None and not cfg.documents and analysismod.units(cfg):
@@ -268,8 +271,11 @@ def print_results_json(results: list) -> int:
     拡張側で out_dirs や拡張子から組み立て直さないためにある。
     """
     import json as _json
+    # 入れれば組める道具（拡張機能が「入れますか」と聞く）。無ければ出さない（Rust の octavo と同じ形のまま）
+    needs = sorted({n for r in results for n in getattr(r, 'needs', ())})
     print(_json.dumps({
         'ok': all(r.ok for r in results),
+        **({'needs': needs} if needs else {}),
         'results': [{
             'doc': r.doc,
             'target': r.target,
@@ -321,7 +327,17 @@ def cmd_documents(args) -> int:
             # 言語違いの原稿（<名前>.<言語>.md）なら主の文書の名前とその言語
             'translation_of': d.translation_of,
             'lang': cfg.for_document(d)['lang'],
+            # 形式ごとに、その PDF に載らない囲みの行範囲（プレビューがカーソルの文を探さない所）
+            'hidden': {},
         }
+        if d.exists():
+            from .backends import REGISTRY
+            from .backends.base import keep_for
+            text = mdlib.read(d.src)
+            for name in configmod.BACKENDS:
+                b = REGISTRY[name]
+                row['hidden'][name] = [list(x) for x in mdlib.hidden_spans(
+                    text, keep_for(b, d.profile), keep_notes=b.keeps_notes)]
         if d.split_slides and d.exists():
             text = mdlib.read(d.src)
             row['handouts'] = d.profile == 'handout' and mdlib.has_session_markers(text)
@@ -1367,7 +1383,7 @@ def cmd_check(args) -> int:
         return cmd_lint(args)
     cfg = configmod.load(args.config)
     return auditmod.run(cfg, strict=args.strict, verbose=args.verbose,
-                        anonymous=args.anonymous)
+                        anonymous=args.anonymous, as_json=args.json)
 
 
 def cmd_bundle(args) -> int:
@@ -1536,12 +1552,22 @@ def main_lang(cfg) -> str:
 
 
 def tidy_sections(cfg) -> list:
-    """メインの下の置き場所 [(パス, キー)]: 原稿ごと・いちばん浅い見出しの節ごとに、引いているキー。"""
+    """メインの下の置き場所 [(パス, キー)]: 原稿ごと・いちばん浅い見出しの節ごとに、引いているキー。
+
+    節の番号はプリントの章番号に合わせる（プリントに出ない見出しは数えない、first_section に従う）。"""
     from . import crossref as xref
-    kinds = xref.kinds_of(xref.theorem_envs(cfg))
-    # 言語違いの原稿は主の原稿と同じ節なので数えない（同じコレクションが2組できる）
-    docs = [(name, mdlib.cited_by_section(mdlib.read(src), kinds), appendix)
-            for name, src, appendix in cfg.sources() if not cfg.documents[name].translation_of]
+    envs = xref.theorem_envs(cfg)
+    kinds = xref.kinds_of(envs)
+    docs = []
+    for name, src, appendix in cfg.sources():
+        doc = cfg.documents[name]
+        if doc.translation_of:
+            # 言語違いの原稿は主の原稿と同じ節なので数えない（同じコレクションが2組できる）
+            continue
+        view = cfg.for_document(doc)
+        keep = {'print', 'doc', 'typst', 'pdf', doc.profile}
+        docs.append((name, xref.printed_sections(mdlib.read(src), kinds, keep, view['first_section'],
+                                                 envs, appendix), appendix))
     return zoteromod.section_paths(docs, main_lang(cfg))
 
 
@@ -1574,7 +1600,8 @@ def bib_tidy(cfg, args) -> int:
            **{k: [{x: v for x, v in j.items() if x not in ('item', 'version', 'collections', 'new')}
                   if isinstance(j, dict) else j for j in plan[k]] for k in shown},
            'near': plan.get('near', {}),
-           'create': [c['path'] for c in plan['create']], 'delete': [c['path'] for c in plan['delete']]}
+           'create': [c['path'] for c in plan['create']], 'delete': [c['path'] for c in plan['delete']],
+           'rename': [{'from': c['from'], 'to': c['path']} for c in plan.get('rename', [])]}
     refused = ''
     if args.apply:
         if not cfg['zotero_write']:
@@ -1587,6 +1614,7 @@ def bib_tidy(cfg, args) -> int:
             out['failed'] = [{'key': k, 'why': w} for k, w in failed]
             out['created'] = record.pop('created', [])
             out['deleted'] = record.pop('deleted', [])
+            out['renamed'] = record.pop('renamed', [])
             try:
                 record_path.parent.mkdir(parents=True, exist_ok=True)
                 record_path.write_text(_json.dumps(record, ensure_ascii=False, indent=2, sort_keys=True)
@@ -1609,6 +1637,11 @@ def bib_tidy(cfg, args) -> int:
         print('\n' + t('collections to make ({n}):', n=len(plan['create'])))
         for c in plan['create']:
             print(f"  + {c['path']}")
+    if plan.get('rename'):
+        print('\n' + t('collections Octavo made whose section number changed — to rename ({n}):',
+                        n=len(plan['rename'])))
+        for c in plan['rename']:
+            print(f"  ~ {c['from']} → {c['path']}")
     if plan['add']:
         print('\n' + t('cited but not in the main collection — to add ({n}):', n=len(plan['add'])))
         for x in plan['add']:
@@ -1647,7 +1680,7 @@ def bib_tidy(cfg, args) -> int:
             print('\n' + t('cited but in neither the main nor the linked collections ({n}): {keys} '
                             '(octavo bib tidy --library looks in the whole library)',
                             n=len(plan['not_found']), keys=', '.join(plan['not_found'])))
-    if not (plan['add'] or plan['sort'] or plan['uncited'] or plan['delete']):
+    if not (plan['add'] or plan['sort'] or plan['uncited'] or plan['delete'] or plan.get('rename')):
         print('\n' + t('the main collection matches the manuscripts'))
         return 0
     if refused:
@@ -1718,7 +1751,8 @@ def cmd_setup(args) -> int:
             sys.exit(t('On Windows, octavo setup does not install TeX. Install MiKTeX or '
                        'TeX Live yourself if you need LaTeX / Beamer.'))
         cmd = ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(script)]
-        for flag, ps in (('no_quarto', '-NoQuarto'), ('no_r', '-NoR'), ('check', '-Check')):
+        for flag, ps in (('with_pandoc', '-WithPandoc'), ('no_quarto', '-NoQuarto'), ('no_r', '-NoR'),
+                         ('check', '-Check')):
             if getattr(args, flag):
                 cmd.append(ps)
         if not paths.is_clone():
@@ -1727,13 +1761,24 @@ def cmd_setup(args) -> int:
     if script is None or not shutil.which('bash'):
         sys.exit(t('setup.sh or bash is missing, so this cannot run here'))
     cmd = ['bash', str(script)]
-    for flag in ('with_tex', 'no_quarto', 'no_r', 'check'):
+    for flag in ('with_pandoc', 'with_tex', 'no_quarto', 'no_r', 'check'):
         if getattr(args, flag):
             cmd.append('--' + flag.replace('_', '-'))
     # clone でなければ CLI も PyPI から入れ直す。版はいま動いているものに合わせる
     if not paths.is_clone():
         cmd += ['--octavo-version', __version__]
     return subprocess.call(cmd)
+
+
+def cmd_tool_get(args) -> int:
+    """pandoc / uv / quarto / octavo-kit を、管理者の権限なしで利用者の ~/.local/bin に入れる（Rust の octavo がする）。"""
+    from . import prepare
+    exe = prepare.binary()
+    if not exe:
+        print(t('this needs the Rust octavo (in the octavo-kit wheel for Linux, macOS and Windows, or '
+                'the VS Code extension); install {tool} yourself instead', tool=args.tool), file=sys.stderr)
+        return 1
+    return subprocess.call([exe, 'tool-get', args.tool])
 
 
 def cmd_env(args) -> int:
@@ -2529,7 +2574,8 @@ def make_parser() -> argparse.ArgumentParser:
     p.add_argument('--json', action='store_true', help=t('machine-readable JSON'))
     p.set_defaults(func=cmd_doctor)
 
-    p = sub.add_parser('setup', help=t('install the tools (pandoc, Typst, quarto, R, uv, fonts)'))
+    p = sub.add_parser('setup', help=t('install the tools (Typst, quarto, R, uv, fonts; pandoc only if needed)'))
+    p.add_argument('--with-pandoc', action='store_true', help=t('pandoc too (for Word and LaTeX)'))
     p.add_argument('--with-tex', action='store_true', help=t('TeX Live too (several GB)'))
     p.add_argument('--no-quarto', action='store_true', help=t('leave out quarto'))
     p.add_argument('--no-r', action='store_true', help=t('leave out R'))
@@ -2538,6 +2584,11 @@ def make_parser() -> argparse.ArgumentParser:
                    help=t('only install the R packages used outside a project (knitr and rmarkdown for '
                           'Quarto, languageserver for VS Code\'s R extension) into your own R library'))
     p.set_defaults(func=cmd_setup)
+
+    p = sub.add_parser('tool-get', help=t('put pandoc, uv, quarto or the Python part of Octavo (octavo-kit) in '
+                                          '~/.local/bin, without administrator rights'))
+    p.add_argument('tool', choices=['pandoc', 'uv', 'quarto', 'octavo-kit'])
+    p.set_defaults(func=cmd_tool_get)
 
     p = with_config(sub.add_parser(
         'migrate', help=t('bring an older project up to date: its CLAUDE.md rules into '
@@ -2674,6 +2725,8 @@ def main(argv=None) -> int:
             except (AttributeError, ValueError):
                 pass
     args = make_parser().parse_args(argv)
+    # fonts the Rust octavo fetched: a `typst` command run from here sees them too
+    fontfetch.export()
     try:
         return args.func(args) or 0
     except KeyboardInterrupt:

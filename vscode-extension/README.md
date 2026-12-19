@@ -28,16 +28,20 @@ from your Quarto analysis instead of typed by hand.
 
 Linux, macOS, WSL2 (Ubuntu) or a server reached through Remote-SSH (on macOS,
 install [Homebrew](https://brew.sh) first). **That is all you need to have:**
-the first time the extension starts, it checks what is installed and, if
-anything is missing, offers **Set up**. That runs the setup script it carries in
-a terminal, asks for your password once (sudo), and installs pandoc, Typst,
-Quarto, the fonts, R (the latest from CRAN), renv, [uv](https://docs.astral.sh/uv/)
-and the `octavo` command. Over Remote-SSH or in a WSL window it installs on
-that machine. Close the terminal when it is done, and the extension checks
-again.
+the extension carries its own `octavo`, which makes the PDFs (papers, handouts,
+slides, scripts) and the live preview with nothing else installed; the fonts its
+layouts use are fetched the first time. The other tools come when you first need
+them. For Word or LaTeX it offers to fetch pandoc (into `~/.local/bin`, no
+password; Quarto likewise when you first run an analysis). For R it offers
+**Set up**, which runs the setup script it carries in the background, asks for your
+password once (sudo, in a masked box at the top of VS Code; nothing keeps it), and installs Quarto,
+the fonts, R (the latest from CRAN), renv, [uv](https://docs.astral.sh/uv/) and
+the `octavo` command (pandoc and the Typst command only where the bundled
+`octavo` cannot set the PDFs). Over Remote-SSH it installs on that machine; a WSL
+window and Windows use a terminal. When it is done, the extension checks again.
 
-Run it again any time from the sidebar (**Tools → Install or Update the
-Tools**) or the command palette (**Octavo: Install or Update the Tools**) — for
+Run it again any time from the sidebar (**Environment → Update the
+Environment**) or the command palette (**Octavo: Update the Environment**) — for
 example after updating the extension, so the `octavo` command follows. TeX is
 not installed; only the LaTeX and Beamer outputs need it (`octavo setup
 --with-tex` from a terminal). See the
@@ -56,7 +60,7 @@ picture, including installing from a terminal.
 2. Add more from the Octavo sidebar: **Add a manuscript…** (a paper, a slide
    deck or lecture notes, opened as soon as it is made) and **Add an analysis
    (.qmd)…** (R or Python; the first one sets the environment up too), and on a paper **Add an appendix** / right-click **Add main.tex
-   (LaTeX)**. With an analysis, **Tools → Set Up This Project's Analysis
+   (LaTeX)**. With an analysis, **Analysis → Set Up This Project's Analysis
    Environment** makes its `.venv` (uv) and renv.
 3. Open the manuscript and click the PDF icon in the editor title bar
    (**Octavo: Open the Live Preview**). Save, and the PDF follows.
@@ -74,15 +78,17 @@ the one the file you are editing belongs to.
   offers to install what is missing; the setup script is bundled, so the
   extension is the only thing you install by hand. The per-project analysis
   environment (`.venv` with uv, renv with knitr and rmarkdown) is one click too.
-- **Sidebar**, top to bottom: **Manuscripts** (click to open; PDF and build
+- **Sidebar**, top to bottom: **Analysis** (each `.qmd` and whether it is stale,
+  and the project's analysis environment), **Manuscripts** (click to open; PDF and build
   buttons on each; lecture notes list their sessions; a paper shows its
   appendix or a button to add one; **Settings for this document** — citation
   style, output formats, slide look or submission limits, written at the top
-  of that manuscript), **Analysis** (each `.qmd` and whether it is stale),
+  of that manuscript; **Check before submitting**),
   **Literature** (Zotero: the main and linked collections, pull, tidy, check
   the bibliography; Priorwork: the workspace, requests and what arrived),
-  **Tools** in the order you use them (install → diagnose → bring up to date → analysis
-  environment → run the analysis → check before submitting), and **Settings**, the project's defaults, folded away. The
+  **Project Settings** (by what they affect; a manuscript's own settings win), and
+  **Environment** (**Check the Environment** — open it to see each tool with ✓ or ⚠ and a
+  button beside what is missing —, **Update the Environment**, **Update the Project**). The
   citation style is picked from a list (or typed), output formats are ticked.
   A change goes through `octavo config set`, which rewrites just that one line
   (of the manuscript, or of `octavo.toml`, keeping its comment) and
@@ -118,15 +124,16 @@ the one the file you are editing belongs to.
   The Quarto extension is not needed; if you have it installed, its buttons are
   used instead of Octavo's, and you can disable it to avoid two of each.
 - **A fast preview.** While the preview is open, Octavo and Typst keep running so a save shows in about a second. If the computer feels slow or the preview does not update, turn off `octavo.previewFast`: each save then builds from scratch and nothing stays running.
-- **Follows the cursor.** Moving the cursor in a manuscript scrolls the PDF preview to the same place; the preview can still be scrolled on its own, and the ⇅ button (or `octavo.previewFollowCursor`) turns the following off.
+- **Follows the cursor.** Moving the cursor in a manuscript scrolls the PDF preview to the same place; the preview can still be scrolled on its own, and the link button in the editor's title bar (or `octavo.previewFollowCursor`) turns the following off.
 - **A `.qmd` shows its HTML.** Opening one in an Octavo project shows the HTML it last rendered beside it, or a note if there is none yet; running the analysis opens or reloads it. The button in the title bar brings the view back after you close it. `octavo.qmdPreview` turns off the automatic opening. Nothing is rendered by opening or saving, unless you turn on `octavo.qmdPreviewOnSave`: then a save that changed only the prose updates the HTML without running the code.
 - **Citations.** Completion on `@` (with author and year), hover for the
   full entry (also on `\poscite{key}`), `Ctrl+Alt+@` to search and insert,
   squiggles on missing keys, and `.bib`-side problems (missing year, an
   organisation split into given/family name, duplicates) shown on the `.bib`.
 - **Typst file preview.** With a `.typ` file open, "Preview This Typst File"
-  runs `typst watch` on it directly — handy for a paper's hand-maintained
-  `main.typ`.
+  sets it again on every save, with errors in the Problems view — handy for a
+  paper's hand-maintained `main.typ`. It and **Watch** run in the background; the
+  status bar's "watching" stops them.
 - **Tables made by hand.** The **Edit as a Table** button on a `.csv` tab (and
   every table added from the sidebar) shows it as a table: type into
   the cells, add or move rows and columns, Enter for the next row, Alt+Enter
@@ -160,7 +167,7 @@ Windows too, and WSL is recommended there (as in the guide). With VS Code on Win
    `/mnt/c/Users/you/proj`). **Set up** installs into WSL.
 3. **Directly on Windows, no WSL.** `auto` picks this when WSL has no
    distribution (or set `octavo.executionMode` to `"local"`). **Set up** then
-   runs the bundled `setup.ps1`: winget installs pandoc, Typst, Quarto and R,
+   runs the bundled `setup.ps1`: winget installs Quarto and R,
    BIZ UD and Inter go into your user fonts, and uv installs `octavo`. Windows
    may ask for permission for some installers. The extension's terminals are
    PowerShell. TeX is not installed on Windows.

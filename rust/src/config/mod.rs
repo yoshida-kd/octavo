@@ -18,7 +18,6 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
 use crate::prepare::md as mdlib;
-use crate::prepare::values as valmod;
 
 #[cfg(test)]
 mod cases;
@@ -189,6 +188,11 @@ pub fn output_names() -> Vec<&'static str> {
     tables().raw.outputs.keys().map(String::as_str).collect()
 }
 
+/// Backend names in `config.BACKENDS` order (`tables.json`).
+pub fn backend_names() -> Vec<&'static str> {
+    tables().raw.backends.iter().map(String::as_str).collect()
+}
+
 /// Plain attributes for a backend from `tables.json` (`backend_attrs`).
 pub fn backend_attrs(name: &str) -> Option<&'static BackendAttrs> {
     tables().raw.backend_attrs.get(name)
@@ -320,12 +324,9 @@ fn difflib_ratio(a: &str, b: &str) -> f64 {
     (2.0 * matches as f64) / (total as f64)
 }
 
-/// Port of `octavo/config.py::doc_setting_typos`.
-pub fn doc_setting_typos(src: &Path) -> Vec<(String, String)> {
-    let Ok(Some(text)) = read_text_opt(src) else {
-        return Vec::new();
-    };
-    let (meta, _) = mdlib::split_front_matter(&text);
+/// Port of `octavo/config.py::doc_setting_typos` on already-read text.
+pub fn doc_setting_typos_text(text: &str) -> Vec<(String, String)> {
+    let meta = mdlib::parse_front_matter(text);
     let t = tables();
     let mut out = Vec::new();
     for k in meta.keys() {
@@ -345,6 +346,14 @@ pub fn doc_setting_typos(src: &Path) -> Vec<(String, String)> {
         }
     }
     out
+}
+
+/// Port of `octavo/config.py::doc_setting_typos`.
+pub fn doc_setting_typos(src: &Path) -> Vec<(String, String)> {
+    let Ok(Some(text)) = read_text_opt(src) else {
+        return Vec::new();
+    };
+    doc_setting_typos_text(&text)
 }
 
 /// Normalize `slides_bibliography` as Python's `slide_bib()` does.
@@ -435,7 +444,7 @@ pub fn doc_settings(src: &Path, text: Option<&str>) -> Result<Map<String, Value>
             None => return Ok(Map::new()),
         },
     };
-    let (meta_raw, _) = mdlib::split_front_matter(body);
+    let meta_raw = mdlib::parse_front_matter(body);
     let meta_renamed = renamed(&meta_raw);
     let t = tables();
     let mut meta = Map::new();
@@ -1216,6 +1225,22 @@ impl Config {
             return Err(Refused);
         }
 
+        // hyphenated_initials
+        if !matches!(
+            v.get("hyphenated_initials").and_then(Value::as_str),
+            Some("first" | "style")
+        ) {
+            return Err(Refused);
+        }
+
+        // hyphenated_initials_by_entry
+        match v.get("hyphenated_initials_by_entry") {
+            Some(Value::Object(m))
+                if m.values()
+                    .all(|x| matches!(x.as_str(), Some("first" | "style"))) => {}
+            _ => return Err(Refused),
+        }
+
         // first_section
         if !v
             .get("first_section")
@@ -1469,8 +1494,11 @@ impl Config {
                     let sessions = match own.get("sessions") {
                         Some(Value::Bool(b)) => *b,
                         Some(Value::Null) | None => {
-                            let (masked, _) = valmod::mask_code(&text);
-                            split || mdlib::has_session_markers(&masked)
+                            if split {
+                                true
+                            } else {
+                                mdlib::has_session_markers_raw(&text)
+                            }
                         }
                         Some(other) => is_truthy(other),
                     };
@@ -1653,10 +1681,14 @@ impl Config {
         Ok(docs)
     }
 
-    /// Document-specific view (`Config.for_document`).
-    pub fn for_document(&self, doc: &Document) -> Result<Self, Refused> {
+    /// Document-specific view (`Config.for_document`) with optional pre-read text of `doc.src`.
+    pub fn for_document_with_text(
+        &self,
+        doc: &Document,
+        src_text: Option<&str>,
+    ) -> Result<Self, Refused> {
         let t = tables();
-        let mut own = doc_settings(&doc.src, None)?;
+        let mut own = doc_settings(&doc.src, src_text)?;
         if let Some(ref of_name) = doc.translation_of
             && let Some(main_doc) = self.documents.iter().find(|d| d.name == *of_name)
         {
@@ -1698,6 +1730,11 @@ impl Config {
         view.doc_explicit = own.keys().cloned().collect();
         view.validate()?;
         Ok(view)
+    }
+
+    /// Document-specific view (`Config.for_document`).
+    pub fn for_document(&self, doc: &Document) -> Result<Self, Refused> {
+        self.for_document_with_text(doc, None)
     }
 
     /// Path relative to `self.root` as POSIX string, or full path if outside (`Config.rel`).
@@ -1759,8 +1796,16 @@ impl Config {
         let Some(text) = read_text_opt(&doc.src)? else {
             return Ok(Vec::new());
         };
-        let (_, body) = mdlib::split_front_matter(&text);
-        let (_, secs, _) = mdlib::sections(&body);
+        Ok(self.parts_from_text(doc, &text))
+    }
+
+    /// Split a sessions document into per-session parts using already-read manuscript text.
+    pub(crate) fn parts_from_text(&self, doc: &Document, text: &str) -> Vec<Document> {
+        let body = match mdlib::front_matter_end(text) {
+            Some(end) => &text[end..],
+            None => text,
+        };
+        let (_, secs, _) = mdlib::sections(body);
         let mut out = Vec::with_capacity(secs.len());
         for (key, _, _, _) in secs {
             out.push(Document {
@@ -1779,7 +1824,7 @@ impl Config {
                 lang: doc.lang.clone(),
             });
         }
-        Ok(out)
+        out
     }
 
     /// Existing manuscript and appendix source files (`Config.sources`).
@@ -1962,6 +2007,12 @@ pub fn command(args: &[String]) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+static POSTER_SIZE_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(mm|cm|in)$").unwrap());
+static POSTER_GRID_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\s*[x×,]\s*").unwrap());
+static POSTER_RATIO_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\d+(?:\.\d+)?$").unwrap());
+static POSTER_ROWS_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\s,]+").unwrap());
+
 /// `config.py`'s poster checks: true only for values Python accepts without a warning.
 fn poster_settings_valid(v: &Map<String, Value>) -> bool {
     let Some(orientation) = v.get("poster_orientation").and_then(Value::as_str) else {
@@ -1974,9 +2025,7 @@ fn poster_settings_valid(v: &Map<String, Value>) -> bool {
         return false;
     };
     let size = size.trim().to_lowercase();
-    let custom = regex::Regex::new(r"^(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(mm|cm|in)$")
-        .expect("poster size pattern");
-    if !["a0", "a1", "a2", "b0", "b1"].contains(&size.as_str()) && !custom.is_match(&size) {
+    if !["a0", "a1", "a2", "b0", "b1"].contains(&size.as_str()) && !POSTER_SIZE_RE.is_match(&size) {
         return false;
     }
     let Some(rows) = poster_grid_rows(v.get("poster_grid")) else {
@@ -2002,8 +2051,7 @@ fn poster_grid_rows(value: Option<&Value>) -> Option<usize> {
         s.parse::<usize>().ok().filter(|&n| n > 0)
     };
     let parts: Vec<usize> = match value? {
-        Value::String(s) => regex::Regex::new(r"\s*[x×,]\s*")
-            .expect("grid pattern")
+        Value::String(s) => POSTER_GRID_RE
             .split(s.trim())
             .map(whole)
             .collect::<Option<_>>()?,
@@ -2025,15 +2073,13 @@ fn poster_rows_valid(value: Option<&Value>, rows: usize) -> bool {
     let positive = |s: &str| -> bool {
         let s = s.trim();
         let s = s.strip_suffix("fr").unwrap_or(s);
-        let plain = regex::Regex::new(r"^\d+(?:\.\d+)?$").expect("ratio pattern");
-        plain.is_match(s) && s.parse::<f64>().is_ok_and(|x| x > 0.0)
+        POSTER_RATIO_RE.is_match(s) && s.parse::<f64>().is_ok_and(|x| x > 0.0)
     };
     let items: Vec<bool> = match value {
         None | Some(Value::Null) => return true,
         Some(Value::String(s)) if s.is_empty() => return true,
         Some(Value::Array(a)) if a.is_empty() => return true,
-        Some(Value::String(s)) => regex::Regex::new(r"[\s,]+")
-            .expect("rows pattern")
+        Some(Value::String(s)) => POSTER_ROWS_RE
             .split(s.trim())
             .map(positive)
             .collect(),
@@ -2266,6 +2312,36 @@ slides_bibliography: true
         assert!(ok.get("refused").is_none());
         assert_eq!(ok["values"]["lang"], json!("en"));
         assert_eq!(ok["values"]["csl_locale"], json!("en-US"));
+
+        // hyphenated_initials and hyphenated_initials_by_entry validation
+        fs::write(
+            &toml_path,
+            "lang = \"en\"\nhyphenated_initials = \"style\"\n[hyphenated_initials_by_entry]\nchen2020 = \"first\"\n",
+        )
+        .unwrap();
+        let ok = dump(Some(&toml_path));
+        assert_eq!(ok["values"]["hyphenated_initials"], json!("style"));
+        assert_eq!(
+            ok["values"]["hyphenated_initials_by_entry"],
+            json!({"chen2020": "first"})
+        );
+
+        fs::write(&toml_path, "lang = \"en\"\nhyphenated_initials = \"bogus\"\n").unwrap();
+        assert_eq!(dump(Some(&toml_path)), json!({"refused": true}));
+
+        fs::write(
+            &toml_path,
+            "lang = \"en\"\n[hyphenated_initials_by_entry]\nchen2020 = \"bogus\"\n",
+        )
+        .unwrap();
+        assert_eq!(dump(Some(&toml_path)), json!({"refused": true}));
+
+        fs::write(
+            &toml_path,
+            "lang = \"en\"\nhyphenated_initials_by_entry = [\"chen2020\"]\n",
+        )
+        .unwrap();
+        assert_eq!(dump(Some(&toml_path)), json!({"refused": true}));
 
         // Unknown key triggers refusal
         fs::write(&toml_path, "unknown_setting = 1\n").unwrap();

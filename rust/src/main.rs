@@ -20,6 +20,9 @@ mod cli_json;
 mod cli_json_known;
 mod collation;
 mod config;
+mod fontget;
+mod linemap;
+mod syncmarks;
 mod handoff;
 mod i18n;
 mod lint;
@@ -30,6 +33,7 @@ mod scaffold;
 #[cfg(test)]
 mod scaffold_cases;
 mod slidecuts;
+mod toolget;
 mod typeset;
 mod values;
 mod writing;
@@ -60,10 +64,15 @@ enum Native {
     SlideCuts,
     /// The font families Typst sees (`typst fonts`), for `octavo doctor`; internal.
     TypstFonts,
+    FontCache,
+    /// Optional tool installer (`pandoc`, `uv`, `quarto`, `octavo-kit`; `toolget.rs`); internal.
+    ToolGet,
     /// Project settings dump (`config/`); internal.
     ConfigDump,
     /// Typst build without typesetting (`build/`); internal.
     BuildTypst,
+    /// Native `octavo build ... --json` (`build/command.rs`).
+    Build(build::command::Args),
     /// Resident preview server (`preview.rs`).
     PreviewServer(Option<std::path::PathBuf>),
     PreviewServerProbe,
@@ -93,8 +102,13 @@ fn native_with(args: &[String], force_python_preview: bool) -> Option<Native> {
         Some("deck") => Some(Native::Deck),
         Some("slide-cuts") => Some(Native::SlideCuts),
         Some("typst-fonts") if args.len() == 1 => Some(Native::TypstFonts),
+        Some("font-cache") => Some(Native::FontCache),
+        Some("tool-get") => Some(Native::ToolGet),
         Some("config-dump") => Some(Native::ConfigDump),
         Some("build-typst") => Some(Native::BuildTypst),
+        Some("build") if args.iter().any(|a| a == "--json") => {
+            build::command::parse_args(&args[1..]).map(Native::Build)
+        }
         Some("preview-server") if !force_python_preview => {
             if args.len() == 2 && args[1] == "--probe" {
                 Some(Native::PreviewServerProbe)
@@ -133,8 +147,22 @@ fn main() -> ExitCode {
         Some(Native::Deck) => prepare::deck::command(),
         Some(Native::SlideCuts) => slidecuts::command(),
         Some(Native::TypstFonts) => typeset::list_fonts(),
+        Some(Native::FontCache) => fontget::command(&args[1..]),
+        Some(Native::ToolGet) => toolget::command(&args[1..]),
         Some(Native::ConfigDump) => config::command(&args[1..]),
         Some(Native::BuildTypst) => build::command(&args[1..]),
+        Some(Native::Build(ref cmd)) => match build::command::run(cmd) {
+            Ok((out, code)) => {
+                print!("{out}");
+                code
+            }
+            Err(why) => {
+                if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
+                    eprintln!("octavo (rust): handed to Python: {why}");
+                }
+                handoff::run(&args)
+            }
+        },
         Some(Native::PreviewServer(cfg)) => preview::serve(cfg),
         Some(Native::PreviewServerProbe) => {
             println!("{}", preview::PROBE);
@@ -178,6 +206,24 @@ mod tests {
         assert_eq!(native(&v(&["--version"])), Some(Native::Version));
         assert_eq!(native(&v(&["--version", "x"])), None);
         assert_eq!(native(&v(&["build"])), None);
+        assert_eq!(native(&v(&["build", "--compile", "--no-analysis", "--offline"])), None);
+        assert_eq!(native(&v(&["build", "--sessions", "--json"])), None);
+        assert_eq!(native(&v(&["build", "--force-analysis", "--json"])), None);
+        assert_eq!(native(&v(&["build", "--unknown", "--json"])), None);
+        assert_eq!(
+            native(&v(&["build", "lec", "--compile", "--json", "--no-analysis", "--offline"])),
+            Some(Native::Build(build::command::Args {
+                config: None,
+                documents: vec!["lec".into()],
+                to: None,
+                appendix: false,
+                compile: true,
+                offline: true,
+                citations: true,
+                no_analysis: true,
+                anonymous: false,
+            }))
+        );
         assert_eq!(native(&v(&[])), None);
         assert_eq!(native(&v(&["typst-server"])), Some(Native::TypstServer));
         assert_eq!(native(&v(&["typst-server", "--probe"])), Some(Native::TypstServerProbe));
@@ -191,6 +237,12 @@ mod tests {
         assert_eq!(native(&v(&["deck"])), Some(Native::Deck));
         assert_eq!(native(&v(&["slide-cuts"])), Some(Native::SlideCuts));
         assert_eq!(native(&v(&["typst-fonts"])), Some(Native::TypstFonts));
+        assert_eq!(native(&v(&["font-cache"])), Some(Native::FontCache));
+        assert_eq!(native(&v(&["tool-get", "--probe"])), Some(Native::ToolGet));
+        assert_eq!(native(&v(&["tool-get", "pandoc"])), Some(Native::ToolGet));
+        assert_eq!(native(&v(&["tool-get", "uv"])), Some(Native::ToolGet));
+        assert_eq!(native(&v(&["tool-get", "quarto"])), Some(Native::ToolGet));
+        assert_eq!(native(&v(&["tool-get", "octavo-kit"])), Some(Native::ToolGet));
         assert_eq!(native(&v(&["config-dump", "octavo.toml"])), Some(Native::ConfigDump));
         assert_eq!(
             native(&v(&["build-typst", "octavo.toml", "paper", "typst"])),
@@ -275,6 +327,7 @@ mod tests {
                 strict: false,
                 verbose: false,
                 anonymous: false,
+                json: false,
             }))
         );
         assert_eq!(
@@ -284,6 +337,7 @@ mod tests {
                 strict: true,
                 verbose: true,
                 anonymous: true,
+                json: true,
             }))
         );
         assert_eq!(native(&v(&["check", "unknown"])), None);

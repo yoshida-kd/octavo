@@ -25,6 +25,9 @@ use crate::i18n::t;
 
 pub const SKIP_VAR: &str = "OCTAVO_HANDOFF_SKIP";
 pub const CLI_VAR: &str = "OCTAVO_PYTHON_CLI";
+/// Exit code when no Python `octavo` can be found or started; the VS Code extension reads it
+/// to offer installing the Python part.
+pub const NO_PYTHON_EXIT: u8 = 69;
 
 /// One way to start the Python CLI: the command line before the user's arguments.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -233,7 +236,7 @@ pub fn run(args: &[String]) -> ExitCode {
         &[("command", command_word(args))]));
     eprintln!("{}", t("Install it with: {install}   (or set OCTAVO_PYTHON_CLI to its command)",
                       &[("install", "uv tool install octavo-kit")]));
-    ExitCode::from(1)
+    ExitCode::from(NO_PYTHON_EXIT)
 }
 
 /// Run it in place of this process (Unix); returns only if it could not be started.
@@ -362,5 +365,10 @@ mod tests {
         assert_eq!(command_word(&v(&["-c", "x", "build"])), "build");
         assert_eq!(command_word(&v(&["--json"])), "");
         assert_eq!(command_word(&v(&["build", "paper"])), "build");
+    }
+
+    #[test]
+    fn missing_python_uses_dedicated_exit_code() {
+        assert_eq!(NO_PYTHON_EXIT, 69);
     }
 }

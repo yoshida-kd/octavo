@@ -1,0 +1,71 @@
+{
+  "$comment": "Octavo: colours citations [@a; @b, p. 3], [-@a], @a and cross-references @fig-x in Markdown (injected; the manuscript language stays markdown).",
+  "scopeName": "octavo.citations.injection",
+  "injectionSelector": "L:text.html.markdown -markup.fenced_code -markup.inline.raw -markup.raw -comment -meta.embedded, L:text.html.octavo-qmd -markup.fenced_code -markup.inline.raw -markup.raw -comment -meta.embedded",
+  "patterns": [
+    {
+      "include": "#bracketed"
+    },
+    {
+      "include": "#key"
+    }
+  ],
+  "repository": {
+    "bracketed": {
+      "name": "meta.citation.bracketed.octavo",
+      "begin": "\\[(?=(?:[^\\[\\]\\n]|\\[[^\\[\\]\\n]*\\])*?(?<![\\w.@])-?@[\\w{])(?=(?:[^\\[\\]\\n]|\\[[^\\[\\]\\n]*\\])*\\](?![(\\[{]))",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.citation.begin.octavo"
+        }
+      },
+      "end": "\\]",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.citation.end.octavo"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#key"
+        },
+        {
+          "match": ";",
+          "name": "punctuation.separator.citation.octavo"
+        }
+      ]
+    },
+    "key": {
+      "patterns": [
+        {
+          "match": "(?<![\\w.@-])(-?)(@)((?:fig|tbl|sec|eq|lst|case|question|aside|nb|memo|theorem|lemma|proposition|corollary|definition|example|remark)-[\\w:.#$%&+?<>~/-]*[\\w])",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.crossref.suppress.octavo"
+            },
+            "2": {
+              "name": "punctuation.definition.crossref.octavo"
+            },
+            "3": {
+              "name": "variable.other.crossref.octavo"
+            }
+          }
+        },
+        {
+          "match": "(?<![\\w.@-])(-?)(@)(\\{[^{}\\n]+\\}|[\\w](?:[\\w:.#$%&+?<>~/-]*[\\w])?)",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.citation.suppress.octavo"
+            },
+            "2": {
+              "name": "punctuation.definition.citation.octavo"
+            },
+            "3": {
+              "name": "entity.name.tag.citation.octavo"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -340,6 +340,8 @@ def run(cfg, quiet: bool = False) -> int:
                 print(f'  {it.file}')
                 last = it.file
             why = (t('too shallow to nest (it becomes a separate list)') if it.kind == 'shallow'
+                   else t('a full-width space in the indent (not read as a list item; '
+                          'use half-width spaces)') if it.kind == 'fullwidth'
                    else t('a different width from the rest of this file'))
             print(f'    {it.line:>4}: {it.excerpt}   [{why}]')
         print()
@@ -403,6 +405,9 @@ def as_json(cfg) -> list:
 # 幅（2 か 4 か）は決めないが、1つの原稿の中で混ざっていると崩れに気づきにくい。
 
 LIST_ITEM = re.compile(r'^(?P<indent>[ \t]*)(?P<marker>[-*+]|\d+[.)])(?P<gap>[ \t]+)\S')
+# 字下げに全角の空白が入った項目。Markdown は全角の空白を字下げと読まないので、行全体が
+# 上の項目の続きの文になる（画面では半角2つと見分けにくい）。中身のない `　- ` も同じ
+FULLWIDTH_ITEM = re.compile(r'^[ \t]*\u3000[ \t\u3000]*(?:[-*+]|\d+[.)])(?:[ \t]|$)')
 
 
 @dataclass
@@ -410,6 +415,7 @@ class IndentIssue:
     file: str
     line: int           # 1 始まり
     kind: str           # 'shallow'（入れ子にならない）| 'mixed'（幅が混ざっている）
+                        # | 'fullwidth'（字下げに全角の空白。箇条書きにならない）
     excerpt: str
 
 
@@ -433,6 +439,9 @@ def list_indents(text: str) -> list:
         if fence:
             continue
         if not line.strip():
+            continue
+        if FULLWIDTH_ITEM.match(line):
+            out.append((offset + i + 1, 'fullwidth', line.strip()))
             continue
         m = LIST_ITEM.match(line)
         if not m:

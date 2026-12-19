@@ -193,8 +193,9 @@ interface TidyReport {
     ok: boolean; error?: string; write?: boolean; main?: string; linked?: string[];
     add?: TidyEntry[]; sort?: TidyEntry[]; uncited?: TidyEntry[]; unpinned?: TidyEntry[]; not_found?: string[];
     near?: Record<string, string>;
-    create?: string[]; delete?: string[];
+    create?: string[]; delete?: string[]; rename?: { from: string; to: string }[];
     done?: string[]; failed?: { key: string; why: string }[]; created?: string[]; deleted?: string[];
+    renamed?: string[];
 }
 
 /**
@@ -244,7 +245,8 @@ export async function tidyCollection(onChange?: () => void): Promise<void> {
                                                plan.not_found.map((k) => plan.near?.[k] ? `${k} (→ ${plan.near[k]}?)` : k)
                                                    .join(', ')) : '',
     ].filter(Boolean).join('\n');
-    if (!plan.add?.length && !plan.sort?.length && !plan.uncited?.length && !plan.delete?.length) {
+    if (!plan.add?.length && !plan.sort?.length && !plan.uncited?.length && !plan.delete?.length
+            && !plan.rename?.length) {
         void vscode.window.showInformationMessage(
             vscode.l10n.t('The main collection "{0}" matches the manuscripts.', plan.main ?? ''));
         if (leftAlone) {
@@ -274,6 +276,12 @@ export async function tidyCollection(onChange?: () => void): Promise<void> {
         items.push(...plan.uncited.map((x) => ({ label: `$(archive) ${x.key}`, description: x.title,
                                                  detail: to(x), key: x.key, picked: true })));
     }
+    if (plan.rename?.length) {
+        // 節の番号が変わった: Octavo の作ったコレクションの名前を変える（中身はそのまま）
+        items.push({ label: vscode.l10n.t('Collections Octavo made, renamed for the new section numbers: {0}',
+                                          plan.rename.map((r) => `${r.from} → ${r.to}`).join(', ')),
+                     kind: vscode.QuickPickItemKind.Separator });
+    }
     if (plan.delete?.length) {
         // 消すのは、全部を選んだときだけ（CLI も --keys で絞ると消さない）
         items.push({ label: vscode.l10n.t('Empty collections Octavo made, deleted when everything above is chosen: {0}',
@@ -297,10 +305,14 @@ export async function tidyCollection(onChange?: () => void): Promise<void> {
         }
         chosen = got;
     } else {
-        // 動かす文献は無く、Octavo の作ったコレクションが空になっているだけ
-        const del = vscode.l10n.t('Delete Them');
-        if (await vscode.window.showInformationMessage(
-            vscode.l10n.t('Empty collections Octavo made: {0}', (plan.delete ?? []).join(', ')), del) !== del) {
+        // 動かす文献は無く、Octavo の作ったコレクションの名前を変えるか、空になったものを消すだけ
+        const go = vscode.l10n.t('Change Them');
+        const what = [
+            plan.rename?.length ? vscode.l10n.t('Collections Octavo made, renamed for the new section numbers: {0}',
+                                                plan.rename.map((r) => `${r.from} → ${r.to}`).join(', ')) : '',
+            plan.delete?.length ? vscode.l10n.t('Empty collections Octavo made: {0}', plan.delete.join(', ')) : '',
+        ].filter(Boolean).join('\n');
+        if (await vscode.window.showInformationMessage(what, go) !== go) {
             return;
         }
     }

@@ -39,7 +39,7 @@ from .i18n import t
 @dataclass(frozen=True)
 class Knob:
     key: str
-    section: str        # 'document' | 'slides' | 'limits'
+    section: str        # SECTIONS のキー
     kind: str           # 'choice' | 'bool' | 'color' | 'int' | 'text' | 'suggest' | 'multi' | 'collections' | 'packs' | 'list'
     label: str          # 英語の原文（表示は t() を通す）
     choices: tuple = ()  # choice / suggest / multi の選択肢。None は「使わない」
@@ -61,15 +61,15 @@ CSL_CHOICES = ('chicago-author-date', 'apa', 'american-political-science-associa
 # 画面に出す設定。**並びもこの順で出る。**
 KNOBS = (
     Knob('lang', 'document', 'choice', 'Language of the documents', ('ja', 'en'), docs=ALL_DOCS),
-    Knob('reference_section_title', 'document', 'text', 'Heading of the reference list', docs=ALL_DOCS),
-    Knob('csl', 'document', 'suggest', 'Citation style (CSL)', CSL_CHOICES, docs=ALL_DOCS),
-    Knob('zotero_collection', 'document', 'collections', 'Main Zotero collection (the .bib)'),
-    Knob('zotero_linked', 'document', 'collections', 'Linked Zotero collections (surveys)'),
-    Knob('zotero_write', 'document', 'bool', 'Let octavo bib tidy change the Zotero collection'),
-    Knob('ai_url', 'document', 'text', 'AI address (OpenAI-compatible, e.g. http://localhost:11434/v1)'),
-    Knob('ai_model', 'document', 'text', 'AI model'),
-    Knob('writing', 'document', 'packs', 'Writing rule packs (general first)', docs=ALL_DOCS),
-    Knob('writing_off', 'document', 'list', 'Writing rules turned off', docs=ALL_DOCS),
+    Knob('reference_section_title', 'citations', 'text', 'Heading of the reference list', docs=ALL_DOCS),
+    Knob('csl', 'citations', 'suggest', 'Citation style (CSL)', CSL_CHOICES, docs=ALL_DOCS),
+    Knob('zotero_collection', 'literature', 'collections', 'Main Zotero collection (the .bib)'),
+    Knob('zotero_linked', 'literature', 'collections', 'Linked Zotero collections (surveys)'),
+    Knob('zotero_write', 'literature', 'bool', 'Let octavo bib tidy change the Zotero collection'),
+    Knob('ai_url', 'ai', 'text', 'AI address (OpenAI-compatible, e.g. http://localhost:11434/v1)'),
+    Knob('ai_model', 'ai', 'text', 'AI model'),
+    Knob('writing', 'writing', 'packs', 'Writing rule packs (general first)', docs=ALL_DOCS),
+    Knob('writing_off', 'writing', 'list', 'Writing rules turned off', docs=ALL_DOCS),
     Knob('outputs', 'document', 'multi', 'What to make', tuple(configmod.OUTPUTS),
          docs=ALL_DOCS, project=False),
     Knob('sessions', 'document', 'bool', 'Made of sessions (one deck each)',
@@ -95,10 +95,10 @@ KNOBS = (
          docs=SLIDE_DOCS),
     Knob('slide_deeper_headings', 'slides', 'choice', 'Headings deeper than a slide (subheading = inside it, slide = one each)',
          ('subheading', 'slide'), docs=SLIDE_DOCS),
-    Knob('citations_by_language', 'document', 'bool',
+    Knob('citations_by_language', 'citations', 'bool',
          'Japanese and English works in their own forms', docs=ALL_DOCS),
     # 選択肢と見本はプロジェクトの形から作る（choices_of。jaforms.py）
-    Knob('japanese_citation_form', 'document', 'choice', 'Form of Japanese works', docs=ALL_DOCS),
+    Knob('japanese_citation_form', 'citations', 'choice', 'Form of Japanese works', docs=ALL_DOCS),
     Knob('date_format', 'document', 'suggest', 'Date format',
          ('%Y年%-m月%-d日', '%Y-%m-%d', '%B %-d, %Y', '%-d %B %Y'), docs=('slides', 'handout')),
     Knob('first_section', 'handout', 'int', 'Number of the first section', docs=('handout',),
@@ -123,8 +123,10 @@ KNOBS = (
     Knob('abstract_char_limit', 'limits', 'int', 'Character limit (abstract)',
          docs=('paper',)),
 )
-SECTIONS = {'document': 'Documents', 'handout': 'PDF (built-in layout)', 'slides': 'Slides',
-            'limits': 'Submission limits', 'poster': 'Poster'}
+# 設定の欄（サイドバーはこの順に並べる）。literature（Zotero）はサイドバーでは「文献」の欄に出る
+SECTIONS = {'document': 'Documents', 'citations': 'Citations', 'handout': 'PDF (built-in layout)',
+            'slides': 'Slides', 'poster': 'Poster', 'limits': 'Submission limits', 'writing': 'Writing',
+            'ai': 'AI', 'literature': 'Zotero'}
 
 
 class EditError(Exception):

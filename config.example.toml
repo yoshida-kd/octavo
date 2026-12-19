@@ -27,6 +27,10 @@ zotero_collection = "none"
 #   octavo csl get apa       fetch one (look up IDs at https://www.zotero.org/styles)
 # Short aliases also work: apa / chicago / ieee / mla / nature / ...
 csl = "chicago-author-date"
+# Hyphenated given names in initials: "first" (Chung-An -> C.; a romanised Chinese or Korean
+# name joins the syllables of one name) | "style" (as the CSL says: Jean-Paul -> J.-P.)
+# hyphenated_initials = "first"
+# hyphenated_initials_by_entry = { sartre1943 = "style" }   # per citation key
 
 # ================================================================
 # Language

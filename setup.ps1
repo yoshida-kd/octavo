@@ -4,7 +4,9 @@
 #
 #    powershell -ExecutionPolicy Bypass -File setup.ps1
 #        ふだん使う一式 / the everyday set:
-#        pandoc, Typst, quarto, fonts, R (CRAN), renv, uv, octavo
+#        Typst, quarto, fonts, R (CRAN), renv, uv, octavo
+#        （pandoc は octavo が Typst を自分で組めないときだけ / pandoc only when octavo cannot set Typst itself）
+#    -WithPandoc             pandoc も（Word に要る）/ pandoc too (for Word)
 #    -NoQuarto               Quarto を入れない / leave out Quarto
 #    -NoR                    R を入れない / leave out R
 #    -OctavoVersion X        octavo を PyPI の X で入れる / install octavo X from PyPI
@@ -16,6 +18,7 @@
 #  同じことを何度実行しても問題ない / Safe to run again: what is there is skipped.
 # =====================================================================
 param(
+    [switch]$WithPandoc,
     [switch]$NoQuarto,
     [switch]$NoR,
     [string]$OctavoVersion = '',
@@ -87,8 +90,12 @@ Info 'インストーラーが管理者の許可を求めることがある（R�
 Update-Path
 
 # ---------------------------------------------------------------------
-Say 'pandoc' 'pandoc'
-Winget-Install 'pandoc' @('--version') 'JohnMacFarlane.Pandoc' $PANDOC_VER
+# pandoc は Word のときだけ要る（Typst の PDF は octavo の中の Rust の octavo が組む）。
+# -WithPandoc でなければ、octavo を入れたあとで Rust の octavo が動くかを見て決める
+if ($WithPandoc) {
+    Say 'pandoc' 'pandoc'
+    Winget-Install 'pandoc' @('--version') 'JohnMacFarlane.Pandoc' $PANDOC_VER
+}
 
 if (-not $NoQuarto) {
     Say 'quarto' 'quarto'
@@ -309,6 +316,14 @@ if ($builtIn) {
     Info 'octavo に組み込まれているので、Typst のコマンドは入れない' 'built into octavo, so the Typst command is not installed'
 } else {
     Winget-Install 'typst' @('--version') 'Typst.Typst' $TYPST_VER
+}
+if (-not $WithPandoc) {
+    Say 'pandoc' 'pandoc'
+    if ($builtIn) {
+        Info 'octavo が PDF を自分で組むので入れない（Word に使うなら -WithPandoc。VS Code は要るときに取ってくる）' 'not installed: octavo sets PDFs itself (for Word: -WithPandoc; VS Code fetches it when needed)'
+    } else {
+        Winget-Install 'pandoc' @('--version') 'JohnMacFarlane.Pandoc' $PANDOC_VER
+    }
 }
 
 # ---------------------------------------------------------------------

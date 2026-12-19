@@ -445,7 +445,7 @@ indented by one character).
   every time you save (the status bar shows "Handouts" spinning, then ✓). To make them by
   hand, **Make the session handouts** in the sidebar. Page numbers and the numbers of
   figures and questions are those of the whole handout.
-- Before handing out, **Check before submitting** under Tools in the sidebar finds labels
+- Before handing out, **Check before submitting** under Manuscripts in the sidebar finds labels
   that point nowhere and missing references.
 
 ---

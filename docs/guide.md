@@ -29,11 +29,11 @@ The Octavo icon on the far left opens the sidebar. It has five sections:
 
 | Section | What is in it |
 |---|---|
-| **Manuscripts** | every manuscript, with a **Preview** and a **Build to PDF** button on each; open one to see its sessions (lecture notes), its appendix, **Settings for this document** and **Writing rules** |
-| **Analysis** | every `.qmd`, marked up to date, out of date or manual, with ▶ to run it; **Run the stale ones** and **Add an analysis** |
-| **Tools** | in the order you need them: install the tools, check the environment, **Bring This Project Up to Date** (only for a project made with an earlier version; it says how many updates are waiting), set up the project's analysis environment, run the analysis, **Check before submitting** |
-| **Literature** | **Zotero**: the main and the linked collections, pull, tidy, check the bibliography ([5.4](#54-zotero)); **Priorwork**: the workspace, asking for a survey, what arrived and the requests sent ([5.5](#55-with-a-literature-survey-priorwork)) |
-| **Settings** | the project's defaults, folded |
+| **Analysis** | every `.qmd`, marked up to date, out of date or manual, with ▶ to run it; **Run the stale ones** and **Add an analysis**; **Set Up This Project's Analysis Environment** |
+| **Manuscripts** | every manuscript, with a **Preview** and a **Build to PDF** button on each; open one to see its sessions (lecture notes), its appendix, **Settings for this document** and **Writing rules**; **Check before submitting** |
+| **Literature** | **Zotero**: the main and the linked collections, pull, tidy, check the bibliography ([5.4](#54-zotero)); **Priorwork**: the workspace, asking for a survey, what arrived and the requests sent ([5.5](#55-with-a-literature-survey-priorwork)); whether `octavo bib tidy` may change Zotero |
+| **Project Settings** | the settings of `octavo.toml`, by what they affect (manuscripts, citations, PDF, slides, poster, limits, writing, AI), folded; a manuscript's own settings win over them |
+| **Environment** | **Check the Environment** (open it: what is installed, ✓ or ⚠ for each, with a button beside what is missing), **Update the Environment** (install what is missing or old) and **Update the Project** (only for a project made with an earlier version; it says how many updates are waiting) |
 
 The **+** at the top of the sidebar adds a manuscript, an analysis, a figure or a table. A
 right-click on a paper offers **Add an appendix**, **Add main.tex (LaTeX)** and **Ask Priorwork
@@ -44,7 +44,7 @@ for the Literature**.
 Open a manuscript and press the **PDF** button at the top right of the editor. The PDF opens
 beside it and is rebuilt every time you save.
 
-- It scrolls to where your cursor is (the ⇅ button in its toolbar turns that off). You can
+- It scrolls to where your cursor is (the link button in the editor's title bar turns that off). You can
   still scroll it on its own.
 - Text can be selected, links followed, and ☰ lists the bookmarks. Click in the PDF and press
   Ctrl+F (⌘F on a Mac) to search it.
@@ -141,7 +141,7 @@ with it.
 
 ### 2.6 A project made with an earlier version
 
-It keeps building as before. **Bring This Project Up to Date** under **Tools** says how many
+It keeps building as before. **Environment → Update the Project** says how many
 things can be brought up to date — where the manuscripts live, the notation, `AGENTS.md`, the
 analysis helpers (`analysis/octavo.R`, `analysis/octavo_helper.py`) — and updates the one you
 pick. You can also ask your AI assistant. Either way you first see what would change, and a rewrite of the notation is kept only
@@ -412,7 +412,7 @@ analysis/*.qmd  --quarto-->  assets/values/*.json      {{…}} in the text
 **Add an analysis** (under Analysis in the sidebar) asks R or Python and a name, writes
 `analysis/<name>.qmd` and opens it. The first analysis also sets up the project's **analysis
 environment** — its own R and Python packages (renv and `.venv`), recorded in `renv.lock` and
-`requirements.txt` so a coauthor gets the same ones. Later, **Tools → Set Up This Project's
+`requirements.txt` so a coauthor gets the same ones. Later, **Analysis → Set Up This Project's
 Analysis Environment** does it again (after adding a package to `requirements.txt`, say).
 
 Opening a `.qmd` shows the HTML it last rendered beside it, following the cursor, or a note if there
@@ -687,7 +687,7 @@ PDF instead.
 
 ### 6.1 Before you submit
 
-**Tools → Check Before Submitting** looks at everything in one pass: missing figures and tables,
+**Manuscripts → Check before submitting** looks at everything in one pass: missing figures and tables,
 unresolved `{{…}}`, made-up values, an analysis out of date, citation keys, labels, template
 leftovers, results typed into the text, blocks that will not be read as written, and the
 submission limits. Set the limits in **Settings for this document** (word limit, character limit
@@ -837,7 +837,7 @@ so the next pass shows only what is new and the record shows which rules are wor
 
 ## 9. Making it yours
 
-- **Settings** (the project's defaults) and **Settings for this document** cover what changes
+- **Project Settings** and **Settings for this document** cover what changes
   often. Click a setting to change it; a filled dot means it is written, an empty one that the
   default is used.
 - **The look of anything** — the slides, the handout, a paper's layout, how numbers and
@@ -899,9 +899,9 @@ through Quarto, in R and in Python. What they cannot see:
 
 - **How citations look in your style** — run **Octavo: Check How Citations Come Out** from the
   Command Palette and read it.
-- **Fonts** — look at your first PDF; **Tools → Diagnose the Environment** lists missing fonts.
+- **Fonts** — look at your first PDF; **Environment → Check the Environment → Show the Full Report** lists missing fonts.
 - **LaTeX** — no test compiles LaTeX output. Check your first LaTeX or Beamer PDF.
 - **Your own R setup** — the example runs; your packages are yours to check.
 
 If something looks wrong, please open an [issue](https://github.com/yoshida-kd/octavo/issues)
-with what **Diagnose the Environment** shows.
+with what **Check the Environment → Show the Full Report** shows.

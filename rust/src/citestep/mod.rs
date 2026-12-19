@@ -112,9 +112,10 @@ pub fn run(doc: &str, args: &[String], cwd: &Path) -> Result<String, Refused> {
     }
 
     // 4. Effective language for bibread + citeproc
+    let use_octavo_filter = parsed.mode != FilterMode::Plain;
     let eff_lang_str: Option<&str> = match parsed.mode {
         FilterMode::Japanese => Some("en-US"),
-        FilterMode::Citeproc => doc_meta.lang.as_deref(),
+        FilterMode::Plain | FilterMode::CiteprocLua => doc_meta.lang.as_deref(),
     };
     let mblang = match eff_lang_str {
         Some(l) => Some(
@@ -131,11 +132,25 @@ pub fn run(doc: &str, args: &[String], cwd: &Path) -> Result<String, Refused> {
     let mut cited_ids: HashSet<String> = HashSet::new();
     collect_citations(&blocks, &loc_map, &mut csl_citations, &mut cited_ids)?;
 
-    // 6. Determine which reference keys are needed (cited + nocite)
+    // 6. Determine which reference keys are needed (cited + nocite + octavo-cite-context).
+    // Pandoc's `doc:walk({ Cite = ... })` walks `doc.meta` too, so explicit keys in `nocite`
+    // (but not the wildcard `@*`) count as already cited and are not removed by
+    // `octavo_after_citeproc`.
     let include_all = doc_meta.nocite.iter().any(|id| id == "*");
     let mut wanted_ids: HashSet<String> = cited_ids;
     for id in &doc_meta.nocite {
         if id != "*" {
+            wanted_ids.insert(id.clone());
+        }
+    }
+    let mut added_context: HashSet<String> = HashSet::new();
+    if use_octavo_filter {
+        for id in &doc_meta.cite_context {
+            if !wanted_ids.contains(id) {
+                added_context.insert(id.clone());
+            }
+        }
+        for id in &added_context {
             wanted_ids.insert(id.clone());
         }
     }
@@ -150,8 +165,7 @@ pub fn run(doc: &str, args: &[String], cwd: &Path) -> Result<String, Refused> {
     if !style_uses_var(&style, "keyword") {
         skip_fields.push("keywords");
     }
-    let mut raw_refs = Vec::new();
-    let mut active_refs: Vec<Reference<PandocInlines>> = Vec::new();
+    let mut bib_texts: Vec<String> = Vec::with_capacity(parsed.bibliographies.len());
     for bib_path in &parsed.bibliographies {
         if bib_path.extension().and_then(|e| e.to_str()) != Some("bib") {
             return Err(Refused(format!(
@@ -159,13 +173,51 @@ pub fn run(doc: &str, args: &[String], cwd: &Path) -> Result<String, Refused> {
                 bib_path.display()
             )));
         }
-        let bib_text = fs::read_to_string(bib_path)
-            .map_err(|e| Refused(format!("bib: cannot read {}: {e}", bib_path.display())))?;
-        let entries = bibread::read_selected(&bib_text, eff_lang_str, only, &skip_fields)
+        bib_texts.push(
+            fs::read_to_string(bib_path)
+                .map_err(|e| Refused(format!("bib: cannot read {}: {e}", bib_path.display())))?,
+        );
+    }
+    let mut raw_refs = Vec::new();
+    let mut active_refs: Vec<Reference<PandocInlines>> = Vec::new();
+    for bib_text in &bib_texts {
+        let entries = bibread::read_selected(bib_text, eff_lang_str, only, &skip_fields)
             .map_err(|r| Refused(format!("bibread: {}", r.0)))?;
         for val in entries {
             active_refs.push(refs::from_bibread_json(&val)?);
             raw_refs.push(val);
+        }
+    }
+    if use_octavo_filter
+        && (doc_meta.hyphen_initials_first || !doc_meta.hyphen_initials_except.is_empty())
+    {
+        let changed = hide_given_hyphens(
+            &mut active_refs,
+            doc_meta.hyphen_initials_first,
+            &doc_meta.hyphen_initials_except,
+        );
+        // In japanese.lua, octavo_before_citeproc calls pandoc.utils.references(doc) before
+        // setting doc.meta.lang = 'en-US'. When any hyphen is replaced, it assigns
+        // doc.meta.references and clears doc.meta.bibliography, so citeproc uses the references
+        // parsed under the document's original lang.
+        if changed
+            && parsed.mode == FilterMode::Japanese
+            && doc_meta.lang.as_deref() != eff_lang_str
+        {
+            active_refs.clear();
+            for bib_text in &bib_texts {
+                let entries =
+                    bibread::read_selected(bib_text, doc_meta.lang.as_deref(), only, &skip_fields)
+                        .map_err(|r| Refused(format!("bibread: {}", r.0)))?;
+                for val in entries {
+                    active_refs.push(refs::from_bibread_json(&val)?);
+                }
+            }
+            hide_given_hyphens(
+                &mut active_refs,
+                doc_meta.hyphen_initials_first,
+                &doc_meta.hyphen_initials_except,
+            );
         }
     }
 
@@ -232,9 +284,12 @@ pub fn run(doc: &str, args: &[String], cwd: &Path) -> Result<String, Refused> {
         }
     }
 
-    // 11. Apply japanese.lua post-processing if active
+    // 11. Apply japanese.lua post-processing if active, then octavo_after_citeproc
     if parsed.mode == FilterMode::Japanese {
         japanese::apply(&mut blocks, &raw_refs, &doc_meta.ja_parts);
+    }
+    if use_octavo_filter {
+        after_citeproc_blocks(&mut blocks, &added_context);
     }
 
     // 12. Apply --shift-heading-level-by
@@ -244,6 +299,205 @@ pub fn run(doc: &str, args: &[String], cwd: &Path) -> Result<String, Refused> {
 
     // 13. Write Typst
     typst::write(&blocks).map_err(|e| Refused(format!("typst: {e}")))
+}
+
+const NB_HYPHEN: char = '\u{2011}';
+const NAME_ROLES: &[&str] = &[
+    "author",
+    "editor",
+    "translator",
+    "container-author",
+    "collection-editor",
+    "composer",
+    "director",
+    "interviewer",
+    "recipient",
+    "reviewed-author",
+    "editorial-director",
+    "illustrator",
+    "original-author",
+];
+
+fn hide_given_hyphens(
+    refs: &mut [Reference<PandocInlines>],
+    first: bool,
+    except: &HashSet<String>,
+) -> bool {
+    let mut changed = false;
+    for r in refs {
+        if first != except.contains(&r.id.0) {
+            for &role in NAME_ROLES {
+                if let Some(citeproc::Val::Names(names)) =
+                    r.variables.get_mut(&citeproc::Variable::new(role))
+                {
+                    for n in names {
+                        if let Some(ref mut g) = n.given
+                            && g.contains('-')
+                        {
+                            changed = true;
+                            *g = g.replace('-', "\u{2011}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    changed
+}
+
+fn after_citeproc_blocks(blocks: &mut Vec<Block>, added: &HashSet<String>) {
+    blocks.retain_mut(|b| match b {
+        Block::Div(attr, bs) => {
+            if attr
+                .id
+                .strip_prefix("ref-")
+                .is_some_and(|k| added.contains(k))
+            {
+                return false;
+            }
+            after_citeproc_blocks(bs, added);
+            if attr.id == "refs" || attr.id.starts_with("ref-") {
+                restore_nb_hyphen_blocks(bs);
+            }
+            true
+        }
+        Block::Plain(ils) | Block::Para(ils) | Block::Header(_, _, ils) => {
+            after_citeproc_inlines(ils, added);
+            true
+        }
+        Block::LineBlock(lines) => {
+            for l in lines {
+                after_citeproc_inlines(l, added);
+            }
+            true
+        }
+        Block::BlockQuote(bs) => {
+            after_citeproc_blocks(bs, added);
+            true
+        }
+        Block::BulletList(items) | Block::OrderedList(_, _, _, items) => {
+            for it in items {
+                after_citeproc_blocks(it, added);
+            }
+            true
+        }
+        Block::DefinitionList(items) => {
+            for (t, defs) in items {
+                after_citeproc_inlines(t, added);
+                for d in defs {
+                    after_citeproc_blocks(d, added);
+                }
+            }
+            true
+        }
+        Block::Table(t) => {
+            after_citeproc_blocks(&mut t.caption, added);
+            for row in t.head.iter_mut().chain(t.body.iter_mut()) {
+                for cell in row {
+                    after_citeproc_blocks(&mut cell.blocks, added);
+                }
+            }
+            true
+        }
+        Block::Figure(_, cap, body) => {
+            after_citeproc_blocks(cap, added);
+            after_citeproc_blocks(body, added);
+            true
+        }
+        Block::CodeBlock(..) | Block::RawBlock(..) | Block::HorizontalRule => true,
+    });
+}
+
+fn after_citeproc_inlines(ils: &mut [Inline], added: &HashSet<String>) {
+    for il in ils.iter_mut() {
+        match il {
+            Inline::Cite(_, content) => {
+                after_citeproc_inlines(content, added);
+                restore_nb_hyphen_inlines(content);
+            }
+            Inline::Emph(x)
+            | Inline::Underline(x)
+            | Inline::Strong(x)
+            | Inline::Strikeout(x)
+            | Inline::Superscript(x)
+            | Inline::Subscript(x)
+            | Inline::SmallCaps(x)
+            | Inline::Quoted(_, x)
+            | Inline::Span(_, x)
+            | Inline::Link(_, x, _, _)
+            | Inline::Image(_, x, _, _) => after_citeproc_inlines(x, added),
+            Inline::Note(bs) => after_citeproc_blocks(bs, added),
+            _ => {}
+        }
+    }
+}
+
+fn restore_nb_hyphen_blocks(blocks: &mut [Block]) {
+    for b in blocks.iter_mut() {
+        match b {
+            Block::Plain(ils) | Block::Para(ils) | Block::Header(_, _, ils) => {
+                restore_nb_hyphen_inlines(ils);
+            }
+            Block::LineBlock(lines) => {
+                for l in lines {
+                    restore_nb_hyphen_inlines(l);
+                }
+            }
+            Block::BlockQuote(bs) | Block::Div(_, bs) => restore_nb_hyphen_blocks(bs),
+            Block::BulletList(items) | Block::OrderedList(_, _, _, items) => {
+                for it in items {
+                    restore_nb_hyphen_blocks(it);
+                }
+            }
+            Block::DefinitionList(items) => {
+                for (t, defs) in items {
+                    restore_nb_hyphen_inlines(t);
+                    for d in defs {
+                        restore_nb_hyphen_blocks(d);
+                    }
+                }
+            }
+            Block::Table(t) => {
+                restore_nb_hyphen_blocks(&mut t.caption);
+                for row in t.head.iter_mut().chain(t.body.iter_mut()) {
+                    for cell in row {
+                        restore_nb_hyphen_blocks(&mut cell.blocks);
+                    }
+                }
+            }
+            Block::Figure(_, cap, body) => {
+                restore_nb_hyphen_blocks(cap);
+                restore_nb_hyphen_blocks(body);
+            }
+            Block::CodeBlock(..) | Block::RawBlock(..) | Block::HorizontalRule => {}
+        }
+    }
+}
+
+fn restore_nb_hyphen_inlines(ils: &mut [Inline]) {
+    for il in ils.iter_mut() {
+        match il {
+            Inline::Str(s) => {
+                if s.contains(NB_HYPHEN) {
+                    *s = s.replace(NB_HYPHEN, "-");
+                }
+            }
+            Inline::Emph(x)
+            | Inline::Underline(x)
+            | Inline::Strong(x)
+            | Inline::Strikeout(x)
+            | Inline::Superscript(x)
+            | Inline::Subscript(x)
+            | Inline::SmallCaps(x)
+            | Inline::Quoted(_, x)
+            | Inline::Span(_, x)
+            | Inline::Cite(_, x)
+            | Inline::Link(_, x, _, _)
+            | Inline::Image(_, x, _, _) => restore_nb_hyphen_inlines(x),
+            Inline::Note(bs) => restore_nb_hyphen_blocks(bs),
+            _ => {}
+        }
+    }
 }
 
 fn collect_citations(

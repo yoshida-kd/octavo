@@ -65,6 +65,8 @@
   "japanese_citation_forms": {},
   "reference_section_title": null,
   "link_citations": true,
+  "hyphenated_initials": "first",
+  "hyphenated_initials_by_entry": {},
   "slides_bibliography": null,
   "poscite_lang": null,
   "typst_citations": "csl",

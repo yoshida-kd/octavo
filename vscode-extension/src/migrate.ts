@@ -33,7 +33,7 @@ export async function migrateProject(cwd: string, output: vscode.OutputChannel):
     const report = await fetchUpdates(cwd);
     if (!report) {
         void vscode.window.showWarningMessage(
-            vscode.l10n.t('Octavo: could not read what can be updated. The octavo command may be older than this extension (Install or Update the Tools).'));
+            vscode.l10n.t('Octavo: could not read what can be updated. The octavo command may be older than this extension (Environment → Update the Environment).'));
         return false;
     }
     if (!report.updates.length) {

@@ -668,3 +668,74 @@ def external_tables(cfg) -> list:
             if it.external and it.label:
                 out.append((name, src, it.label[len('tbl-'):]))
     return out
+
+
+# ---------------------------------------------------------------- 節ごとの引用（Zotero の仕分け）
+
+_HEAD_MARK = '<!-- octavo-head:{} -->'
+_HEAD_MARK_RE = re.compile(r'^<!-- octavo-head:(\d+) -->$')
+
+
+def printed_sections(md: str, kinds=None, keep: set | None = None, start: int = 1,
+                     envs: dict | None = None, appendix: bool = False) -> list:
+    """[(番号, 見出し, その節が引いているキー)] を原稿の順に。節はいちばん浅い段の見出しで切る。
+
+    番号はプリント（keep の出し分けで組んだもの）と同じ: 出ない見出し（`.slides-only` の中など）は
+    数えず、その引用は前の節に入れる。start は最初の節の番号（first_section）、付録は 'A1', 'A2', …
+    （付録のファイル、`{.appendix}` の見出しから後ろ）。番号の付かない見出しは、前の節の番号を使う。
+    最初の見出しより前の引用は、番号と見出しを None にして先頭に置く。参考文献節は数えない。
+    """
+    from . import md as mdlib
+    _, body = mdlib.split_front_matter(md)
+    lines = mdlib.drop_references(body).split('\n')
+    heads, fence = [], None
+    for i, line in enumerate(lines):
+        f = mdlib.FENCE_LINE.match(line)
+        if f:
+            fence = None if fence == f.group(1) else (fence or f.group(1))
+            continue
+        h = None if fence else mdlib.ANY_HEADING.match(line)
+        if h:
+            heads.append((i, len(h.group('hash')), h.group('title').strip().rstrip('#').strip()))
+    top = min((lvl for _, lvl, _ in heads), default=1)
+    cuts = [(i, title) for i, lvl, title in heads if lvl == top]
+
+    # プリントに残る見出しと、その番号。見出しの前に印の行を置いてから出し分ける
+    marked = list(lines)
+    for j, (i, _) in reversed(list(enumerate(cuts))):
+        marked.insert(i, _HEAD_MARK.format(j))
+    text = '\n'.join(marked)
+    if keep is not None:
+        text = mdlib.filter_divs(text, keep)
+    out_lines = text.split('\n')
+    numbers: dict = {}
+    for item in number(text, 'section', appendix=appendix, start=start, envs=envs).items:
+        if item.kind != 'sec' or item.level != 1 or item.line < 1:
+            continue
+        m = _HEAD_MARK_RE.match(out_lines[item.line - 1].strip())
+        if m:
+            n = item.number
+            numbers[int(m.group(1))] = f'A{ord(n) - ord("A") + 1}' if item.appendix else n
+    printed = {int(m.group(1)) for l in out_lines if (m := _HEAD_MARK_RE.match(l.strip()))}
+
+    out: list = []
+    first = cuts[0][0] if cuts else len(lines)
+    before = mdlib.cited_keys('\n'.join(lines[:first]), kinds)
+    if before:
+        out.append((None, None, before))
+    last = None
+    for j, (i, title) in enumerate(cuts):
+        end = cuts[j + 1][0] if j + 1 < len(cuts) else len(lines)
+        keys = mdlib.cited_keys('\n'.join(lines[i + 1:end]), kinds)
+        if j in printed:
+            last = numbers.get(j, last['number'] if last else None)
+            last = {'number': last, 'title': title, 'keys': list(keys)}
+            out.append(last)
+        elif last is not None:
+            last['keys'] += [k for k in keys if k not in last['keys']]
+        elif keys:
+            if out and out[0][0] is None:
+                out[0] = (None, None, list(dict.fromkeys(list(out[0][2]) + list(keys))))
+            else:
+                out.insert(0, (None, None, keys))
+    return [x if isinstance(x, tuple) else (x['number'], x['title'], x['keys']) for x in out]

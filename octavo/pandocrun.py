@@ -23,12 +23,16 @@ class PandocError(RuntimeError):
     pass
 
 
+class PandocNeeded(PandocError):
+    """pandoc が無い・古い（入れれば直る）。`build --json` の needs に出し、拡張機能が入れるかを聞く。"""
+
+
 # The pandoc version `octavo cite-format` reproduces (used to build citation args when pandoc is absent).
 RUST_CITESTEP_VERSION = (3, 11)
 
 
 def _not_found() -> PandocError:
-    return PandocError(t('pandoc not found.') + '\n'
+    return PandocNeeded(t('pandoc not found.') + '\n'
                        '  Ubuntu/WSL: sudo apt install pandoc\n'
                        '  macOS: brew install pandoc\n'
                        '  Windows: winget install JohnMacFarlane.Pandoc\n  '
@@ -65,7 +69,7 @@ def at_least(*want: int) -> bool:
 def require(*want: int, why: str = '') -> None:
     if not at_least(*want):
         need = '.'.join(map(str, want))
-        raise PandocError(t('pandoc {need} or newer is required (this is {got})',
+        raise PandocNeeded(t('pandoc {need} or newer is required (this is {got})',
                             need=need, got=version_str())
                           + (f' — {why}' if why else '') + '\n  '
                           + t('take a newer .deb from '
@@ -140,7 +144,7 @@ def citeproc_args(bib: Path, csl: Path | None, locale: str | None,
                   ref_title: str | None, link_citations: bool = True,
                   suppress_bibliography: bool = False,
                   lua_filter: Path | None = None, cache=None,
-                  rust_cite: bool = False) -> list:
+                  rust_cite: bool = False, plain: Path | None = None) -> list:
     """--citeproc 一式。CSL に一本化しているので全バックエンドが同じものを使う。
 
     suppress_bibliography=True は「引用は組むが、末尾の書誌一覧は出さない」。
@@ -150,7 +154,8 @@ def citeproc_args(bib: Path, csl: Path | None, locale: str | None,
     その関数がないので、そのときは --citeproc に戻す。
     cache を渡すと、引用の処理の結果を使い回す（templates/citations/citecache.lua）。
     rust_cite=True のとき、pandoc がなくても Rust の cite-format（pandoc 3.11 相当）向けの
-    引数を組む。
+    引数を組む。plain（citations/citeproc.lua）を渡すと、フィルターの無いときも --citeproc の
+    代わりにそれを使う（名の略し方 octavo-hyphen-initials などはフィルターの中で効く）。
     """
     if rust_cite and not at_least(3, 1):
         ver = RUST_CITESTEP_VERSION
@@ -158,6 +163,7 @@ def citeproc_args(bib: Path, csl: Path | None, locale: str | None,
         require(2, 11, why=t('needed for CSL citation processing (--citeproc)'))
         ver = version()
     has_lua_citeproc = ver >= (2, 19, 1)
+    lua_filter = lua_filter or plain
     if cache and has_lua_citeproc:
         # cache = (結果を置くファイル, citecache.lua, citeproc.lua, 鍵に足すもの)。引用の処理の
         # 前後に citecache.lua を置き、前と同じ引用なら前の結果を使う

@@ -32,12 +32,22 @@ const JA: &[(&str, &str)] = &[
         "入れるには: {install}   （または OCTAVO_PYTHON_CLI にそのコマンドを書く）",
     ),
     ("could not run {command}: {error}", "{command} を実行できなかった: {error}"),
+    // octavo tool-get（toolget.rs）。拡張機能の出力パネルに出る
+    ("Extracting {tool} {version}...", "{tool} {version} を展開している…"),
+    ("Fetching {tool} {version}...", "{tool} {version} を取ってくる…"),
+    ("Installed {tool} to {path}", "{tool} を {path} に入れた"),
+    ("Installing {spec}...", "{spec} を入れる…"),
+    ("{tool} is already installed: {path}", "{tool} はもう入っている: {path}"),
 ];
 
 /// The message in the display language, with `{name}` slots filled.
 pub fn t(english: &str, slots: &[(&str, &str)]) -> String {
     let text = if language() == "ja" {
-        JA.iter().find(|(en, _)| *en == english).map_or(english, |(_, ja)| *ja)
+        JA.iter()
+            .find(|(en, _)| *en == english)
+            .map(|(_, ja)| *ja)
+            .or_else(|| crate::cli_json::ja_of(english))
+            .unwrap_or(english)
     } else {
         english
     };
@@ -71,7 +81,8 @@ mod tests {
 
     #[test]
     fn every_translated_message_is_used() {
-        let sources = [include_str!("main.rs"), include_str!("handoff.rs")].concat();
+        let sources =
+            [include_str!("main.rs"), include_str!("handoff.rs"), include_str!("toolget.rs")].concat();
         for (en, _) in JA {
             assert!(sources.contains(&format!("{en:?}")), "unused: {en}");
         }

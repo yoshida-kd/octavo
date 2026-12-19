@@ -62,7 +62,7 @@ To get slides, a handout, a poster or a Word file as well, list them in the manu
 
 ## 5. Check
 
-In the Octavo sidebar, press **Check before submitting (check)** under Tools. It finds missing
+In the Octavo sidebar, press **Check before submitting (check)** under Manuscripts. It finds missing
 figures and citations, numbers typed by hand and word limits.
 
 

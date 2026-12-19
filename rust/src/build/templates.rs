@@ -8,7 +8,7 @@ use regex::Regex;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use serde_json::Value;
+use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::config::{Config, Refused, py_resolve};
@@ -60,7 +60,7 @@ pub fn user_templates_dir() -> Option<PathBuf> {
     Some(base.join("octavo").join("templates"))
 }
 
-fn cache_base_dir() -> PathBuf {
+pub(crate) fn cache_base_dir() -> PathBuf {
     env::var_os("XDG_CACHE_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
@@ -610,8 +610,14 @@ pub fn resolve_csl(
     if sid == "chicago-author-date" {
         return Ok(CslOutcome::Default);
     }
+    let id_repr = format!("'{sid}'");
     Ok(CslOutcome::Error(format!(
-        "the CSL style '{sid}' is not in the local cache.\n  fetch it with: octavo csl get {sid}"
+        "{}\n  {}",
+        crate::build::tr_text(
+            "the CSL style {id} is not in the local cache.",
+            &[("id", json!(id_repr))],
+        ),
+        crate::build::tr_text("fetch it with: octavo csl get {id}", &[("id", json!(sid))]),
     )))
 }
 

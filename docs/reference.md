@@ -626,6 +626,7 @@ and `octavo migrate --toml` turns it into `octavo.toml` ([2.4](#24-projects-from
 | `bib_file` | the `.bib` |
 | `csl`, `csl_locale` | citation style (an ID from zotero.org/styles, or a path), its locale |
 | `japanese_citation_form`, `citations_by_language` | Japanese works in the bibliography ([7.1](#71-the-bib-and-the-style)) |
+| `hyphenated_initials`, `hyphenated_initials_by_entry` | how hyphenated given names are shortened ([7.1](#71-the-bib-and-the-style)) |
 | `lang` | the manuscripts' language (`ja` / `en`); a manuscript's front matter wins. The Zotero collections `bib tidy` makes are named in the first document's language |
 | `meta` | `title`, `author`, `affiliation`, `email` defaults |
 | `crossref_numbering` | `"document"` / `"section"` |
@@ -919,6 +920,13 @@ Inside the package `ov_input()` reads `inputs/<name>/`, and `--standalone` rewri
   writes it.
 - `csl` sets the style for every output; `octavo csl get <id>` fetches one,
   `octavo csl list` lists what is cached.
+- When the style shortens given names to initials (for example to tell apart two authors with
+  the same family name), a hyphenated given name gives one initial: Chung-An Chen is
+  "C. Chen", as a romanised Chinese or Korean name joins the syllables of one name.
+  `hyphenated_initials = "style"` follows the style instead (Jean-Paul -> "J.-P."), and
+  `[hyphenated_initials_by_entry]` sets it per citation key (`sartre1943 = "style"`). The
+  reference list keeps the full names. A deck of a document that also makes a handout tells
+  such authors apart as the handout does, so a citation looks the same in both.
 - In a Japanese document, works with `langid = {japanese}` take one Japanese form whatever the
   style; `japanese_citation_form`: `standard` (山田太郎・田中花子（2020）「題」『誌名』12（3）: 1–20.),
   `fullwidth` （2020）…12巻3号、1–20頁。, `period` ．2020．…. `citations_by_language: false` sets
@@ -1433,7 +1441,8 @@ octavo init <dir> [--lang ja|en] [--with PARTS | --all] [--engine r|python] [--e
 octavo new paper|slides|lecture|poster|analysis|figure|table <name> [--lang ja|en] [--example] [--appendix] [--tex] [--engine r|python] [--env] [--json]
 octavo template list|copy|diff [name] [--user]
 octavo migrate [--docs|--syntax|--rules|--helper] [--dry-run] [--allow-dirty] [--json]
-octavo setup [--with-tex] [--check] [--r-editor]
+octavo setup [--with-pandoc] [--with-tex] [--check] [--r-editor]
+octavo tool-get pandoc|uv|quarto|octavo-kit
 octavo doctor [--json]
 octavo selftest
 octavo docs [section] [--search WORD] [--all] [--lang ja|en]
@@ -1447,7 +1456,9 @@ still work. Messages follow `OCTAVO_LANG` (`ja` / `en`), else the system's langu
 ## 12. When something goes wrong
 
 - **A tool is missing**: `octavo doctor` names it and the command that installs it;
-  `octavo setup` installs or updates them all.
+  `octavo setup` installs or updates them all. pandoc is needed only for Word and LaTeX:
+  `octavo tool-get pandoc` puts it in `~/.local/bin` without administrator rights (the VS Code
+  extension offers this when a build needs it).
 - **"there is no package called …"** running a `.qmd` from Quarto's Preview: run it through
   Octavo (`octavo analysis run <qmd>`), or `octavo analysis install <qmd>`.
 - **"cannot open file 'octavo.R'"** when a chunk runs on its own: the `.qmd` loads it with

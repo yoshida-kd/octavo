@@ -157,6 +157,11 @@ export function findBundledRust(extensionPath: string): void {
     bundledRust = exe;
 }
 
+/** 同梱の Rust の octavo（無ければ undefined）。 */
+export function bundledRustPath(): string | undefined {
+    return bundledRust;
+}
+
 /** 子プロセスに渡す環境（表示の言語と、足りない PATH、同梱の Rust の octavo）。 */
 function childEnv(): NodeJS.ProcessEnv {
     const env: NodeJS.ProcessEnv = { ...process.env, OCTAVO_LANG: octavoLang() };
@@ -171,8 +176,8 @@ function childEnv(): NodeJS.ProcessEnv {
 
 // 同梱の Rust の octavo が自分で答えるコマンド（できないものは Python の CLI に渡す）。
 // ほかのコマンド（--version など、CLI の版を見るもの）は今までどおり octavo.command を呼ぶ
-const RUST_FIRST = new Set(['documents', 'config', 'values', 'analysis', 'checkbib', 'migrate', 'new',
-                            'preview-server']);
+const RUST_FIRST = new Set(['documents', 'config', 'values', 'analysis', 'checkbib', 'migrate', 'new', 'build',
+                            'check', 'preview-server', 'tool-get']);
 
 /** 呼ぶもの: 同梱の Rust の octavo（Python の CLI は OCTAVO_PYTHON_CLI で渡す）か、octavo.command。 */
 function localCommand(command: string, args: string[], env: NodeJS.ProcessEnv): string {
@@ -212,55 +217,6 @@ export function resolveTarget(cwd: string): Target {
         resolvedCwd: mode === 'wsl' ? toWslPath(cwd) : cwd,
         mode,
     };
-}
-
-/**
- * ターミナルに貼り付けるコマンド文字列を組み立てる（build / watch / init など、対話的/長時間のもの向け）。
- * `commandOverride` を渡すと `octavo.command`（既定 `octavo`）の代わりにそのコマンドを使う
- * （例: `typst` を直接呼びたいとき）。
- */
-export function buildShellCommand(cwd: string, args: string[], commandOverride?: string): string {
-    const command = commandOverride || cfg().get<string>('command', 'octavo') || 'octavo';
-    const target = resolveTarget(cwd);
-    const argStr = args.map(shq).join(' ');
-
-    if (target.mode === 'local' && process.platform === 'win32') {
-        // Windows で直接: ターミナルは PowerShell（runInTerminal がそう作る）
-        return `Set-Location -LiteralPath ${psq(target.resolvedCwd)}; `
-            + `& ${psq(command)} ${args.map(psq).join(' ')}`;
-    }
-    if (target.mode === 'local') {
-        return `cd ${shq(target.resolvedCwd)} && ${shq(command)} ${argStr}`;
-    }
-
-    const distro = cfg().get<string>('wslDistro', '') || '';
-    const inner = `export PATH="$HOME/.local/bin:$PATH"; cd ${shq(target.resolvedCwd)} && `
-        + `${shq(command)} ${argStr}`;
-    const distroArgs = distro ? ` -d ${shq(distro)}` : '';
-    return `wsl.exe${distroArgs} -e bash -lc ${shq(inner)}`;
-}
-
-/** 名前つきの共有ターミナルを使い回す。 */
-const terminals = new Map<string, vscode.Terminal>();
-
-export function runInTerminal(
-    name: string, cwd: string, args: string[], reveal = true, commandOverride?: string,
-): void {
-    let term = terminals.get(name);
-    if (!term || term.exitStatus !== undefined) {
-        // Windows で直接動かすときは、コマンドの書き方に合わせて PowerShell を開く
-        // （既定のシェルが cmd や Git Bash のこともあるので決め打ちにする）
-        term = isWindowsNative()
-            ? vscode.window.createTerminal({
-                name: `Octavo: ${name}`, shellPath: 'powershell.exe', shellArgs: ['-NoLogo'],
-                env: { OCTAVO_LANG: octavoLang() } })
-            : vscode.window.createTerminal({ name: `Octavo: ${name}` });
-        terminals.set(name, term);
-    }
-    if (reveal) {
-        term.show(true);
-    }
-    term.sendText(buildShellCommand(cwd, args, commandOverride));
 }
 
 /**
@@ -308,7 +264,8 @@ export function runStreaming(cwd: string, args: string[], onText: (s: string) =>
     const env = childEnv();
     let child: cp.ChildProcess;
     if (target.mode === 'local') {
-        child = cp.spawn(command, args, { cwd: target.resolvedCwd, env });
+        // 同梱の octavo が答えるもの（答えられなければ Python の CLI に渡す。それも無ければ終了コード 69）
+        child = cp.spawn(localCommand(command, args, env), args, { cwd: target.resolvedCwd, env });
     } else {
         child = cp.spawn('wsl.exe', wslArgs(wslInner(target.resolvedCwd, command, args)), { env });
     }
@@ -321,6 +278,31 @@ export function runStreaming(cwd: string, args: string[], onText: (s: string) =>
     });
 }
 
+/**
+ * --json のコマンドを、標準エラーを流しながら実行する（ビルドのように長いもの向け）。
+ * 標準出力は最後にまとめて返す（JSON を読むため）。同梱の Rust の octavo が答えるものはそちらから。
+ */
+export function runJsonStreaming(cwd: string, args: string[], onText: (s: string) => void,
+                                 token?: vscode.CancellationToken): Promise<{ code: number | null; stdout: string }> {
+    const command = cfg().get<string>('command', 'octavo') || 'octavo';
+    const target = resolveTarget(cwd);
+    const env = childEnv();
+    const child = target.mode === 'local'
+        ? cp.spawn(localCommand(command, args, env), args, { cwd: target.resolvedCwd, env })
+        : cp.spawn('wsl.exe', wslArgs(wslInner(target.resolvedCwd, command, args)), { env });
+    const out: Buffer[] = [];
+    child.stdout?.on('data', (b: Buffer) => out.push(b));
+    child.stderr?.on('data', (b: Buffer) => onText(b.toString()));
+    const cancel = token?.onCancellationRequested(() => child.kill());
+    return new Promise((resolve) => {
+        child.on('error', (e) => { onText(`${e.message}\n`); cancel?.dispose(); resolve({ code: null, stdout: '' }); });
+        child.on('close', (code) => {
+            cancel?.dispose();
+            resolve({ code, stdout: Buffer.concat(out).toString() });
+        });
+    });
+}
+
 /** octavo を動かしたままにする（プレビューの常駐 `octavo preview-server` など）。標準入出力でやりとりする。 */
 export function spawnTool(cwd: string, args: string[]): cp.ChildProcess {
     const command = cfg().get<string>('command', 'octavo') || 'octavo';
@@ -330,6 +312,18 @@ export function spawnTool(cwd: string, args: string[]): cp.ChildProcess {
         return cp.spawn(localCommand(command, args, env), args, { cwd: target.resolvedCwd, env });
     }
     return cp.spawn('wsl.exe', wslArgs(wslInner(target.resolvedCwd, command, args)), { env });
+}
+
+/** Typst のコマンド（設定 octavo.typstCommand）を裏で動かす（.typ の監視で、同梱の octavo が無いとき）。 */
+export function spawnTypst(cwd: string, args: string[]): cp.ChildProcess {
+    const command = cfg().get<string>('typstCommand', 'typst') || 'typst';
+    const target = resolveTarget(cwd);
+    const env = childEnv();
+    if (target.mode === 'local') {
+        return cp.spawn(command, args, { cwd: target.resolvedCwd, env });
+    }
+    return cp.spawn('wsl.exe', wslArgs(`export PATH="$HOME/.local/bin:$PATH"; cd ${shq(target.resolvedCwd)} && `
+        + [command, ...args].map(shq).join(' ')), { env });
 }
 
 /** 設定ファイル（octavo.toml、前の形の octavo.config.py）をワークスペース内から探す（設定で明示されていればそれを優先）。 */
@@ -509,6 +503,19 @@ export function runCliUpdate(version: string, pressEnter: string, onClose: () =>
  * setup.sh をターミナルで実行する（sudo のパスワードを打ってもらうのでターミナル）。
  * 終わったら Enter で閉じる。閉じたら onClose が呼ばれる。
  */
+/** setup.sh を、ターミナルではなく裏で動かせるか（この機械で直接動く Linux / macOS）。 */
+export function canSetupInBackground(): boolean {
+    return (process.platform === 'linux' || process.platform === 'darwin')
+        && resolveTarget(os.homedir()).mode === 'local';
+}
+
+/** setup.sh を裏で動かす。sudo のパスワードは askpass（SUDO_ASKPASS）が聞く。 */
+export function spawnSetupScript(dir: string, version: string, askpass: string): cp.ChildProcess {
+    const env = { ...childEnv(), SUDO_ASKPASS: askpass, NO_COLOR: '1' };
+    return cp.spawn('bash', [path.join(dir, 'setup.sh'), '--octavo-version', version],
+                    { cwd: os.homedir(), env });
+}
+
 export function runSetupScript(dir: string, version: string, pressEnter: string,
                                onClose: () => void): vscode.Terminal {
     const target = resolveTarget(os.homedir());

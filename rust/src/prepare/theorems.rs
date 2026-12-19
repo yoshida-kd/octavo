@@ -30,8 +30,9 @@ pub struct Block {
 }
 
 fn update_fence(fence: &mut Option<u8>, line: &str) -> bool {
-    if let Some(f) = FENCE.captures(line) {
-        let mark = f.get(1).unwrap().as_str().as_bytes()[0];
+    let trimmed = line.trim_start();
+    if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+        let mark = trimmed.as_bytes()[0];
         *fence = match *fence {
             None => Some(mark),
             Some(open) if open == mark => None,
@@ -62,6 +63,9 @@ fn divs(lines: &[String], mut want: impl FnMut(&[String], &str) -> bool) -> Vec<
             continue;
         }
         let trimmed = line.trim();
+        if !trimmed.starts_with(":::") {
+            continue;
+        }
         if let Some(m) = DIV_OPEN.captures(trimmed)
             && !DIV_CLOSE.is_match(trimmed)
         {
@@ -120,6 +124,9 @@ pub fn expand(
     envs: &[(String, Env)],
     report: Option<&mut Vec<Msg>>,
 ) -> String {
+    if !md.contains("restate") && !md.contains("list-of") {
+        return md.to_string();
+    }
     let mut lines: Vec<String> = md.split('\n').map(str::to_string).collect();
     let spots = divs(&lines, |cls, _| {
         cls.iter().any(|c| c == "restate" || c == "list-of")

@@ -7,7 +7,9 @@
 // ボタン1つで済む（clone も pip も要らない）。
 import * as os from 'os';
 import * as vscode from 'vscode';
-import { refreshWindowsPath, runCapture, runCliUpdate, runSetupScript, runStreaming } from './runner';
+import { fetchTool } from './needs';
+import { Askpass } from './askpass';
+import { bundledRustPath, canSetupInBackground, spawnSetupScript, refreshWindowsPath, runCapture, runCliUpdate, runSetupScript, runStreaming } from './runner';
 
 /** `octavo doctor --json` のうち、ここで読むもの。 */
 export interface DoctorReport {
@@ -41,7 +43,7 @@ function analysisLabel(key: string): string {
  */
 export function oldCliMessage(text: string): string | undefined {
     return /unrecognized arguments|invalid choice/.test(text)
-        ? vscode.l10n.t('Octavo: the octavo command is older than this extension and does not know this yet. Update it (Tools → Install or Update the Tools), then try again.')
+        ? vscode.l10n.t('Octavo: the octavo command is older than this extension and does not know this yet. Update it (Environment → Update the Environment), then try again.')
         : undefined;
 }
 
@@ -63,6 +65,9 @@ export function showIfOldCli(text: string): boolean {
 export type ToolState =
     | { kind: 'ok'; report: DoctorReport }
     | { kind: 'no-cli' }
+    // Python の octavo は無いが、同梱の Rust の octavo で PDF とプレビューは足りる。
+    // 起動時には何も言わず、Word・分析など要るときに入れるかを聞く（needs.ts）
+    | { kind: 'core' }
     | { kind: 'outdated'; have: string; clone?: string }
     | { kind: 'incomplete'; report: DoctorReport; lacks: string[] };
 
@@ -121,14 +126,18 @@ export class SetupManager {
             // --json に対応していない古い octavo か、octavo そのものがない
             const v = await runCapture(os.homedir(), ['--version'], 20000);
             const m = /octavo (\S+)/.exec(v.stdout);
-            return m ? { kind: 'outdated', have: m[1] } : { kind: 'no-cli' };
+            if (m) {
+                return { kind: 'outdated', have: m[1] };
+            }
+            return bundledRustPath() ? { kind: 'core' } : { kind: 'no-cli' };
         }
     }
 
     private describe(state: ToolState): string {
         switch (state.kind) {
             case 'no-cli':
-                return vscode.l10n.t('Octavo: the tools it needs (pandoc, Typst, Quarto, R, …) are not installed yet.');
+            case 'core':
+                return vscode.l10n.t('Octavo: the tools it needs (Typst, Quarto, R, …) are not installed yet.');
             case 'outdated':
                 if (state.clone) {
                     return vscode.l10n.t('Octavo: the octavo command ({0}) is older than this extension ({1}). '
@@ -154,6 +163,9 @@ export class SetupManager {
         const state = await this.check();
         if (state.kind === 'ok') {
             await this.remember('octavo.setupDone');
+            return;
+        }
+        if (state.kind === 'core') {
             return;
         }
         const later = vscode.l10n.t('Not now');
@@ -207,13 +219,23 @@ export class SetupManager {
         }
     }
 
-    /** octavo コマンドだけを拡張機能と同じ版に入れ替える。 */
+    /** octavo コマンドだけを拡張機能と同じ版に入れ替える。同梱の octavo があれば、ターミナルを開かずに
+     *  `octavo tool-get octavo-kit`（uv も無ければ取ってくる）。無ければ今までどおりターミナルで uv。 */
     updateCli(): void {
         if (this.running) {
             void vscode.window.showInformationMessage(vscode.l10n.t('Octavo: the setup is already running.'));
             return;
         }
         this.running = true;
+        if (bundledRustPath()) {
+            void fetchTool('octavo-kit', this.output, true).then(async (ok) => {
+                this.running = false;
+                if (ok) {
+                    await this.afterSetup();
+                }
+            });
+            return;
+        }
         runCliUpdate(this.version, vscode.l10n.t('Press Enter to close this terminal'), () => {
             this.running = false;
             void this.afterSetup();
@@ -233,7 +255,8 @@ export class SetupManager {
         }
     }
 
-    /** setup.sh をターミナルで実行する。閉じたら確かめ直して結果を知らせる。 */
+    /** setup.sh を実行する。この機械の Linux / macOS なら裏で（パスワードは VS Code の入力欄）、
+     *  ほか（Windows、WSL）はターミナルで。終わったら確かめ直して結果を知らせる。 */
     runSetup(): void {
         if (this.running) {
             void vscode.window.showInformationMessage(vscode.l10n.t('Octavo: the setup is already running.'));
@@ -242,6 +265,13 @@ export class SetupManager {
         this.running = true;
         // setup/ には setup.sh と setup.ps1（Windows で直接動かすとき）がある
         const dir = this.context.asAbsolutePath('setup');
+        if (canSetupInBackground()) {
+            void this.runSetupInBackground(dir).then(() => {
+                this.running = false;
+                return this.afterSetup();
+            });
+            return;
+        }
         const pressEnter = vscode.l10n.t('Press Enter to close this terminal');
         runSetupScript(dir, this.version, pressEnter, () => {
             this.running = false;
@@ -252,6 +282,42 @@ export class SetupManager {
                 + 'permission for some installers. Close the terminal when it is done.')
             : vscode.l10n.t('Octavo: the setup runs in the terminal. It asks for your password '
                 + 'once (sudo). Close the terminal when it is done.'));
+    }
+
+    private async runSetupInBackground(dir: string): Promise<void> {
+        const askpass = Askpass.start(this.context.extensionPath);
+        const title = vscode.l10n.t('Octavo: installing the tools');
+        this.output.appendLine(`\n== ${title}`);
+        try {
+            const code = await vscode.window.withProgress(
+                { location: vscode.ProgressLocation.Notification, title, cancellable: true },
+                (progress, token) => new Promise<number | null>((resolve) => {
+                    const child = spawnSetupScript(dir, this.version, askpass.script);
+                    const onText = (b: Buffer) => {
+                        // 色の指定（ESC[…m）は出力パネルでは読めないので外す
+                        const text = b.toString().replace(/\x1b\[[0-9;]*m/g, '');
+                        this.output.append(text);
+                        const last = text.trim().split('\n').pop()?.trim();
+                        if (last) {
+                            progress.report({ message: last.slice(0, 120) });
+                        }
+                    };
+                    child.stdout?.on('data', onText);
+                    child.stderr?.on('data', onText);
+                    token.onCancellationRequested(() => child.kill());
+                    child.on('error', (e) => {
+                        this.output.appendLine(e.message);
+                        resolve(null);
+                    });
+                    child.on('close', (c) => resolve(c));
+                }));
+            // 失敗のわけは afterSetup が確かめ直して言う。パスワードを取り消したときだけ、ここで
+            if (code !== 0 && askpass.cancelled) {
+                void vscode.window.showWarningMessage(vscode.l10n.t('Octavo: the setup was stopped (no password).'));
+            }
+        } finally {
+            askpass.dispose();
+        }
     }
 
     private async afterSetup(): Promise<void> {
@@ -281,7 +347,7 @@ export class SetupManager {
             return;
         }
         const again = vscode.l10n.t('Run it again');
-        const doctor = vscode.l10n.t('Diagnose the Environment (doctor)');
+        const doctor = vscode.l10n.t('Check the Environment');
         const picked = await vscode.window.showWarningMessage(this.describe(state), again, doctor);
         if (picked === again) {
             this.runSetup();
@@ -297,10 +363,10 @@ export class SetupManager {
     async setupProjectEnvIfReady(cwd: string): Promise<boolean> {
         const state = await this.check();
         const noUv = (state.kind === 'ok' || state.kind === 'incomplete') && !state.report.analysis.uv;
-        if (state.kind === 'no-cli' || noUv) {
+        if (state.kind === 'no-cli' || state.kind === 'core' || noUv) {
             const act = vscode.l10n.t('Set up');
             const p = await vscode.window.showWarningMessage(vscode.l10n.t(
-                'Octavo: the analysis environment needs uv (and R for an R analysis), which is not installed yet. Install the tools first; then set it up from Tools → Set Up This Project\'s Analysis Environment.'),
+                'Octavo: the analysis environment needs uv (and R for an R analysis), which is not installed yet. Update the environment first; then set it up from Analysis → Set Up This Project\'s Analysis Environment.'),
                 act);
             if (p === act) {
                 this.runSetup();

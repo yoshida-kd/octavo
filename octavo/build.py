@@ -42,6 +42,7 @@ class Result:
     compiled: Path | None = None
     ok: bool = True
     appendix: bool = False          # 論文の付録を組んだ結果か
+    needs: list = field(default_factory=list)   # 入れれば組める道具（'pandoc'）
 
 
 # ------------------------------------------------------------ 体裁ファイル
@@ -131,6 +132,31 @@ def citation_form_args(cfg, ctx: Ctx) -> list:
         return []
     from . import jaforms
     return jaforms.meta_args(jaforms.of(cfg)[cfg['japanese_citation_form']])
+
+
+def citation_name_args(cfg, doc, backend, ctx: Ctx, cited: list) -> list:
+    """名の略し方と、デッキの引用の文脈を、引用の処理のフィルターにメタデータで渡す。
+
+    octavo-hyphen-initials: ハイフンでつないだ名を 'first'（C.）か 'style'（C.-A.）で略す。
+    octavo-hyphen-initials-except: それと逆にする文献のキー（hyphenated_initials_by_entry）。
+    octavo-cite-context: プリントも作る文書のデッキでは、プリントが引く文献のキー。フィルターは
+    それも引いたものとして引用を組み（同じ姓の別人の区別・2014a などをプリントと同じにする）、
+    書誌一覧からは、デッキが引いていないものを除く。
+    """
+    mode = cfg['hyphenated_initials']
+    args = ['-M', f'octavo-hyphen-initials={mode}']
+    other = sorted(k for k, v in (cfg['hyphenated_initials_by_entry'] or {}).items() if v != mode)
+    if other:
+        args += ['-M', 'octavo-hyphen-initials-except=' + ','.join(other)]
+    if cited and fixes_numbers(doc, backend):
+        _, whole = mdlib.split_front_matter(mdlib.read(Path(doc.src)))
+        keep = {'print', 'doc', 'typst', 'pdf', doc.profile} | ({'anonymous'} if ctx.anonymous else set())
+        printed = mdlib.cited_keys(mdlib.filter_divs(mdlib.drop_references(whole), keep),
+                                   xref.kinds_of(ctx.envs))
+        extra = sorted(set(printed) - set(cited))
+        if extra:
+            args += ['-M', 'octavo-cite-context=' + ','.join(sorted(set(printed)))]
+    return args
 
 
 def preprocess(cfg, doc, backend, ctx: Ctx, raw: str) -> tuple:
@@ -526,6 +552,8 @@ def build_one(cfg, doc, target: str, appendix: bool = False,
     except (pandocrun.PandocError, cslmod.CSLError, OSError) as e:
         r = Result(doc=doc.name, target=target, ok=False)
         r.report.append(f'{tag("stopped")} {e}')
+        if isinstance(e, pandocrun.PandocNeeded):
+            r.needs.append('pandoc')
         return r
 
 
@@ -542,6 +570,8 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
         except pandocrun.PandocError as e:
             res.ok = False
             res.report.append(f'{tag("stopped")} {e}')
+            if isinstance(e, pandocrun.PandocNeeded):
+                res.needs.append('pandoc')
             return res
 
     src = doc.appendix if appendix else doc.src
@@ -671,7 +701,7 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
             suppress_bibliography=suppress, lua_filter=citation_filter(cfg, ctx),
             cache=citation_cache(ctx, out_dir / backend.out_name(ctx), citation_filter(cfg, ctx)),
             rust_cite=rust_cite)
-        cite_args += citation_form_args(cfg, ctx)
+        cite_args += citation_form_args(cfg, ctx) + citation_name_args(cfg, doc, backend, ctx, sheet_keys)
         ctx.say(f'{tag("bib")} {Path(cfg["bib_file"]).name} + '
                 + (ctx.csl.name if ctx.csl
                    else t("pandoc's default (chicago-author-date)"))
@@ -723,6 +753,8 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
     except pandocrun.PandocError as e:
         res.ok = False
         res.report.append(f'{tag("stopped")} {e}')
+        if isinstance(e, pandocrun.PandocNeeded):
+            res.needs.append('pandoc')
         return res
 
     backend.check(text, ctx)
@@ -767,7 +799,8 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
                 cfg['link_citations'], suppress_bibliography=True,
                 lua_filter=citation_filter(cfg, ctx),
                 rust_cite=backend.pandoc_to == 'typst' and mdconvert.cite_binary() is not None,
-            ) + citation_form_args(cfg, ctx)
+                plain=ctx.template('citations/citeproc.lua'),
+            ) + citation_form_args(cfg, ctx) + citation_name_args(cfg, doc, backend, ctx, [])
         try:
             ab = mdconvert.run(abstract, ab_args, out_dir,
                                out_dir / f'.abstract.octavo-md2typst.json')

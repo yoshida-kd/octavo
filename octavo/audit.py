@@ -15,6 +15,7 @@
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -459,31 +460,65 @@ def collect(cfg, anonymous: bool = False) -> list:
 
 # ---------------------------------------------------------------- 表示
 
-def run(cfg, strict: bool = False, verbose: bool = False,
-        anonymous: bool = False) -> int:
-    items = collect(cfg, anonymous=anonymous)
+# 内訳の行のうち「ファイル[:行]  内容」の形のもの（拡張機能が「問題」欄に置く）
+_PLACE = re.compile(r'^(\S+?)(?::(\d+))?(?:\s{2,}(.*))?$')
+
+
+def places(cfg, lines: list) -> list:
+    """内訳の行から、プロジェクトにあるファイルを指すものだけを {path, line, text} にして返す。"""
+    out = []
+    for line in lines:
+        m = _PLACE.match(line)
+        if not m or not (Path(cfg.root) / m.group(1)).is_file():
+            continue
+        out.append({'path': m.group(1), 'line': int(m.group(2)) if m.group(2) else None,
+                    'text': m.group(3) or ''})
+    return out
+
+
+def report(items: list, verbose: bool = False) -> tuple:
+    """端末に出す文（最後の一行まで）と、致命的・注意の数。"""
     bad_fatal = [i for i in items if not i.ok and i.fatal]
     bad_warn = [i for i in items if not i.ok and not i.fatal]
-
     OK, WARN, NG = marks()
     width = max((len(i.label) for i in items), default=14)
+    out = []
     for i in items:
         mark = OK if i.ok else (NG if i.fatal else WARN)
-        print(f'[{mark}] {i.label.ljust(width)}  {i.detail}')
+        out.append(f'[{mark}] {i.label.ljust(width)}  {i.detail}')
         show = i.lines if (verbose or i.fatal) else i.lines[:3]
         for line in show:
-            print(f'           {line}')
+            out.append(f'           {line}')
         if len(i.lines) > len(show):
-            print('           ' + t('…and {n} more (--verbose for all of them)',
-                                     n=len(i.lines) - len(show)))
+            out.append('           ' + t('…and {n} more (--verbose for all of them)',
+                                         n=len(i.lines) - len(show)))
         if not i.ok and i.hint:
-            print(f'           -> {i.hint}')
-
-    print()
+            out.append(f'           -> {i.hint}')
+    out.append('')
     if bad_fatal:
-        print(t('{n} fatal. Typesetting this would be wrong', n=len(bad_fatal)))
+        out.append(t('{n} fatal. Typesetting this would be wrong', n=len(bad_fatal)))
     elif bad_warn:
-        print(t('nothing fatal ({n} to look at)', n=len(bad_warn)))
+        out.append(t('nothing fatal ({n} to look at)', n=len(bad_warn)))
     else:
-        print(t('All clear. Ready to submit'))
-    return 1 if bad_fatal or (strict and bad_warn) else 0
+        out.append(t('All clear. Ready to submit'))
+    return out, len(bad_fatal), len(bad_warn)
+
+
+def run(cfg, strict: bool = False, verbose: bool = False,
+        anonymous: bool = False, as_json: bool = False) -> int:
+    items = collect(cfg, anonymous=anonymous)
+    lines, n_fatal, n_warn = report(items, verbose)
+    failed = bool(n_fatal or (strict and n_warn))
+    if as_json:
+        import json
+        print(json.dumps({
+            'ok': not failed, 'fatal': n_fatal, 'warnings': n_warn, 'summary': lines[-1],
+            'text': '\n'.join(lines) + '\n',
+            'items': [{'ok': i.ok, 'fatal': i.fatal, 'label': i.label, 'detail': i.detail,
+                       'lines': i.lines, 'hint': i.hint, 'places': places(cfg, i.lines)}
+                      for i in items],
+        }, ensure_ascii=False))
+    else:
+        for line in lines:
+            print(line)
+    return 1 if failed else 0

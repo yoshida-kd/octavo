@@ -1039,6 +1039,50 @@ def filter_divs(md: str, keep: set, keep_notes: bool = False,
     return valmod.unmask_code('\n'.join(out), kept)
 
 
+def hidden_spans(md: str, keep: set, keep_notes: bool = False) -> list:
+    """[(開始行, 終了行)] — `filter_divs` が落とす囲みの、**1始まりの、原稿そのものの行番号**
+    （開きと閉じの行を含む。入れ子は外側だけ）。
+
+    VS Code のプレビューが、表示中の PDF に載らない所にカーソルがあるとき、その文で
+    PDF を探さないために使う（`octavo documents --json` の `hidden`）。
+    """
+    from . import values as valmod
+    lines = md.split('\n')
+    code = [False] * len(lines)
+    for m in valmod.PLAIN_FENCE.finditer(md):
+        if m.group('info').strip().startswith('{='):
+            continue                       # mask_code と同じく、生の囲みは伏せない
+        first = md.count('\n', 0, m.start())
+        last = first + m.group(0).count('\n')
+        for i in range(first, min(last + 1, len(lines))):
+            code[i] = True
+    out: list = []
+    stack: list = []          # [(落とすか, 開きの行)]
+    for i, line in enumerate(lines, 1):
+        if code[i - 1]:
+            continue
+        bare = line.strip()
+        if DIV_OPEN.match(bare) and not DIV_CLOSE.match(bare):
+            m = DIV_OPEN.match(bare)
+            cls = _classes(m.group(2), m.group(3))
+            if any(d for d, _ in stack):
+                stack.append((False, i))
+            elif 'notes' in cls or 'speaker-notes' in cls:
+                stack.append((not keep_notes, i))
+            else:
+                cond = [c for c in cls if is_condition(c)]
+                stack.append((bool(cond) and not _wanted(cond, keep), i))
+            continue
+        if DIV_CLOSE.match(bare) and stack:
+            drop, start = stack.pop()
+            if drop:
+                out.append((start, i))
+    for drop, start in stack:
+        if drop:
+            out.append((start, len(lines)))   # 閉じのない囲みは終わりまで落ちる
+    return sorted(out)
+
+
 # ---------------------------------------------------------------- \poscite
 
 POSCITE = re.compile(r'\\poscite\{([\w:.#$%&+?<>~/-]+)\}')

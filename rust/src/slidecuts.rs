@@ -48,9 +48,6 @@ pub struct PrecutRequest {
 }
 
 static LIST_ITEM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^([-+/] |\d+\. )").unwrap());
-static ESC_PAREN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\\\(").unwrap());
-static ESCAPED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\\.").unwrap());
-static STRING: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#""(?:[^"\\]|\\.)*""#).unwrap());
 static HEAD_EQ: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(=+) (.*?)\s*$").unwrap());
 static HEAD_FN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^#heading\(level: (\d+)[^)]*\)\[(.*)\]\s*$").unwrap());
@@ -74,11 +71,79 @@ fn py_strip(s: &str) -> &str {
 /// Brackets left open by the line (escapes and strings not counted, but `\(` counted as an
 /// opening: pandoc escapes only the `(` of `\(Un)principled`).
 fn depth_change(line: &str) -> i64 {
-    let s = ESC_PAREN.replace_all(line, "(");
-    let s = ESCAPED.replace_all(&s, "");
-    let s = STRING.replace_all(&s, "");
-    let count = |set: &str| s.chars().filter(|c| set.contains(*c)).count() as i64;
-    count("([{") - count(")]}")
+    // Exact equivalent of:
+    //   s = ESC_PAREN.replace_all(line, "(")
+    //   s = ESCAPED.replace_all(&s, "")
+    //   s = STRING.replace_all(&s, "")
+    //   count("([{") - count(")]}")
+    // Note: in `ESCAPED = \\.`, `\.` does NOT match `\n`, and lines never contain `\n`.
+    // Note: after `ESC_PAREN` turns `\(` into `(`, `ESCAPED` strips `\\` and `\"` BEFORE `STRING`,
+    // so `\"` is removed before string matching (turning `"a\"b"` into `"ab"`, and `\\"` into `"`).
+    // Fast path when there are no backslashes or quotes (the vast majority of lines):
+    let bytes = line.as_bytes();
+    if !bytes.contains(&b'\\') && !bytes.contains(&b'"') {
+        let mut d = 0i64;
+        for &b in bytes {
+            match b {
+                b'(' | b'[' | b'{' => d += 1,
+                b')' | b']' | b'}' => d -= 1,
+                _ => {}
+            }
+        }
+        return d;
+    }
+    // Step 1: apply `\(` -> `(` first so `\\(` matches original `ESC_PAREN` -> `ESCAPED` order.
+    let owned;
+    let work: &str = if line.contains("\\(") {
+        owned = line.replace("\\(", "(");
+        &owned
+    } else {
+        line
+    };
+    let wbytes = work.as_bytes();
+    // Step 2: strip `\x` (matching `\\.`).
+    let mut after_esc = Vec::with_capacity(wbytes.len());
+    let mut i = 0;
+    while i < wbytes.len() {
+        if wbytes[i] == b'\\' && i + 1 < wbytes.len() {
+            let ch_len = work[i + 1..].chars().next().map_or(1, char::len_utf8);
+            i += 1 + ch_len;
+        } else {
+            after_esc.push(wbytes[i]);
+            i += 1;
+        }
+    }
+    // Step 3: strip `"..."` (no unescaped backslashes remain except possibly a trailing `\`) and count.
+    let mut d = 0i64;
+    let mut j = 0;
+    while j < after_esc.len() {
+        if after_esc[j] == b'"' {
+            // Find matching closing `"` (respecting `\"` if a trailing `\` wasn't possible before it).
+            let mut k = j + 1;
+            let mut closed = false;
+            while k < after_esc.len() {
+                if after_esc[k] == b'\\' && k + 1 < after_esc.len() {
+                    k += 2;
+                } else if after_esc[k] == b'"' {
+                    closed = true;
+                    break;
+                } else {
+                    k += 1;
+                }
+            }
+            if closed {
+                j = k + 1;
+                continue;
+            }
+        }
+        match after_esc[j] {
+            b'(' | b'[' | b'{' => d += 1,
+            b')' | b']' | b'}' => d -= 1,
+            _ => {}
+        }
+        j += 1;
+    }
+    d
 }
 
 /// The title (Typst markup) if the line is a slide's heading.
@@ -271,9 +336,10 @@ impl Deck {
         }
     }
 
-    /// The remembered cuts put in (`_apply_cuts`): (lines, keys used, titles split).
-    fn apply(&self, mut lines: Vec<String>, cont: &str) -> (Vec<String>, Vec<String>, Vec<String>) {
-        let (mut used, mut done): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
+    /// The remembered cuts put in (`_apply_cuts`): (lines, keys used, titles split, inserted_at).
+    fn apply(&self, mut lines: Vec<String>, cont: &str) -> (Vec<String>, Vec<String>, Vec<String>, Vec<usize>) {
+        let (mut used, mut done, mut ats): (Vec<String>, Vec<String>, Vec<usize>) =
+            (Vec::new(), Vec::new(), Vec::new());
         for _ in 0..200 {
             let groups = slide_groups(&lines, self.level, self.start);
             let spans = group_spans(&groups, lines.len());
@@ -289,6 +355,7 @@ impl Deck {
             }
             let Some((key, title, at)) = hit else { break };
             used.push(key);
+            ats.push(at);
             let base = title.strip_suffix(cont).unwrap_or(&title).to_string();
             lines = cut(&lines, at, self.level, &base, cont);
             let plain = plain_title(&base);
@@ -296,7 +363,7 @@ impl Deck {
                 done.push(plain);
             }
         }
-        (lines, used, done)
+        (lines, used, done, ats)
     }
 }
 
@@ -361,6 +428,8 @@ pub struct Outcome {
     pub left: Option<Vec<Over>>,
     pub text: Option<String>,
     pub memo: Vec<(String, i64)>,
+    /// 0-based line indices where 3-line continuation headings were spliced in, in order.
+    pub inserted_at: Vec<usize>,
 }
 
 /// `continue_overflow` on the deck's text, measured with `m`; the memo is read from beside `typ`
@@ -368,17 +437,17 @@ pub struct Outcome {
 pub fn continue_overflow(m: &mut dyn Measure, typ: &Path, root: &Path, text: &str, cont: &str,
                          pre: Option<&(Vec<String>, Vec<String>)>, rounds: usize) -> Outcome {
     let Some(deck) = Deck::parse(typ, root, text) else {
-        return Outcome { done: Vec::new(), left: None, text: None, memo: Vec::new() };
+        return Outcome { done: Vec::new(), left: None, text: None, memo: Vec::new(), inserted_at: Vec::new() };
     };
     let (level, start) = (deck.level, deck.start);
     let mut text = text.to_string();
-    let (used, mut done, mut changed) = match pre {
-        Some((used, done)) => (used.clone(), done.clone(), false),
+    let (used, mut done, mut changed, mut inserted_at) = match pre {
+        Some((used, done)) => (used.clone(), done.clone(), false, Vec::new()),
         None => {
-            let (lines, used, done) = deck.apply(text.split('\n').map(str::to_string).collect(), cont);
+            let (lines, used, done, ats) = deck.apply(text.split('\n').map(str::to_string).collect(), cont);
             text = lines.join("\n");
             let changed = !used.is_empty();
-            (used, done, changed)
+            (used, done, changed, ats)
         }
     };
     let mut keep: Vec<(String, i64)> = Vec::new();
@@ -434,28 +503,30 @@ pub fn continue_overflow(m: &mut dyn Measure, typ: &Path, root: &Path, text: &st
         let base = group.title.strip_suffix(cont).unwrap_or(&group.title).to_string();
         let mut found = None;
         while k >= 1 {
-            let cand = cut(&lines, group.heads[k], level, &base, cont).join("\n");
+            let at = group.heads[k];
+            let cand = cut(&lines, at, level, &base, cont).join("\n");
             if !overflowing(m, &cand).iter().any(|o| o.1 == p0) {
-                found = Some(cand);
+                found = Some((cand, at));
                 break;
             }
             k -= 1;
         }
         let key = deck.key_of(&lines[spans[g].0..spans[g].1]);
-        let Some(cand) = found else {
+        let Some((cand, at)) = found else {
             given_up.insert(p0);
             set(&mut keep, key, 0);
             continue;
         };
         set(&mut keep, key, k as i64);
         text = cand;
+        inserted_at.push(at);
         changed = true;
         let plain = plain_title(&base);
         if !done.contains(&plain) {
             done.push(plain);
         }
     }
-    Outcome { done, left, text: changed.then_some(text), memo: keep }
+    Outcome { done, left, text: changed.then_some(text), memo: keep, inserted_at }
 }
 
 /// `json.dumps(keep, indent=0)`.
@@ -501,6 +572,7 @@ fn cuts(doc: &mut Doc, base: &Request, r: &CutRequest) -> Value {
     let mut written = false;
     if let Some(t) = &out.text {
         written = put_text(&r.typ, t).unwrap_or(false);
+        crate::linemap::shift_sidecar(&r.typ, &text, t, &out.inserted_at);
         if r.compile_after {
             let req = Request { root: r.root.clone(), main: r.typ.clone(), pdf: Some(r.typ.with_extension("pdf")),
                                 force: true, ..Default::default() };
@@ -515,16 +587,28 @@ fn precut(r: &PrecutRequest) -> Value {
     json!({"ok": true, "text": text, "used": used, "done": done})
 }
 
-/// Apply remembered slide cuts to `text` in-process (same as `apply_remembered_cuts`).
-pub fn precut_text(typ: &Path, root: &Path, cont: &str, text: &str) -> (String, Vec<String>, Vec<String>) {
+/// Apply remembered slide cuts to `text` in-process (same as `apply_remembered_cuts`),
+/// also returning the 0-based line indices where 3-line continuation headings were inserted.
+pub fn precut_text_with_ats(
+    typ: &Path,
+    root: &Path,
+    cont: &str,
+    text: &str,
+) -> (String, Vec<String>, Vec<String>, Vec<usize>) {
     let Some(deck) = Deck::parse(typ, root, text) else {
-        return (text.to_string(), Vec::new(), Vec::new());
+        return (text.to_string(), Vec::new(), Vec::new(), Vec::new());
     };
     if deck.cuts.is_empty() {
-        return (text.to_string(), Vec::new(), Vec::new());
+        return (text.to_string(), Vec::new(), Vec::new(), Vec::new());
     }
-    let (lines, used, done) = deck.apply(text.split('\n').map(str::to_string).collect(), cont);
-    (lines.join("\n"), used, done)
+    let (lines, used, done, ats) = deck.apply(text.split('\n').map(str::to_string).collect(), cont);
+    (lines.join("\n"), used, done, ats)
+}
+
+/// Apply remembered slide cuts to `text` in-process (same as `apply_remembered_cuts`).
+pub fn precut_text(typ: &Path, root: &Path, cont: &str, text: &str) -> (String, Vec<String>, Vec<String>) {
+    let (out, used, done, _) = precut_text_with_ats(typ, root, cont, text);
+    (out, used, done)
 }
 
 /// Result of running `run_cuts` in-process.
@@ -555,6 +639,7 @@ pub fn run_cuts(
     }
     if let Some(t) = &out.text {
         let _ = put_text(&r.typ, t);
+        crate::linemap::shift_sidecar(&r.typ, &text, t, &out.inserted_at);
         if r.compile_after {
             let req = Request {
                 root: r.root.clone(),

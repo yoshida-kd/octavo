@@ -12,7 +12,7 @@ use std::process::{Command, Stdio};
 use std::sync::{LazyLock, OnceLock};
 
 use regex::Regex;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::markdown::{self, Options};
 use crate::prepare::md as mdlib;
@@ -25,7 +25,17 @@ const CITE_FILTERS: &[&str] = &["citecache.lua", "japanese.lua", "citeproc.lua"]
 const RUST_CITESTEP_VERSION: &[u32] = &[3, 11];
 /// Fixed version marker in `.octavo-md2typst.json` when pandoc is absent (matches `octavo/mdconvert.py`).
 pub const RUST_CITESTEP_KEY: &str = "rust-citestep-1";
-const PANDOC_NOT_FOUND: &str = "pandoc not found.\n  Ubuntu/WSL: sudo apt install pandoc\n  macOS: brew install pandoc\n  Windows: winget install JohnMacFarlane.Pandoc\n  For a newer one, take the .deb from https://github.com/jgm/pandoc/releases (apt's is often old)";
+
+fn pandoc_not_found() -> String {
+    format!(
+        "{}\n  Ubuntu/WSL: sudo apt install pandoc\n  macOS: brew install pandoc\n  Windows: winget install JohnMacFarlane.Pandoc\n  {}",
+        crate::build::tr_text("pandoc not found.", &[]),
+        crate::build::tr_text(
+            "For a newer one, take the .deb from https://github.com/jgm/pandoc/releases (apt's is often old)",
+            &[],
+        ),
+    )
+}
 
 static SEP_OUT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?m)^// octavo-cite[ \t]*\n?").unwrap());
@@ -182,7 +192,7 @@ fn py_json_str_list(items: &[String], ensure_ascii: bool) -> String {
 
 // ---------------------------------------------------------------- pandocrun (octavo/pandocrun.py)
 
-static PANDOC_VERSION: OnceLock<Result<Vec<u32>, String>> = OnceLock::new();
+static PANDOC_VERSION: OnceLock<Option<Vec<u32>>> = OnceLock::new();
 static TYPST_EXTS: OnceLock<HashSet<String>> = OnceLock::new();
 
 pub fn pandoc_version() -> Result<&'static [u32], String> {
@@ -191,7 +201,7 @@ pub fn pandoc_version() -> Result<&'static [u32], String> {
             .arg("-v")
             .stdin(Stdio::null())
             .output()
-            .map_err(|_| PANDOC_NOT_FOUND.to_string())?;
+            .ok()?;
         let stdout = String::from_utf8_lossy(&output.stdout);
         let first_line = stdout.lines().next().unwrap_or("");
         let ver_tok = first_line.split_whitespace().nth(1).unwrap_or("");
@@ -200,11 +210,11 @@ pub fn pandoc_version() -> Result<&'static [u32], String> {
             .take(4)
             .filter_map(|m| m.as_str().parse().ok())
             .collect();
-        Ok(nums)
+        Some(nums)
     });
     match res {
-        Ok(v) => Ok(v.as_slice()),
-        Err(e) => Err(e.clone()),
+        Some(v) => Ok(v.as_slice()),
+        None => Err(pandoc_not_found()),
     }
 }
 
@@ -237,7 +247,15 @@ pub fn pandoc_require(want: &[u32], why: &str) -> Result<(), String> {
             format!(" — {why}")
         };
         return Err(format!(
-            "pandoc {need} or newer is required (this is {got}){tail}\n  take a newer .deb from https://github.com/jgm/pandoc/releases"
+            "{}{tail}\n  {}",
+            crate::build::tr_text(
+                "pandoc {need} or newer is required (this is {got})",
+                &[("need", json!(need)), ("got", json!(got))],
+            ),
+            crate::build::tr_text(
+                "take a newer .deb from https://github.com/jgm/pandoc/releases",
+                &[],
+            ),
         ));
     }
     Ok(())
@@ -292,6 +310,7 @@ pub fn citeproc_args(
     suppress_bibliography: bool,
     lua_filter: Option<&Path>,
     cache: Option<&CiteCache>,
+    plain: Option<&Path>,
 ) -> Result<Vec<String>, String> {
     // When pandoc is absent (or older than Typst support), build citation args as for pandoc 3.11
     // (the version `citestep::run` reproduces).
@@ -300,6 +319,7 @@ pub fn citeproc_args(
         _ => RUST_CITESTEP_VERSION,
     };
     let has_lua_citeproc = ver >= &[2, 19, 1][..];
+    let lua_filter = lua_filter.or(plain);
     let mut args = Vec::new();
     if let Some(c) = cache
         && has_lua_citeproc
@@ -370,26 +390,40 @@ pub fn run_pandoc(md: &str, args: &[String], cwd: &Path) -> Result<String, Strin
         .spawn()
         .map_err(|e| {
             if e.kind() == std::io::ErrorKind::NotFound {
-                PANDOC_NOT_FOUND.to_string()
+                pandoc_not_found()
             } else {
-                format!("pandoc failed:\n  pandoc {}\n{e}", args.join(" "))
+                format!(
+                    "{}\n  pandoc {}\n{e}",
+                    crate::build::tr_text("pandoc failed:", &[]),
+                    args.join(" ")
+                )
             }
         })?;
     if let Some(mut stdin) = child.stdin.take() {
         let _ = stdin.write_all(md.as_bytes());
     }
-    let output = child
-        .wait_with_output()
-        .map_err(|e| format!("pandoc failed:\n  pandoc {}\n{e}", args.join(" ")))?;
+    let output = child.wait_with_output().map_err(|e| {
+        format!(
+            "{}\n  pandoc {}\n{e}",
+            crate::build::tr_text("pandoc failed:", &[]),
+            args.join(" ")
+        )
+    })?;
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         return Err(format!(
-            "pandoc failed:\n  pandoc {}\n{stderr}",
+            "{}\n  pandoc {}\n{stderr}",
+            crate::build::tr_text("pandoc failed:", &[]),
             args.join(" ")
         ));
     }
-    let stdout = String::from_utf8(output.stdout)
-        .map_err(|e| format!("pandoc failed:\n  pandoc {}\n{e}", args.join(" ")))?;
+    let stdout = String::from_utf8(output.stdout).map_err(|e| {
+        format!(
+            "{}\n  pandoc {}\n{e}",
+            crate::build::tr_text("pandoc failed:", &[]),
+            args.join(" ")
+        )
+    })?;
     if stdout.contains('\r') {
         Ok(stdout.replace("\r\n", "\n").replace('\r', "\n"))
     } else {
@@ -513,6 +547,7 @@ fn formatted(
     args: &[String],
     cwd: &Path,
     store: Option<&Path>,
+    mut cache: Option<&mut crate::build::cache::PreviewCache>,
 ) -> Result<Option<Vec<String>>, String> {
     let mut doc = match mdlib::front_matter_end(md) {
         Some(end) => format!("{}\n", &md[..end]),
@@ -531,13 +566,36 @@ fn formatted(
         doc.push_str("::: {#refs}\n:::\n");
     }
 
-    let mut file_blobs: Vec<Vec<u8>> = Vec::new();
+    // Read each unique referenced file once, preserving exact argument order for SHA-1.
+    let mut unique_files: Vec<(PathBuf, Vec<u8>)> = Vec::new();
+    let mut order_indices: Vec<usize> = Vec::new();
     for name in ["--bibliography", "--csl", "--lua-filter"] {
         for p in arg_values(args, name) {
-            let bytes = fs::read(cwd.join(p)).unwrap_or_default();
-            file_blobs.push(bytes);
+            let full = cwd.join(p);
+            if let Some(pos) = unique_files.iter().position(|(ep, _)| *ep == full) {
+                order_indices.push(pos);
+            } else {
+                let bytes = fs::read(&full).unwrap_or_default();
+                let pos = unique_files.len();
+                unique_files.push((full, bytes));
+                order_indices.push(pos);
+            }
         }
     }
+
+    // In-memory cache hit check: exact bytes of all inputs + on-disk store file bytes.
+    let store_bytes = store.and_then(|p| fs::read(p).ok());
+    if let (Some(store_path), Some(sbytes), Some(c)) =
+        (store, store_bytes.as_deref(), cache.as_deref())
+        && let Some(kept) = c.cite_pieces.get(store_path)
+        && kept.doc == doc
+        && kept.args == args
+        && kept.files == unique_files
+        && kept.store_bytes == sbytes
+    {
+        return Ok(Some(kept.pieces.clone()));
+    }
+
     let fmt_str = FORMAT.to_string();
     let ver_str = pandoc_version_str().unwrap_or_else(|_| RUST_CITESTEP_KEY.to_string());
     let args_json = py_json_str_list(args, true);
@@ -547,29 +605,45 @@ fn formatted(
         doc.as_bytes(),
         args_json.as_bytes(),
     ];
-    for blob in &file_blobs {
-        parts.push(blob.as_slice());
+    for &idx in &order_indices {
+        parts.push(unique_files[idx].1.as_slice());
     }
     let key = digest_parts(&parts);
 
-    if let Some(store_path) = store
-        && let Ok(text) = fs::read_to_string(store_path)
-        && let Ok(kept) = serde_json::from_str::<Value>(&text)
+    if let (Some(store_path), Some(sbytes)) = (store, store_bytes)
+        && let Ok(text) = std::str::from_utf8(&sbytes)
+        && let Ok(kept) = serde_json::from_str::<Value>(text)
         && kept.get("key").and_then(Value::as_str) == Some(key.as_str())
         && let Some(arr) = kept.get("pieces").and_then(Value::as_array)
         && arr.iter().all(Value::is_string)
     {
-        return Ok(Some(
-            arr.iter()
-                .map(|v| v.as_str().unwrap().to_string())
-                .collect(),
-        ));
+        let pieces: Vec<String> = arr
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect();
+        if let Some(c) = cache.as_deref_mut() {
+            c.cite_pieces.insert(
+                store_path.to_path_buf(),
+                crate::build::cache::CachedCitePieces {
+                    doc,
+                    args: args.to_vec(),
+                    files: unique_files,
+                    store_bytes: sbytes,
+                    pieces: pieces.clone(),
+                },
+            );
+        }
+        return Ok(Some(pieces));
     }
 
     let out = match crate::citestep::run(&doc, args, cwd) {
         Ok(s) => s,
         Err(_) => {
-            pandoc_require(&[3, 1], "needed to write Typst")?;
+            let why = crate::build::tr_text(
+                "needed to write {what}",
+                &[("what", json!(crate::build::tr_text("Typst", &[])))],
+            );
+            pandoc_require(&[3, 1], &why)?;
             run_pandoc(&doc, args, cwd)?
         }
     };
@@ -593,7 +667,19 @@ fn formatted(
             py_json_str(&key, false),
             py_json_str_list(&got, false)
         );
-        let _ = fs::write(store_path, json_text);
+        let _ = fs::write(store_path, &json_text);
+        if let Some(c) = cache {
+            c.cite_pieces.insert(
+                store_path.to_path_buf(),
+                crate::build::cache::CachedCitePieces {
+                    doc,
+                    args: args.to_vec(),
+                    files: unique_files,
+                    store_bytes: json_text.into_bytes(),
+                    pieces: got.clone(),
+                },
+            );
+        }
     }
     Ok(Some(got))
 }
@@ -620,6 +706,12 @@ fn put(text: &str, pieces: &[String]) -> String {
         .into_owned()
 }
 
+/// Output of `run_with_pieces`: converted Typst text plus the formatted citation pieces (if any).
+pub struct Converted {
+    pub typst: String,
+    pub pieces: Option<Vec<String>>,
+}
+
 /// Port of `octavo/mdconvert.py::run`.
 /// Returns `Ok(Some(typst))`, `Ok(None)` if this path refuses, or `Err(msg)` if pandoc fails.
 pub fn run(
@@ -628,20 +720,57 @@ pub fn run(
     cwd: &Path,
     store: Option<&Path>,
 ) -> Result<Option<String>, String> {
+    Ok(run_with_pieces(md, args, cwd, store)?.map(|c| c.typst))
+}
+
+/// Same as `run`, also returning the formatted citation `pieces` (when citation formatting ran)
+/// so an internal line-map pass can reuse them without touching disk or invoking citeproc again.
+pub fn run_with_pieces(
+    md: &str,
+    args: &[String],
+    cwd: &Path,
+    store: Option<&Path>,
+) -> Result<Option<Converted>, String> {
+    run_with_pieces_cached(md, args, cwd, store, None)
+}
+
+pub(crate) fn run_with_pieces_cached(
+    md: &str,
+    args: &[String],
+    cwd: &Path,
+    store: Option<&Path>,
+    cache: Option<&mut crate::build::cache::PreviewCache>,
+) -> Result<Option<Converted>, String> {
+    let timing = std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some();
+    let t0 = timing.then(std::time::Instant::now);
     let Some((opts, writer, cites)) = parse_args(args) else {
         return Ok(None);
     };
     let Ok(marked) = markdown::to_typst_marked(md, opts) else {
         return Ok(None);
     };
+    let t1 = timing.then(std::time::Instant::now);
     if !cites {
         if marked.cites.is_empty() && !marked.refs {
-            return Ok(Some(put(&marked.typst, &[String::new()])));
+            let typst = put(&marked.typst, &[String::new()]);
+            if let (Some(t0), Some(t1)) = (t0, t1) {
+                eprintln!(
+                    "octavo mdconvert times: md2typst {:.2} ms, cites 0.00 ms, put {:.2} ms",
+                    (t1 - t0).as_secs_f64() * 1000.0,
+                    t1.elapsed().as_secs_f64() * 1000.0,
+                );
+            }
+            return Ok(Some(Converted {
+                typst,
+                pieces: None,
+            }));
         }
         if writer != "typst-citations" {
             return Ok(None);
         }
-        return Ok(markdown::to_typst(md, opts).ok());
+        return Ok(markdown::to_typst(md, opts)
+            .ok()
+            .map(|typst| Converted { typst, pieces: None }));
     }
     if writer != "typst-citations" || is_note_style(args, cwd) {
         return Ok(None);
@@ -651,12 +780,70 @@ pub fn run(
             .iter()
             .any(|v| v.starts_with("nocite="));
     if marked.cites.is_empty() && !marked.refs && !nocite {
-        return Ok(Some(put(&marked.typst, &[String::new()])));
+        let typst = put(&marked.typst, &[String::new()]);
+        if let (Some(t0), Some(t1)) = (t0, t1) {
+            eprintln!(
+                "octavo mdconvert times: md2typst {:.2} ms, cites 0.00 ms, put {:.2} ms",
+                (t1 - t0).as_secs_f64() * 1000.0,
+                t1.elapsed().as_secs_f64() * 1000.0,
+            );
+        }
+        return Ok(Some(Converted {
+            typst,
+            pieces: None,
+        }));
     }
-    let Some(pieces) = formatted(md, &marked, args, cwd, store)? else {
+    let Some(pieces) = formatted(md, &marked, args, cwd, store, cache)? else {
         return Ok(None);
     };
-    Ok(Some(put(&marked.typst, &pieces)))
+    let t2 = timing.then(std::time::Instant::now);
+    let typst = put(&marked.typst, &pieces);
+    if let (Some(t0), Some(t1), Some(t2)) = (t0, t1, t2) {
+        eprintln!(
+            "octavo mdconvert times: md2typst {:.2} ms, cites {:.2} ms, put {:.2} ms",
+            (t1 - t0).as_secs_f64() * 1000.0,
+            (t2 - t1).as_secs_f64() * 1000.0,
+            t2.elapsed().as_secs_f64() * 1000.0,
+        );
+    }
+    Ok(Some(Converted {
+        typst,
+        pieces: Some(pieces),
+    }))
+}
+
+/// Convert `md` to Typst reusing pre-formatted citation `pieces` from the unmarked pass.
+/// Returns `None` if parsing refuses or the citation/refs shape does not match `pieces`.
+pub fn run_with_cached_pieces(
+    md: &str,
+    args: &[String],
+    pieces: Option<&[String]>,
+) -> Option<String> {
+    let (opts, writer, cites) = parse_args(args)?;
+    let marked = markdown::to_typst_marked(md, opts).ok()?;
+    if !cites {
+        if marked.cites.is_empty() && !marked.refs {
+            return Some(put(&marked.typst, &[String::new()]));
+        }
+        if writer != "typst-citations" {
+            return None;
+        }
+        return markdown::to_typst(md, opts).ok();
+    }
+    match pieces {
+        Some(p) => {
+            if p.len() != marked.cites.len() + 1 {
+                return None;
+            }
+            Some(put(&marked.typst, p))
+        }
+        None => {
+            if !marked.cites.is_empty() || marked.refs {
+                return None;
+            }
+            Some(put(&marked.typst, &[String::new()]))
+        }
+    }
 }
 
 #[cfg(test)]

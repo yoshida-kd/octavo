@@ -1966,6 +1966,7 @@ pub fn run_text(
     strict: bool,
     verbose: bool,
     anonymous: bool,
+    json: bool,
 ) -> Result<(String, u8), &'static str> {
     let cfg = load_config(config_arg, cwd)?;
     let items = collect(&cfg, anonymous, lang)?;
@@ -2038,7 +2039,46 @@ pub fn run_text(
     }
 
     let rc = u8::from(bad_fatal > 0 || (strict && bad_warn > 0));
+    if json {
+        let summary = out.trim_end_matches('\n').rsplit('\n').next().unwrap_or("").to_string();
+        let items: Vec<Value> = items
+            .iter()
+            .map(|i| {
+                serde_json::json!({
+                    "ok": i.ok, "fatal": i.fatal, "label": i.label, "detail": i.detail,
+                    "lines": i.lines, "hint": i.hint, "places": places(&cfg, &i.lines),
+                })
+            })
+            .collect();
+        let doc = serde_json::json!({
+            "ok": rc == 0, "fatal": bad_fatal, "warnings": bad_warn, "summary": summary,
+            "text": out, "items": items,
+        });
+        return Ok((py_json_dumps(&doc) + "\n", rc));
+    }
     Ok((out, rc))
+}
+
+/// The detail lines of the form `file[:line]  text` that name a file in the project
+/// (`audit.py::places`; the extension puts them in the Problems view).
+fn places(cfg: &Config, lines: &[String]) -> Vec<Value> {
+    static PLACE: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"^(\S+?)(?::(\d+))?(?:\s{2,}(.*))?$").unwrap()
+    });
+    let mut out = Vec::new();
+    for line in lines {
+        let Some(m) = PLACE.captures(line) else {
+            continue;
+        };
+        if !cfg.root.join(&m[1]).is_file() {
+            continue;
+        }
+        let at = m.get(2).and_then(|n| n.as_str().parse::<i64>().ok());
+        out.push(serde_json::json!({
+            "path": &m[1], "line": at, "text": m.get(3).map_or("", |t| t.as_str()),
+        }));
+    }
+    out
 }
 
 #[cfg(test)]
@@ -2087,7 +2127,7 @@ mod tests {
             "---\ntitle: Paper\n---\n\n# Introduction\n\nBody.\n",
         )
         .unwrap();
-        let res = run_text(None, Some(&dir), "en", false, false, false);
+        let res = run_text(None, Some(&dir), "en", false, false, false, false);
         assert_eq!(res, Err("translation pairs not ported"));
         let _ = fs::remove_dir_all(&dir);
 
@@ -2111,7 +2151,7 @@ mod tests {
             "## Rule\n\nKeep it clear.\n",
         )
         .unwrap();
-        let res = run_text(None, Some(&dir), "en", false, false, false);
+        let res = run_text(None, Some(&dir), "en", false, false, false, false);
         assert_eq!(res, Err("pinned writing pack"));
         let _ = fs::remove_dir_all(&dir);
     }

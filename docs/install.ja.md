@@ -2,9 +2,10 @@
 
 > これはインストールの手引きの原稿。読むなら **<https://yoshida-kd.github.io/octavo/ja/install/>** で。 <!-- pages:skip -->
 
-Octavo 本体のほかに、いくつかのツールを使う: **pandoc**（変換）、**Typst**（PDF に組む。
+Octavo 本体のほかに、いくつかのツールを使う: **Typst**（PDF に組む。
 Linux x64 / arm64・macOS・Windows x64 では `octavo` に組み込まれているので、セットアップは Typst のコマンドを入れない）、
 **Quarto**・**R**・**Python**（分析）、**書体**、**uv**（`octavo` コマンドを入れる）。
+**pandoc** は Word と LaTeX にだけ要る。`octavo` が PDF を自分で組める環境では、セットアップは入れない（`octavo setup --with-pandoc` で入る。VS Code の拡張機能は、ビルドに要るときに取ってくる）。
 **VS Code の拡張機能が、ボタン1つでこれを全部入れる。**使っている環境を選ぶ:
 
 | 使っているもの | 読むところ |
@@ -30,7 +31,8 @@ Octavo は Ubuntu 24.04 で確かめている。Debian やほかの版の Ubuntu
 2. **Octavo** 拡張機能を入れる（拡張機能の画面で「Octavo」を検索。発行元は yoshida-kd）。
    Remote-SSH でつないでいるときは、**Install in SSH: …** を押してサーバー側に入れる。
 3. フォルダーを開く。拡張機能がツールの有無を確かめ、**セットアップ**を勧めてくるので押す。
-   ターミナルが開き、パスワード（`sudo` 用）を1回聞いてから全部を入れる。初回は時間が
+   パスワード（`sudo` 用）を VS Code の上の入力欄で1回聞いてから全部を入れる。進み具合は
+   右下に、詳しいことは出力パネルに出る（WSL のウィンドウではターミナルで行う）。初回は時間が
    かかる（大きいのは R と書体）。
 4. 終わると拡張機能がもう一度確かめる。何も言われなければ完了。
 
@@ -45,7 +47,7 @@ R は CRAN の最新版が入り、R のパッケージはコンパイルせず�
 curl -LsSf https://astral.sh/uv/install.sh | sh   # uv
 source ~/.local/bin/env                           # このターミナルで uv を使えるようにする（新しく開き直してもよい）
 uv tool install octavo-kit                        # octavo コマンド
-octavo setup                                      # pandoc・Typst・Quarto・書体・R・renv（パスワードを聞かれる）
+octavo setup                                      # Typst・Quarto・書体・R・renv（パスワードを聞かれる）
 octavo doctor                                     # すべて ok になっていれば完了
 ```
 
@@ -64,8 +66,8 @@ octavo doctor                                     # すべて ok になってい
 言われる）、ターミナルを新しく開き直す。
 
 1. [VS Code](https://code.visualstudio.com/) と **Octavo** 拡張機能を入れる。
-2. フォルダーを開き、拡張機能が勧める**セットアップ**を押す。ターミナルが開き、Homebrew で
-   全部を入れる（R と Quarto でパスワードを聞かれることがある）。
+2. フォルダーを開き、拡張機能が勧める**セットアップ**を押す。Homebrew で全部を入れ、進み具合を
+   右下に出す（R と Quarto で、VS Code の上の入力欄にパスワードを聞かれることがある）。
 3. そのあと拡張機能が `octavo` を見つけられないと言う場合は、VS Code を完全に終了して
    （⌘Q）起動し直す（新しいコマンドができる前に起動していたため）。
 
@@ -78,7 +80,7 @@ R は CRAN の配布するものなので、CRAN のパッケージがそのま�
 curl -LsSf https://astral.sh/uv/install.sh | sh   # uv
 source ~/.local/bin/env                           # このターミナルで uv を使えるようにする（新しく開き直してもよい）
 uv tool install octavo-kit                        # octavo コマンド
-octavo setup                                      # pandoc・Typst・Quarto・書体・R・renv（Homebrew で）
+octavo setup                                      # Typst・Quarto・書体・R・renv（Homebrew で）
 octavo doctor                                     # すべて ok になっていれば完了
 ```
 
@@ -132,7 +134,7 @@ PowerShell を閉じて新しく開き直し（`uv` が見つかるように）�
 
 ```powershell
 uv tool install octavo-kit    # octavo コマンド
-octavo setup                  # pandoc・Typst・Quarto・書体・R・renv（winget で）
+octavo setup                  # Typst・Quarto・書体・R・renv（winget で）
 ```
 
 もう一度 PowerShell を開き直して確かめる:
@@ -149,8 +151,9 @@ octavo doctor                 # すべて ok になっていれば完了
 
 ## 4. 動くか確かめる
 
-- Octavo のサイドバーの「**ツール**」→「**環境を診断する**」で、何が入っているかがわかる。
-  足りないものには入れ方が付き、「**ツール**」→「**ツールをインストール・更新する**」で直る。
+- Octavo のサイドバーの「**環境**」→「**環境の確認**」を開くと、ツールごとに ✓ か ⚠ が出る。
+  足りないものには、横に入れるボタンが付く（「**環境**」→「**環境の更新**」なら、足りないものを
+  まとめて入れる）。
 - コマンドパレット（Ctrl+Shift+P、Mac では ⌘⇧P）の「**Octavo: 引用の出力を確認する**」は、
   英語と日本語の文献・表・図・相互参照を含む小さな見本を組み、引用が実際にどう組まれたかを
   表示する。機械ごとに1回実行して、目で確かめる。
@@ -158,7 +161,7 @@ octavo doctor                 # すべて ok になっていれば完了
 ## 5. 更新する
 
 拡張機能の画面で拡張機能を更新し（VS Code に任せてもよい）、Octavo のサイドバーの
-「**ツール**」→「**ツールをインストール・更新する**」を押す。`octavo` コマンドとツールが、
+「**環境**」→「**環境の更新**」を押す。`octavo` コマンドとツールが、
 拡張機能の求める版になる。入っているものは飛ばす。コマンドが拡張機能より古いときは、
 拡張機能のほうからも勧めてくる。
 

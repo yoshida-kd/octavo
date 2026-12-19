@@ -2,7 +2,7 @@
 //!
 //! Precedence matches pandoc: later YAML blocks override front matter, and `-M` overrides YAML.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use crate::markdown::{self, ast::Inline};
 
@@ -19,6 +19,12 @@ pub struct DocMeta {
     pub nocite: Vec<String>,
     /// `octavo-ja-*` parts for `japanese.lua`, keyed by Lua field name (with `_`).
     pub ja_parts: BTreeMap<String, String>,
+    /// `octavo-hyphen-initials == "first"` (missing or `"style"` => `false`).
+    pub hyphen_initials_first: bool,
+    /// Keys from `octavo-hyphen-initials-except`.
+    pub hyphen_initials_except: HashSet<String>,
+    /// Keys from `octavo-cite-context`.
+    pub cite_context: HashSet<String>,
 }
 
 impl Default for DocMeta {
@@ -31,6 +37,9 @@ impl Default for DocMeta {
             reference_section_title: None,
             nocite: Vec::new(),
             ja_parts: BTreeMap::new(),
+            hyphen_initials_first: false,
+            hyphen_initials_except: HashSet::new(),
+            cite_context: HashSet::new(),
         }
     }
 }
@@ -199,6 +208,9 @@ fn is_relevant_key(key: &str) -> bool {
             | "reference-section-title"
             | "nocite"
             | "octavo-cite-done"
+            | "octavo-hyphen-initials"
+            | "octavo-hyphen-initials-except"
+            | "octavo-cite-context"
     ) || key.starts_with("octavo-ja-")
         || UNSUPPORTED_KEYS.contains(&key)
 }
@@ -342,6 +354,15 @@ pub fn build(
             dm.nocite = extract_nocite_ids(&s, east_asian);
         }
     }
+    if let Some(v) = raw.get("octavo-hyphen-initials") {
+        dm.hyphen_initials_first = as_plain_string(v) == "first";
+    }
+    if let Some(v) = raw.get("octavo-hyphen-initials-except") {
+        dm.hyphen_initials_except = parse_octavo_keys(&as_plain_string(v));
+    }
+    if let Some(v) = raw.get("octavo-cite-context") {
+        dm.cite_context = parse_octavo_keys(&as_plain_string(v));
+    }
 
     const JA_PARTS: &[&str] = &[
         "head",
@@ -364,6 +385,14 @@ pub fn build(
     }
 
     Ok(dm)
+}
+
+/// Parse comma/whitespace-separated citation keys matching Lua `s:gmatch('[^,%s]+')`.
+fn parse_octavo_keys(s: &str) -> HashSet<String> {
+    s.split(|c: char| c == ',' || c.is_ascii_whitespace() || c == '\x0b')
+        .filter(|k| !k.is_empty())
+        .map(str::to_string)
+        .collect()
 }
 
 /// Convert a `-M` string into Pandoc inlines (splitting on whitespace, preserving text).
