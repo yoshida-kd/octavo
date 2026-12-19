@@ -988,7 +988,8 @@ fn safe_rel_path(raw: &str, strip_prefix: Option<&str>) -> Option<PathBuf> {
 }
 
 /// True when a symlink at `link_rel` (relative to the tree root) pointing to `target` resolves
-/// wholly inside the tree root.
+/// wholly inside the tree root. Only Unix makes symlinks from an archive.
+#[cfg(unix)]
 fn symlink_stays_inside(link_rel: &Path, target: &str) -> bool {
     if target.is_empty() || target.starts_with('/') || target.starts_with('\\') {
         return false;
