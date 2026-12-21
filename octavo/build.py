@@ -830,7 +830,7 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
             excl=f'{excl:,}', incl=f'{incl:,}', chars=f'{chars:,}'))
 
     res.report = ctx.report
-    res.next_step = backend.next_step(ctx)
+    res.next_step = '' if do_compile else backend.build_hint(ctx)
 
     # ---- 組版まで実行する ------------------------------------------------
     if do_compile:

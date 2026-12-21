@@ -599,7 +599,7 @@ MESSAGES: dict = {
     'contains Japanese but has no langid': '日本語を含むのに langid がない',
     'set Language to ja in Zotero': 'Zotero の Language を ja に',
     'needed to write {what}': '{what} の書き出しに要る',
-    'main.typ must set a CJK font (check it is installed with: typst fonts)': 'main.typ が CJK フォントを設定していること（typst fonts で入っているか確認）',
+    'main.typ must set a CJK font (check it is installed with: octavo doctor)': 'main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）',
     'Typst slides': 'Typst スライド',
     'Typst poster': 'Typst ポスター',
     'Typst speaker script': 'Typst 台本',
@@ -742,7 +742,7 @@ MESSAGES: dict = {
     'that name will not do: {name} (no spaces, no / or \\, and it cannot start with a dot)': 'この名前は使えない: {name}（空白・/・\\ を含まず、. で始まらない名前にする）',
     'the .docx that came back': '戻ってきた .docx',
     'the A4 handout, through to PDF': 'A4 プリントを PDF まで',
-    'the CJK font in slides_font must be installed (check with: typst fonts)': 'slides_font の日本語フォントが入っていること（typst fonts で確認）',
+    'the CJK font in slides_font must be installed (check with: octavo doctor)': 'slides_font の日本語フォントが入っていること（octavo doctor で確認）',
     'the CSL style {id} is not in the local cache.': 'CSL スタイル {id} がローカルにない。',
     'the Zotero local API is unavailable ({why}).': 'Zotero のローカル API が使えない（{why}）。',
     'the analysis failed. Building around stale numbers would contradict the text, so this stops here.': '分析が失敗した。数値が古いまま変換すると本文と食い違うので止める。',
@@ -1152,8 +1152,8 @@ MESSAGES: dict = {
     'the cell {name} has no room left in the {cols}×{rows} grid — make the grid bigger (poster_grid) or join fewer cells':
         'マス「{name}」が {cols}×{rows} の格子に入りきらない。格子を大きくする（poster_grid）か、結合を減らす',
     "'a0'/'a1'/'a2'/'b0'/'b1' or a size like '1189x841mm'": "'a0'/'a1'/'a2'/'b0'/'b1' か、'1189x841mm' のような寸法",
-    'the CJK font in poster_font must be installed (check with: typst fonts)':
-        'poster_font の日本語フォントが入っていること（typst fonts で確認）',
+    'the CJK font in poster_font must be installed (check with: octavo doctor)':
+        'poster_font の日本語フォントが入っていること（octavo doctor で確認）',
     'the cell {name} overflows by about {mm} mm — shorten it, make the cell bigger (span=, rows=, poster_rows) or the text smaller':
         'マス「{name}」が {mm} mm ほどはみ出している。短くするか、マスを大きくする（span=・rows=・poster_rows）か、文字を小さくする',
     'one positive number per row of poster_grid, like [1, 2, 1]': 'poster_grid の行の数だけの正の数（[1, 2, 1] のように）',
@@ -1828,4 +1828,12 @@ MESSAGES: dict = {
     'the converted settings differ from {path}; nothing was changed': '書き換えた設定が {path} と食い違う。何も変えていない',
     'the settings file, octavo.toml, or its folder (default: here)': '設定ファイル octavo.toml か、そのフォルダ（既定: ここ）',
     'a {kind} needs the docs/ layout: run octavo migrate --docs first, or add [documents.docs] src = "docs/*/" to octavo.toml': '{kind} は docs/ の置き方でしか作れない。先に octavo migrate --docs を実行するか、octavo.toml に [documents.docs] src = "docs/*/" を足す',
+    '{n} new {n|key is|keys are} not in {path} yet: octavo bib pull': '新しいキー {n} 件がまだ {path} に無い: octavo bib pull',
+    'usage: octavo bib rekey FILE (a record of renamed keys)': '使い方: octavo bib rekey ファイル（付け替えたキーの記録）',
+    "rekey: the record of renamed keys (Priorwork's zotero-keys.json)": 'rekey: 付け替えたキーの記録（Priorwork の zotero-keys.json）',
+    'rekey: count only, write nothing': 'rekey: 数えるだけで、何も書かない',
+    'would change {n} {n|citation|citations} ({m} renamed {m|key|keys} in the record); nothing written': '引用 {n} 件を直すことになる（記録の付け替え {m} 件）。何も書いていない',
+    '  [skipped] {key}: the .bib already has {new}': '  [飛ばした] {key}: .bib にもう {new} がある',
+    'changed {n} {n|citation|citations} ({m} renamed {m|key|keys} in the record)': '引用 {n} 件を直した（記録の付け替え {m} 件）',
+    'rekey: also rename the entries in the .bib': 'rekey: .bib の項目のキーも直す',
 }

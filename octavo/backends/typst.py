@@ -228,7 +228,7 @@ class TypstBackend(Backend):
         # A4 プリントは番号の体裁（crossref.typ）を頭に埋め込んでいる。その中の
         # 「図」「表」は英語の文書では組まれないので数えない
         check_cjk(typ, ctx, '.typ', t('main.typ must set a CJK font '
-                                      '(check it is installed with: typst fonts)'),
+                                      '(check it is installed with: octavo doctor)'),
                   templates=([ctx.template('typst/crossref.typ')]
                              + ([ctx.template('handout/handout.typ')] if ctx.is_handout else []))
                   if ctx.standalone else [])
@@ -287,6 +287,12 @@ class TypstBackend(Backend):
         return (f'cd {ctx.out_dir} && typst compile --root {self.root_arg(ctx)} main.typ'
                 + '   ' + t('({name} lives beside the manuscript)',
                           name='main.typ'))
+
+    def build_hint(self, ctx: Ctx) -> str:
+        # Octavo が組めるので、Typst のコマンドを入れていない人にも通る形で（書き出したものは別）
+        if ctx.standalone:
+            return self.next_step(ctx)
+        return f'octavo build {ctx.doc_name} --to {self.name} --compile'
 
 
 # ---------------------------------------------------------------- フォント

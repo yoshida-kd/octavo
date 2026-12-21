@@ -453,6 +453,10 @@ class Backend:
     def next_step(self, ctx: Ctx) -> str:
         return ''
 
+    def build_hint(self, ctx: Ctx) -> str:
+        """組版しなかったビルドのあとに見せる「次は」。既定は next_step。"""
+        return self.next_step(ctx)
+
 
 def missing_table(ctx: Ctx, path: Path, name: str) -> str:
     """表のファイルがないときの一言（分析の表か、手で作る表か）。"""

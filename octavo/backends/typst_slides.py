@@ -220,7 +220,7 @@ class TypstSlidesBackend(TypstBackend):
                      refs=re.findall(r'image\("([^"]+)"', typ))
         check_cjk(typ, ctx, '.typ',
                   t('the CJK font in slides_font must be installed '
-                    '(check with: typst fonts)'),
+                    '(check with: octavo doctor)'),
                   templates=[ctx.template('slides/typst-slides.typ'),
                              ctx.template('typst/crossref.typ')])
         m = re.search(r'slide-level: (\d)', typ)

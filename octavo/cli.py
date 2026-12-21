@@ -1527,6 +1527,8 @@ def cmd_bib(args) -> int:
         return checkmod.run(cfg, show_list=False, show_unused=False)
     if args.action == 'tidy':
         return bib_tidy(cfg, args)
+    if args.action == 'rekey':
+        return bib_rekey(cfg, args)
     if args.action == 'clean':
         src = Path(cfg['bib_file'])
         out = Path(args.out) if args.out else src.with_name(src.stem + '.clean.bib')
@@ -1535,6 +1537,50 @@ def cmd_bib(args) -> int:
                 'original is untouched)', n=n, path=p))
         return 0
     return 1
+
+
+def bib_rekey(cfg, args) -> int:
+    """Zotero で付け替えた citation key に、原稿の引用を合わせる（記録は Priorwork の
+    zotero-keys.json の形）。--dry-run は数えるだけ。.bib は --bib のときだけ直す（ふつうは bib pull）。"""
+    from . import rekey
+    if not args.record:
+        print(t('usage: octavo bib rekey FILE (a record of renamed keys)'), file=sys.stderr)
+        return 2
+    try:
+        mapping = rekey.read_map(Path(args.record))
+    except rekey.RekeyError as e:
+        print(str(e), file=sys.stderr)
+        return 1
+    total = 0
+    for path in rekey.files(cfg):
+        text = path.read_bytes().decode('utf-8')
+        new, n = rekey.rewrite(text, mapping)
+        if n:
+            total += n
+            print(f'  {cfg.rel(path)}: ' + t('{n} {n|citation|citations}', n=n))
+            if not args.dry_run:
+                path.write_bytes(new.encode('utf-8'))
+    bib = Path(cfg['bib_file'])
+    if args.bib and bib.is_file():
+        text = bib.read_bytes().decode('utf-8')
+        new, n, clash = rekey.rewrite_bib(text, mapping)
+        if n:
+            print(f'  {cfg.rel(bib)}: ' + t('{n} {n|entry|entries}', n=n))
+            if not args.dry_run:
+                bib.write_bytes(new.encode('utf-8'))
+        for k in clash:
+            print(t('  [skipped] {key}: the .bib already has {new}', key=k, new=mapping[k]))
+    if args.dry_run:
+        print(t('would change {n} {n|citation|citations} ({m} renamed {m|key|keys} in the record); '
+                'nothing written', n=total, m=len(mapping)))
+        return 0
+    print(t('changed {n} {n|citation|citations} ({m} renamed {m|key|keys} in the record)',
+            n=total, m=len(mapping)))
+    missing = sorted(k for k in rekey.cited(cfg) if k in set(mapping.values()) and k not in rekey.bib_keys(bib))
+    if missing:
+        print(t('{n} new {n|key is|keys are} not in {path} yet: octavo bib pull',
+                n=len(missing), path=cfg.rel(bib)))
+    return 0
 
 
 def tidy_record_path(cfg) -> Path:
@@ -2546,7 +2592,7 @@ def make_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_checkbib)
 
     p = with_config(sub.add_parser('bib', help=t('talk to Zotero')))
-    p.add_argument('action', choices=['pull', 'collections', 'clean', 'login', 'tidy'])
+    p.add_argument('action', choices=['pull', 'collections', 'clean', 'login', 'tidy', 'rekey'])
     p.add_argument('--collection', help=t('Zotero collection name (default: zotero_collection in the config, '
                                           'or the whole library)'))
     p.add_argument('--format', default='biblatex', choices=['biblatex', 'bibtex'])
@@ -2562,6 +2608,10 @@ def make_parser() -> argparse.ArgumentParser:
     p.add_argument('--keys', help=t('tidy: only these citation keys (comma-separated)'))
     p.add_argument('--library', action='store_true',
                    help=t('tidy: also look in the whole library for cited works (slow the first time)'))
+    p.add_argument('record', nargs='?', metavar='FILE',
+                   help=t("rekey: the record of renamed keys (Priorwork's zotero-keys.json)"))
+    p.add_argument('--dry-run', action='store_true', help=t('rekey: count only, write nothing'))
+    p.add_argument('--bib', action='store_true', help=t('rekey: also rename the entries in the .bib'))
     p.set_defaults(func=cmd_bib)
 
     p = with_config(sub.add_parser('csl', help=t("the journal's style (CSL)")))

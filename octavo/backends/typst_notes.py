@@ -121,7 +121,7 @@ class TypstNotesBackend(TypstSlidesBackend):
     def check(self, typ: str, ctx: Ctx) -> None:
         check_cjk(typ, ctx, '.typ',
                   t('the CJK font in slides_font must be installed '
-                    '(check with: typst fonts)'),
+                    '(check with: octavo doctor)'),
                   templates=[ctx.template('slides/typst-notes.typ'),
                              ctx.template('typst/crossref.typ')])
 
@@ -181,6 +181,9 @@ class TypstNotesBackend(TypstSlidesBackend):
         ctx.say(f'{tag("script")} ' + t('{n} {n|slide|slides} from {deck}',
                                          n=data['count'], deck=ctx.cfg.rel(deck)))
         return ['typst', 'compile', '--root', root, path.name]
+
+    def build_hint(self, ctx: Ctx) -> str:
+        return self.next_step(ctx)
 
     def next_step(self, ctx: Ctx) -> str:
         return t('octavo build {name} --to typst-notes --compile (it typesets the slides '

@@ -957,6 +957,7 @@ octavo bib pull                   # the .bib from zotero_collection (and the col
 octavo bib login --user-id 1234567   # the web API key, read from stdin
 octavo bib tidy                   # the plan: sort the main collection by section, uncited ones apart
 octavo bib tidy --apply --keys smith2020,doe2019
+octavo bib rekey zotero-keys.json  # the citations follow keys renamed in Zotero
 ```
 
 - `zotero_collection` is the main collection (a name, a path `'A / B'`, or a list); it is what
@@ -982,6 +983,11 @@ octavo bib tidy --apply --keys smith2020,doe2019
   they are empty (recorded in `zotero-collections.json` beside the `.bib`; keep it in git). With
   `--keys` it deletes nothing. It never deletes or edits an entry, and never moves an entry whose
   citation key is not pinned in Better BibTeX. Ask the user before applying.
+- `bib rekey FILE` rewrites the citations after keys were renamed in Zotero, from a record
+  `{"renamed": [{"old": …, "new": …}]}` (Priorwork's `zotero-keys.json`, a history: every key named
+  in it becomes its last name, so a record with an undo also undoes a rekeyed manuscript) or a plain `{"old": "new"}` table. It changes `@key`, `[-@key]`, `@{key}` and
+  `\poscite{key}` in every manuscript (appendices and translations too) and in `notes/`, never inside
+  code. The `.bib` is pulled again (`bib pull`), or renamed too with `--bib`. `--dry-run` counts only.
 
 ### 7.3 Priorwork
 

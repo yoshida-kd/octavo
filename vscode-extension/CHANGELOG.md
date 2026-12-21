@@ -3,6 +3,16 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.8.5
+
+- **`octavo bib rekey FILE`**: after citation keys were renamed in Zotero (for example by
+  Priorwork's key tidying), the citations in every manuscript, appendix, translation and `notes/`
+  follow the record of renamed keys. `--dry-run` counts only; `--bib` renames the `.bib` entries
+  too (otherwise `octavo bib pull` brings them).
+- A build that does not typeset now says `octavo build <name> --to <output> --compile` as the next
+  step, which works without the Typst command; after `--compile` it says nothing more. The CJK-font
+  notes say to check with `octavo doctor` instead of `typst fonts`.
+
 ## 0.8.4
 
 - **The PDF viewer looks like Refolio's.** The bar above the PDF is gone: its buttons are in the

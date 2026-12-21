@@ -1027,12 +1027,12 @@ const JA_MESSAGES: &[(&str, &str)] = &[
         "本文 {lines} 行 / 表 {files} ファイル — {hint}",
     ),
     (
-        "main.typ must set a CJK font (check it is installed with: typst fonts)",
-        "main.typ が CJK フォントを設定していること（typst fonts で入っているか確認）",
+        "main.typ must set a CJK font (check it is installed with: octavo doctor)",
+        "main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）",
     ),
     (
-        "the CJK font in slides_font must be installed (check with: typst fonts)",
-        "slides_font の日本語フォントが入っていること（typst fonts で確認）",
+        "the CJK font in slides_font must be installed (check with: octavo doctor)",
+        "slides_font の日本語フォントが入っていること（octavo doctor で確認）",
     ),
     (
         "{n} {n|slide|slides} (title and section slides not counted)",

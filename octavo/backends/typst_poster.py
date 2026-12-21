@@ -186,7 +186,7 @@ class TypstPosterBackend(TypstBackend):
                      figures=re.findall(r'image\("[^"]*?/?([\w.-]+\.(?:png|pdf|svg|jpe?g))"', typ),
                      refs=re.findall(r'image\("([^"]+)"', typ))
         check_cjk(typ, ctx, '.typ',
-                  t('the CJK font in poster_font must be installed (check with: typst fonts)'),
+                  t('the CJK font in poster_font must be installed (check with: octavo doctor)'),
                   templates=[ctx.template('poster/typst-poster.typ'),
                              ctx.template('typst/crossref.typ')])
 

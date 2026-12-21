@@ -2338,6 +2338,93 @@ class SharedSettings(unittest.TestCase):
         self.assertNotIn('secret-value', json.dumps(got) + out.getvalue())
         self.assertIn('ZOTERO_API_KEY: the shared file', out.getvalue())
 
+class BibRekey(unittest.TestCase):
+    """`octavo bib rekey FILE`: Zotero の側で付け替えた citation key（Priorwork の zotero-keys.json）に、
+    原稿・付録・翻訳・notes/ の引用を合わせる。コードの中と、ほかのキーの一部は直さない。"""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.root = make_project(self.d / 'p', legacy=False)
+        self.cfgp = self.root / 'octavo.toml'
+        self.record = self.d / 'zotero-keys.json'
+        self.record.write_text(json.dumps({'renamed': [
+            {'key': 'A1', 'title': 'x', 'old': 'smith2009a', 'new': 'smith2009', 'at': '2026-12-21'},
+            {'key': 'B2', 'title': 'y', 'old': 'lee2010b', 'new': 'lee2010', 'at': '2026-12-21'},
+        ]}), encoding='utf-8')
+
+    def tearDown(self):
+        shutil.rmtree(self.d, ignore_errors=True)
+
+    def run_cli(self, *extra):
+        from octavo import cli
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = cli.main(['bib', 'rekey', *extra, '-c', str(self.cfgp)])
+        return code, out.getvalue()
+
+    def test_rewrite_forms(self):
+        from octavo import rekey
+        m = {'smith2009a': 'smith2009'}
+        text = ('As @smith2009a shows [-@smith2009a, p. 3; @other2001]. End @smith2009a.\n'
+                'Braced @{smith2009a}, \\poscite{smith2009a}, not @smith2009ab nor @smith2009a.b '
+                'nor mail@smith2009a nor `@smith2009a`.\n\n```\n@smith2009a\n```\n')
+        got, n = rekey.rewrite(text, m)
+        self.assertEqual(n, 5)
+        self.assertEqual(got, text.replace('@smith2009a shows', '@smith2009 shows')
+                         .replace('[-@smith2009a,', '[-@smith2009,').replace('End @smith2009a.', 'End @smith2009.')
+                         .replace('@{smith2009a}', '@{smith2009}').replace('poscite{smith2009a}', 'poscite{smith2009}'))
+
+    def test_record_is_followed_in_order(self):
+        from octavo import rekey
+        p = self.d / 'r.json'
+        p.write_text(json.dumps({'renamed': [{'old': 'a', 'new': 'b'}, {'old': 'b', 'new': 'c'},
+                                             {'old': 'x', 'new': 'y'}, {'old': 'y', 'new': 'x'}]}), encoding='utf-8')
+        # 履歴をたどる: a も途中の b も c に。戻した y は x に（すでに y に直した原稿が戻る）
+        self.assertEqual(rekey.read_map(p), {'a': 'c', 'b': 'c', 'y': 'x'})
+        # Priorwork の --undo（逆向きの行を後ろに足す。undo は目印）: 直した原稿も直す前の原稿も同じに
+        p.write_text(json.dumps({'renamed': [
+            {'old': 'smith2009a', 'new': 'smith2009'},
+            {'old': 'smith2009', 'new': 'smith2009a', 'undo': True}]}), encoding='utf-8')
+        m = rekey.read_map(p)
+        self.assertEqual(m, {'smith2009': 'smith2009a'})
+        self.assertEqual(rekey.rewrite('[@smith2009] [@smith2009a]', m)[0], '[@smith2009a] [@smith2009a]')
+        p.write_text(json.dumps({'k2001a': 'k2001'}), encoding='utf-8')
+        self.assertEqual(rekey.read_map(p), {'k2001a': 'k2001'})
+
+    def test_command_rewrites_manuscripts_and_notes(self):
+        doc = next((self.root / 'docs').glob('*/*.md'))
+        doc.write_text(doc.read_text(encoding='utf-8') + '\nSee @smith2009a and [@lee2010b].\n', encoding='utf-8')
+        (self.root / 'notes').mkdir(exist_ok=True)
+        note = self.root / 'notes' / 'n.md'
+        note.write_text('memo @lee2010b\r\n', encoding='utf-8', newline='')
+        before = doc.read_text(encoding='utf-8')
+        code, out = self.run_cli(str(self.record), '--dry-run')
+        self.assertEqual(code, 0, out)
+        self.assertEqual(doc.read_text(encoding='utf-8'), before)  # 何も書かない
+        code, out = self.run_cli(str(self.record))
+        self.assertEqual(code, 0, out)
+        self.assertIn('See @smith2009 and [@lee2010].', doc.read_text(encoding='utf-8'))
+        self.assertEqual(note.read_bytes(), b'memo @lee2010\r\n')  # 改行はそのまま
+        self.assertIn('octavo bib pull', out)                      # 新しいキーが .bib にまだ無い
+
+    def test_bib_entries_only_with_the_flag(self):
+        cfg = config.load(self.cfgp)
+        bib = Path(cfg['bib_file'])
+        bib.write_text('@article{smith2009a,\n  title={A}\n}\n\n@book{lee2010b,\n  title={B}\n}\n'
+                       '@book{lee2010,\n  title={C}\n}\n', encoding='utf-8')
+        self.run_cli(str(self.record))
+        self.assertIn('@article{smith2009a,', bib.read_text(encoding='utf-8'))
+        code, out = self.run_cli(str(self.record), '--bib')
+        text = bib.read_text(encoding='utf-8')
+        self.assertIn('@article{smith2009,', text)
+        self.assertIn('@book{lee2010b,', text)                     # lee2010 がもうあるので直さない
+        self.assertIn('lee2010b', out)
+
+    def test_needs_a_file(self):
+        code, out = self.run_cli()
+        self.assertEqual(code, 2)
+
+
 class ZoteroTidy(unittest.TestCase):
     """`octavo bib tidy`: メインのコレクションを原稿の節ごとに仕分け、引いていない文献は「非引用文献」へ。
     既定は計画だけ、`zotero_write: True` のときだけ `--apply` で書き換える。書き換えは文献の collections と、

@@ -782,6 +782,7 @@ octavo bib pull                   # zotero_collection（とその下）から .b
 octavo bib login --user-id 1234567   # ウェブ API のキー（標準入力から読む）
 octavo bib tidy                   # 案: メインを節ごとに仕分け、引用していないものは別に
 octavo bib tidy --apply --keys smith2020,doe2019
+octavo bib rekey zotero-keys.json  # Zotero で付け替えたキーに引用を合わせる
 ```
 
 - `zotero_collection` はメインのコレクション（名前、パス `'A / B'`、またはその並び）で、`.bib` に入るのはこれ。`zotero_linked` はそれに材料を出すコレクション（サーベイごとに1つ）で、`.bib` には入らない。
@@ -789,6 +790,7 @@ octavo bib tidy --apply --keys smith2020,doe2019
 - `bib tidy` が読むのはメインと関連のコレクションだけ。どちらにもない引用はそう示す（`--library` を付けるとライブラリ全体も探す。1回目は時間がかかる）。写しを `~/.cache/octavo/` に持ち、2回目からは変わったところだけを読む。
 - `bib tidy` はメインのコレクションを原稿のいちばん上の段の節ごとに仕分ける。引用している項目は、引用している節それぞれの `<メイン> / 01 はじめに` に入れる（原稿の順に番号。付録の節は `A1 …`、最初の見出しより前の引用は `00 冒頭`、原稿が2本以上なら `<メイン> / <文書名> / 01 …`）。どこにも引用していない項目は `<メイン> / 非引用文献`（`lang: 'en'` のプロジェクトでは `Not cited`）に移り、`.bib` には残る。利用者が作ったコレクションへの所属はそのまま。
 - `bib tidy --apply` には `zotero_write = true` と書き込みのできるキーが要る。変えるのは項目がどのコレクションにあるかと、節のコレクション（作る・自分で作ったものが空になったら消す。`.bib` の横の `zotero-collections.json` に記録する。git に入れる）だけ。`--keys` で絞ると何も消さない。項目を消したり直したりしない。Better BibTeX で引用キーを固定していない項目は動かさない。実行する前に利用者に尋ねる。
+- `bib rekey ファイル` は、Zotero でキーを付け替えたあと、原稿の引用を合わせる。読むのは記録 `{"renamed": [{"old": …, "new": …}]}`（Priorwork の `zotero-keys.json`。書き換えの履歴で、出てくるどのキーも最後の名前に直す。戻した記録なら、直した原稿も戻る）か、`{"old": "new"}` だけの表。すべての原稿（付録・翻訳も）と `notes/` の `@key`、`[-@key]`、`@{key}`、`\poscite{key}` を直す。コードの中は直さない。`.bib` は取り直す（`bib pull`）か、`--bib` で一緒に直す。`--dry-run` は数えるだけ。
 
 ### 7.3 Priorwork
 

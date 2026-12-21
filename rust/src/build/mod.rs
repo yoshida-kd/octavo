@@ -2005,7 +2005,7 @@ fn backend_check(
                 ctx,
                 ".typ",
                 &tr_text(
-                    "main.typ must set a CJK font (check it is installed with: typst fonts)",
+                    "main.typ must set a CJK font (check it is installed with: octavo doctor)",
                     &[],
                 ),
                 &tpls,
@@ -2029,7 +2029,7 @@ fn backend_check(
                 ctx,
                 ".typ",
                 &tr_text(
-                    "the CJK font in slides_font must be installed (check with: typst fonts)",
+                    "the CJK font in slides_font must be installed (check with: octavo doctor)",
                     &[],
                 ),
                 &["slides/typst-slides.typ", "typst/crossref.typ"],
@@ -2055,7 +2055,7 @@ fn backend_check(
                 ctx,
                 ".typ",
                 &tr_text(
-                    "the CJK font in slides_font must be installed (check with: typst fonts)",
+                    "the CJK font in slides_font must be installed (check with: octavo doctor)",
                     &[],
                 ),
                 &["slides/typst-notes.typ", "typst/crossref.typ"],
