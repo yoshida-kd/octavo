@@ -1850,7 +1850,8 @@ mod tests {
     #[test]
     fn which_in_finds_unix_and_windows_pathext_executables() {
         let unix_files: HashSet<PathBuf> = [PathBuf::from("/tools/quarto")].into_iter().collect();
-        let path_unix = OsString::from("/empty:/tools");
+        // PATH's separator is the machine's the test runs on (`;` on Windows)
+        let path_unix = env::join_paths([Path::new("/empty"), Path::new("/tools")]).unwrap();
         assert_eq!(
             which_in("quarto", Some(&path_unix), None, false, &|p| unix_files.contains(p)),
             Some(PathBuf::from("/tools/quarto"))
@@ -1868,20 +1869,17 @@ mod tests {
         .collect();
         let path_win = env::join_paths([Path::new("/none"), Path::new("/bin")]).unwrap();
         let pathext = OsStr::new(".EXE;.CMD;.BAT");
+        // Windows does not tell cases apart; compared as paths, `/` and `\` are the same there too
+        let there = |p: &Path| {
+            let lower = |p: &Path| PathBuf::from(p.to_string_lossy().to_lowercase());
+            win_files.iter().any(|f| lower(f) == lower(p))
+        };
         assert_eq!(
-            which_in("quarto", Some(&path_win), Some(pathext), true, &|p| {
-                win_files
-                    .iter()
-                    .any(|f| f.to_string_lossy().eq_ignore_ascii_case(&p.to_string_lossy()))
-            }),
+            which_in("quarto", Some(&path_win), Some(pathext), true, &there),
             Some(PathBuf::from("/bin/quarto.CMD"))
         );
         assert_eq!(
-            which_in("Rscript", Some(&path_win), Some(pathext), true, &|p| {
-                win_files
-                    .iter()
-                    .any(|f| f.to_string_lossy().eq_ignore_ascii_case(&p.to_string_lossy()))
-            }),
+            which_in("Rscript", Some(&path_win), Some(pathext), true, &there),
             Some(PathBuf::from("/bin/Rscript.EXE"))
         );
     }
