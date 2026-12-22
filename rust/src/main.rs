@@ -5,6 +5,7 @@
 //! standard input and output, the same exit code. So the binary can replace `octavo` on PATH, or
 //! in the editor extension, at any step of the move.
 
+mod analysis;
 mod audit;
 mod bib;
 #[allow(dead_code)]
@@ -17,18 +18,22 @@ mod citestep;
 #[cfg(test)]
 mod cli_cases;
 mod cli_json;
+mod envsetup;
 mod cli_json_known;
 mod collation;
 mod config;
+mod doctor;
 mod fontget;
 mod linemap;
 mod syncmarks;
+mod handmade;
 mod handoff;
 mod i18n;
 mod lint;
 mod markdown;
 mod prepare;
 mod preview;
+mod qr;
 mod scaffold;
 #[cfg(test)]
 mod scaffold_cases;
@@ -79,6 +84,12 @@ enum Native {
     /// Read-only `--json` CLI queries (`documents`, `config`, `values`, `analysis`, `checkbib`,
     /// `migrate`; `cli_json.rs`).
     JsonQuery(cli_json::Command),
+    /// Native `octavo analysis run|mark-fresh|prose|missing|install` (`analysis.rs`).
+    Analysis(analysis::Command),
+    /// `octavo doctor` and `octavo doctor --json` (`doctor.rs`).
+    Doctor(doctor::Args),
+    /// `octavo env` and `octavo setup --r-editor` (`envsetup.rs`).
+    EnvSetup(envsetup::Command),
     /// Project and document scaffolding (`init`, `new`; `scaffold.rs`).
     Scaffold(scaffold::Command),
 }
@@ -116,9 +127,14 @@ fn native_with(args: &[String], force_python_preview: bool) -> Option<Native> {
                 preview::parse_args(&args[1..]).map(Native::PreviewServer)
             }
         }
-        Some("documents" | "config" | "values" | "check" | "lint" | "analysis" | "checkbib" | "migrate") => {
+        Some("analysis") => analysis::parse_args(&args[1..])
+            .map(Native::Analysis)
+            .or_else(|| cli_json::parse_args(args).map(Native::JsonQuery)),
+        Some("documents" | "config" | "values" | "check" | "lint" | "checkbib" | "migrate") => {
             cli_json::parse_args(args).map(Native::JsonQuery)
         }
+        Some("doctor") => doctor::parse_args(&args[1..]).map(Native::Doctor),
+        Some("env" | "setup") => envsetup::parse_args(args).map(Native::EnvSetup),
         Some("init" | "new") => scaffold::parse_args(args).map(Native::Scaffold),
         _ => None,
     }
@@ -156,9 +172,15 @@ fn main() -> ExitCode {
                 print!("{out}");
                 code
             }
-            Err(why) => {
+            Err(handoff) => {
                 if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
-                    eprintln!("octavo (rust): handed to Python: {why}");
+                    eprintln!("octavo (rust): handed to Python: {}", handoff.reason);
+                }
+                let mut args = args;
+                if handoff.analysis_done {
+                    // What just ran must not run a second time
+                    args.retain(|a| a != "--force-analysis");
+                    args.push("--no-analysis".to_string());
                 }
                 handoff::run(&args)
             }
@@ -175,6 +197,25 @@ fn main() -> ExitCode {
             }
             Err(why) => {
                 // OCTAVO_RUST_WHY=1 says why the Rust octavo handed the command to Python
+                if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
+                    eprintln!("octavo (rust): handed to Python: {why}");
+                }
+                handoff::run(&args)
+            }
+        },
+        Some(Native::Analysis(ref cmd)) => match analysis::run(cmd) {
+            Ok(code) => code,
+            Err(why) => {
+                if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
+                    eprintln!("octavo (rust): handed to Python: {why}");
+                }
+                handoff::run(&args)
+            }
+        },
+        Some(Native::Doctor(ref cmd)) => doctor::run(cmd),
+        Some(Native::EnvSetup(ref cmd)) => match envsetup::run(cmd) {
+            Ok(code) => code,
+            Err(why) => {
                 if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
                     eprintln!("octavo (rust): handed to Python: {why}");
                 }
@@ -208,7 +249,21 @@ mod tests {
         assert_eq!(native(&v(&["build"])), None);
         assert_eq!(native(&v(&["build", "--compile", "--no-analysis", "--offline"])), None);
         assert_eq!(native(&v(&["build", "--sessions", "--json"])), None);
-        assert_eq!(native(&v(&["build", "--force-analysis", "--json"])), None);
+        assert_eq!(
+            native(&v(&["build", "--force-analysis", "--json"])),
+            Some(Native::Build(build::command::Args {
+                config: None,
+                documents: vec![],
+                to: None,
+                appendix: false,
+                compile: false,
+                offline: false,
+                citations: true,
+                no_analysis: false,
+                force_analysis: true,
+                anonymous: false,
+            }))
+        );
         assert_eq!(native(&v(&["build", "--unknown", "--json"])), None);
         assert_eq!(
             native(&v(&["build", "lec", "--compile", "--json", "--no-analysis", "--offline"])),
@@ -221,6 +276,7 @@ mod tests {
                 offline: true,
                 citations: true,
                 no_analysis: true,
+                force_analysis: false,
                 anonymous: false,
             }))
         );
@@ -297,10 +353,48 @@ mod tests {
                 config: Some(std::path::PathBuf::from("sub")),
             }))
         );
+        assert_eq!(native(&v(&["analysis"])), None);
         assert_eq!(native(&v(&["analysis", "run", "--json"])), None);
-        assert_eq!(native(&v(&["analysis", "prose", "a.qmd", "--json"])), None);
-        assert_eq!(native(&v(&["analysis", "missing", "--json"])), None);
-        assert_eq!(native(&v(&["analysis", "install", "--json"])), None);
+        assert_eq!(
+            native(&v(&["analysis", "run", "--force", "a.qmd"])),
+            Some(Native::Analysis(analysis::Command::Run {
+                config: None,
+                names: vec!["a.qmd".into()],
+                force: true,
+                keep_cache: false,
+            }))
+        );
+        assert_eq!(
+            native(&v(&["analysis", "prose", "a.qmd", "--json"])),
+            Some(Native::Analysis(analysis::Command::Prose {
+                config: None,
+                names: vec!["a.qmd".into()],
+                json: true,
+            }))
+        );
+        assert_eq!(
+            native(&v(&["analysis", "missing", "--json"])),
+            Some(Native::Analysis(analysis::Command::Missing {
+                config: None,
+                names: vec![],
+                json: true,
+            }))
+        );
+        assert_eq!(
+            native(&v(&["analysis", "install", "--json"])),
+            Some(Native::Analysis(analysis::Command::Install {
+                config: None,
+                names: vec![],
+                json: true,
+            }))
+        );
+        assert_eq!(
+            native(&v(&["analysis", "mark-fresh", "a.qmd"])),
+            Some(Native::Analysis(analysis::Command::MarkFresh {
+                config: None,
+                names: vec!["a.qmd".into()],
+            }))
+        );
         assert_eq!(native(&v(&["analysis", "mark-fresh", "a.qmd", "--json"])), None);
         assert_eq!(
             native(&v(&["checkbib", "--json"])),
@@ -372,6 +466,24 @@ mod tests {
         );
         assert_eq!(native(&v(&["migrate", "--docs", "--json"])), None);
         assert_eq!(native(&v(&["migrate", "--rules"])), None);
+        assert_eq!(
+            native(&v(&["doctor"])),
+            Some(Native::Doctor(doctor::Args { verbose: false, json: false }))
+        );
+        assert_eq!(
+            native(&v(&["doctor", "--json"])),
+            Some(Native::Doctor(doctor::Args { verbose: false, json: true }))
+        );
+        assert_eq!(
+            native(&v(&["doctor", "-v"])),
+            Some(Native::Doctor(doctor::Args { verbose: true, json: false }))
+        );
+        assert_eq!(
+            native(&v(&["doctor", "--verbose", "--json"])),
+            Some(Native::Doctor(doctor::Args { verbose: true, json: true }))
+        );
+        assert_eq!(native(&v(&["doctor", "--help"])), None);
+        assert_eq!(native(&v(&["doctor", "extra"])), None);
         assert_eq!(
             native(&v(&["init", "proj", "--lang", "en"])),
             Some(Native::Scaffold(scaffold::Command::Init {

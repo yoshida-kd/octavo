@@ -218,7 +218,7 @@ fn quoted_list(names: &[String]) -> String {
 }
 
 /// `typst.font_expr(lang, 'sans', override)` with the table passed in (`fonts.sans`).
-fn font_expr(lang: &str, sans: &Value, over: &Value) -> String {
+pub(crate) fn font_expr(lang: &str, sans: &Value, over: &Value) -> String {
     let names: Vec<String> = match over {
         Value::Null => Vec::new(),
         Value::Array(a) => a.iter().map(py_str).collect(),
@@ -324,7 +324,7 @@ fn handout_meta(req: &Value) -> String {
 }
 
 /// `typst.crossref_rules(ctx, section)` (`count-unnumbered` for decks).
-fn crossref_rules(req: &Value, section: &str) -> String {
+pub(crate) fn crossref_rules(req: &Value, section: &str) -> String {
     let ctx = &req["ctx"];
     let within = flag(&json!(ctx["numbering_mode"].as_str() == Some("section")));
     let kinds: Vec<String> = ctx["theorem_kinds"].as_array().map(|a| a.iter().map(py_str).collect()).unwrap_or_default();
@@ -379,6 +379,14 @@ fn finish(req: &Value) -> Value {
     }
     let name = req["backend"]["name"].as_str().unwrap_or("");
     let layout = req["templates"]["layout"].as_str().unwrap_or("").trim_end_matches(is_py_ws);
+    if name == "typst-poster" {
+        let out = format!(
+            "// octavo build --to {name} が作った。手で直さない。\n{}\n{layout}\n\n{}\n{body}\n",
+            crate::build::poster::meta_block(req),
+            crossref_rules(req, "none"),
+        );
+        return json!({"text": out, "report": report});
+    }
     if !req["backend"]["is_slides"].as_bool().unwrap_or(false) {
         if ctx["is_handout"].as_bool().unwrap_or(false) {
             body = format!(

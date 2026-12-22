@@ -1308,9 +1308,7 @@ impl Config {
             }
         }
 
-        // poster_*: the checks config.py makes with typst_poster's paper_mm / grid_shape /
-        // row_ratios. Values Python accepts pass (the poster build itself stays in Python);
-        // anything doubtful is refused, as Python would warn
+        // poster_*: validated with the same parser that builds posters (build/poster.rs).
         if !poster_settings_valid(v) {
             return Err(Refused);
         }
@@ -2007,93 +2005,9 @@ pub fn command(args: &[String]) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-static POSTER_SIZE_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(mm|cm|in)$").unwrap());
-static POSTER_GRID_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\s*[x×,]\s*").unwrap());
-static POSTER_RATIO_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\d+(?:\.\d+)?$").unwrap());
-static POSTER_ROWS_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\s,]+").unwrap());
-
-/// `config.py`'s poster checks: true only for values Python accepts without a warning.
+/// `config.py`'s poster checks, shared with `build::poster`.
 fn poster_settings_valid(v: &Map<String, Value>) -> bool {
-    let Some(orientation) = v.get("poster_orientation").and_then(Value::as_str) else {
-        return false;
-    };
-    if orientation != "portrait" && orientation != "landscape" {
-        return false;
-    }
-    let Some(size) = v.get("poster_size").and_then(Value::as_str) else {
-        return false;
-    };
-    let size = size.trim().to_lowercase();
-    if !["a0", "a1", "a2", "b0", "b1"].contains(&size.as_str()) && !POSTER_SIZE_RE.is_match(&size) {
-        return false;
-    }
-    let Some(rows) = poster_grid_rows(v.get("poster_grid")) else {
-        return false;
-    };
-    if !poster_rows_valid(v.get("poster_rows"), rows) {
-        return false;
-    }
-    match v.get("poster_font") {
-        None | Some(Value::Null | Value::String(_)) => true,
-        Some(Value::Array(a)) => a.iter().all(Value::is_string),
-        _ => false,
-    }
-}
-
-/// `grid_shape`: `2x3` / `[2, 3]` -> the number of rows; None where Python raises (or might).
-fn poster_grid_rows(value: Option<&Value>) -> Option<usize> {
-    let whole = |s: &str| -> Option<usize> {
-        let s = s.trim();
-        if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
-            return None;
-        }
-        s.parse::<usize>().ok().filter(|&n| n > 0)
-    };
-    let parts: Vec<usize> = match value? {
-        Value::String(s) => POSTER_GRID_RE
-            .split(s.trim())
-            .map(whole)
-            .collect::<Option<_>>()?,
-        Value::Array(a) => a
-            .iter()
-            .map(|x| match x {
-                Value::String(s) => whole(s),
-                Value::Number(n) => n.as_u64().filter(|&n| n > 0).map(|n| n as usize),
-                _ => None,
-            })
-            .collect::<Option<_>>()?,
-        _ => return None,
-    };
-    (parts.len() == 2).then(|| parts[1])
-}
-
-/// `row_ratios`: nothing written, or one positive number per row (`1`, `2fr`, `1.5`).
-fn poster_rows_valid(value: Option<&Value>, rows: usize) -> bool {
-    let positive = |s: &str| -> bool {
-        let s = s.trim();
-        let s = s.strip_suffix("fr").unwrap_or(s);
-        POSTER_RATIO_RE.is_match(s) && s.parse::<f64>().is_ok_and(|x| x > 0.0)
-    };
-    let items: Vec<bool> = match value {
-        None | Some(Value::Null) => return true,
-        Some(Value::String(s)) if s.is_empty() => return true,
-        Some(Value::Array(a)) if a.is_empty() => return true,
-        Some(Value::String(s)) => POSTER_ROWS_RE
-            .split(s.trim())
-            .map(positive)
-            .collect(),
-        Some(Value::Array(a)) => a
-            .iter()
-            .map(|x| match x {
-                Value::String(s) => positive(s),
-                Value::Number(n) => n.as_f64().is_some_and(|x| x > 0.0),
-                _ => false,
-            })
-            .collect(),
-        _ => return false,
-    };
-    items.len() == rows && items.iter().all(|&ok| ok)
+    crate::build::poster::from_config(v).is_some()
 }
 
 #[cfg(test)]

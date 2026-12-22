@@ -30,6 +30,7 @@ pub use crate::config::Refused;
 pub(crate) mod cache;
 pub mod command;
 mod mdconvert;
+pub(crate) mod poster;
 pub(crate) mod templates;
 
 /// `base.keep_for`: the classes a backend keeps (`Ctx.keep_classes`; `documents --json` too).
@@ -76,12 +77,13 @@ pub const RUST_BACKENDS: &[&str] = &[
     "typst-poster",
 ];
 
-/// Typst backends finished by `octavo deck` (`octavo/prepare.py::DECK_BACKENDS`).
+/// Typst backends built natively in Rust (`build-typst`, `build --json`, `preview-server`).
 pub(crate) const DECK_BACKENDS: &[&str] = &[
     "typst",
     "typst-slides",
     "typst-slides-handout",
     "typst-notes",
+    "typst-poster",
 ];
 
 /// Refusal of `build_typst`, carrying a human-readable reason.
@@ -107,6 +109,7 @@ pub(crate) struct LineMapState {
     prep_req: Value,
     appended_refs: Option<String>,
     script_req: Option<Value>,
+    poster_grid: Option<(usize, usize)>,
     mdconvert_args: Vec<String>,
     cite_pieces: Option<Vec<String>>,
     deck_req: Value,
@@ -171,6 +174,8 @@ static TYPST_INCLUDE_TBL_TAIL_RE: LazyLock<Regex> =
 static WORD_CHAR_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\A\w\z").unwrap());
 static TYPST_IMAGE_FIG_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"image\("[^"]*?/?([\w.-]+\.\w+)""#).unwrap());
+static TYPST_POSTER_FIG_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"image\("[^"]*?/?([\w.-]+\.(?:png|pdf|svg|jpe?g))""#).unwrap());
 static TYPST_IMAGE_REF_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"image\("([^"]+)""#).unwrap());
 static SLIDE_LEVEL_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"slide-level: (\d)").unwrap());
@@ -1551,6 +1556,8 @@ const FONT_SANS: (&str, &[&str]) = (
     ],
 );
 
+pub(crate) const FONTS: &[(&str, &[&str])] = &[FONT_SERIF, FONT_SANS];
+
 pub(crate) fn font_expr(lang: &str, kind: &str) -> String {
     let (latin, cjk) = if kind == "serif" { FONT_SERIF } else { FONT_SANS };
     let first = if lang == "ja" {
@@ -1562,10 +1569,13 @@ pub(crate) fn font_expr(lang: &str, kind: &str) -> String {
     format!("({first}, {tail})")
 }
 
-/// Build the `octavo deck` request JSON (`octavo/prepare.py::deck_request`).
+/// Build the `octavo deck` request JSON (`octavo/prepare.py::deck_request`, extended for posters).
 fn build_deck_request(
     ctx: &Ctx<'_>,
     text: &str,
+    poster_layout: Option<&poster::PosterLayout>,
+    poster_logos: &[String],
+    poster_qr: Option<&str>,
     mut cache: Option<&mut cache::PreviewCache>,
 ) -> Result<Value, BuildRefused> {
     let cfg = ctx.cfg;
@@ -1576,7 +1586,12 @@ fn build_deck_request(
             None => templates::read_template(rel, Some(&cfg.root)),
         }
     };
-    let layout = if backend.is_slides {
+    let layout = if backend.name == "typst-poster" {
+        Value::String(
+            read_tpl("poster/typst-poster.typ", &mut cache)
+                .map_err(|_| BuildRefused("missing poster layout template"))?,
+        )
+    } else if backend.is_slides {
         let rel = if backend.name == "typst-notes" {
             "slides/typst-notes.typ"
         } else {
@@ -1611,7 +1626,21 @@ fn build_deck_request(
     };
 
     let mut meta = Map::new();
-    for k in ["title", "subtitle", "author", "institute", "date"] {
+    let meta_keys: &[&str] = if backend.name == "typst-poster" {
+        &[
+            "title",
+            "subtitle",
+            "author",
+            "institute",
+            "affiliation",
+            "event",
+            "date",
+            "qr_label",
+        ]
+    } else {
+        &["title", "subtitle", "author", "institute", "date"]
+    };
+    for &k in meta_keys {
         if let Some(v) = ctx.meta.get(k) {
             meta.insert(k.to_string(), v.clone());
         }
@@ -1649,6 +1678,18 @@ fn build_deck_request(
         .profile_opt("toc")
         .map_err(|_| BuildRefused("invalid profile for toc"))?;
 
+    let poster_val = match poster_layout {
+        Some(pl) => json!({
+            "width": pl.paper.0,
+            "height": pl.paper.1,
+            "columns": pl.grid.0,
+            "rows": pl.rows,
+            "logos": poster_logos,
+            "qr": poster_qr.map(typst_string).unwrap_or_else(|| "none".to_string()),
+        }),
+        None => Value::Null,
+    };
+
     Ok(json!({
         "text": text,
         "backend": {
@@ -1664,11 +1705,13 @@ fn build_deck_request(
             "slides_section_slides": cfg.values.get("slides_section_slides").is_some_and(py_truthy),
             "slides_running_header": cfg.values.get("slides_running_header").is_some_and(py_truthy),
             "slides_font": opt_raw("slides_font"),
+            "poster_font": opt_raw("poster_font"),
             "font": opt_raw("font"),
             "fontsize": cfg.values.get("fontsize").map(py_str).unwrap_or_default(),
             "toc_depth": cfg.values.get("toc_depth").and_then(Value::as_i64).unwrap_or(2),
             "pagebreak": opt_raw("pagebreak"),
         },
+        "poster": poster_val,
         "ctx": {
             "lang": ctx.lang(),
             "meta": meta,
@@ -2062,6 +2105,43 @@ fn backend_check(
                 cache,
             )?;
         }
+        "typst-poster" => {
+            let mut tables: Vec<String> = Vec::new();
+            let mut figures: Vec<String> = Vec::new();
+            let mut refs: Vec<String> = Vec::new();
+            if typ.contains("image(\"") {
+                for c in TYPST_POSTER_FIG_RE.captures_iter(typ) {
+                    figures.push(c[1].to_string());
+                }
+                for c in TYPST_IMAGE_REF_RE.captures_iter(typ) {
+                    refs.push(c[1].to_string());
+                }
+            }
+            if typ.contains("include \"") {
+                for c in TYPST_INCLUDE_RAW_RE.captures_iter(typ) {
+                    let m = c.get(0).unwrap();
+                    if typ[..m.start()].chars().next_back().is_some_and(is_word_or_hyphen) {
+                        continue;
+                    }
+                    let path = &c[1];
+                    if let Some(tc) = TYPST_INCLUDE_TBL_TAIL_RE.captures(path) {
+                        tables.push(tc[1].to_string());
+                    }
+                }
+            }
+            check_assets(ctx, tables, figures, refs);
+            check_cjk(
+                typ,
+                ctx,
+                ".typ",
+                &tr_text(
+                    "the CJK font in poster_font must be installed (check with: octavo doctor)",
+                    &[],
+                ),
+                &["poster/typst-poster.typ", "typst/crossref.typ"],
+                cache,
+            )?;
+        }
         _ => {}
     }
     Ok(())
@@ -2285,6 +2365,9 @@ pub(crate) fn write_line_map_from_info(info: &mut CompileInfo) {
             let ans = deck::deck(&sr);
             body = ans["text"].as_str()?.to_string();
         }
+        if let Some(grid) = st.poster_grid {
+            body = poster::final_markdown(&body, grid).ok()?.0;
+        }
 
         let converted =
             mdconvert::run_with_cached_pieces(&body, &st.mdconvert_args, st.cite_pieces.as_deref())?;
@@ -2367,9 +2450,6 @@ pub fn build_typst(
 ) -> Result<BuildResult, BuildRefused> {
     let backend_name = config::backend_of(target).ok_or(BuildRefused("unknown target"))?;
     if !DECK_BACKENDS.contains(&backend_name) {
-        if backend_name == "typst-poster" {
-            return Err(BuildRefused("typst-poster backend is not ported"));
-        }
         return Err(BuildRefused("non-Typst backend"));
     }
     let _backend = config::backend_attrs(backend_name).ok_or(BuildRefused("unknown backend"))?;
@@ -2416,9 +2496,6 @@ pub(crate) fn build_typst_doc(
     let t_start = timing.then(std::time::Instant::now);
     let backend_name = config::backend_of(target).ok_or(BuildRefused("unknown target"))?;
     if !DECK_BACKENDS.contains(&backend_name) {
-        if backend_name == "typst-poster" {
-            return Err(BuildRefused("typst-poster backend is not ported"));
-        }
         return Err(BuildRefused("non-Typst backend"));
     }
     let backend = config::backend_attrs(backend_name).ok_or(BuildRefused("unknown backend"))?;
@@ -2469,6 +2546,12 @@ pub(crate) fn build_typst_doc(
     let out_dir = cfg
         .out_dir(backend_name, Some(doc))
         .map_err(|_| BuildRefused("out_dir failed"))?;
+    // Validate poster layout settings before creating directories or writing files.
+    let poster_layout = if backend.name == "typst-poster" {
+        Some(poster::from_config(&cfg.values).ok_or(BuildRefused("invalid poster settings"))?)
+    } else {
+        None
+    };
     if !out_dir.is_dir()
         && let Err(e) = fs::create_dir_all(&out_dir)
     {
@@ -2727,6 +2810,25 @@ pub(crate) fn build_typst_doc(
     let (mut body, abstract_text) = apply_preprocess_answer(&mut ctx, &prep_ans)?;
     let t_prep = timing.then(std::time::Instant::now);
 
+    // Prepare poster logos and QR SVG before any conversion or file writes so oversize QR
+    // strings or malformed logo metadata refuse cleanly before touching disk.
+    let mut poster_logos: Vec<String> = Vec::new();
+    let mut poster_qr_file: Option<(String, String)> = None;
+    if backend.name == "typst-poster" {
+        let drop: HashSet<&str> = if ctx.anonymous {
+            cfg.values
+                .get("anonymous_drop_meta")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().filter_map(Value::as_str).collect())
+                .unwrap_or_default()
+        } else {
+            HashSet::new()
+        };
+        let src_dir = doc.src.parent().unwrap_or(&cfg.root);
+        poster_logos = poster::logo_paths(&ctx.meta, &drop, src_dir, &ctx.out_dir)?;
+        poster_qr_file = poster::qr_svg(&ctx.meta, &ctx.doc_name)?;
+    }
+
     // ---- CSL -------------------------------------------------------------
     let use_citeproc = citations
         && !(backend.name == "typst"
@@ -2792,14 +2894,15 @@ pub(crate) fn build_typst_doc(
         let kind_refs: Vec<&str> = kinds_owned.iter().map(String::as_str).collect();
         sheet_keys = md::cited_keys(&body, Some(&kind_refs)).into_iter().collect();
         cites = !sheet_keys.is_empty() || NOCITE_COLON_RE.is_match(&body);
+        let start = preprocess::references_start(&backend.name, ctx.is_handout(), ctx.has_sessions);
         if let Some(ref rt) = ref_title
             && !suppress
-            && (ctx.shift_headings < 0 || backend.places_bibliography)
+            && (ctx.shift_headings < 0 || backend.places_bibliography || !start.is_empty())
             && cites
             && !REFS_DIV_RE.is_match(&body)
         {
             let hashes = "#".repeat((1 - ctx.shift_headings) as usize);
-            let tail = format!("\n\n{hashes} {rt} {{.unnumbered}}\n\n::: {{#refs}}\n:::\n");
+            let tail = format!("\n\n{start}{hashes} {rt} {{.unnumbered}}\n\n::: {{#refs}}\n:::\n");
             body = format!("{}{tail}", body.trim_end_matches('\n'));
             appended_refs = Some(tail);
             ref_title = None;
@@ -2888,6 +2991,25 @@ pub(crate) fn build_typst_doc(
             .ok_or(BuildRefused("script stage missing text"))?;
         script_req_saved = Some(script_req);
     }
+    if let Some(ref pl) = poster_layout {
+        match poster::final_markdown(&body, pl.grid) {
+            Ok((wrapped, cell_count)) => {
+                body = wrapped;
+                ctx.say(tr_tagged(
+                    "poster",
+                    "{n} {n|cell|cells} in a {cols}×{rows} grid",
+                    &[
+                        ("n", json!(cell_count)),
+                        ("cols", json!(pl.grid.0)),
+                        ("rows", json!(pl.grid.1)),
+                    ],
+                ));
+            }
+            Err(problem) => {
+                return Ok(build_failed(vec![format!("{} {problem}", tag("stopped"))]));
+            }
+        }
+    }
 
     // ---- conversion (mdconvert) ------------------------------------------
     let east_asian = cfg
@@ -2963,7 +3085,14 @@ pub(crate) fn build_typst_doc(
     let t_mdconv = timing.then(std::time::Instant::now);
 
     // ---- rust_finish (deck stage) + prepare_source + put_text ------------
-    let mut deck_req = build_deck_request(&ctx, &converted, cache.as_deref_mut())?;
+    let mut deck_req = build_deck_request(
+        &ctx,
+        &converted,
+        poster_layout.as_ref(),
+        &poster_logos,
+        poster_qr_file.as_ref().map(|(n, _)| n.as_str()),
+        cache.as_deref_mut(),
+    )?;
     let deck_ans = deck::deck(&deck_req);
     deck_req["text"] = Value::Null;
     for line in render_msg_array(&deck_ans["report"]) {
@@ -3001,6 +3130,11 @@ pub(crate) fn build_typst_doc(
     }
     let t_precut = timing.then(std::time::Instant::now);
 
+    if let Some((ref qr_name, ref qr_content)) = poster_qr_file
+        && let Err(e) = put_text(&out_dir.join(qr_name), qr_content)
+    {
+        return Ok(build_failed(vec![format!("{} {e}", tag("stopped"))]));
+    }
     if let Err(e) = put_text(&out_path, &text) {
         return Ok(build_failed(vec![format!("{} {e}", tag("stopped"))]));
     }
@@ -3169,6 +3303,7 @@ pub(crate) fn build_typst_doc(
         prep_req,
         appended_refs,
         script_req: script_req_saved,
+        poster_grid: poster_layout.as_ref().map(|p| p.grid),
         mdconvert_args: args,
         cite_pieces,
         deck_req,
@@ -3527,9 +3662,11 @@ targets = ["typst-slides", "typst-slides-handout", "typst-notes"]
         assert!(!res.ok);
         assert!(res.report[0].contains("definitely-not-a-cached-csl-xyz-999"));
 
-        // Non-Typst & poster refused
+        // Non-Typst refused; typst-poster builds natively
         assert!(build_typst(&cfg, "handout", "latex", false, false, false, true, "2026-05-01").is_err());
-        assert!(build_typst(&cfg, "handout", "typst-poster", false, false, false, true, "2026-05-01").is_err());
+        let poster = build_typst(&cfg, "handout", "typst-poster", false, false, false, true, "2026-05-01")
+            .expect("typst-poster should build natively");
+        assert!(poster.ok);
 
         let _ = fs::remove_dir_all(&dir);
     }

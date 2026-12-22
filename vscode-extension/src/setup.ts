@@ -7,9 +7,10 @@
 // ボタン1つで済む（clone も pip も要らない）。
 import * as os from 'os';
 import * as vscode from 'vscode';
-import { fetchTool } from './needs';
+import { fetchTool, NO_PYTHON_EXIT, offerTool } from './needs';
 import { Askpass } from './askpass';
-import { bundledRustPath, canSetupInBackground, spawnSetupScript, refreshWindowsPath, runCapture, runCliUpdate, runSetupScript, runStreaming } from './runner';
+import { usesR } from './rproject';
+import { bundledRustPath, canSetupInBackground, isWindowsNative, onPath, spawnSetupScript, refreshWindowsPath, runCapture, runCliUpdate, runSetupScript, runStreaming, SetupParts } from './runner';
 
 /** `octavo doctor --json` のうち、ここで読むもの。 */
 export interface DoctorReport {
@@ -19,6 +20,10 @@ export interface DoctorReport {
     ready: boolean;
     missing: string[];
     analysis: Record<string, boolean>;
+    /** 出力の形式ごとに、作れるか（latex など）。古い CLI にはない。 */
+    formats?: Record<string, boolean>;
+    /** 同梱の octavo が答えた（Python の octavo コマンドは無い）。 */
+    native?: boolean;
     /** VS Code の R 拡張機能用（R がなければ null、古い CLI にはない）。 */
     r_editor?: REditor | null;
 }
@@ -62,14 +67,25 @@ export function showIfOldCli(text: string): boolean {
     return true;
 }
 
+/** 使う人だけが、あとから足すもの。 */
+export type Extra = 'r' | 'tex';
+
+/** R の無い機械で、R を使わないなら「足りない」に数えないもの。 */
+const R_ONLY = ['R', 'renv', 'r_syslibs'];
+
 export type ToolState =
     | { kind: 'ok'; report: DoctorReport }
     | { kind: 'no-cli' }
     // Python の octavo は無いが、同梱の Rust の octavo で PDF とプレビューは足りる。
     // 起動時には何も言わず、Word・分析など要るときに入れるかを聞く（needs.ts）
-    | { kind: 'core' }
-    | { kind: 'outdated'; have: string; clone?: string }
+    | { kind: 'core'; report?: DoctorReport }
+    | { kind: 'outdated'; have: string; clone?: string; report?: DoctorReport }
     | { kind: 'incomplete'; report: DoctorReport; lacks: string[] };
+
+/** 診断の中身。octavo が拡張機能より古くても、入っている道具のことは分かる（--json の無い版だけ分からない）。 */
+function reportOf(state: ToolState | undefined): DoctorReport | undefined {
+    return state && 'report' in state ? state.report : undefined;
+}
 
 /** '0.1.10' と '0.1.9' を数として比べる。a < b なら負。 */
 export function compareVersions(a: string, b: string): number {
@@ -116,11 +132,17 @@ export class SetupManager {
         const at = text.lastIndexOf('\n{');
         try {
             const report = JSON.parse(at >= 0 ? text.slice(at + 1) : text) as DoctorReport;
-            if (compareVersions(report.version, this.version) < 0) {
-                return { kind: 'outdated', have: report.version, clone: report.clone ?? undefined };
+            if (report.native) {
+                return { kind: 'core', report };
             }
-            const lacks = [...report.missing,
-                ...Object.entries(report.analysis).filter(([, ok]) => !ok).map(([k]) => analysisLabel(k))];
+            if (compareVersions(report.version, this.version) < 0) {
+                return { kind: 'outdated', have: report.version, clone: report.clone ?? undefined, report };
+            }
+            let absent = Object.entries(report.analysis).filter(([, ok]) => !ok).map(([k]) => k);
+            if (!report.analysis.R && !(await usesR())) {
+                absent = absent.filter((k) => !R_ONLY.includes(k));
+            }
+            const lacks = [...report.missing, ...absent.map(analysisLabel)];
             return lacks.length ? { kind: 'incomplete', report, lacks } : { kind: 'ok', report };
         } catch {
             // --json に対応していない古い octavo か、octavo そのものがない
@@ -185,7 +207,7 @@ export class SetupManager {
             } else if (update) {
                 this.updateCli();
             } else {
-                this.runSetup();
+                void this.runSetup();
             }
         } else if (picked === never) {
             await this.remember('octavo.setupDismissed');
@@ -256,43 +278,95 @@ export class SetupManager {
     }
 
     /** setup.sh を実行する。この機械の Linux / macOS なら裏で（パスワードは VS Code の入力欄）、
-     *  ほか（Windows、WSL）はターミナルで。終わったら確かめ直して結果を知らせる。 */
-    runSetup(): void {
+     *  ほか（Windows、WSL）はターミナルで。終わったら確かめ直して結果を知らせる。
+     *  R は、add が 'r' のとき・もう入っているとき・R の .qmd があるときだけ扱う。TeX は add が 'tex' のときだけ。 */
+    async runSetup(add?: Extra): Promise<void> {
         if (this.running) {
             void vscode.window.showInformationMessage(vscode.l10n.t('Octavo: the setup is already running.'));
             return;
         }
         this.running = true;
-        // setup/ には setup.sh と setup.ps1（Windows で直接動かすとき）がある
-        const dir = this.context.asAbsolutePath('setup');
-        if (canSetupInBackground()) {
-            void this.runSetupInBackground(dir).then(() => {
-                this.running = false;
-                return this.afterSetup();
-            });
-            return;
-        }
-        const pressEnter = vscode.l10n.t('Press Enter to close this terminal');
-        runSetupScript(dir, this.version, pressEnter, () => {
+        let stopped = false;
+        try {
+            const before = await this.check();
+            const hasR = reportOf(before)?.analysis.R;
+            const parts: SetupParts = { r: add === 'r' || !!hasR || await usesR(), tex: add === 'tex' };
+            // setup/ には setup.sh と setup.ps1（Windows で直接動かすとき）がある
+            const dir = this.context.asAbsolutePath('setup');
+            if (canSetupInBackground()) {
+                stopped = await this.runSetupInBackground(dir, parts);
+            } else {
+                const pressEnter = vscode.l10n.t('Press Enter to close this terminal');
+                void vscode.window.showInformationMessage(process.platform === 'win32'
+                    ? vscode.l10n.t('Octavo: the setup runs in the terminal. Windows may ask for '
+                        + 'permission for some installers. Close the terminal when it is done.')
+                    : vscode.l10n.t('Octavo: the setup runs in the terminal. It asks for your password '
+                        + 'once (sudo). Close the terminal when it is done.'));
+                await new Promise<void>((resolve) => {
+                    runSetupScript(dir, this.version, parts, pressEnter, resolve);
+                });
+            }
+        } finally {
             this.running = false;
+        }
+        if (add) {
+            await this.afterAdding(add, stopped);
+        } else if (stopped) {
+            this.onReady();      // 途中まで入ったものを一覧に。足りないものは、言い直さない
+        } else {
             void this.afterSetup();
-        });
-        void vscode.window.showInformationMessage(process.platform === 'win32'
-            ? vscode.l10n.t('Octavo: the setup runs in the terminal. Windows may ask for '
-                + 'permission for some installers. Close the terminal when it is done.')
-            : vscode.l10n.t('Octavo: the setup runs in the terminal. It asks for your password '
-                + 'once (sudo). Close the terminal when it is done.'));
+        }
     }
 
-    private async runSetupInBackground(dir: string): Promise<void> {
+    /** R か TeX を足したあと: それが使えるようになったかだけを言う。 */
+    private async afterAdding(add: Extra, stopped: boolean): Promise<void> {
+        await refreshWindowsPath();
+        const state = await this.check();
+        this.onReady();
+        const report = reportOf(state);
+        const name = add === 'r' ? 'R' : 'LaTeX';
+        if (add === 'r' ? report?.analysis.R : report?.formats?.latex) {
+            void vscode.window.showInformationMessage(vscode.l10n.t('Octavo: {0} is ready.', name));
+        } else if (!stopped) {      // 止めたことは、もう言ってある
+            const show = vscode.l10n.t('Show the output');
+            void vscode.window.showWarningMessage(vscode.l10n.t('Octavo: {0} could not be installed.', name), show)
+                .then((p) => { if (p === show) { this.output.show(); } });
+        }
+    }
+
+    /** サイドバーの R・LaTeX の行から: 大きさを言って、入れるかを聞く。 */
+    async addExtra(add: Extra): Promise<void> {
+        if (add === 'tex' && isWindowsNative()) {
+            const open = vscode.l10n.t('Open the MiKTeX page');
+            const p = await vscode.window.showInformationMessage(
+                vscode.l10n.t('Octavo: on Windows, install MiKTeX yourself to use LaTeX.'), open);
+            if (p === open) {
+                void vscode.env.openExternal(vscode.Uri.parse('https://miktex.org/download'));
+            }
+            return;
+        }
+        const act = vscode.l10n.t('Install it');
+        const picked = await vscode.window.showWarningMessage(add === 'tex'
+            ? vscode.l10n.t('Octavo: install TeX, for the LaTeX and Beamer outputs? It takes several GB and a while, and asks for your password. PDFs do not need it.')
+            : vscode.l10n.t('Octavo: install R, for analyses written in R? It asks for your password.'),
+            act, vscode.l10n.t('Not now'));
+        if (picked === act) {
+            await this.runSetup(add);
+        }
+    }
+
+    /** 裏で実行する。利用者が止めた（取り消した・パスワードを入れなかった）なら true。
+     *  取り消しても、いま動いている手順（apt など）は途中で切らずに終わらせ、その先を実行しない。 */
+    private async runSetupInBackground(dir: string, parts: SetupParts): Promise<boolean> {
         const askpass = Askpass.start(this.context.extensionPath);
         const title = vscode.l10n.t('Octavo: installing the tools');
+        let stopped = false;
         this.output.appendLine(`\n== ${title}`);
         try {
             const code = await vscode.window.withProgress(
                 { location: vscode.ProgressLocation.Notification, title, cancellable: true },
                 (progress, token) => new Promise<number | null>((resolve) => {
-                    const child = spawnSetupScript(dir, this.version, askpass.script);
+                    const child = spawnSetupScript(dir, this.version, askpass.script, parts);
                     const onText = (b: Buffer) => {
                         // 色の指定（ESC[…m）は出力パネルでは読めないので外す
                         const text = b.toString().replace(/\x1b\[[0-9;]*m/g, '');
@@ -304,7 +378,13 @@ export class SetupManager {
                     };
                     child.stdout?.on('data', onText);
                     child.stderr?.on('data', onText);
-                    token.onCancellationRequested(() => child.kill());
+                    token.onCancellationRequested(() => {
+                        stopped = true;
+                        askpass.cancel();
+                        child.kill();
+                        void vscode.window.showInformationMessage(vscode.l10n.t(
+                            'Octavo: the setup stops here. An installer that is already running finishes in the background; nothing after it is run.'));
+                    });
                     child.on('error', (e) => {
                         this.output.appendLine(e.message);
                         resolve(null);
@@ -312,9 +392,10 @@ export class SetupManager {
                     child.on('close', (c) => resolve(c));
                 }));
             // 失敗のわけは afterSetup が確かめ直して言う。パスワードを取り消したときだけ、ここで
-            if (code !== 0 && askpass.cancelled) {
+            if (code !== 0 && askpass.cancelled && !stopped) {
                 void vscode.window.showWarningMessage(vscode.l10n.t('Octavo: the setup was stopped (no password).'));
             }
+            return stopped || askpass.cancelled;
         } finally {
             askpass.dispose();
         }
@@ -350,28 +431,39 @@ export class SetupManager {
         const doctor = vscode.l10n.t('Check the Environment');
         const picked = await vscode.window.showWarningMessage(this.describe(state), again, doctor);
         if (picked === again) {
-            this.runSetup();
+            void this.runSetup();
         } else if (picked === doctor) {
             void vscode.commands.executeCommand('octavo.doctor');
         }
     }
 
     /**
-     * 分析を足したときの環境づくり。道具（uv、なければ octavo そのもの）がなければ、
-     * 失敗させる代わりにセットアップを勧める（分析を足すたびに失敗の通知が出ないように）。
+     * 分析を足したときの環境づくり。uv がなければ取ってくるかを、R の分析なのに R がなければ
+     * 入れるかを聞いてから始める（分析を足すたびに失敗の通知が出ないように）。
      */
     async setupProjectEnvIfReady(cwd: string): Promise<boolean> {
         const state = await this.check();
-        const noUv = (state.kind === 'ok' || state.kind === 'incomplete') && !state.report.analysis.uv;
-        if (state.kind === 'no-cli' || state.kind === 'core' || noUv) {
+        // Python の octavo がなければ診断もない。そのときは PATH を見る（環境づくりは同梱の octavo がする）
+        if ((reportOf(state)?.analysis.uv ?? onPath('uv')) === false && state.kind !== 'no-cli'
+            && !(await offerTool('uv', this.output))) {
+            return false;
+        }
+        if (state.kind === 'no-cli') {
             const act = vscode.l10n.t('Set up');
             const p = await vscode.window.showWarningMessage(vscode.l10n.t(
                 'Octavo: the analysis environment needs uv (and R for an R analysis), which is not installed yet. Update the environment first; then set it up from Analysis → Set Up This Project\'s Analysis Environment.'),
                 act);
             if (p === act) {
-                this.runSetup();
+                void this.runSetup();
             }
             return false;
+        }
+        // R の分析なのに R が無い: ここで入れて、そのまま環境づくりへ
+        if ((reportOf(state)?.analysis.R ?? onPath('Rscript')) === false && await usesR(cwd)) {
+            await this.addExtra('r');
+            if (!(reportOf(this.lastState)?.analysis.R ?? onPath('Rscript'))) {
+                return false;
+            }
         }
         return this.setupProjectEnv(cwd);
     }
@@ -460,6 +552,9 @@ export class SetupManager {
             void vscode.window.showInformationMessage(vscode.l10n.t(
                 'Octavo: the analysis environment is ready. Commit the records: requirements.txt, and renv.lock if you use R.'));
             return true;
+        }
+        if (code === NO_PYTHON_EXIT) {      // 同梱の octavo が読めない設定のとき
+            return offerTool('octavo-kit', this.output, () => this.setupProjectEnv(cwd));
         }
         const show = vscode.l10n.t('Show the output');
         void vscode.window.showErrorMessage(

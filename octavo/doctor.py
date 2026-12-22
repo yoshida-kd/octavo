@@ -723,4 +723,6 @@ def as_json() -> dict:
         'tools': {k: {'ok': bool(ok), 'detail': str(d)} for k, (ok, d) in f.items()},
         # 共通の設定ファイルと、Zotero の鍵・AI の設定がどこから来るか（値は出さない）
         'shared': shared_settings(),
+        # Rust の octavo が答えたか（Python の octavo が無いとき、拡張機能が同梱のものに聞く）
+        'native': False,
     }

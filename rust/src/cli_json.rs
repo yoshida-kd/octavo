@@ -406,6 +406,57 @@ pub fn py_json_dumps(v: &Value) -> String {
     out
 }
 
+/// Like `py_json_dumps`, matching Python's `json.dumps(val, ensure_ascii=False, indent=1)`.
+pub(crate) fn py_json_dumps_indent(v: &Value) -> String {
+    let mut out = String::new();
+    write_py_json_indent(&mut out, v, 0);
+    out
+}
+
+fn write_py_json_indent(out: &mut String, v: &Value, depth: usize) {
+    match v {
+        Value::Array(arr) if !arr.is_empty() => {
+            out.push_str("[\n");
+            let child_depth = depth + 1;
+            for (idx, item) in arr.iter().enumerate() {
+                if idx > 0 {
+                    out.push_str(",\n");
+                }
+                for _ in 0..child_depth {
+                    out.push(' ');
+                }
+                write_py_json_indent(out, item, child_depth);
+            }
+            out.push('\n');
+            for _ in 0..depth {
+                out.push(' ');
+            }
+            out.push(']');
+        }
+        Value::Object(map) if !map.is_empty() => {
+            out.push_str("{\n");
+            let child_depth = depth + 1;
+            for (idx, (k, val)) in map.iter().enumerate() {
+                if idx > 0 {
+                    out.push_str(",\n");
+                }
+                for _ in 0..child_depth {
+                    out.push(' ');
+                }
+                write_py_json_str(out, k);
+                out.push_str(": ");
+                write_py_json_indent(out, val, child_depth);
+            }
+            out.push('\n');
+            for _ in 0..depth {
+                out.push(' ');
+            }
+            out.push('}');
+        }
+        other => write_py_json(out, other),
+    }
+}
+
 fn write_py_json(out: &mut String, v: &Value) {
     match v {
         Value::Null => out.push_str("null"),
@@ -600,6 +651,24 @@ const JA_MESSAGES: &[(&str, &str)] = &[
     ("Font size", "文字の大きさ"),
     ("Paper size", "判型"),
     ("What goes on the poster", "ポスターに出すもの"),
+    ("[poster]", "[ポスター]"),
+    ("{n} {n|cell|cells} in a {cols}×{rows} grid", "{cols}×{rows} の格子に {n} マス"),
+    (
+        "the CJK font in poster_font must be installed (check with: octavo doctor)",
+        "poster_font の日本語フォントが入っていること（octavo doctor で確認）",
+    ),
+    (
+        "the cell {name} overflows by about {mm} mm — shorten it, make the cell bigger (span=, rows=, poster_rows) or the text smaller",
+        "マス「{name}」が {mm} mm ほどはみ出している。短くするか、マスを大きくする（span=・rows=・poster_rows）か、文字を小さくする",
+    ),
+    (
+        "the cell {name} does not fit at {at} in the {cols}×{rows} grid (it is outside the grid or on top of another cell)",
+        "マス「{name}」を {cols}×{rows} の格子の {at} に置けない（格子の外か、ほかのマスと重なる）",
+    ),
+    (
+        "the cell {name} has no room left in the {cols}×{rows} grid — make the grid bigger (poster_grid) or join fewer cells",
+        "マス「{name}」が {cols}×{rows} の格子に入りきらない。格子を大きくする（poster_grid）か、結合を減らす",
+    ),
     ("Orientation", "向き"),
     ("Grid (columns x rows)", "マスの格子（列×行）"),
     ("Word limit (text)", "語数の上限（本文）"),
@@ -1140,6 +1209,353 @@ const JA_MESSAGES: &[(&str, &str)] = &[
         "the untitled slide on page {page} did not fit and runs over {n} pages — split it with \\newslide, or shorten it",
         "{page} ページの題のないスライドが入りきらず {n} ページになった — \\newslide で分けるか、短くする",
     ),
+    // -- octavo env / setup --r-editor (`octavo/envsetup.py`) --
+    (
+        ".venv is already there",
+        ".venv はもうある",
+    ),
+    (
+        "requirements.txt lists nothing yet: add a package there, then run this again",
+        "requirements.txt にはまだ何も書いていない。パッケージを書いたら、もう一度これを実行する",
+    ),
+    (
+        "uv is not installed, so this was skipped. octavo setup installs it",
+        "uv がないので飛ばした。octavo setup が入れる",
+    ),
+    (
+        "R is not installed, so this was skipped. octavo setup installs it",
+        "R がないので飛ばした。octavo setup が入れる",
+    ),
+    (
+        "Something failed (see above). Fix it and run octavo env again.",
+        "うまくいかなかったものがある（上を見る）。直してから octavo env をもう一度",
+    ),
+    (
+        "Neither uv nor R is installed. Run octavo setup first.",
+        "uv も R もない。先に octavo setup を",
+    ),
+    (
+        "The analysis environment is ready. Commit requirements.txt and renv.lock.",
+        "分析の環境ができた。requirements.txt と renv.lock を commit する",
+    ),
+    (
+        "There is no analysis in this project, so there is nothing to set up. Add one with: {cmd}",
+        "このプロジェクトには分析がないので、用意するものはない。足すなら: {cmd}",
+    ),
+    (
+        "uv is not installed. Run octavo setup first.",
+        "uv がない。先に octavo setup を",
+    ),
+    (
+        "The analysis environment is ready. Commit requirements.txt.",
+        "分析の環境が整った。requirements.txt をコミットしておく。",
+    ),
+    (
+        "knitr, rmarkdown and languageserver are in your own R library. In VS Code, add that library to the R extension's r.libPaths so renv projects find languageserver too.",
+        "knitr・rmarkdown・languageserver を自分の R のライブラリに入れた。VS Code では、R 拡張機能の r.libPaths にそのライブラリを足すと、renv のプロジェクトでも languageserver が使われる。",
+    ),
+    (
+        "Could not install them (see above).",
+        "入れられなかった（上を参照）。",
+    ),
+    (
+        "If renv::status() says \"out-of-sync\" only for packages the code does not use (MASS or boot, which come with R, or ones you stopped using), that is harmless: nothing is missing.",
+        "renv::status() が「out-of-sync」と言っても、それがコードで使っていないパッケージ（R に付いてくる MASS や boot、使わなくなったもの）だけなら無害。足りないものはない。",
+    ),
+    // -- analysis commands (`octavo/analysis.py`, `octavo/cli.py`) --
+    ("[analysis]", "[分析]"),
+    (
+        "the analysis failed. Building around stale numbers would contradict the text, so this stops here.",
+        "分析が失敗した。数値が古いまま変換すると本文と食い違うので止める。",
+    ),
+    (
+        "Fix it, then octavo build. To build with assets/values/ as it is: octavo build --no-analysis",
+        "直してから octavo build を実行する。いまの assets/values/ のまま変換したいなら octavo build --no-analysis",
+    ),
+    (
+        "name the .qmd: octavo analysis {action} <qmd>",
+        ".qmd を名指しする: octavo analysis {action} <qmd>",
+    ),
+    (
+        "could not check (is R installed?)",
+        "調べられなかった（R は入っている？）",
+    ),
+    ("not installed: {pkgs}", "入っていない: {pkgs}"),
+    (
+        "every R package it uses is installed",
+        "使っている R のパッケージはすべて入っている",
+    ),
+    (
+        "this project has no renv yet: run octavo env first (it installs what the .qmd use)",
+        "このプロジェクトにはまだ renv がない。先に octavo env を実行する（.qmd が使うものも入る）",
+    ),
+    (
+        "installed {pkgs} (recorded in renv.lock)",
+        "{pkgs} を入れた（renv.lock に記録した）",
+    ),
+    (
+        "could not install the R package {pkg}. Install it into the project yourself, e.g. renv::install(\"{pkg}\") or renv::install(\"user/repo\") for GitHub, then renv::snapshot()",
+        "R のパッケージ {pkg} を入れられなかった。プロジェクトに自分で入れること（renv::install(\"{pkg}\")、GitHub のものは renv::install(\"user/repo\")）。そのあと renv::snapshot()",
+    ),
+    (
+        "name one .qmd: octavo analysis prose <qmd>",
+        ".qmd を1つ指定してください: octavo analysis prose <qmd>",
+    ),
+    (
+        "no analysis yet. Add one with: {cmd}",
+        "まだ分析がない。足すなら: {cmd}",
+    ),
+    (
+        "no analysis is registered. Write this in octavo.toml:",
+        "分析は登録されていない。octavo.toml に次を書く:",
+    ),
+    (
+        "name the .qmd to record as up to date: octavo analysis mark-fresh <qmd>",
+        "最新と記録する .qmd を名指しする: octavo analysis mark-fresh <qmd>",
+    ),
+    ("running {unit}…", "実行中: {unit}…"),
+    (
+        "recorded as up to date (not run): {unit}",
+        "最新と記録した（実行はしていない）: {unit}",
+    ),
+    (
+        "R could not load {lib}, a system library an R package needs. Install it with: {cmd} (octavo setup installs it too)",
+        "R のパッケージが使うシステムのライブラリ {lib} を読み込めなかった。{cmd} で入れる（octavo setup でも入る）",
+    ),
+    (
+        "R could not load {lib}, a system library an R package needs. Install the apt package that has it (apt-file search {lib} names it; the -dev one brings it too)",
+        "R のパッケージが使うシステムのライブラリ {lib} を読み込めなかった。それを含む apt のパッケージを入れる（apt-file search {lib} でわかる。-dev の付いたものを入れても入る）",
+    ),
+    ("cannot run it: {why}", "実行できない: {why}"),
+    ("failed: {unit}", "失敗: {unit}"),
+    ("ran {unit} ({secs}s)", "実行した: {unit}（{secs} 秒）"),
+    (
+        "this project has no renv yet: octavo env sets it up and installs the R packages the .qmd files use",
+        "このプロジェクトにはまだ renv がない。octavo env で用意すると、.qmd が使う R のパッケージも入る",
+    ),
+    (
+        "{unit} failed: looking for R packages it uses that are not installed…",
+        "{unit} が失敗した。使っているのに入っていない R のパッケージを探している…",
+    ),
+    (
+        "If the package is on CRAN, compiling it from source probably failed. On Linux, take the ready-made packages from Posit Package Manager (octavo doctor tells how) or install the build tools: {cmd}",
+        "CRAN にあるパッケージなら、ソースからのコンパイルに失敗した可能性が高い。Linux では Posit Package Manager のビルド済みを使う（octavo doctor が設定を案内する）か、ビルドに要るツールを入れる: {cmd}",
+    ),
+    ("the end of what R printed:", "R の出力の終わり:"),
+    (
+        "installed the R {n|package|packages} {pkgs} that {unit} uses (recorded in renv.lock), and ran it again",
+        "{unit} が使う R のパッケージ {pkgs} を入れ（renv.lock に記録）、もう一度実行した",
+    ),
+    (
+        "installed {pkgs}; running {unit} again…",
+        "{pkgs} を入れた。{unit} をもう一度実行している…",
+    ),
+    (
+        "{unit} ran without keeping its results, because jupyter-cache is not installed: add jupyter-cache to requirements.txt and run octavo env",
+        "{unit} は結果を残さずに実行した（jupyter-cache が入っていない）。requirements.txt に jupyter-cache を足して octavo env を実行する",
+    ),
+    (
+        "no registered analysis called {name}",
+        "{name} という分析は登録されていない",
+    ),
+    ("{unit} has not changed", "{unit} は変わっていない"),
+    (
+        "{unit} has no kept results yet: run the analysis once with this setting on, and saving will update the HTML",
+        "{unit} の実行結果がまだ残っていない。この設定をオンにして分析を1度実行すると、保存で HTML が更新される",
+    ),
+    (
+        "the code or the inputs of {unit} changed: run the analysis to update the HTML",
+        "{unit} のコードか入力が変わった。HTML を更新するには分析を実行する",
+    ),
+    (
+        "{unit} has a chunk with cache: false, which would run on every save: run the analysis to update the HTML",
+        "{unit} には cache: false のチャンクがあり、保存のたびに動いてしまう。HTML を更新するには分析を実行する",
+    ),
+    (
+        "no quarto, so {units} cannot be run. The numbers in {dir}/ may be stale (octavo doctor says how to install it)",
+        "Quarto がないので {units} を実行できない。{dir}/ の数値は古いままかもしれない（入れ方は octavo doctor）",
+    ),
+    (
+        "{unit}: a chunk ran although its code did not change. Its values were not kept: run the analysis",
+        "{unit}: コードは同じなのにチャンクが動いた。その値は残していない。分析を実行する",
+    ),
+    (
+        "{unit}: updated the HTML without running the code",
+        "{unit}: コードを実行せずに HTML を更新した",
+    ),
+    ("registered: {names}", "登録されているもの: {names}"),
+    ("not found: {unit}", "見つからない: {unit}"),
+    (
+        "{unit} is stale but runs only when asked (manual) — octavo analysis run {unit}",
+        "{unit} は古いが、手動指定なので自動では実行しない — octavo analysis run {unit}",
+    ),
+    (
+        "{n|the one is|all # are} up to date (not running {n|it|them})",
+        "{n} 本とも最新（実行しない）",
+    ),
+    // -- handmade figures and tables (`octavo/diagrams.py`, `octavo/handtables.py`) --
+    ("Figures drawn in Typst", "Typst で描いた図"),
+    ("Tables made by hand", "手で作った表"),
+    ("could not draw {file}", "{file} を組めなかった"),
+    ("drew {file} -> .pdf, .png", "{file} を組んだ -> .pdf, .png"),
+    (
+        "a figure could not be drawn, so this stops here (the PDF would show the old one). Fix the .typ above, then build again.",
+        "図を組めなかったので、ここで止める（このまま組むと古い図が載る）。上の .typ を直してから、もう一度 build する。",
+    ),
+    (
+        "a table could not be made, so this stops here (the PDF would show the old one). Fix the .csv above, then build again.",
+        "表を作れなかったので、ここで止める（組むと古い表のままになる）。上の .csv を直してから、もう一度組む。",
+    ),
+    (
+        "{file} is neither UTF-8 nor Shift_JIS — save it as UTF-8 CSV",
+        "{file} は UTF-8 でも Shift_JIS でもない。CSV UTF-8 で保存し直す",
+    ),
+    ("the table is empty", "表が空"),
+    (
+        "{file} and the analysis both make the table {name} — rename one of them",
+        "{file} と分析が同じ名前の表 {name} を作っている。どちらかの名前を変える",
+    ),
+    ("could not read {file}: {why}", "{file} を読めない: {why}"),
+    ("(read as Shift_JIS)", "（Shift_JIS として読んだ）"),
+    (
+        "made {file} -> .typ, .tex, .md",
+        "{file} -> .typ, .tex, .md を作った",
+    ),
+    (
+        "a figure or table could not be made (octavo build says why)",
+        "図か表を作れなかった（octavo build で理由が分かる）",
+    ),
+    // -- octavo doctor / shared settings (`octavo/doctor.py`, `octavo/sharedenv.py`) --
+    (" none ", " 不足 "),
+    ("typst", "typst"),
+    ("beamer", "beamer"),
+    ("latexmk", "latexmk"),
+    ("biber", "biber"),
+    ("pandoc", "pandoc"),
+    ("pandoc 2.11+ (CSL citations)", "pandoc 2.11+（CSL 引用）"),
+    ("pandoc 3.1+ (Typst output)", "pandoc 3.1+（Typst 出力）"),
+    ("LuaLaTeX", "LuaLaTeX"),
+    ("Typst 0.14 or newer", "Typst 0.14 以上"),
+    ("a CJK font for Typst", "Typst 用の日本語フォント"),
+    ("CJK fonts", "日本語フォント"),
+    ("ltjsarticle (texlive-lang-japanese)", "ltjsarticle（texlive-lang-japanese）"),
+    ("luatexja", "luatexja"),
+    ("sudo apt install pandoc (if it is old, take the .deb from GitHub)", "sudo apt install pandoc（古ければ GitHub の .deb を入れる）"),
+    ("sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter (then fc-cache -f)", "sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter（入れた後 fc-cache -f）"),
+    ("upgrade to pandoc 2.11 or newer (CSL citations need it)", "pandoc 2.11 以上に更新する（CSL 引用に必要）"),
+    ("upgrade to pandoc 3.1 or newer", "pandoc 3.1 以上に更新する"),
+    ("sudo apt install texlive-luatex texlive-lang-japanese", "sudo apt install texlive-luatex texlive-lang-japanese"),
+    ("sudo apt install latexmk", "sudo apt install latexmk"),
+    ("install it from https://github.com/typst/typst/releases (cargo works too)", "https://github.com/typst/typst/releases から入れる（cargo でも可）"),
+    ("upgrade Typst (octavo setup installs the version this was tested on)", "Typst を更新する（octavo setup が、動作確認済みの版を入れる）"),
+    ("not needed with CSL. Only if you go back to biblatex: sudo apt install biber", "CSL 運用では要らない。biblatex に戻すときだけ sudo apt install biber"),
+    ("sudo apt install texlive-lang-japanese", "sudo apt install texlive-lang-japanese"),
+    ("sudo apt install texlive-latex-recommended", "sudo apt install texlive-latex-recommended"),
+    ("sudo apt install texlive-latex-extra (or set beamer_theme to default if you do not use it)", "sudo apt install texlive-latex-extra（使わないなら beamer_theme を default に）"),
+    ("sudo apt install fonts-noto-cjk fonts-noto-cjk-extra", "sudo apt install fonts-noto-cjk fonts-noto-cjk-extra"),
+    ("sudo apt install fonts-noto-cjk (then fc-cache -f). For a font kept elsewhere, point TYPST_FONT_PATHS at its folder", "sudo apt install fonts-noto-cjk（入れた後 fc-cache -f）。別の場所のフォントなら TYPST_FONT_PATHS でそのフォルダを指す"),
+    ("sudo apt install fontconfig", "sudo apt install fontconfig"),
+    ("brew install pandoc", "brew install pandoc"),
+    ("brew install --cask font-biz-udgothic font-biz-udmincho font-inter", "brew install --cask font-biz-udgothic font-biz-udmincho font-inter"),
+    ("brew upgrade pandoc", "brew upgrade pandoc"),
+    ("brew install --cask mactex-no-gui (several GB; open a new terminal afterwards)", "brew install --cask mactex-no-gui（数 GB。入れたらターミナルを開き直す）"),
+    ("comes with MacTeX: brew install --cask mactex-no-gui", "MacTeX に入っている: brew install --cask mactex-no-gui"),
+    ("brew install typst", "brew install typst"),
+    ("brew upgrade typst", "brew upgrade typst"),
+    ("not needed with CSL. Only if you go back to biblatex: it comes with MacTeX", "CSL なら不要。biblatex に戻すときだけ（MacTeX に入っている）"),
+    ("comes with MacTeX (or set beamer_theme to default if you do not use it)", "MacTeX に入っている（使わないなら beamer_theme を default に）"),
+    ("MacTeX brings the Harano Aji fonts LaTeX uses: brew install --cask mactex-no-gui", "LaTeX が使う原ノ味フォントは MacTeX に入っている: brew install --cask mactex-no-gui"),
+    ("not needed on macOS", "macOS では要らない"),
+    ("brew install --cask font-noto-sans-cjk-jp font-noto-serif-cjk-jp. For a font kept elsewhere, point TYPST_FONT_PATHS at its folder", "brew install --cask font-noto-sans-cjk-jp font-noto-serif-cjk-jp。別の場所のフォントを使うなら TYPST_FONT_PATHS にそのフォルダを"),
+    ("git", "git"),
+    ("Quarto", "Quarto"),
+    ("  └ R (Rscript)", "  └ R (Rscript)"),
+    ("      └ renv", "      └ renv"),
+    ("      └ languageserver", "      └ languageserver"),
+    ("      └ knitr, rmarkdown", "      └ knitr・rmarkdown"),
+    ("      └ packages", "      └ パッケージ"),
+    ("      └ package source", "      └ パッケージの取得先"),
+    ("      └ system libraries", "      └ システムのライブラリ"),
+    ("  └ uv (Python)", "  └ uv（Python）"),
+    ("  └ CSL citations", "  └ CSL 引用"),
+    ("  └ Typst output", "  └ Typst 出力"),
+    ("  └ Rust octavo", "  └ Rust 版の octavo"),
+    ("fontconfig", "fontconfig"),
+    ("  └ visible to Typst", "  └ Typst から見えるか"),
+    ("  └ default typefaces", "  └ 既定の書体"),
+    ("display language", "表示言語"),
+    ("CSL cache", "CSL キャッシュ"),
+    ("how it runs", "実行環境"),
+    ("{url}: every package is compiled from source here (slow, needs build tools)", "{url}: ここではすべてのパッケージをソースからコンパイルする（遅く、ビルド用のツールも要る）"),
+    ("{libs} not found: {pkgs} would install but not load", "{libs} がない: {pkgs} は入っても読み込めない"),
+    ("not there", "ない"),
+    ("installed (for VS Code's R extension)", "入っている（VS Code の R 拡張機能用）"),
+    ("not installed (VS Code's R extension asks for it): {cmd}", "入っていない（VS Code の R 拡張機能が求める）: {cmd}"),
+    ("not set (Octavo takes ready-made packages from Posit Package Manager)", "未設定（Octavo は Posit Package Manager のビルド済みを使う）"),
+    ("Posit Package Manager (ready-made Linux packages)", "Posit Package Manager（Linux 用のビルド済み）"),
+    ("could not check (no ldconfig)", "調べられなかった（ldconfig がない）"),
+    ("present", "ある"),
+    ("CSL citations (--citeproc built in)", "CSL 引用（--citeproc 内蔵）"),
+    ("Typst output (-t typst)", "Typst 出力（-t typst）"),
+    ("not found", "見つからない"),
+    ("biber (not needed with CSL)", "biber（CSL 運用では不要）"),
+    ("built into the Rust octavo", "Rust 版の octavo に内蔵"),
+    ("not found (only needed to run a .qmd)", "見つからない（.qmd を実行するときだけ要る）"),
+    ("not found (only needed if the .qmd is R)", "見つからない（.qmd を R で書くときだけ要る）"),
+    ("not installed", "入っていない"),
+    ("not found (sets up .venv for a Python .qmd)", "ない（Python の .qmd に使う .venv を作る）"),
+    ("Japanese document class ltjsarticle", "日本語文書クラス ltjsarticle"),
+    ("Beamer theme metropolis", "Beamer テーマ metropolis"),
+    ("Harano Aji fonts (for LaTeX)", "原ノ味フォント（LaTeX 用）"),
+    ("macOS: LuaLaTeX finds the system fonts itself", "macOS: LuaLaTeX はシステムのフォントを自分で探す"),
+    ("no typst, so this cannot be checked", "typst がないので確認できない"),
+    ("{n} cached", "{n} 件キャッシュ済み"),
+    ("Tools", "ツール"),
+    ("Analysis (only when you use a .qmd)", "分析（.qmd を使うときだけ）"),
+    ("TeX (only when you use LaTeX / Beamer)", "TeX（LaTeX / Beamer を使うときだけ）"),
+    ("Formats you can produce", "出力できる形式"),
+    ("default", "既定"),
+    ("Settings shared with Priorwork and Refolio", "Priorwork・Refolio と共通の設定"),
+    ("can be read by other users (chmod 600)", "ほかの利用者にも読める（chmod 600 にする）"),
+    ("mode 600", "権限 600"),
+    ("file: {path} ({state})", "ファイル: {path}（{state}）"),
+    ("AI in the file: {keys} (octavo.toml and OCTAVO_AI_* come first)", "ファイルの AI の設定: {keys}（octavo.toml と OCTAVO_AI_* が先）"),
+    ("refolio (text from scanned PDFs): {where}", "refolio（スキャンした PDF の文字）: {where}"),
+    ("Typst {version}, built into the Rust octavo", "Typst {version}（Rust 版の octavo に内蔵）"),
+    ("installed", "入っている"),
+    ("not installed (Quarto needs them to run an R .qmd outside a project): {cmd}", "入っていない（プロジェクトの外で Quarto が R の .qmd を組むのに要る）: {cmd}"),
+    ("all load", "すべて読み込める"),
+    ("{n} {n|package|packages} built for an older R ({versions}) {n|does|do} not load", "古い R（{versions}）向けのパッケージ {n} 個が読み込めない"),
+    ("Windows: LuaLaTeX finds the system fonts itself", "Windows: LuaLaTeX はシステムのフォントを自分で探す"),
+    ("Typst can see no CJK font", "Typst から見える日本語フォントがない"),
+    ("all there: {names}", "揃っている: {names}"),
+    ("missing: {names} (a fallback font is used instead)", "ない: {names}（代わりのフォントで組む）"),
+    ("not found (only needed for Word and LaTeX: octavo tool-get pandoc)", "なし（Word と LaTeX にだけ要る: octavo tool-get pandoc）"),
+    ("For the analysis ({what}): {cmd}", "分析に使うもの（{what}）: {cmd}"),
+    ("To rebuild the R packages built for an older R (projects with renv are not affected):", "古い R 向けの R パッケージを入れ直す（renv を使うプロジェクトには影響しない）:"),
+    ("To take ready-made packages on Linux, put this in ~/.Rprofile (renv turns it into the binaries for your Ubuntu):", "Linux でビルド済みのパッケージを使うには、~/.Rprofile に次を書く（renv が、お使いの Ubuntu 用のビルド済みに読み替える）:"),
+    ("For LaTeX / Beamer too: {cmd} --with-tex", "LaTeX / Beamer も使うなら: {cmd} --with-tex"),
+    ("What to add", "足すもの"),
+    ("To install them all: {cmd}", "まとめて入れるなら: {cmd}"),
+    ("Every common format (typst / docx) works.", "通常使う形式（typst / docx）はすべて出力できる。"),
+    ("environment variable", "環境変数"),
+    ("the shared file", "共通の設定ファイル"),
+    ("~/.config/octavo/zotero.env (older)", "~/.config/octavo/zotero.env（前の版）"),
+    ("{key}: {where}", "{key}: {where}"),
+    ("no fc-list, so this cannot be checked", "fc-list がないので確認できない"),
+    ("— set OCTAVO_LANG=ja for Japanese", "— 日本語にするなら OCTAVO_LANG=ja"),
+    ("— fetch one with e.g. octavo csl get apa", "— octavo csl get apa などで取得できる"),
+    ("{n} {n|family|families}", "{n} 系統"),
+    ("e.g.", "例:"),
+    ("no locale set", "ロケール未設定"),
+    ("install TeX to use this (missing: {what})", "TeX を入れれば出力できる（足りない: {what}）"),
+    ("install pandoc to use this (missing: {what})", "pandoc を入れれば出力できる（足りない: {what}）"),
+    ("missing: {what}", "足りない: {what}"),
+    ("For the default typefaces:", "既定の書体を入れるなら:"),
+    ("none", "なし"),
+    ("For the system libraries R packages load:", "R のパッケージが読み込むシステムのライブラリ:"),
+    ("not set", "設定されていない"),
+    ("{path} can be read by other users; it should be mode 600 (chmod 600 {path})", "{path} はほかの利用者にも読める。権限は 600 にする（chmod 600 {path}）"),
 ];
 
 pub(crate) fn ja_of(en: &str) -> Option<&'static str> {
@@ -2059,7 +2475,7 @@ fn has_glob_magic(s: &str) -> bool {
 }
 
 /// Port of `pathlib.PurePath.stem`.
-fn py_stem(p: &Path) -> String {
+pub(crate) fn py_stem(p: &Path) -> String {
     let name = p
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -2685,7 +3101,7 @@ pub(crate) fn slot_map(items: &[(&str, Value)]) -> Map<String, Value> {
 
 // ---------------------------------------------------------------- `octavo analysis --json`
 
-const STAMP_NAME: &str = ".analysis-stamp.json";
+pub(crate) const STAMP_NAME: &str = ".analysis-stamp.json";
 
 static CHUNK_LANG_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?m)^\s*`{3,}\s*\{\s*([A-Za-z]+)").unwrap());
@@ -2711,7 +3127,7 @@ pub(crate) fn mtime_secs(p: &Path) -> Option<f64> {
     Some(secs)
 }
 
-fn unit_newest(u: &AnalysisUnit) -> f64 {
+pub(crate) fn unit_newest(u: &AnalysisUnit) -> f64 {
     let mut best = if u.src.exists() {
         mtime_secs(&u.src).unwrap_or(0.0)
     } else {
@@ -2737,7 +3153,7 @@ pub(crate) fn hex_sha256(bytes: &[u8]) -> String {
     out
 }
 
-fn digest_paths(paths: &[&Path]) -> String {
+pub(crate) fn digest_paths(paths: &[&Path]) -> String {
     let mut h = Sha256::new();
     let mut buf = vec![0u8; 1 << 16];
     for p in paths {
@@ -2772,7 +3188,7 @@ fn digest_paths(paths: &[&Path]) -> String {
     out
 }
 
-fn unit_digest(u: &AnalysisUnit) -> String {
+pub(crate) fn unit_digest(u: &AnalysisUnit) -> String {
     let mut sorted_deps: Vec<&Path> = u.deps.iter().map(PathBuf::as_path).collect();
     sorted_deps.sort_by_key(|p| path_str(p));
     let mut all = Vec::with_capacity(1 + sorted_deps.len());
@@ -2826,7 +3242,7 @@ pub(crate) fn is_stale(cfg: &Config, u: &AnalysisUnit, stamp: &Map<String, Value
 }
 
 /// Port of `octavo/analysis.py::engine`.
-fn qmd_engine(src: &Path) -> &'static str {
+pub(crate) fn qmd_engine(src: &Path) -> &'static str {
     let Ok(bytes) = fs::read(src) else {
         return "r";
     };
@@ -2876,7 +3292,8 @@ pub(crate) fn analysis_engines(cfg: &Config) -> Result<HashSet<&'static str>, &'
 
 /// Port of `octavo/analysis.py::quarto_version`.
 fn quarto_version() -> Option<String> {
-    let output = ProcessCommand::new("quarto")
+    let exe = crate::analysis::which("quarto")?;
+    let output = ProcessCommand::new(exe)
         .arg("--version")
         .output()
         .ok()?;

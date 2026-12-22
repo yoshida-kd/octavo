@@ -10,12 +10,12 @@
 //! {"quit": true} or EOF -> stop any fallback child and exit 0
 //! ```
 //!
-//! Typst targets (`typst`, `typst-slides`, `typst-slides-handout`, `typst-notes`) are built with
-//! `crate::build` and typeset in-process with `crate::typeset` (keeping one `Doc` per document as
-//! `typst-server` does). Any request Rust cannot answer identically (non-Typst targets,
-//! `typst-poster`, stale `figures/*.typ` or `tables/*.csv`, or any config/build refusal) is
-//! transparently relayed to a lazily-started Python `preview-server` child with
-//! `OCTAVO_PREVIEW_PYTHON=1`.
+//! Typst targets (`typst`, `typst-slides`, `typst-slides-handout`, `typst-notes`, `typst-poster`)
+//! are built with `crate::build` and typeset in-process with `crate::typeset` (keeping one `Doc`
+//! per document as `typst-server` does), after remaking any stale `figures/*.typ` and
+//! `tables/*.csv` in-process. Any request Rust cannot answer identically (non-Typst targets, or
+//! any config/build refusal) is transparently relayed to a lazily-started Python `preview-server`
+//! child with `OCTAVO_PREVIEW_PYTHON=1`.
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, ExitCode};
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread::{self, JoinHandle};
-use std::time::{Duration, Instant, SystemTime};
+use std::time::{Duration, Instant};
 
 use fancy_regex::Regex as FancyRegex;
 use serde_json::{Map, Value, json};
@@ -32,7 +32,9 @@ use typst_kit::fonts::FontStore;
 
 use crate::build::{self, BuildRefused, CompileInfo};
 use crate::config::{self, BackendAttrs, Config, Document, py_resolve};
+use crate::handmade;
 use crate::handoff;
+use crate::i18n;
 use crate::prepare::{deck, md};
 use crate::prepare::preprocess::{py_strip, py_truthy};
 use crate::slidecuts::{self, CutRequest};
@@ -75,143 +77,6 @@ pub fn parse_args(args: &[String]) -> Option<Option<PathBuf>> {
         }
     }
     Some(config)
-}
-
-// ---------------------------------------------------------------- diagrams & tables staleness
-
-/// Check whether `octavo/diagrams.py::stale` would remake any `figures/*.typ`.
-pub fn diagrams_stale(cfg: &Config) -> bool {
-    let Some(src_dir) = cfg.values.get("figure_src_dir").and_then(Value::as_str) else {
-        return false;
-    };
-    let Some(out_dir) = cfg.values.get("figure_dir").and_then(Value::as_str) else {
-        return false;
-    };
-    let src_dir = Path::new(src_dir);
-    let out_dir = Path::new(out_dir);
-    if !src_dir.is_dir() {
-        return false;
-    }
-    let Ok(entries) = fs::read_dir(src_dir) else {
-        return false;
-    };
-
-    let mut shared: Option<SystemTime> = None;
-    let mut sources: Vec<PathBuf> = Vec::new();
-    for entry in entries.flatten() {
-        let path = entry.path();
-        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
-            continue;
-        };
-        if !name.ends_with(".typ") {
-            continue;
-        }
-        if name.starts_with('_') {
-            if let Ok(m) = fs::metadata(&path).and_then(|m| m.modified()) {
-                shared = Some(match shared {
-                    Some(prev) if prev > m => prev,
-                    _ => m,
-                });
-            }
-        } else if !name.starts_with('.') {
-            sources.push(path);
-        }
-    }
-    sources.sort();
-
-    for src in sources {
-        let Ok(src_mtime) = fs::metadata(&src).and_then(|m| m.modified()) else {
-            return true;
-        };
-        let newest = match shared {
-            Some(s) if s > src_mtime => s,
-            _ => src_mtime,
-        };
-        let stem = src
-            .file_stem()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        for ext in [".pdf", ".png"] {
-            let out = out_dir.join(format!("{stem}{ext}"));
-            let Ok(om) = fs::metadata(&out).and_then(|m| m.modified()) else {
-                return true;
-            };
-            if om < newest {
-                return true;
-            }
-        }
-    }
-    false
-}
-
-/// Check whether `octavo/handtables.py::conflicts` or `stale` would run on any `tables/*.csv`.
-pub fn tables_need_work(cfg: &Config) -> bool {
-    let Some(src_dir) = cfg.values.get("table_src_dir").and_then(Value::as_str) else {
-        return false;
-    };
-    let Some(out_dir) = cfg.values.get("table_dir").and_then(Value::as_str) else {
-        return false;
-    };
-    let src_dir = Path::new(src_dir);
-    let out_dir = Path::new(out_dir);
-    if !src_dir.is_dir() {
-        return false;
-    }
-    let Ok(entries) = fs::read_dir(src_dir) else {
-        return false;
-    };
-
-    let mut sources: Vec<PathBuf> = Vec::new();
-    for entry in entries.flatten() {
-        let path = entry.path();
-        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
-            continue;
-        };
-        if name.ends_with(".csv") && !name.starts_with('_') && !name.starts_with('.') {
-            sources.push(path);
-        }
-    }
-    sources.sort();
-
-    for src in sources {
-        let stem = src
-            .file_stem()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        let outs = [
-            out_dir.join(format!("{stem}.typ")),
-            out_dir.join(format!("{stem}.tex")),
-            out_dir.join(format!("{stem}.md")),
-        ];
-        // handtables.conflicts
-        for o in &outs {
-            if o.exists() && is_foreign_table(o) {
-                return true;
-            }
-        }
-        // handtables.stale
-        let Ok(src_mtime) = fs::metadata(&src).and_then(|m| m.modified()) else {
-            return true;
-        };
-        for o in &outs {
-            let Ok(om) = fs::metadata(o).and_then(|m| m.modified()) else {
-                return true;
-            };
-            if om < src_mtime {
-                return true;
-            }
-        }
-    }
-    false
-}
-
-/// Port of `octavo/handtables.py::_foreign`.
-fn is_foreign_table(path: &Path) -> bool {
-    let Ok(text) = fs::read_to_string(path) else {
-        return false;
-    };
-    let first = text.split('\n').next().unwrap_or("");
-    !first.contains("octavo build") && !first.contains("octavo:placeholder")
 }
 
 // ---------------------------------------------------------------- lecture session helpers
@@ -406,6 +271,7 @@ pub(crate) struct PreviewState {
     idle: Vec<(String, AfterJob)>,
     touched: Vec<Request>,
     cache: build::cache::PreviewCache,
+    foreign_tables: handmade::ForeignCache,
 }
 
 impl PreviewState {
@@ -418,6 +284,7 @@ impl PreviewState {
             idle: Vec::new(),
             touched: Vec::new(),
             cache: build::cache::PreviewCache::new(),
+            foreign_tables: HashMap::new(),
         }
     }
 
@@ -433,6 +300,7 @@ impl PreviewState {
     fn rest(&mut self) {
         self.docs.clear();
         self.cache.clear();
+        self.foreign_tables.clear();
         comemo::evict(0);
         self.resting = true;
     }
@@ -853,6 +721,17 @@ pub(crate) fn build_and_compile_one(
         let watch_pdf = watch_output(&info, &compile_path);
         let mut req = build_typst_request(&cmd, &info.out_dir, &watch_pdf)?;
         req.lines = true;
+        if !info.appendix
+            && let Ok(text) = state.cache.read_md_arc(&doc.src)
+        {
+            // a session's deck: its own lines only (other sessions have headings with the same words)
+            let part = doc.part.as_ref().and_then(|p| {
+                let spans = crate::prepare::md::section_spans(&text);
+                spans.into_iter().find(|s| s.0 == *p).map(|s| (s.2, s.3))
+            });
+            let (from, to) = part.unwrap_or((1, usize::MAX));
+            req.headings = crate::syncmarks::headings(&text, from, to);
+        }
         state.resting = false;
         let text_done = Instant::now();
         let ans = typeset::compile_in(&mut state.docs, &req, &state.fonts);
@@ -1124,6 +1003,58 @@ fn slides_after_compile(
     }
 }
 
+/// Port of `TypstPosterBackend.after_compile`.
+fn poster_after_compile(
+    state: &mut PreviewState,
+    info: &CompileInfo,
+    typ: &Path,
+    report: &mut Vec<String>,
+) {
+    let Ok(typ_res) = py_resolve(typ) else { return };
+    let Ok(dir_res) = py_resolve(&info.out_dir) else { return };
+    let req = Request {
+        root: info.root_path.clone(),
+        main: typ_res,
+        pdf: None,
+        cwd: Some(dir_res),
+        marks: vec!["octavo-overflow".into()],
+        ..Default::default()
+    };
+    let ans = typeset::compile_in(&mut state.docs, &req, &state.fonts);
+    if !ans.ok {
+        return;
+    }
+    let marks = ans.marks.unwrap_or_default();
+    for item in marks
+        .get("octavo-overflow")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let Some(o) = item.get("value").and_then(Value::as_object) else {
+            continue;
+        };
+        let name = o
+            .get("name")
+            .filter(|v| py_truthy(v))
+            .map(crate::prepare::preprocess::py_str)
+            .unwrap_or_else(|| "?".to_string());
+        let over = o
+            .get("over")
+            .and_then(|v| {
+                v.as_f64()
+                    .or_else(|| v.as_str().and_then(|s| s.parse::<f64>().ok()))
+            })
+            .unwrap_or(0.0);
+        let mm = build::poster::format_overflow_mm(over);
+        report.push(build::tr_tagged(
+            "poster",
+            "the cell {name} overflows by about {mm} mm — shorten it, make the cell bigger (span=, rows=, poster_rows) or the text smaller",
+            &[("name", json!(name)), ("mm", json!(mm))],
+        ));
+    }
+}
+
 /// Port of `octavo/build.py::reference_sheet`.
 fn build_reference_sheet(
     state: &mut PreviewState,
@@ -1229,6 +1160,9 @@ fn after_typeset(
         }
         "typst-slides" | "typst-slides-handout" => {
             slides_after_compile(state, info, compile_path, preview_mode, report);
+        }
+        "typst-poster" => {
+            poster_after_compile(state, info, compile_path, report);
         }
         _ => {}
     }
@@ -1592,13 +1526,19 @@ enum InboxMsg {
     Quit,
 }
 
-/// Try to handle a request natively in Rust. Returns `Some(results)` if handled natively,
-/// or `None` if it must be handed to the Python fallback preview server.
+enum NativeOutcome {
+    Answered(Vec<PreviewResult>),
+    Error(String),
+    Fallback,
+}
+
+/// Try to handle a request natively in Rust: returns results, a direct JSON error (e.g. a
+/// failing figure or table), or `Fallback` to relay to the Python preview server.
 fn try_native(
     state: &mut PreviewState,
     config_path: Option<&Path>,
     req: &Value,
-) -> Option<Vec<PreviewResult>> {
+) -> NativeOutcome {
     state.cache.begin_request();
     let res = try_native_inner(state, config_path, req);
     state.cache.end_request();
@@ -1609,21 +1549,34 @@ fn try_native_inner(
     state: &mut PreviewState,
     config_path: Option<&Path>,
     req: &Value,
-) -> Option<Vec<PreviewResult>> {
+) -> NativeOutcome {
     let timing = std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some();
     let t0 = timing.then(Instant::now);
-    let doc_name = req.get("doc").and_then(Value::as_str)?;
-    let target = req.get("to").and_then(Value::as_str)?;
+    let Some(doc_name) = req.get("doc").and_then(Value::as_str) else {
+        return NativeOutcome::Fallback;
+    };
+    let Some(target) = req.get("to").and_then(Value::as_str) else {
+        return NativeOutcome::Fallback;
+    };
     if !build::DECK_BACKENDS.contains(&target) {
-        return None;
+        return NativeOutcome::Fallback;
     }
-    let base_cfg = state.cache.load_config(config_path).ok()?;
+    let Ok(base_cfg) = state.cache.load_config(config_path) else {
+        return NativeOutcome::Fallback;
+    };
     let t_cfg = timing.then(Instant::now);
-    if diagrams_stale(&base_cfg) || tables_need_work(&base_cfg) {
-        return None;
+    if let Err(err) = handmade::run_for_preview(
+        &base_cfg,
+        &state.fonts,
+        i18n::language(),
+        &mut state.foreign_tables,
+    ) {
+        return NativeOutcome::Error(err);
     }
     let t_stale = timing.then(Instant::now);
-    let doc = state.cache.document(&base_cfg, doc_name).ok()?;
+    let Ok(doc) = state.cache.document(&base_cfg, doc_name) else {
+        return NativeOutcome::Fallback;
+    };
     let t_doc = timing.then(Instant::now);
     if let (Some(t0), Some(t_cfg), Some(t_stale), Some(t_doc)) = (t0, t_cfg, t_stale, t_doc) {
         eprintln!(
@@ -1637,11 +1590,11 @@ fn try_native_inner(
     let saved_now = state.now.len();
     let saved_touched = state.touched.len();
     match run_one_target(state, &base_cfg, &doc, target, &today) {
-        Ok(results) => Some(results),
+        Ok(results) => NativeOutcome::Answered(results),
         Err(_) => {
             state.now.truncate(saved_now);
             state.touched.truncate(saved_touched);
-            None
+            NativeOutcome::Fallback
         }
     }
 }
@@ -1727,63 +1680,72 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
         let rid = req.get("id").cloned().unwrap_or(Value::Null);
         state.touched.clear();
 
-        if let Some(results) = try_native(&mut state, config_path.as_deref(), &req) {
-            let t_before_send = timing.then(Instant::now);
-            let all_ok = results.iter().all(|r| r.ok);
-            let serialized: Vec<Value> = results.iter().map(PreviewResult::to_json).collect();
-            send_json(
-                &out,
-                &json!({
-                    "id": rid,
-                    "ok": all_ok,
-                    "results": serialized,
-                }),
-            );
-            if let (Some(rs), Some(bs)) = (req_start, t_before_send) {
-                let now = Instant::now();
-                eprintln!(
-                    "octavo serve times: total {:.2} ms (send {:.2} ms)",
-                    (now - rs).as_secs_f64() * 1000.0,
-                    (now - bs).as_secs_f64() * 1000.0,
+        match try_native(&mut state, config_path.as_deref(), &req) {
+            NativeOutcome::Answered(results) => {
+                let t_before_send = timing.then(Instant::now);
+                let all_ok = results.iter().all(|r| r.ok);
+                let serialized: Vec<Value> = results.iter().map(PreviewResult::to_json).collect();
+                send_json(
+                    &out,
+                    &json!({
+                        "id": rid,
+                        "ok": all_ok,
+                        "results": serialized,
+                    }),
                 );
-            }
+                if let (Some(rs), Some(bs)) = (req_start, t_before_send) {
+                    let now = Instant::now();
+                    eprintln!(
+                        "octavo serve times: total {:.2} ms (send {:.2} ms)",
+                        (now - rs).as_secs_f64() * 1000.0,
+                        (now - bs).as_secs_f64() * 1000.0,
+                    );
+                }
 
-            let jobs = std::mem::take(&mut state.now);
-            for (_, job) in jobs {
-                let _ = after_typeset(
-                    &mut state,
-                    &job.info,
-                    &job.compile_path,
-                    Some(&job.final_pdf),
-                    true,
-                    job.offline,
-                    &job.today,
-                    None,
-                );
-            }
+                let jobs = std::mem::take(&mut state.now);
+                for (_, job) in jobs {
+                    let _ = after_typeset(
+                        &mut state,
+                        &job.info,
+                        &job.compile_path,
+                        Some(&job.final_pdf),
+                        true,
+                        job.offline,
+                        &job.today,
+                        None,
+                    );
+                }
 
-            let touched = std::mem::take(&mut state.touched);
-            for t_req in touched {
-                let ans = typeset::compile_in(&mut state.docs, &t_req, &state.fonts);
-                if ans.changed {
-                    for r in &results {
-                        if let Some(ref compiled) = r.compiled {
-                            send_json(
-                                &out,
-                                &json!({
-                                    "event": "updated",
-                                    "id": rid,
-                                    "compiled": compiled.to_string_lossy(),
-                                    "lines": ans.lines,
-                                }),
-                            );
+                let touched = std::mem::take(&mut state.touched);
+                for t_req in touched {
+                    let ans = typeset::compile_in(&mut state.docs, &t_req, &state.fonts);
+                    if ans.changed {
+                        for r in &results {
+                            if let Some(ref compiled) = r.compiled {
+                                send_json(
+                                    &out,
+                                    &json!({
+                                        "event": "updated",
+                                        "id": rid,
+                                        "compiled": compiled.to_string_lossy(),
+                                        "lines": ans.lines,
+                                    }),
+                                );
+                            }
                         }
+                        break;
                     }
-                    break;
                 }
             }
-        } else {
-            relay_fallback(&mut fallback, config_path.as_deref(), &out, &raw_line, &rid);
+            NativeOutcome::Error(err) => {
+                send_json(
+                    &out,
+                    &json!({"id": rid, "ok": false, "results": [], "error": err}),
+                );
+            }
+            NativeOutcome::Fallback => {
+                relay_fallback(&mut fallback, config_path.as_deref(), &out, &raw_line, &rid);
+            }
         }
 
         last_busy = Instant::now();
@@ -1846,52 +1808,6 @@ mod tests {
             format_notes_json(None, &[]),
             "{\"count\": null, \"pages\": []}\n"
         );
-    }
-
-    #[test]
-    fn staleness_detects_missing_or_older_diagrams_and_tables() {
-        let dir = std::env::temp_dir().join(format!("octavo-stale-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(dir.join("figures")).unwrap();
-        fs::create_dir_all(dir.join("tables")).unwrap();
-        fs::create_dir_all(dir.join("assets/figures")).unwrap();
-        fs::create_dir_all(dir.join("assets/tables")).unwrap();
-        fs::write(dir.join("octavo.toml"), "lang = \"en\"\n").unwrap();
-
-        let cfg = config::load(Some(&dir.join("octavo.toml"))).unwrap();
-        assert!(!diagrams_stale(&cfg));
-        assert!(!tables_need_work(&cfg));
-
-        // underscore-prefixed diagram is ignored when no regular diagram exists
-        fs::write(dir.join("figures/_shared.typ"), "// shared\n").unwrap();
-        assert!(!diagrams_stale(&cfg));
-
-        // regular diagram without outputs is stale
-        fs::write(dir.join("figures/dag.typ"), "hi\n").unwrap();
-        assert!(diagrams_stale(&cfg));
-
-        // outputs newer than source make it fresh
-        thread::sleep(Duration::from_millis(20));
-        fs::write(dir.join("assets/figures/dag.pdf"), b"%PDF").unwrap();
-        fs::write(dir.join("assets/figures/dag.png"), b"PNG").unwrap();
-        assert!(!diagrams_stale(&cfg));
-
-        // CSV without outputs is stale
-        fs::write(dir.join("tables/t1.csv"), "a,b\n1,2\n").unwrap();
-        assert!(tables_need_work(&cfg));
-
-        // foreign output (not made by octavo build) triggers conflict -> true
-        thread::sleep(Duration::from_millis(20));
-        fs::write(dir.join("assets/tables/t1.typ"), "// made by ov_table\n").unwrap();
-        fs::write(dir.join("assets/tables/t1.tex"), "% octavo build\n").unwrap();
-        fs::write(dir.join("assets/tables/t1.md"), "<!-- octavo build -->\n").unwrap();
-        assert!(tables_need_work(&cfg));
-
-        // octavo-generated outputs newer than CSV are fresh
-        fs::write(dir.join("assets/tables/t1.typ"), "// octavo build\n").unwrap();
-        assert!(!tables_need_work(&cfg));
-
-        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

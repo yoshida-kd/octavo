@@ -317,11 +317,6 @@ done
 if [ "$MINIMAL" = 0 ]; then
   PKGS+=(librsvg2-bin poppler-utils imagemagick)
 fi
-if [ "$WITH_TEX" = 1 ]; then
-  PKGS+=(texlive-luatex texlive-lang-japanese texlive-latex-recommended
-         texlive-latex-extra texlive-fonts-recommended texlive-plain-generic
-         latexmk)
-fi
 
 say "パッケージを入れる" "Installing packages"
 info "${PKGS[*]}"
@@ -637,6 +632,17 @@ if [ "$TYPST_LATER" = 1 ]; then
   else
     install_typst
   fi
+fi
+
+# TeX Live（数 GB）は sudo の要る手順の最後に。長くかかるので、前に置くと sudo がパスワードを
+# 忘れ、あとの手順でもう一度聞かれて止まる（macOS は install_macos の中で入れる）
+if [ "$WITH_TEX" = 1 ] && [ "$(uname -s)" != Darwin ]; then
+  say "TeX Live（数 GB）" "TeX Live (several GB)"
+  TEXPKGS=(texlive-luatex texlive-lang-japanese texlive-latex-recommended
+           texlive-latex-extra texlive-fonts-recommended texlive-plain-generic
+           latexmk)
+  info "${TEXPKGS[*]}"
+  run $SUDO apt-get install -y --no-install-recommends "${TEXPKGS[@]}"
 fi
 
 # ---------------------------------------------------------------------

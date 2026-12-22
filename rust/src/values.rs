@@ -246,6 +246,38 @@ pub fn load_ordered_strict(values_dir: &Path) -> Result<LoadedValues, ()> {
     })
 }
 
+/// Lenient ordered loader for `values.py::snapshot`: skips unreadable, malformed, or non-dict
+/// files without failing, while preserving Python `dict` insertion order.
+pub fn load_ordered(values_dir: &Path) -> Vec<(String, Value)> {
+    let mut out: Vec<(String, Value)> = Vec::new();
+    let mut index: HashMap<String, usize> = HashMap::new();
+
+    for p in files(values_dir) {
+        let name_str = file_name_string(&p);
+        let Ok(text) = fs::read_to_string(&p) else {
+            continue;
+        };
+        let Ok(JsonValue::Object(map)) = serde_json::from_str::<JsonValue>(&text) else {
+            continue;
+        };
+        for (k, v) in map {
+            if k.starts_with('_') {
+                continue;
+            }
+            let val = _value(&k, v, &name_str);
+            if let Some(&idx) = index.get(&k) {
+                out[idx].1 = val;
+            } else {
+                let idx = out.len();
+                index.insert(k.clone(), idx);
+                out.push((k, val));
+            }
+        }
+    }
+
+    out
+}
+
 /// Return file names of JSON files in `values_dir` that still carry a truthy `_placeholder` key.
 /// Matches `octavo/values.py::placeholder_files`.
 pub fn placeholder_files(values_dir: &Path) -> Vec<String> {

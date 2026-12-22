@@ -6,6 +6,7 @@
 // 分析の結果（ov_value など）は、`octavo analysis run` で .qmd を組んだときだけ記録される
 // （セルを実行しただけでは記録されない）。
 import * as vscode from 'vscode';
+import { cellInsertion, cellLanguage } from './qmdStructure';
 
 export const QUARTO_EXTENSION = 'quarto.quarto';
 
@@ -152,6 +153,21 @@ export function registerQmdCells(context: vscode.ExtensionContext): void {
         // すべてのセル
         vscode.commands.registerCommand('octavo.qmdRunAll', (uri?: vscode.Uri, line?: number) =>
             runCells(uri, line, (cells) => cells, false)),
+        // セルを足す（Quarto の Insert Code Cell と同じキー）。言語はその文書でいちばん多いもの
+        vscode.commands.registerCommand('octavo.qmdInsertCell', async () => {
+            const editor = vscode.window.activeTextEditor;
+            if (!editor) {
+                return;
+            }
+            const doc = editor.document;
+            const lines = linesOf(doc);
+            const ins = cellInsertion(lines, editor.selection.active.line, cellLanguage(lines));
+            const pos = ins.atEnd ? doc.lineAt(ins.line).range.end : new vscode.Position(ins.line, 0);
+            if (await editor.edit((e) => e.insert(pos, ins.text))) {
+                const inside = new vscode.Position(ins.cursor, 0);
+                editor.selection = new vscode.Selection(inside, inside);
+            }
+        }),
         // 選んだところ、なければカーソルの行（そのセルの言語の拡張機能が実行して次の行へ進む）
         vscode.commands.registerCommand('octavo.qmdRunLine', async () => {
             const editor = vscode.window.activeTextEditor;

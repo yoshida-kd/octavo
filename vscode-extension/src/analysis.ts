@@ -82,7 +82,7 @@ export async function runAnalysisWithProgress(cwd: string, names: string[],
         return true;
     }
     if (code === NO_PYTHON_EXIT) {
-        // 分析の実行は Octavo の Python の部分がする。入れたら、もう一度実行する
+        // 同梱の octavo が実行できない設定のときだけ、Python の部分に渡る。入れたら、もう一度実行する
         return offerTool('octavo-kit', output, () => runAnalysisWithProgress(cwd, names, output));
     }
     const msg = code === null

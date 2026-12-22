@@ -369,6 +369,10 @@ class Backend:
             return ''
         return '```{=openxml}\n<w:p><w:r><w:br w:type="page"/></w:r></w:p>\n```'
 
+    def fmt_references_start(self, ctx: Ctx) -> str:
+        """Octavo が書き足す「参考文献」の見出しの前に置くもの。既定はなし。"""
+        return ''
+
     def fmt_theorem(self, env, item, title: str, body: str, ctx: Ctx) -> str:
         """事例・論点などのブロック。既定（Word）は番号を文字で書いた太字の頭を付け、
         ラベルを div の id にする（pandoc がブックマークにし、参照がそこへ飛ぶ）。

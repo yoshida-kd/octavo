@@ -88,6 +88,7 @@
   "command.qmdRunAbove.title": "Run Cells Above (.qmd)",
   "command.qmdRunBelow.title": "Run Cells Below (.qmd)",
   "command.qmdRunAll.title": "Run All Cells (.qmd)",
+  "command.qmdInsertCell.title": "Insert Code Cell (.qmd)",
   "command.qmdRunLine.title": "Run Current Code (.qmd)",
   "command.stopWatching.title": "監視を止める",
   "command.pdfGoToPage.title": "ページへ移動（PDF）",

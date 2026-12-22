@@ -6,7 +6,9 @@
 //! pages' text: each run of glyphs knows where in the `.typ` it came from, and the comment just
 //! before that place names the manuscript line. The first glyph right after a comment gives that
 //! line's page and height. Headings get no comment: copies of them (table of contents, running
-//! heads) would otherwise claim the line; the extension takes the next or previous mark for them.
+//! heads) would otherwise claim the line. Their places come from Typst's own list of headings,
+//! matched with the manuscript's by text and order (`place_headings`); a heading not matched has
+//! no place, and the extension takes the next or previous mark for it.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -262,6 +264,96 @@ pub fn positions<W: World>(world: &W, doc: &PagedDocument) -> Vec<(usize, usize,
     out
 }
 
+/// A heading reduced to its letters and digits: both sides write marks, spaces and quotes their own way.
+fn letters(s: &str) -> String {
+    s.chars().filter(|c| c.is_alphanumeric()).collect()
+}
+
+/// The manuscript's headings: line (from 1) and letters, of the lines `from..=to`.
+pub fn headings(text: &str, from: usize, to: usize) -> Vec<(usize, String)> {
+    static HEADING: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^#{1,6}\s+(.+)$").unwrap());
+    static ATTRS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\{[^{}]*\}\s*#*\s*$").unwrap());
+    static LINK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[([^\]]*)\]\([^)]*\)").unwrap());
+    let mut out = Vec::new();
+    let mut fence: Option<&str> = None;
+    let mut comment = false;
+    for (k, line) in text.split('\n').enumerate() {
+        let line = line.trim_end();
+        if let Some(f) = fence {
+            if line.trim() == f {
+                fence = None;
+            }
+            continue;
+        }
+        if comment || (line.trim_start().starts_with("<!--") && !line.contains("-->")) {
+            comment = !line.contains("-->");
+            continue;
+        }
+        if let Some(f) = leading_fence(line) {
+            fence = Some(f);
+            continue;
+        }
+        if k + 1 < from || k + 1 > to {
+            continue;
+        }
+        if let Some(c) = HEADING.captures(line) {
+            let title = ATTRS.replace(&c[1], "");
+            let title = letters(&LINK.replace_all(&title, "$1"));
+            if !title.is_empty() {
+                out.push((k + 1, title));
+            }
+        }
+    }
+    out
+}
+
+/// Add the places of `wanted` (`headings`) to `found` (`positions`): both lists are in the order of
+/// the text, so each heading is the next one with the same words. A place on a page before the mark
+/// above it or after the mark below it is another heading with these words, and is not taken.
+pub fn place_headings(
+    doc: &PagedDocument,
+    wanted: &[(usize, String)],
+    found: &mut Vec<(usize, usize, f64)>,
+) {
+    use typst::foundations::{NativeElement, Selector};
+    use typst::introspection::Introspector;
+    use typst::model::HeadingElem;
+    if wanted.is_empty() {
+        return;
+    }
+    let made: Vec<(String, usize, f64)> = doc
+        .introspector()
+        .query(&Selector::Elem(HeadingElem::ELEM, None))
+        .iter()
+        .filter_map(|c| {
+            let h = c.to_packed::<HeadingElem>()?;
+            let at = doc.introspector().position(c.location()?)?;
+            let page = at.page.get();
+            let height = doc.pages().get(page - 1)?.frame.height().to_pt();
+            let y = (at.point.y.to_pt() / height.max(1.0)).clamp(0.0, 1.0);
+            // at the very bottom: a deck's section with no slide of its own yet, nothing to see there
+            let y = if y > 0.97 { 0.0 } else { y };
+            Some((letters(&h.body.plain_text()), page, y))
+        })
+        .collect();
+    let marks = found.clone();
+    let mut next = 0;
+    for (line, title) in wanted {
+        let i = marks.partition_point(|m| m.0 < *line);
+        let above = i.checked_sub(1).map_or(1, |k| marks[k].1);
+        let below = marks.get(i).map_or(usize::MAX, |m| m.1);
+        let hit = made[next..]
+            .iter()
+            .position(|(t, page, _)| t == title && *page >= above && *page <= below);
+        if let Some(k) = hit {
+            let (_, page, y) = made[next + k];
+            found.push((*line, page, y));
+            next += k + 1;
+        }
+    }
+    found.sort_by_key(|&(line, _, _)| line);
+}
+
 /// Where each node of the tree starts, by its span.
 fn node_starts(root: &LinkedNode) -> HashMap<Span, usize> {
     let mut out = HashMap::new();
@@ -308,6 +400,14 @@ mod tests {
         let got = insert(src);
         let want = "---\ntitle: x\n---\n# Head\n\n`/*o:6*/`{=typst}Text one\nmore\n\n- `/*o:9*/`{=typst}item\n  - `/*o:10*/`{=typst}sub\n\n```\ncode\n```\n\n![`/*o:16*/`{=typst}f](a.png)\n\n<!--\nhidden\n-->\n\n::: {.x}\n`/*o:23*/`{=typst}In div\n:::\n";
         assert_eq!(got, want);
+    }
+
+    #[test]
+    fn headings_by_line_and_letters() {
+        let src = "---\nt: 1\n---\n# 価値 {#v .x}\n\n```\n# code\n```\n<!--\n# no\n-->\n## A *b* [c](d): e{.y}\n#tag\n# 価値\n";
+        let all = vec![(4, "価値".to_string()), (12, "Abce".to_string()), (14, "価値".to_string())];
+        assert_eq!(headings(src, 1, usize::MAX), all);
+        assert_eq!(headings(src, 5, 13), all[1..2]);
     }
 
     #[test]

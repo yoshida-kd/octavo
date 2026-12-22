@@ -5,13 +5,44 @@ released together, under one version number.
 
 ## 0.8.5
 
+- **Almost nothing in VS Code needs the Python part of Octavo any more.** The octavo inside the
+  extension now also runs analyses (and brings the HTML of a `.qmd` up to date when only its prose
+  changed, installs missing R packages, runs a stale analysis before a build), sets up the project's
+  environment (`octavo env`), draws `figures/*.typ`, makes `tables/*.csv`, builds posters and checks
+  the environment. Quarto, and R or Python for the analysis, are still needed. Where a command does
+  need the Python part (Word, LaTeX, Zotero, writing support, bundles …), VS Code offers to install it;
+  when uv is missing for an environment it offers to fetch it, without a password.
+- **`.qmd` files without the Quarto extension, a step further**: the headings and the code cells
+  appear in the Outline and the breadcrumbs; sections, cells and the front matter fold; the cell
+  under the cursor is shaded (the other cells lightly). Inside a cell, the R and Python
+  extensions' completion, hover help, argument hints and Go to Definition work (through a
+  short-lived hidden `.octavo-vdoc.*` file beside the `.qmd`), and Ctrl+Shift+I adds a cell in the
+  document's language. As with Run Cell, Octavo leaves all of this to the Quarto extension while
+  it is installed.
+- **The preview follows the cursor to a heading itself.** On a heading it went to the text after it;
+  where a session had headings only, that was a far-away page, or the same word elsewhere.
+- **Lecture notes: the reference list starts on a new page**, as each session does (it followed the last
+  session directly). The pages before it do not move; handouts without sessions already did this.
+- **Set up without a terminal now really asks for the password.** On Linux and macOS the password
+  box closed its line to sudo before the answer came back, so sudo stopped with "no password was
+  provided"; it now waits for what you type, and says so when a password was not accepted.
+- **R and TeX are installed when you use them.** *Update the Environment* handles R only if it is
+  installed already or a `.qmd` in the workspace has an R cell; adding an R analysis on a machine
+  without R offers to install it and goes on. In *Check the Environment*, R (when the project does
+  not use it) and LaTeX are optional rows that install on a click. `octavo setup` in a terminal
+  is unchanged: it installs R unless given `--no-r`.
+- **Cancelling really stops things.** Cancelling an analysis or a build stops Quarto and R too; they
+  used to go on in the background and could still change the results. Cancelling the setup closes the
+  password box and says what happens: an installer already running finishes, nothing after it is run.
+  TeX Live is installed last, so a long download is not followed by another password prompt.
 - **`octavo bib rekey FILE`**: after citation keys were renamed in Zotero (for example by
   Priorwork's key tidying), the citations in every manuscript, appendix, translation and `notes/`
   follow the record of renamed keys. `--dry-run` counts only; `--bib` renames the `.bib` entries
   too (otherwise `octavo bib pull` brings them).
-- A build that does not typeset now says `octavo build <name> --to <output> --compile` as the next
-  step, which works without the Typst command; after `--compile` it says nothing more. The CJK-font
-  notes say to check with `octavo doctor` instead of `typst fonts`.
+- A build that does not typeset now names the command that does, for example
+  `octavo build paper --to typst --compile`, which works without the Typst command; after
+  `--compile` it says nothing more. The notes about Japanese fonts say to check with
+  `octavo doctor` instead of `typst fonts`.
 
 ## 0.8.4
 

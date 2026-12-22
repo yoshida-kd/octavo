@@ -125,6 +125,11 @@ class TypstBackend(Backend):
     def fmt_pagebreak(self, ctx: Ctx) -> str:
         return '' if self.is_slides else '```{=typst}\n#pagebreak()\n```'
 
+    def fmt_references_start(self, ctx: Ctx) -> str:
+        # 回ごとに改ページする講義ノートでは、参考文献も最後の回に続けず新しいページから始める。
+        # weak: もうページの頭にいるときは、白いページを足さない
+        return '```{=typst}\n#pagebreak(weak: true)\n```\n\n' if ctx.is_handout and ctx.has_sessions else ''
+
     def fmt_appendix_start(self, ctx: Ctx) -> str:
         # A4 プリントでは付録を新しいページから始める
         brk = '#pagebreak(weak: true)\n' if ctx.is_handout else ''

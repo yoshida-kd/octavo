@@ -94,7 +94,7 @@ export function shq(s: string): string {
 export function extraPathDirs(): string[] {
     const dirs = [path.join(os.homedir(), '.local', 'bin')];
     if (process.platform === 'darwin') {
-        dirs.push('/opt/homebrew/bin', '/usr/local/bin');
+        dirs.push('/opt/homebrew/bin', '/usr/local/bin', '/Library/TeX/texbin');
     }
     if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
         // winget が入れる単体のプログラム（Typst など）の置き場
@@ -175,13 +175,26 @@ function childEnv(): NodeJS.ProcessEnv {
 }
 
 // 同梱の Rust の octavo が自分で答えるコマンド（できないものは Python の CLI に渡す）。
-// ほかのコマンド（--version など、CLI の版を見るもの）は今までどおり octavo.command を呼ぶ
+// ほかのコマンド（--version・doctor など、CLI の版を見るもの）は octavo.command を呼ぶ。それが無ければ、
+// どれも同梱の octavo に渡す（答えられないものは NO_PYTHON_EXIT で返り、Python の部分を入れるかを聞ける）
 const RUST_FIRST = new Set(['documents', 'config', 'values', 'analysis', 'checkbib', 'migrate', 'new', 'build',
-                            'check', 'preview-server', 'tool-get']);
+                            'check', 'preview-server', 'tool-get', 'env', 'setup']);
+
+/** その名前のプログラムが、octavo に渡す PATH にあるか（この機械で動かすときだけ分かる。ほかは undefined）。 */
+export function onPath(name: string): boolean | undefined {
+    if (resolveTarget(os.homedir()).mode !== 'local') {
+        return undefined;
+    }
+    const names = process.platform === 'win32' ? [`${name}.exe`, `${name}.cmd`, `${name}.bat`] : [name];
+    const env = childEnv();
+    return (env.PATH ?? env.Path ?? '').split(path.delimiter)
+        .some((d) => d !== '' && names.some((n) => fs.existsSync(path.join(d, n))));
+}
 
 /** 呼ぶもの: 同梱の Rust の octavo（Python の CLI は OCTAVO_PYTHON_CLI で渡す）か、octavo.command。 */
 function localCommand(command: string, args: string[], env: NodeJS.ProcessEnv): string {
-    if (!bundledRust || !RUST_FIRST.has(args[0] ?? '')
+    const there = path.isAbsolute(command) ? fs.existsSync(command) : onPath(command);
+    if (!bundledRust || (there && !RUST_FIRST.has(args[0] ?? ''))
         || (env.OCTAVO_RUST ?? '').trim().toLowerCase() === 'off') {
         return command;
     }
@@ -253,6 +266,25 @@ export function runCapture(cwd: string, args: string[], timeoutMs = 20000): Prom
     });
 }
 
+/** 取り消したら、子の子（Quarto や R）まで止めるため、別のまとまり（プロセスグループ）で起こす。 */
+const OWN_GROUP = process.platform !== 'win32';
+
+/** 子プロセスを、それが起こしたものごと止める。子だけを止めると、分析が裏で最後まで動いて結果を書き換える。 */
+function stopTree(child: cp.ChildProcess): void {
+    if (child.pid === undefined) {
+        return;
+    }
+    if (process.platform === 'win32') {
+        cp.execFile('taskkill', ['/pid', String(child.pid), '/T', '/F'], () => undefined);
+        return;
+    }
+    try {
+        process.kill(-child.pid, 'SIGTERM');
+    } catch {
+        child.kill();
+    }
+}
+
 /**
  * 出力を流しながら実行する（分析のように長いもの向け）。終わったら終了コードを返す。
  * token で取り消すと子プロセスを止める（wsl.exe 越しのときは wsl.exe を止める）。
@@ -265,13 +297,14 @@ export function runStreaming(cwd: string, args: string[], onText: (s: string) =>
     let child: cp.ChildProcess;
     if (target.mode === 'local') {
         // 同梱の octavo が答えるもの（答えられなければ Python の CLI に渡す。それも無ければ終了コード 69）
-        child = cp.spawn(localCommand(command, args, env), args, { cwd: target.resolvedCwd, env });
+        child = cp.spawn(localCommand(command, args, env), args,
+                         { cwd: target.resolvedCwd, env, detached: OWN_GROUP });
     } else {
         child = cp.spawn('wsl.exe', wslArgs(wslInner(target.resolvedCwd, command, args)), { env });
     }
     child.stdout?.on('data', (b: Buffer) => onText(b.toString()));
     child.stderr?.on('data', (b: Buffer) => onText(b.toString()));
-    const cancel = token?.onCancellationRequested(() => child.kill());
+    const cancel = token?.onCancellationRequested(() => stopTree(child));
     return new Promise((resolve) => {
         child.on('error', (e) => { onText(`${e.message}\n`); cancel?.dispose(); resolve(null); });
         child.on('close', (code) => { cancel?.dispose(); resolve(code); });
@@ -288,12 +321,12 @@ export function runJsonStreaming(cwd: string, args: string[], onText: (s: string
     const target = resolveTarget(cwd);
     const env = childEnv();
     const child = target.mode === 'local'
-        ? cp.spawn(localCommand(command, args, env), args, { cwd: target.resolvedCwd, env })
+        ? cp.spawn(localCommand(command, args, env), args, { cwd: target.resolvedCwd, env, detached: OWN_GROUP })
         : cp.spawn('wsl.exe', wslArgs(wslInner(target.resolvedCwd, command, args)), { env });
     const out: Buffer[] = [];
     child.stdout?.on('data', (b: Buffer) => out.push(b));
     child.stderr?.on('data', (b: Buffer) => onText(b.toString()));
-    const cancel = token?.onCancellationRequested(() => child.kill());
+    const cancel = token?.onCancellationRequested(() => stopTree(child));
     return new Promise((resolve) => {
         child.on('error', (e) => { onText(`${e.message}\n`); cancel?.dispose(); resolve({ code: null, stdout: '' }); });
         child.on('close', (code) => {
@@ -509,21 +542,29 @@ export function canSetupInBackground(): boolean {
         && resolveTarget(os.homedir()).mode === 'local';
 }
 
+/** セットアップに渡す、環境に合わせた指定。r: R も扱う。tex: TeX Live / MacTeX も入れる。 */
+export interface SetupParts { r: boolean; tex: boolean }
+
+function setupFlags(parts: SetupParts): string[] {
+    return [...(parts.r ? [] : ['--no-r']), ...(parts.tex ? ['--with-tex'] : [])];
+}
+
 /** setup.sh を裏で動かす。sudo のパスワードは askpass（SUDO_ASKPASS）が聞く。 */
-export function spawnSetupScript(dir: string, version: string, askpass: string): cp.ChildProcess {
+export function spawnSetupScript(dir: string, version: string, askpass: string,
+                                 parts: SetupParts): cp.ChildProcess {
     const env = { ...childEnv(), SUDO_ASKPASS: askpass, NO_COLOR: '1' };
-    return cp.spawn('bash', [path.join(dir, 'setup.sh'), '--octavo-version', version],
+    return cp.spawn('bash', [path.join(dir, 'setup.sh'), '--octavo-version', version, ...setupFlags(parts)],
                     { cwd: os.homedir(), env });
 }
 
-export function runSetupScript(dir: string, version: string, pressEnter: string,
+export function runSetupScript(dir: string, version: string, parts: SetupParts, pressEnter: string,
                                onClose: () => void): vscode.Terminal {
     const target = resolveTarget(os.homedir());
     let term: vscode.Terminal;
     if (isWindowsNative()) {
         // Windows で直接: setup.ps1（winget）
         const script = path.join(dir, 'setup.ps1');
-        const line = `& ${psq(script)} -OctavoVersion ${psq(version)}; `
+        const line = `& ${psq(script)} -OctavoVersion ${psq(version)}${parts.r ? '' : ' -NoR'}; `
             + `Write-Host ''; Read-Host ${psq(pressEnter)}`;
         term = vscode.window.createTerminal({
             name: 'Octavo: setup', shellPath: 'powershell.exe',
@@ -532,7 +573,7 @@ export function runSetupScript(dir: string, version: string, pressEnter: string,
     } else {
         const script = path.join(dir, 'setup.sh');
         const scriptPath = target.mode === 'wsl' ? toWslPath(script) : script;
-        const line = `bash ${shq(scriptPath)} --octavo-version ${shq(version)}; `
+        const line = `bash ${shq(scriptPath)} --octavo-version ${shq(version)} ${setupFlags(parts).join(' ')}; `
             + `echo; read -r -p ${shq(pressEnter)} _`;
         term = target.mode === 'local'
             ? vscode.window.createTerminal({

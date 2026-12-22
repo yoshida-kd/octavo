@@ -42,6 +42,9 @@ export async function offerTool(tool: Tool, output: vscode.OutputChannel,
             : tool === 'quarto'
                 ? vscode.l10n.t('Octavo: running the analysis needs Quarto, which is not installed. Fetch it now? '
                     + '(about 150 MB, into your own folder ~/.local; no administrator rights)')
+                : tool === 'uv'
+                    ? vscode.l10n.t('Octavo: the analysis environment needs uv, which is not installed. Fetch it now? '
+                        + '(into your own folder ~/.local/bin; no administrator rights)')
                 : vscode.l10n.t('Octavo: this needs the Python part of Octavo (octavo-kit), which is not '
                     + 'installed. Install it now? (with uv, into your own folders; no administrator rights)');
         const picked = await vscode.window.showWarningMessage(msg, act, vscode.l10n.t('Not now'));

@@ -436,7 +436,8 @@ def references_before_appendix(body: str, heading, backend, ctx: Ctx) -> str:
     if not cites:
         return ''
     title = ctx.cfg['reference_section_title']
-    return f"{heading.group('hash')} {title} {{.unnumbered}}\n\n::: {{#refs}}\n:::\n\n"
+    return (backend.fmt_references_start(ctx)
+            + f"{heading.group('hash')} {title} {{.unnumbered}}\n\n::: {{#refs}}\n:::\n\n")
 
 
 def sibling_crossrefs(cfg, doc, backend, ctx: Ctx, appendix: bool) -> None:
@@ -685,13 +686,16 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
         # 「参考文献」の1枚が付いていた）
         sheet_keys = sorted(mdlib.cited_keys(body, xref.kinds_of(ctx.envs)))
         cites = bool(sheet_keys) or bool(re.search(r'^nocite:', body, re.M))
-        if ref_title and not suppress and (ctx.shift_headings < 0 or backend.places_bibliography) \
+        ref_start = backend.fmt_references_start(ctx)         # 見出しの前に置くもの（改ページ）
+        if ref_title and not suppress \
+                and (ctx.shift_headings < 0 or backend.places_bibliography or ref_start) \
                 and cites \
                 and not re.search(r'\{#refs\}', body):
             # 見出しを `##` で書く原稿は段を1つ上げて変換する。pandoc が差し込む書誌の
             # 見出しにもそれが効いて0段目（ただの段落）になるので、1段深い見出しと
             # 書誌の置き場所を自分で書き足す（上げたあとでちょうど1段目になる）
-            body = (body.rstrip('\n') + f"\n\n{'#' * (1 - ctx.shift_headings)} {ref_title}"
+            body = (body.rstrip('\n') + '\n\n' + ref_start
+                    + f"{'#' * (1 - ctx.shift_headings)} {ref_title}"
                     " {.unnumbered}\n\n::: {#refs}\n:::\n")
             ref_title = None
         rust_cite = backend.pandoc_to == 'typst' and mdconvert.cite_binary() is not None

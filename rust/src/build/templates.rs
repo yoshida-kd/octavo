@@ -510,7 +510,7 @@ enum FetchFailed {
 }
 
 /// Where `paths.csl_cache_dir()` writes: a clone's `csl/`, else `$XDG_CACHE_HOME/octavo/csl`.
-fn csl_write_dir() -> Option<PathBuf> {
+pub(crate) fn csl_write_dir() -> Option<PathBuf> {
     if let Ok(exe) = env::current_exe() {
         for dir in exe.parent().into_iter().flat_map(Path::ancestors) {
             if dir.join("templates").is_dir() && dir.join("octavo").join("cli.py").is_file() {
@@ -523,6 +523,30 @@ fn csl_write_dir() -> Option<PathBuf> {
         .map(PathBuf::from)
         .or_else(|| home_dir().map(|h| h.join(".cache")))
         .map(|b| b.join("octavo").join("csl"))
+}
+
+/// Sorted stems of cached `.csl` files (`octavo/csl.py::cached`).
+pub(crate) fn cached_csl_stems() -> Vec<String> {
+    let Some(dir) = csl_write_dir() else {
+        return Vec::new();
+    };
+    let Ok(entries) = fs::read_dir(&dir) else {
+        return Vec::new();
+    };
+    let mut paths: Vec<PathBuf> = entries
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| !n.starts_with('.') && n.ends_with(".csl"))
+        })
+        .collect();
+    paths.sort();
+    paths
+        .into_iter()
+        .filter_map(|p| p.file_stem().map(|s| s.to_string_lossy().into_owned()))
+        .collect()
 }
 
 /// The text at `url`, or None for any failure (urllib's URLError / OSError: try the next source).

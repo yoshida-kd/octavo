@@ -35,9 +35,8 @@ the distribution doesn't package is replaced by Noto). You need a user who can u
    yoshida-kd). Over Remote-SSH, click **Install in SSH: …** so it lands on the server.
 3. Open a folder. The extension checks the tools and offers **Set up**. Press it: it asks
    for your password once (for `sudo`, in a box at the top of VS Code) and installs
-   everything, showing its progress in the corner and the details in the output panel
-   (a WSL window uses a terminal instead). It takes a while the first time (R and the
-   fonts are the large part).
+   everything, showing its progress in the corner and the details in the output panel.
+   It takes a while the first time. R is installed when you first add an R analysis.
 4. When it finishes, the extension checks again. Nothing to report means you are done.
 
 R is the latest release from CRAN, and its packages come ready-made from Posit Package
@@ -157,7 +156,8 @@ the manuscript writes them — Windows does not tell `Trend.png` from `trend.png
 
 - In the Octavo sidebar, open **Environment → Check the Environment**: each tool is shown with
   ✓ or ⚠, and anything missing has a button beside it that installs it (**Environment → Update
-  the Environment** installs everything missing at once).
+  the Environment** installs everything missing at once). **R** and **LaTeX** are for those who
+  use them, and get no ⚠ otherwise: R is installed when you add an R analysis, or click its row.
 - From the Command Palette (Ctrl+Shift+P, ⌘⇧P on a Mac), **Octavo: Check How Citations Come
   Out** typesets a small sample with English and Japanese references, a table, a figure and
   cross-references, and shows how the citations came out. Run it once per machine and read it.
@@ -172,10 +172,10 @@ extension also offers this by itself when the command is older than the extensio
 ## 6. LaTeX, if you want it
 
 Everything above makes PDFs through Typst; LaTeX is only needed for the `tex` and `beamer`
-outputs. On Linux, ask your AI assistant to run `octavo setup --with-tex` (or run it yourself;
-it adds TeX Live, several GB). On a Mac, install [MacTeX](https://www.tug.org/mactex/); on
-Windows, [MiKTeX](https://miktex.org/). The environment check lists TeX separately and does not
-count it as missing.
+outputs. On Linux and a Mac, open **Environment → Check the Environment** in the Octavo sidebar
+and click the **LaTeX** row (it installs TeX Live or MacTeX, several GB; in a terminal,
+`octavo setup --with-tex`). On Windows, install [MiKTeX](https://miktex.org/) yourself. TeX is
+never counted as missing.
 
 ## 7. The language Octavo speaks
 

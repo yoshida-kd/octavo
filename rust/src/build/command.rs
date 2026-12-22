@@ -1,14 +1,15 @@
 //! Native `octavo build ... --json` command in Rust (ported from `octavo/cli.py::cmd_build`,
 //! `octavo/build.py::run`, and `octavo/fontfetch.py::ensure`).
 //!
-//! Answers Typst builds (`typst`, `typst-slides`, `typst-slides-handout`, `typst-notes`) wholly
-//! in-process without starting Python. Anything it cannot answer identically (missing `--json`,
-//! `--sessions`, `--force-analysis`, unknown flags, non-Typst targets including `all`/`print` and
-//! `typst-poster`, stale `.qmd` analysis units, stale `figures/*.typ` or `tables/*.csv`, projects
-//! with no documents, config errors, or any `Refused` / `BuildRefused` during the build) returns
-//! `Err` without printing to stdout so `main.rs` hands the command unchanged to the Python CLI.
+//! Answers Typst builds (`typst`, `typst-slides`, `typst-slides-handout`, `typst-notes`,
+//! `typst-poster`) wholly in-process without starting Python, running any stale `.qmd` analysis
+//! units, `figures/*.typ`, and `tables/*.csv` quietly first. Anything it cannot answer identically
+//! (missing `--json`, `--sessions`, unknown flags, non-Typst targets including `all`/`print`,
+//! projects with no documents, config errors, or any `Refused` / `BuildRefused` during the build)
+//! returns `Err` without printing to stdout so `main.rs` hands the command to the Python CLI.
 
 use std::collections::HashSet;
+use std::env;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -16,13 +17,33 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 use typst_kit::fonts::FontStore;
 
+use crate::analysis;
 use crate::cli_json;
-use crate::config::{self, Config};
+use crate::config;
 use crate::fontget;
+use crate::handmade;
 use crate::i18n;
 use crate::prepare::preprocess::py_truthy;
 use crate::preview::{self, BuildOpts, PreviewResult, PreviewState};
 use crate::typeset;
+
+/// Reason `build/command.rs` handed a build to Python.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Handoff {
+    pub reason: &'static str,
+    /// Analysis already ran and Python will find it up to date; omit `--force-analysis` on
+    /// hand-off so Python does not run quarto a second time.
+    pub analysis_done: bool,
+}
+
+impl Handoff {
+    fn before(reason: &'static str) -> Self {
+        Self {
+            reason,
+            analysis_done: false,
+        }
+    }
+}
 
 /// Values of `OCTAVO_FONTS_FETCH` that disable automatic font fetching (`fontfetch.OFF`).
 const FONTS_FETCH_OFF: &[&str] = &["off", "0", "no", "false"];
@@ -38,13 +59,14 @@ pub struct Args {
     pub offline: bool,
     pub citations: bool,
     pub no_analysis: bool,
+    pub force_analysis: bool,
     pub anonymous: bool,
 }
 
 /// Parse `octavo build` arguments (after the `build` subcommand word).
 ///
 /// Returns `None` whenever Python must handle the command: no `--json`, `--sessions`,
-/// `--force-analysis`, missing option values, or any unknown option.
+/// missing option values, or any unknown option.
 pub fn parse_args(args: &[String]) -> Option<Args> {
     let mut config: Option<PathBuf> = None;
     let mut documents: Vec<String> = Vec::new();
@@ -54,6 +76,7 @@ pub fn parse_args(args: &[String]) -> Option<Args> {
     let mut offline = false;
     let mut citations = true;
     let mut no_analysis = false;
+    let mut force_analysis = false;
     let mut anonymous = false;
     let mut json = false;
 
@@ -96,13 +119,16 @@ pub fn parse_args(args: &[String]) -> Option<Args> {
         } else if a == "--no-analysis" {
             no_analysis = true;
             i += 1;
+        } else if a == "--force-analysis" {
+            force_analysis = true;
+            i += 1;
         } else if a == "--anonymous" {
             anonymous = true;
             i += 1;
         } else if a == "--json" {
             json = true;
             i += 1;
-        } else if a == "--sessions" || a == "--force-analysis" || a.starts_with('-') {
+        } else if a == "--sessions" || a.starts_with('-') {
             return None;
         } else {
             documents.push(a.to_string());
@@ -119,12 +145,13 @@ pub fn parse_args(args: &[String]) -> Option<Args> {
         offline,
         citations,
         no_analysis,
+        force_analysis,
         anonymous,
     })
 }
 
 /// Port of `octavo/backends/__init__.py::resolve_targets`, refusing any target outside
-/// `DECK_BACKENDS` (including `all`, `ALL`, `print`, `typst-poster`, Word, LaTeX, Beamer).
+/// `DECK_BACKENDS` (including `all`, `ALL`, `print`, Word, LaTeX, Beamer).
 fn resolve_targets(spec: &str) -> Result<Vec<&'static str>, &'static str> {
     if spec == "all" || spec == "ALL" {
         return Err("target 'all' includes non-Typst backends");
@@ -150,27 +177,6 @@ fn resolve_targets(spec: &str) -> Result<Vec<&'static str>, &'static str> {
         return Err("empty target spec");
     }
     Ok(out)
-}
-
-/// Check whether `cli.py::run_analysis` (with `auto=True`, `force=False`) would run or warn on any
-/// stale `.qmd` unit.
-fn analysis_would_run(cfg: &Config) -> Result<bool, &'static str> {
-    if !cfg.values.get("analysis").is_some_and(py_truthy) {
-        return Ok(false);
-    }
-    if !cfg.values.get("analysis_auto").is_some_and(py_truthy) {
-        return Ok(false);
-    }
-    let units = cli_json::analysis_units(cfg)?;
-    let auto_units: Vec<_> = units
-        .into_iter()
-        .filter(|u| u.src.is_file() && !u.manual)
-        .collect();
-    if auto_units.is_empty() {
-        return Ok(false);
-    }
-    let stamp = cli_json::read_stamp(cfg);
-    Ok(auto_units.iter().any(|u| cli_json::is_stale(cfg, u, &stamp)))
 }
 
 /// Port of `octavo/fontfetch.py::ensure`: fetch any missing layout fonts before typesetting,
@@ -224,54 +230,95 @@ fn ensure_fonts(offline: bool, quiet: bool) -> Arc<FontStore> {
     Arc::new(fonts)
 }
 
+/// Hand a build refused at this point to Python. An analysis that has just run is not run again.
+fn refuse_after_analysis(ran_analysis: usize, reason: &'static str) -> Handoff {
+    Handoff {
+        reason,
+        analysis_done: ran_analysis > 0,
+    }
+}
+
 /// Execute `octavo build ... --json`.
 ///
-/// Returns `Ok((json_stdout, exit_code))` when handled natively, or `Err(reason)` to hand off
-/// unchanged to the Python CLI (having printed nothing to stdout).
-pub fn run(args: &Args) -> Result<(String, ExitCode), &'static str> {
-    let cfg = config::load(args.config.as_deref()).map_err(|_| "config::load refused")?;
+/// Returns `Ok((json_stdout, exit_code))` when handled natively, or `Err(handoff)` to hand off
+/// to the Python CLI (having printed nothing to stdout).
+pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
+    let cfg = config::load(args.config.as_deref()).map_err(|_| Handoff::before("config::load refused"))?;
 
-    // Validate document names up front (matching cmd_build)
+    // Check every reason to refuse that can be known beforehand before running any analysis.
     let docs = if !args.documents.is_empty() {
         args.documents
             .iter()
-            .map(|name| cfg.document(name).map_err(|_| "unknown document"))
+            .map(|name| cfg.document(name).map_err(|_| Handoff::before("unknown document")))
             .collect::<Result<Vec<_>, _>>()?
     } else {
         if cfg.documents.is_empty() {
-            return Err("no documents in config");
+            return Err(Handoff::before("no documents in config"));
         }
         cfg.documents.clone()
     };
 
-    // Validate targets up front (both explicit --to and each document's configured targets)
     let explicit_targets = match args.to.as_deref() {
-        Some(spec) => Some(resolve_targets(spec)?),
+        Some(spec) => Some(resolve_targets(spec).map_err(Handoff::before)?),
         None => None,
     };
     if explicit_targets.is_none() {
         for doc in &docs {
             for t in &doc.targets {
-                let backend = config::backend_of(t).ok_or("unknown document target")?;
+                let backend = config::backend_of(t).ok_or(Handoff::before("unknown document target"))?;
                 if !super::DECK_BACKENDS.contains(&backend) {
-                    return Err("non-Typst document target");
+                    return Err(Handoff::before("non-Typst document target"));
                 }
             }
         }
     }
 
-    // Hand off if analysis, figures/*.typ, or tables/*.csv need work
-    if !args.no_analysis && analysis_would_run(&cfg)? {
-        return Err("analysis unit is stale");
-    }
-    if preview::diagrams_stale(&cfg) {
-        return Err("figures/*.typ stale");
-    }
-    if preview::tables_need_work(&cfg) {
-        return Err("tables/*.csv need work");
+    for doc in &docs {
+        cfg.for_document(doc)
+            .map_err(|_| Handoff::before("for_document refused"))?;
+        if doc.sessions && doc.part.is_none() {
+            cfg.parts(doc)
+                .map_err(|_| Handoff::before("config::parts failed"))?;
+        }
     }
 
+    let analysis_enabled = !args.no_analysis
+        && cfg.values.get("analysis").is_some_and(py_truthy)
+        && (cfg.values.get("analysis_auto").is_some_and(py_truthy) || args.force_analysis);
+    let analysis_setup = if analysis_enabled {
+        let cwd = env::current_dir()
+            .map_err(|_| Handoff::before("cannot read current working directory"))?;
+        let plan = analysis::validate_config(&cfg).map_err(Handoff::before)?;
+        Some((cwd, plan))
+    } else {
+        None
+    };
+
+    // Run stale (or forced) analysis units quietly before reading values or building manuscripts.
+    let lang = i18n::language();
+    let ran_analysis = if let Some((cwd, plan)) = analysis_setup {
+        match analysis::run_for_build(&cfg, &plan, &cwd, args.force_analysis, lang) {
+            Ok(ran) => ran,
+            Err(stderr_msg) => {
+                eprint!("{stderr_msg}");
+                return Ok((String::new(), ExitCode::from(1)));
+            }
+        }
+    } else {
+        0
+    };
+
+    // Fetch layout fonts before drawing figures/*.typ (they use them too).
     let fonts = ensure_fonts(args.offline, true);
+    if let Err(stderr_msg) = handmade::run_diagrams_for_build(&cfg, &fonts, lang) {
+        eprint!("{stderr_msg}");
+        return Ok((String::new(), ExitCode::from(1)));
+    }
+    if let Err(stderr_msg) = handmade::run_tables_for_build(&cfg, lang) {
+        eprint!("{stderr_msg}");
+        return Ok((String::new(), ExitCode::from(1)));
+    }
+
     let mut state = PreviewState::new(fonts);
     let today = chrono::Local::now().format("%Y-%m-%d").to_string();
     let opts = BuildOpts {
@@ -288,21 +335,33 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), &'static str> {
                 .targets
                 .iter()
                 .map(|t| config::backend_of(t).ok_or("unknown document target"))
-                .collect::<Result<Vec<_>, _>>()?,
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|why| Handoff {
+                    reason: why,
+                    analysis_done: ran_analysis > 0,
+                })?,
         };
         let parts = if doc.sessions && doc.part.is_none() {
-            Some(cfg.parts(doc).map_err(|_| "config::parts failed")?)
+            match cfg.parts(doc) {
+                Ok(p) => Some(p),
+                Err(_) => return Err(refuse_after_analysis(ran_analysis, "config::parts failed")),
+            }
         } else {
             None
         };
         let with_appendix = doc.appendix.is_some() && (args.appendix || doc.profile == "paper");
 
         for tgt in tgts {
-            let backend = config::backend_attrs(tgt).ok_or("unknown backend")?;
+            let Some(backend) = config::backend_attrs(tgt) else {
+                return Err(refuse_after_analysis(ran_analysis, "unknown backend"));
+            };
             let defer = if with_appendix && doc.profile == "paper" {
-                let doc_cfg = cfg
-                    .for_document(doc)
-                    .map_err(|_| "for_document refused")?;
+                let doc_cfg = match cfg.for_document(doc) {
+                    Ok(c) => c,
+                    Err(_) => {
+                        return Err(refuse_after_analysis(ran_analysis, "for_document refused"));
+                    }
+                };
                 !super::appendix_apart(&doc_cfg, doc, backend)
             } else {
                 false
@@ -332,9 +391,12 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), &'static str> {
                     });
                 }
                 let empty = preview::empty_sessions(doc);
-                let doc_cfg = cfg
-                    .for_document(doc)
-                    .map_err(|_| "for_document refused")?;
+                let doc_cfg = match cfg.for_document(doc) {
+                    Ok(c) => c,
+                    Err(_) => {
+                        return Err(refuse_after_analysis(ran_analysis, "for_document refused"));
+                    }
+                };
                 let sel_mark = preview::marked_only(&doc_cfg, backend);
                 let unmarked = sel_mark
                     .as_deref()
@@ -378,7 +440,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), &'static str> {
                         continue;
                     }
                     built.push(part.name.clone());
-                    let r = preview::build_and_compile_one(
+                    let r = match preview::build_and_compile_one(
                         &mut state,
                         &cfg,
                         part,
@@ -388,8 +450,10 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), &'static str> {
                         false,
                         opts,
                         &today,
-                    )
-                    .map_err(|e| e.0)?;
+                    ) {
+                        Ok(r) => r,
+                        Err(e) => return Err(refuse_after_analysis(ran_analysis, e.0)),
+                    };
                     results.push(r);
                 }
 
@@ -406,7 +470,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), &'static str> {
                 continue;
             }
 
-            let r = preview::build_and_compile_one(
+            let r = match preview::build_and_compile_one(
                 &mut state,
                 &cfg,
                 doc,
@@ -416,12 +480,14 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), &'static str> {
                 false,
                 opts,
                 &today,
-            )
-            .map_err(|e| e.0)?;
+            ) {
+                Ok(r) => r,
+                Err(e) => return Err(refuse_after_analysis(ran_analysis, e.0)),
+            };
             results.push(r);
 
             if with_appendix {
-                let r = preview::build_and_compile_one(
+                let r = match preview::build_and_compile_one(
                     &mut state,
                     &cfg,
                     doc,
@@ -431,8 +497,10 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), &'static str> {
                     false,
                     opts,
                     &today,
-                )
-                .map_err(|e| e.0)?;
+                ) {
+                    Ok(r) => r,
+                    Err(e) => return Err(refuse_after_analysis(ran_analysis, e.0)),
+                };
                 results.push(r);
             }
         }
@@ -466,7 +534,6 @@ mod tests {
         assert_eq!(parse_args(&v(&[])), None);
         assert_eq!(parse_args(&v(&["--compile"])), None);
         assert_eq!(parse_args(&v(&["--json", "--sessions"])), None);
-        assert_eq!(parse_args(&v(&["--json", "--force-analysis"])), None);
         assert_eq!(parse_args(&v(&["--json", "--unknown"])), None);
         assert_eq!(parse_args(&v(&["--json", "--to"])), None);
         assert_eq!(parse_args(&v(&["--json", "--config"])), None);
@@ -481,6 +548,7 @@ mod tests {
             "--offline",
             "--no-citations",
             "--no-analysis",
+            "--force-analysis",
             "--anonymous",
             "-c",
             "sub",
@@ -498,6 +566,7 @@ mod tests {
                 offline: true,
                 citations: false,
                 no_analysis: true,
+                force_analysis: true,
                 anonymous: true,
             }
         );
@@ -521,8 +590,8 @@ mod tests {
         assert!(resolve_targets("print").is_err());
         assert!(resolve_targets("word").is_err());
         assert!(resolve_targets("latex").is_err());
-        assert!(resolve_targets("poster").is_err());
-        assert!(resolve_targets("typst-poster").is_err());
+        assert_eq!(resolve_targets("poster").unwrap(), vec!["typst-poster"]);
+        assert_eq!(resolve_targets("typst-poster").unwrap(), vec!["typst-poster"]);
         assert!(resolve_targets("no-such-target").is_err());
         assert!(resolve_targets(" , ").is_err());
     }
@@ -547,39 +616,50 @@ mod tests {
             offline: true,
             citations: true,
             no_analysis: false,
+            force_analysis: false,
             anonymous: false,
         }
     }
 
     #[test]
-    fn hands_off_on_stale_analysis_diagrams_tables_no_docs_and_non_typst() {
+    fn hands_off_on_diagrams_tables_no_docs_and_non_typst() {
         // 1. Project with .qmd unit but no documents -> handoff
         let d1 = temp_dir("nodocs");
         std::fs::write(
             d1.join("octavo.toml"),
-            "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n",
+            "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
         )
         .unwrap();
         std::fs::create_dir_all(d1.join("analysis")).unwrap();
         std::fs::write(d1.join("analysis/a.qmd"), "---\ntitle: A\n---\n").unwrap();
-        assert!(run(&base_args(&d1)).is_err());
+        assert_eq!(
+            run(&base_args(&d1)).unwrap_err(),
+            Handoff::before("no documents in config")
+        );
         let _ = std::fs::remove_dir_all(&d1);
 
-        // 2. Stale .qmd unit -> handoff unless --no-analysis
-        let d2 = temp_dir("stale-analysis");
+        // 2. Manual stale .qmd unit does not run automatically and does not hand off
+        let d2 = temp_dir("manual-analysis");
         std::fs::write(
             d2.join("octavo.toml"),
             "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
         )
         .unwrap();
         std::fs::create_dir_all(d2.join("analysis")).unwrap();
-        std::fs::write(d2.join("analysis/a.qmd"), "---\ntitle: A\n---\n").unwrap();
+        std::fs::write(
+            d2.join("analysis/a.qmd"),
+            "---\ntitle: A\noctavo:\n  manual: true\n---\n",
+        )
+        .unwrap();
         std::fs::create_dir_all(d2.join("docs/p")).unwrap();
         std::fs::write(d2.join("docs/p/p.md"), "---\ntitle: P\noutputs: [pdf]\n---\n\n# Hi\n\nText.\n")
             .unwrap();
         std::fs::write(d2.join("literature.bib"), "").unwrap();
 
-        assert!(run(&base_args(&d2)).is_err());
+        let (out, code) = run(&base_args(&d2)).expect("manual unit should not hand off");
+        assert_eq!(code, ExitCode::SUCCESS);
+        let parsed: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(parsed["ok"], json!(true));
         let mut no_an = base_args(&d2);
         no_an.no_analysis = true;
         let (out, code) = run(&no_an).expect("should succeed with --no-analysis");
@@ -588,7 +668,7 @@ mod tests {
         assert_eq!(parsed["ok"], json!(true));
         let _ = std::fs::remove_dir_all(&d2);
 
-        // 3. Stale figures/*.typ and tables/*.csv -> handoff
+        // 3. Stale figures/*.typ and tables/*.csv are now built natively
         let d3 = temp_dir("stale-assets");
         std::fs::write(
             d3.join("octavo.toml"),
@@ -598,14 +678,20 @@ mod tests {
         std::fs::create_dir_all(d3.join("docs/p")).unwrap();
         std::fs::write(d3.join("docs/p/p.md"), "---\ntitle: P\noutputs: [pdf]\n---\n\n# Hi\n")
             .unwrap();
+        std::fs::write(d3.join("literature.bib"), "").unwrap();
         std::fs::create_dir_all(d3.join("figures")).unwrap();
         std::fs::write(d3.join("figures/dag.typ"), "hello\n").unwrap();
-        assert!(run(&base_args(&d3)).is_err());
-        std::fs::remove_file(d3.join("figures/dag.typ")).unwrap();
-
         std::fs::create_dir_all(d3.join("tables")).unwrap();
         std::fs::write(d3.join("tables/t.csv"), "a,b\n1,2\n").unwrap();
-        assert!(run(&base_args(&d3)).is_err());
+        let (out, code) = run(&base_args(&d3)).expect("figures and tables should build natively");
+        assert_eq!(code, ExitCode::SUCCESS);
+        let parsed: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(parsed["ok"], json!(true));
+        assert!(d3.join("assets/figures/dag.pdf").is_file());
+        assert!(d3.join("assets/figures/dag.png").is_file());
+        assert!(d3.join("assets/tables/t.typ").is_file());
+        assert!(d3.join("assets/tables/t.tex").is_file());
+        assert!(d3.join("assets/tables/t.md").is_file());
         let _ = std::fs::remove_dir_all(&d3);
 
         // 4. Document with word output -> handoff unless --to pdf overrides

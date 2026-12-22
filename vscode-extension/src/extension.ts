@@ -29,6 +29,8 @@ import { registerViewerControls } from './viewerControls';
 import { showProjectForm } from './projectForm';
 import { QmdPreview } from './qmdPreview';
 import { registerQmdCells } from './qmdCells';
+import { registerQmdOutline } from './qmdOutline';
+import { registerQmdEmbedded } from './qmdEmbedded';
 import { FolderCheck } from './folderCheck';
 import { Watches } from './watches';
 import { fetchTool, Tool } from './needs';
@@ -45,7 +47,7 @@ import {
     resolvePathFromTool,
     runStreaming,
 } from './runner';
-import { SetupManager } from './setup';
+import { Extra, SetupManager } from './setup';
 import { ValuesCache } from './values';
 import { ValueCompletionProvider, ValueDiagnostics, ValueHoverProvider } from './valueui';
 
@@ -108,6 +110,8 @@ export function activate(context: vscode.ExtensionContext): void {
     const valueDiagnostics = new ValueDiagnostics(valuesCache);
     const preview = new PreviewManager(context, (line) => output.appendLine(line), output);
     registerQmdCells(context);
+    registerQmdOutline(context);
+    registerQmdEmbedded(context);
     context.subscriptions.push(new FolderCheck(context));
     const qmdPreview = new QmdPreview((line) => output.appendLine(line), () => analysisRunning);
     const handouts = new HandoutManager(preview, (line) => output.appendLine(line));
@@ -630,6 +634,8 @@ export function activate(context: vscode.ExtensionContext): void {
         vscode.commands.registerCommand('octavo.showOutput', () => output.show()),
 
         vscode.commands.registerCommand('octavo.setup', () => setup.runSetup()),
+        // サイドバーの「環境の確認」の R・LaTeX の行から
+        vscode.commands.registerCommand('octavo.addTool', (add: Extra) => setup.addExtra(add)),
 
         vscode.commands.registerCommand('octavo.migrate', async () => {
             const configUri = await requireConfig();

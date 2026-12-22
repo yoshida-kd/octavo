@@ -1,0 +1,269 @@
+//! `octavo env` (a project's `.venv` and renv) and `octavo setup --r-editor` (the R packages Quarto and
+//! VS Code's R extension need, in the user's own library).
+//!
+//! Ported from `octavo/envsetup.py`. The R texts are copies of the ones there; the test `RustAnalysis`
+//! compares what Rscript is given by both. uv and R write straight to our output, so the reader sees
+//! them at work.
+
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Command as ProcessCommand, ExitCode};
+
+use crate::analysis::{R_FUNCTIONS_TAIL, R_REPOS, TempRScript, which};
+use crate::cli_json::{self, analysis_engines, analysis_units, tr, tr_pairs};
+use crate::config;
+use crate::i18n;
+use crate::prepare::preprocess::py_strip;
+
+const R_SCRIPT_TAIL: &str = r#"
+if (!requireNamespace("renv", quietly = TRUE)) {
+  lib <- Sys.getenv("R_LIBS_USER")
+  dir.create(lib, recursive = TRUE, showWarnings = FALSE)
+  .libPaths(c(lib, .libPaths()))
+  install.packages("renv", lib = lib)
+}
+changed <- FALSE
+if (file.exists("renv.lock")) {
+  renv::restore(prompt = FALSE)
+} else if (!file.exists("renv/activate.R")) {
+  renv::init(restart = FALSE)
+  changed <- TRUE
+}
+need <- c(@@NEEDS@@)
+miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
+# .qmd などが使っているのに入っていないもの（記録のあとで足した .qmd や、外から持ち込んだ .qmd）
+miss <- unique(c(miss, octavo_missing(".")))
+if (length(miss)) {
+  if (length(octavo_install(miss))) changed <- TRUE
+}
+if (changed || !file.exists("renv.lock")) renv::snapshot(prompt = FALSE)
+"#;
+
+const R_EDITOR_SCRIPT_TAIL: &str = r#"
+lib <- path.expand(Sys.getenv("R_LIBS_USER"))
+dir.create(lib, recursive = TRUE, showWarnings = FALSE)
+repos <- octavo_repos()
+# Ubuntu などで Posit Package Manager を向いているなら、Linux 用のビルド済みを取る（renv が
+# プロジェクトの中でしているのと同じ）。ソースからだと開発用のライブラリ（libuv など）が要る
+os <- if (file.exists("/etc/os-release")) readLines("/etc/os-release", warn = FALSE) else ""
+code <- sub("^VERSION_CODENAME=", "", grep("^VERSION_CODENAME=", os, value = TRUE))
+if (length(code) == 1L && nzchar(code) && grepl("packagemanager.posit.co/cran/", repos[["CRAN"]], fixed = TRUE) &&
+    !grepl("__linux__", repos[["CRAN"]], fixed = TRUE)) {
+  repos[["CRAN"]] <- sub("/cran/", paste0("/cran/__linux__/", code, "/"), repos[["CRAN"]], fixed = TRUE)
+  options(HTTPUserAgent = sprintf("R/%s R (%s)", getRversion(),
+    paste(getRversion(), R.version$platform, R.version$arch, R.version$os)))
+}
+# renv の中では R 本体のライブラリ（.Library）と足したライブラリしか見えない。サイトライブラリに
+# ある依存（callr など）も含めて、利用者のライブラリに全部そろえる
+ap <- available.packages(repos = repos)
+want <- c("knitr", "rmarkdown", "languageserver")
+deps <- unique(c(want, unlist(tools::package_dependencies(
+  want, db = ap, recursive = TRUE, which = c("Depends", "Imports", "LinkingTo")))))
+base <- rownames(installed.packages(lib.loc = .Library))
+need <- setdiff(deps, c(base, rownames(installed.packages(lib.loc = lib))))
+if (length(need)) {
+  install.packages(need, lib = lib, repos = repos)
+} else {
+  cat("   installed: knitr, rmarkdown, languageserver\n")
+}
+.libPaths(lib, include.site = FALSE)   # renv と同じ見え方（R 本体 + これだけ）で読めるか
+ok <- all(vapply(want, requireNamespace, logical(1), quietly = TRUE))
+cat("library: ", normalizePath(lib, winslash = "/", mustWork = FALSE), "\n", sep = "")
+quit(save = "no", status = if (ok) 0 else 1)
+"#;
+
+/// What Quarto needs to render a `.qmd` with R.
+const R_NEEDS: [&str; 2] = ["knitr", "rmarkdown"];
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Command {
+    Env { config: Option<PathBuf> },
+    REditor,
+}
+
+/// `env [--config PATH]` or `setup --r-editor`; anything else is Python's.
+pub fn parse_args(args: &[String]) -> Option<Command> {
+    match args.first()?.as_str() {
+        "env" => {
+            let rest = &args[1..];
+            let mut config = None;
+            let mut i = 0;
+            while i < rest.len() {
+                let (path, next) = cli_json::parse_config_flag(rest, i)?;
+                config = Some(path);
+                i = next;
+            }
+            Some(Command::Env { config })
+        }
+        "setup" if args.len() == 2 && args[1] == "--r-editor" => Some(Command::REditor),
+        _ => None,
+    }
+}
+
+/// Flushed at once: the lines must not change places with what uv and R write.
+fn say(msg: &str) {
+    println!("{msg}");
+    let _ = io::stdout().flush();
+}
+
+fn call(cmd: &mut ProcessCommand, shown: &str, lang: &str) -> bool {
+    say(&format!("  $ {shown}"));
+    match cmd.status() {
+        Ok(status) => status.success(),
+        Err(e) => {
+            say(&format!("  {}", tr_pairs("cannot run it: {why}", lang, &[("why", &e.to_string())])));
+            false
+        }
+    }
+}
+
+/// Whether the file lists anything (the template has comments only).
+fn has_requirements(path: &Path) -> bool {
+    std::fs::read(path).is_ok_and(|bytes| {
+        String::from_utf8_lossy(&bytes).lines().any(|line| {
+            let s = py_strip(line);
+            !s.is_empty() && !s.starts_with('#')
+        })
+    })
+}
+
+/// Make `.venv` and install requirements.txt; `None` without uv.
+fn python_env(root: &Path, lang: &str) -> Option<bool> {
+    say("\n== Python (.venv)");
+    let Some(uv) = which("uv") else {
+        say(&format!("  {}", tr("uv is not installed, so this was skipped. octavo setup installs it", lang)));
+        return None;
+    };
+    let venv = root.join(".venv");
+    let mut ok = true;
+    if venv.exists() {
+        say(&format!("  {}", tr(".venv is already there", lang)));
+    } else {
+        ok = call(ProcessCommand::new(&uv).arg("venv").arg(&venv).current_dir(root), "uv venv .venv", lang);
+    }
+    let req = root.join("requirements.txt");
+    if ok && has_requirements(&req) {
+        ok = call(
+            ProcessCommand::new(&uv)
+                .args(["pip", "install", "-r"])
+                .arg(&req)
+                .env("VIRTUAL_ENV", &venv)
+                .current_dir(root),
+            "uv pip install -r requirements.txt",
+            lang,
+        );
+    } else if ok {
+        say(&format!(
+            "  {}",
+            tr("requirements.txt lists nothing yet: add a package there, then run this again", lang)
+        ));
+    }
+    Some(ok)
+}
+
+/// Run an R text from a file (`-e` with several lines loses its quotes on Windows).
+fn call_r(rscript: &Path, prefix: &str, text: &str, cwd: &Path, shown: &str, lang: &str) -> bool {
+    match TempRScript::create(prefix, text) {
+        Ok(script) => call(ProcessCommand::new(rscript).arg(&script.path).current_dir(cwd), shown, lang),
+        Err(e) => {
+            say(&format!("  {}", tr_pairs("cannot run it: {why}", lang, &[("why", &e.to_string())])));
+            false
+        }
+    }
+}
+
+/// Set up renv with knitr and rmarkdown; `None` without R.
+fn r_env(root: &Path, lang: &str) -> Option<bool> {
+    say("\n== R (renv)");
+    let Some(rscript) = which("Rscript") else {
+        say(&format!("  {}", tr("R is not installed, so this was skipped. octavo setup installs it", lang)));
+        return None;
+    };
+    let needs = R_NEEDS.map(|p| format!("\"{p}\"")).join(", ");
+    let text = format!("{R_REPOS}{R_FUNCTIONS_TAIL}{}", R_SCRIPT_TAIL.replace("@@NEEDS@@", &needs));
+    let shown = format!("Rscript <renv::init() / restore(), then {}>", R_NEEDS.join(", "));
+    let ok = call_r(&rscript, "octavo-env-", &text, root, &shown, lang);
+    if ok {
+        say(&format!(
+            "  {}",
+            tr(
+                "If renv::status() says \"out-of-sync\" only for packages the code does not use (MASS or boot, which come with R, or ones you stopped using), that is harmless: nothing is missing.",
+                lang,
+            )
+        ));
+    }
+    Some(ok)
+}
+
+fn env(config: Option<&Path>, lang: &str) -> Result<ExitCode, &'static str> {
+    let cfg = config::load(config).map_err(|_| "config::load refused")?;
+    if analysis_units(&cfg)?.is_empty() {
+        say(&tr_pairs(
+            "There is no analysis in this project, so there is nothing to set up. Add one with: {cmd}",
+            lang,
+            &[("cmd", "octavo new analysis <name>")],
+        ));
+        return Ok(ExitCode::SUCCESS);
+    }
+    // A project with Python analyses only does not need renv
+    let with_r = analysis_engines(&cfg)?.contains("r");
+    let mut results = vec![python_env(&cfg.root, lang)];
+    if with_r {
+        results.push(r_env(&cfg.root, lang));
+    }
+    if results.contains(&Some(false)) {
+        say(&format!("\n{}", tr("Something failed (see above). Fix it and run octavo env again.", lang)));
+        return Ok(ExitCode::from(1));
+    }
+    if results.iter().all(Option::is_none) {
+        let msg = if with_r {
+            "Neither uv nor R is installed. Run octavo setup first."
+        } else {
+            "uv is not installed. Run octavo setup first."
+        };
+        say(&format!("\n{}", tr(msg, lang)));
+        return Ok(ExitCode::from(1));
+    }
+    let msg = if with_r {
+        "The analysis environment is ready. Commit requirements.txt and renv.lock."
+    } else {
+        "The analysis environment is ready. Commit requirements.txt."
+    };
+    say(&format!("\n{}", tr(msg, lang)));
+    Ok(ExitCode::SUCCESS)
+}
+
+fn r_editor(lang: &str) -> Result<ExitCode, &'static str> {
+    let Some(rscript) = which("Rscript") else {
+        say(tr("R is not installed, so this was skipped. octavo setup installs it", lang));
+        return Ok(ExitCode::from(1));
+    };
+    // In the home folder: outside any renv project
+    let home = std::env::home_dir().ok_or("no home folder")?;
+    let ok = call_r(
+        &rscript,
+        "octavo-r-editor-",
+        &format!("{R_REPOS}{R_EDITOR_SCRIPT_TAIL}"),
+        &home,
+        "Rscript <install.packages(c(\"knitr\", \"rmarkdown\", \"languageserver\")) into R_LIBS_USER>",
+        lang,
+    );
+    say(tr(
+        if ok {
+            "knitr, rmarkdown and languageserver are in your own R library. In VS Code, add that library to the R extension's r.libPaths so renv projects find languageserver too."
+        } else {
+            "Could not install them (see above)."
+        },
+        lang,
+    ));
+    Ok(if ok { ExitCode::SUCCESS } else { ExitCode::from(1) })
+}
+
+/// `Err` only before anything ran, so that the command can be handed to Python.
+pub fn run(cmd: &Command) -> Result<ExitCode, &'static str> {
+    let lang = i18n::language();
+    match cmd {
+        Command::Env { config } => env(config.as_deref(), lang),
+        Command::REditor => r_editor(lang),
+    }
+}

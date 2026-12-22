@@ -244,8 +244,12 @@ export class Runs implements vscode.Disposable {
     async text(cwd: string, args: string[], title: string): Promise<number | null> {
         this.output.appendLine(`\n== ${title}`);
         this.output.show(true);
-        return vscode.window.withProgress(
+        const code = await vscode.window.withProgress(
             { location: vscode.ProgressLocation.Notification, title, cancellable: true },
             (_progress, token) => runStreaming(cwd, args, (text) => this.output.append(text), token));
+        if (code === NO_PYTHON_EXIT) {
+            void offerTool('octavo-kit', this.output, () => this.text(cwd, args, title));
+        }
+        return code;
     }
 }

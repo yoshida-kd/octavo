@@ -685,6 +685,12 @@ pub fn py_float_str(x: f64) -> String {
     }
 }
 
+/// Format an `f64` with a Python format specification (such as `"g"`, `".4f"`, `".0f"`).
+pub(crate) fn format_py_float(x: f64, spec: &str) -> Result<String, ()> {
+    let parsed = parse_format_spec(spec)?;
+    format_float(x, &parsed)
+}
+
 fn format_float(x: f64, spec: &FormatSpec) -> Result<String, ()> {
     if !matches!(
         spec.ty,

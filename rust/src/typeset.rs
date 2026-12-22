@@ -67,6 +67,9 @@ pub struct Request {
     /// Report where each manuscript line marked by `syncmarks::insert` went (`lines`).
     #[serde(default)]
     pub lines: bool,
+    /// With `lines`: the manuscript's headings (`syncmarks::headings`), to be given their places too.
+    #[serde(default)]
+    pub headings: Vec<(usize, String)>,
     /// Pages written to PDFs of their own (`typst compile --pages`), after `pdf`.
     #[serde(default)]
     pub exports: Vec<Export>,
@@ -294,7 +297,8 @@ impl Doc {
             }
             if req.lines {
                 let t = Instant::now();
-                let found = crate::syncmarks::positions(&*self, doc);
+                let mut found = crate::syncmarks::positions(&*self, doc);
+                crate::syncmarks::place_headings(doc, &req.headings, &mut found);
                 if std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some() {
                     eprintln!("octavo typeset times: lines {:.1} ms", t.elapsed().as_secs_f64() * 1000.0);
                 }
@@ -640,11 +644,19 @@ pub fn fonts() -> FontStore {
     store
 }
 
+/// Font family names visible to the built-in Typst, in `FontBook::families()` order.
+pub(crate) fn font_families() -> Vec<String> {
+    fonts()
+        .book()
+        .families()
+        .map(|(family, _)| family.to_string())
+        .collect()
+}
+
 /// `octavo typst-fonts`: the font families Typst sees, one per line, as `typst fonts` lists them
 /// (`octavo doctor` reads it when there is no Typst command).
 pub fn list_fonts() -> std::process::ExitCode {
-    let store = fonts();
-    for (family, _) in store.book().families() {
+    for family in font_families() {
         println!("{family}");
     }
     std::process::ExitCode::SUCCESS

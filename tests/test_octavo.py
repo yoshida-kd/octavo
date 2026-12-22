@@ -13,6 +13,7 @@ import ast
 import argparse
 import contextlib
 import difflib
+import gzip
 import hashlib
 import importlib.util
 import io
@@ -1315,6 +1316,27 @@ class RustKnownHashes(unittest.TestCase):
         rust = set(re.findall(r'"([0-9a-f]{64})"', (ROOT / 'rust' / 'src' / 'cli_json_known.rs')
                               .read_text(encoding='utf-8')))
         self.assertEqual(rust, python)
+
+
+class RustCp932Table(unittest.TestCase):
+    """The Rust octavo's copy of the Shift_JIS (cp932) two-byte characters is Python's.
+    To write it again: gzip.compress(RustCp932Table.table(), mtime=0)."""
+
+    @staticmethod
+    def table() -> bytes:
+        out = b''
+        for lead in (*range(0x81, 0xA0), *range(0xE0, 0xFD)):
+            for trail in (*range(0x40, 0x7F), *range(0x80, 0xFD)):
+                try:
+                    c = bytes([lead, trail]).decode('cp932')
+                except UnicodeDecodeError:
+                    c = '\0'
+                out += ord(c).to_bytes(2, 'little')
+        return out
+
+    def test_the_same_characters(self):
+        kept = gzip.decompress((ROOT / 'rust' / 'src' / 'cp932.bin.gz').read_bytes())
+        self.assertEqual(kept, self.table())
 
 
 class RustJapaneseMessages(unittest.TestCase):
@@ -4539,6 +4561,8 @@ class TypstExec(unittest.TestCase):
         from octavo import doctor
         cargo = (ROOT / 'rust' / 'Cargo.toml').read_text(encoding='utf-8')
         self.assertIn(f'typst = "={doctor.TYPST_IN_RUST}"', cargo)
+        self.assertIn(f'TYPST_IN_RUST: &str = "{doctor.TYPST_IN_RUST}"',
+                      (ROOT / 'rust' / 'src' / 'doctor.rs').read_text(encoding='utf-8'))
 
 
 class RustBuild(unittest.TestCase):
@@ -4787,7 +4811,7 @@ class PreviewLinePositions(unittest.TestCase):
                                        res['compiled'], '-'], capture_output=True, text=True,
                                       encoding='utf-8').stdout
                 # the line's first plain words (references and citations print otherwise)
-                plain = re.sub(r'@[\w:-]+|\[[^\]]*\]', ' ', re.sub(r'^\s*([-*+]|\d+[.)])\s+', '',
+                plain = re.sub(r'@[\w:-]+|\[[^\]]*\]', ' ', re.sub(r'^\s*([-*+]|\d+[.)]|#+)\s+', '',
                                                                    src[line - 1]))
                 self.assertIn(plain.split()[0], text, (rid, line, page))
             shown[rid] = Path(res['compiled']).read_bytes()
@@ -4868,6 +4892,776 @@ Last paragraph.
         start = max((e for e in info['lines'] if e[0] <= t), key=lambda e: e[0])
         self.assertEqual(self.MD.split('\n')[start[1] + (t - start[0]) - 1], 'Last paragraph.')
         self.assertNotIn('/*o:', '\n'.join(typ))
+
+
+class RustPlay(unittest.TestCase):
+    """For the classes below: the Python and the Rust CLI go through the same steps in a copy each, and
+    everything seen from outside must be equal. quarto, Rscript and uv are small stand-ins that write down
+    how they were called."""
+
+    QUARTO = r'''#!/bin/sh
+if [ "$1" = --version ]; then echo 9.9.9; exit 0; fi
+{ echo "quarto $*"; echo "cwd $(pwd)"; env | grep -E '^(OCTAVO_(ROOT|VALUES_DIR|FIGURE_DIR|TABLE_DIR|INPUT_.*)|QUARTO_PYTHON)=' | sort; } >> "$FAKE_LOG"
+src="$2"; stem=$(basename "$src" .qmd)
+if grep -q FAIL-ALWAYS "$src"; then i=0; while [ $i -lt 30 ]; do echo "line $i"; i=$((i+1)); done; echo "Error: broken $stem" >&2; exit 1; fi
+if grep -q FAIL-LIB "$src"; then echo "libglpk.so.40: cannot open shared object file" >&2; echo "libodd.so.1: cannot open shared object file" >&2; exit 1; fi
+if grep -q FAIL-PKG "$src" && [ ! -f "$OCTAVO_ROOT/pkg-installed" ]; then echo "there is no package called newpkg" >&2; exit 1; fi
+if grep -q WRITES-DERIVED "$src"; then mkdir -p "$OCTAVO_ROOT/data/derived"; echo "derived 2" > "$OCTAVO_ROOT/data/derived/x.csv"; fi
+if grep -q KEEPS "$src"; then mkdir -p "$(dirname "$src")/${stem}_cache"; fi
+n=1; if grep -q CHUNK-MOVES "$src"; then case "$*" in *" --cache"*) n=2;; esac; fi
+printf '{"%s_n": %s, "%s_x": 1.5}' "$stem" "$n" "$stem" > "$OCTAVO_VALUES_DIR/$stem.json"
+'''
+    RSCRIPT = r'''#!/bin/sh
+{ echo "Rscript in $(pwd)"; cat "$1"; } >> "$FAKE_LOG"
+if grep -Eq 'renv::restore|languageserver' "$1"; then echo "R at work"; exit ${FAKE_R_EXIT:-0}; fi
+if grep -q OCTAVO-MISSING: "$1"; then [ -n "$FAKE_R_BROKEN" ] || printf '\nOCTAVO-MISSING: %s \n' "$FAKE_R_MISSING"; exit 0; fi
+echo "R said this"; echo "and that" >&2
+[ -n "$FAKE_R_FAILED" ] || touch pkg-installed
+printf 'progress \rOCTAVO-INSTALLED: %s \nOCTAVO-FAILED: %s\n' "$FAKE_R_INSTALLED" "$FAKE_R_FAILED"
+'''
+    UV = r'''#!/bin/sh
+{ echo "uv $*"; echo "cwd $(pwd)"; env | grep '^VIRTUAL_ENV=' ; } >> "$FAKE_LOG"
+echo "uv at work"; [ "$1" != venv ] || mkdir -p "$2"; exit ${FAKE_UV_EXIT:-0}
+'''
+    QMD = '---\ntitle: "{stem}"\n---\n\nProse.\n\n```{{{lang}}}\nx <- 1  # {note}\n```\n'
+
+    def setUp(self):
+        if not shutil.which('cargo'):
+            self.skipTest('cargo が要る')
+        if os.name == 'nt':
+            self.skipTest('the stand-ins are shell scripts')
+        self.exe = RustBinary.binary()
+
+    def project(self, root: Path, qmds: dict, config: str = '', files: dict | None = None) -> None:
+        root.mkdir(parents=True)
+        (root / 'octavo.toml').write_text(
+            'lang = "en"\nanalysis = ["analysis/*.qmd"]\n' + config
+            + '\n[documents.docs]\nsrc = "docs/*/"\n', encoding='utf-8')
+        paper = {'docs/paper/paper.md': '---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n'}
+        for name, text in {**paper, **(files or {})}.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_bytes(text if isinstance(text, bytes) else text.encode('utf-8'))
+        for name, text in qmds.items():
+            stem = Path(name).stem
+            if not text.startswith('---'):
+                lang = 'python' if text.startswith('python ') else 'r'
+                text = self.QMD.format(stem=stem, lang=lang, note=text)
+            (root / 'analysis').mkdir(exist_ok=True)
+            (root / 'analysis' / name).write_text(text, encoding='utf-8')
+
+    def play(self, steps: list, lang: str = 'en', env: dict | None = None, tools=('quarto', 'Rscript'), **kw) -> None:
+        """Both CLIs go through the same steps (a list of arguments, or a function of the project's
+        folder) in a copy each; everything seen from outside must be equal."""
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        bin_ = d / 'bin'
+        bin_.mkdir()
+        # only these tools: whatever quarto / R this machine has must not be found
+        for name in ('sh', 'env', 'grep', 'sort', 'basename', 'dirname', 'cat', 'touch', 'mkdir', 'uname'):
+            os.symlink(shutil.which(name), bin_ / name)
+        for name, text in (('quarto', self.QUARTO), ('Rscript', self.RSCRIPT), ('uv', self.UV)):
+            if name in tools:
+                (bin_ / name).write_text(text, encoding='utf-8')
+                (bin_ / name).chmod(0o755)
+        fake = d / 'fake-python-cli'
+        fake.write_text('#!/bin/sh\necho "handed to python: $*" >&2\nexit 7\n', encoding='utf-8')
+        fake.chmod(0o755)
+        seen = {}
+        for mode in ('python', 'rust'):
+            root = d / mode / 'project'
+            self.project(root, **kw)
+            (d / 'home').mkdir(exist_ok=True)
+            log = d / f'{mode}.log'
+            log.write_text('', encoding='utf-8')
+            e = {k: v for k, v in os.environ.items() if k not in ('QUARTO_PYTHON', 'OCTAVO_RUST_WHY')}
+            e.update(PATH=str(bin_), OCTAVO_LANG=lang, FAKE_LOG=str(log), OCTAVO_RUST=str(self.exe),
+                     HOME=str(d / 'home'), OCTAVO_FONTS_FETCH='off', OCTAVO_RUST_WHY='1', **(env or {}))
+            if mode == 'python':
+                head = [sys.executable, str(ROOT / 'bin' / 'octavo')]
+            else:
+                head = [str(self.exe)]
+                e['OCTAVO_PYTHON_CLI'] = str(fake)        # a hand-off would show
+            mask = lambda s: re.sub(r'\(\d+\.\ds\)|（\d+\.\d 秒）', '(T s)', re.sub(
+                r'octavo-(missing|check|env|r-editor)-\w+', r'octavo-\1-X', re.sub(
+                    r'"rendered_at": \d+\.\d+', '"rendered_at": T', s.replace(str(root), '<root>'))))
+            out = []
+            for step in steps:
+                if callable(step):
+                    step(root)
+                    continue
+                r = subprocess.run(head + step, cwd=root, capture_output=True, text=True, encoding='utf-8', env=e)
+                out.append((step, r.returncode, mask(r.stdout), mask(r.stderr)))
+            files = {}
+            for p in sorted(root.rglob('*')):
+                rel = p.relative_to(root).as_posix()
+                if p.is_dir() or (rel.startswith('build/') and not (
+                        rel.startswith(self.SEE) and p.suffix in ('.typ', '.svg', '.pdf'))):
+                    continue
+                if p.suffix in ('.pdf', '.png', '.csv'):      # a PDF carries the time it was made
+                    files[rel] = pdf_words(p) if p.suffix == '.pdf' else p.read_bytes()
+                    continue
+                text = p.read_text(encoding='utf-8')
+                if p.name == '.analysis-stamp.json':
+                    # the times differ, but must be numbers in the same places
+                    text = re.sub(r'(_at|newest)": \d+\.\d+(e\d+)?', r'\1": T', text)
+                files[rel] = re.sub(r'"_taken": "\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d"', '"_taken": T', mask(text))
+            seen[mode] = (out, mask(log.read_text(encoding='utf-8')), files)
+        for a, b in zip(seen['python'][0], seen['rust'][0]):
+            self.assertEqual(b, a)
+        self.assertEqual(seen['rust'][1], seen['python'][1])          # how quarto and R were called
+        self.assertEqual(seen['rust'][2], seen['python'][2])          # what was written
+        self.last = seen['python']
+
+    @staticmethod
+    def edit(name: str, text: str = '\nMore prose.\n', later: float = 5):
+        def step(root: Path):
+            p = root / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text((p.read_text(encoding='utf-8') if p.exists() else '') + text, encoding='utf-8')
+            os.utime(p, (time.time() + later, time.time() + later))
+        return step
+
+    @staticmethod
+    def touch(name: str):
+        return lambda root: os.utime(root / name, (time.time() + 5, time.time() + 5))
+
+    RUN = ['analysis', 'run']
+    SEE = ('\0',)          # folders under build/ whose files are compared too
+
+
+class RustAnalysis(RustPlay):
+    """`octavo analysis run|mark-fresh|prose|missing|install`, `octavo env` and a build with a stale
+    analysis, answered by the Rust octavo itself: the same words, calls and records as Python's."""
+
+    def test_run_what_is_stale(self):
+        for lang in ('en', 'ja'):
+            self.play([self.RUN, self.RUN, ['analysis', '--json'], self.touch('analysis/a.qmd'), self.RUN,
+                       self.edit('analysis/a.qmd'), self.RUN, [*self.RUN, '--force'], [*self.RUN, 'b'],
+                       [*self.RUN, 'analysis/a.qmd', 'b.qmd'], [*self.RUN, 'nothing']],
+                      lang, qmds={'a.qmd': 'one', 'b.qmd': 'python two'})
+            self.assertIn('analysis/a.qmd', self.last[1])
+
+    def test_a_failure(self):
+        for lang in ('en', 'ja'):
+            self.play([self.RUN, self.RUN], lang,
+                      qmds={'a.qmd': 'FAIL-ALWAYS', 'b.qmd': 'fine', 'c.qmd': 'python FAIL-LIB'})
+            self.assertEqual(self.last[0][0][1], 1)
+
+    def test_r_packages_are_installed_and_it_runs_again(self):
+        renv = {'renv/activate.R': '# renv\n'}
+        for lang in ('en', 'ja'):
+            self.play([self.RUN], lang, {'FAKE_R_INSTALLED': 'newpkg other'}, qmds={'a.qmd': 'FAIL-PKG'}, files=renv)
+            self.play([self.RUN], lang, {'FAKE_R_FAILED': 'newpkg'}, qmds={'a.qmd': 'FAIL-PKG'}, files=renv)
+            self.play([self.RUN], lang, qmds={'a.qmd': 'FAIL-PKG'}, files=renv)                # nothing was missing
+            self.play([self.RUN], lang, qmds={'a.qmd': 'FAIL-PKG'})                            # no renv
+            self.play([self.RUN], lang, qmds={'a.qmd': 'FAIL-PKG'}, files=renv, tools=('quarto',))   # no R
+
+    def test_missing_and_install(self):
+        renv = {'renv/activate.R': '# renv\n'}
+        q = 'analysis/a.qmd'
+        steps = [['analysis', 'missing', q, '--json'], ['analysis', 'missing', q], ['analysis', 'install', q, '--json'],
+                 ['analysis', 'install', q, 'analysis/b.qmd'], ['analysis', 'missing'], ['analysis', 'install']]
+        two = {'a.qmd': 'one', 'b.qmd': 'two'}
+        for lang in ('en', 'ja'):
+            for env in ({'FAKE_R_MISSING': 'p1 p2', 'FAKE_R_INSTALLED': 'p1', 'FAKE_R_FAILED': 'p2'},
+                        {'FAKE_R_MISSING': '', 'FAKE_R_INSTALLED': 'p1 p2'}, {'FAKE_R_BROKEN': '1'}):
+                self.play(steps, lang, env, qmds=two, files=renv)
+            self.play(steps, lang, qmds=two)                                   # no renv
+            self.play(steps, lang, qmds=two, files=renv, tools=('quarto',))    # no R
+
+    def test_deps_manual_and_the_order(self):
+        # the first writes what the second reads; own settings in the .qmd; the config's options
+        qmds = {'a.qmd': 'WRITES-DERIVED',
+                'b.qmd': '---\ntitle: b\noctavo:\n  deps: ["data/derived/*", "data/none.csv"]\n---\n\n```{r}\n1\n```\n',
+                'm.qmd': '---\ntitle: m\noctavo:\n  manual: true\n---\n\n```{r}\n1\n```\n'}
+        self.play([self.RUN, self.edit('data/raw/r.csv', 'x\n'), self.RUN, ['build', '--json', '--offline'],
+                   ['analysis', 'mark-fresh', 'm'], ['analysis', '--json'], ['analysis', 'mark-fresh'],
+                   ['analysis', 'mark-fresh', 'zzz']],
+                  qmds=qmds, config='analysis_to = "html"\nanalysis_args = ["--quiet", "-P", "n:3"]\n'
+                                    'analysis_deps = ["data/raw/*"]\n',
+                  files={'data/raw/r.csv': 'r\n', 'data/derived/x.csv': 'derived 1\n'})
+
+    def test_the_environment_quarto_gets(self):
+        self.play([self.RUN], qmds={'a.qmd': 'python one'}, config='[inputs]\nprep = "other"\n',
+                  files={'.venv/bin/python': '#!/bin/sh\nexit 1\n', 'other/x.csv': '1\n'})
+        self.assertIn('QUARTO_PYTHON=<root>/.venv/bin/python', self.last[1])
+        self.assertIn('OCTAVO_INPUT_PREP=<root>/other', self.last[1])
+
+    def test_prose(self):
+        keep, prose = [*self.RUN, '--keep-cache'], ['analysis', 'prose', 'analysis/a.qmd', '--json']
+        for lang in ('en', 'ja'):
+            self.play([prose, self.RUN, prose, self.edit('analysis/a.qmd'), prose, keep, prose,
+                       self.edit('analysis/a.qmd'), prose, prose, ['analysis', '--json'],
+                       self.edit('analysis/a.qmd', '\nInline `r x` code.\n'), prose, ['analysis', 'prose', 'a'],
+                       ['analysis', 'prose'], ['analysis', 'prose', 'zzz', '--json']],
+                      lang, qmds={'a.qmd': 'KEEPS'})
+            self.play([keep, self.edit('analysis/a.qmd'), prose], lang, qmds={'a.qmd': 'KEEPS CHUNK-MOVES'})
+            self.play([keep, self.edit('analysis/a.qmd'), prose], lang,
+                      qmds={'a.qmd': '---\ntitle: a\n---\n\n```{r}\n#| cache: false\n1  # KEEPS\n```\n'})
+            self.play([keep], lang, qmds={'a.qmd': 'python KEEPS'})             # no jupyter-cache
+
+    def test_without_quarto_and_without_an_analysis(self):
+        for lang in ('en', 'ja'):
+            self.play([self.RUN, ['build', '--json', '--offline']], lang, tools=(), qmds={'a.qmd': 'one', 'b.qmd': 'two'},
+                      files={'assets/values/a.json': '{"a_n": 1}'})
+            self.play([self.RUN, ['analysis', 'mark-fresh', 'a']], lang, qmds={})
+
+    def test_a_build_runs_the_stale_analysis_first(self):
+        for lang in ('en', 'ja'):
+            self.play([['build', '--json', '--offline'], ['build', '--json', '--offline'], self.edit('analysis/a.qmd'),
+                       ['build', '--json', '--offline', '--force-analysis']], lang, qmds={'a.qmd': 'one'})
+            self.assertEqual(self.last[1].count('quarto render'), 2)
+            self.play([['build', '--json', '--offline'], ['build', '--json', '--offline', '--no-analysis']], lang,
+                      qmds={'a.qmd': 'FAIL-ALWAYS'}, files={'assets/values/a.json': '{"a_n": 1}'})
+            self.assertEqual(self.last[0][0][1], 1)
+
+    def test_a_build_handed_over_after_the_analysis_does_not_run_it_again(self):
+        # math macros need pandoc's whole conversion: the Rust octavo finds that out only after the
+        # analysis ran, and passes the build on without the analysis
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        root = d / 'project'
+        self.project(root, {'a.qmd': 'one', 'm.qmd': '---\ntitle: m\noctavo:\n  manual: true\n---\n'},
+                     files={'docs/paper/paper.md': '---\ntitle: P\noutputs: [pdf]\n---\n\n<div>x</div>\n\n'
+                                                   '\\newcommand{\\E}{\\mathbb{E}}\n\n$\\E x$\n'})
+        (d / 'quarto').write_text(self.QUARTO, encoding='utf-8')
+        (d / 'python-cli').write_text('#!/bin/sh\necho "handed: $*"\n', encoding='utf-8')
+        for name in ('quarto', 'python-cli'):
+            (d / name).chmod(0o755)
+        env = dict(os.environ, PATH=f'{d}{os.pathsep}{os.environ["PATH"]}', FAKE_LOG=str(d / 'log'),
+                   OCTAVO_PYTHON_CLI=str(d / 'python-cli'), OCTAVO_FONTS_FETCH='off')
+        r = subprocess.run([str(self.exe), 'build', '--json', '--force-analysis', '--offline'], cwd=root,
+                           capture_output=True, text=True, encoding='utf-8', env=env)
+        self.assertEqual(r.stdout, 'handed: build --json --offline --no-analysis\n', r.stderr)
+        self.assertEqual((d / 'log').read_text(encoding='utf-8').count('quarto render'), 1)
+
+    @unittest.skipIf(hasattr(os, 'geteuid') and os.geteuid() == 0, 'root may write anywhere')
+    def test_a_record_that_cannot_be_written_is_a_failure(self):
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        root = d / 'project'
+        self.project(root, {'a.qmd': 'one'}, files={'assets/values/.analysis-stamp.json': '{}'})
+        (root / 'assets/values/.analysis-stamp.json').chmod(0o444)
+        r = subprocess.run([str(self.exe), 'analysis', 'mark-fresh', 'a'], cwd=root, capture_output=True, text=True,
+                           encoding='utf-8')
+        self.assertEqual(r.returncode, 1)
+        self.assertIn('.analysis-stamp.json', r.stderr)
+
+    def test_the_environment(self):
+        env, both = ['env'], ('uv', 'Rscript')
+        req = {'requirements.txt': '# a comment\n\npandas==2.3.1\n'}
+        for lang in ('en', 'ja'):
+            self.play([env, env], lang, tools=both, qmds={'a.qmd': 'one'}, files={'requirements.txt': '# none\n'})
+            self.assertIn('renv::init(', self.last[1])
+            self.play([env], lang, tools=both, qmds={'a.qmd': 'one', 'b.qmd': 'python two'}, files=req)
+            self.play([env], lang, tools=both, qmds={'b.qmd': 'python two'}, files=req)       # no renv
+            self.assertNotIn('Rscript', self.last[1])
+            for only in (('uv',), ('Rscript',), ()):
+                self.play([env], lang, tools=only, qmds={'a.qmd': 'one'}, files=req)
+            self.play([env], lang, tools=(), qmds={'b.qmd': 'python two'})
+            self.play([env], lang, {'FAKE_UV_EXIT': '3'}, both, qmds={'a.qmd': 'one'})
+            self.play([env], lang, {'FAKE_R_EXIT': '1'}, both, qmds={'a.qmd': 'one'})
+            self.play([env], lang, tools=both, qmds={})
+
+    def test_the_r_library_of_the_editor(self):
+        for lang in ('en', 'ja'):
+            for env in ({}, {'FAKE_R_EXIT': '1'}):
+                self.play([['setup', '--r-editor']], lang, env, qmds={})
+            self.play([['setup', '--r-editor']], lang, qmds={}, tools=())
+
+    def test_values_are_kept_as_the_previous_ones(self):
+        self.play([self.RUN, self.edit('assets/values/z.json', '{"z": 1523.0, "名": "字", "n": 1523, "e": 1e-7}'),
+                   self.edit('analysis/a.qmd'), self.RUN], qmds={'a.qmd': 'one'})
+
+
+def pdf_words(p: Path) -> str:
+    return subprocess.run([shutil.which('pdftotext'), '-enc', 'UTF-8', str(p), '-'], capture_output=True, text=True,
+                          encoding='utf-8').stdout
+
+
+class RustFiguresAndTables(RustPlay):
+    """figures/*.typ and tables/*.csv made again by the Rust octavo itself, in a build and in the preview:
+    the same files and words as Python's."""
+
+    BUILD = ['build', '--json', '--offline', '--no-analysis']
+    PAPER = """---
+title: Paper
+outputs: [pdf]
+---
+
+# Intro
+
+![A figure](../../assets/figures/dag.png){#fig-dag}
+
+See @fig-dag and @tbl-one.
+
+: A table {#tbl-one}
+"""
+    DAG = '#import "/figures/_parts.typ": node\n#set page(width: auto, height: auto, margin: 5pt)\n#node[X] 因果\n'
+    PARTS = '#let node(x) = box(stroke: 1pt, inset: 4pt, x)\n'
+    ONE = 'name,n\nalpha,1\nbeta,"2,000"\n'
+
+    def setUp(self):
+        super().setUp()
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext が要る')
+
+    def files(self, **more) -> dict:
+        return {'docs/paper/paper.md': self.PAPER, 'figures/dag.typ': self.DAG, 'figures/_parts.typ': self.PARTS,
+                'tables/one.csv': self.ONE, **more}
+
+    def test_made_when_missing_or_old(self):
+        for lang in ('en', 'ja'):
+            self.play([self.BUILD, self.BUILD, self.edit('figures/_parts.typ', '#let more = 1\n'), self.BUILD,
+                       self.edit('tables/one.csv', 'gamma,3\n', 9), self.BUILD, self.edit('figures/dag.typ', '\nY\n', 12),
+                       self.BUILD], lang, qmds={}, files=self.files())
+            self.assertEqual([x[1] for x in self.last[0]], [0] * 5)
+            self.assertIn('assets/figures/dag.png', self.last[2])
+            self.assertIn('gamma', self.last[2]['assets/tables/one.tex'])
+            self.assertIn('Y', self.last[2]['assets/figures/dag.pdf'])
+
+    def test_a_figure_that_fails(self):
+        for lang in ('en', 'ja'):
+            self.play([self.BUILD, self.edit('figures/dag.typ', '\n#nonesuch\n'), self.BUILD], lang, qmds={},
+                      files=self.files(**{'figures/a.typ': 'fine\n', 'figures/.hidden.typ': '#no\n'}))
+            self.assertEqual([x[1] for x in self.last[0]], [0, 1])
+
+    def test_a_figure_reads_the_values_of_the_analysis(self):
+        self.play([['build', '--json', '--offline']], qmds={'a.qmd': 'one'}, files=self.files(
+            **{'figures/v.typ': '#json("/assets/values/a.json").a_x\n'}))
+        self.assertIn('1.5', self.last[2]['assets/figures/v.pdf'])
+
+    def test_a_table_of_the_analysis_with_the_same_name(self):
+        theirs = {'assets/tables/one.typ': '// ov_table\n#table()\n'}
+        for lang in ('en', 'ja'):
+            self.play([self.BUILD], lang, qmds={}, files=self.files(**theirs))
+            self.assertEqual(self.last[0][0][1], 1)
+            self.play([self.BUILD], lang, qmds={}, files=self.files(**{'assets/tables/one.typ': '// octavo:placeholder\n'}))
+            self.assertEqual(self.last[0][0][1], 0)
+
+    def test_every_kind_of_table(self):
+        wide = '長い文章の列は幅を広げて折り返しにする比較表のため'
+        tables = {
+            'merged': 'Model,OLS,,IV,\nVar,b,se,b,se\nx,1.0,(0.1),2.0**,[0.2]\ny,-3,–,4%,"1,234.5"\n',
+            'pulled': 'Name,Group,\n,a,b\nx,1,2\n',
+            'two-rows': 'A,B,\n1,2,3\n',
+            'long': f'item,text\nx,"{wide}"\ny,"two\nlines, and quotes "" here @cite *bold* #hash"\n',
+            'edge30': 'a,b\n' + 'x' * 30 + ',' + 'x' * 31 + '\n' + 'あ' * 15 + ',' + 'あ' * 15 + 'ｱ\n',
+            'widths': 'a,b,c,d\n' + ','.join(('α' * 31, '①' * 16, '😀' * 16, 'é' * 16)) + '\n',
+            'escapes': 'a\\b,c&d%e$f#g_h{i}j~k^l\n"[x](y)<z>",`c` | d\n',
+            'numbers': 'n,m,o,p,q\n1e-5,+2,−3,12abc,5 %\n"(1,000)",.5,–4,1†,\n[0.1]*,0,３,x,.\n',
+            'ragged': 'a,b,c,,\n1\n2,3\n\n4,5,6,,\n,,,,\n\n',
+            'one-cell': 'only\n', 'spaces': '  a , b \n 1 ,　2　\n',
+            'crlf': 'a,b\r\n1,2\r\n', 'quoted': '"a""b","c\r\nd"\n"1"x,2"y"\n',
+        }
+        files = {f'tables/{k}.csv': v.encode('utf-8') for k, v in tables.items()}
+        files['tables/bom.csv'] = '\ufeff名前,数\n甲,1\n'.encode('utf-8')
+        files['tables/sjis.csv'] = '名前,数,記号\n表計算ソ,1,①～−∥\n髙﨑,2,纊\n'.encode('cp932', 'replace')
+        files['tables/日本語.csv'] = 'a\n1\n'
+        files['tables/_skip.csv'] = b'\xff\xfe'
+        for lang in ('en', 'ja'):
+            self.play([self.BUILD], lang, qmds={}, files=self.files(**files))
+            self.assertEqual(self.last[0][0][1], 0, self.last[0])
+            self.assertIn('assets/tables/日本語.md', self.last[2])
+
+    def test_a_table_that_cannot_be_read(self):
+        for lang in ('en', 'ja'):
+            for bad in (b'', b'\n\n , \n', b'a,b\n\x81\x00\xff,\xa0\n', b'a,b\rc,d\r', b'a,"b\n1,2\n'):
+                self.play([self.BUILD], lang, qmds={}, files=self.files(**{'tables/bad.csv': bad}))
+
+    def test_the_preview_makes_them_too(self):
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        fake = d / 'python-cli'
+        fake.write_text('#!/bin/sh\nexit 7\n', encoding='utf-8')
+        fake.chmod(0o755)
+        got = {}
+        for mode in ('python', 'rust'):
+            root = d / mode
+            self.project(root, {}, files=self.files())
+            env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off', OCTAVO_RUST=str(self.exe))
+            if mode == 'python':
+                env['OCTAVO_PREVIEW_PYTHON'] = '1'
+                argv = [sys.executable, str(ROOT / 'bin' / 'octavo'), 'preview-server']
+            else:
+                env['OCTAVO_PYTHON_CLI'] = str(fake)
+                argv = [str(self.exe), 'preview-server']
+            proc = subprocess.Popen(argv, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL, text=True, encoding='utf-8', env=env)
+            self.addCleanup(proc.stdout.close)
+            self.addCleanup(proc.stdin.close)
+            self.addCleanup(proc.kill)
+
+            def ask(i):
+                proc.stdin.write(json.dumps({'id': i, 'doc': 'paper', 'to': 'typst'}) + '\n')
+                proc.stdin.flush()
+                while True:
+                    line = proc.stdout.readline()
+                    self.assertTrue(line, f'{mode}: the server ended')
+                    a = json.loads(line)
+                    if a.get('id') == i and a.get('event') is None:
+                        return a
+
+            answers = [ask(1)]
+            words = pdf_words(Path(answers[0]['results'][0]['compiled']))
+            self.edit('tables/one.csv', 'gamma,3\n')(root)
+            answers.append(ask(2))
+            words2 = pdf_words(Path(answers[1]['results'][0]['compiled']))
+            self.edit('figures/dag.typ', '\n#nonesuch\n', 9)(root)
+            answers.append(ask(3))
+            proc.stdin.write('{"quit": true}\n')
+            proc.stdin.flush()
+            self.assertEqual(proc.wait(20), 0)
+            got[mode] = ([(a.get('ok'), a.get('error', '').replace(str(root), '<root>')) for a in answers], words, words2)
+        self.assertEqual(got['rust'], got['python'])
+        self.assertEqual([a[0] for a in got['rust'][0]], [True, True, False])
+        self.assertIn('gamma', got['rust'][2])
+
+
+class RustPoster(RustPlay):
+    """Posters (outputs: [poster]) built by the Rust octavo itself, in `build --json` and the preview: the same
+    .typ, QR code, report and PDF as Python's."""
+
+    SEE = ('build/poster/',)
+    BUILD = ['build', '--json', '--compile', '--offline']
+    HEAD = '---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\n{more}---\n\n'
+    BIB = '@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n'
+    SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="9" height="9"/></svg>\n'
+
+    def poster(self, body: str, more: str = '', config: str = '', steps=(), lang: str = 'en', files=None) -> list:
+        """The steps' results after a first build (Python's, equal to Rust's)."""
+        self.play([self.BUILD, *steps], lang, qmds={}, config='bib_file = "l.bib"\n' + config, files={
+            'docs/paper/paper.md': self.HEAD.replace('{more}', more) + body, 'l.bib': self.BIB,
+            'docs/paper/logo.svg': self.SVG, 'figures/dag.typ': 'A drawing\n', 'tables/one.csv': 'n,v\na,1\n',
+            **(files or {})})
+        return self.last[0]
+
+    def setUp(self):
+        super().setUp()
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext が要る')
+
+    BODY = """# Question {#sec-q}
+
+Why @fig-dag and @tbl-one, see @sec-r [@a2020].
+
+# Data and method
+
+- one
+- two
+
+$$ y = x^2 $$ {#eq-m}
+
+![A figure](../../assets/figures/dag.png){#fig-dag}
+
+# Results {#sec-r span=2}
+
+: A table {#tbl-one}
+
+::: {.theorem #thm-a}
+Text.
+:::
+
+```python
+# not a cell
+x = 1
+```
+
+# Last {cell="2,3"}
+
+**Bold** and `code` @eq-m.
+"""
+
+    def test_a_whole_poster(self):
+        for lang in ('en', 'ja'):
+            out = self.poster(self.BODY, 'subtitle: S\naffiliation: U\nevent: E\ndate: 2026-10-02\nlogo: logo.svg\n'
+                              'qr: https://example.org/a?b=c&d=日本\nqr_label: More\nposter_rows: [1, 2, 1]\n',
+                              steps=[self.BUILD], lang=lang)
+            self.assertEqual([x[1] for x in out], [0, 0], out)
+            self.assertIn('build/poster/paper-qr.svg', self.last[2])
+            self.assertIn('Results', self.last[2]['build/poster/paper.pdf'])
+
+    def test_settings(self):
+        for more, config in (('poster_size: a1\nposter_orientation: landscape\nposter_grid: 3x2\n', ''),
+                             ('', 'poster_size = "594.5 x 420 mm"\nposter_grid = [1, 2]\nposter_rows = "1, 2.5fr"\n'),
+                             ('poster_size: 40x30in\nlang: ja\n', 'slides_accent = "none"\nposter_font = "Noto Sans CJK JP"\n'),
+                             ('logos: [logo.svg, logo.svg]\ninstitute: [A, B]\n', 'crossref_numbering = "section"\n'),
+                             ('poster_select: marked\n', ''), ('nocite: "@a2020"\n', 'reference_section_title = "Refs"\n')):
+            body = '# One\n\ntext\n\n# Two {.on-poster}\n\n[in]{.poster-only} [out]{.slides-only}\n'
+            self.assertEqual(self.poster(body, more, config)[0][1], 0, (more, config, self.last[0]))
+
+    def test_the_cells(self):
+        for body in ('Before any heading.\n\n# A\n\nx\n', '# A\n\n# B {rows=2}\n\nx\n\n# C\n\n# D {span=2}\n', '<!-- only a comment -->\n\n# A\n',
+                     '## A\n\n### sub\n\nx\n\n## B {cell="1x3" span=2}\n', 'no heading\n', '# A {.unnumbered}\n\n# "Q" \\\\ b\n',
+                     '\n'.join(f'- a long item number {i} with words' for i in range(150)) + '\n',
+                     '# Long\n\n' + '\n'.join(f'- a long item number {i} with words' for i in range(150)) + '\n'):
+            for lang in ('en', 'ja'):
+                self.poster(body, lang=lang)
+        self.assertRegex(self.last[0][0][2], 'mm')              # the last one runs over, and that is said
+
+    def test_cells_without_room(self):
+        for body in ('# A {span=3}\n', '# A {cell="1,1"}\n\n# B {cell="1,1"}\n', '# A {cell="3,1"}\n',
+                     ''.join(f'# C{i}\n\nx\n\n' for i in range(7)), '# A {rows=3 span=2}\n\n# B\n'):
+            for lang in ('en', 'ja'):
+                self.assertEqual(self.poster(body, lang=lang)[0][1], 1, body)
+
+    def test_with_other_outputs_and_anonymous(self):
+        self.poster(self.BODY, 'qr: https://example.org\n', steps=[
+            [*self.BUILD, '--to', 'poster'], [*self.BUILD, '--to', 'typst-poster', '--anonymous'], [*self.BUILD, '--no-citations'],
+            self.edit('docs/paper/paper.md', '\n@nosuch and @fig-none\n'), self.BUILD],
+            files={'docs/two/two.md': '---\ntitle: Two\noutputs: [pdf, slides, poster]\n---\n\n# A\n\n## a\n\nx\n\n# B\n'})
+
+    def test_a_typst_error(self):
+        out = self.poster('# A\n\n```{=typst}\n#nonesuch\n```\n')
+        self.assertEqual(out[0][1], 1)
+
+    def test_qr_codes(self):
+        for url in ('a', 'HTTPS://EXAMPLE.ORG', 'https://example.org/' + 'x' * 100, 'https://例え.jp/' + '長' * 40,
+                    '12345678901234567890', 'https://example.org/?' + 'q=1&' * 60):
+            self.poster('# A\n', f'qr: "{url}"\n')
+
+    def test_the_preview(self):
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        got = {}
+        for mode in ('python', 'rust'):
+            root = d / mode
+            self.project(root, {}, 'bib_file = "l.bib"\n', files={
+                'docs/paper/paper.md': self.HEAD.replace('{more}', '') + self.BODY, 'l.bib': self.BIB,
+                'figures/dag.typ': 'A drawing\n', 'tables/one.csv': 'n,v\na,1\n'})
+            env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off', OCTAVO_RUST=str(self.exe))
+            argv = [sys.executable, str(ROOT / 'bin' / 'octavo'), 'preview-server']
+            if mode == 'python':
+                env['OCTAVO_PREVIEW_PYTHON'] = '1'
+            else:
+                argv, env['OCTAVO_PYTHON_CLI'] = [str(self.exe), 'preview-server'], shutil.which('false')
+            ask = json.dumps({'id': 1, 'doc': 'paper', 'to': 'typst-poster'}) + '\n{"quit": true}\n'
+            r = subprocess.run(argv, input=ask, cwd=root, env=env, capture_output=True, text=True, encoding='utf-8',
+                               timeout=120)
+            a = next(x for x in map(json.loads, r.stdout.splitlines()) if x.get('id') == 1 and 'results' in x)
+            self.assertTrue(a['ok'], a)
+            got[mode] = pdf_words(Path(a['results'][0]['compiled']))
+        self.assertEqual(got['rust'], got['python'])
+
+
+class RustDoctor(unittest.TestCase):
+    """`octavo doctor` and `doctor --json` from the Rust octavo (asked by the extension where there is no Python
+    octavo): the same findings and words as Python's, for the same stand-in tools. It leaves out what is about
+    the Python octavo itself (the `python` line, a clone's folder), and says so with "native": true."""
+
+    RSCRIPT = r'''#!/bin/sh
+case "$*" in
+  *--version*) echo "Rscript (R) version 4.6.2 (2026-10-31)";;
+  *OCTAVO-REPOS*) printf "OCTAVO-REPOS: %s \n" "${FAKE_REPOS:-@CRAN@}";;
+  *normalizePath*) [ -n "$FAKE_NO_EDITOR" ] || printf "%s\n/home/u/R/lib\n%s" "${FAKE_KNITR:-TRUE}" "${FAKE_LS:-TRUE}";;
+  *NeedsCompilation*) printf "$FAKE_STALE";;
+  *renv*) echo "noise"; printf "%s" "${FAKE_RENV:-TRUE}";;
+esac
+'''
+    TOOLS = {
+        'pandoc': 'echo "pandoc ${FAKE_PANDOC:-3.11}"', 'typst': 'case "$1" in fonts) printf "Noto Sans CJK JP\\nInter\\n$FAKE_FONTS";; '
+        '*) echo "typst ${FAKE_TYPST:-0.15.1} (abc)";; esac', 'lualatex': 'echo "This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)"; echo more',
+        'latexmk': ':', 'biber': ':', 'git': ':', 'quarto': 'echo 1.10.18', 'uv': 'echo "uv 0.12.18 (x86_64)"', 'refolio': ':',
+        'fc-list': 'printf "Noto Sans CJK JP,x\\nIPAGothic\\n\\nBIZ UDGothic\\nA\\nB\\n"', 'Rscript': None,
+        'kpsewhich': 'case "$1" in $FAKE_NO_TEX) exit 1;; *) echo "/tex/$1";; esac',
+        'ldconfig': 'printf "\\tlibc.so.6 (libc6) => /lib\\n${FAKE_LIB-\\tlibglpk.so.40 (libc6) => /lib}\\n"',
+    }
+
+    def setUp(self):
+        if not shutil.which('cargo'):
+            self.skipTest('cargo が要る')
+        if not sys.platform.startswith('linux'):
+            self.skipTest('the stand-ins are shell scripts, for Linux')
+        self.exe = RustBinary.binary()
+
+    def both(self, tools=tuple(TOOLS), env=None, lang='en', shared: str | None = None, mode: int = 0o600) -> dict:
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        (d / 'bin').mkdir()
+        (d / 'home').mkdir()
+        for name in ('sh', 'printf', 'echo'):
+            if shutil.which(name):
+                os.symlink(shutil.which(name), d / 'bin' / name)
+        for name in tools:
+            f = d / 'bin' / name
+            f.write_text(self.RSCRIPT if name == 'Rscript' else f'#!/bin/sh\n{self.TOOLS[name]}\n', encoding='utf-8')
+            f.chmod(0o755)
+        if 'ldconfig' not in tools:                      # else the machine's own in /sbin would be asked
+            (d / 'bin' / 'ldconfig').write_text('#!/bin/sh\nexit 1\n', encoding='utf-8')
+            (d / 'bin' / 'ldconfig').chmod(0o755)
+        cfg = d / 'shared.env'
+        if shared is not None:
+            cfg.write_text(shared, encoding='utf-8')
+            cfg.chmod(mode)
+        e = {'PATH': str(d / 'bin'), 'HOME': str(d / 'home'), 'OCTAVO_LANG': lang, 'OCTAVO_RUST': str(self.exe),
+             'REFOLIO_CONFIG': str(cfg), 'OCTAVO_FONTS_FETCH': 'off', 'OCTAVO_PYTHON_CLI': shutil.which('false'),
+             'LANG': 'en_US.UTF-8', **(env or {})}
+        seen = {}
+        for who, argv in (('python', [sys.executable, str(ROOT / 'bin' / 'octavo')]), ('rust', [str(self.exe)])):
+            j = subprocess.run([*argv, 'doctor', '--json'], cwd=d, env=e, capture_output=True, text=True, encoding='utf-8')
+            r = subprocess.run([*argv, 'doctor'], cwd=d, env=e, capture_output=True, text=True, encoding='utf-8')
+            self.assertEqual(j.returncode, 0, who + j.stderr)
+            data = json.loads(j.stdout)
+            self.assertEqual(data.pop('version'), octavo.__version__)
+            self.assertEqual(data.pop('native', False), who == 'rust')
+            clone = data.pop('clone')
+            self.assertEqual(clone, None if who == 'rust' else str(ROOT))
+            self.assertEqual('python' in data['tools'], who == 'python')
+            data['tools'].pop('python', None)
+            data['tools']['csl'] = None                   # a clone keeps its styles in its own folder
+            text = [x for x in r.stdout.splitlines() if not re.match(r'\[.*?\] (Python|CSL cache|CSL のキャッシュ) ', x)]
+            seen[who] = (data, list(data['tools']), r.returncode, text, j.stderr, r.stderr)
+        for got, want in zip(seen['rust'], seen['python']):
+            self.assertEqual(got, want)
+        return seen['rust']
+
+    def test_everything_there(self):
+        for lang in ('en', 'ja'):
+            data, _, code, *_ = self.both(lang=lang)
+            self.assertEqual((data['ready'], code), (True, 0))
+
+    def test_nothing_there(self):
+        for lang in ('en', 'ja'):
+            data, *_ = self.both(tools=(), lang=lang)
+            self.assertFalse(data['analysis']['uv'])
+            self.assertIsNone(data['r_editor'])
+
+    def test_one_tool_missing_or_old(self):
+        for name in self.TOOLS:
+            self.both(tools=[x for x in self.TOOLS if x != name], lang='ja')
+        for env in ({'FAKE_PANDOC': '2.9.2'}, {'FAKE_PANDOC': '2.17'}, {'FAKE_TYPST': '0.13.1'}, {'FAKE_RENV': 'FALSE'},
+                    {'FAKE_FONTS': 'BIZ UDMincho\\nBIZ UDGothic\\nLibertinus Serif\\n'}, {'FAKE_NO_TEX': '*.cls'},
+                    {'FAKE_NO_TEX': 'beamer*'}, {'FAKE_LIB': ''}, {'FAKE_NO_EDITOR': '1'},
+                    {'FAKE_KNITR': 'FALSE', 'FAKE_LS': 'FALSE'}, {'FAKE_REPOS': 'https://cloud.r-project.org'},
+                    {'FAKE_REPOS': 'https://packagemanager.posit.co/cran/latest'},
+                    {'FAKE_STALE': '/usr/lib/R/library\\t2\\t4.4,4.5\\tFALSE\\n/usr/local/lib/R/site-library\\t1\\t4.5\\tFALSE\\n'
+                                   '/home/u/R\\t3\\t4.3\\tTRUE\\nnoise\\n'}):
+            for lang in ('en', 'ja'):
+                self.both(env=env, lang=lang)
+
+    def test_the_shared_settings_and_the_language(self):
+        text = 'ZOTERO_API_KEY=secret-value\nZOTERO_USER_ID=12\nAI_URL=http://localhost:1\nAI_MODEL=\n# x\n'
+        for mode in (0o600, 0o644):
+            for lang in ('en', 'ja'):
+                data, _, _, out, *_ = self.both(shared=text, mode=mode, lang=lang)
+                self.assertNotIn('secret-value', json.dumps(data) + '\n'.join(out))
+        self.both(shared=text, env={'OCTAVO_AI_URL': 'http://x', 'ZOTERO_API_KEY': 'k'})
+        for env in ({'OCTAVO_LANG': '', 'LANG': 'ja_JP.UTF-8'}, {'OCTAVO_LANG': '', 'LC_ALL': 'C', 'LANG': 'ja_JP.UTF-8'},
+                    {'OCTAVO_LANG': '', 'LANG': ''}):
+            self.both(env=env)
+
+
+class ReferencesOnANewPage(RustPlay):
+    """In lecture notes with sessions (each on a new page) the reference list starts on a new page too,
+    with or without an appendix; and there is never an empty page before it."""
+
+    HEAD = '---\ntitle: L\noutputs: [pdf]\nsessions: true\n---\n\n'
+    BIB = '@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n'
+
+    def setUp(self):
+        super().setUp()
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext が要る')
+
+    def pages(self, body: str, head: str | None = None) -> list:
+        """What each page says, from both CLIs (they must agree)."""
+        got = {}
+        for mode in ('python', 'rust'):
+            d = Path(tempfile.mkdtemp()).resolve()
+            self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+            root = d / 'p'
+            self.project(root, {}, 'bib_file = "l.bib"\n', files={
+                'docs/lec/lec.md': (self.HEAD if head is None else head) + body, 'l.bib': self.BIB})
+            env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off', OCTAVO_RUST=str(self.exe))
+            argv = [sys.executable, str(ROOT / 'bin' / 'octavo')]
+            if mode == 'rust':
+                argv, env['OCTAVO_PYTHON_CLI'] = [str(self.exe)], shutil.which('false')
+            r = subprocess.run([*argv, 'build', 'lec', '--compile', '--json'], cwd=root, env=env, capture_output=True,
+                               text=True, encoding='utf-8')
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            got[mode] = [' '.join(p.split()) for p in pdf_words(root / 'build/pdf/lec.pdf').split('\f')[:-1]]
+        self.assertEqual(got['rust'], got['python'])
+        return got['rust']
+
+    def test_it_starts_on_a_new_page(self):
+        body = ('\\session{One} {#w1}\n\n# Alpha\n\nText [@a2020].\n\n'
+                '\\session{Two} {#w2}\n\n# Beta\n')
+        for more in ('', '\nSome text.\n', '\n\\newpage\n', '\n# Extra {.appendix}\n\nMore.\n'):
+            pages = self.pages(body + more)
+            refs = [p for p in pages if 'References' in p and 'Abe' in p]
+            self.assertEqual(len(refs), 1, pages)
+            self.assertNotIn('Beta', refs[0])
+            beta = next(i for i, p in enumerate(pages) if 'Beta' in p and 'Contents' not in p)
+            self.assertEqual(pages.index(refs[0]), beta + 1, (more, pages))        # no empty page between
+
+    def test_without_sessions_it_already_did(self):
+        # every `#` starts a page there, the reference list's heading among them
+        pages = self.pages('# Alpha\n\nText [@a2020].\n', '---\ntitle: L\noutputs: [pdf]\n---\n\n')
+        self.assertEqual([p.split()[0] for p in pages], ['L', '1', 'References'])
+
+
+class RustHeadingPlaces(RustPlay):
+    """The preview follows the cursor to a heading itself, also in a session with headings only
+    (it used to go to the next text, in another session, or to the same word somewhere else)."""
+
+    LEC = """---
+title: L
+outputs: [pdf, slides]
+sessions: true
+---
+
+\\session{One} {#w1}
+
+# Value
+
+## Point
+
+Some text.
+
+\\session{Two} {#w2}
+
+# Empty
+
+\\session{Three} {#w3}
+
+# Value
+
+# Last {.appendix}
+
+- the end
+"""
+
+    def setUp(self):
+        super().setUp()
+        if not shutil.which('pdftotext'):
+            self.skipTest('pdftotext が要る')
+
+    def test_each_heading_has_its_own_place(self):
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        root = d / 'p'
+        self.project(root, {}, files={'docs/lec/lec.md': self.LEC})
+        env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off', OCTAVO_PYTHON_CLI=shutil.which('false'))
+        asked = ''.join(json.dumps({'id': i, 'doc': 'lec', 'to': to}) + '\n'
+                        for i, to in enumerate(('typst', 'typst-slides')))
+        r = subprocess.run([str(self.exe), 'preview-server'], cwd=root, input=asked + '{"quit": true}\n', env=env,
+                           capture_output=True, text=True, encoding='utf-8')
+        got = [a for a in map(json.loads, r.stdout.splitlines()) if 'results' in a]
+        self.assertEqual([a['ok'] for a in got], [True, True], r.stderr)
+        lines = self.LEC.split('\n')
+        value, again = [i + 1 for i, x in enumerate(lines) if x == '# Value']
+        empty, last, end = (lines.index(x) + 1 for x in ('# Empty', '# Last {.appendix}', '- the end'))
+        at = {n: (page, y) for n, page, y in got[0]['results'][0]['lines']}
+        self.assertLessEqual({value, empty, again, last, end}, set(at))
+        self.assertEqual(sorted(at.values()), [at[n] for n in sorted(at)])           # in the order of the text
+        pages = [pdf_words(Path(got[0]['results'][0]['compiled'])).split('\f')[at[n][0] - 1] for n in (empty, last)]
+        self.assertIn('Empty', pages[0])
+        self.assertIn('Last', pages[1])
+        decks = {Path(x['compiled']).stem[-2:]: [n for n, _, _ in x['lines']] for x in got[1]['results']}
+        self.assertIn(value, decks['w1'])
+        self.assertEqual(decks['w2'], [empty])
+        self.assertIn(again, decks['w3'])
+        self.assertNotIn(value, decks['w3'])
 
 
 class RustConversion(unittest.TestCase):
@@ -5429,6 +6223,83 @@ class SharedViewer(unittest.TestCase):
         # the viewer loads PDFium and the font from media/, which the vsix must carry
         ignore = (ext / '.vscodeignore').read_text(encoding='utf-8')
         self.assertNotRegex(ignore, r'(?m)^media/(\*\*|pdfium|fonts)')
+
+
+def _node_reads_typescript() -> bool:
+    node = shutil.which('node')
+    if not node:
+        return False
+    src = (ROOT / 'vscode-extension' / 'src' / 'qmdStructure.ts').as_uri()
+    r = subprocess.run([node, '--no-warnings', '--experimental-strip-types', '--input-type=module', '-e',
+                        f'import * as q from {json.dumps(src)}; console.log(typeof q.blocksOf)'],
+                       capture_output=True, text=True, encoding='utf-8')
+    return r.returncode == 0 and r.stdout.strip() == 'function'
+
+
+class QmdStructure(unittest.TestCase):
+    """拡張機能の qmdStructure.ts（.qmd の目次・折りたたみ・セルの補完・セルを足すが使う行の読み方）を、
+    node で TypeScript のまま実行して確かめる。"""
+
+    SRC = ROOT / 'vscode-extension' / 'src' / 'qmdStructure.ts'
+
+    @classmethod
+    def setUpClass(cls):
+        if not _node_reads_typescript():
+            raise unittest.SkipTest('node 22.6+ (TypeScript without compiling) is not here')
+
+    def call(self, fn: str, *args):
+        script = (f'import * as q from {json.dumps(self.SRC.as_uri())};\n'
+                  f'const args = JSON.parse(process.argv[1]);\n'
+                  f'console.log(JSON.stringify(q[{json.dumps(fn)}](...args)));')
+        r = subprocess.run([shutil.which('node'), '--no-warnings', '--experimental-strip-types',
+                            '--input-type=module', '-e', script, json.dumps(args)],
+                           capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    DOC = ['---', 'title: x', '# not a heading', '---', '# Data {#sec-data}', '',
+           '```{r setup, include=FALSE}', '# a comment, not a heading', '```', '',
+           '## Model', '```{python}', '#| label: fig-z', 'x = 1', '```', 'Text.', '',
+           '````', '```{r}', '````', '# End', '```{r, label="last"}', 'y', '```']
+
+    def test_blocks_labels_and_fences(self):
+        got = self.call('blocksOf', self.DOC)
+        self.assertEqual([(b['open'], b['close'], b['lang'], b['label']) for b in got],
+                         [(6, 8, 'r', 'setup'), (11, 14, 'python', 'fig-z'), (17, 19, None, None),
+                          (21, 23, 'r', 'last')])
+
+    def test_headings_skip_code_and_front_matter(self):
+        got = self.call('headingsOf', self.DOC)
+        self.assertEqual([(h['line'], h['level'], h['text']) for h in got],
+                         [(4, 1, 'Data'), (10, 2, 'Model'), (20, 1, 'End')])
+
+    def test_folds(self):
+        self.assertEqual(self.call('foldsOf', self.DOC),
+                         [[0, 3], [6, 8], [11, 14], [17, 19], [21, 23], [4, 19], [10, 19], [20, 23]])
+
+    def test_embedded_text_keeps_the_lines(self):
+        r = self.call('embeddedText', self.DOC, 'r').split('\n')
+        # R は検査を止める印で囲む（注意が「問題」パネルに残るため）。行はずれない
+        self.assertEqual((r[0], r[len(self.DOC):]), ('# nolint start', ['# nolint end']))
+        self.assertEqual([i for i, x in enumerate(r) if x and 'nolint' not in x], [7, 22])     # セルの中の行だけ、同じ行に
+        py = self.call('embeddedText', self.DOC, 'python').split('\n')
+        self.assertEqual(py[12:14], ['#| label: fig-z', 'x = 1'])
+
+    def test_new_cell_language_and_place(self):
+        self.assertEqual(self.call('cellLanguage', self.DOC), 'r')
+        self.assertEqual(self.call('cellLanguage', ['```{python}', '```']), 'python')
+        self.assertEqual(self.call('cellLanguage', ['text']), 'r')
+        ins = lambda lines, at: self.call('cellInsertion', lines, at, 'r')
+        # セルの中: そのセルのあと。文書の終わりなら行の終わりに足す
+        self.assertEqual(ins(['a', '```{r}', 'x', '```'], 2),
+                         {'line': 3, 'atEnd': True, 'text': '\n\n```{r}\n\n```', 'cursor': 6})
+        # 文の行: 次の行に、前後に空行を挟んで
+        self.assertEqual(ins(['para', 'next'], 0),
+                         {'line': 1, 'atEnd': False, 'text': '\n```{r}\n\n```\n\n', 'cursor': 3})
+        # 空行: その行に
+        self.assertEqual(ins(['para', '', 'next'], 1),
+                         {'line': 1, 'atEnd': False, 'text': '\n```{r}\n\n```\n', 'cursor': 3})
+        self.assertEqual(ins([''], 0), {'line': 0, 'atEnd': False, 'text': '```{r}\n\n```\n', 'cursor': 1})
 
 
 class VSCodeExtensionL10n(unittest.TestCase):

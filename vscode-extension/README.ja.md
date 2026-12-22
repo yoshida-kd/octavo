@@ -33,13 +33,14 @@ R には **「セットアップ」** を出す。押すと同梱の準備用ス
 1回聞いたあと（sudo。VS Code の上の伏せ字の入力欄で。どこにも残らない）、
 Quarto・フォント・R（CRAN の最新）・renv・[uv](https://docs.astral.sh/uv/)・`octavo` コマンドを
 インストールする（pandoc と Typst のコマンドは、同梱の `octavo` が PDF を組めないときだけ）。
-Remote-SSH なら、その先のマシンに入る。WSL のウィンドウと Windows ではターミナルで行う。
+Remote-SSH なら、その先のマシンに入る。Windows のウィンドウから使うとき（WSL を通す場合も）はターミナルで行う。
 終わると、拡張機能がもう一度確かめる。
 
 サイドバーの **「環境 → 環境の更新」** やコマンドパレットの
 **「Octavo: 環境の更新 (setup)」** からいつでもやり直せる（拡張機能を
-更新したら、`octavo` コマンドもそれに合わせて更新される）。TeX は入れない。LaTeX と
-Beamer の出力にだけ要る（ターミナルから `octavo setup --with-tex`）。ターミナルから
+更新したら、`octavo` コマンドもそれに合わせて更新される）。R は使うときだけ入る（R の分析を
+足したとき）。TeX は LaTeX と Beamer の出力にだけ要り、「環境の確認」の LaTeX の行を
+クリックすると入る（Windows では MiKTeX を自分で入れる）。ターミナルから
 インストールする方法も含めた全体像は
 [Octavo の手引き](https://yoshida-kd.github.io/octavo/ja/install/) を参照。
 
@@ -97,7 +98,7 @@ Beamer の出力にだけ要る（ターミナルから `octavo setup --with-tex
   出るので、ターミナルを使わずに済む。`.qmd` そのものを書くときは、Octavo が R と Python の
   セルを色分けし、R・Python の拡張機能の端末で実行する。ボタンとキーは Quarto の拡張機能と同じ（セルの上の
   **Run Cell** / **Run Next Cell** / **Run Above**。Ctrl+Enter で行か選んだところ、Ctrl+Shift+Enter でセル、
-  Ctrl+Alt+N / P で次・前のセル、Ctrl+Shift+Alt+P / N で上・下のセルすべて、Ctrl+Alt+R ですべて）。実行するのは R・Python の拡張機能の端末で、この2つは Octavo と
+  Ctrl+Alt+N / P で次・前のセル、Ctrl+Shift+Alt+P / N で上・下のセルすべて、Ctrl+Alt+R ですべて。Ctrl+Shift+I でセルを足す）。見出しとセルはアウトラインとパンくずに出て、節とセルは折りたためる。カーソルのあるセルには背景が付く。セルの中では、R・Python の拡張機能の補完、カーソルを当てたときの説明、引数の表示、定義へ移動（F12）が `.R`・`.py` のファイルと同じに働く。実行するのは R・Python の拡張機能の端末で、この2つは Octavo と
   一緒に入る（拡張機能パック。どれも個別に外せる）。Quarto の拡張機能は要らない。入っていれば
   Octavo のボタンの代わりにそちらが働き、無効にすればボタンが二重に並ばない。
 - **速いプレビュー**: プレビューを開いているあいだ Octavo と Typst を動かしたままにし、保存してから1秒ほどで映す。パソコンが重く感じるときやプレビューが更新されないときは、設定 `octavo.previewFast` をオフにする。保存のたびに最初から組み、何も動かしたままにしない。

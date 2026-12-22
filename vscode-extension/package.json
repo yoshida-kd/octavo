@@ -128,6 +128,12 @@
         "enablement": "!octavo.quartoExtension"
       },
       {
+        "command": "octavo.qmdInsertCell",
+        "title": "%command.qmdInsertCell.title%",
+        "category": "Octavo",
+        "enablement": "!octavo.quartoExtension"
+      },
+      {
         "command": "octavo.qmdRunLine",
         "title": "%command.qmdRunLine.title%",
         "category": "Octavo",
@@ -757,6 +763,12 @@
         "command": "octavo.qmdRunAll",
         "key": "ctrl+alt+r",
         "mac": "cmd+alt+r",
+        "when": "editorLangId == quarto && editorTextFocus && !octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.qmdInsertCell",
+        "key": "ctrl+shift+i",
+        "mac": "cmd+shift+i",
         "when": "editorLangId == quarto && editorTextFocus && !octavo.quartoExtension"
       }
     ],

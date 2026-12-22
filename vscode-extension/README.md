@@ -37,14 +37,15 @@ password; Quarto likewise when you first run an analysis). For R it offers
 password once (sudo, in a masked box at the top of VS Code; nothing keeps it), and installs Quarto,
 the fonts, R (the latest from CRAN), renv, [uv](https://docs.astral.sh/uv/) and
 the `octavo` command (pandoc and the Typst command only where the bundled
-`octavo` cannot set the PDFs). Over Remote-SSH it installs on that machine; a WSL
-window and Windows use a terminal. When it is done, the extension checks again.
+`octavo` cannot set the PDFs). Over Remote-SSH it installs on that machine; a
+window on Windows itself (with or without WSL behind it) uses a terminal. When it is done, the extension checks again.
 
 Run it again any time from the sidebar (**Environment → Update the
 Environment**) or the command palette (**Octavo: Update the Environment**) — for
-example after updating the extension, so the `octavo` command follows. TeX is
-not installed; only the LaTeX and Beamer outputs need it (`octavo setup
---with-tex` from a terminal). See the
+example after updating the extension, so the `octavo` command follows. R is
+installed only if you use it (when you add an R analysis). Only the LaTeX and
+Beamer outputs need TeX: click the LaTeX row in **Check the Environment** (on
+Windows, install MiKTeX yourself). See the
 [Octavo guide](https://yoshida-kd.github.io/octavo/install/) for the full
 picture, including installing from a terminal.
 
@@ -119,7 +120,11 @@ the one the file you are editing belongs to.
   terminal, with the Quarto extension's buttons and keys (**Run Cell** / **Run Next
   Cell** / **Run Above** above each cell; Ctrl+Enter the line or selection,
   Ctrl+Shift+Enter the cell, Ctrl+Alt+N / P the next / previous cell,
-  Ctrl+Shift+Alt+P / N the cells above / below, Ctrl+Alt+R all of them); those two are
+  Ctrl+Shift+Alt+P / N the cells above / below, Ctrl+Alt+R all of them; Ctrl+Shift+I adds a
+  cell). The headings and
+  cells appear in the Outline and the breadcrumbs, sections and cells fold, and the cell
+  under the cursor is shaded. Inside a cell, the R and Python extensions' completion,
+  hover help, argument hints and Go to Definition (F12) work as in a `.R` / `.py` file. The R and Python extensions run the cells; those two are
   installed with Octavo (an extension pack — each can be uninstalled on its own).
   The Quarto extension is not needed; if you have it installed, its buttons are
   used instead of Octavo's, and you can disable it to avoid two of each.

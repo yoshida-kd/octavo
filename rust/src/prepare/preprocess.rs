@@ -822,7 +822,18 @@ fn references_before_appendix(
         .as_deref()
         .unwrap_or("None");
     let hash = heading.name("hash").map_or("", |m| m.as_str());
-    format!("{hash} {title} {{.unnumbered}}\n\n::: {{#refs}}\n:::\n\n")
+    let start = references_start(&backend.name, ctx.is_handout, ctx.has_sessions);
+    format!("{start}{hash} {title} {{.unnumbered}}\n\n::: {{#refs}}\n:::\n\n")
+}
+
+/// `fmt_references_start`: lecture notes start each session on a new page, and so the reference list.
+/// Weak: no empty page when the last session ended with a full one.
+pub(crate) fn references_start(backend: &str, is_handout: bool, has_sessions: bool) -> &'static str {
+    if backend == "typst" && is_handout && has_sessions {
+        "```{=typst}\n#pagebreak(weak: true)\n```\n\n"
+    } else {
+        ""
+    }
 }
 
 fn apply_crossrefs(

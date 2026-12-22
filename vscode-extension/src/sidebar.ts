@@ -17,6 +17,7 @@ import { priorworkWorkspace } from './literature';
 import { DocInfo, Part } from './preview';
 import { dirOf, findConfig, isConfigFile, resolvePathFromTool, runCapture } from './runner';
 import { MigrateReport, fetchUpdates } from './migrate';
+import { usesR } from './rproject';
 import { fetchRevise, findingIcon, ReviseFinding, ReviseReport } from './revise';
 import { choosePacks, fetchWriting, showHere, toggleItem, WritingFile, WritingItem, WritingReport } from './writing';
 import { fetchTranslation, stateIcon, stateLabel, TranslationReport, TranslationSection } from './translation';
@@ -87,6 +88,7 @@ type Node =
 /** `octavo doctor --json` のうち、環境の確認に使うところ。 */
 interface DoctorJson {
     version: string;
+    native?: boolean;        // 同梱の octavo が答えた（Python の octavo コマンドは無い）
     clone: string | null;
     analysis?: Record<string, boolean>;
     formats?: Record<string, boolean>;
@@ -285,7 +287,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
     /**
      * 環境の確認: `octavo doctor --json` を、一行ずつの ✓ / ⚠ にする。足りないものには、その場で
      * 直すボタン（pandoc・Quarto・uv・octavo コマンドは取ってくる、R などは環境の更新）。詳しい報告は
-     * 最後の行から出力パネルへ。Python の部分が無ければ doctor は動かないので、そう言う。
+     * 最後の行から出力パネルへ。Python の部分が無ければ、同梱の octavo が調べて答える。
      */
     private async envRows(): Promise<Node[]> {
         if (this.env) {
@@ -295,22 +297,26 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
             ({ kind: 'info', icon: 'check', label, description: detail });
         const bad = (label: string, why: string, command: string, args: unknown[] = [], tooltip?: string): Node =>
             ({ kind: 'info', icon: 'warning', label, description: why, command, args, tooltip });
-        const optional = (label: string, why: string): Node =>
-            ({ kind: 'info', icon: 'circle-outline', label, description: why });
+        const optional = (label: string, why: string, command: string, args: unknown[]): Node =>
+            ({ kind: 'info', icon: 'circle-outline', label, description: why, command, args });
         const r = await runCapture(os.homedir(), ['doctor', '--json'], 90000);
         const d = lastJson<DoctorJson>(r.stdout);
         const rows: Node[] = [];
         if (!d) {
             rows.push(ok(vscode.l10n.t('PDF, slides and the preview'), vscode.l10n.t('built into the extension')),
                       bad(vscode.l10n.t('The Python part of Octavo'),
-                          vscode.l10n.t('missing: needed for Word, the analysis and these checks'),
+                          vscode.l10n.t('missing: needed for Word and these checks'),
                           'octavo.fetchTool', ['octavo-kit']));
             this.env = rows;
             return rows;
         }
-        const detail = (k: string) => d.tools?.[k]?.detail?.replace(/\s+\(.*\)$/, '');
+        const detail = (k: string) => d.tools?.[k]?.detail?.replace(/\s{2,}\(.*\)$/, '');       // 後ろの「  (置き場)」だけ
         const mine = String(vscode.extensions.getExtension('yoshida-kd.octavo')?.packageJSON?.version ?? '');
-        if (mine && older(d.version, mine) && !d.clone) {
+        if (d.native) {
+            rows.push(bad(vscode.l10n.t('The Python part of Octavo'),
+                          vscode.l10n.t('missing: needed for Word, LaTeX, Zotero, writing support and bundles; click to install it'),
+                          'octavo.fetchTool', ['octavo-kit']));
+        } else if (mine && older(d.version, mine) && !d.clone) {
             rows.push(bad(vscode.l10n.t('The octavo command'), vscode.l10n.t('{0}, older than the extension ({1})', d.version, mine),
                           'octavo.updateCli'));
         } else {
@@ -323,12 +329,13 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
         rows.push(f.docx !== false ? ok(vscode.l10n.t('Word'), detail('pandoc') ? `pandoc ${detail('pandoc')}` : undefined)
             : bad(vscode.l10n.t('Word'), vscode.l10n.t('needs pandoc: click to fetch it'), 'octavo.fetchTool', ['pandoc']));
         rows.push(f.latex !== false ? ok('LaTeX')
-            : optional('LaTeX', vscode.l10n.t('needs TeX (only if you use LaTeX)')));
+            : optional('LaTeX', vscode.l10n.t('only if you use LaTeX; click to install TeX'), 'octavo.addTool', ['tex']));
         const a = d.analysis ?? {};
         rows.push(a.quarto ? ok('Quarto', detail('quarto'))
             : bad('Quarto', vscode.l10n.t('missing: needed to run an analysis; click to fetch it'), 'octavo.fetchTool', ['quarto']));
         rows.push(a.R ? ok('R', detail('R')?.replace(/^Rscript \(R\) version /, ''))
-            : bad('R', vscode.l10n.t('missing: needed for R analyses; click to update the environment'), 'octavo.setup'));
+            : await usesR(await this.cwd()) ? bad('R', vscode.l10n.t('missing: this project uses it; click to install it'), 'octavo.addTool', ['r'])
+                : optional('R', vscode.l10n.t('only if you use R; click to install it'), 'octavo.addTool', ['r']));
         if (a.R) {
             rows.push(a.renv ? ok('renv')
                 : bad('renv', vscode.l10n.t('missing: click to update the environment'), 'octavo.setup'));
@@ -667,7 +674,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
                 { kind: 'sub', id: 'envcheck' },
                 { kind: 'action', label: vscode.l10n.t('Update the Environment'),
                   command: 'octavo.setup', icon: 'tools',
-                  tooltip: vscode.l10n.t('Install what is missing or old on this machine (Quarto, R, fonts, uv, the octavo command). It asks for your password once.') },
+                  tooltip: vscode.l10n.t('Install what is missing or old on this machine (Quarto, fonts, uv, the octavo command, and R if you use it). It asks for your password once.') },
                 { kind: 'action', label: vscode.l10n.t('Update the Project'),
                   command: 'octavo.migrate', icon: 'arrow-circle-up',
                   description: !up ? undefined : up.updates.length ? vscode.l10n.t('{0} to update', up.updates.length)
