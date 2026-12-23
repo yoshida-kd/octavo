@@ -5356,8 +5356,17 @@ class RustAnalysis(RustPlay):
 
 
 def pdf_words(p: Path) -> str:
-    return subprocess.run([shutil.which('pdftotext'), '-enc', 'UTF-8', str(p), '-'], capture_output=True, text=True,
-                          encoding='utf-8').stdout
+    """The words of a PDF; without pdftotext (as on the public CI) only that it is one, or what stands in for one."""
+    tool = shutil.which('pdftotext')
+    if tool is None:
+        data = p.read_bytes()
+        return 'a PDF' if data.startswith(b'%PDF-') and len(data) > 1000 else repr(data)
+    return subprocess.run([tool, '-enc', 'UTF-8', str(p), '-'], capture_output=True, text=True, encoding='utf-8').stdout
+
+
+# argparse of Python 3.11 refuses a positional argument after an option (`set --json KEY VALUE`), which 3.12's and
+# the Rust octavo take
+newer_argparse = unittest.skipIf(sys.version_info < (3, 12), 'argparse of 3.11 reads the arguments otherwise')
 
 
 class RustZoteroPlay(RustPlay):
@@ -5880,6 +5889,7 @@ class RustBibCommand(RustZoteroPlay):
         self.assertIn('302', r.stderr)
         self.assertEqual((len(mock.log), other.log), (1, []))
 
+    @newer_argparse
     def test_clean_and_rekey(self):
         bib = ('@article{smith2009a,\n  title = {A},\n  file = {a {nested} b},\n\n  Abstract={x\n y},  keywords = {k},\n'
                '  shorttitle\n = {s}, copyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n')
@@ -10836,6 +10846,7 @@ class RustConfigSet(RustMoved):
                 steps += [['config', 'unset', k] + ([] if i % 2 else ['--json']), self.raw('octavo.toml')]
             self.play([*steps, ['config']], lang)
 
+    @newer_argparse
     def test_the_wrong_number_of_arguments(self):
         for lang in ('en', 'ja'):
             self.play([['config', 'set'], ['config', 'set', 'csl'], ['config', 'unset'], ['config', 'set', '', 'x'],
@@ -11165,6 +11176,7 @@ class RustSmallCommands(RustMoved):
                        ['docs', 'a'], ['docs', ''], ['docs', '--search', 'poster'], ['docs', '--search', 'ポスター', '--lang', 'ja'],
                        ['docs', '--search=qqqq'], ['docs', '99'], ['docs', 'no such words'], ['docs', '--all', 'x']], lang)
 
+    @newer_argparse
     def test_template(self):
         name = 'slides/typst-slides.typ'
         home = lambda root: root.parent.parent / 'home' / '.config' / 'octavo' / 'templates'

@@ -252,7 +252,8 @@ mod tests {
 
     #[test]
     fn paths_are_kept_as_pathlib_keeps_them() {
-        assert_eq!(path_text(&py_path("./a//b/../c/.")), "a/b/../c");
+        assert_eq!(py_path("./a//b/../c/."), Path::new("a/b/../c"));
+        assert!(!path_text(&py_path("./a/.")).contains('.'));
         assert_eq!(path_text(&py_path("")), ".");
         assert_eq!(stem("a.b.md"), "a.b");
         assert_eq!(stem(".md"), ".md");

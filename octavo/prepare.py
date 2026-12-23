@@ -25,7 +25,7 @@ from . import md as mdlib
 from . import pdfpc
 from .i18n import t, tag
 
-PROBE = 'octavo prepare 2'           # = rust/src/prepare/mod.rs PROBE
+PROBE = 'octavo prepare 1'           # = rust/src/prepare/mod.rs PROBE
 RUST_BACKENDS = ('typst', 'typst-slides', 'typst-slides-handout', 'typst-notes', 'typst-poster')
 POSCITE = re.compile(r'\\poscite\{([^}]*)\}')
 
@@ -337,13 +337,15 @@ def rust_preprocess(cfg, doc, backend, ctx, raw: str):
     if not ans or 'body' not in ans:
         return None
     c = ans['ctx']
+    if backend.writes_pdfpc and 'speaker_notes' not in c:
+        return None                     # a Rust octavo of 0.8.5 or before: it leaves the notes out
     ctx.meta = c['meta']
     ctx.has_sessions = c['has_sessions']
     ctx.crossrefs = _to_crossrefs(c['crossrefs'])
     ctx.crossref_local = set(c['crossref_local'])
     ctx.shift_headings = c['shift_headings']
     ctx.has_inline_appendix = c['has_inline_appendix']
-    ctx.speaker_notes = list(c['speaker_notes'])
+    ctx.speaker_notes = list(c.get('speaker_notes') or ())
     _say(ctx, ans.get('report'))
     return ans['body'], ans['abstract']
 
