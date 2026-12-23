@@ -261,7 +261,8 @@ class _Trial:
 
     def __init__(self, cfg, package: Path, say, plain: bool):
         self.cfg, self.say = cfg, say
-        self.folder = Path(tempfile.mkdtemp(prefix='octavo-verify-'))
+        # (resolved: on macOS the folder is named through a link, and paths in it would not be relative)
+        self.folder = Path(tempfile.mkdtemp(prefix='octavo-verify-')).resolve()
         self.root = self.folder / 'package'
         shutil.copytree(package, self.root)
         for name in ENVIRONMENT:

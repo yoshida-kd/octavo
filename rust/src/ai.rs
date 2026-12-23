@@ -267,6 +267,9 @@ fn roots() -> Option<ureq::tls::RootCerts> {
     (!certs.is_empty()).then(|| ureq::tls::RootCerts::new_with_certs(&certs))
 }
 
+/// The number of "no such host" (EAI_NONAME), which differs between systems.
+pub(crate) const NO_HOST: i32 = if cfg!(target_os = "macos") { 8 } else { -2 };
+
 /// Why a connection failed, as Python words it where the two can be matched.
 fn reason(e: &ureq::Error) -> String {
     let io = |e: &std::io::Error| {
@@ -274,7 +277,7 @@ fn reason(e: &ureq::Error) -> String {
         match e.raw_os_error() {
             Some(n) => format!("[Errno {n}] {}", text.trim_end_matches(&format!(" (os error {n})"))),
             None => match text.strip_prefix("failed to lookup address information: ") {
-                Some(why) => format!("[Errno -2] {why}"),
+                Some(why) => format!("[Errno {NO_HOST}] {why}"),
                 None => text,
             },
         }
@@ -282,7 +285,7 @@ fn reason(e: &ureq::Error) -> String {
     match e {
         ureq::Error::Io(e) => io(e),
         ureq::Error::Timeout(_) => "timed out".into(),
-        ureq::Error::HostNotFound => "[Errno -2] Name or service not known".into(),
+        ureq::Error::HostNotFound => format!("[Errno {NO_HOST}] Name or service not known"),
         e => e.to_string(),
     }
 }

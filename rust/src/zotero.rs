@@ -120,7 +120,7 @@ fn no_answer(e: &ureq::Error) -> String {
             "Remote end closed connection without response".into()
         }
         ureq::Error::Io(e) => format!("<urlopen error {}>", errno_text(e)),
-        ureq::Error::HostNotFound => "<urlopen error [Errno -2] Name or service not known>".into(),
+        ureq::Error::HostNotFound => format!("<urlopen error [Errno {}] Name or service not known>", crate::ai::NO_HOST),
         other => format!("<urlopen error {other}>"),
     }
 }
