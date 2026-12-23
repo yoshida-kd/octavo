@@ -243,6 +243,9 @@ impl Parser<'_> {
             match self.peek() {
                 Some(Tok::Sub) => {
                     self.i += 1;
+                    if sub.is_some() {
+                        return Err("two subscripts".into());
+                    }
                     sub = Some(Box::new(self.argument()?));
                 }
                 Some(Tok::Sup) => {
@@ -254,6 +257,9 @@ impl Parser<'_> {
                     {
                         b = append_text(b, "'");
                         continue;
+                    }
+                    if sup.is_some() {
+                        return Err("two superscripts".into());
                     }
                     sup = Some(Box::new(a));
                 }
@@ -331,6 +337,109 @@ impl Parser<'_> {
             }
         }
         Err("an unclosed {".into())
+    }
+
+    /// The `{…}` of `\text` and its kin: words in quotes, given to `wrap`, with the spaces and the
+    /// formulas (`$…$`, where `math` allows them) between them.
+    fn text_pieces(&mut self, math: bool, wrap: &dyn Fn(E) -> E) -> Result<E, String> {
+        self.skip_space();
+        if self.peek() != Some(&Tok::Open) {
+            return Err("an argument in braces".into());
+        }
+        self.i += 1;
+        let mut out: Vec<E> = Vec::new();
+        let mut s = String::new();
+        let flush = |s: &mut String, out: &mut Vec<E>| {
+            if !s.is_empty() {
+                out.push(wrap(atom(&quote(&typographic(&std::mem::take(s))))));
+            }
+        };
+        loop {
+            let t = self.peek().cloned().ok_or("an unclosed {")?;
+            match t {
+                Tok::Open => {
+                    flush(&mut s, &mut out);
+                    out.push(self.text_pieces(math, wrap)?);
+                    continue;
+                }
+                Tok::Char('$') => {
+                    if !math {
+                        return Err("a formula in this text".into());
+                    }
+                    flush(&mut s, &mut out);
+                    self.i += 1;
+                    let end = self.t[self.i..].iter().position(|t| *t == Tok::Char('$')).ok_or("an unclosed $")?;
+                    let mut p = Parser { t: &self.t[self.i..self.i + end], i: 0, label: None };
+                    let items = p.list(&[])?;
+                    if p.i < end {
+                        return Err("a formula in text".into());
+                    }
+                    out.push(E::Group(items));
+                    self.i += end;
+                }
+                Tok::Close => {
+                    self.i += 1;
+                    flush(&mut s, &mut out);
+                    if out.is_empty() {
+                        out.push(wrap(atom("\"\"")));
+                    }
+                    return Ok(group(out));
+                }
+                Tok::Char('~') => s.push('\u{a0}'),
+                Tok::Char(c) => s.push(c),
+                Tok::Space => s.push(' '),
+                Tok::Cmd(c) => match c.as_str() {
+                    "," | ";" | ":" | "!" => {
+                        flush(&mut s, &mut out);
+                        out.push(atom(symbol(&c).expect("a space")));
+                    }
+                    "{" | "}" | "_" | "#" | "&" | "$" | "%" | " " => s.push_str(&c),
+                    _ => return Err(format!("\\{c} in text")),
+                },
+                Tok::Sub => s.push('_'),
+                Tok::Sup => s.push('^'),
+                Tok::Amp => s.push('&'),
+                Tok::Newline => return Err("a line break in text".into()),
+            }
+            self.i += 1;
+        }
+    }
+
+    /// The name in `\operatorname{…}`: spaces are only those written as commands.
+    fn operator_name(&mut self) -> Result<String, String> {
+        self.skip_space();
+        if self.peek() != Some(&Tok::Open) {
+            return Err("an argument in braces".into());
+        }
+        self.i += 1;
+        let mut s = String::new();
+        loop {
+            let t = self.peek().cloned().ok_or("an unclosed {")?;
+            match t {
+                Tok::Open => {
+                    s.push_str(&self.operator_name()?);
+                    continue;
+                }
+                Tok::Close => {
+                    self.i += 1;
+                    return Ok(s);
+                }
+                Tok::Char('~') => s.push('\u{a0}'),
+                Tok::Char(c) => s.push(c),
+                Tok::Space => {}
+                Tok::Cmd(c) => match c.as_str() {
+                    "," => s.push('\u{2006}'),
+                    ";" => s.push('\u{2005}'),
+                    " " => s.push('\u{a0}'),
+                    "!" => s.push('\u{200a}'),
+                    "{" | "}" | "%" => s.push_str(&c),
+                    "mathrm" => {}
+                    _ => return Err(format!("\\{c} in an operator's name")),
+                },
+                _ => return Err("a script in an operator's name".into()),
+            }
+            self.i += 1;
+        }
     }
 
     fn piece(&mut self) -> Result<Option<E>, String> {
@@ -471,19 +580,16 @@ impl Parser<'_> {
             "mathbf" => E::Func("upright".into(), vec![fun("bold", self.argument()?)]),
             "boldsymbol" | "bm" => fun("bold", self.argument()?),
             "text" | "textrm" | "mbox" | "textnormal" => {
-                let s = self.text_arg()?;
-                E::Func("upright".into(), vec![atom(&quote(&s))])
+                self.text_pieces(true, &|e| E::Func("upright".into(), vec![e]))?
             }
             "textit" => {
-                let s = self.text_arg()?;
-                E::Func("italic".into(), vec![atom(&quote(&s))])
+                self.text_pieces(false, &|e| E::Func("italic".into(), vec![e]))?
             }
             "textbf" => {
-                let s = self.text_arg()?;
-                E::Func("bold".into(), vec![E::Func("upright".into(), vec![atom(&quote(&s))])])
+                self.text_pieces(false, &|e| E::Func("bold".into(), vec![e]))?
             }
             "operatorname" | "operatorname*" => {
-                let s = self.text_arg()?;
+                let s = self.operator_name()?;
                 atom(&quote(&s))
             }
             "underset" | "overset" | "stackrel" => {
@@ -609,6 +715,11 @@ fn append_text(e: E, s: &str) -> E {
     }
 }
 
+/// Quotation marks and dashes as TeX's text writes them.
+fn typographic(s: &str) -> String {
+    s.replace("``", "“").replace("''", "”").replace('`', "‘").replace('\'', "’").replace("---", "—").replace("--", "–")
+}
+
 fn quote(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
 }
@@ -687,6 +798,10 @@ fn write(e: &E) -> String {
         E::Group(items) => write_list(items),
         E::Script { base, sub, sup } => {
             let mut s = write(base);
+            if s.is_empty() {
+                // Typst needs something for a script to hang on
+                s = if matches!(**base, E::Group(_)) { "zws".into() } else { "\"\"".into() };
+            }
             if let Some(x) = sub {
                 s.push('_');
                 s.push_str(&script_text(x));

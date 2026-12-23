@@ -19,4 +19,5 @@ class TypstSlidesHandoutBackend(TypstSlidesBackend):
     session_tag = 'slides-handout'
     name_suffix = '-handout'
     # 参考文献の別紙は投影するスライドの側が作る（同じものを2つ作らない）
+    writes_pdfpc = False
     makes_reference_sheet = False

@@ -144,6 +144,8 @@ pub(crate) struct CompileInfo {
     pub root_arg: String,
     pub root_path: PathBuf,
     pub makes_reference_sheet: bool,
+    /// The deck's speaker notes, for the `.pdfpc` beside its PDF (None: not such a deck).
+    pub speaker_notes: Option<Vec<String>>,
     pub linemap: Option<Box<LineMapState>>,
 }
 
@@ -241,7 +243,7 @@ fn dir_file_names(dir: &Path) -> Vec<String> {
 }
 
 /// Strip `// ...` Typst line comments (`TypstBackend.includes_appendix` / `splits_appendix`).
-fn strip_typst_line_comments(layout: &str) -> String {
+pub(crate) fn strip_typst_line_comments(layout: &str) -> String {
     layout
         .split('\n')
         .map(|l| l.split("//").next().unwrap_or(""))
@@ -273,7 +275,7 @@ fn includes_appendix(layout: &str) -> bool {
 }
 
 /// `TypstBackend.splits_appendix` (shared by all `RUST_BACKENDS`).
-fn splits_appendix(layout: &str) -> bool {
+pub(crate) fn splits_appendix(layout: &str) -> bool {
     strip_typst_line_comments(layout).contains("octavo-part")
 }
 
@@ -339,6 +341,7 @@ struct Ctx<'a> {
     math_macros: Vec<String>,
     slide_level: Option<usize>,
     fixed_numbers: Map<String, Value>,
+    speaker_notes: Vec<String>,
 }
 
 impl<'a> Ctx<'a> {
@@ -667,6 +670,23 @@ fn build_request(ctx: &Ctx<'_>, raw: &str, today: &str) -> Result<Value, Refused
         poscite.insert(key.to_string(), val);
     }
 
+    // the citations inside `::: notes`, as author and year (prepare/pdfpc.rs)
+    let mut cite_names = Map::new();
+    if backend.writes_pdfpc && raw.contains("notes") {
+        let kinds_owned = crossref::kinds_of(Some(&envs));
+        let kinds: Vec<&str> = kinds_owned.iter().map(String::as_str).collect();
+        for key in md::cited_keys(raw, Some(&kinds)) {
+            if let Some(e) = ctx.entries.get(&key).and_then(Value::as_object) {
+                let names = json!([
+                    bib::narrative_authors(e, poscite_lang),
+                    bib::possessive(e, poscite_lang),
+                    bib::year(e)
+                ]);
+                cite_names.insert(key, names);
+            }
+        }
+    }
+
     let select = match &backend.select_mark {
         Some((key, mark, keep_also))
             if cfg.values.get(key).and_then(Value::as_str) == Some("marked") =>
@@ -757,6 +777,7 @@ fn build_request(ctx: &Ctx<'_>, raw: &str, today: &str) -> Result<Value, Refused
             "keeps_notes": backend.keeps_notes,
             "notes_wrap": notes_wrap,
             "notes_mark": backend.notes_mark,
+            "writes_pdfpc": backend.writes_pdfpc,
             "tidy_headings": backend.tidy_headings,
             "wants_abstract_file": backend.wants_abstract_file,
             "select": select,
@@ -816,6 +837,7 @@ fn build_request(ctx: &Ctx<'_>, raw: &str, today: &str) -> Result<Value, Refused
             "envs": envs_json,
             "theorem_blocks": theorem_blocks_json,
             "poscite": poscite,
+            "cite_names": cite_names,
         },
     }))
 }
@@ -999,6 +1021,7 @@ pub fn requests(
         math_macros,
         slide_level: None,
         fixed_numbers: Map::new(),
+        speaker_notes: Vec::new(),
     };
 
     let mut out: Vec<(String, Value)> = Vec::new();
@@ -1769,6 +1792,10 @@ fn apply_preprocess_answer(
         .unwrap_or_default();
     ctx.shift_headings = c["shift_headings"].as_i64().unwrap_or(-1);
     ctx.has_inline_appendix = c["has_inline_appendix"].as_bool().unwrap_or(false);
+    ctx.speaker_notes = c["speaker_notes"]
+        .as_array()
+        .map(|a| a.iter().filter_map(|v| v.as_str().map(str::to_string)).collect())
+        .unwrap_or_default();
     for line in render_msg_array(&ans["report"]) {
         ctx.say(line);
     }
@@ -2622,6 +2649,7 @@ pub(crate) fn build_typst_doc(
         math_macros: Vec::new(),
         slide_level: None,
         fixed_numbers: Map::new(),
+        speaker_notes: Vec::new(),
     };
 
     // ---- early reports ---------------------------------------------------
@@ -3334,6 +3362,7 @@ pub(crate) fn build_typst_doc(
         root_arg,
         root_path,
         makes_reference_sheet: backend.makes_reference_sheet,
+        speaker_notes: backend.writes_pdfpc.then_some(ctx.speaker_notes),
         linemap,
     };
 

@@ -1,4 +1,4 @@
-// Octavo と Refolio のプレビューの中身。PDFium（WebAssembly、engine.js）でページを canvas に描き、その上に
+// Octavo のプレビューの中身。もとは Refolio のビューワー（同じ作者、MIT。5cd158d、2026-12 に分けた）。PDFium（WebAssembly、engine.js）でページを canvas に描き、その上に
 // 文字の層（選択・コピー・検索できる）とリンクの層（目次・相互参照・URL）を重ねる。しおり（PDF のアウトライン）は
 // ☰ から開く。
 //
@@ -8,7 +8,7 @@
 import { createEngine } from './engine.js';
 
 // PDFium (WebAssembly) in a worker draws the pages (engine.js). Started before the first PDF comes (the wasm is
-// 5 MB). A big PDF comes as its size only ('pdfFile'): the worker asks for the byte ranges it reads ('read' to the
+// 5 MB). A big PDF may come as its size only ('pdfFile'; Octavo does not send it so far): the worker asks for the byte ranges it reads ('read' to the
 // host, 'bytes' back), so the first page shows without the whole file crossing a remote connection.
 let askPassword = null;
 const engine = createEngine({
@@ -47,13 +47,6 @@ let follow = true;        // 原稿のカーソルにスクロールを合わせ
 let pendingSync = null;   // 描いている最中に来た「ここへ」（描き終えてから合わせる）
 const followBtn = document.getElementById('follow');
 followBtn.onclick = () => vscode.postMessage({ type: 'toggleFollow' });
-
-function b64(data) {
-  const bin = atob(data);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
 
 function ratio() {
   const max = view.scrollHeight - view.clientHeight;
@@ -783,7 +776,7 @@ function markSide(force) {
   if (r.top < v.top || r.bottom > v.bottom) side.scrollTop += r.top - v.top - (v.height - r.height) / 2;
 }
 
-// timing: Octavo's preview (Refolio's viewer API) sends how long the build took; the time to show the first page is
+// timing: the extension sends how long the build took; the time to show the first page is
 // added and sent back
 // src: { data } (the PDF's bytes) or { size, gen } (read in parts through the host)
 async function render(src, timing) {
@@ -1005,11 +998,8 @@ window.addEventListener('message', (ev) => {
   if (!m) return;
   if (m.type === 'pdf') {
     label.textContent = m.label || '';
-    // 拡張機能がバイト列のまま送れば、そのまま使う（base64 は古い送り方。Octavo の版が送ってきても読める）
-    // a Node Buffer posted as is arrives as JSON, {type: 'Buffer', data: [...]} (VS Code over Remote-SSH: Octavo's
-    // first try showed an empty PDF); the host should send a plain Uint8Array, but that form is read too
-    const d = m.data && m.data.type === 'Buffer' && Array.isArray(m.data.data) ? m.data.data : m.data;
-    render({ data: typeof d === 'string' ? b64(d) : d instanceof Uint8Array ? d : new Uint8Array(d) }, m.timing);
+    // バイト列のまま届く（拡張機能は、ただの Uint8Array に写して送る。PdfPanel.show）
+    render({ data: m.data instanceof Uint8Array ? m.data : new Uint8Array(m.data) }, m.timing);
   } else if (m.type === 'pdfFile') {
     // a big PDF: its size and a mark of its version (gen); the bytes come as 'bytes' when the engine asks ('read')
     label.textContent = m.label || '';
@@ -1022,8 +1012,6 @@ window.addEventListener('message', (ev) => {
     vscode.setState({ ...(vscode.getState() || {}), src });
   } else if (m.type === 'error') {
     show_error(m.message || '');
-  } else if (m.type === 'busy') {
-    bar.classList.toggle('busy', !!m.on);
   } else if (m.type === 'follow') {
     setFollow(m.on);
   } else if (m.type === 'sync') {

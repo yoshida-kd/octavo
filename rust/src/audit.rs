@@ -3,12 +3,11 @@
 //! and `values.py` (`session_info`) that it calls.
 //!
 //! Everything is collected before any output is formatted; any unsupported feature (config
-//! refusal, pinned writing packs, translation pairs, non-empty `bib_accepted`, unreadable
-//! value JSON, invalid Flag/Count regex) returns `Err(reason)` so `main.rs` hands the command
+//! refusal, unreadable value JSON, a Flag/Count that `pyre.rs` is not
+//! sure of) returns `Err(reason)` so `main.rs` hands the command
 //! unchanged to Python.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
-use std::env;
 use std::ffi::OsString;
 use std::fmt::Write as _;
 use std::fs;
@@ -16,21 +15,23 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
-use sha2::{Digest, Sha256};
 
 use crate::bib;
 use crate::cli_json::{
-    analysis_key, analysis_units, declared_inputs, hex_sha256, input_env_name, is_stale,
+    analysis_key, analysis_units, input_env_name, is_stale,
     load_config, mtime_secs, orphan_results, py_json_dumps, read_stamp, read_text_universal,
     render_values_warning, slot_map, tr, tr_slots,
 };
 use crate::config::{self, Config, py_resolve};
+use crate::dataset;
 use crate::lint;
 use crate::prepare::crossref;
 use crate::prepare::md;
 use crate::prepare::preprocess::{py_str, py_strip, py_truthy};
 use crate::prepare::values as prep_values;
 use crate::values as val_loader;
+use crate::cmdkit::say;
+use crate::translation;
 use crate::writing;
 
 const PLACEHOLDER_MARK: &[u8] = b"octavo:placeholder";
@@ -56,7 +57,7 @@ fn marks(lang: &str) -> (&'static str, &'static str, &'static str) {
     (tr("  ok  ", lang), tr(" note ", lang), tr("fatal ", lang))
 }
 
-fn fmt_commas(n: i64) -> String {
+pub(crate) fn fmt_commas(n: i64) -> String {
     let neg = n < 0;
     let digits = n.unsigned_abs().to_string();
     let mut out = String::with_capacity(digits.len() + digits.len() / 3 + usize::from(neg));
@@ -619,289 +620,7 @@ fn length_problems(
     Ok(out)
 }
 
-// ---------------------------------------------------------------- dataset (with ~/.cache/octavo/hashes/)
-
-fn dataset_cache_path(cfg: &Config) -> Result<PathBuf, &'static str> {
-    let base = env::var_os("XDG_CACHE_HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| {
-            env::var_os("HOME")
-                .or_else(|| env::var_os("USERPROFILE"))
-                .filter(|v| !v.is_empty())
-                .map(|h| PathBuf::from(h).join(".cache"))
-        })
-        .ok_or("cannot determine cache directory")?;
-    let resolved = py_resolve(&cfg.root).map_err(|_| "cannot resolve project root")?;
-    let hash = hex_sha256(resolved.to_string_lossy().as_bytes());
-    Ok(base
-        .join("octavo")
-        .join("hashes")
-        .join(format!("{}.json", &hash[..16])))
-}
-
-fn metadata_mtime_ns(meta: &fs::Metadata) -> Option<i64> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::MetadataExt;
-        Some(meta.mtime().saturating_mul(1_000_000_000).saturating_add(meta.mtime_nsec()))
-    }
-    #[cfg(not(unix))]
-    {
-        let modified = meta.modified().ok()?;
-        match modified.duration_since(std::time::UNIX_EPOCH) {
-            Ok(d) => i64::try_from(d.as_nanos()).ok(),
-            Err(e) => i64::try_from(e.duration().as_nanos()).ok().map(|n| -n),
-        }
-    }
-}
-
-fn sha256_file(path: &Path) -> Result<String, &'static str> {
-    let mut f = fs::File::open(path).map_err(|_| "cannot open data file")?;
-    let mut h = Sha256::new();
-    let mut buf = vec![0u8; 1 << 20];
-    loop {
-        match f.read(&mut buf) {
-            Ok(0) => break,
-            Ok(n) => h.update(&buf[..n]),
-            Err(_) => return Err("cannot read data file"),
-        }
-    }
-    let digest = h.finalize();
-    let mut out = String::with_capacity(64);
-    for b in digest {
-        let _ = write!(out, "{b:02x}");
-    }
-    Ok(out)
-}
-
-struct HashCache {
-    path: PathBuf,
-    fast: bool,
-    dirty: bool,
-    data: Map<String, Value>,
-    seen: Map<String, Value>,
-}
-
-impl HashCache {
-    fn open(cfg: &Config, fast: bool) -> Result<Self, &'static str> {
-        let path = dataset_cache_path(cfg)?;
-        let data = fs::read_to_string(&path)
-            .ok()
-            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
-            .and_then(|v| match v {
-                Value::Object(m) => Some(m),
-                _ => None,
-            })
-            .unwrap_or_default();
-        Ok(Self {
-            path,
-            fast,
-            dirty: false,
-            data,
-            seen: Map::new(),
-        })
-    }
-
-    fn entry(&mut self, p: &Path) -> Result<(String, u64), &'static str> {
-        let st = fs::metadata(p).map_err(|_| "cannot stat data file")?;
-        let size = st.len();
-        let mtime_ns = metadata_mtime_ns(&st).ok_or("cannot read mtime_ns")?;
-        let key = p.to_string_lossy().into_owned();
-        let old = self.data.get(&key);
-
-        let cached_digest = if self.fast
-            && let Some(Value::Array(arr)) = old
-            && arr.len() == 3
-            && arr[0].as_u64() == Some(size)
-            && arr[1].as_i64() == Some(mtime_ns)
-            && let Some(d) = arr[2].as_str()
-        {
-            Some(d.to_string())
-        } else {
-            None
-        };
-
-        let digest = match cached_digest {
-            Some(d) => d,
-            None => sha256_file(p)?,
-        };
-        let new_val = Value::Array(vec![
-            Value::from(size),
-            Value::from(mtime_ns),
-            Value::String(digest.clone()),
-        ]);
-        if old != Some(&new_val) {
-            self.dirty = true;
-        }
-        self.seen.insert(key, new_val);
-        Ok((digest, size))
-    }
-
-    fn save(&self) {
-        let same_keys = self.seen.len() == self.data.len()
-            && self.seen.keys().all(|k| self.data.contains_key(k));
-        if !self.dirty && same_keys {
-            return;
-        }
-        if let Some(parent) = self.path.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
-        let body = py_json_dumps(&Value::Object(self.seen.clone()));
-        let _ = fs::write(&self.path, body);
-    }
-}
-
-fn dataset_counted(cfg: &Config, rel: &str) -> bool {
-    let parts: Vec<&str> = rel.split('/').collect();
-    if parts.len() == 1 && parts[0] == "HASHES.json" {
-        return false;
-    }
-    if parts.iter().any(|p| p.starts_with('.')) {
-        return false;
-    }
-    cfg.values
-        .get("data_hash_derived")
-        .is_some_and(py_truthy)
-        || parts[0] != "derived"
-}
-
-fn walk_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = fs::read_dir(dir) else {
-        return;
-    };
-    for entry in rd.filter_map(Result::ok) {
-        let p = entry.path();
-        if p.is_dir() {
-            walk_files(&p, out);
-        } else if p.is_file() {
-            out.push(p);
-        }
-    }
-}
-
-type ScannedFiles = BTreeMap<String, (String, u64)>;
-
-fn dataset_scan(cfg: &Config, cache: &mut HashCache) -> Result<ScannedFiles, &'static str> {
-    let root = cfg.root.join("data");
-    if !root.is_dir() {
-        return Ok(BTreeMap::new());
-    }
-    let mut files = Vec::new();
-    walk_files(&root, &mut files);
-    files.sort_by_key(|p| path_sort_key(p));
-
-    let mut out = BTreeMap::new();
-    for p in files {
-        let Ok(rel_path) = p.strip_prefix(&root) else {
-            continue;
-        };
-        let rel = rel_path.to_string_lossy().replace('\\', "/");
-        if dataset_counted(cfg, &rel) {
-            let resolved = py_resolve(&p).map_err(|_| "cannot resolve data file")?;
-            out.insert(rel, cache.entry(&resolved)?);
-        }
-    }
-    Ok(out)
-}
-
-fn dataset_scan_inputs(
-    cfg: &Config,
-    cache: &mut HashCache,
-) -> Result<BTreeMap<String, ScannedFiles>, &'static str> {
-    let known = declared_inputs(cfg)?;
-    let mut grouped: BTreeMap<String, BTreeMap<String, PathBuf>> = known
-        .keys()
-        .map(|k| (k.clone(), BTreeMap::new()))
-        .collect();
-    if known.is_empty() {
-        return Ok(BTreeMap::new());
-    }
-    for u in analysis_units(cfg)? {
-        for p in u.deps {
-            for (name, inp_path) in &known {
-                if let Ok(rel_p) = p.strip_prefix(inp_path) {
-                    let rel = rel_p.to_string_lossy().replace('\\', "/");
-                    grouped
-                        .entry(name.clone())
-                        .or_default()
-                        .insert(rel, p.clone());
-                    break;
-                }
-            }
-        }
-    }
-    let mut out = BTreeMap::new();
-    for (name, files) in grouped {
-        let mut scanned = BTreeMap::new();
-        for (rel, p) in files {
-            if p.is_file() {
-                scanned.insert(rel, cache.entry(&p)?);
-            }
-        }
-        out.insert(name, scanned);
-    }
-    Ok(out)
-}
-
-struct Drift {
-    kind: &'static str,
-    path: String,
-}
-
-impl Drift {
-    fn label<'a>(&self, lang: &str) -> &'a str {
-        match self.kind {
-            "changed" => tr("contents differ", lang),
-            "missing" => tr("recorded but gone", lang),
-            "untracked" => tr("not recorded", lang),
-            other => other,
-        }
-    }
-}
-
-fn diff_fingerprints(
-    was: &Map<String, Value>,
-    got: &BTreeMap<String, (String, u64)>,
-    prefix: &str,
-    out: &mut Vec<Drift>,
-) -> Result<(), &'static str> {
-    let mut was_keys: Vec<&String> = was.keys().collect();
-    was_keys.sort();
-    for rel in was_keys {
-        match got.get(rel) {
-            None => out.push(Drift {
-                kind: "missing",
-                path: format!("{prefix}{rel}"),
-            }),
-            Some((got_sha, _)) => {
-                let Some(was_obj) = was.get(rel).and_then(Value::as_object) else {
-                    return Err("malformed HASHES.json entry");
-                };
-                let was_sha = was_obj.get("sha256").and_then(Value::as_str);
-                if was_sha != Some(got_sha.as_str()) {
-                    out.push(Drift {
-                        kind: "changed",
-                        path: format!("{prefix}{rel}"),
-                    });
-                }
-            }
-        }
-    }
-    for rel in got.keys() {
-        if !was.contains_key(rel) {
-            out.push(Drift {
-                kind: "untracked",
-                path: format!("{prefix}{rel}"),
-            });
-        }
-    }
-    Ok(())
-}
-
-// ---------------------------------------------------------------- self-citations & session_info
-
-fn self_citations(cfg: &Config) -> Result<Vec<String>, &'static str> {
+pub(crate) fn self_citations(cfg: &Config) -> Result<Vec<String>, &'static str> {
     let raw_author = cfg
         .values
         .get("meta")
@@ -974,7 +693,7 @@ fn self_citations(cfg: &Config) -> Result<Vec<String>, &'static str> {
     Ok(out)
 }
 
-fn session_info(values_dir: &Path) -> Vec<(String, Map<String, Value>)> {
+pub(crate) fn session_info(values_dir: &Path) -> Vec<(String, Map<String, Value>)> {
     let mut out = Vec::new();
     for p in val_loader::files(values_dir) {
         let Ok(text) = fs::read_to_string(&p) else {
@@ -1023,20 +742,7 @@ fn unmatched_note(dep: &str, why: &str, lang: &str) -> String {
 
 // ---------------------------------------------------------------- main audit collector & runner
 
-fn has_translation_pairs(cfg: &Config) -> bool {
-    let names: HashSet<&str> = cfg.documents.iter().map(|d| d.name.as_str()).collect();
-    cfg.documents.iter().any(|d| {
-        d.translation_of
-            .as_deref()
-            .is_some_and(|parent| names.contains(parent))
-    })
-}
-
 fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, &'static str> {
-    if has_translation_pairs(cfg) {
-        return Err("translation pairs not ported");
-    }
-
     let mut items: Vec<AuditItem> = Vec::new();
     let srcs = cfg.sources();
 
@@ -1114,7 +820,8 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
     }
 
     // -- writing rules
-    let wr = writing::audit_collect(cfg, lang)?;
+    // the reason is told once, as the command is handed over
+    let wr = writing::audit_collect(cfg, lang).map_err(|why| -> &'static str { why.leak() })?;
     if !wr.pack_names.is_empty() {
         let detail = if !wr.warnings.is_empty() {
             wr.warnings.join("; ")
@@ -1332,7 +1039,8 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
     // -- placeholder values & bibliography
     let accepted_map: HashMap<(String, String), String> = match cfg.values.get("bib_accepted") {
         None | Some(Value::Null) => HashMap::new(),
-        Some(Value::Object(m)) if m.is_empty() => HashMap::new(),
+        // TOML has no keys of two parts, so whatever a table there holds accepts nothing
+        Some(Value::Object(_)) => HashMap::new(),
         _ => return Err("non-empty bib_accepted"),
     };
     let bib_file_str = cfg
@@ -1670,7 +1378,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
     for (_, src, _) in &srcs {
         let text = read_text_universal(src)?;
         let rel = cfg.rel(src);
-        for (line, body) in writing::asks(&text) {
+        for (line, body) in crate::paragraphs::asks(&text) {
             asked.push(format!("{rel}:{line}  {body}"));
         }
     }
@@ -1804,65 +1512,13 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
     // -- data fingerprints
     let data_dir = cfg.root.join("data");
     if data_dir.is_dir() {
-        let manifest: Map<String, Value> = fs::read_to_string(data_dir.join("HASHES.json"))
-            .ok()
-            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
-            .and_then(|v| match v {
-                Value::Object(m) => Some(m),
-                _ => None,
-            })
-            .unwrap_or_default();
-        let (recorded_at, recorded_files) = match manifest.get("files") {
-            Some(Value::Object(f)) => (
-                manifest.get("_recorded").map_or_else(String::new, py_str),
-                f.clone(),
-            ),
-            _ => (String::new(), Map::new()),
-        };
-        let was_in: Map<String, Value> = match manifest.get("inputs") {
-            Some(Value::Object(m)) => m
-                .iter()
-                .filter(|(_, v)| {
-                    v.as_object()
-                        .and_then(|o| o.get("files"))
-                        .is_some_and(Value::is_object)
-                })
-                .map(|(k, v)| (k.clone(), v.clone()))
-                .collect(),
-            _ => Map::new(),
-        };
-        let has_record = !recorded_files.is_empty() || !was_in.is_empty();
-
-        let drift = if !has_record {
-            Vec::new()
-        } else {
-            let filtered_rec: Map<String, Value> = recorded_files
-                .iter()
-                .filter(|(rel, _)| dataset_counted(cfg, rel))
-                .map(|(k, v)| (k.clone(), v.clone()))
-                .collect();
-            let mut cache = HashCache::open(cfg, true)?;
-            let now = dataset_scan(cfg, &mut cache)?;
-            let now_in = dataset_scan_inputs(cfg, &mut cache)?;
-            cache.save();
-            let mut d = Vec::new();
-            diff_fingerprints(&filtered_rec, &now, "", &mut d)?;
-            for (name, got_files) in &now_in {
-                let empty = Map::new();
-                let was_files = was_in
-                    .get(name)
-                    .and_then(Value::as_object)
-                    .and_then(|o| o.get("files"))
-                    .and_then(Value::as_object)
-                    .unwrap_or(&empty);
-                diff_fingerprints(was_files, got_files, &format!("{name}:"), &mut d)?;
-            }
-            d
-        };
+        let record = dataset::Record::read(cfg);
+        let has_record = !record.is_empty();
+        let drift = dataset::compare(cfg, &record, true)?;
 
         let detail = if !has_record {
-            let mut cache = HashCache::open(cfg, true)?;
-            let scanned = dataset_scan(cfg, &mut cache)?;
+            let mut cache = dataset::Cache::open(cfg, true)?;
+            let scanned = dataset::scan(cfg, &mut cache)?;
             cache.save();
             tr_slots(
                 "nothing recorded ({n} {n|file|files} under data/)",
@@ -1880,8 +1536,8 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
                 "matches the record from {when} ({n} {n|file|files})",
                 lang,
                 &slot_map(&[
-                    ("when", Value::String(recorded_at)),
-                    ("n", Value::from(recorded_files.len())),
+                    ("when", Value::String(record.when.clone())),
+                    ("n", Value::from(record.files.len())),
                 ]),
             )
         };
@@ -1921,6 +1577,26 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
                 lang,
             )
             .to_string(),
+        });
+    }
+
+    // -- manuscripts in another language: half of one is usual, so never fatal
+    let pairs = translation::pairs(cfg);
+    if !pairs.is_empty() {
+        let found = translation::collect(cfg, lang).map_err(|why| -> &'static str { why.leak() })?;
+        let detail = if found.is_empty() {
+            let names: Vec<&str> = pairs.iter().map(|(_, o)| o.name.as_str()).collect();
+            say("every section matches ({names})", lang, [("names", names.join(", ").into())])
+        } else {
+            say("{n} {n|point|points}", lang, [("n", found.len().into())])
+        };
+        items.push(AuditItem {
+            ok: found.is_empty(),
+            fatal: false,
+            label: tr("other languages", lang).to_string(),
+            detail,
+            lines: found.into_iter().map(|(doc, line)| format!("{doc}: {line}")).collect(),
+            hint: tr("octavo translation <document> shows them section by section", lang).to_string(),
         });
     }
 
@@ -2084,19 +1760,6 @@ fn places(cfg: &Config, lines: &[String]) -> Vec<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::{AtomicU64, Ordering};
-
-    fn tmp_project(tag: &str) -> PathBuf {
-        static SEQ: AtomicU64 = AtomicU64::new(0);
-        let n = SEQ.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!(
-            "octavo-audit-test-{}-{tag}-{n}",
-            std::process::id()
-        ));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
-        dir
-    }
 
     #[test]
     fn fmt_commas_formats_positive_zero_and_negative() {
@@ -2105,54 +1768,5 @@ mod tests {
         assert_eq!(fmt_commas(1000), "1,000");
         assert_eq!(fmt_commas(1234567), "1,234,567");
         assert_eq!(fmt_commas(-1523), "-1,523");
-    }
-
-    #[test]
-    fn refuses_translation_pairs_and_pinned_writing_packs() {
-        // Translation pair refusal
-        let dir = tmp_project("translation");
-        fs::write(
-            dir.join("octavo.toml"),
-            "lang = \"ja\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
-        )
-        .unwrap();
-        fs::create_dir_all(dir.join("docs/paper")).unwrap();
-        fs::write(
-            dir.join("docs/paper/paper.md"),
-            "---\ntitle: 論文\n---\n\n# はじめに\n\n本文。\n",
-        )
-        .unwrap();
-        fs::write(
-            dir.join("docs/paper/paper.en.md"),
-            "---\ntitle: Paper\n---\n\n# Introduction\n\nBody.\n",
-        )
-        .unwrap();
-        let res = run_text(None, Some(&dir), "en", false, false, false, false);
-        assert_eq!(res, Err("translation pairs not ported"));
-        let _ = fs::remove_dir_all(&dir);
-
-        // Pinned writing pack refusal
-        let dir = tmp_project("pinned-pack");
-        fs::write(
-            dir.join("octavo.toml"),
-            "lang = \"en\"\nwriting = [\"base@v1\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
-        )
-        .unwrap();
-        fs::create_dir_all(dir.join("docs/paper")).unwrap();
-        fs::write(
-            dir.join("docs/paper/paper.md"),
-            "---\ntitle: Paper\n---\n\n# Intro\n\nBody.\n",
-        )
-        .unwrap();
-        fs::create_dir_all(dir.join("notes/writing/base/rules")).unwrap();
-        fs::write(dir.join("notes/writing/base/pack.md"), "---\ntitle: Base\n---\n").unwrap();
-        fs::write(
-            dir.join("notes/writing/base/rules/core.md"),
-            "## Rule\n\nKeep it clear.\n",
-        )
-        .unwrap();
-        let res = run_text(None, Some(&dir), "en", false, false, false, false);
-        assert_eq!(res, Err("pinned writing pack"));
-        let _ = fs::remove_dir_all(&dir);
     }
 }

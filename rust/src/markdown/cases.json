@@ -498,6 +498,1020 @@
    "east_asian": false,
    "shift": 0,
    "typst": "#figure(image(\"fig.png\", width: 80.0%, alt: \"A figure\"),\n  caption: [\n    A figure\n  ]\n)\n<fig-a>\n"
+  },
+  {
+   "markdown": "\\newcommand{\\R}{\\mathbb{R}}\n\nx $\\R^2$ y\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x $bb(R)^2$ y\n"
+  },
+  {
+   "markdown": "\\newcommand{\\E}[1]{\\operatorname{E}[#1]}\n\n$\\E{X+1}$ $\\E x$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"E\"\\[X + 1\\]$ $\"E\"\\[x\\]$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\f}[2][a]{f_{#1}(#2)}\n\n$\\f{x}$ $\\f[b]{x}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$f_a\\(x\\)$ $f_b\\(x\\)$\n"
+  },
+  {
+   "markdown": "\\newcommand\\R{\\mathbb{R}}\n\n$\\R$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$bb(R)$\n"
+  },
+  {
+   "markdown": "\\renewcommand{\\vec}[1]{\\mathbf{#1}}\n\n$\\vec{x}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(bold(x))$\n"
+  },
+  {
+   "markdown": "\\providecommand{\\vec}[1]{\\mathbf{#1}}\n\n$\\vec{x}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(bold(x))$\n"
+  },
+  {
+   "markdown": "\\def\\R{\\mathbb{R}}\n\n$\\R$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$bb(R)$\n"
+  },
+  {
+   "markdown": "\\def\\f#1#2{#1+#2}\n\n$\\f{a}{b}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$a + b$\n"
+  },
+  {
+   "markdown": "\\DeclareMathOperator{\\Var}{Var}\n\n$\\Var(X)$ $\\Var X$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"Var\"\\(X\\)$ $\"Var\" X$\n"
+  },
+  {
+   "markdown": "\\DeclareMathOperator*{\\argmax}{arg\\,max}\n\n$\\argmax_x f$\n\n$$\\argmax_x f$$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"arg max\"_x f$\n\n$ \"arg max\"_x f $\n"
+  },
+  {
+   "markdown": "\\newcommand{\\a}{\\b}\n\\newcommand{\\b}{x}\n\n$\\a$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$x$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\R}{X}\n\\newcommand{\\R}{Y}\n\n$\\R$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$X$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\R}{X}\n\\renewcommand{\\R}{Y}\n\n$\\R$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$Y$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\ind}{\\perp\\!\\!\\!\\perp}\n\n$X \\ind Y$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$X perp #h(-0.167em) #h(-0.167em) #h(-0.167em) perp Y$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\R}{\\mathbb{R}}\n\nText \\R here `\\R` and\n\n\\R\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "Text here `\\R` and\n"
+  },
+  {
+   "markdown": "\\newcommand{\\be}{\\begin{aligned}}\n\\newcommand{\\ee}{\\end{aligned}}\n\n$$\\be a&=b\\\\ c&=d \\ee$$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$ a & = b\\\nc & = d $\n"
+  },
+  {
+   "markdown": "\\newcommand{\\x}{\\text{a b}}\n\n$\\x$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"a b\")$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\E}{\\mathbb{E}\\left[X\\right]}\n\n$\\E$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$bb(E) [X]$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\foo}{bar *x*}\n\na \\foo b and \\foo{} c\n\n\\foo\n\nd\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a b and c\n\nd\n"
+  },
+  {
+   "markdown": "\\newcommand{\\foo}[1]{\\textbf{#1}}\n\na \\foo{x y} b\n\n\\foo{z}\n\nd\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a b\n\nd\n"
+  },
+  {
+   "markdown": "\\newcommand{\\R}{\\mathbb{R}}\n\n`$\\R$` and `x`{=latex}\n\n```\n$\\R$\n```\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "`$\\R$` and\n\n```\n$\\R$\n```\n"
+  },
+  {
+   "markdown": "\\newcommand{\\g}[1]{\\alpha#1}\n\n$\\g{b}$ $\\g b$ $\\g\\beta$ $x_\\g b$ $\\frac\\g b c$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$alpha b$ $alpha b$ $alpha beta$ $x_alpha b$ $alpha / b c$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\p}[2]{\\Pr(#1 \\mid #2)}\n\n$\\p{A}{B}$ $\\p A B$ $\\p{A} {B}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$Pr\\(A divides B\\)$ $Pr\\(A divides B\\)$ $Pr\\(A divides B\\)$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\long}{\n  \\mathbb{R}\n}\n\n$\\long$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$bb(R)$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\R}{\\mathbb{R}}\\newcommand{\\N}{\\mathbb{N}}\n\n$\\R\\N$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$bb(R) bb(N)$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\R}{\\mathbb R}\n\n$\\R^n$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$bb(R)^n$\n"
+  },
+  {
+   "markdown": "\\newcommand*{\\R}{\\mathbb{R}}\n\n$\\R$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$bb(R)$\n"
+  },
+  {
+   "markdown": "\\let\\a\\alpha\n\n$\\a$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$alpha$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\a}{\\a}\n\n$x$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$x$\n"
+  },
+  {
+   "markdown": "\\renewcommand{\\epsilon}{\\varepsilon}\n\n$\\epsilon$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$epsilon$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\1}{\\mathbf{1}}\n\n$\\1\\{x\\}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(bold(1)) { x }$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\abs}[1]{\\left|#1\\right|}\n\n$\\abs{x}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$lr(|x|)$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\E}{\\mathbb{E}}\n\n$$\n\\E[Y] = \\int y\n$$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$ bb(E)\\[Y\\]= integral y $\n"
+  },
+  {
+   "markdown": "\\newcommand{\\E}{\\mathbb{E}}\n\n$$\\E \\label{eq-a}$$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$ bb(E) $<eq-a>\n"
+  },
+  {
+   "markdown": "- a\n\n  \\newcommand{\\R}{\\mathbb{R}}\n\n  $\\R$\n\nx $\\R$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "- a\n\n  $bb(R)$\n\nx $bb(R)$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\mat}[1]{\\begin{pmatrix}#1\\end{pmatrix}}\n\n$\\mat{a & b \\\\ c & d}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$mat(delim: \"(\", a, b; c, d)$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\f}[2][a]{#1#2}\n\n$\\f x$ $\\f [b] x$ $\\f[b]x$ $\\f[{]}]x$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$a x$ $b x$ $b x$ $\\]x$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\t}[1]{\\text{if }#1}\n\n$\\t{x}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"if \") x$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\ho}{\\text{$x$}}\n\n$\\ho$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$x$\n"
+  },
+  {
+   "markdown": "\\newcommand {\\R} {\\mathbb{R}}\n\n$\\R$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$bb(R)$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\f}[1] {#1+1}\n\n$\\f{x}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$x + 1$\n"
+  },
+  {
+   "markdown": "\\newcommand{\\R}{\\mathbb{R}}\n\n# T $\\R$\n\nx^[n $\\R$] | $\\R$ |\n\n| a | $\\R$ |\n|---|---|\n| $\\R$ | b |\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "= T $bb(R)$\n<t-mathbbr>\nx#footnote[n $bb(R)$] | $bb(R)$ |\n\n#figure(\n  align(center)[#table(\n    columns: 2,\n    align: (auto,auto,),\n    table.header([a], [$bb(R)$],),\n    table.hline(),\n    [$bb(R)$], [b],\n  )]\n  , kind: table\n  )\n"
+  },
+  {
+   "markdown": "&amp; &amp &nbsp;x&nbsp; &copy; &unknown; &#38; &#x26; &#0; &lt;b&gt; `&amp;` a&amp;b\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "& &amp ~x~ © &unknown; & & � \\<b\\> `&amp;` a&b\n"
+  },
+  {
+   "markdown": "[a&amp;b](u?a=1&amp;b=2 \"t&amp;t\") <http://x.y/?a&amp;b>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#link(\"u?a=1&b=2\")[a&b] #link(\"http://x.y/?a&b\")\n"
+  },
+  {
+   "markdown": "&lt;div&gt;\n\n&#35; x\n\n&nbsp;\n\na&nbsp;\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "\\<div\\>\n\n\\# x\n\n~\n\na~\n"
+  },
+  {
+   "markdown": "# a &amp; b\n\n- &nbsp; x\n\n**&amp;** ^&amp;^ &NotEqualTilde; &quot;x&quot; &apos;y&apos;\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "= a & b\n<a-b>\n- ~ x\n\n#strong[&] #super[&] ≂̸ \\\"x\\\" \\'y\\'\n"
+  },
+  {
+   "markdown": "日本&nbsp;語 &yen;100 &rarr; &alpha; &shy;x &zwj; &#8203;x\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "日本~語 ¥100 → α ­x ‍ ​x\n"
+  },
+  {
+   "markdown": "```{.r a=\"x&amp;y\"}\nx\n```\n\n![c&amp;d](a.png){#fig-x}\n\n@k&amp;x &amp;@k [@a &amp; b]\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "```r\nx\n```\n\n#figure(image(\"a.png\", alt: \"c&d\"),\n  caption: [\n    c&d\n  ]\n)\n<fig-x>\n\n\\@k&amp\\;x &\\@k \\[\\@a &amp; b\\]\n"
+  },
+  {
+   "markdown": "$\\text{$x$}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$x$\n"
+  },
+  {
+   "markdown": "$\\text{a $x$ b}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"a \") x upright(\" b\")$\n"
+  },
+  {
+   "markdown": "$\\text{a\\,b}$ $\\text{a\\ b}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"a\") thin upright(\"b\")$ $upright(\"a b\")$\n"
+  },
+  {
+   "markdown": "$\\text{50\\%}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"50%\")$\n"
+  },
+  {
+   "markdown": "$\\text{a_b}$ $\\text{a~b}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"a_b\")$ $upright(\"a b\")$\n"
+  },
+  {
+   "markdown": "$\\operatorname{arg\\,max}$ $\\operatorname{a b}$ $\\operatorname{arg\\;max}$ $\\operatorname{arg\\ max}$ $\\operatorname{a-b}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"arg max\"$ $\"ab\"$ $\"arg max\"$ $\"arg max\"$ $\"a-b\"$\n"
+  },
+  {
+   "markdown": "$\\operatorname*{arg\\,min}_{x \\in X} f(x)$\n\n$$\\operatorname*{arg\\,min}_{x \\in X} f(x)$$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"arg min\"_(x in X) f\\(x\\)$\n\n$ \"arg min\"_(x in X) f\\(x\\) $\n"
+  },
+  {
+   "markdown": "$\\mathrm{arg\\,max}$ $\\mathrm{E}[x]$ $\\textrm{a b}$ $\\mbox{a b}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(a r g thin m a x)$ $upright(E)\\[x\\]$ $upright(\"a b\")$ $upright(\"a b\")$\n"
+  },
+  {
+   "markdown": "[@a &amp; b]\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "\\[\\@a &amp; b\\]\n"
+  },
+  {
+   "markdown": "[@a, p. 3 &amp; 4]\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "\\[\\@a, p. 3 &amp; 4\\]\n"
+  },
+  {
+   "markdown": "@a [p. &amp;]\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "\\@a \\[p. &amp;\\]\n"
+  },
+  {
+   "markdown": "[see &copy; @a]\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "\\[see &copy; \\@a\\]\n"
+  },
+  {
+   "markdown": "$\\text{ if }x$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\" if \") x$\n"
+  },
+  {
+   "markdown": "$x\\text{ if $y>0$, }z$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$x upright(\" if \") y > 0 upright(\", \") z$\n"
+  },
+  {
+   "markdown": "$\\text{\\{a\\}\\_\\#\\&\\$}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"{a}_#&$\")$\n"
+  },
+  {
+   "markdown": "$\\text{its \"q\" `x'}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"its \\\"q\\\" ‘x’\")$\n"
+  },
+  {
+   "markdown": "$\\text{it's ``q''}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"it’s “q”\")$\n"
+  },
+  {
+   "markdown": "$\\text{a -- b --- c}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"a – b — c\")$\n"
+  },
+  {
+   "markdown": "$\\text{a{b}c}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"a\") upright(\"b\") upright(\"c\")$\n"
+  },
+  {
+   "markdown": "$\\text{a^b}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"a^b\")$\n"
+  },
+  {
+   "markdown": "$\\text{a & b}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"a & b\")$\n"
+  },
+  {
+   "markdown": "$\\text{}$ $\\operatorname{}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"\")$ $\"\"$\n"
+  },
+  {
+   "markdown": "$\\operatorname{a\\%}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"a%\"$\n"
+  },
+  {
+   "markdown": "$\\operatorname{\\{}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"{\"$\n"
+  },
+  {
+   "markdown": "$\\operatorname{a\\!b}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"a b\"$\n"
+  },
+  {
+   "markdown": "$\\operatorname{a'}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"a'\"$\n"
+  },
+  {
+   "markdown": "$\\operatorname{a~b}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"a b\"$\n"
+  },
+  {
+   "markdown": "$\\operatorname{a{b}}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"ab\"$\n"
+  },
+  {
+   "markdown": "$\\operatorname{\\mathrm{a b}}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"ab\"$\n"
+  },
+  {
+   "markdown": "$\\operatorname{1st}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"1st\"$\n"
+  },
+  {
+   "markdown": "$\\operatorname{a,b}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"a,b\"$\n"
+  },
+  {
+   "markdown": "$\\operatorname{日本}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$\"日本\"$\n"
+  },
+  {
+   "markdown": "$\\text{日本 語}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"日本 語\")$\n"
+  },
+  {
+   "markdown": "$x^{\\text{a\\,b}}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$x^(upright(\"a\") thin upright(\"b\"))$\n"
+  },
+  {
+   "markdown": "$\\frac{\\text{a $b$}}{2}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$frac(upright(\"a \") b, 2)$\n"
+  },
+  {
+   "markdown": "${}_a x$ ${}^2$ $\\{ {}^2$ $_a$ $^a$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$zws_a x$ $zws^2$ ${ zws^2$ $\"\"_a$ $\"\"^a$\n"
+  },
+  {
+   "markdown": "$\\mathrm{arg\\,max}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(a r g thin m a x)$\n"
+  },
+  {
+   "markdown": "$\\mathrm{d}x$ $\\mathrm{ab}$ $\\mathrm{a b}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(d) x$ $upright(a b)$ $upright(a b)$\n"
+  },
+  {
+   "markdown": "$\\text{\\ a}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\" a\")$\n"
+  },
+  {
+   "markdown": "$\\text{a\\%b}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"a%b\")$\n"
+  },
+  {
+   "markdown": "$\\text{(a)}$ $\\text{é—}$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$upright(\"(a)\")$ $upright(\"é—\")$\n"
+  },
+  {
+   "markdown": "<!-- a --> b\nc\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "b\nc\n"
+  },
+  {
+   "markdown": "x\n\n<!-- a\n--> b *c*\n\nd\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n\nb #emph[c]\n\nd\n"
+  },
+  {
+   "markdown": "<!-- a --> # H\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "= H\n<h>\n"
+  },
+  {
+   "markdown": "<!-- a --> - b\n- c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "- b\n- c\n"
+  },
+  {
+   "markdown": "<!-- a --> <!-- b -->\nc\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "c\n"
+  },
+  {
+   "markdown": "<!-- a --> <!-- b --> c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "c\n"
+  },
+  {
+   "markdown": "  <!-- a -->  b\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "b\n"
+  },
+  {
+   "markdown": "<!-- a -->b\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "b\n"
+  },
+  {
+   "markdown": "> <!-- a --> b\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#quote(block: true)[\nb\n]\n"
+  },
+  {
+   "markdown": "<!-- a -->\n- b\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "- b\n"
+  },
+  {
+   "markdown": "<!-- a --> | a | b |\n|---|---|\n| 1 | 2 |\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#figure(\n  align(center)[#table(\n    columns: 2,\n    align: (auto,auto,),\n    table.header([a], [b],),\n    table.hline(),\n    [1], [2],\n  )]\n  , kind: table\n  )\n"
+  },
+  {
+   "markdown": "<!-- a --> ```\nb\n```\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "```\nb\n```\n"
+  },
+  {
+   "markdown": "<!-- a --> $$x$$\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "$ x $\n"
+  },
+  {
+   "markdown": "<!-- a --> ![c](d.png)\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#figure(image(\"d.png\", alt: \"c\"),\n  caption: [\n    c\n  ]\n)\n"
+  },
+  {
+   "markdown": "<!-- a -->\n![c](d.png)\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#figure(image(\"d.png\", alt: \"c\"),\n  caption: [\n    c\n  ]\n)\n"
+  },
+  {
+   "markdown": "b\n<!-- a -->\nc\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "b\nc\n"
+  },
+  {
+   "markdown": "b\n<!-- a --> c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "b\nc\n"
+  },
+  {
+   "markdown": "<!-- unclosed\n\nb\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "\\<!-- unclosed\n\nb\n"
+  },
+  {
+   "markdown": "<!-- a\n\nb --> c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "c\n"
+  },
+  {
+   "markdown": "x <!-- a\n\nb --> c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x c\n"
+  },
+  {
+   "markdown": "<!-- a --> 1. b\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "+ b\n"
+  },
+  {
+   "markdown": "<!-- a --> [@k] b\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "\\[\\@k\\] b\n"
+  },
+  {
+   "markdown": "<!-- a -->\n\nb\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "b\n"
+  },
+  {
+   "markdown": "<!-- para: x | y -->\nb\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "b\n"
+  },
+  {
+   "markdown": "<!-- a --> \n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "\n"
+  },
+  {
+   "markdown": "<!-- a -->    code\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "code\n"
+  },
+  {
+   "markdown": "<!-- a --> > q\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#quote(block: true)[\nq\n]\n"
+  },
+  {
+   "markdown": "<!-- a --> ::: x\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\n]\n"
+  },
+  {
+   "markdown": "a\n\n<div>\n\nb **c**\n\n</div>\n\nd\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a\n\n#block[\nb #strong[c]\n\n]\nd\n"
+  },
+  {
+   "markdown": "<div class=\"note\" id=\"n1\">\nb **c**\n</div>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\nb #strong[c]\n\n] <n1>\n"
+  },
+  {
+   "markdown": "<div class=\"note\">b *c*</div>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\nb #emph[c]\n]\nx\n"
+  },
+  {
+   "markdown": "<div id=\"refs\"></div>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\n] <refs>\n"
+  },
+  {
+   "markdown": "<br>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n"
+  },
+  {
+   "markdown": "a<br>b <br/> c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "ab c\n"
+  },
+  {
+   "markdown": "<span class=\"x\">a *b*</span> c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a #emph[b] c\n"
+  },
+  {
+   "markdown": "<span style=\"color:red\">a</span>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a\n"
+  },
+  {
+   "markdown": "<center>\n*a*\n</center>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#emph[a]\n"
+  },
+  {
+   "markdown": "<center>\n\n*a*\n\n</center>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#emph[a]\n"
+  },
+  {
+   "markdown": "<p>text *a*</p>\n\nb\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "text #emph[a]\nb\n"
+  },
+  {
+   "markdown": "<p align=\"center\">\n<img src=\"a.png\" width=\"50%\">\n</p>\n\nb\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "b\n"
+  },
+  {
+   "markdown": "<img src=\"a.png\" width=\"50%\">\n\nb\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "b\n"
+  },
+  {
+   "markdown": "x <img src=\"a.png\" alt=\"A\"> y\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x y\n"
+  },
+  {
+   "markdown": "<table>\n\n<tr>\n\n<td>\n\n*a*\n\n</td>\n\n</tr>\n\n</table>\n\nafter\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#emph[a]\n\nafter\n"
+  },
+  {
+   "markdown": "<hr>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n"
+  },
+  {
+   "markdown": "<hr/>\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n"
+  },
+  {
+   "markdown": "<details>\n<summary>S *a*</summary>\n\nbody *b*\n\n</details>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "S #emph[a]\nbody #emph[b]\n"
+  },
+  {
+   "markdown": "<h2>Title *a*</h2>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "Title #emph[a]\nx\n"
+  },
+  {
+   "markdown": "<pre>\na *b*\n\nc\n</pre>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n"
+  },
+  {
+   "markdown": "<script>\nvar a = \"*b*\";\n\nc\n</script>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n"
+  },
+  {
+   "markdown": "<style>\np { a: *b* }\n\nq\n</style>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n"
+  },
+  {
+   "markdown": "<iframe src=\"x\"></iframe>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n"
+  },
+  {
+   "markdown": "<u>a</u> <sub>2</sub> <sup>3</sup> <b>x</b> <kbd>K</kbd> <code>*a*</code>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a 2 3 x K #emph[a]\n"
+  },
+  {
+   "markdown": "text\n<div>\ninner\n</div>\nmore\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "text\n#block[\ninner\n\n]\nmore\n"
+  },
+  {
+   "markdown": "- a\n\n  <div class=\"x\">\n  b\n  </div>\n\n- c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "- a\n\n  #block[\n  b\n\n  ]\n\n- c\n"
+  },
+  {
+   "markdown": "<div class=\"slides-only\">\n\n## H\n\ntext [@k]\n\n</div>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\n== H\n<h>\ntext \\[\\@k\\]\n\n]\n"
+  },
+  {
+   "markdown": "<div>\n\n<div class=\"a\">\n\nx\n\n</div>\n\n</div>\n\ny\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\n#block[\nx\n\n]\n]\ny\n"
+  },
+  {
+   "markdown": "<div>\nnever closed\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\nnever closed\n\nx\n\n]\n"
+  },
+  {
+   "markdown": "</div>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n"
+  },
+  {
+   "markdown": "<section>\n\n# T\n\n</section>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "= T\n<t>\n"
+  },
+  {
+   "markdown": "<figure>\n<img src=\"a.png\">\n<figcaption>cap *a*</figcaption>\n</figure>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "cap #emph[a]\nx\n"
+  },
+  {
+   "markdown": "<a href=\"u\">l *a*</a> x\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "l #emph[a] x\n"
+  },
+  {
+   "markdown": "<a id=\"t\"></a>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n"
+  },
+  {
+   "markdown": "<!-- c -->\n<div>\na\n</div>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\na\n\n]\n"
+  },
+  {
+   "markdown": "<DIV CLASS=\"x\">\na\n</DIV>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\na\n\n]\n"
+  },
+  {
+   "markdown": "<nav>a</nav> b\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a\nb\n\nx\n"
+  },
+  {
+   "markdown": "a <div>b</div> c\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a\n#block[\nb\n]\nc\n"
+  },
+  {
+   "markdown": "<p>\n\na\n\n</p>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a\n"
+  },
+  {
+   "markdown": "<div markdown=\"1\">\n\n- a\n- b\n\n</div>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\n- a\n- b\n\n]\n"
+  },
+  {
+   "markdown": "<div class=\"x\">\n# H\n</div>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\n= H\n<h>\n]\n"
+  },
+  {
+   "markdown": "  <div>\n  a\n  </div>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\na\n]\nx\n"
+  },
+  {
+   "markdown": "<br>\ntext\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "text\n\nx\n"
+  },
+  {
+   "markdown": "<br />\n<br />\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n"
+  },
+  {
+   "markdown": "<div\n class=\"x\"\n id=\"y\">\na\n</div>\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\na\n\n] <y>\n"
+  },
+  {
+   "markdown": "<video src=\"a.mp4\" controls></video>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n"
+  },
+  {
+   "markdown": "<button>a</button> b\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "a\nb\n\nx\n"
+  },
+  {
+   "markdown": "<div>a</div><div>b</div>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\na\n]\n#block[\nb\n]\nx\n"
+  },
+  {
+   "markdown": "<div>\n```\n</div>\n```\n</div>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "#block[\n```\n</div>\n```\n\n]\nx\n"
+  },
+  {
+   "markdown": "<?php echo 1 ?>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "x\n"
+  },
+  {
+   "markdown": "<!DOCTYPE html>\n\nx\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "\\<!DOCTYPE html\\>\n\nx\n"
+  },
+  {
+   "markdown": "&nbsp;a &amp; b &copy; &#169; &lt;x&gt;\n",
+   "east_asian": false,
+   "shift": 0,
+   "typst": "~a & b © © \\<x\\>\n"
   }
  ]
 }

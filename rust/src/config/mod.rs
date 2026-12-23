@@ -69,6 +69,7 @@ pub struct BackendAttrs {
     pub table_ext: String,
     pub tidy_headings: bool,
     pub wants_abstract_file: bool,
+    pub writes_pdfpc: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -210,6 +211,17 @@ pub fn numbering(value: Option<&str>, profile: &str) -> String {
             }
         }
     }
+}
+
+/// The current name of a key that was renamed (`KEY_ALIASES`), else the key itself.
+pub fn current_name(key: &str) -> &str {
+    tables().key_aliases.get(key).map_or(key, String::as_str)
+}
+
+/// The former names of a key (`config.aliases_of`).
+pub fn aliases_of(key: &str) -> Vec<&'static str> {
+    let old = tables().raw.key_aliases.iter();
+    old.filter(|(_, new)| new.as_str() == Some(key)).map(|(old, _)| old.as_str()).collect()
 }
 
 /// Rename deprecated keys via `KEY_ALIASES`. If both old and new are present, the new key wins.
@@ -748,7 +760,7 @@ fn windows_long_path(p: &Path) -> PathBuf {
     }
 }
 
-fn fnmatch_regex(pat: &str) -> Result<Regex, Refused> {
+pub(crate) fn fnmatch_regex(pat: &str) -> Result<Regex, Refused> {
     let chars: Vec<char> = pat.chars().collect();
     let n = chars.len();
     let mut i = 0;
@@ -1875,14 +1887,19 @@ pub fn load(path: Option<&Path>) -> Result<Config, Refused> {
         return Err(Refused);
     }
     let text = read_text_opt(&p)?.ok_or(Refused)?;
-    let parsed: toml::Table = toml::from_str(&text).map_err(|_| Refused)?;
+    from_text(&p, &text)
+}
+
+/// The settings `text` would give as the settings file `p`.
+pub fn from_text(p: &Path, text: &str) -> Result<Config, Refused> {
+    let parsed: toml::Table = toml::from_str(text).map_err(|_| Refused)?;
     let mut raw = Map::new();
     for (k, v) in parsed {
         raw.insert(k, toml_to_json(v)?);
     }
     let root = p.parent().ok_or(Refused)?.to_path_buf();
     let mut cfg = Config::from_values(root, raw)?;
-    cfg.source = Some(p);
+    cfg.source = Some(p.to_path_buf());
     Ok(cfg)
 }
 

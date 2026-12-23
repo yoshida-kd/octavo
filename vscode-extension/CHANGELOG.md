@@ -3,6 +3,29 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.8.6
+
+- **Searching in the PDF (Ctrl+F) no longer covers the words it finds**: the page's own letters stay
+  visible under the highlight.
+- **Words that disappeared or came out wrong in PDFs**: a line that begins with a comment
+  (`<!-- note --> Text`) lost its text; `&amp;`, `&nbsp;` and other character references were printed
+  as written; in formulas `\operatorname{arg\,max}` and `\text{50\%}` showed their backslashes; a
+  remark behind a math macro (`\newcommand{…}{…} % remark`) was printed.
+- **Math macros and HTML tags without pandoc**: manuscripts with `\newcommand` (also `\def`,
+  `\DeclareMathOperator`) or HTML blocks (`<div>`, `<details>`, `<center>` …) no longer need pandoc
+  for PDFs. As before, the text inside the tags is kept and the tags themselves have no effect.
+- **Nearly every command works without the Python part of Octavo**: changing settings
+  (`octavo config set`), `migrate`, `watch`, Zotero (`octavo bib`) and Priorwork, writing support,
+  `revise`, translations, `fmt` and `outline`, AI tasks, data records, `review`, bundles and replication
+  packages, `octavo release`. What still needs it: Word and LaTeX output, projects that have not moved
+  from `octavo.config.py` to `octavo.toml`, `octavo build` and `octavo analysis` typed in a terminal (VS
+  Code's own do not), `--help`, and a few rare cases. VS Code offers to install it when it is needed.
+- The Zotero key is no longer passed on when a server answers with another server's address (in the
+  commands above; the Python part still follows such an answer).
+- **Speaker notes for presenter programs**: a deck with `::: notes` gets a `.pdfpc` file beside its
+  PDF (`build/slides/<name>.pdfpc`), the notes file of pdfpc. References in it are numbers and
+  citations author and year. A file changed after Octavo wrote it is not replaced, and the build says so.
+
 ## 0.8.5
 
 - **Almost nothing in VS Code needs the Python part of Octavo any more.** The octavo inside the

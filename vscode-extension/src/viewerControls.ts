@@ -1,5 +1,5 @@
 // The PDF viewer's controls, laid out as Refolio lays out its own: buttons in the editor's title bar,
-// the page and the zoom in the status bar. The viewer (media/preview.js, Refolio's copy) answers the
+// the page and the zoom in the status bar. The viewer (media/preview.js) answers the
 // same messages in both extensions ({type:'zoom'|'history'|'thumbnails'|'goToPage'|'goToOutline'})
 // and reports {type:'view'|'outline'|'history'}; PdfPanel keeps what it reported. Octavo adds the
 // cursor-following button and a mark while a rebuild takes long.

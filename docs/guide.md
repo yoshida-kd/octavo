@@ -759,7 +759,8 @@ name in the corner.
 
 `::: notes` holds what you will say: it never appears on the slides, only in the **speaker
 script** (add `script` to `outputs:`, or pick it for the preview's third column) — each slide as
-projected, shrunk, with its notes underneath.
+projected, shrunk, with its notes underneath. They are also written beside the slides' PDF
+(`build/slides/<name>.pdfpc`), in the format of the presenter program pdfpc.
 
 **A deck to hand out.** Add `slides-handout` to `outputs:` and the same slides come out a second
 time: what you mark `.screen-only` is on the projected deck only, what you mark `.no-screen` on the

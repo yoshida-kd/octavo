@@ -321,7 +321,8 @@
    "session_tag": "",
    "table_ext": ".tex",
    "tidy_headings": true,
-   "wants_abstract_file": true
+   "wants_abstract_file": true,
+   "writes_pdfpc": false
   },
   "typst": {
    "always_standalone": false,
@@ -352,7 +353,8 @@
    "session_tag": "",
    "table_ext": ".typ",
    "tidy_headings": true,
-   "wants_abstract_file": true
+   "wants_abstract_file": true,
+   "writes_pdfpc": false
   },
   "beamer": {
    "always_standalone": true,
@@ -391,7 +393,8 @@
    "session_tag": "slides",
    "table_ext": ".tex",
    "tidy_headings": true,
-   "wants_abstract_file": false
+   "wants_abstract_file": false,
+   "writes_pdfpc": false
   },
   "typst-slides": {
    "always_standalone": true,
@@ -431,7 +434,8 @@
    "session_tag": "slides",
    "table_ext": ".typ",
    "tidy_headings": true,
-   "wants_abstract_file": false
+   "wants_abstract_file": false,
+   "writes_pdfpc": true
   },
   "typst-slides-handout": {
    "always_standalone": true,
@@ -471,7 +475,8 @@
    "session_tag": "slides-handout",
    "table_ext": ".typ",
    "tidy_headings": true,
-   "wants_abstract_file": false
+   "wants_abstract_file": false,
+   "writes_pdfpc": false
   },
   "typst-notes": {
    "always_standalone": true,
@@ -514,7 +519,8 @@
    "session_tag": "notes",
    "table_ext": ".typ",
    "tidy_headings": true,
-   "wants_abstract_file": false
+   "wants_abstract_file": false,
+   "writes_pdfpc": false
   },
   "typst-poster": {
    "always_standalone": true,
@@ -553,7 +559,8 @@
    "session_tag": "",
    "table_ext": ".typ",
    "tidy_headings": true,
-   "wants_abstract_file": false
+   "wants_abstract_file": false,
+   "writes_pdfpc": false
   },
   "docx": {
    "always_standalone": true,
@@ -584,7 +591,8 @@
    "session_tag": "",
    "table_ext": ".md",
    "tidy_headings": true,
-   "wants_abstract_file": false
+   "wants_abstract_file": false,
+   "writes_pdfpc": false
   }
  },
  "config_file": "octavo.toml"

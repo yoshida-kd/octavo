@@ -20,8 +20,10 @@ import io
 import json
 import os
 import platform
+import random
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -1341,20 +1343,11 @@ class RustCp932Table(unittest.TestCase):
 
 class RustJapaneseMessages(unittest.TestCase):
     def test_the_rust_octavos_japanese_messages_are_pythons(self):
-        # the Rust octavo prints Japanese from its own table (rust/src/cli_json.rs JA_MESSAGES);
-        # every pair must be the one lang_ja.py has, and appear once
+        # the Rust octavo prints Japanese from a copy of lang_ja.py's table (how it is written again:
+        # rust/src/cli_json.rs, JA_MESSAGES)
         from octavo import lang_ja
-        text = (ROOT / 'rust' / 'src' / 'cli_json.rs').read_text(encoding='utf-8')
-        start = text.index('JA_MESSAGES')
-        body = text[start:text.index('];', start)]
-        lit = r'"((?:[^"\\]|\\.)*)"'
-        pairs = [(json.loads(f'"{a}"'), json.loads(f'"{b}"'))
-                 for a, b in re.findall(r'\(\s*' + lit + r',\s*' + lit + r',?\s*\)', body)]
-        self.assertGreater(len(pairs), 100)
-        keys = [a for a, _ in pairs]
-        self.assertEqual(sorted({k for k in keys if keys.count(k) > 1}), [])
-        table = lang_ja.MESSAGES
-        self.assertEqual([(a, b) for a, b in pairs if table.get(a) != b], [])
+        copy = json.loads((ROOT / 'rust' / 'src' / 'messages_ja.json').read_text(encoding='utf-8'))
+        self.assertEqual(copy, lang_ja.MESSAGES)
 
 
 class RustPlaceholderFigure(unittest.TestCase):
@@ -4645,7 +4638,7 @@ slides_bibliography: both
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
                 report = r.stdout.replace(str(root.resolve()), '<root>').replace(str(root), '<root>')
             for p in sorted((root / 'build').rglob('*')):
-                if p.suffix == '.typ' or p.name.endswith(('.octavo-cuts.json', '.notes.json')):
+                if p.suffix == '.typ' or p.name.endswith(('.octavo-cuts.json', '.notes.json', '.pdfpc')):
                     files[p.relative_to(root).as_posix()] = p.read_text(encoding='utf-8')
             got[mode] = (files, report)
         files, report = got['rust']
@@ -4658,6 +4651,194 @@ slides_bibliography: both
         for name in files:
             self.assertEqual(files[name], got['python'][0][name], name)
         self.assertEqual(report, got['python'][1])
+
+
+class SpeakerNotes(unittest.TestCase):
+    """The `::: notes` of a deck, written for presenter programs beside its PDF
+    (build/slides/<name>.pdfpc, pdfpc's JSON format 2): the same by the Python code, by Python with
+    the Rust octavo, and by the Rust octavo alone."""
+
+    TALK = """---
+title: Talk
+lang: en
+outputs: [slides]
+---
+
+## One
+
+Text.
+
+## Two {#sec-two}
+
+::: notes
+<!-- to myself -->
+Say **this**, see @sec-two and $x_1 + y$.
+
+- first [@smith2003, p. 3; -@smith2003]
+- `code @smith2003` and [small]{.small} by @smith2003 [p. 4].[^n]
+
+![A drawing](figures/none.png){width=50%}
+
+```{=typst}
+#v(1em)
+```
+
+[^n]: a footnote
+:::
+
+- a
+
+  ::: notes
+  Second \\poscite{smith2003}, unknown [@nobody2000].
+  :::
+
+## Three
+
+::: {.no-slides}
+::: notes
+Not in the deck.
+:::
+:::
+
+::: notes
+<!-- nothing to say -->
+:::
+
+End.
+"""
+    NOTE = ('Say **this**, see Section 2 and $x_1 + y$.\n\n'
+            '- first (Smith and Taylor 2003, p. 3; 2003)\n'
+            '- `code @smith2003` and small by Smith and Taylor (2003, p. 4).\n\n'
+            'A drawing\n\n'
+            "Second Smith and Taylor's (2003), unknown [@nobody2000].")
+
+    def ways(self) -> dict:
+        exe = str(RustBinary.binary()) if shutil.which('cargo') else None
+        cli = [sys.executable, str(ROOT / 'bin' / 'octavo')]
+        out = {}
+        if HAVE_PANDOC and shutil.which('typst'):
+            out['python'] = (cli, 'off')
+        if exe:
+            out['both'] = (cli, exe)
+            out['rust'] = ([exe], exe)
+        if not out:
+            self.skipTest('cargo, または pandoc と typst が要る')
+        return out
+
+    def build(self, way: tuple, root: Path) -> str:
+        cli, rust = way
+        # the Rust octavo alone: a Python CLI it could hand over to would hide what it cannot do
+        env = dict(os.environ, OCTAVO_RUST=rust, OCTAVO_LANG='en', OCTAVO_PYTHON_CLI='none')
+        r = subprocess.run([*cli, 'build', '--compile', '--no-analysis', '--offline', '--json'], cwd=root,
+                           capture_output=True, text=True, encoding='utf-8', env=env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return r.stdout
+
+    def project(self, name: str, text: str) -> Path:
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        root = make_project(d / 'p', docs=(), analysis=False, legacy=False, example=True)
+        (root / 'docs' / name).mkdir(parents=True)
+        (root / 'docs' / name / f'{name}.md').write_text(text, encoding='utf-8')
+        bib = next(root.rglob('literature.bib'))
+        bib.write_text('@article{smith2003,\n  author = {Smith, Alice and Taylor, Bob},\n'
+                       '  title = {An Example},\n  journal = {J},\n  year = {2003}\n}\n',
+                       encoding='utf-8')
+        return root
+
+    def test_a_deck(self):
+        for name, way in self.ways().items():
+            with self.subTest(way=name):
+                root = self.project('talk', self.TALK)
+                f = root / 'build' / 'slides' / 'talk.pdfpc'
+                self.assertIn('speaker notes for presenter programs: build/slides/talk.pdfpc',
+                              self.build(way, root))
+                first = f.read_bytes()
+                got = json.loads(first.decode('utf-8'))
+                # the title page is page 1; exactly the schema's keys (it allows no other)
+                self.assertEqual(got, {'pdfpcFormat': 2, 'disableMarkdown': False, 'pages': [
+                    {'idx': 2, 'label': '3', 'overlay': 0, 'note': self.NOTE}]})
+                self.assertNotIn(b'\r', first)
+
+                # changed by a presenter program: left alone, and said so
+                f.write_text(first.decode('utf-8').replace('Say', 'Shout'), encoding='utf-8')
+                self.assertIn('was changed after Octavo wrote it', self.build(way, root))
+                self.assertIn('Shout', f.read_text(encoding='utf-8'))
+                # deleted: written again
+                f.unlink()
+                self.build(way, root)
+                self.assertEqual(f.read_bytes(), first)
+                # no notes any more: the file goes
+                md = root / 'docs' / 'talk' / 'talk.md'
+                md.write_text('---\ntitle: Talk\noutputs: [slides]\n---\n\n## One\n\nText.\n',
+                              encoding='utf-8')
+                self.build(way, root)
+                self.assertEqual([p.name for p in f.parent.iterdir() if 'pdfpc' in p.name], [])
+
+    def test_the_preview_writes_them_and_still_shows_a_split_slide(self):
+        # the notes' pages are read after the screen was told: read before, the split (which moves
+        # the last note to the next page) would no longer be seen as a change
+        if not (shutil.which('cargo') and HAVE_PANDOC and shutil.which('pdftotext')):
+            self.skipTest('cargo, pandoc と pdftotext が要る')
+        exe = str(RustBinary.binary())
+        text = ('---\ntitle: Talk\nlang: en\noutputs: [slides]\n---\n\n## Long\n\n::: notes\nat the top\n:::\n\n'
+                + '\n'.join(f'- item {i}' for i in range(30)) + '\n\n::: notes\nat the end\n:::\n\nLast.\n')
+        ask = json.dumps({'id': 1, 'doc': 'talk', 'to': 'typst-slides'}) + '\n{"quit": true}\n'
+        for name, argv, more in (
+                ('rust', [exe], {}),
+                ('python', [sys.executable, str(ROOT / 'bin' / 'octavo')], {'OCTAVO_PREVIEW_PYTHON': '1'})):
+            with self.subTest(server=name):
+                root = self.project('talk', text)
+                r = subprocess.run([*argv, 'preview-server'], input=ask, cwd=root, capture_output=True,
+                                   text=True, encoding='utf-8', timeout=300,
+                                   env=dict(os.environ, OCTAVO_RUST=exe, OCTAVO_LANG='en', **more))
+                said = [json.loads(x) for x in r.stdout.splitlines()]
+                self.assertIn('updated', [m.get('event') for m in said], r.stdout + r.stderr)
+                f = root / 'build' / 'slides' / 'talk.pdfpc'
+                pages = json.loads(f.read_text(encoding='utf-8'))['pages']
+                text_of = subprocess.run(['pdftotext', '-enc', 'UTF-8', str(f.with_suffix('.pdf')), '-'],
+                                         capture_output=True, text=True, encoding='utf-8').stdout
+                last = [i for i, page in enumerate(text_of.split('\f')) if 'Last.' in page]
+                self.assertGreater(last[0], 1)                 # the slide was split
+                self.assertEqual([(p['idx'], p['note']) for p in pages],
+                                 [(1, 'at the top'), (last[0], 'at the end')])
+
+    def test_the_sample_shared_with_the_reader(self):
+        # pdfpc-sample.pdfpc is in the tests of the program that reads it too: change both together
+        here = ROOT / 'tests'
+        for name, way in self.ways().items():
+            with self.subTest(way=name):
+                root = self.project('sample', (here / 'pdfpc-sample.md').read_text(encoding='utf-8'))
+                self.build(way, root)
+                self.assertEqual(
+                    json.loads((root / 'build' / 'slides' / 'sample.pdfpc').read_text(encoding='utf-8')),
+                    json.loads((here / 'pdfpc-sample.pdfpc').read_text(encoding='utf-8')))
+
+    def test_the_sessions_of_a_lecture_in_japanese(self):
+        text = ('---\ntitle: 講義\noutputs: [slides]\n---\n\n\\session{第1回} {#w1}\n\n# 導入\n\n'
+                '## 一枚目\n\n本文\n\n::: notes\n@smith2003 と [@smith2003] を話す。@sec-b も。\n:::\n\n'
+                '\\session{第2回} {#w2}\n\n# 続き\n\n## 二枚目 {#sec-b}\n\n本文\n\n'
+                '::: notes\n二回目\n:::\n')
+        got = {}
+        for name, way in self.ways().items():
+            with self.subTest(way=name):
+                root = self.project('lec', text)
+                self.build(way, root)
+                out = root / 'build' / 'slides'
+                got[name] = {p.name: p.read_text(encoding='utf-8') for p in out.glob('*.pdfpc')}
+                self.assertEqual(sorted(got[name]), ['lec-slides-w1.pdfpc', 'lec-slides-w2.pdfpc'])
+                note = json.loads(got[name]['lec-slides-w1.pdfpc'])['pages'][0]['note']
+                self.assertEqual(note, 'Smith・Taylor（2003） と （Smith・Taylor 2003） を話す。第2.1節 も。')
+                self.assertNotIn('@', note)
+                # a session renamed: its old file goes, unless it was changed
+                (out / 'lec-slides-w2.pdfpc').write_text('mine', encoding='utf-8')
+                md = root / 'docs' / 'lec' / 'lec.md'
+                md.write_text(text.replace('{#w1}', '{#x1}').replace('{#w2}', '{#x2}'), encoding='utf-8')
+                self.build(way, root)
+                self.assertEqual(sorted(p.name for p in out.glob('*.pdfpc')),
+                                 ['lec-slides-w2.pdfpc', 'lec-slides-x1.pdfpc', 'lec-slides-x2.pdfpc'])
+        for name in got:
+            self.assertEqual(got[name], next(iter(got.values())), name)
 
 
 class RustBuildCommand(unittest.TestCase):
@@ -4702,7 +4883,7 @@ More text, see @sec-intro.
         files = {}
         for p in sorted((root / 'build').rglob('*')):
             rel = p.relative_to(root).as_posix()
-            if p.suffix == '.typ' or p.name.endswith(('.octavo-cuts.json', '.notes.json')):
+            if p.suffix == '.typ' or p.name.endswith(('.octavo-cuts.json', '.notes.json', '.pdfpc')):
                 files[rel] = p.read_text(encoding='utf-8')
             elif p.suffix == '.pdf':
                 txt = subprocess.run(['pdftotext', '-enc', 'UTF-8', str(p), '-'], capture_output=True,
@@ -5116,14 +5297,14 @@ class RustAnalysis(RustPlay):
             self.assertEqual(self.last[0][0][1], 1)
 
     def test_a_build_handed_over_after_the_analysis_does_not_run_it_again(self):
-        # math macros need pandoc's whole conversion: the Rust octavo finds that out only after the
+        # a formula it cannot read needs pandoc's whole conversion: the Rust octavo finds that out only after the
         # analysis ran, and passes the build on without the analysis
         d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         root = d / 'project'
         self.project(root, {'a.qmd': 'one', 'm.qmd': '---\ntitle: m\noctavo:\n  manual: true\n---\n'},
-                     files={'docs/paper/paper.md': '---\ntitle: P\noutputs: [pdf]\n---\n\n<div>x</div>\n\n'
-                                                   '\\newcommand{\\E}{\\mathbb{E}}\n\n$\\E x$\n'})
+                     files={'docs/paper/paper.md': '---\ntitle: P\noutputs: [pdf]\n---\n\n'
+                                                   '$\\unknowncommand{x}$\n'})
         (d / 'quarto').write_text(self.QUARTO, encoding='utf-8')
         (d / 'python-cli').write_text('#!/bin/sh\necho "handed: $*"\n', encoding='utf-8')
         for name in ('quarto', 'python-cli'):
@@ -5177,6 +5358,662 @@ class RustAnalysis(RustPlay):
 def pdf_words(p: Path) -> str:
     return subprocess.run([shutil.which('pdftotext'), '-enc', 'UTF-8', str(p), '-'], capture_output=True, text=True,
                           encoding='utf-8').stdout
+
+
+class RustZoteroPlay(RustPlay):
+    """For the two classes below: as RustPlay, but each CLI also has a home of its own (compared too, with
+    the files' modes), a step may give standard input and environment variables, and both talk to a mock
+    Zotero on 127.0.0.1 which writes down every request. Nothing here can reach a real Zotero: both
+    addresses are replaced for every command that runs."""
+
+    TOML = 'lang = "en"\nbib_file = "literature/literature.bib"\n{config}\n[documents.docs]\nsrc = "docs/*/"\n'
+
+    def project(self, root: Path, config: str = '', files: dict | None = None) -> None:
+        root.mkdir(parents=True)
+        base = {'octavo.toml': self.TOML.format(config=config),
+                'docs/paper/paper.md': '---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n'}
+        for name, text in {**base, **(files or {})}.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_bytes(text if isinstance(text, bytes) else text.encode('utf-8'))
+
+    @staticmethod
+    def step(*args, stdin: str = '', **env):
+        return {'args': list(args), 'stdin': stdin, 'env': env}
+
+    def tree(self, top: Path) -> dict:
+        got = {}
+        for p in sorted(top.rglob('*')):
+            if p.is_file():
+                raw = p.read_bytes().replace(str(top).encode(), b'<top>')
+                raw = re.sub(rb'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d|\d{8}T\d{6}', b'<time>', raw)
+                name = re.sub(r'\d{8}T\d{6}', '<time>', p.relative_to(top).as_posix())
+                got[name] = (oct(p.stat().st_mode & 0o777), raw)
+        return got
+
+    def play(self, steps: list, lang: str = 'en', env: dict | None = None, zotero=None, **kw) -> None:
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        fake = d / 'fake-python-cli'
+        fake.write_text('#!/bin/sh\necho "handed to python: $*" >&2\nexit 7\n', encoding='utf-8')
+        fake.chmod(0o755)
+
+        def one(mode: str) -> tuple:
+            top = d / mode
+            root = top / 'project'
+            self.project(root, **kw)
+            (top / 'home').mkdir()
+            server = zotero() if zotero else None
+            closed = 'http://127.0.0.1:9'                    # nothing listens on the discard port
+            address = server.start() if server else closed
+            e = {k: v for k, v in os.environ.items()
+                 if not k.startswith(('ZOTERO_', 'XDG_', 'OCTAVO_')) and not k.lower().endswith('_proxy')}
+            e.update(HOME=str(top / 'home'), REFOLIO_CONFIG=str(top / 'home' / 'env'), OCTAVO_LANG=lang,
+                     XDG_CACHE_HOME=str(top / 'cache'), OCTAVO_FONTS_FETCH='off',
+                     OCTAVO_TEST_ZOTERO_LOCAL=f'{address}/local' if server else closed,
+                     OCTAVO_TEST_ZOTERO_WEB=f'{address}/web' if server else closed, **(env or {}))
+            if mode == 'python':
+                head = [sys.executable, str(ROOT / 'bin' / 'octavo')]
+                e['OCTAVO_RUST'] = 'off'
+            else:
+                head = [str(self.exe)]
+                e.update(OCTAVO_PYTHON_CLI=str(fake), OCTAVO_RUST_WHY='1')      # a hand-off would show
+            mask = lambda s: re.sub(r'\d{8}T\d{6}', '<time>', re.sub(
+                r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d', '<time>', s.replace(str(top), '<top>').replace(address, '<zotero>')))
+            out = []
+            for step in steps:
+                if callable(step):
+                    step(root) if not hasattr(step, 'server') else step(server)
+                    continue
+                step = step if isinstance(step, dict) else self.step(*step)
+                r = subprocess.run(head + step['args'], cwd=root, capture_output=True, env={**e, **step['env']},
+                                   input=step['stdin'].encode('utf-8'), timeout=120)
+                got = (r.returncode, mask(r.stdout.decode('utf-8')), mask(r.stderr.decode('utf-8')))
+                self.assertNotIn('Traceback', got[2], step['args'])
+                out.append((step['args'], *got))
+            if server:
+                server.stop()
+            return out, server.log if server else [], self.tree(top)
+
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor(2) as pool:            # each has its own folder and server
+            seen = dict(zip(('python', 'rust'), pool.map(one, ('python', 'rust'))))
+        for a, b in zip(seen['python'][0], seen['rust'][0]):
+            self.assertEqual(b, a)
+        self.assertEqual(seen['rust'][1], seen['python'][1])          # every request to Zotero
+        self.assertEqual(seen['rust'][2], seen['python'][2])          # every file, with its mode
+        self.last = seen['python']
+
+    def said(self, *args) -> tuple:
+        """(exit code, stdout, stderr) of the last run of these arguments in the last play."""
+        return [x[1:] for x in self.last[0] if x[0] == list(args)][-1]
+
+
+class RustPriorwork(RustZoteroPlay):
+    """`octavo priorwork` in all its forms, answered by the Rust octavo itself."""
+
+    TEXT = PriorworkHandoff.TEXT + 'Again @PRIORWORK:10.1/neum.\n\n```\n@PRIORWORK:10.1/neum\n```\n'
+
+    def inbox(self) -> dict:
+        import hashlib
+        m = json.loads((ROOT / 'tests' / 'handoff.json').read_text(encoding='utf-8'))
+        cards = json.loads((ROOT / 'tests' / 'handoff-cards.json').read_text(encoding='utf-8'))
+        sha = hashlib.sha256(self.TEXT.encode('utf-8')).hexdigest()
+        at = 'literature/priorwork/'
+        put = lambda name, **change: {at + name: json.dumps({**m, **change}, ensure_ascii=False)}
+        coll = lambda name: {**(m['zotero_collection'] or {}), 'name': name}
+        return {
+            'literature/literature.bib':
+                '@article{card1994,\n title={Minimum Wages}, doi={10.1/card}, year={1994}}\n'
+                '@article{neumark2007,\n title={MW}, doi={https://doi.org/10.1/NEUM}, year={2007}}\n',
+            'docs/paper/paper.md': '---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\r\n\r\n'
+                                   'As [@PRIORWORK:10.1/neum; @PRIORWORK:roe1999] shows.\r\n',
+            'docs/paper/appendix.md': '# Extra\n\nNot x@PRIORWORK:10.1/neum, but -@PRIORWORK:10.1/neum, @PRIORWORK:10.1/NEUM. '
+                                      '`@PRIORWORK:10.1/neum`\n',
+            **put('20261028_mw.json', sha256=sha), at + m['text']: self.TEXT,
+            **put('調査.json', survey='調査', topic='最低賃金', text='調査.md', sha256='0' * 64,
+                  zotero_collection=coll(' main ')), at + '調査.md': '手で直した @PRIORWORK:10.9/x\r\n',
+            **put('b.json', survey='b', text='b.md', cards=None, zotero_collection=coll('Linked')),
+            **put('newer.json', survey=None, version=2, text='', zotero_collection=coll('"Q" \\ 調査 # x')),
+            at + 'newer.md': '',
+            **put('odd.json', survey='odd', version='x', zotero_collection='Not an object', topic=['a', 1, None]),
+            at + 'other.json': '{"format": "something else"}', at + 'list.json': '[1, 2]',
+            at + 'bad1.json': '{"a": 1,\r\n "b" 2}', at + 'bad2.json': '', at + 'bad3.json': '{"a": "x\ny"}',
+            at + 'bad4.json': '[1 2]', at + 'bad5.json': '{"a": "\\q"}', at + 'bad6.json': '{"日本": "x',
+            at + 'bad7.json': b'{"a": "\x82\xa0"}', at + 'bad8.json': b'{"a": "\xe3\x81', at + 'bad9.json': '\ufeff{}',
+            at + 'bad10.json': '{} x', at + 'bad11.json': '{"a": 01}', at + 'bad12.json': '{1: 2}',
+            at + 'bad13.json': '"\\u12"', at + 'bad14.json': '{"a": tru}', at + 'folder.json/x': '',
+            at + '20261028_mw.cards.json': json.dumps({**cards, 'papers': [
+                {'key': 'neumark2007', 'label': '調査'}, *cards['papers'], 'x', {'label': 'no key'}]}),
+            at + 'z.cards.json': json.dumps({'format': 'priorwork-cards', 'papers': [{'key': 'card1994'}]}),
+        }
+
+    def test_list_cards_and_resolve(self):
+        config = 'zotero_collection = "Main"\nzotero_linked = ["linked", "Other"]\n'
+        for lang in ('en', 'ja'):
+            self.play([
+                ['priorwork'], ['priorwork', 'list', '--json'], ['priorwork', '--json', '-c', 'octavo.toml', 'list'],
+                self.step('priorwork', '--json', ZOTERO_API_KEY='k'), ['priorwork', 'cards'],
+                ['priorwork', 'resolve', '--dry-run'], ['priorwork', 'resolve', '--dry-run', '--json'],
+                ['priorwork', 'resolve'], ['priorwork', 'resolve', '--json'], ['priorwork', 'resolve'],
+                ['priorwork', '--config=.'], ['priorwork', 'list', '--json'],
+                ['checkbib'], ['checkbib', '--list', '--unused'], ['check', 'cites', '-c', '.'],
+            ], lang, config=config, files=self.inbox())
+            self.assertIn('調査', self.said('priorwork')[1] if lang == 'ja' else self.last[0][0][2])
+            code, out, _ = self.said('priorwork', 'list', '--json')
+            rows = {r['survey']: r for r in json.loads(out)['surveys'] if 'survey' in r}
+            self.assertEqual((rows['20261028_mw']['edited'], rows['調査']['edited']), (False, True))
+            self.assertEqual((rows['調査']['collection_in'], rows['b']['collection_in']), ('main', 'linked'))
+            text = self.last[2]['project/docs/paper/paper.md'][1].decode('utf-8')
+            self.assertIn('[@neumark2007; @PRIORWORK:roe1999]', text)
+
+    def test_nothing_there(self):
+        for lang in ('en', 'ja'):
+            self.play([['priorwork'], ['priorwork', '--json'], ['priorwork', 'cards'], ['priorwork', 'resolve'],
+                       ['priorwork', 'link'], ['priorwork', 'link', '--json'], ['priorwork', 'link', 'nosuch'],
+                       ['checkbib'], ['checkbib', '--unused']], lang)
+
+    def test_link(self):
+        """The line in octavo.toml: written new, rewritten with its comment kept, added where there is no
+        table, refused when it goes on over the next lines."""
+        steps = [['priorwork', 'link', '--dry-run'], ['priorwork', 'link', '--dry-run', '--json'],
+                 ['priorwork', 'link', 'nosuch'], ['priorwork', 'link', '調査'], ['priorwork', 'link', 'newer', '--json'],
+                 ['priorwork', 'link'], ['priorwork', 'link'], ['priorwork', 'link', '--json'], ['priorwork'], ['checkbib']]
+        files = self.inbox()
+        for config in ('bib_accepted = { "roe2000" = "known" }\n', 'zotero_linked = "A # b"   # the surveys\n', 'zotero_linked = ["A", " "]\n\n# docs\n',
+                       '"zotero_linked" = []\r\n', 'zotero_collection = "Main"\n# a note\n'):
+            self.play(steps, config=config, files=files)
+            self.assertIn('調査', self.last[2]['project/octavo.toml'][1].decode('utf-8'))
+        toml = 'bib_file = "literature/literature.bib"\ndocuments = { docs = { src = "docs/*/" } }\n\n\n'
+        self.play(steps, 'ja', files={**files, 'octavo.toml': toml})
+        self.play([['priorwork', 'link']], config='zotero_linked = [\n  "A",\n]\n', files=files)
+        self.assertEqual(self.last[0][0][1], 1)
+
+    def test_requests(self):
+        def answer(root: Path):
+            folder = root / 'pw' / '.priorwork' / 'requests'
+            for i, p in enumerate(sorted(folder.glob('*.json'))):
+                m = json.loads(p.read_text(encoding='utf-8'))
+                m.update([{'status': 'done', 'survey': 'mw'}, {'status': 'declined', 'note': '範囲の外'},
+                          {'status': 'half'}, {'status': None}][i % 4])
+                p.write_text(json.dumps(m), encoding='utf-8')
+            (folder / 'x.json').write_text(json.dumps({**json.loads((ROOT / 'tests' / 'request.json').read_text(
+                encoding='utf-8')), 'project': '/elsewhere'}), encoding='utf-8')
+            (folder / 'y.json').write_text('{', encoding='utf-8')
+        ask = lambda *a, **k: self.step('priorwork', 'ask', '--workspace', './pw/', *a, **k)
+        fresh = lambda root: time.sleep(1.05 - time.time() % 1)              # a request's name is its second
+
+        def taken(root: Path):
+            for i in range(20):
+                name = time.strftime('%Y%m%dT%H%M%S', time.localtime(time.time() + i))
+                (root / 'pw' / '.priorwork' / 'requests' / f'{name}-project.json').write_text('{', encoding='utf-8')
+        for lang in ('en', 'ja'):
+            self.play([
+                ['priorwork', 'ask', '--text', 'x'], ['priorwork', 'requests', '--json'],
+                ['priorwork', 'requests', '--workspace', 'docs'],
+                ask('--text', '  Read "it" — 読んで\n', '--kind', 'start', '--manuscript', 'docs/../docs/paper/paper.md'),
+                fresh, ask('--json', stdin='From stdin\r\nline 2 \n'), fresh, ask('--text=-x', '--kind=use-surveys'),
+                fresh, ask('--text', '- a list'), ask(stdin=' \n'), ask('--text', ''),
+                ['priorwork', 'requests', '--workspace=pw'], answer,
+                self.step('priorwork', 'requests', OCTAVO_PRIORWORK_WORKSPACE='pw'),
+                self.step('priorwork', 'requests', '--json', OCTAVO_PRIORWORK_WORKSPACE='pw'),
+                taken, ask('--json', '--text', 'again'),
+            ], lang, files={'pw/.priorwork/x': ''})
+            got = json.loads(self.last[0][-2][2])['requests']
+            self.assertEqual(len(got), 4)
+            self.assertEqual(self.said('priorwork', 'requests', '--workspace', 'docs')[0], 1)
+            made = next(v[1] for k, v in self.last[2].items() if 'requests/<time>-project-2' in k)
+            self.assertEqual(set(json.loads(made)), set(json.loads(
+                (ROOT / 'tests' / 'request.json').read_text(encoding='utf-8'))))
+
+
+class MockZotero:
+    """Zotero's local API and Better BibTeX below /local, the web API below /web, on 127.0.0.1. Every
+    request is written down; what is written changes what is read after it, as in Zotero."""
+
+    KEY = 'secret-key-never-shown'
+
+    def __init__(self, cols=(), items=(), bbt=False, here=False):
+        self.cols, self.items = json.loads(json.dumps([cols, items]))      # copies: PATCH changes them
+        self.bbt, self.here = bbt, here          # Better BibTeX there; a Zotero running here
+        self.deleted, self.log = [], []
+        self.faults = []                          # [part of the address, status, headers, times, body]
+        self.made = 0
+        self.lone_entries = False                 # a local API that does not send the entries along
+
+    def start(self) -> str:
+        import http.server
+        import threading
+        mock = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def answer(self):
+                n = int(self.headers.get('Content-Length') or 0)
+                body = self.rfile.read(n).decode('utf-8')
+                headers = {k.lower(): v for k, v in self.headers.items() if k.lower() != 'host'}
+                if 'zotero-api-key' in headers:
+                    headers['zotero-api-key'] = headers['zotero-api-key'] == mock.KEY
+                mock.log.append((self.command, self.path, headers, body))
+                code, more, text = mock.reply(self.command, self.path, body, headers)
+                raw = text.encode('utf-8')
+                self.send_response(code)
+                for k, v in {'Content-Length': str(len(raw)), **more}.items():
+                    self.send_header(k, v)
+                self.end_headers()
+                self.wfile.write(raw)
+            do_GET = do_POST = do_PATCH = do_DELETE = answer
+
+            def log_message(self, *a):
+                pass
+        self.http = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        threading.Thread(target=self.http.serve_forever, daemon=True).start()
+        return f'http://127.0.0.1:{self.http.server_address[1]}'
+
+    def stop(self) -> None:
+        self.http.shutdown()
+        self.http.server_close()
+
+    def reply(self, method, path, body, headers) -> tuple:
+        import urllib.parse
+        for f in self.faults:
+            if f[0] in f'{method} {path}' and f[3] > 0:
+                f[3] -= 1
+                return f[1], f[2], f[4] if len(f) > 4 else 'busy'
+        where, _, query = path.partition('?')
+        q = dict(urllib.parse.parse_qsl(query))
+        missing = (404, {}, 'nothing here')
+        if where.startswith('/local/'):
+            if not self.here:
+                return missing
+            if where == '/local/connector/ping':
+                return 200, {}, 'ok'
+            if where.startswith('/local/better-bibtex/'):
+                if not self.bbt:
+                    return missing
+                if where.endswith('/cayw'):
+                    return 200, {}, 'ready'
+                name, fmt = urllib.parse.unquote(query).split('/', 2)[2].rsplit('.', 1)
+                keys = [c['key'] for c in self.cols if c['key'] == name or self.path_of(c) == name]
+                if name != 'library' and not keys or '?/0/' in path:
+                    return missing
+                got = [i for i in self.items if name == 'library' or keys[0] in i['data']['collections']]
+                return 200, {}, '\n\n'.join(i[fmt] for i in got if fmt in i)
+            rest = where[len('/local/api/users/0'):]
+        else:
+            rest = where[len('/web/users/42'):]
+            if not headers.get('zotero-api-key') or not where.startswith('/web/users/42/'):
+                return 403, {}, 'Forbidden'
+        if method != 'GET':
+            return self.write(method, rest, body, headers)
+        if rest == '/deleted':
+            return 200, {}, json.dumps({'items': self.deleted, 'collections': []})
+        if rest == '/collections':
+            got = self.cols
+        else:
+            got = [i for i in self.items if int(q.get('since') or 0) < i['version']]
+            if rest.startswith('/collections/'):
+                got = [i for i in got if rest.split('/')[2] in i['data'].get('collections', [])]
+            if 'itemKey' in q:
+                got = [i for i in got if i['key'] in q['itemKey'].split(',')]
+        start, limit = int(q.get('start') or 0), int(q.get('limit') or 100)
+        page, total = got[start:start + limit], {'Total-Results': str(len(got))}
+        if q.get('format') in ('biblatex', 'bibtex'):
+            return 200, total, '\n'.join(i.get(q['format'], '') for i in page) + '\n'
+        if self.lone_entries:
+            page = [{k: v for k, v in i.items() if k not in ('biblatex', 'bibtex')} for i in page]
+        return 200, total, json.dumps(page, ensure_ascii=len(self.log) % 2 == 0)
+
+    def path_of(self, c) -> str:
+        up = next((x for x in self.cols if x['key'] == c['data'].get('parentCollection')), None)
+        return (self.path_of(up) + '/' if up else '') + c['data']['name']
+
+    def write(self, method, rest, body, headers) -> tuple:
+        data = json.loads(body) if body else None
+        if method == 'POST':
+            self.made += 1
+            key = f'N{self.made}'
+            self.cols.append({'key': key, 'version': 50, 'data': data[0]})
+            if self.made % 2:                     # both forms Zotero has answered with
+                return 200, {}, json.dumps({'successful': {'0': {'key': key}}, 'success': {}, 'failed': {}})
+            return 200, {}, json.dumps({'successful': {}, 'success': {'0': key}, 'failed': {}})
+        _, kind, key = rest.split('/')
+        rows = self.items if kind == 'items' else self.cols
+        row = next((r for r in rows if r['key'] == key), None)
+        if row is None:
+            return 404, {}, 'not found'
+        if str(row.get('version', 0)) != headers.get('if-unmodified-since-version'):
+            return 412, {}, 'changed'
+        if method == 'DELETE':
+            rows.remove(row)
+        else:
+            row['data'].update(data)
+            row['version'] = max(i['version'] for i in self.items) + 1
+        return 204, {}, ''
+
+
+class RustBibCommand(RustZoteroPlay):
+    """`octavo bib` in all its forms, answered by the Rust octavo itself: the same words, files, copy of the
+    library and requests to Zotero as Python's."""
+
+    COLS = [{'key': 'M', 'version': 5, 'data': {'name': 'Paper', 'parentCollection': False}, 'meta': {'numItems': 3}},
+            {'key': 'MT', 'data': {'name': 'theory / 理論', 'parentCollection': 'M', 'version': 6}},
+            {'key': 'MA', 'version': 6, 'data': {'name': 'Appendix', 'parentCollection': 'M'}},
+            {'key': 'S', 'version': 7, 'data': {'name': 'Survey', 'parentCollection': False}},
+            {'key': 'E', 'version': 7, 'data': {'name': 'Empty', 'parentCollection': False}},
+            {'key': 'S2', 'version': 7, 'data': {'name': 'Appendix', 'parentCollection': 'S'}},
+            {'key': 'X', 'version': 7, 'data': {'name': 'Old', 'parentCollection': 'S', 'deleted': True}},
+            {'key': 'X2', 'version': 7, 'data': {'name': 'Older', 'parentCollection': 'X'}}]
+    maxDiff = None
+    LOGIN = dict(ZOTERO_API_KEY=MockZotero.KEY, ZOTERO_USER_ID='42')
+    FILES = {'docs/paper/paper.md':
+                 '---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, '
+                 '@wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n'
+                 '```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n'
+                 '# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n',
+             'literature/literature.bib': '@article{old,\r\n title={O}\r\n}\r\n'}
+
+    @staticmethod
+    def item(key, cite, cols, pinned=True, version=7, **data):
+        d = {'key': key, 'version': version, 'collections': cols, 'title': f'Title of {cite} — 題', **data}
+        if pinned == 'extra':
+            d['extra'] = f'note\nCitation Key: {cite}\nDOI: 10.5/EXTRA'
+        elif pinned:
+            d['citationKey'] = cite
+        entry = f'@article{{zot_{cite},\n title = {{T, @not{{an entry}}}},\n author = {{A, B}},\n year = {{2020}}\n}}'
+        return {'key': key, 'version': version, 'data': d, 'biblatex': entry, 'bibtex': entry.replace('@article', '@book')}
+
+    def items(self) -> list:
+        i = self.item
+        return [i('A', 'kept', ['M']), i('B', 'stale', ['M', 'S']), i('C', 'loose', ['M'], pinned=False),
+                i('D', 'inTheory', ['MT'], pinned='extra'), i('E1', 'wanted', ['S', 'S2']),
+                i('F', 'nowhere', []), i('G', 'loose2', ['S'], pinned=False),
+                i('H', 'bydoi', ['S2'], DOI='https://doi.org/10.1/DOI'), i('I', 'hofstede1990a', ['S']),
+                i('J', 'first', ['MA', 'M']),
+                {'key': 'N', 'version': 7, 'data': {'itemType': 'note', 'collections': ['M']}},
+                {'key': 'T', 'version': 7, 'data': {'title': 'x', 'deleted': 1, 'collections': ['M']}}]
+
+    def mock(self, **kw):
+        return lambda: MockZotero(**{'cols': self.COLS, 'items': self.items(), **kw})
+
+    @staticmethod
+    def change(fn):
+        """A step that changes the mock server."""
+        def step(server):
+            fn(server)
+        step.server = True
+        return step
+
+    @classmethod
+    def fault(cls, part, code, times=1, body='busy', **headers):
+        headers = {k.replace('_', '-'): v for k, v in (headers or {'Retry_After': '0'}).items()}
+        return cls.change(lambda s: s.faults.append([part, code, headers, times, body]))
+
+    def test_the_addresses_can_only_be_replaced_by_this_machine(self):
+        from octavo import zotero
+        for bad in ('http://127.0.0.1:80@evil.example', 'http://evil.example', 'https://127.0.0.1:1',
+                    'http://127.0.0.1:1/x?y', 'http://127.0.0.1:1\n', 'http://127.0.0.10:1', ''):
+            with unittest.mock.patch.dict(os.environ, {'OCTAVO_TEST_ZOTERO_WEB': bad, 'OCTAVO_TEST_ZOTERO_LOCAL': bad}):
+                self.assertEqual((zotero._web(), zotero._local('127.0.0.1')),
+                                 ('https://api.zotero.org', 'http://127.0.0.1:23119'))
+
+    def test_login(self):
+        old = '\ufeff# mine\nAI_URL=http://x\r\nZOTERO_API_KEY = "older"\nZOTERO_API_KEY=oldest\n#ZOTERO_USER_ID=1\nlast=1'
+
+        def put(mode):
+            def step(root: Path):
+                p = root.parent / 'home' / 'env'
+                p.write_bytes(old.encode('utf-8'))
+                p.chmod(mode)
+            return step
+        key = MockZotero.KEY
+        for lang in ('en', 'ja'):
+            self.play([
+                ['bib', 'login'], ['bib', 'login', '--user-id', '42'], self.step('bib', 'login', stdin=f'{key}\n'),
+                self.step('bib', 'login', '--user-id', ' 42 ', stdin=f' {key} \r\nmore\n'),
+                ['bib', 'collections', '--source', 'web'], ['bib', 'login', '--user-id', '43', '--api-key', key],
+                put(0o600), self.step('bib', 'login', '--user-id=42', stdin=key),
+                put(0o644), self.step('bib', 'login', '--user-id=42', stdin=key), ['bib', 'collections', '--source=web'],
+                self.fault('/collections', 500, 9), self.step('bib', 'login', '--user-id=42', stdin=key),
+                self.step('bib', 'login', '--user-id', '7', stdin='wrong'), ['priorwork', '--json'],
+            ], lang, zotero=self.mock())
+            for args, code, out, err in self.last[0]:
+                self.assertNotIn(key, out + err)
+            self.assertEqual([x[1] for x in self.last[0]], [2, 2, 2, 0, 0, 1, 0, 0, 0, 1, 1, 0])
+            mode, text = self.last[2]['home/env']
+            self.assertEqual(mode, '0o644')
+            self.assertEqual(text.decode('utf-8'), '# mine\nAI_URL=http://x\nZOTERO_API_KEY=wrong\n'
+                             '#ZOTERO_USER_ID=1\nlast=1\nZOTERO_USER_ID=7\n')
+
+        def older(root: Path):
+            p = root.parent / 'home' / '.config' / 'octavo' / 'zotero.env'
+            p.parent.mkdir(parents=True)
+            p.write_text(f"ZOTERO_API_KEY='{key}'\nZOTERO_USER_ID=42\n", encoding='utf-8')
+        self.play([older, ['bib', 'collections'], self.step('bib', 'collections', REFOLIO_CONFIG='')], zotero=self.mock())
+        self.play([self.step('bib', 'login', '--user-id=42', stdin=key)], zotero=self.mock())
+        self.assertEqual(self.last[2]['home/env'][0], '0o600')
+
+    def test_collections(self):
+        c = [['bib', 'collections'], ['bib', 'collections', '--json'], ['bib', 'collections', '--source', 'web'],
+             ['bib', '--json', 'collections', '--source=local'], ['bib', 'collections', '--source', 'local']]
+        many = [{'key': f'K{i:03}', 'data': {'name': f'Name {i % 7} {i}', 'parentCollection': f'K{i // 3:03}' if i else False}}
+                for i in range(230)]
+        for lang in ('en', 'ja'):
+            self.play(c, lang, zotero=self.mock(here=True))
+            self.play(c, lang, zotero=self.mock())
+            self.play(c, lang, env=self.LOGIN, zotero=self.mock(cols=many))
+            self.play(c, lang, env=self.LOGIN, zotero=self.mock(cols=many, here=True))
+            self.play([self.fault('/api/users/0/collections', 404), *c[:1], self.fault('/api/users/0/coll', 403, 9), *c[:2]],
+                      lang, zotero=self.mock(here=True))
+        # nothing listens at all: the local one is not asked twice, the web one is
+        self.play([['bib', 'collections'], ['bib', 'pull']])
+        self.play([['bib', 'collections', '--source=web']], env=self.LOGIN)
+        self.assertIn('Connection refused', self.last[0][0][3])
+
+    PULLS = [['bib', 'pull'], ['bib', 'pull', '--collection', 'Paper / theory / 理論'], ['bib', 'pull', '--collection=E'],
+             ['bib', 'pull', '--collection', 'appendix'], ['bib', 'pull', '--collection', "No 'such'"],
+             ['bib', 'pull', '--collection', 'survey/appendix', '--format', 'bibtex', '--out', './new/dir/x.bib'],
+             ['bib', 'pull', '--collection', 'Survey', '--out', 'other.bib'], ['bib', 'pull', '--collection', 'S']]
+
+    def test_pull(self):
+        dup = [*self.items(), self.item('K', 'kept', ['S']), self.item('L', 'comma', ['S'], extra='x')]
+        dup += [self.item(f'Q{i}', f'many{i}', [], pinned=i % 2 == 0) for i in range(150)]
+        for lang in ('en', 'ja'):
+            for kw in (dict(here=True, bbt=True), dict(here=True), dict()):
+                for config in ('', 'zotero_collection = "Paper"\n',
+                               'zotero_collection = ["MA", "Survey", " "]\n')[:3 if lang == 'en' else 1]:
+                    self.play(self.PULLS, lang, env=self.LOGIN, config=config, files=self.FILES,
+                              zotero=self.mock(items=dup, **kw))
+                    self.assertEqual(self.said('bib', 'pull', '--collection', "No 'such'")[0], 1)
+                    self.assertIn('@article{', self.last[2]['project/other.bib'][1].decode('utf-8'))
+        old = {k: v for k, v in self.FILES.items() if not k.endswith('.bib')}
+        self.play([['bib', 'pull', '--source', 'local'], ['bib', 'pull', '--source', 'web'], ['priorwork', 'resolve'],
+                   ['bib', 'pull', '-c', 'nosuch/../']], env=self.LOGIN, files=old, zotero=self.mock(here=True, bbt=True))
+
+    def test_pull_when_something_is_wrong(self):
+        one = ['bib', 'pull']
+        named = ['bib', 'pull', '--collection', 'Paper']
+        for lang in ('en', 'ja'):
+            # Better BibTeX there but failing: stops, nothing is written, no other way is tried
+            self.play([self.fault('better-bibtex/export', 500, 2), one, self.fault('better-bibtex', 404, 9), one, named,
+                       ], lang, files=self.FILES, zotero=self.mock(here=True, bbt=True))
+            bbt = lambda *f: self.play([*f, named, one], lang, files=self.FILES, zotero=self.mock(here=True, bbt=True))
+            bbt(*(self.fault(f'better-bibtex/{x}', 503, 99) for x in ('export', 'collection', 'library')))
+            self.assertEqual([x[1] for x in self.last[0]], [1, 1])
+            self.assertEqual(self.last[2]['project/literature/literature.bib'][1], b'@article{old,\r\n title={O}\r\n}\r\n')
+            self.assertFalse(any('/items/top' in x[1] for x in self.last[1]))
+            bbt(self.fault('better-bibtex/export', 404, 1))
+            bbt(self.fault('better-bibtex/export', 200, 1, body='<html>' + 'あ' * 200))
+            bbt(self.fault('/api/users/0/collections', 200, 1, body='not json'))
+            bbt(self.fault('/api/users/0/collections', 404, 9))
+            # the local API
+            here = lambda *f: self.play([*f, named, one], lang, files=self.FILES, zotero=self.mock(here=True))
+            here(self.fault('/items/top', 500, 9))
+            here(self.fault('/items/top', 404, 9))
+            here(self.fault('/api/users/0/collections', 403, 9))
+            here(self.change(lambda s: setattr(s, 'lone_entries', True)))
+            # an empty answer does not empty the .bib that is there
+            here(self.change(lambda s: s.items.clear()))
+            self.assertIn(b'@article{old', self.last[2]['project/literature/literature.bib'][1])
+            # the web API
+            web = lambda *f: self.play([*f, named, one], lang, env=self.LOGIN, files=self.FILES, zotero=self.mock())
+            web(self.fault('/web/', 429, 2, Backoff='0'))
+            web(self.fault('/web/', 503, 4))
+            web(self.fault('/items/top', 403, 9))
+            web(self.fault('/items/top', 404, 1), self.fault('/items/top', 400, 1))
+            web(self.fault('/web/', 302, 1, Location='/web/users/42/collections?format=json'))
+            web(self.fault('/web/', 302, 9, Location='/local/connector/ping'))
+
+    def test_the_key_goes_to_no_other_server(self):
+        """A redirect to another server is not followed with the key (urllib would)."""
+        other = MockZotero()
+        address = other.start()
+        self.addCleanup(other.stop)
+        mock = MockZotero(self.COLS)
+        web = mock.start()
+        self.addCleanup(mock.stop)
+        mock.faults.append(['/web/', 302, {'Location': f'{address}/web/users/42/collections'}, 9])
+        with tempfile.TemporaryDirectory() as d:
+            env = {**os.environ, **self.LOGIN, 'HOME': d, 'REFOLIO_CONFIG': f'{d}/env', 'OCTAVO_LANG': 'en',
+                   'OCTAVO_TEST_ZOTERO_WEB': f'{web}/web', 'OCTAVO_TEST_ZOTERO_LOCAL': f'{web}/local',
+                   'OCTAVO_PYTHON_CLI': str(Path(d) / 'none')}
+            r = subprocess.run([str(self.exe), 'bib', 'collections', '--source', 'web'], capture_output=True,
+                               text=True, encoding='utf-8', env=env, cwd=d)
+        self.assertIn('302', r.stderr)
+        self.assertEqual((len(mock.log), other.log), (1, []))
+
+    def test_clean_and_rekey(self):
+        bib = ('@article{smith2009a,\n  title = {A},\n  file = {a {nested} b},\n\n  Abstract={x\n y},  keywords = {k},\n'
+               '  shorttitle\n = {s}, copyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n')
+        text = ('As @smith2009a shows [-@smith2009a, p. 3; @other2001;-@lee2010b]. End @smith2009a.\r\n'
+                'Braced @{smith2009a}, \\poscite{smith2009a}, \\poscite{no}, @{smith2009ab}, not @smith2009ab nor '
+                '@smith2009a.b nor mail@smith2009a nor x-@smith2009a nor `@smith2009a` @@smith2009a 日@smith2009a '
+                '@smith2009a日 @smith2009a/ @鈴木2001 @x @y @k:1/a.\n\n```\n@smith2009a\n```\n')
+        rec = lambda *pairs, **more: json.dumps({'renamed': [
+            {'key': 'K', 'old': a, 'new': b, **more} for a, b in pairs] + ['odd', {'old': 1}]}, ensure_ascii=False)
+        files = {
+            'literature/literature.bib': bib + '}\n}\n@book{lee2010,\n title={C}}\n',
+            'docs/paper/paper.md': '---\ntitle: P\noutputs: [pdf]\n---\n\n' + text, 'docs/paper/appendix.md': text,
+            'docs/paper/paper.ja.md': '---\nlang: ja\n---\n\n# 節\n\n[@smith2009a]\n',
+            'notes/n.md': text, 'notes/a-b/x.md': '@smith2009a', 'notes/a/日本.md': '@lee2010b\n', 'notes/a/x.txt': '@smith2009a',
+            'r.json': rec(('smith2009a', 'smith2009'), ('lee2010b', 'lee2010'), ('鈴木2001', '鈴木2002'), ('x', 'y'), ('y', 'x'),
+                          ('k', 'z'), ('k:1/a', 'k:1/b')),
+            'chain.json': rec(('smith2009', 's1'), ('s1', 's2'), ('', 'q'), ('same', 'same')),
+            'plain.json': '{"lee2010": "lee2011"}', 'empty.json': '{}', 'list.json': '[1]', 'number.json': '{"a": 1}',
+            'bad.json': '{"renamed": [', 'half.json': b'{"\xe3\x81'}
+        for lang in ('en', 'ja'):
+            self.play([
+                ['bib', 'clean'], ['bib', 'clean', '--out', 'x/../slim.bib'], ['bib', 'rekey'],
+                *(['bib', 'rekey', f'{n}.json'] for n in ('nosuch', 'list', 'number', 'bad', 'half', 'empty')),
+                ['bib', 'rekey', 'r.json', '--dry-run', '--bib'], ['bib', 'rekey', '--dry-run', './r.json'],
+                ['bib', 'rekey', 'r.json'], ['bib', 'rekey', 'r.json', '--bib'], ['bib', 'rekey', '--bib', 'chain.json'],
+                ['bib', 'rekey', 'plain.json', '--bib'], ['bib', 'rekey', 'plain.json'],
+            ], lang, files={**files, 'x/y': ''})
+            got = self.last[2]
+            self.assertIn('@smith2009a日', got['project/docs/paper/paper.md'][1].decode('utf-8'))
+            self.assertIn(b'[@s2]', got['project/docs/paper/paper.ja.md'][1])
+            self.assertNotIn(b'nested', got['project/slim.bib'][1])
+
+    CONFIG = 'zotero_collection = "Paper"\nzotero_linked = "Survey"\n'
+    TIDY = [['bib', 'tidy'], ['bib', 'tidy', '--json'], ['bib', 'tidy', '--library'], ['bib', 'tidy', '--json', '--library']]
+
+    def tidy(self, steps, lang='en', config=CONFIG, files=None, **kw):
+        self.play(steps, lang, env=self.LOGIN, config=config, files={**self.FILES, **(files or {})}, zotero=self.mock(**kw))
+
+    def writes(self) -> list:
+        return [x for x in self.last[1] if x[0] != 'GET']
+
+    def test_tidy_plan(self):
+        for lang in ('en', 'ja'):
+            self.tidy(self.TIDY, lang)
+            self.assertEqual(self.writes(), [])
+            got = json.loads(self.said('bib', 'tidy', '--json')[1])
+            self.assertEqual({x['key']: x.get('mark') for x in got['add']}, {
+                'wanted': None, 'bydoi': 'PRIORWORK:10.1/doi'})
+            self.assertEqual(got['near']['hofstede1990'], 'hofstede1990a')
+            # what stops it
+            self.tidy([['bib', 'tidy'], ['bib', 'tidy', '--json']], lang, config='')
+            self.tidy([['bib', 'tidy'], ['bib', 'tidy', '--json']], lang, config='zotero_collection = "appendix"\n')
+            self.tidy([self.step('bib', 'tidy', ZOTERO_API_KEY=''), self.fault('/items/top', 500, 4), ['bib', 'tidy'],
+                       self.fault('/collections', 403), ['bib', 'tidy', '--json']], lang)
+            # refused without zotero_write
+            self.tidy([['bib', 'tidy', '--apply'], ['bib', 'tidy', '--apply', '--json']], lang)
+            self.assertEqual((self.writes(), [x[1] for x in self.last[0]]), ([], [1, 1]))
+
+    def test_tidy_with_several_documents_and_languages(self):
+        files = {'docs/paper/appendix.md': '# Extra\n\n@kept\n\n# More\n\n@stale\n',
+                 'docs/lec/lec.md': '---\ntitle: L\nlang: ja\noutputs: [pdf, slides]\nfirst_section: 0\n---\n\n@first\n\n'
+                                    '## 案内\n\n@kept\n\n## 二 {.unnumbered}\n\n@stale\n\n## Notes {.appendix}\n\n@wanted\n',
+                 'docs/lec/lec.en.md': '---\nlang: en\n---\n\n## Guide\n\n@kept @ghost2\n'}
+        self.tidy(self.TIDY, files=files)
+        got = json.loads(self.said('bib', 'tidy', '--json')[1])
+        self.assertIn('Paper / lec / A1 Notes', got['create'])
+        self.tidy(self.TIDY, 'ja', files={'docs/paper/paper.md': '---\nlang: ja\noutputs: [pdf]\n---\n\n@first\n'})
+        self.assertIn('Paper / 非引用文献', json.loads(self.said('bib', 'tidy', '--json')[1])['create'])
+
+    def test_tidy_apply(self):
+        """Applied, planned again, the manuscript changed, applied again: the requests that write are only of
+        the kinds allowed, and the record and the copy of the library stay the same as Python's."""
+        config = self.CONFIG + 'zotero_write = true\n'
+        renumber = self.edit('docs/paper/paper.md', '\n# Last\n\n@inTheory\n', 0)
+
+        def before(root: Path):
+            p = root / 'docs/paper/paper.md'
+            p.write_text(p.read_text(encoding='utf-8').replace('# Intro', '# New\n\n@nowhere\n\n# Intro')
+                         .replace('# 方法  と *data* #\n\n@kept', '# Other\n\n@kept'), encoding='utf-8')
+
+        def in_zotero(s):
+            s.items = [i for i in s.items if i['key'] != 'E1']
+            s.deleted.append('E1')
+            s.items.append(self.item('Z', 'ghost', ['S'], version=90))
+            s.items.append(self.item('Y', 'x', ['S'], pinned=False, version=91))
+        for lang in ('en', 'ja'):
+            self.tidy([
+                ['bib', 'tidy', '--apply', '--keys', 'wanted, PRIORWORK:10.1/doi,', '--json'], ['bib', 'tidy', '--keys=kept'],
+                ['bib', 'tidy', '--apply', '--json'], ['bib', 'tidy'], ['bib', 'tidy', '--json'], ['bib', 'tidy', '--apply'],
+                before, renumber, self.change(in_zotero), ['bib', 'tidy', '--json'], ['bib', 'tidy', '--library', '--apply'],
+                ['bib', 'tidy', '--json'], ['bib', 'tidy', '--apply', '--json'], ['bib', 'tidy'], ['bib', 'pull'],
+            ], lang, config=config)
+            self.assertEqual({x[1] for x in self.last[0][:-1]}, {0})
+            kinds = {(m, '/'.join(p.split('/')[4:5]), tuple(sorted(json.loads(b)[0] if m == 'POST' else json.loads(b) if b else [])))
+                     for m, p, _, b in self.writes()}
+            self.assertEqual(kinds, {
+                ('POST', 'collections', ('name', 'parentCollection')), ('PATCH', 'collections', ('name',)),
+                ('DELETE', 'collections', ()), ('PATCH', 'items', ('collections',))})
+            self.assertTrue(json.loads(self.last[2]['project/literature/zotero-collections.json'][1])['made'])
+            self.assertEqual(json.loads(self.last[2]['cache/octavo/zotero-42.json'][1])['format'], 2)
+
+    def test_tidy_apply_when_something_is_wrong(self):
+        config = self.CONFIG + 'zotero_write = true\n'
+        both = [['bib', 'tidy', '--apply'], ['bib', 'tidy', '--apply', '--json']]
+        made = {'literature/zotero-collections.json': json.dumps({'made': {'MT': 'x', 'GONE': 'y', 'OLD': 'Paper / 09 Intro'},
+                                                                  'note': {'b': 1, 'a': [1.5, None, True]}})}
+        cols = [*self.COLS, {'key': 'OLD', 'version': 3, 'data': {'name': '09 Intro', 'parentCollection': 'M'}}]
+        for lang in ('en', 'ja'):
+            for f in ([self.fault('POST', 403)], [self.fault('POST', 503, 2), self.fault('PATCH', 429, 1)],
+                      [self.fault('POST', 200, body='{"successful": {}, "failed": {"0": {"message": "名前が長い"}}}')],
+                      [self.fault('POST', 200, body='{"failed": {}}')], [self.fault('PATCH', 412)], [self.fault('PATCH', 403)],
+                      [self.fault('PATCH /web/users/42/items', 403)], [self.fault('PATCH /web/users/42/items', 500, 4)],
+                      [self.fault('DELETE', 412)], [self.fault('PATCH /web/users/42/items', 400, 9)]):
+                self.tidy([*f, *both], lang, config=config, files=made, cols=cols)
+        for record in ('[]', '{"made": []}', 'not json', ''):
+            self.tidy(both, config=config, files={'literature/zotero-collections.json': record})
+
+    def test_a_copy_of_the_library_from_either(self):
+        """The copy (~/.cache/octavo) one CLI writes is read by the other: nothing is read whole again."""
+        copies = []
+        self.tidy([['bib', 'tidy', '--json']])
+        copies.append(self.last[2]['cache/octavo/zotero-42.json'][1])
+
+        def put(text):
+            def step(root: Path):
+                p = root.parent / 'cache' / 'octavo' / 'zotero-42.json'
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(text)
+            return step
+        self.tidy([put(copies[0]), ['bib', 'tidy', '--json']])
+        self.assertFalse(any('/collections/' in x[1] for x in self.last[1]))
+        for odd in (b'{', b'[]', copies[0].replace(b'"format": 2', b'"format": 1'), b'{"format": 2, "version": 3}'):
+            self.tidy([put(odd), ['bib', 'tidy', '--json']])
+            self.assertTrue(any('/collections/' in x[1] for x in self.last[1]))
 
 
 class RustFiguresAndTables(RustPlay):
@@ -5733,6 +6570,81 @@ class RustConversion(unittest.TestCase):
         self.assertEqual([c for _, same, c in seen if not same], [])
 
 
+class MacrosAndHtmlWithoutPandoc(unittest.TestCase):
+    """A manuscript with math macros, HTML tags, character references and comments before text is
+    built by the Rust octavo alone — no pandoc, no Python — as pandoc converts it."""
+
+    MD = r"""---
+title: T
+lang: en
+outputs: [pdf, slides]
+---
+
+\newcommand{\E}[1]{\mathbb{E}\left[#1\right]} % expectation
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+# One
+
+<!-- a remark --> The mean $\E{Y}$ &amp; $\argmax_x f(x)$, 50&nbsp;kg, $\text{if $x$ is 5\%}$.
+
+<div class="note" id="n1">
+
+Inside **it**: $\E{X_i}$.
+
+</div>
+
+<details>
+<summary>More</summary>
+
+Hidden text.
+
+</details>
+
+# Two
+
+- a $\E{Z}$
+
+::: notes
+Say $\E{Z}$.
+:::
+"""
+
+    def test_the_same_typst_as_with_pandoc(self):
+        if not (shutil.which('cargo') and HAVE_PANDOC):
+            self.skipTest('cargo と pandoc が要る')
+        if os.name == 'nt':
+            self.skipTest('PATH の差し替えにシンボリックリンクを使う')
+        exe = str(RustBinary.binary())
+        got = {}
+        for name in ('pandoc', 'rust'):
+            d = Path(tempfile.mkdtemp()).resolve()
+            self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+            root = make_project(d / 'p', docs=(), analysis=False, legacy=False, example=True)
+            (root / 'docs' / 'm').mkdir(parents=True)
+            (root / 'docs' / 'm' / 'm.md').write_text(self.MD, encoding='utf-8')
+            opts = ['build', '--no-analysis', '--offline', '--json']
+            env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_PYTHON_CLI='none')
+            if name == 'pandoc':
+                r = subprocess.run([sys.executable, str(ROOT / 'bin' / 'octavo'), *opts], cwd=root,
+                                   capture_output=True, text=True, encoding='utf-8',
+                                   env=dict(env, OCTAVO_RUST='off'))
+            else:
+                r = TypstWithoutPandoc._without_pandoc(
+                    [exe, *opts, '--compile'], cwd=root, capture_output=True, text=True,
+                    encoding='utf-8', env=env)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertTrue(json.loads(r.stdout)['ok'], r.stdout)
+            got[name] = {p.relative_to(root).as_posix(): p.read_text(encoding='utf-8')
+                         for p in (root / 'build').rglob('*.typ')}
+            if name == 'rust':
+                self.assertTrue((root / 'build' / 'slides' / 'm.pdf').is_file())
+        self.assertEqual(sorted(got['rust']), ['build/pdf/m.typ', 'build/slides/m.typ'])
+        self.assertEqual(got['rust'], got['pandoc'])
+        text = got['rust']['build/pdf/m.typ']
+        self.assertIn('The mean $bb(E) [Y]$ &', text)       # the words after a comment are kept
+        self.assertNotIn('expectation', text)               # the remark behind a definition is not
+
+
 class TypstWithoutPandoc(unittest.TestCase):
     """Typst ビルド（Python octavo build / Rust build-typst / Rust preview-server）は、
     Rust 版の octavo が全工程をこなせるなら pandoc なしでも動き、pandoc ありと同じ出力を出す。"""
@@ -6036,12 +6948,12 @@ class TypstWithoutPandoc(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertIn('pandoc not found', r.stdout + r.stderr)
 
-        # Whole-document fallback (HTML block md2typst refuses) on Typst -> "pandoc not found"
+        # Whole-document fallback (a formula md2typst refuses) on Typst -> "pandoc not found"
         paper = root / 'docs' / 'paper' / 'paper.md'
         paper.write_text(
             paper.read_text(encoding='utf-8').replace(
                 '# Conclusion {#sec-conclusion}\n',
-                '# Conclusion {#sec-conclusion}\n\n<details>\n<summary>x</summary>\n\ny\n\n</details>\n',
+                '# Conclusion {#sec-conclusion}\n\n$\\unknowncommand{x}$\n',
                 1,
             ),
             encoding='utf-8',
@@ -6056,6 +6968,439 @@ class TypstWithoutPandoc(unittest.TestCase):
 
 
 # =====================================================================
+class RustWriting(RustPlay):
+    """Shared by the classes below: projects with writing packs, git, and no quarto or R."""
+
+    PAPER = 'docs/paper/paper.md'
+    SEE_HOME = True
+
+    def sh(self, *args, at='.'):
+        """A git call in the project, at a fixed time: both copies get the same commits."""
+        def step(root: Path):
+            e = {'PATH': os.environ['PATH'], 'HOME': str(root.parent / 'home'), 'GIT_CONFIG_NOSYSTEM': '1',
+                 'GIT_AUTHOR_DATE': '2026-01-02T03:04:05Z', 'GIT_COMMITTER_DATE': '2026-01-02T03:04:05Z'}
+            for who in ('AUTHOR', 'COMMITTER'):
+                e.update({f'GIT_{who}_NAME': 'A', f'GIT_{who}_EMAIL': 'a@example.org'})
+            subprocess.run(['git', *args], cwd=root / at, check=True, capture_output=True, env=e)
+        return step
+
+    def commit(self, message='one', at='.'):
+        return lambda root: [self.sh(*c, at=at)(root) for c in (('init', '-q', '-b', 'main'), ('add', '-A'),
+                                                                ('commit', '-q', '-m', message))]
+
+    @staticmethod
+    def put(name: str, text):
+        def step(root: Path):
+            p = root / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(text if isinstance(text, bytes) else text.encode('utf-8'))
+        return step
+
+    @staticmethod
+    def swap(name: str, old: str, new: str):
+        def step(root: Path):
+            text = (root / name).read_bytes().decode('utf-8')
+            assert old in text, old
+            (root / name).write_bytes(text.replace(old, new).encode('utf-8'))
+        return step
+
+    def play(self, steps: list, lang: str = 'en', env: dict | None = None, files: dict | None = None,
+             config: str = '', home: dict | None = None, tools=('git',), handed: bool = False) -> list:
+        """As in RustPlay. A step may be (folder, [arguments]). Dates of today are masked, and the files
+        under the home folder (what is written there too) are compared."""
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        bin_ = d / 'bin'
+        bin_.mkdir()
+        for name in tools:
+            os.symlink(shutil.which(name), bin_ / name)
+        fake = d / 'fake-python-cli'
+        fake.write_text('#!/bin/sh\necho "handed to python: $*" >&2\nexit 7\n', encoding='utf-8')
+        fake.chmod(0o755)
+        seen = {}
+        for mode in ('python', 'rust'):
+            top = d / mode
+            root, home_ = top / 'project', top / 'home'
+            home_.mkdir(parents=True)
+            self.project(root, {}, config=config, files=files)
+            for name, text in (home or {}).items():
+                self.put(name, text)(home_)
+            e = {'PATH': str(bin_), 'OCTAVO_LANG': lang, 'HOME': str(home_), 'OCTAVO_FONTS_FETCH': 'off',
+                 'XDG_CONFIG_HOME': str(home_ / '.config'), 'XDG_CACHE_HOME': str(home_ / '.cache'),
+                 'REFOLIO_CONFIG': str(home_ / 'refolio'), 'OCTAVO_RUST_WHY': '1', 'GIT_CONFIG_NOSYSTEM': '1',
+                 **(env or {})}
+            head = [str(self.exe)]
+            if mode == 'python':
+                head = [sys.executable, str(ROOT / 'bin' / 'octavo')]
+                e['OCTAVO_RUST'] = 'off'
+            else:
+                e['OCTAVO_PYTHON_CLI'] = str(fake)        # a hand-off would show
+            today = re.compile(r'20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d')
+            mask = lambda s: today.sub('<now>', s.replace(str(top), '<top>'))
+            out = []
+            for step in steps:
+                if callable(step):
+                    step(root)
+                    continue
+                at, args = step if isinstance(step, tuple) else ('.', step)
+                args = [a.replace('<root>', str(root)) for a in args]
+                r = subprocess.run(head + args, cwd=root / at, capture_output=True, env=e)
+                out.append((step, r.returncode, mask(r.stdout.decode('utf-8')), mask(r.stderr.decode('utf-8'))))
+            wrote = {p.relative_to(top).as_posix(): (p.stat().st_mode & 0o777, mask(p.read_bytes().decode('utf-8', 'replace')))
+                     for p in sorted(top.rglob('*')) if p.is_file() and '.git' not in p.relative_to(top).parts}
+            seen[mode] = (out, wrote)
+        for a, b in zip(seen['python'][0], seen['rust'][0]):
+            if handed:
+                self.assertIn('handed to python', b[3])
+            else:
+                self.assertEqual(b, a)
+        if not handed:
+            self.assertEqual(seen['rust'][1], seen['python'][1])
+        self.last = seen['python']
+        return seen['python'][0]
+
+
+class RustFmtAndOutline(RustWriting):
+    """`octavo fmt` and `octavo outline`, answered by the Rust octavo itself."""
+
+    BROKEN = ('---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-intro}\n\nA sentence that is\nbroken in two.\n'
+              'And one, e.g. this, that\n  goes on [@key]\n\n一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\nは続く。\n\n'
+              '- item goes\n  on here\n- next。文。\n\n1. one\n   more\n\n> quoted\nlazy\n\n```r\na\nb。c\n```\n\n$$\nx\ny\n$$\n\n'
+              '<!-- a comment\nthat goes on\n-->\n\n| a | b |\n|---|---|\n\nhard break  \nhere\\\nand `code。here`。終わり\n\n'
+              '::: {.note}\ninside a\nblock\n:::\n\n: Caption\nafter\n\nEnds (here).\nA “quote.”\nNext… \nmore①\n②と\nx\n')
+    JA = ('# 見出し\n\nこれは文で\nabc と\nつながる。１番。Ａ。b。*強調。*次。\n\n全角　空白　　\nの後\n')
+
+    def test_fmt(self):
+        files = {self.PAPER: self.BROKEN, 'docs/paper/appendix.md': self.JA,
+                 'docs/日本語/日本語.md': self.JA.replace('\n', '\r\n'), 'docs/fine/fine.md': '# H\n\nFine.\n',
+                 'docs/empty/empty.md': ''}
+        for lang in ('en', 'ja'):
+            self.play([['fmt'], ['fmt', 'paper'], ['fmt', 'fine'], ['fmt', 'paper', 'empty', '--no-split'],
+                       ['fmt', 'nothing', 'another', 'paper'], ['fmt', '--apply', '日本語'], ['fmt'],
+                       self.commit(), self.swap(self.PAPER, 'And one', 'And two'), ['fmt', '--apply'],
+                       ['fmt', '--apply', '--no-split', '--allow-dirty'], ['fmt', '--apply', '--allow-dirty'], ['fmt']],
+                      lang, files=files)
+            self.assertIn('\r\n', self.last[1]['project/docs/日本語/日本語.md'][1])
+            self.assertIn('--- ' + self.PAPER, self.last[0][0][2])
+
+    def test_a_long_manuscript_is_compared_as_difflib_does(self):
+        # in 200 lines or more, what is there often (empty lines) begins no match
+        rng = random.Random(5)
+        body = ''.join(rng.choice(['one\ntwo.\n', '\n', 'same line.\n', 'また。次。\n', 'x y z\n\n', '- a\n  b\n'])
+                       for _ in range(260))
+        self.play([['fmt'], ['fmt', '--no-split']], files={self.PAPER: '# H\n\n' + body})
+
+    def test_fmt_without_git(self):
+        self.play([['fmt', '--apply']], tools=(), files={self.PAPER: self.BROKEN}, handed=True)
+        self.play([['fmt']], tools=(), files={self.PAPER: self.BROKEN})
+
+    def test_wrong_arguments_are_left_to_python(self):
+        for args in (['fmt', '--app'], ['fmt', '--help'], ['fmt', 'a', '--apply', 'b'], ['outline', '--lines'],
+                     ['outline', '--json=1'], ['outline', '-x']):
+            self.play([args], handed=True)
+
+    PLAN = ('---\ntitle: P\noutputs: [pdf]\n---\n\nBefore any heading we show that it grows.\n\n# Introduction {#sec-intro}\n\n'
+            '<!-- para: phrases#opening | It opens -->\nWe show that the gap is wide [@a2020]. More of it.\nAnd more.\n\n'
+            '<!-- PARA: + | goes on -->\n> We show that nothing moved. Not at all.\n\nNo mark here; see Fig. 2. Next.\n\n'
+            '<!-- para: + -->\n\n## Data\n\n<!-- para: + -->\nNothing above.\n<!-- para: phrases#opning | typo\n over two lines -->\nJoined here.\n\n'
+            '<!-- para: phrases#opening + phrases#closing + phrases#nosuch | Mixed -->\n- a list\n- of two\n\n<!-- para: phrases#old-name -->\n一つめ。二つめ。\n続き\n\n'
+            '# Results\n\n<!-- para: phrases#main -->\nA.\n\n<!-- para: phrases#main -->\nB is larger than C, and so on.\n\n<!-- para: phrases#main -->\nD is smaller than E, and so on.\n\n'
+            '<!-- para: phrases#calm -->\nF.\n\n<!-- para: phrases#calm -->\nG.\n\n<!-- para: phrases#calm -->\nH.\n\n<!-- para: | no kind yet -->\nI.\n\n'
+            '```\n<!-- para: phrases#main -->\n<!-- ask: not this -->\n```\n\n$$\n# not a heading\n$$ {#eq-x}\n\n$$ a $$\n\n'
+            '<!-- ask: Which  year? -->\nText <!-- ask: and\nthis --> goes <!-- ask: twice --> on.\n\n![Fig](x.png){#fig-x}\n\n'
+            '# Abstract\n\nOne sentence. Two.\n\n# What Is Said {.appendix}\n\n<!-- para: slides#slidesy -->\nSaid.\n\n<!-- para: phrases#offed -->\nOff.\n\n<!-- para: unended\n')
+    PHRASES = ('---\ntitle: Phrases\n---\n\n## Opening\n\nWhen: at the start\nContains: the question; the answer\n'
+               '- Open: We show that 〈X〉.\n- show that 〈X〉\n- 〈A〉 is 〈larger / smaller〉 than 〈B〉\n\n## Closing\n\n場面: 終わり\nContains: the end\n'
+               '- Close: In sum, 〈X〉 / To conclude, 〈Y〉.\n- 続く〈何か〉ことを示す。\n\n## New name\nAlias: old name\n\n## Main\n\n## Calm\nRepeat: Yes.\n\n## Offed\n- so on\n')
+
+    def test_outline(self):
+        files = {self.PAPER: self.PLAN, 'docs/paper/appendix.md': '# More\n\nWe show that A. We show that B.\n',
+                 'docs/deck/deck.md': '---\noutputs: [slides]\n---\n\n# One {#sec-one}\n\n##### deep\n\n## Two #\n\ntext\n\n# References\n',
+                 'notes/writing/phrases/phrases.md': self.PHRASES,
+                 'notes/writing/phrases/slides.md': '---\napplies: slides\n---\n\n## Slidesy\n',
+                 'notes/writing/phrases/abstract.md': '---\nsection: abstract\nentries: sentences\n---\n\n## First\n- One sentence\n'}
+        p = ['outline', '--paragraphs']
+        for lang in ('en', 'ja'):
+            self.play([['outline'], ['outline', 'deck'], ['outline', 'nothing'], ['outline', '--json'], p, [*p, '--json'],
+                       [*p, 'paper', '--contains'], [*p, '--lines', '20-40'], [*p, '--lines', ' 30 - ', '--json'],
+                       [*p, '--lines=33'], [*p, '--lines', 'x'], ['outline', '--contains'], ['outline', '--lines', '3']],
+                      lang, files=files, config='writing_off = ["phrases#offed"]\n')
+            self.assertIn('[no kind]' if lang == 'en' else '[種類なし]', self.last[0][4][2])
+            for word in ('the third', 'larger', 'twice') if lang == 'en' else ():
+                self.assertIn(word, self.last[0][4][2].split('== paper')[1])
+        # no pack at all, and CRLF
+        self.play([p, [*p, '--json'], ['outline']], files={self.PAPER: self.PLAN.replace('\n', '\r\n')})
+
+
+class RustTranslation(RustWriting):
+    """`octavo translation`, and `octavo check` with a manuscript in two languages."""
+
+    JA = ('---\ntitle: 論文\nabstract: 要旨。\noutputs: [pdf]\n---\n\nはじめの文。\n\n# 序論 {#sec-intro}\n\n図は@fig-aで[@key2020]、{{n_obs}}件。\n\n'
+          '## 小節\n\n文。 [-@tbl-b]\n\n## 小節2 ##\n\n![図](x.png){#fig-a}\n\n# 方法\n\n```\n# コード @fig-no\n```\n\n## 節\n\n`{{no}}` 文\n\n'
+          '# 終わり {#終わり}\n\nここまで。\n\n# 参考文献\n')
+    EN = ('---\ntitle: Paper\n---\n\n# Introduction {#sec-intro}\n\nSee @fig-b and [@other]. We have {{n}} rows.\n\n'
+          '## Sub\n\nText [-@tbl-b].\n\n# Methods\n\nText.\n\n# Extra {#sec-extra}\n\nMore.\n')
+    FILES = {'docs/paper/paper.md': JA, 'docs/paper/paper.en.md': EN, 'docs/paper/appendix.md': '# 付録 {#sec-app}\n\n文。\n',
+             'docs/paper/appendix.en.md': '# Appendix {#sec-app}\n\nText [@a].\n', 'docs/alone/alone.md': '# One\n\nText.\n',
+             'docs/talk/talk.md': '---\noutputs: [slides]\n---\n\n# A\n', 'docs/talk/talk.ja.md': '# い\n\n文\n'}
+    T = ['translation']
+
+    def test_the_sections_side_by_side(self):
+        t = self.T
+        for lang in ('en', 'ja'):
+            self.play([t, [*t, '--json'], [*t, 'paper'], [*t, 'paper.en', '--json'], [*t, 'paper', '--print', 'sec-intro'],
+                       [*t, 'paper.en', '--print', 'sec-extra'], [*t, 'paper', '--print', 'appendix:sec-app'],
+                       [*t, 'paper', '--print', 'none'], [*t, 'alone'], [*t, 'talk'], [*t, 'nothing'], [*t, 'paper', '--lang', 'ja'],
+                       ['check'], ['check', '--json'],
+                       [*t, 'paper', '--mark', 'sec-intro', 'h1.1'], [*t, 'paper', '--mark', 'sec-extra', 'zzz'], [*t, 'paper'],
+                       self.swap('docs/paper/paper.md', 'はじめの', '最初の'), self.swap('docs/paper/paper.md', '件。', '件だ。  '),
+                       self.swap('docs/paper/paper.en.md', 'Text.\n\n# Extra', 'Words.\n\n# Extra'), t, [*t, 'paper'],
+                       ['check'], [*t, '--mark', 'k1'], [*t, 'paper', '--mark'], [*t, 'paper'], ['check', '--strict'],
+                       self.swap('docs/paper/paper.en.md', '# Extra {#sec-extra}', '# Extra'), [*t, 'paper.en', '--mark', 'sec-intro', 'sec-intro'],
+                       [*t, 'paper', '--print', 'h1.2'], [*t, 'paper', '--json']],
+                      lang, files={**self.FILES, 'notes/writing/terms.csv': '\nja,en\n議員,legislator\n\n'})
+            self.assertIn('sec-intro', self.last[1]['project/docs/paper/translation.json'][1])
+
+    def test_no_pair_and_three_languages(self):
+        for lang in ('en', 'ja'):
+            self.play([self.T, [*self.T, '--json'], [*self.T, 'paper'], ['check']], lang,
+                      files={self.PAPER: self.EN}, config='[theorem_envs]\nclaim = "Claim"\n')
+            self.play([self.T, [*self.T, 'paper'], [*self.T, 'paper', '--lang=en'], [*self.T, 'paper', '--lang', 'ja', '--mark'],
+                       ['check']], lang, files={'docs/paper/paper.md': '# A\n\n@claim-x\n', 'docs/paper/paper.en.md': '# B\n', 'docs/paper/paper.ja.md': ''},
+                      config='[theorem_envs]\nclaim = "Claim"\n')
+
+    def test_records_that_are_not_ours(self):
+        name = 'docs/paper/translation.json'
+        for text in ('', '[]', '{"en": {"sec-intro": 1, "old": {"main": "x"}, "h1.1": {"main": "x", "other": 2}}, "de": {"a": [1, 2.5]}}',
+                     '\ufeff{}', '{"en": '):
+            self.play([[*self.T, 'paper'], [*self.T, 'paper', '--mark', 'sec-intro']], files={**self.FILES, name: text})
+        self.play([[*self.T, 'paper'], [*self.T, 'paper', '--mark']],
+                  files={k: v.replace('\n', '\r\n') for k, v in self.FILES.items()})
+
+    def test_what_is_left_to_python(self):
+        files = {**self.FILES, 'docs/paper/paper.md': '---\ntitle: [a, b]\n---\n\n# A\n'}
+        self.play([[*self.T, 'paper'], [*self.T, 'paper', '--mark'], [*self.T, '--lang', 'fr'], [*self.T, 'a', 'b']],
+                  files=files, handed=True)
+
+
+class RustWritingPacks(RustWriting):
+    """`octavo writing`: packs in layers, for a manuscript and a line, checked, counted, from a version in git."""
+
+    CORE = ('---\ntitle: Core\nstage: draft\n---\n\nRead these.\n\n## Be clear\nId: clear\nRule: be clear\n'
+            'Flag: `(?i)\\bvery\\b`\nFlag: (?<!not )really\n検出: とても(?!も)\nGood: a clear one\nBad: "a very long one"\n'
+            'Bad:\n- it is unclear\n> とても長い\n\n## Count them\nCount: \\b[A-Z]\\w+ly\\b per sentence > 1\nCount: `、` per paragraph >= 3\n'
+            'Count: (?P<w>\\bthe\\b) per section ≥ 2\nCount: nonsense\nScope: paragraph\nStage: both\n\n## Late rule ##\nStage: revise\nRule: later\n\n'
+            '## Look up\nStage: lookup\nFlag: [ぁ-ん]{2}Tokyo|\\bdata is\\b\nAlias: older, Other Name\n\n## Never read\nStage: lookup\n\n'
+            '## Twice\nId: clear\n\n## Twice\n\n## Twice\nReplaces: core#gone; core#twice\nStage: odd\nScope: odd\nSection: nowhere\n\n'
+            '```\n## Not an entry\nFlag: x\n```\n\n## ① 仮説 の 節\nSection: results, theory\nScope: last-sentence\nFlag: \\w+²\nGood: x² here\n\n'
+            '## Broken\nFlag: (unclosed\nFlag: [a\nFlag: *x\nFlag: (?<=a|bc)d\nFlag: \\p{L}\nCount: a{3,1} per section > 1\n')
+    CHILD = ('---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\n'
+             'Good: be clear\n\n## Off here\nFlag: \\btext\\b\n')
+    PHRASES = ('---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n'
+               '* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n')
+    HOME = {'.config/octavo/writing/base/pack.md': '---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n',
+            '.config/octavo/writing/base/rules/core.md': CORE, '.config/octavo/writing/base/rules/README.md': '## No\n',
+            '.config/octavo/writing/base/phrases/frames.md': PHRASES,
+            '.config/octavo/writing/base/phrases/ja.md': '---\nlang: ja\n---\n\n## 日本語\n',
+            '.config/octavo/writing/.hidden/pack.md': '', '.config/octavo/writing/nopack/x.md': 'x'}
+    FILES = {'notes/writing/child/pack.md': '---\nextends: base, missing\nsections: [design-2, own part]\n---\n',
+             'notes/writing/child/rules/intro.md': CHILD,
+             'notes/writing/child/rules/slides.md': '---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n',
+             'notes/writing/child/rules/empty.md': 'No entries, only text.\n',
+             'notes/writing/child/rules/results.md': '---\nsection: results\n---\nJust text for results.\n',
+             'writing/rules/loose.md': '## Loose\n規則: ゆるい\nFlag: \\bin fact\\b\n', 'writing/child/phrases/more.md': '## More\n- and more\n',
+             'docs/paper/paper.md': (
+                 '---\ntitle: P\noutputs: [pdf, slides]\n---\n\nThe text is very, very long; the data is here.\n\n# Introduction\n\n'
+                 '<!-- para: base/frames#opening + second | A claim -->\nIt is really clear. Not not really. In fact so.\n\n'
+                 '<!-- very\nvery --> a very late one\n\nSee `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but '
+                 + 'padding words ' * 9 + 'then very at the end of a long line of text ' + 'and on ' * 12 + '\n\n```\nvery\n```\n\n$$\nvery\n$$\n\n$$ very $$\n\n'
+                 '# Adding Capacity {#sec-results}\n\nx² とてもTokyo。ですTokyo。\n\n## Odd heading\n\nThe text.\n\n# Design Two {#sec-design-2}\n\nThe data is.\n\n# Ünknown words\n\n<!-- para: nosuch -->\nHere.\n'),
+             'docs/paper/appendix.md': '# More\n\nA very late appendix, really.\n',
+             'docs/talk/talk.md': '---\noutputs: [slides]\nwriting: [child, nothing]\nwriting_off: child/intro#off-here\n---\n\n# A\n\nIn fact.\n',
+             'docs/study/study.md': '---\nsessions: true\nlang: ja\nwriting: []\n---\n\n# 一\n\nとても。\n'}
+    CONFIG = 'writing_off = ["core#count-them", "nothing/here", "ja", "frames#the-end"]\n'
+    W = ['writing']
+
+    def test_the_lists(self):
+        w, of = self.W, [*self.W, '--for', 'paper']
+        for lang in ('en', 'ja'):
+            self.play([w, [*w, '--json'], of, [*of, '--json'], [*of, '--all'], [*of, '--section', 'results'], [*of, '--section', 'own-part', '--json'],
+                       [*of, '--section', 'nope'], [*of, '--section-only'], [*of, '--section-only', '--section=introduction'],
+                       [*w, '--for', 'talk'], [*w, '--for', 'study', '--json'], [*w, '--for', 'zzz'], [*w, '--for', 'study-1'], [*w, '--section', 'theory'],
+                       [*w, '--print'], [*w, '--docx', 'x', '--line', '0']], lang, files=self.FILES, home=self.HOME, config=self.CONFIG)
+            self.play([w, [*w, '--json'], [*w, '--check'], [*w, '--for', 'paper'], [*w, '--for', 'paper', '--print']], lang)      # no packs at all
+
+    def test_what_the_ai_reads(self):
+        of = [*self.W, '--for', 'paper', '--print']
+        at = [*self.W, '--file', self.PAPER, '--print', '--line']
+        for lang in ('en', 'ja'):
+            self.play([of, [*of, '--json'], [*of, '--all'], [*of, '--section', 'introduction', '--section-only'], [*at, '6'], [*at, '8'], [*at, '11'],
+                       [*at, '11', '--json'], [*at, '11', '--kind', 'frames#end'], [*at, '45', '--section-only'], [*at, '49', '--json'],
+                       [*at, '53'], [*at, '56'], [*at, '56', '--json'], [*at, '999'], [*at, '4', '--all'],
+                       [*self.W, '--file', 'docs/paper/appendix.md', '--line', '3', '--json'], ('docs', [*self.W, '-c', '..', '--file', 'paper/../paper/paper.md', '--line', '9']),
+                       [*of, '--kind', 'base/frames#opening, frames#second', '--kind', 'frames#the-end;frames#opning nothing', '--kind', 'ja#日本語'],
+                       [*of, '--kind', 'zzz'], [*of, '--kind', ' '], [*self.W, '--file', 'README.md'], [*self.W, '--file', '<root>/docs/talk/talk.md']],
+                      lang, files=self.FILES, home=self.HOME, config=self.CONFIG)
+        self.assertIn('Rule: x', self.last[0][6][2])
+
+    def test_check_flags(self):
+        f = [*self.W, '--flags']
+        for lang in ('en', 'ja'):
+            self.play([[*self.W, '--check'], [*self.W, '--check', '--json'], [*f, '--for', 'paper'], [*f, '--for', 'paper', '--json'],
+                       [*f, '--file', 'docs/paper/appendix.md'], [*f, '--file', self.PAPER, '--json'], [*f, '--file', self.PAPER, '--for', 'talk'],
+                       [*f, '--for', 'talk'], f, ['check'], ['check', '--json'],
+                       [*self.W, '--check', '--pack-dir', '../home/.config/octavo/writing'], ('notes', [*self.W, '--check', '--pack-dir', 'writing/child/', '--json']),
+                       [*self.W, '--check', '--pack-dir', 'none', '--pack-dir=./notes/writing', '--pack-dir', '../home/.config/octavo/writing/base'],
+                       ('notes/writing/child', [*self.W, '--check', '--pack-dir', '.']), [*self.W, '--pack-dir', 'x']],
+                      lang, files=self.FILES, home=self.HOME, config=self.CONFIG)
+        self.assertIn('look-behind requires fixed-width pattern', self.last[0][0][2])
+        # only what is worth a note, and CRLF
+        good = {'notes/writing/rules/a.md': '## One\r\nFlag: one\r\nGood: this one\r\nBad: one\r\n', self.PAPER: '# A\r\n\r\nThis one.\r\n'}
+        self.play([[*self.W, '--check'], [*self.W, '--check', '--json'], [*f, '--for', 'paper']], files=good)
+
+    def test_versions(self):
+        home = '../home/.config/octavo/writing'
+        name = '.config/octavo/writing/base/rules/core.md'
+        edit = lambda root: self.put('base/rules/core.md', '## Now\nFlag: now\n')(root / home)
+        later = [self.commit(at=home), self.sh('tag', 'base@v1', at=home), self.sh('tag', 'v0', at=home), edit,
+                 lambda root: self.put('base/rules/deep/x.md', 'no part')(root / home), self.sh('add', '-A', at=home),
+                 self.sh('commit', '-q', '-m', 'two', at=home), self.sh('tag', 'base@v10', at=home), self.sh('tag', 'base@v2', at=home)]
+        all_ = [self.W, [*self.W, '--json'], [*self.W, '--for', 'paper'], [*self.W, '--for', 'paper', '--json'],
+                [*self.W, '--for', 'paper', '--print'], [*self.W, '--for', 'paper', '--flags'], ['revise', 'paper', '--json'],
+                ['check'], [*self.W, '--check']]
+        for lang, pins in (('en', '"base@v1", "child"'), ('ja', '"child", "base@v0"'), ('en', '"base@v9", "nope@v1"'), ('ja', '"base@v1", "base@v2"')):
+            self.play([*later, *all_], lang, files=self.FILES, home=self.HOME, config=f'writing = [{pins}]\n')
+        self.assertTrue(any('.cache/octavo/writing/base-' in n for n in self.last[1]))
+        # a version asked for by a pack, and a pack with its own repository
+        files = {**self.FILES, 'notes/writing/child/pack.md': '---\nextends: base@v1\n---\n'}
+        own = [self.commit(at='notes/writing/child'), self.sh('tag', 'v3', at='notes/writing/child')]
+        self.play([*later, *own, *all_], files=files, home=self.HOME, config='writing = ["child@v3"]\n')
+        self.play([*later, *all_], files=files, home=self.HOME)
+        self.play(all_, files=files, home=self.HOME, tools=(), config='writing = ["base@v1"]\n')      # no git
+        self.play(all_, files=files, home=self.HOME, config='writing = ["base@v1"]\n')                # no repository
+        self.assertEqual(self.HOME[name], self.CORE)
+
+    def test_harvest_with_a_coauthors_docx(self):
+        docx = RustReview.docx(RustReview.BODY, RustReview.COMMENTS)
+        files = {**self.FILES, 'back 返.docx': docx, 'bad.docx': 'not a zip'}
+        h = [*self.W, '--harvest', 'HEAD', '--docx']
+        for lang in ('en', 'ja'):
+            self.play([self.commit(), self.swap(self.PAPER, 'It is really clear', 'It is clear'), [*h, 'back 返.docx'], [*h, './back 返.docx', '--json'],
+                       [*h, 'bad.docx'], [*h, 'none.docx'], lambda root: [p.unlink() for p in root.glob('*.docx')]], lang, files=files, home=self.HOME)
+        self.assertIn('田中', self.last[0][0][2])
+
+    def test_harvest(self):
+        h = [*self.W, '--harvest']
+        text = '# A\n\nOne is here.\nTwo is there.\nThree.\n\nSame   line.\n\nFour goes.\nFive.\n\n| a |\n'
+        new = '# B\n\nOne was here.\nTwo was there.\nThree.\n\nSame line.\n\nFour went, and five.\n\n| b |\nSix.\n'
+        for lang in ('en', 'ja'):
+            self.play([[*h, 'HEAD'], self.commit(), [*h, 'HEAD'], self.put(self.PAPER, new), self.put('docs/new/new.md', '# N\n\nx\n'),
+                       self.put('docs/日本/日本.md', '# い\n\n直した文。\n'), [*h, 'HEAD'], [*h, 'HEAD', '--json'], [*h, 'HEAD', '--for', 'paper'],
+                       [*h, 'HEAD', '--for', 'nothing'], [*h, 'nosuch'], [*h, 'nosuch', '--json']],
+                      lang, files={self.PAPER: text, 'docs/日本/日本.md': '# い\n\n前の文。\n'})
+            self.play([[*h, 'HEAD']], lang, tools=())
+        self.assertEqual(self.last[0][0][1], 2)
+        self.play([[*h, 'HEAD', '--docx', 'x.docx']])
+
+    def test_patterns_left_to_python(self):
+        for flag in ('(?x) a b', r'(\w)(?(1)a|b)', '[[a]', r'\N{DASH}'):
+            self.play([[*self.W, '--check']], files={'notes/writing/rules/a.md': f'## One\nFlag: {flag}\n'}, handed=True)
+        for args in (['--line', 'x'], ['--section', ''], ['paper'], ['--for'], ['--al']):
+            self.play([[*self.W, *args]], handed=True)
+
+
+class RustRevise(RustWriting):
+    """`octavo revise`: what is found, what is recorded, and what the AI is given."""
+
+    RULES = {'notes/writing/rules/r.md': (
+        '## Very\nFlag: (?i)\\bvery\\b\n\n## First\nScope: first-sentence\nFlag: \\bThis\\b\n\n## Last\nScope: last-sentence\nFlag: [。.]$|\\bend\\b\n\n'
+        '## Words\nCount: \\bthe\\b per sentence > 1\nCount: 、 per paragraph > 2\nCount: (?i)however per section >= 2\n\n## Look\nStage: lookup\nFlag: \\bdata is\\b\n\n'
+        '## Section wide\nScope: section\nSection: introduction\nStage: revise\n\n## All of it\nScope: document\n\n## Off\nFlag: a\n'
+        + ''.join(f'\n## Rule {i}\nRule: number {i}\nId: r{i}\n' for i in range(9)) + '\n## Broken\nFlag: (a\n'),
+        'notes/writing/phrases/p.md': '## Kind\n- We find that 〈X〉\n\n## Other\n',
+        'notes/writing/terms.csv': '\ufeffen,ja, Variants \nlegislator,議員,"lawmaker; MP"\nturnout,投票率,voter turnout|turn-out\nlast,,,\n議席,議席,席 / 議席数\n'}
+    LONG = 'This sentence goes ' + 'on and on ' * 20 + 'to its end.'
+    PAPER_TEXT = (
+        '---\ntitle: P\noutputs: [pdf]\n---\n\nThis is very short. However, however. The turnout was low; the voter turnout of the MP.\n\n# Introduction {#sec-intro}\n\n'
+        '<!-- para: p#kind | We say it -->\nWe find that A, 12.5% of it. We find that B. However, the\nlawmaker said the RDD holds.\nThe data is here.\n\n'
+        '<!-- para: p#nokind -->\n<!-- ask: which? -->\n\nThe regression discontinuity design (RDD) is used. The RDDs too. The end\n\n' + LONG + '\n\n'
+        '- The list item, very long\n- another one\n\n> The quoted\n> words. End.\n\n| a | very |\n\n![very](x.png)\n\n```\nvery\n```\n\n'
+        '# 結果\n\nそう言える。また言える。まだ言える。これも言える。\n\nまた、一つ、二つ、三つ。\n\nまた、次。席が増えた。\n\nまた、最後。GDP（国内総生産）と`very`。\n' + '長' * 101 + '。\n\n'
+        '$x = very$ and [very](very) {.very}\n')
+    FILES = {**RULES, 'docs/paper/paper.md': PAPER_TEXT, 'docs/paper/appendix.md': '# More\n\nA very late GDP.\n\nNothing.\n',
+             'docs/paper/paper.ja.md': '# 序論 {#sec-intro}\n\n文。\n\n# 別\n\n議員。\n', 'docs/bare/bare.md': '# A\n\nPlain.\n', 'docs/empty/empty.md': ''}
+    CONFIG = 'writing_off = ["r#off"]\n'
+    R = ['revise', 'paper']
+
+    def test_the_list_and_the_passes(self):
+        r = self.R
+        for lang in ('en', 'ja'):
+            self.play([[*r, '--json'], r, r, [*r, '--json'], [*r, '--no-record', '--lines', '9-20'], [*r, '--section', 'introduction', '--json'],
+                       [*r, '--file', 'docs/paper/appendix.md'], [*r, '--file', './docs/paper/none.md', '--no-record'], [*r, '--print', '--no-record'],
+                       self.swap(self.PAPER, 'very short', 'short'), self.swap(self.PAPER, 'まだ言える', 'まだ言う'), [*r, '--print'], [*r, '--print', '--json', '--all'],
+                       [*r, '--print', '--pass', '2', '--no-record'], [*r, '--print', '--pass', '9'], [*r, '--print', '--pass', '0'], r, [*r, '--all'],
+                       self.swap(self.PAPER, 'lawmaker', 'legislator'), r,
+                       self.swap(self.PAPER, 'The data is', 'The data are'), r, r,
+                       ['writing', '--stats'], ['writing', '--stats', '--json'], ['writing', '--stats', '--for', 'bare'], ['writing', '--stats', '--for', 'x'],
+                       ['revise', 'paper.ja'], ['revise', 'paper.ja', '--json'], ['revise', 'bare'], ['revise', 'bare', '--print'], ['revise', 'empty'],
+                       ['revise', 'empty', '--print'], ['revise', 'nothing'], [*r, '--section', 'nope'], [*r, '--lines', 'abc'], [*r, '--lines', '5-', '--json'],
+                       ['writing', '--stats']], lang, files=self.FILES, config=self.CONFIG)
+            rules = {f['rule'] for f in json.loads(self.last[0][0][2])['findings']}
+            for rule in ('local/r#very', 'local/r#words', 'local/r#look', 'octavo/long-sentence', 'octavo/repeated-ending', 'octavo/repeated-opening',
+                         'octavo/abbreviation', 'octavo/term-variant', 'outline/unknown-kind', 'outline/repeated-frame', 'ask', 'lint/percent', 'lint/wrapped'):
+                self.assertIn(rule, rules)
+
+    def test_decisions(self):
+        # the keys are the same in both languages but where a note is part of them
+        self.play([[*self.R, '--json']], files=self.FILES, config=self.CONFIG)
+        keys = [(f['rule'], f['key']) for f in json.loads(self.last[0][0][2])['findings']]
+        one = next(k for r, k in keys if r == 'local/r#very')
+        two = [k for r, k in keys if r == 'local/r#last'][:2]
+        shared = next(k for _, k in keys if sum(x.startswith(k[:1]) for _, x in keys) > 1)[:1]
+        r = self.R
+        v = [*r, '--verdict', 'local/r#r1', '11', 'fine']
+        self.play([[*r, '--fine', one[:7]], r, [*r, '--fine', *two, '--json'], [*r, '--fine', one, 'zzz'], [*r, '--fine', shared], r, [*r, '--all'],
+                   v, [*v, '--note', 'too long, "said" the AI'], [*r, '--verdict', 'x', '12', 'fixed', '--json'], [*r, '--verdict', 'x', '1', 'fine'],
+                   [*r, '--verdict', 'x', 'y', 'fine'], [*r, '--verdict', 'x', '11', 'good'], [*r, '--verdict', 'x', '3', 'fine', '--file', 'docs/paper/appendix.md'],
+                   [*r, '--fine', two[0], '--verdict', 'x', '9999', 'fine'], [*r, '--print'], [*r, '--print', '--all', '--lines', '9-30'],
+                   self.swap(self.PAPER, 'We find that A', 'We find that C'), r, r, ['writing', '--stats'], [*r, '--json']],
+                  files=self.FILES, config=self.CONFIG)
+        self.assertIn('Already judged fine', self.last[0][15][2])
+
+    def test_each_reads_the_others_record(self):
+        """A record Python wrote goes on in Rust, and the other way."""
+        files = {**self.FILES, 'docs/paper/paper.ja.md': '# 序論 {#sec-intro}\n\nとても。\n'}
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        env = {**os.environ, 'OCTAVO_LANG': 'en', 'HOME': str(d), 'XDG_CONFIG_HOME': str(d), 'XDG_CACHE_HOME': str(d), 'OCTAVO_PYTHON_CLI': '/nowhere'}
+        heads = {'p': [sys.executable, str(ROOT / 'bin' / 'octavo')], 'r': [str(self.exe)]}
+        ends = {}
+        for order in ('pppp', 'rrrr', 'prpr', 'rprp'):
+            root = d / order
+            self.project(root, {}, config=self.CONFIG, files=files)
+            for k, who in enumerate(order):
+                if k == 2:
+                    self.swap(self.PAPER, 'The data is', 'The data are')(root)
+                args = ['revise', 'paper', '--verdict', 'x', '11', 'fine'] if k == 1 else ['revise', 'paper.ja' if k == 3 else 'paper']
+                out = subprocess.run(heads[who] + args, cwd=root, capture_output=True, text=True, encoding='utf-8', env=env)
+                self.assertEqual(out.returncode, 0, out.stderr)
+            ends[order] = re.sub(r'T\d\d:\d\d:\d\d', '', (root / 'docs/paper/revise.json').read_text(encoding='utf-8'))
+        self.assertEqual(len(set(ends.values())), 1, list(ends))
+
+    def test_other_records_and_settings(self):
+        name = 'docs/paper/revise.json'
+        for text in ('', '{}', '{"paper": {}, "other": {"x": [1.50, null, "é"]}}', '{"paper": {"passes": [], "verdicts": {"k": {"verdict": "fine", "check": "ai", "para": "p"}}}}', '{"pa'):
+            self.play([self.R, ['writing', '--stats']], files={**self.FILES, name: text}, config=self.CONFIG)
+        self.play([self.R], files={**self.FILES, name: '[]'}, handed=True)
+        self.play([self.R, [*self.R, '--print']], files={k: v.replace('\n', '\r\n') for k, v in self.FILES.items()},
+                  config='revise_sentence_words = 5\nrevise_sentence_chars = 0\n')
+
+    def test_what_is_left_to_python(self):
+        for args in (['revise'], [*self.R, 'bare'], [*self.R, '--verdict', 'x', '1'], [*self.R, '--fine'], [*self.R, '--pass', 'two'], [*self.R, '--fine', '']):
+            self.play([args], files=self.FILES, handed=True)
+        self.play([self.R], files={**self.FILES, 'notes/writing/rules/z.md': '## Z\nCount: a* per sentence > 1\n'}, handed=True)
+
+
 class Messages(unittest.TestCase):
     def test_no_english_source_is_translated_twice(self):
         # a dict keeps the last of two equal keys silently; the earlier Japanese never shows
@@ -6200,29 +7545,37 @@ class Messages(unittest.TestCase):
 
 
 # =====================================================================
-class SharedViewer(unittest.TestCase):
-    """The PDF viewer's webview code is a pinned, unedited copy of Refolio's (one source, in Refolio).
-    To change it: change it in Refolio, then `python3 tools/sync_viewer.py`."""
+class PdfViewer(unittest.TestCase):
+    """The PDF viewer (webview code, PDFium, a font for Japanese): what the .vsix must carry, and where it comes from.
+    That it draws is checked in VS Code by tools/vscode_test.py."""
 
-    def test_the_viewer_files_are_the_recorded_copy_of_refolios(self):
-        ext = ROOT / 'vscode-extension'
-        record = json.loads((ext / 'scripts' / 'viewer-source.json').read_text(encoding='utf-8'))
-        for name, want in record['files'].items():
-            data = (ext / name).read_bytes().replace(b'\r\n', b'\n')
-            self.assertEqual(hashlib.sha256(data).hexdigest(), want,
-                             f'{name} differs from Refolio {record["commit"][:7]}: edit it in Refolio '
-                             'and run tools/sync_viewer.py, never here')
-        # PDFium is downloaded at prepublish by scripts/fetch-pdfium.mjs, pinned to Refolio's release + SHA-256
-        self.assertRegex(record['pdfium']['release'], r'^\w+$')
-        self.assertRegex(record['pdfium']['sha256'], r'^[0-9a-f]{64}$')
-        fetch = (ext / 'scripts' / 'fetch-pdfium.mjs').read_text(encoding='utf-8')
-        self.assertIn('viewer-source.json', fetch)
-        pkg = json.loads((ext / 'package.json').read_text(encoding='utf-8'))
+    EXT = ROOT / 'vscode-extension'
+
+    def test_pdfium_is_pinned_and_its_licences_are_for_that_release(self):
+        pin = json.loads((self.EXT / 'scripts' / 'pdfium.json').read_text(encoding='utf-8'))
+        self.assertRegex(pin['release'], r'^\w+$')
+        self.assertRegex(pin['sha256'], r'^[0-9a-f]{64}$')
+        self.assertIn('pdfium.json', (self.EXT / 'scripts' / 'fetch-pdfium.mjs').read_text(encoding='utf-8'))
+        licences = (self.EXT / 'third_party' / 'pdfium' / 'LICENSES.md').read_text(encoding='utf-8')
+        self.assertIn(f'release {pin["release"]},', licences)          # renewed with the release
+
+    def test_the_vsix_carries_the_viewer_with_its_licences(self):
+        pkg = json.loads((self.EXT / 'package.json').read_text(encoding='utf-8'))
         self.assertIn('fetch-pdfium.mjs', pkg['scripts']['assets'])
-        self.assertNotIn('pdfjs-dist', pkg['devDependencies'])
-        # the viewer loads PDFium and the font from media/, which the vsix must carry
-        ignore = (ext / '.vscodeignore').read_text(encoding='utf-8')
+        ignore = (self.EXT / '.vscodeignore').read_text(encoding='utf-8')
         self.assertNotRegex(ignore, r'(?m)^media/(\*\*|pdfium|fonts)')
+        self.assertIn('SIL OPEN FONT LICENSE', (self.EXT / 'media' / 'fonts' / 'OFL.txt').read_text(encoding='utf-8').upper())
+        self.assertIn('Refolio', (self.EXT / 'media' / 'preview.js').read_text(encoding='utf-8')[:400])      # its origin
+
+    def test_the_extension_and_the_page_know_the_same_messages(self):
+        page = (self.EXT / 'media' / 'preview.js').read_text(encoding='utf-8')
+        known = set(re.findall(r"m\.type === '(\w+)'", page))
+        sent = set()
+        for name in ('preview.ts', 'viewerControls.ts', 'pdfView.ts'):
+            text = (self.EXT / 'src' / name).read_text(encoding='utf-8')
+            sent |= set(re.findall(r"(?:post|send|postMessage)\(\{ type: '(\w+)'", text))
+        self.assertGreater(len(sent), 8)
+        self.assertEqual(sent - known, set())
 
 
 def _node_reads_typescript() -> bool:
@@ -9387,6 +10740,651 @@ class TypstSlides(unittest.TestCase):
 
 
 # =====================================================================
+class RustMoved(RustPlay):
+    """What the classes of the commands moved whole (rust/src/ported.rs) share."""
+
+    def play(self, steps, lang='en', env=None, more=(), **kw):
+        """As RustPlay.play. `more`: tools of this machine the steps need; `self.raw(name)` as a step
+        compares a file's bytes (its line endings) and `self.git(…)` runs git in the project."""
+        self.noted = {}
+        self.maxDiff = None
+        env = dict(env or {}, XDG_CONFIG_HOME='', XDG_CACHE_HOME='', REFOLIO_CONFIG='/nonexistent/env')
+        def tools(root: Path):
+            for name in more:
+                if not (root.parent.parent / 'bin' / name).exists():
+                    os.symlink(shutil.which(name), root.parent.parent / 'bin' / name)
+        steps = [tools, *steps]
+        kw.setdefault('qmds', {})
+        super().play(steps, lang, env=env, **kw)
+        self.assertEqual(self.noted.get('rust'), self.noted.get('python'))
+        self.assertNotIn('Traceback', self.outputs())
+
+    def note(self, root: Path, what) -> None:
+        self.noted.setdefault(root.parent.name, []).append(what)
+
+    def raw(self, *names):
+        return lambda root: self.note(root, [(root / n).read_bytes() if (root / n).exists() else None
+                                             for n in names])
+
+    def git(self, *args):
+        def step(root: Path):
+            env = dict(os.environ, GIT_CONFIG_GLOBAL='/dev/null', GIT_CONFIG_SYSTEM='/dev/null')
+            r = subprocess.run(['git', '-c', 'user.name=a', '-c', 'user.email=a@example.com', *args],
+                               cwd=root, capture_output=True, text=True, encoding='utf-8', env=env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            if args[0] == 'status':
+                self.note(root, r.stdout)
+        return step
+
+    @staticmethod
+    def no_git(root: Path):
+        shutil.rmtree(root / '.git')           # not text; what matters was noted before
+
+    @staticmethod
+    def put(name: str, text):
+        def step(root: Path):
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_bytes(text if isinstance(text, bytes) else text.encode('utf-8'))
+        return step
+
+    def outputs(self) -> str:
+        """Everything the Python CLI said, for a look at whether the steps reach what they should."""
+        return ''.join(out + err for _, _, out, err in self.last[0])
+
+
+class RustConfigSet(RustMoved):
+    """`octavo config` for people and `octavo config [--doc NAME] set|unset` in the Rust octavo."""
+
+    LECTURE = {'docs/講義/講義.md': '---\ntitle: "講義"\noutputs: [pdf, slides]\nsessions: true\n---\n\n'
+                                    '\\session{One} {#w1}\n\n## A\n\nx\n',
+               'docs/poster/poster.md': '---\ntitle: P\noutputs: [poster]\nposter_rows: [1, 2, 1]\n'
+                                        'poster_grid: 2x3\n---\n\n# A\n',
+               'docs/plain/plain.md': '# No front matter\n\nText.\n'}
+
+    def test_the_listing(self):
+        for lang in ('en', 'ja'):
+            self.play([['config'], ['config', 'show'], ['config', 'show', 'csl'], ['config', '--doc', 'paper'],
+                       ['config', '--doc=講義'], ['config', '--doc', 'poster', 'show'], ['config', '--doc', '講義-w1'],
+                       ['config', '--doc', 'nothing'], ['config', '-c', 'docs/..', 'show']],
+                      lang, files=self.LECTURE,
+                      config='slides_accent = "none"\nwriting = ["a", "it\'s"]\nword_limit = 9000\n')
+            self.assertIn("['a', \"it's\"]", self.outputs())
+
+    def test_every_kind_of_value(self):
+        sets = [('lang', 'ja'), ('lang', 'fr'), ('csl', 'apa'), ('csl', ''), ('reference_section_title', '参考 "文献"'),
+                ('zotero_collection', 'A / B; C'), ('zotero_collection', 'One'), ('zotero_collection', ' ; '),
+                ('zotero_linked', '["A", "B / C"]'), ('zotero_linked', '[A, B]'), ('zotero_linked', '[]'),
+                ('zotero_write', 'yes'), ('zotero_write', 'Off'), ('zotero_write', 'maybe'),
+                ('ai_url', 'http://localhost:1/v1'), ('ai_url', 'localhost'), ('ai_url', 'none'),
+                ('writing', 'a; b,c'), ('writing', '["a", \'b\']'), ('writing', '[a, "b]'), ('writing', '[a, b@v1]'),
+                ('writing', 'none'), ('writing_off', ''), ('writing_off', '[]'),
+                ('crossref_numbering', 'section'), ('crossref_numbering', 'None'), ('crossref_numbering', 'x'),
+                ('slides_accent', '#123abc'), ('slides_accent', 'red'), ('slides_accent', 'none'),
+                ('slide_level', '3'), ('slide_level', '7'), ('slide_level', '0'), ('slide_level', 'none'),
+                ('first_section', '0'), ('first_section', '-5'), ('first_section', 'one'),
+                ('word_limit', '10,000'), ('word_limit', '-0.5'), ('word_limit', '1.5'), ('word_limit', ' 12 '),
+                ('japanese_citation_form', 'period'), ('japanese_citation_form', 'mine'),
+                ('poster_size', '1189x841mm'), ('poster_size', 'c9'), ('poster_grid', '3x3'), ('poster_grid', 'many'),
+                ('fontsize', '10.5pt'), ('fontsize', '10'), ('date_format', '%Y年%-m月%-d日'),
+                ('typst_slides_accent', '#ffffff'), ('handout_font', 'BIZ UDGothic'),
+                ('outputs', 'pdf'), ('sessions', 'true'), ('documents', 'x'), ('nothing', 'x')]
+        for lang in ('en', 'ja'):
+            steps = []
+            for i, (k, v) in enumerate(sets):
+                steps += [['config', 'set', k, v] + (['--json'] if i % 2 else []), self.raw('octavo.toml')]
+            for i, k in enumerate(['csl', 'csl', 'word_limit', 'slides_accent', 'handout_font', 'nothing', 'toc']):
+                steps += [['config', 'unset', k] + ([] if i % 2 else ['--json']), self.raw('octavo.toml')]
+            self.play([*steps, ['config']], lang)
+
+    def test_the_wrong_number_of_arguments(self):
+        for lang in ('en', 'ja'):
+            self.play([['config', 'set'], ['config', 'set', 'csl'], ['config', 'unset'], ['config', 'set', '', 'x'],
+                       ['config', 'unset', 'csl', 'ignored'], ['config', '--json', 'set', 'csl'],
+                       ['config', '--json', '--doc', 'paper', 'set', 'csl', 'apa'],
+                       ['config', 'set', '--json', 'csl', '--doc', 'paper', 'ieee'],
+                       ['config', 'set', 'csl', 'apa', '--doc', 'none']], lang)
+
+    def test_the_layout_of_the_settings_file_stays(self):
+        head = '# 設定\n\nlang = "en"   # "ja" でも\n"csl" = "apa#7" #x # y\n\n\n'
+        texts = [
+            head + 'typst_slides_accent = "#111111"  # old name\n\n# the documents\n# (all)\n[documents.docs]\nsrc = "docs/*/"\n',
+            head + 'word_limit = 5\n[documents.docs]\nsrc = "docs/*/"\n',
+            'lang = "en"\nwriting = [\n  "a",\n]\nzotero_linked = ["a", # one\n "b"]\n\n[documents.docs]\nsrc = "docs/*/"\ncsl = 1\n',
+            '\n[documents.docs]\nsrc = "docs/*/"\n',
+            '# only\n[documents.docs]\nsrc = "docs/*/"\n',
+            '\nlang = "en"\n\n\n',
+            'lang = "en"',
+            '',
+        ]
+        texts += [t.replace('\n', '\r\n') for t in texts[:2]]
+        for text in texts:
+            see = self.raw('octavo.toml')
+            self.play([self.put('octavo.toml', text), see, ['config', 'unset', 'toc_never'], ['config', 'unset', 'word_limit'], see,
+                       ['config', 'set', 'csl', 'nature'], see, ['config', 'set', 'slides_accent', '#222222'], see,
+                       ['config', 'set', 'writing', 'x'], see, ['config', 'unset', 'zotero_linked'], see,
+                       ['config', 'set', 'word_limit', '7'], see, ['config', 'set', 'word_limit', '7'], see,
+                       ['config', 'unset', 'csl'], see, ['config', 'unset', 'slides_accent'], see])
+
+    def test_a_document(self):
+        paper, lec = 'docs/paper/paper.md', 'docs/講義/講義.md'
+        for lang in ('en', 'ja'):
+            steps = []
+            for name, src, k, v in [
+                    ('paper', paper, 'csl', 'apa'), ('paper', paper, 'csl', 'nature'), ('paper', paper, 'csl', None),
+                    ('paper', paper, 'reference_section_title', '#1: "文献"'), ('paper', paper, 'lang', 'ja'),
+                    ('paper', paper, 'word_limit', '8,000'), ('paper', paper, 'word_limit', 'none'),
+                    ('paper', paper, 'zotero_write', 'true'), ('paper', paper, 'bad', '1'),
+                    ('paper', paper, 'slides_aspect', '4-3'), ('paper', paper, 'targets', 'docx,typst,pdf'),
+                    ('paper', paper, 'outputs', 'web'), ('paper', paper, 'outputs', None),
+                    ('講義', lec, 'slide_level', '9'), ('講義', lec, 'slide_level', '3'),
+                    ('講義', lec, 'typst_slides_accent', 'none'), ('講義', lec, 'sessions', 'no'),
+                    ('講義', lec, 'toc', 'on'), ('講義', lec, 'writing', 'a;b'), ('講義', lec, 'writing', 'none'),
+                    ('講義-w1', lec, 'pagebreak', 'None'), ('講義', lec, 'title', 'x'),
+                    ('poster', 'docs/poster/poster.md', 'poster_grid', '2x2'),
+                    ('poster', 'docs/poster/poster.md', 'poster_size', 'a3000'),
+                    ('plain', 'docs/plain/plain.md', 'csl', None), ('plain', 'docs/plain/plain.md', 'csl', 'apa')]:
+                what = ['unset', k] if v is None else ['set', k, v]
+                steps += [['config', '--doc', name, *what], self.raw(src)]
+            self.play([*steps, ['config', '--doc', '講義']], lang, files=self.LECTURE)
+
+    def test_a_manuscript_written_otherwise(self):
+        fm = ['---\ntitle: T\ncsl:\n  - apa\noutputs:\n- pdf\ntargets: [pdf]\n---\nBody\n',
+              '---\ntitle: T\n\ntypst_slides_aspect : 4-3\n\ntargets: [slides]\n---\nBody\n',
+              '---\r\ntitle: T\r\noutputs: [slides]\r\n---\r\n\r\nBody\r\n', '']
+        for text in fm:
+            see = self.raw('docs/paper/paper.md')
+            self.play([self.put('docs/paper/paper.md', text),
+                       ['config', '--doc', 'paper', 'set', 'csl', 'nature'], see,
+                       ['config', '--doc', 'paper', 'set', 'slides_aspect', '16-9'], see,
+                       ['config', '--doc', 'paper', 'unset', 'slides_aspect'], see,
+                       ['config', '--doc', 'paper', 'set', 'outputs', 'pdf,slides', '--json'], see])
+
+
+class RustMigrate(RustMoved):
+    """`octavo migrate` in the Rust octavo, in every form but the conversion of octavo.config.py."""
+
+    LEGACY = ('lang = "ja"\n\n# the documents\n[documents.papers]\nsrc = "papers/*/paper.md"\nappendix = "papers/*/appendix.md"\n'
+              'profile = "paper"\ntargets = ["typst"]\n\n[documents.slides]\nsrc = "slides/*.md"\nprofile = "slides"\n'
+              'targets = ["typst-slides", "beamer"]\n\n[documents.lectures]\nsrc = "lectures/*.md"\n'
+              'appendix = "lectures/more/*.md"\nprofile = "handout"\n'
+              'targets = ["typst"]\nsplit_slides = true\n')
+    FILES = {
+        'papers/研究/paper.md': '---\nauthor: A\ntargets: [typst]\n---\n\nA note.\n\n# 題: `x` その1\n\n## Intro\n\n'
+                               '![a](../../assets/figures/a.png) `![b](b.png)`\n',
+        'papers/研究/appendix.md': '# More\n\n![a](<../../assets/fig 1.png>)\n',
+        'papers/研究/main.typ': '#let x = 1\n', 'papers/研究/sub/deep.txt': 'x\n', 'papers/研究/.hidden': 'h\n',
+        'papers/two/paper.md': '---\ntitle: Mine\n---\n# "Quoted" title\n\n## A\n\nText.\n',
+        'papers/three/paper.md': '<!-- only a comment -->\n\n# One\n\n# Two\n\n## A\n\nText.\n',
+        'papers/four/paper.md': '# Plain title\n\n### A\n\nText.\n',
+        'papers/five/paper.md': 'x\n', 'docs/five/notes.txt': 'taken\n',
+        'slides/talk.md': '---\ntitle: T\ntargets : [slides]\n---\n\n# A\n\n![a](../assets/figures/a.png)\n',
+        'lectures/lec.md': '# One {#w1}\n\ntext\n', 'lectures/more/lec.md': '# Extra\n\n![a](a.png)\n'}
+
+    def play(self, steps, *a, git=True, **kw):
+        kw.setdefault('more', ('git',))
+        first = [self.git('init', '-q'), self.git('add', '-A'), self.git('commit', '-q', '-m', 'x')] if git else []
+        last = [self.git('status', '--porcelain'), self.no_git] if git else []
+        super().play([*first, *steps, *last], *a, **kw)
+
+    def start(self, *more):
+        """The older project: its settings, without the paper every project of RustPlay has."""
+        return [self.put('octavo.toml', self.LEGACY), lambda root: shutil.rmtree(root / 'docs' / 'paper'),
+                self.git('add', '-A'), self.git('commit', '-q', '-m', 'y'), *more]
+
+    def test_docs(self):
+        for lang in ('en', 'ja'):
+            self.play(self.start(['migrate', '--docs', '--dry-run'], self.edit('slides/talk.md'),
+                                 ['migrate', '--docs', '--dry-run'], ['migrate', '--docs'],
+                                 ['migrate', '--docs', '--allow-dirty'], self.raw('octavo.toml'), ['documents', '--json'],
+                                 ['migrate', '--docs']), lang, files=self.FILES)
+            self.assertIn('docs/研究/研究.md', self.outputs())
+
+    def test_docs_without_a_repository(self):
+        crlf = {k: v.replace('\n', '\r\n') for k, v in self.FILES.items()}
+        steps = self.start(['migrate', '--docs'], self.raw('docs/two/two.md', 'docs/研究/appendix.md', 'docs/研究/研究.md'))
+        self.play([s for i, s in enumerate(steps) if i not in (2, 3)], files=crlf, git=False)
+        self.assertFalse([k for k in self.last[2] if k.startswith('slides/')])
+
+    def test_docs_already_named_in_the_settings(self):
+        for own in ('[documents.docs]\nsrc = "docs/*/"\n', '[documents.docs]\nsrc = "manuscripts/*/"\n',
+                    '[documents.others]\nsrc = "docs/*"\n'):
+            self.play(self.start(self.put('octavo.toml', self.LEGACY + '\n' + own + '\n\n'),
+                                 ['migrate', '--docs', '--allow-dirty'], self.raw('octavo.toml')),
+                      files={k: v for k, v in self.FILES.items() if 'five' not in k})
+
+    SYNTAX = ded("""
+        ---
+        title: 講義
+        outputs: [pdf, slides]
+        ---
+
+        ::: {.session #week1 title="第1回 はじめに" date="2026-10-02"}
+        :::
+
+        # 節
+
+        ## 1枚目
+
+        ::: {.handout-only}
+        プリントだけ
+        :::
+
+        - [プリントの言い方]{.handout-only}[スライドの言い方]{.slides-only}
+
+        ::: {.slide title="区切った1枚"}
+        :::
+
+        - 中身
+
+        ::: {.slide .no-title}
+        :::
+
+        - 題なし
+
+        ::: {.slide}
+        :::
+
+        - 続き
+
+        ```markdown
+        ::: {.handout-only}
+        :::
+        ```
+
+        <!-- ::: {.slide}
+        ::: -->
+
+        ::: {.session title="中身"}
+
+        ::: {.note}
+        x
+        :::
+
+        :::
+
+        ::: {.session #w3 kind="odd"}
+        :::
+
+        ::: {.slide title="a" .other}
+        :::
+
+        ::: {.slide title="{b}"}
+        :::
+
+        ::: {.slide title="filled"}
+        text
+        :::
+
+        ::: only-handout
+        A
+        :::
+
+          ::: {.no-handout .big}
+          B
+          :::
+
+        handout-only [a]{.not-handout}[b]{.x}
+        """)
+
+    def test_syntax(self):
+        files = {'docs/lec/lec.md': self.SYNTAX,
+                 'docs/lec/appendix.md': '# X\r\n\r\n::: {.handout-only}\r\nx\r\n:::\r\n',
+                 'docs/talk/talk.md': '---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\n::: {.slide title="B"}\n:::\n\n'
+                                      '- x [y]{.no-handout}\n',
+                 'docs/post/post.md': '---\ntitle: P\noutputs: [pdf, poster]\n---\n\n# A\n\n::: {.handout-only}\nx\n:::\n'}
+        for lang in ('en', 'ja'):
+            self.play([['migrate', '--syntax', '--dry-run'], self.edit('docs/lec/lec.md', '\nMore.\n'), ['migrate', '--syntax'],
+                       self.git('commit', '-qam', 'z'), ['migrate', '--syntax'],
+                       self.raw('docs/lec/lec.md', 'docs/lec/appendix.md'), ['migrate', '--syntax'],
+                       ['migrate', '--syntax', '--json']],
+                      lang, files=files, more=('git', 'pandoc'))
+            if lang == 'en':
+                self.assertEqual(self.outputs().count('every output is the same'), 2, self.outputs())
+
+    def test_syntax_that_would_change_an_output_is_put_back(self):
+        # the word is in a title, which is rewritten too
+        text = ('---\ntitle: L\noutputs: [pdf, slides]\n---\n\n## S\n\n::: {.example #example-a title="Case (handout-only)"}\n'
+                'x\n:::\n\n::: {.slide title="N"}\n:::\n\ny\n')
+        for lang in ('en', 'ja'):
+            self.play([['migrate', '--syntax'], self.raw('docs/lec/lec.md')], lang, more=('git', 'pandoc'),
+                      files={'docs/lec/lec.md': text, 'docs/fine/fine.md': '::: {.slide}\n:::\n\nx\n'})
+            self.assertEqual(self.last[2]['docs/lec/lec.md'], text)
+            self.assertNotIn('.slide}', self.last[2]['docs/fine/fine.md'])
+
+    def test_syntax_without_pandoc(self):
+        self.play([['migrate', '--syntax', '--allow-dirty']], files={'docs/lec/lec.md': self.SYNTAX}, git=False, more=())
+
+    def test_rules(self):
+        d = ROOT / 'templates' / 'claude' / 'en'
+        section = lambda n: (d / f'{n}.md').read_text(encoding='utf-8').replace('@@NAME@@', 'project')
+        now = '\n\n'.join(section(n).rstrip('\n') for n in ('common', 'slides', 'analysis')) + '\n'
+        old = 'My own words.\n\n' + now.replace('octavo', 'Octavo', 4).replace('\n\n', '\n\nMine.\n\n', 3) \
+            + '\n<!-- octavo:section mine -->\n\nstays\n'
+        cases = [now, old, old.replace('\n', '\r\n'), 'No sections.\n', '']
+        for lang in ('en', 'ja'):
+            for i, text in enumerate(cases):
+                name = 'CLAUDE.md' if i == 1 else 'AGENTS.md'
+                self.play([self.put(name, text), ['migrate', '--rules', '--dry-run'], ['migrate', '--rules'],
+                           self.git('add', '-A'), ['migrate', '--rules'], self.git('commit', '-qm', 'z', '--allow-empty'),
+                           ['migrate', '--rules'], self.raw(name, name + '.bak'),
+                           self.put(name, old), ['migrate', '--rules'], ['migrate', '--rules', '--allow-dirty'],
+                           self.raw(name)], lang)
+        self.play([['migrate', '--rules'], self.put('AGENTS.md', old), ['migrate', '--rules'],
+                   self.raw('AGENTS.md.bak')], git=False)
+
+    def test_claude_md(self):
+        for text in (None, '# Rules\r\n\r\nMine.\r\n', '\n@AGENTS.md\n', ''):
+            for lang in ('en', 'ja'):
+                put = [self.put('CLAUDE.md', text)] if text is not None else []
+                self.play([*put, ['migrate', '--dry-run'], ['migrate'], self.raw('AGENTS.md', 'CLAUDE.md'), ['migrate']],
+                          lang, git=False)
+
+    def test_helper(self):
+        from octavo import helpers
+        qmds = {'a.qmd': 'one', 'b.qmd': 'python two'}
+        r, py = 'analysis/octavo.R', 'analysis/octavo_helper.py'
+        listed = subprocess.run(['git', 'rev-list', '--objects', '--all'], cwd=ROOT, capture_output=True, text=True,
+                                encoding='utf-8').stdout if shutil.which('git') else ''
+        olds = {}
+        for blob in [l.split()[0] for l in listed.splitlines() if l.endswith(('.R', '_helper.py'))]:
+            data = subprocess.run(['git', 'cat-file', 'blob', blob], cwd=ROOT, capture_output=True).stdout
+            mark = helpers.fingerprint(data)
+            for name in helpers.KNOWN:
+                if mark in helpers.KNOWN[name]:
+                    olds[name, mark in helpers.WROTE_TO_RESULTS] = data
+        cases = [[], [self.put(r, 'mine <- 1\n')], *[
+            [self.put(r if name == 'octavo.R' else py, data)] for (name, _), data in sorted(olds.items())]]
+        cases += [[self.put(r, data.replace(b'\n', b'\r\n'))] for (name, _), data in olds.items() if name == 'octavo.R'][:1]
+        for lang in ('en', 'ja'):
+            for case in cases:
+                self.play([*case, ['migrate'], ['migrate', '--helper', '--dry-run'], ['migrate', '--helper'], self.raw(r, py),
+                           ['migrate', '--helper'], ['migrate']], lang, git=False, qmds=qmds)
+        self.play([['migrate', '--helper']], git=False)
+
+    def test_toml(self):
+        for lang in ('en', 'ja'):
+            self.play([['migrate', '--toml'], ['migrate', '--toml', '--dry-run'],
+                       lambda root: (root / 'octavo.toml').rename(root / 'other.toml'),
+                       ['migrate', '--toml', '-c', 'other.toml']], lang, git=False)
+
+
+class RustExtract(RustMoved):
+    """`octavo extract` in the Rust octavo: the same pages in the same files, the same words."""
+
+    SEE = ('build/',)
+    PAGE = '\n\n'.join(['Words that fill a page of the notes, line after line.'] * 45)
+    LECTURE = ('---\ntitle: "講義"\noutputs: [pdf]\nsessions: true\n---\n\n\\session{One} {#w1}\n\n# Start\n\n' + PAGE
+               + '\n\n![A figure](../../assets/figures/dag.pdf){#fig-dag}\n\n\\session{二回目} {#w2}\n\n# Next\n\nShort. @fig-dag\n\n'
+               '\\session{Later} {#w3}\n\n<!-- nothing yet -->\n\n\\session{Last}\n\n# End\n\n' + PAGE + '\n')
+    FILES = {'docs/lec/lec.md': LECTURE, 'figures/dag.typ': '#circle()\n', 'tables/t.csv': 'a,b\n1,2\n',
+             'docs/plain/plain.md': '---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n',
+             'docs/talk/talk.md': '---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\nx\n'}
+
+    def test_sessions_and_pages(self):
+        see = self.raw('build/pdf/lec.pages.json')
+        for lang in ('en', 'ja'):
+            self.play([['extract', 'lec', '--offline'], see, ['extract', 'lec', '--offline', '--json'],
+                       ['extract', 'lec', '-s', 'w2', '--cover', '--offline'], ['extract', 'lec', '--session=w1, w2', '--offline'],
+                       ['extract', 'lec', '-s', 'w9,w1,w8', '--offline'], ['extract', 'lec', '-s', ',', '--offline', '--json'],
+                       ['extract', 'lec', '--pages', '1-2,3', '--offline'], ['extract', 'lec', '-p', '2', '--cover', '--offline', '--json'],
+                       ['extract', 'lec', '-p', '2-x', '--offline'], ['extract', 'lec', '-p', '900', '--offline'],
+                       ['extract', 'lec', '-p', '0-1', '--offline'], ['extract', 'lec', '-p', '3-1', '--offline', '--json'],
+                       ['extract', 'plain', '--offline'], ['extract', 'plain', '-s', 'w1', '--offline', '--json'],
+                       ['extract', 'plain', '-p', '1', '--offline'],
+                       ['extract', 'talk', '--offline'], ['extract', 'nothing', '--offline'], ['extract', 'nothing', '--json']],
+                      lang, files=self.FILES)
+            self.assertIn('build/handouts/lec-w1.pdf', self.last[2])
+            self.assertNotIn('build/handouts/lec-w3.pdf', self.last[2])
+
+    def test_a_figure_or_table_that_cannot_be_made(self):
+        for lang in ('en', 'ja'):
+            for name, text in (('figures/dag.typ', '#nothing()\n'), ('tables/t.csv', '"a,b\n')):
+                self.play([['extract', 'lec', '--offline'], ['extract', 'lec', '--offline', '--json']], lang,
+                          files={**self.FILES, name: text})
+            self.play([self.put('docs/lec/lec.md', self.LECTURE + '\n```{=typst}\n#nothing()\n```\n'),
+                       ['extract', 'lec', '--offline'], ['extract', 'lec', '--offline', '--json']], lang, files=self.FILES)
+
+    def test_an_appendix_with_a_pdf_of_its_own(self):
+        text = self.LECTURE + '\n# More {.appendix}\n\nExtra words.\n'
+        for front in ('', 'appendix_separate: false\n', 'pagebreak: none\n'):
+            self.play([['extract', 'lec', '--offline'], self.raw('build/pdf/lec.pages.json'),
+                       # a handout made when the session still had something in it
+                       self.put('build/handouts/lec-w3.pdf', 'old'), ['extract', 'lec', '--offline', '--json']],
+                      files={**self.FILES, 'docs/lec/lec.md': text.replace('outputs:', front + 'outputs:')})
+
+
+class RustSmallCommands(RustMoved):
+    """`octavo targets`, `docs`, `template` and `csl` in the Rust octavo."""
+
+    def test_targets_and_docs(self):
+        text = (ROOT / 'docs' / 'reference.md').read_text(encoding='utf-8')
+        numbers = [m for m in re.findall(r'^#{2,3} (\d+(?:\.\d+)*)\.? ', text, re.M)]
+        for lang in ('en', 'ja'):
+            self.play([['targets'], ['docs'], ['docs', '--lang', 'ja'], ['docs', '--lang=en'], ['docs', '--all'],
+                       *[['docs', n] for n in numbers[::4]], ['docs', '3.'], ['docs', 'posters'], ['docs', 'Word', 'output'],
+                       ['docs', 'a'], ['docs', ''], ['docs', '--search', 'poster'], ['docs', '--search', 'ポスター', '--lang', 'ja'],
+                       ['docs', '--search=qqqq'], ['docs', '99'], ['docs', 'no such words'], ['docs', '--all', 'x']], lang)
+
+    def test_template(self):
+        name = 'slides/typst-slides.typ'
+        home = lambda root: root.parent.parent / 'home' / '.config' / 'octavo' / 'templates'
+
+        def user(root: Path):
+            for rel, text in (('README.md', 'x'), ('own/日本語.md', 'x\n'), ('paper/ja/main.typ', 'mine\n'), ('z.typ', '')):
+                (home(root) / rel).parent.mkdir(parents=True, exist_ok=True)
+                (home(root) / rel).write_text(text, encoding='utf-8')
+
+        def clean(root: Path):
+            self.note(root, [(str(p.relative_to(home(root))), p.read_bytes()) for p in sorted(home(root).rglob('*.typ'))])
+            shutil.rmtree(home(root), ignore_errors=True)
+        for lang in ('en', 'ja'):
+            self.play([['template', 'list'], ['template', 'list', '--json'], ['template', 'copy', name], self.raw('templates/' + name),
+                       ['template', 'diff', name], self.edit('templates/' + name, '\n// mine\n'),
+                       ['template', 'diff', name], ['template', 'copy', name], ['template', 'copy', './slides//typst-slides.typ', '--force'],
+                       self.put('templates/' + name, (ROOT / 'templates' / name).read_text(encoding='utf-8')
+                                .replace('let', 'LET', 3).replace('\n', '\r\n').rstrip()),
+                       self.put('templates/own/x.md', 'x'), self.put('templates/README.md', 'x'), user,
+                       ['template', 'diff', name], ['template', 'diff', 'paper/ja/main.typ'], ['template', 'diff', 'slides/typst-notes.typ'],
+                       ['template', 'list'], ['template', 'list', '--json'], ['template', 'list', name, '-c', '/'],
+                       ['template', 'copy', '--user', name], ['template', 'copy', name, '--user'], ['template', 'diff', name, '-c', '/'],
+                       ['template', 'copy', name, '-c', '/'],
+                       ['template', 'copy'], ['template', 'diff', ''], ['template', 'copy', '../x'], ['template', 'copy', '/x'],
+                       ['template', 'copy', 'nothing.typ'], ['template', 'diff', 'word'],
+                       clean], lang)
+
+    def test_the_word_template(self):
+        def parts(root: Path):          # the zip itself holds the second it was made
+            with zipfile.ZipFile(root / 'templates/word/reference.docx') as z:
+                self.noted.setdefault(root.parent.name, []).append([(n, z.read(n)) for n in z.namelist()])
+        steps = [['template', 'copy', 'word'], ['template', 'copy', 'word/reference.docx'], ['template', 'copy', 'word', '--force'],
+                 ['template', 'copy', 'word', '-c', '/'], ['template', 'list'], parts,
+                 lambda root: (root / 'templates/word/reference.docx').unlink()]
+        for lang in ('en', 'ja'):
+            self.play(steps, lang, more=('pandoc',))
+
+    def test_csl(self):
+        import http.server
+        import threading
+        style = lambda title, link='': f'<?xml version="1.0"?>\n<style>\n<info>{link}<title>{title}</title></info></style>\n'
+        link = '<link href="http://www.zotero.org/styles/{}" rel="independent-parent"/>'
+        pages = {'/a/apa.csl': style('American\n  Psychological'), '/b/ieee': style('IEEE – ウ'),
+                 '/a/nature.csl': style('N', link.format('apa')), '/a/orphan.csl': style('O', link.format('gone')),
+                 '/a/page.csl': '<html>', '/a/round.csl': style('R', link.format('round'))}
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                data = pages.get(self.path)
+                self.send_response(200 if data is not None else 404 if '/gone' in self.path or '/a/' in self.path else 500)
+                data = (data or '').encode('utf-8')
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, *a):
+                pass
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        at = f'http://127.0.0.1:{server.server_address[1]}'
+        sources = (at + '/a/{id}.csl', at + '/b/{id}')
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        # as installed from a wheel: a clone would keep the styles in its own csl/
+        shutil.copytree(ROOT / 'octavo', d / 'lib' / 'octavo', ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copytree(ROOT / 'templates', d / 'lib' / 'octavo' / 'templates')
+        (d / 'lib' / 'octavo' / 'bin').mkdir(exist_ok=True)
+        exe = d / 'lib' / 'octavo' / 'bin' / 'octavo'
+        shutil.copy2(self.exe, exe)
+        python = (f'import sys; sys.path.insert(0, {str(d / "lib")!r}); import octavo.csl as c; c.SOURCES = {sources!r}\n'
+                  'from octavo.cli import main; sys.exit(main())')
+        toml = 'csl = "{}"\n\n[documents.docs]\nsrc = "docs/*/"\n'
+        for lang in ('en', 'ja'):
+            seen = {}
+            for mode, head in (('python', [sys.executable, '-c', python]), ('rust', [str(exe)])):
+                root = d / lang / mode
+                root.mkdir(parents=True)
+                env = dict(os.environ, OCTAVO_LANG=lang, OCTAVO_TEST_CSL_SOURCES=' '.join(sources), HOME=str(root),
+                           XDG_CACHE_HOME=str(root / 'cache'), XDG_CONFIG_HOME=str(root / 'config'),
+                           OCTAVO_PYTHON_CLI='false', OCTAVO_RUST='off')
+                out = []
+                for args in (['list'], ['get', 'apa7'], ['get', 'ieee.csl'], ['get', 'nature'], ['get', 'orphan'], ['get', 'page'],
+                             ['get', 'round'], ['get', 'nothing'], ['list'], ['list', 'x'], *[
+                                 ['which', name] for name in ('apa', 'nature', 'chicago', 'own.csl', 'own', 'theirs', '')]):
+                    if args[0] == 'which':
+                        (root / 'octavo.toml').write_text(toml.format(args.pop()), encoding='utf-8')
+                        (root / 'csl').mkdir(exist_ok=True)
+                        (root / 'own.csl').write_text(style('Own'), encoding='utf-8')
+                        (root / 'csl' / 'theirs.csl').write_text('no title', encoding='utf-8')
+                    r = subprocess.run([*head, 'csl', *args], cwd=root, env=env, capture_output=True, text=True, encoding='utf-8')
+                    out.append((args, r.returncode, r.stdout.replace(str(root), '<root>'), r.stderr.replace(str(root), '<root>')))
+                seen[mode] = out + [(p.name, p.read_bytes()) for p in sorted((root / 'cache').rglob('*.csl'))]
+            self.maxDiff = None
+            self.assertEqual(seen['rust'], seen['python'])
+            self.assertIn('HTTP Error 500', str(seen['python']))
+            self.assertNotIn('Traceback', str(seen['python']))
+
+
+class RustWatch(RustMoved):
+    """`octavo watch` in the Rust octavo: what is saved is built again, until Ctrl-C."""
+
+    def watch(self, args, changes, lang='en', end=signal.SIGINT, cli='exit 7', **kw):
+        """Each CLI watches a copy while `changes` (steps of `play`) are made one by one; what it said
+        after each, how it ended and what is in the folder."""
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        (d / 'bin').mkdir()
+        for name, text in (('quarto', self.QUARTO), ('Rscript', self.RSCRIPT), ('fake', f'#!/bin/sh\necho "fake $*"; {cli}\n')):
+            (d / 'bin' / name).write_text(text, encoding='utf-8')
+            (d / 'bin' / name).chmod(0o755)
+        for name in ('sh', 'env', 'grep', 'sort', 'basename', 'dirname', 'cat', 'touch', 'mkdir', 'uname'):
+            os.symlink(shutil.which(name), d / 'bin' / name)
+        seen = {}
+        for mode, head in (('python', [sys.executable, str(ROOT / 'bin' / 'octavo')]), ('rust', [str(self.exe)])):
+            root = d / mode / 'project'
+            self.project(root, **{'qmds': {}, **kw})
+            env = dict(os.environ, PATH=str(d / 'bin'), HOME=str(d), OCTAVO_LANG=lang, OCTAVO_RUST=str(self.exe),
+                       XDG_CONFIG_HOME='', XDG_CACHE_HOME='', FAKE_LOG=str(d / f'{mode}.log'), PYTHONUNBUFFERED='1',
+                       OCTAVO_FONTS_FETCH='off', OCTAVO_RUST_WHY='1')
+            if mode == 'rust':
+                env['OCTAVO_PYTHON_CLI'] = str(d / 'bin' / 'fake')
+            out, err = d / f'{mode}.out', d / f'{mode}.err'
+            said = lambda: out.read_text(encoding='utf-8')
+            with out.open('wb') as fo, err.open('wb') as fe:
+                p = subprocess.Popen(head + ['watch', *args], cwd=root, env=env, stdout=fo, stderr=fe, start_new_session=True)
+            try:
+                self.until(lambda: 'Ctrl-C' in said() or p.poll() is not None, 'it starts')
+                for n, change in enumerate(changes, 1):
+                    if p.poll() is not None:
+                        break
+                    change(root)
+                    self.until(lambda: said().count('\n--- ') >= n or p.poll() is not None, f'change {n} is seen')
+                    # done when nothing more is said for a while
+                    size, since = -1, time.time()
+                    while time.time() - since < 2.5:
+                        now = len(said()) + err.stat().st_size
+                        size, since = now, (time.time() if now != size else since)
+                        time.sleep(0.1)
+                if p.poll() is None:
+                    p.send_signal(end)
+                code = p.wait(30)
+            finally:
+                try:
+                    os.killpg(p.pid, signal.SIGKILL)       # nothing of it is left, whatever happened
+                    left = True
+                except ProcessLookupError:
+                    left = False
+            mask = lambda s: re.sub(r' \d\d:\d\d:\d\d\n', ' T\n', re.sub(r'\(\d+\.\ds\)|（\d+\.\d 秒）', '(T s)', s)).replace(
+                str(root), '<root>')
+            built = {f.relative_to(root).as_posix(): mask(f.read_text(encoding='utf-8')) for f in root.rglob('*.typ')}
+            seen[mode] = (code, left, mask(said()), mask(err.read_text(encoding='utf-8')), built)
+        self.maxDiff = None
+        return seen
+
+    def same(self, got):
+        for r, p in zip(got['rust'][:4], got['python'][:4]):
+            self.assertEqual(r, p)
+        self.assertEqual(sorted(got['rust'][4]), sorted(got['python'][4]))
+        self.assertEqual([k for k in got['rust'][4] if got['rust'][4][k] != got['python'][4][k]], [])
+
+    def until(self, there, what, seconds=60):
+        end = time.time() + seconds
+        while not there():
+            if time.time() > end:
+                self.fail(f'not in {seconds} s: {what}')
+            time.sleep(0.05)
+
+    @staticmethod
+    def later(name, text):
+        """A file saved whole, as an editor does: it is never seen half written."""
+        def step(root: Path):
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            tmp = root / (name + '~')
+            tmp.write_text(text, encoding='utf-8')
+            tmp.replace(root / name)
+        return step
+
+    PAPER = '---\ntitle: Paper\noutputs: [pdf, slides]\n---\n\n# Intro\n\nWords {}.\n'
+
+    def test_what_is_saved_is_built(self):
+        paper = 'docs/paper/paper.md'
+        files = {'figures/dag.typ': '#circle()\n', 'figures/_shared.typ': '', 'tables/t.csv': 'a\n1\n',
+                 'docs/研究/研究.md': '---\noutputs: [pdf]\n---\n\n# A\n\nx\n'}
+        for lang in ('en', 'ja'):
+            got = self.watch([], [self.later(paper, self.PAPER.format('one')), self.later('analysis/a.qmd', '---\ntitle: a\n---\n'),
+                                  self.later('figures/dag.typ', '#nothing()\n'), self.later('figures/dag.typ', '#square()\n'),
+                                  self.later('tables/t.csv', '"a\n'), self.later('tables/t.csv', 'a\n2\n'),
+                                  lambda root: (root / paper).unlink()], lang,
+                             qmds={'a.qmd': 'one'}, files=files)
+            self.same(got)
+            self.assertEqual(got['python'][0], 0)
+            self.assertEqual(got['python'][2].count('\n--- '), 7, got['python'])
+
+    def test_options_and_a_failed_analysis(self):
+        paper = 'docs/paper/paper.md'
+        got = self.watch(['paper', '--to', 'pdf', '--compile', '--no-citations'], [
+            self.later(paper, self.PAPER.format('@none2020')), self.later('analysis/a.qmd', 'FAIL-ALWAYS'),
+            self.later('analysis/a.qmd', '---\ntitle: a\n---\n'), self.later(paper, self.PAPER.format('```{=typst}\n#no()\n```'))],
+            qmds={'a.qmd': 'one'})
+        self.same(got)
+        got = self.watch(['--no-analysis', '--appendix'], [self.later('docs/paper/appendix.md', '# More\n\nx\n')],
+                         qmds={'a.qmd': 'one'}, files={'docs/paper/appendix.md': '# More\n'})
+        self.same(got)
+
+    def test_how_it_ends(self):
+        for args, more in ((['nothing'], {}), ([], {'config': 'word_limit = 5\n'})):
+            for lang in ('en', 'ja'):
+                got = self.watch(args, [], lang, end=signal.SIGTERM, **more)
+                self.same(got)
+        self.assertEqual(got['rust'][:2], (-signal.SIGTERM, False))
+
+    def test_a_build_that_is_python_s(self):
+        got = self.watch(['paper', '-tword', '--appendix'], [self.later('docs/paper/paper.md', self.PAPER.format('one')),
+                                                              self.later('docs/paper/paper.md', self.PAPER.format('two'))])['rust']
+        self.assertEqual(got[:2], (0, False))
+        self.assertEqual(got[2].count('fake build paper --offline --no-analysis --appendix --to=word\n'), 2, got)
+
+
 class TemplateOverrides(unittest.TestCase):
     """ひな型はプロジェクト → ユーザー → 同梱の順に探す（tmpl.py）。
 
@@ -11128,6 +13126,903 @@ class MacOS(unittest.TestCase):
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
 
+
+
+class RustSubmitPlay(RustPlay):
+    """RustPlay for the classes below: git, other stand-ins, and a repository around the project."""
+
+    GIT = {'GIT_CONFIG_NOSYSTEM': '1', 'GIT_AUTHOR_NAME': 'A', 'GIT_AUTHOR_EMAIL': 'a@example.org',
+           'GIT_COMMITTER_NAME': 'A', 'GIT_COMMITTER_EMAIL': 'a@example.org',
+           'GIT_AUTHOR_DATE': '2026-01-02T03:04:05Z', 'GIT_COMMITTER_DATE': '2026-01-02T03:04:05Z'}
+
+    def folder(self) -> Path:
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        return d
+
+    def play(self, steps, lang='en', env=None, tools=('quarto', 'Rscript'), machine=(), scripts=None, **kw):
+        """machine: tools of this machine that are found too; scripts: more stand-ins (name -> shell script)."""
+        def more(root: Path):
+            bin_ = root.parent.parent / 'bin'
+            for name in machine:
+                if not (bin_ / name).exists():
+                    os.symlink(shutil.which(name), bin_ / name)
+            for name, text in (scripts or {}).items():
+                (bin_ / name).write_text(text, encoding='utf-8')
+                (bin_ / name).chmod(0o755)
+        super().play([more, *steps], lang, {**self.GIT, **(env or {})}, tools, **kw)
+
+    @classmethod
+    def git(cls, *args):
+        """A step: run git in the project. Its .git is kept beside the project, so that only the project's
+        own files are compared."""
+        def step(root: Path):
+            e = {**os.environ, **cls.GIT, 'HOME': str(root.parent)}
+            subprocess.run(['git', *args], cwd=root, check=True, capture_output=True, env=e)
+        return step
+
+    @classmethod
+    def repository(cls, root: Path):
+        cls.git('init', '-q', '-b', 'main', '--separate-git-dir=../gitdir')(root)
+        (root / '.git').write_text('gitdir: ../gitdir\n', encoding='utf-8')
+
+    @classmethod
+    def commit(cls, message: str = 'x'):
+        def step(root: Path):
+            cls.git('add', '-A')(root)
+            cls.git('commit', '-q', '-m', message)(root)
+        return step
+
+    @staticmethod
+    def write(name: str, text):
+        def step(root: Path):
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_bytes(text if isinstance(text, bytes) else text.encode('utf-8'))
+        return step
+
+    @staticmethod
+    def remove(name: str):
+        return lambda root: (root / name).unlink()
+
+
+class RustData(RustSubmitPlay):
+    """`octavo data` and `octavo values --diff`, answered by the Rust octavo itself."""
+
+    FILES = {'data/raw/survey.csv': 'a,b\n1,2\n', 'data/raw/a-b/x.csv': 'x', 'data/raw/a/y.csv': 'y' * 1500,
+             'data/raw/日本 語.csv': 'j', 'data/raw/empty.csv': '', 'data/raw/.hidden/z': 'z', 'data/.DS_Store': 'x',
+             'data/derived/clean.csv': 'c\n', 'data/raw/README.md': '# raw\n'}
+    HASH, STATUS = ['data', 'hash'], ['data', 'status']
+
+    @staticmethod
+    def same_time(root: Path):
+        p = root / 'data/HASHES.json'
+        text = p.read_bytes().decode('utf-8')
+        assert re.search(r'"_recorded": "\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d"', text), text
+        p.write_bytes(re.sub(r'"_recorded": "[^"]*"', '"_recorded": "2026-01-02T03:04:05"', text).encode('utf-8'))
+
+    @staticmethod
+    def keep_cache(root: Path):
+        """The kept hashes, put into the project so that they are compared."""
+        name = hashlib.sha256(str(root).encode('utf-8')).hexdigest()[:16]
+        text = (Path(os.environ['XDG_CACHE_HOME']) / 'octavo/hashes' / f'{name}.json').read_text(encoding='utf-8')
+        (root / 'kept.json').write_text(re.sub(r'\d{19}', 'NS', text), encoding='utf-8')
+
+    def test_record_and_compare(self):
+        for lang in ('en', 'ja'):
+            self.play([['data'], self.HASH, self.same_time, self.keep_cache, self.STATUS, ['data', '-c', 'octavo.toml'],
+                       self.write('data/raw/survey.csv', 'a,b\n' + '9' * 1234567), self.remove('data/raw/a/y.csv'),
+                       self.write('data/raw/new.csv', 'n'), self.STATUS, self.keep_cache, ['check'],
+                       ['data', 'status', 'ignored', '--json'], self.HASH, self.same_time, self.STATUS],
+                      lang, qmds={}, files=self.FILES)
+        self.assertIn('8 -> 1,234,571 bytes', self.last[0][4][2])
+        self.assertNotIn('.hidden', self.last[2]['data/HASHES.json'])
+
+    def test_the_record_has_odd_contents(self):
+        good = {'files': {'raw/survey.csv': {'sha256': 'x'}}, '_recorded': 5}
+        ja = json.dumps({'_note': dataset.NOTE['ja'], 'files': {}}, ensure_ascii=False)
+        for text in ('{', '[]', '{"files": []}', '{"files": {}, "inputs": {"p": 1, "q": {"files": {}}}}', b'\xff',
+                     json.dumps(good), json.dumps({**good, 'inputs': {'gone': {'files': {'a': {}}, 'commit': 'abc',
+                                                                               'modified': True}}})):
+            self.play([self.STATUS, self.HASH, self.same_time], qmds={},
+                      files={'data/raw/survey.csv': 'a\r\nb', 'data/HASHES.json': text})
+        self.play([self.HASH, self.same_time], qmds={}, files={'data/raw/s.csv': 'a', 'data/HASHES.json': ja})
+        self.assertIn('octavo data hash が作る', self.last[2]['data/HASHES.json'])
+
+    def test_no_data_and_derived_left_out(self):
+        self.play([['data'], self.HASH, self.same_time, ['data']], qmds={})
+        self.play([['data'], self.HASH, self.same_time, ['data']], qmds={}, files=self.FILES,
+                  config='data_hash_derived = false\n')
+
+    def test_a_linked_folder_is_not_gone_into(self):
+        out = self.folder()
+        (out / 'far.csv').write_text('far', encoding='utf-8')
+        link = lambda root: (os.symlink(out, root / 'data/raw/link'), os.symlink(out / 'far.csv', root / 'data/raw/f.csv'))
+        self.play([link, ['data'], ['check'], self.HASH, self.same_time], qmds={}, files={'data/raw/s.csv': 'a'})
+        self.assertNotIn('link', self.last[2]['data/HASHES.json'])
+
+    def test_inputs(self):
+        cfg = '[inputs]\nprep = "other"\nlist = "~/none"\npacked = "../nowhere"\n'
+        qmds = {'a.qmd': '---\ntitle: a\noctavo:\n  deps: ["prep:d/*.csv", "list:q.csv"]\n---\n'}
+        files = {'other/d/one.csv': '1', 'other/d/two.csv': '22', 'other/unused.csv': 'u', 'data/raw/r.csv': 'r',
+                 'inputs/packed/x': 'x'}
+        show = ['data', 'inputs']
+        for lang in ('en', 'ja'):
+            self.play([show, [*show, '--json'], [*show, 'prep'], [*show, 'zzz'], self.HASH, self.same_time, self.STATUS,
+                       self.write('other/d/one.csv', '3'), self.write('other/d/three.csv', '3'), self.STATUS],
+                      lang, qmds=qmds, files=files, config=cfg)
+            self.play([show, [*show, '--json']], lang, {'OCTAVO_INPUT_PREP': ' elsewhere '}, qmds=qmds, files=files,
+                      config=cfg)
+            self.play([show, [*show, '--json'], [*show, 'prep']], lang, qmds={})
+
+    def test_an_input_that_is_a_project_in_git(self):
+        other = self.folder()
+        self.project(other / 'p', {'b.qmd': 'one'})
+        self.repository(other / 'p')
+        self.commit()(other / 'p')
+        cfg = f'[inputs]\nprep = "{other / "p"}"\n'
+        text = (other / 'p/octavo.toml').read_text(encoding='utf-8')
+        put = lambda more: lambda root: (other / 'p/octavo.toml').write_text(text + more, encoding='utf-8')
+        for lang in ('en', 'ja'):
+            self.play([put(''), ['data', 'inputs'], ['data', 'inputs', '--json'], put('# more\n'), ['data', 'inputs'], self.HASH,
+                       self.same_time, self.STATUS], lang, machine=('git',), config=cfg,
+                      qmds={'a.qmd': '---\ntitle: a\noctavo:\n  deps: ["prep:analysis/b.qmd"]\n---\n'})
+        self.assertIn('"modified": true', self.last[2]['data/HASHES.json'])
+        self.assertIn('analysis/b.qmd', self.last[0][0][2])
+
+    def test_track(self):
+        gi = 'build/\ndata/raw/*\n!data/raw/README.md\ndata/derived/*\n\n*.log\n'
+        t = ['data', 'track']
+        for lang in ('en', 'ja'):
+            for ignore in (gi, gi.replace('\n', '\r\n'), '', '*.csv\n', None):
+                files = dict(self.FILES, **{'data/raw/a/b/c.csv': 'c', 'notes.txt': 'n'})
+                if ignore is not None:
+                    files['.gitignore'] = ignore
+                self.play([self.repository, t, [*t, 'data/raw/survey.csv', 'data/raw/a/b/c.csv'],
+                           [*t, 'data/raw/survey.csv'], [*t, 'data/derived/clean.csv', 'notes.txt', '../x', 'data/raw/no'],
+                           [*t, 'data/raw/日本 語.csv']], lang, machine=('git',), qmds={}, files=files)
+            self.play([[*t, 'data/raw/survey.csv']], lang, qmds={}, files=self.FILES)          # no git
+        self.play([lambda root: (root / 'sub').mkdir(), [*t, 'data/raw/survey.csv', '-c', 'octavo.toml']], qmds={},
+                  files=self.FILES)
+
+    VALUES = {'a_n': 1523, 'x': 0.3419, 'same': 'text', 'fmt': {'value': 0.5, 'fmt': '.1f'}, '_session': {'r': 1}, 'gone': 1}
+
+    def test_values_diff(self):
+        now = {**self.VALUES, 'a_n': 1600, 'x': 0.34191, 'fmt': {'value': 0.57, 'fmt': '.1f'}, '新しい': [1, 2.5, 'x']}
+        del now['gone']
+        put = lambda v: self.write('assets/values/a.json', json.dumps(v))
+        diff = ['values', '--diff']
+        prev = 'assets/values/.values-prev.json'
+        same_time = lambda root: self.write(prev, re.sub(r'\d{4}-\d\d-\d\dT[\d:]+', '2026-01-02T03:04:05',
+                                                         (root / prev).read_text(encoding='utf-8')))(root)
+        for lang in ('en', 'ja'):
+            self.play([diff, self.RUN, same_time, diff, self.repository, self.commit(), self.git('tag', 'v1'), put(now), diff,
+                       [*diff, 'v1'], ['values', '--diff=v1', '--unused', '--json'], [*diff, 'v9'], put(self.VALUES),
+                       [*diff, 'HEAD'], ['values']], lang, machine=('git',),
+                      qmds={'b.qmd': 'one'}, files={'assets/values/a.json': json.dumps(self.VALUES)})
+            self.assertIn('1,523  ->  1,600', self.last[0][4][2])
+            files = {'assets/values/a.json': '{"n": 1}'}
+            self.play([[*diff, 'HEAD']], lang, machine=('git',), qmds={}, files=files)        # no repository
+            self.play([[*diff, 'HEAD']], lang, qmds={}, files=files)             # no git
+        out = self.folder()
+        self.play([self.repository, self.commit(), [*diff, 'HEAD']], machine=('git',), qmds={},
+                  config=f'values_dir = "{out}"\n')
+
+
+class RustReview(RustSubmitPlay):
+    """`octavo review`, answered by the Rust octavo itself."""
+
+    BODY = ('<w:p><w:r><w:t>untouched</w:t></w:r></w:p>'
+            '<w:p><w:commentRangeStart w:id="7"/><w:r><w:t xml:space="preserve">係数は  0.342 &amp; </w:t></w:r>'
+            '<w:commentRangeEnd w:id="7"/><w:r><w:commentReference w:id="7"/></w:r>'
+            '<w:ins w:id="1" w:author="田中" w:date="2026-09-05T10:11:00Z"><w:r><w:t>（有<!-- x -->意）\n two</w:t></w:r></w:ins>'
+            '<w:del w:id="2"><w:r><w:delText>。以上。</w:delText></w:r></w:del>'
+            '<w:ins w:id="3" w:author=""><w:r><w:t> </w:t></w:r></w:ins></w:p>'
+            '<w:tbl><w:tr><w:tc><w:p><w:r><w:commentReference w:id="8"/></w:r><w:r><w:commentReference w:id="9"/></w:r>'
+            '<w:ins w:author="B" w:date="x"><w:r><w:t>' + 'long 長い ' * 40 + '</w:t></w:r></w:ins>'
+            '<w:r><w:t>' + 'なが い' * 40 + '</w:t></w:r></w:p></w:tc></w:tr></w:tbl>')
+    COMMENTS = ('<w:comment w:id="7" w:author="B" w:date="2026-09-05T10:20:00Z"><w:p><w:r><w:t>See</w:t></w:r></w:p>'
+                '<w:p><w:r><w:t> Sato   (2021)</w:t></w:r></w:p></w:comment><w:comment w:id="8"/>')
+
+    @staticmethod
+    def docx(body, comments='', name='word/document.xml', how=zipfile.ZIP_DEFLATED) -> bytes:
+        head = '<?xml version="1.0" encoding="UTF-8"?>\n'
+        ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, 'w', how) as z:
+            z.writestr('[Content_Types].xml', '<Types/>')
+            z.writestr(name, f'{head}<w:document {ns}><w:body>{body}</w:body></w:document>')
+            if comments:
+                z.writestr('word/comments.xml', f'{head}<w:comments {ns}>{comments}</w:comments>')
+        return out.getvalue()
+
+    def test_changes_and_comments(self):
+        files = {'back 返.docx': self.docx(self.BODY, self.COMMENTS), 'sub/b.docx': self.docx(self.BODY, how=0),
+                 'none.docx': self.docx('<w:p><w:r><w:t>x</w:t></w:r></w:p>'), 'bad.docx': 'not a zip', 'empty.docx': '',
+                 'other.docx': self.docx('', name='word/else.xml')}
+        steps = [['review', name, *more] for name in (*files, './/sub/../sub//b.docx', 'missing.docx', 'docs')
+                 for more in ((), ('--comments',), ('--insertions',), ('--json',), ('--json', '--comments'))]
+        clean = lambda root: [(root / name).unlink() for name in files]
+        for lang in ('en', 'ja'):
+            self.play([*steps, clean], lang, qmds={}, files=files)
+        self.assertIn('田中', self.last[0][0][2])
+        self.assertEqual(self.last[0][3][1], 0)
+
+    def test_what_it_cannot_read_is_left_to_python(self):
+        d = self.folder()
+        good = self.docx(self.BODY, how=0)
+        for name, data in (('xml', self.docx('<w:p>')), ('crc', good.replace(b'untouched', b'untouchxd'))):
+            (d / 'x.docx').write_bytes(data)
+            (d / 'py').write_text('#!/bin/sh\necho "handed: $*"\n', encoding='utf-8')
+            (d / 'py').chmod(0o755)
+            r = subprocess.run([str(self.exe), 'review', 'x.docx'], cwd=d, capture_output=True, text=True,
+                               encoding='utf-8', env=dict(os.environ, OCTAVO_PYTHON_CLI=str(d / 'py')))
+            self.assertEqual(r.stdout, 'handed: review x.docx\n', name)
+
+
+class RustAI(RustSubmitPlay):
+    """`octavo ai`, answered by the Rust octavo itself. The AI is a server of this test on 127.0.0.1."""
+
+    PDFTOTEXT = '#!/bin/sh\nif grep -q SCAN "$4"; then printf " \\n"; else printf "\\n text of a PDF 本文\\n\\n"; fi\n'
+    PDFTOPPM = ('#!/bin/sh\nif grep -q BROKEN "$4"; then exit 1; fi\n'
+                'for n in 10 9 1; do echo "png $n" > "$5-$n.png"; done\n')
+    REFOLIO = r'''#!/bin/sh
+{ echo "refolio $*"; echo "wait $REFOLIO_AI_TIMEOUT"; } >> "$FAKE_LOG"
+case "$FAKE_MODE" in
+old) echo "refolio: error: argument cmd: invalid choice: 'text'" >&2; exit 2;;
+error) echo '{"event": "error", "message": "page 2 is broken"}'; exit 1;;
+crash) printf 'one\ntwo\n' >&2; exit 3;;
+esac
+echo 'noise'; echo '[1]'
+echo '{"event": "progress", "done": 1, "total": 2, "stage": "ndlocr"}'
+echo '{"event": "progress", "done": 2}'
+echo '{"event": "result", "engines": {"1": "layer", "2": "ndlocr", "3": "layer"}, "text": "=== page 1 ===\n\nFirst 字\n\n"}'
+'''
+    TOOLS = {'pdftotext': PDFTOTEXT, 'pdftoppm': PDFTOPPM}
+    FILES = {'notes/a.md': '---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\r\n\n## Sub\n\ny\n\n```\n# no\n```\n'
+                           '\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n',
+             'notes/日本.txt': 'plain 😀\n', 'notes/empty.md': '', 'refs/private/s.md': 'secret text\n',
+             'refs/private/p.png': b'\x89PNG private', 'refs/i.PNG': b'\x89PNG \x00\xff', 'refs/t.pdf': b'%PDF text',
+             'refs/scan.pdf': b'%PDF SCAN', 'refs/private/scan.pdf': b'%PDF SCAN', 'refs/broken.pdf': b'%PDF BROKEN'}
+
+    def setUp(self):
+        super().setUp()
+        import http.server
+        import threading
+        self.seen, test = [], self
+        self.answer = (200, json.dumps({'choices': [{'message': {'content': ' the answer 答え\n\n'}}]}))
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                n = int(self.headers.get('Content-Length') or 0)
+                test.seen.append((self.command, self.path, self.rfile.read(n).decode('ascii'),
+                                  *(self.headers.get(k) for k in ('Authorization', 'User-Agent', 'Content-Type'))))
+                models = json.dumps({'data': [{'id': 'zeta'}, {'id': 'fake'}, 'x', {}]})
+                code, body = (200, models) if self.path.endswith('/models') and test.answer[0] == 200 else test.answer
+                self.send_response(code)
+                self.send_header('Content-Length', str(len(body.encode('utf-8'))))
+                if code in (302, 307):
+                    self.send_header('Location', 'http://127.0.0.1:1/elsewhere')
+                self.end_headers()
+                self.wfile.write(body.encode('utf-8'))
+            do_POST = do_GET
+
+        self.server = http.server.HTTPServer(('127.0.0.1', 0), H)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.url = f'http://127.0.0.1:{self.server.server_port}/v1'
+        self.env = {'OCTAVO_AI_URL': self.url, 'OCTAVO_AI_MODEL': 'fake', 'OCTAVO_AI_KEY': '',
+                    'REFOLIO_CONFIG': str(self.folder() / 'env')}
+
+    def ask(self, steps, lang='en', env=None, refolio=False, **kw):
+        """play(), and both must have sent the AI the same."""
+        def times(root: Path):
+            (root / 'refs/i.PNG').unlink(missing_ok=True)                     # not text
+            for p in root.rglob('*.md'):
+                text = p.read_bytes()
+                if text.startswith(b'<!-- octavo ai: '):
+                    p.write_bytes(re.sub(rb'\| \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d -->', b'| TIME -->', text, count=1))
+        self.seen.clear()
+        kw.setdefault('files', self.FILES)
+        scripts = {**self.TOOLS, **({'refolio': self.REFOLIO} if refolio else {}), **kw.pop('scripts', {})}
+        self.play([lambda root: self.seen.append('start'), *steps, times], lang, {**self.env, **(env or {})}, qmds={},
+                  scripts=scripts, **kw)
+        half = self.seen.index('start', 1)
+        self.assertEqual(self.seen[half:], self.seen[:half])
+        self.sent = self.seen[1:half]
+
+    @staticmethod
+    def run_(task, name, *more):
+        return ['ai', 'run', task, name, *more]
+
+    def test_list_and_a_task_of_ones_own(self):
+        files = {'templates/ai/tone.md': '---\ntitle: Tone 調子\ninput: [pdf, text, odd]\n---\r\n\r\nCheck. \n',
+                 'templates/ai/proofread.md': '---\ninput: image\noutput: "{dir}/{name}-{task}.md"\n---\nMine.\n',
+                 'templates/ai/sub/x.md': 'no', 'templates/ai/x.txt': 'no'}
+        for lang in ('en', 'ja'):
+            self.ask([['ai'], ['ai', 'list', '--json']], lang, files=files)
+        self.ask([self.run_('tone', 'templates/ai/x.txt')], files=files)
+        self.assertEqual(json.loads(self.sent[0][2])['messages'][0]['content'], 'Check.')
+
+    def test_check(self):
+        steps = [['ai', 'check'], ['ai', 'check', '--json']]
+        for lang in ('en', 'ja'):
+            for env in ({}, {'OCTAVO_AI_MODEL': 'other'}, {'OCTAVO_AI_URL': ''}, {'OCTAVO_AI_MODEL': ''},
+                        {'OCTAVO_AI_URL': 'http://127.0.0.1:1/v1/', 'OCTAVO_AI_KEY': 'k-123'}):
+                self.ask(steps, lang, env)
+                self.assertNotIn('k-123', str(self.last))
+        for self.answer in ((500, ' down 止\n'), (404, ''), (200, 'no json')):
+            self.ask(steps)
+
+    def test_where_the_settings_come_from(self):
+        shared = Path(self.env['REFOLIO_CONFIG'])
+        shared.write_text(f'# c\nAI_URL="{self.url}/"\nAI_MODEL=\'shared\'\nAI_TIMEOUT= 33 \nAI_ALLOW=gpu.lab, other\n'
+                          'OCTAVO_AI_KEY=from-file\nAI_KEY=from-file\n', encoding='utf-8')
+        none = {'OCTAVO_AI_URL': '', 'OCTAVO_AI_MODEL': '', 'AI_URL': 'http://bare.example.org/v1'}
+        steps = [['ai', 'check'], ['ai', 'check', '--json'], self.run_('proofread', 'notes/日本.txt'),
+                 self.run_('ocr', 'refs/scan.pdf')]
+        for lang in ('en', 'ja'):
+            for mode in (0o600, 0o644):
+                shared.chmod(mode)
+                self.ask(steps, lang, none, refolio=True)
+                self.assertEqual({s[3] for s in self.sent}, {None})               # no key from a file
+        self.assertIn('wait 33', self.last[1])
+        self.ask(steps, 'en', none, refolio=True,
+                 config=f'ai_url = "{self.url}"\nai_model = "fake"\nai_timeout = 44\nai_allow = ["lab"]\n')
+        self.assertIn('--ai-allow lab', self.last[1])                               # the lists are not added up
+
+    def test_text_goes_out_and_the_answer_into_its_own_file(self):
+        a = 'notes/a.md'
+        steps = [self.run_('proofread', a), self.run_('proofread', a, '--json'),
+                 *(self.run_('proofread', a, '--section', s) for s in ('sec-one', 'sec-one/h2.2', 'h1.1', '_front',
+                                                                       '_preamble', 'nope')),
+                 self.run_('proofread', 'notes/empty.md', '--section', 'x'),
+                 *(self.run_('proofread', a, '--lines', s) for s in ('2-3', ' 5-999 ', '3-2', '0-1', 'x', '７-８')),
+                 self.run_('summarize', './/notes/日本.txt'), self.run_('summarize', 'refs/t.pdf', '--dry-run'),
+                 self.run_('summarize', 'refs/t.pdf'), self.run_('proofread', a, '--out', 'new/dir/x.md', '--dry-run'),
+                 self.run_('proofread', a, '--out=new/dir/x.md'), ['ai', 'run'], ['ai', 'run', 'proofread'],
+                 self.run_('nothing', a), self.run_('proofread', 'missing.md'), self.run_('proofread', 'refs/t.pdf'),
+                 self.run_('proofread', 'refs/i.PNG', '--json'), self.run_('ocr', a), self.run_('ocr', 'refs/i.PNG'),
+                 self.run_('summarize', 'docs/paper/paper.md')]
+        for lang in ('en', 'ja'):
+            self.ask(steps, lang)
+        self.assertEqual(len(self.sent), 15)
+        self.ask([self.run_('proofread', a)], tools=(), scripts={})
+        outside = self.folder() / 'far.md'
+        outside.write_text('far', encoding='utf-8')
+        self.ask([self.run_('proofread', str(outside)), self.run_('proofread', str(outside), '--section', 'q')])
+
+    def test_the_pages_of_a_pdf_in_order(self):
+        for lang in ('en', 'ja'):
+            self.ask([self.run_('ocr', 'refs/scan.pdf'), self.run_('ocr', 'refs/broken.pdf')], lang)
+        urls = [json.loads(s[2])['messages'][1]['content'][0]['image_url']['url'] for s in self.sent]
+        import base64
+        self.assertEqual([base64.b64decode(u.split(',')[1]) for u in urls], [b'png 1\n', b'png 9\n', b'png 10\n'])
+        self.ask([self.run_('ocr', 'refs/scan.pdf'), self.run_('summarize', 'refs/t.pdf'),
+                  self.run_('summarize', 'refs/scan.pdf')], scripts={'pdftoppm': '#!/bin/sh\nexit 1\n',
+                                                                     'pdftotext': '#!/bin/sh\nexit 1\n'})
+
+    def test_refolio_reads_a_scan(self):
+        steps = [self.run_('ocr', 'refs/scan.pdf'), self.run_('summarize', 'refs/scan.pdf'),
+                 self.run_('ocr', 'refs/private/scan.pdf', '--json'), self.run_('summarize', 'refs/t.pdf')]
+        for lang in ('en', 'ja'):
+            for mode in ('ok', 'old', 'error', 'crash'):
+                self.ask(steps, lang, {'FAKE_MODE': mode}, refolio=True)
+            self.ask(steps, lang, {'OCTAVO_AI_URL': ''}, refolio=True)
+
+    # ---- the three rules that must hold
+
+    def test_private_files_stay_on_this_machine(self):
+        far = {'OCTAVO_AI_URL': 'http://ai.invalid:9/v1'}
+        steps = [self.run_('summarize', 'refs/private/s.md'), self.run_('ocr', 'refs/private/p.png'),
+                 self.run_('ocr', 'refs/private/scan.pdf'), self.run_('summarize', 'docs/../refs/private/s.md'),
+                 self.run_('summarize', 'link.md', '--json'), self.run_('summarize', 'refs/private/s.md', '--lines', '1-1')]
+        link = lambda root: os.symlink('refs/private/s.md', root / 'link.md')
+        for lang in ('en', 'ja'):
+            self.ask([link, *steps], lang, far)
+            for (_, code, out, err) in self.last[0]:
+                self.assertEqual(code, 1)
+                self.assertRegex(out + err, 'sent only to an AI on this machine|この機械の AI')
+                self.assertNotIn('ai.invalid:9/v1 (', out)                              # not even asked
+        # refolio is not told of the AI elsewhere, and reads the pages without any
+        self.ask([self.run_('ocr', 'refs/private/scan.pdf'), self.run_('summarize', 'refs/private/scan.pdf'),
+                  self.run_('summarize', 'refs/scan.pdf')], env=far, refolio=True)
+        self.assertEqual(self.last[1].count('--engine ndlocr'), 3)
+        self.assertNotIn('ai.invalid', self.last[1])
+        # localhost and a loopback address are this machine; another host only when the user lists it
+        self.ask([link, *steps[:3]])
+        self.assertEqual(len(self.sent), 5)
+        local = self.url.replace('127.0.0.1', 'localhost')
+        self.ask([link, *steps], env={'OCTAVO_AI_URL': local})
+        self.assertGreater(len(self.sent), 0)
+        self.ask(steps[:1], env=far, config='ai_allow = ["ai.invalid"]\n')
+        self.assertIn('asking', self.last[0][0][2])
+        self.ask([self.run_('summarize', 'refs/t.pdf'), self.run_('summarize', 'mine/a/x.txt')], env=far,
+                 config='ai_private = ["/mine\\\\a/"]\n', files={**self.FILES, 'mine/a/x.txt': 'x'})
+        self.assertIn('ai.invalid', self.last[0][0][2])
+
+    def test_an_answer_that_sends_elsewhere_is_not_followed(self):
+        # Python refuses a 307 for what was posted too
+        self.answer = (307, 'moved')
+        self.ask([self.run_('summarize', 'refs/private/s.md')])
+        self.assertEqual(len(self.sent), 1)
+
+    def test_an_address_read_two_ways_is_left_to_python(self):
+        d = self.folder()
+        self.project(d / 'p', {}, files=self.FILES)
+        (d / 'py').write_text('#!/bin/sh\necho "handed: $*"\n', encoding='utf-8')
+        (d / 'py').chmod(0o755)
+        for more in ({'OCTAVO_AI_URL': 'http://localhost@ai.invalid/v1'}, {'http_proxy': 'http://127.0.0.1:1'},
+                     {'OCTAVO_AI_KEY': 'a b'}):
+            env = {**os.environ, **self.env, 'OCTAVO_PYTHON_CLI': str(d / 'py'), 'OCTAVO_RUST_WHY': '1', **more}
+            r = subprocess.run([str(self.exe), *self.run_('summarize', 'refs/private/s.md')], cwd=d / 'p', env=env,
+                               capture_output=True, text=True, encoding='utf-8')
+            self.assertEqual(r.stdout, 'handed: ai run summarize refs/private/s.md\n')
+            self.assertNotIn('a b', r.stderr)
+        self.assertEqual(self.seen, [])
+
+    def test_the_key_comes_from_the_environment_and_goes_nowhere_else(self):
+        key = 'k-123-secret'
+        steps = [['ai', 'check'], ['ai', 'check', '--json'], self.run_('proofread', 'notes/a.md'),
+                 self.run_('ocr', 'refs/scan.pdf', '--json'), self.run_('summarize', 'refs/t.pdf', '--dry-run')]
+        for refolio in (False, True):
+            self.ask(steps, env={'OCTAVO_AI_KEY': key}, refolio=refolio)
+            self.assertEqual({s[3] for s in self.sent}, {f'Bearer {key}'})
+            self.assertNotIn(key, str(self.last))                                     # shown and written nowhere
+        for self.answer in ((401, 'denied'), (200, '{}')):
+            self.ask(steps[:3], env={'OCTAVO_AI_KEY': key})
+            self.assertNotIn(key, str(self.last))
+        self.ask([['ai', 'check'], self.run_('proofread', 'notes/a.md')], config='ai_model = "m"\n')
+        self.assertEqual({s[3] for s in self.sent}, {None})
+
+    def test_an_answer_never_replaces_what_is_yours(self):
+        files = {**self.FILES, 'notes/ai/a.proofread.md': 'my notes\n', 'docs/paper/appendix.md': '# A\n',
+                 'notes/marked.md': '<!-- octavo ai: x -->\nold\n', 'notes/almost.md': ' <!-- octavo ai: x -->\n'}
+        a = 'notes/a.md'
+        kept = [self.run_('proofread', a), *(self.run_('proofread', a, '--out', out, *force) for out, force in (
+            ('docs/paper/paper.md', ()), ('docs/paper/paper.md', ('--force',)), ('docs/paper/appendix.md', ('--force',)),
+            ('docs/paper/../paper/paper.md', ('--force', '--json')), (a, ('--force',)), ('notes/almost.md', ()),
+            ('octavo.toml', ()), ('link.md', ('--force',)), ('notes/日本.txt', ())))]
+        link = lambda root: os.symlink('docs/paper/paper.md', root / 'link.md')
+        for lang in ('en', 'ja'):
+            self.ask([link, *kept], lang, files=files)
+            self.assertEqual({row[1] for row in self.last[0]}, {1})
+            self.assertEqual(self.sent, [])                          # refused before anything is sent
+            for name in ('notes/ai/a.proofread.md', 'docs/paper/appendix.md', 'notes/almost.md', 'notes/日本.txt'):
+                self.assertEqual(self.last[2][name], files[name])
+        self.ask([self.run_('proofread', a, '--out', 'notes/marked.md'), self.run_('proofread', a, '--force')], files=files)
+        self.assertEqual({row[1] for row in self.last[0]}, {0})
+
+    def test_a_manuscript_goes_with_its_writing_rules(self):
+        files = {**RustRevise.FILES, 'docs/paper/paper.md': RustRevise.PAPER_TEXT, 'notes/plain.md': '# A\n\nVery.\n'}
+        p, apx = 'docs/paper/paper.md', 'docs/paper/appendix.md'
+        steps = [self.run_('proofread', p), self.run_('proofread', p, '--section', 'sec-intro'), self.run_('proofread', p, '--lines', '9-12'),
+                 self.run_('proofread', apx), self.run_('revise', p), self.run_('revise', p, '--section', 'sec-intro', '--json'),
+                 self.run_('revise', apx, '--lines', '1-3'), self.run_('revise', p, '--dry-run'), self.run_('proofread', 'docs/bare/bare.md'),
+                 self.run_('revise', 'docs/bare/bare.md'), self.run_('revise', 'notes/plain.md')]
+        for lang in ('en', 'ja'):
+            self.ask(steps, lang, files=files, config=RustRevise.CONFIG)
+            sent = '\n'.join(str(x) for x in self.sent)
+            self.assertIn('local/r#very', sent)
+
+
+class RustBundle(RustSubmitPlay):
+    """`octavo bundle` of a document's output, by the Rust octavo itself. The zips hold the same files, times and
+    permissions; only their own size differs (another compressor)."""
+
+    LAYOUT = ('// 佐藤 花子\n// #include "none.typ"\n#include "body.typ"\n#if anonymous [x] else [佐藤 花子]\n'
+              '#include "appendix.typ"\n#let p = sys.inputs.at("octavo-part")\n')
+    BUILT = {'build/pdf/paper/main.typ': LAYOUT,
+             'build/pdf/paper/body.typ': '#image("../../../assets/figures/図 1.pdf")\r\n  // image("no.png")\n'
+                                         '#figure(image("../../../assets/figures/b.pdf"))#include "../../../assets/tables/t.typ"\n',
+             'build/pdf/paper/abstract.typ': 'An abstract by Hanako Sato.\n',
+             'build/pdf/paper/main.pdf': b'%PDF', 'build/pdf/paper/flags.typ': '#let anonymous = false\n',
+             'build/word/paper.docx': 'word', 'build/word/other.docx': 'other',
+             'build/slides/talk.typ': '#image("../../assets/figures/b.pdf")', 'build/slides/talk.pdf': b'%PDF',
+             'assets/figures/図 1.pdf': b'%PDF 1', 'assets/figures/b.pdf': b'%PDF 2', 'assets/tables/t.typ': '#table()\n',
+             'literature.bib': '@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n',
+             'docs/paper/main.typ': LAYOUT, 'docs/paper/paper.md': '---\ntitle: P\noutputs: [pdf]\n---\n\n[@sato2020]\n',
+             'docs/talk/talk.md': '---\ntitle: T\noutputs: [slides]\n---\n\n# A\n'}
+    CONFIG = '[meta]\nauthor = ["佐藤 花子", "Hanako Sato"]\ninstitute = "Univ"\n'
+
+    def assertEqual(self, first, second, msg=None):
+        size = lambda x: (tuple(size(y) for y in x) if isinstance(x, tuple) else
+                          re.sub(r'(?<=[ (（])[\d,]+(?= (bytes|バイト)[)）])', 'N', x) if isinstance(x, str) else x)
+        super().assertEqual(size(first), size(second), msg)
+
+    @staticmethod
+    def times(root: Path):
+        """Every file a time of its own, the same for both."""
+        for n, p in enumerate(sorted(p for p in root.rglob('*') if p.is_file())):
+            os.utime(p, (1_600_000_000 + n * 1001, 1_600_000_000 + n * 1001))
+        (root / 'literature.bib').chmod(0o640)
+
+    @staticmethod
+    def unzip(root: Path):
+        """Each zip as a text that can be compared."""
+        for p in sorted(root.rglob('*.zip')):
+            if not zipfile.is_zipfile(p):
+                continue
+            with zipfile.ZipFile(p) as z:
+                rows = [[i.filename, None if i.filename in ('main.typ', 'body.typ', 'abstract.typ', 'flags.typ', 'talk.typ',
+                                                            'README.md') else i.date_time,
+                         oct(i.external_attr), i.compress_type, i.create_system, i.flag_bits, i.extract_version,
+                         i.file_size, z.read(i).decode('utf-8')] for i in z.infolist()]
+            p.with_suffix('.zip.txt').write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding='utf-8')
+            p.unlink()
+
+    def pack(self, steps, lang='en', files=None, config=CONFIG, **kw):
+        end = [self.unzip, lambda root: [p.write_text('') for p in root.rglob('*.pdf')]]
+        self.play([self.times, *steps, *end], lang, qmds={}, files={**self.BUILT, **(files or {})}, config=config, **kw)
+
+    B = ['bundle']
+
+    def test_a_paper(self):
+        for lang in ('en', 'ja'):
+            self.pack([self.B, [*self.B, 'paper', '--dir'], [*self.B, '--dir', '--out', 'x/y'], [*self.B, '--out=x/z.zip'],
+                       [*self.B, 'talk', '--to', 'slides'], [*self.B, 'paper', '-t', 'word'],
+                       [*self.B, 'talk'], [*self.B, 'talk', '--to', 'typst', '--dir']], lang)
+            self.assertIn('packed 8 files' if lang == 'en' else '8', self.last[0][0][2])
+        self.assertIn('assets/figures', self.last[2]['docs/paper/main.typ'] + self.BUILT['build/pdf/paper/body.typ'])
+        self.assertIn('image("b.pdf")', self.last[2]['submission-paper/body.typ'])
+
+    def test_what_is_missing_or_clashes(self):
+        body = ('#image("../../../assets/figures/none.pdf")\n#image("../../../assets/figures/b.pdf")\n'
+                '#image("../../../figures/b.pdf")\n#include "gone.typ"\n')
+        for lang in ('en', 'ja'):
+            self.pack([self.B, [*self.B, '--dir']], lang,
+                      files={'build/pdf/paper/body.typ': body, 'figures/b.pdf': b'%PDF another'})
+            self.assertEqual(self.last[0][0][1], 1)
+            self.play([self.B, [*self.B, '--dir'], self.B + ['--to', 'word']], lang, qmds={},
+                      files={'docs/paper/main.typ': '', 'build/word/x': ''})                # nothing built
+            self.play([self.write('build/pdf/paper/x', ''), self.B], lang, qmds={}, files={'docs/paper/main.typ': ''})
+
+    def test_blind_review(self):
+        yes = {'build/pdf/paper/flags.typ': '#let anonymous = true\n'}
+        for lang in ('en', 'ja'):
+            self.pack([[*self.B, '--anonymous'], [*self.B, '--anonymous', '--dir', '--out', 'd'],
+                       [*self.B, '--anonymous', '--to', 'word']], lang)
+            self.pack([[*self.B, '--anonymous']], lang, files=yes)
+            self.assertIn('sato2020', self.last[0][0][2])
+            self.pack([[*self.B, '--anonymous']], lang, files={**yes, 'build/pdf/paper/abstract.typ': 'A.\n'})
+            self.assertEqual(self.last[0][0][1], 0)
+        self.pack([[*self.B, '--anonymous']], files=yes, config='')
+        self.pack([[*self.B, '--anonymous']], files=yes, config='[meta]\nauthor = "Hanako Sato"\n')
+
+    def test_which_document(self):
+        two = {'docs/second/second.md': '---\ntitle: S\noutputs: [pdf]\n---\n', 'docs/second/main.typ': ''}
+        for lang in ('en', 'ja'):
+            self.pack([self.B, [*self.B, 'paper']], lang, files=two)
+            self.play([self.B, [*self.B, '--verify'], [*self.B, '--lang', 'en'], [*self.B, '--standalone']], lang, qmds={})
+
+    def test_nothing_of_yours_is_removed(self):
+        out = lambda name, *more: [*self.B, 'paper', '--out', name, *more]
+        zipped = io.BytesIO()
+        with zipfile.ZipFile(zipped, 'w') as z:
+            z.writestr('old', 'old')
+        files = {'mine/notes.txt': 'mine', 'mine.zip/notes.txt': 'mine', 'data/mine.csv': 'mine', 'empty/x/.keep': '',
+                 'text.zip': 'not a zip', 'submission-paper/notes.txt': 'mine', 'old.zip': zipped.getvalue()}
+        steps = [out('mine', '--dir'), out('mine.zip'), out('data.zip'), out('.', '--dir'), out('../..', '--dir'), out('.'),
+                 out('octavo.toml'), out('octavo.toml', '--dir'), out('text.zip'), out('old.zip'),
+                 [*self.B, 'paper', '--dir'], [*self.B, 'paper'], self.remove('empty/x/.keep'), out('empty', '--dir'),
+                 out('own', '--dir'), self.write('own/body.typ', 'changed'), out('own', '--dir'),
+                 self.write('own/added.txt', 'mine'), out('own', '--dir'),
+                 self.write('build/.bundle-folders.json', 'broken'), self.remove('own/added.txt'), out('own', '--dir')]
+        for lang in ('en', 'ja'):
+            self.pack(steps, lang, files=files)
+            self.assertEqual([row[1] for row in self.last[0]], [1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1])
+            for name in ('mine/notes.txt', 'mine.zip/notes.txt', 'text.zip', 'submission-paper/notes.txt', 'own/added.txt'):
+                if name in self.last[2]:
+                    self.assertEqual(self.last[2][name], files.get(name, 'mine'))
+            self.assertIn('own/body.typ', self.last[2])
+
+    def test_latex_is_left_to_python_before_anything_is_written(self):
+        d = self.folder()
+        self.project(d / 'p', {}, files={**self.BUILT, 'build/tex/paper/main.tex': 'x', 'mine/x': ''})
+        (d / 'py').write_text('#!/bin/sh\necho "handed: $*"\n', encoding='utf-8')
+        (d / 'py').chmod(0o755)
+        seen = lambda: sorted((p.as_posix(), p.stat().st_mtime_ns) for p in d.rglob('*'))
+        before = seen()
+        for more in (['--to', 'latex'], ['--to', 'tex', '--dir'], ['--to', 'pdf,word'], ['--to', 'nothing']):
+            r = subprocess.run([str(self.exe), 'bundle', 'paper', *more], cwd=d / 'p', capture_output=True, text=True,
+                               env={**os.environ, 'OCTAVO_PYTHON_CLI': str(d / 'py')})
+            self.assertEqual(r.stdout, f'handed: bundle paper {" ".join(more)}\n', r.stderr)
+        self.assertEqual(seen(), before)
+
+
+class RustReplication(RustBundle):
+    """`octavo bundle --replication`, with --standalone, the translation files and --verify, by the Rust octavo
+    itself. quarto is a stand-in that says what it saw of the package."""
+
+    QUARTO = r'''#!/bin/sh
+here=$(pwd)
+{ echo "quarto $1 ${2#"$here"/} $3 $4 $5"
+  for n in OCTAVO_ROOT OCTAVO_VALUES_DIR OCTAVO_FIGURE_DIR OCTAVO_TABLE_DIR OCTAVO_INPUT_PREP; do
+    eval "v=\${$n-none}"; echo "$n ${v#"$here"}"; done
+  for f in .Rprofile renv .venv data/raw/r.csv data/derived/d.csv; do [ ! -e "$f" ] || echo "sees $f"; done; } >> "$FAKE_LOG"
+if grep -q NEEDS-RAW "$2" && [ ! -e data/raw/r.csv ]; then echo "no raw"; exit 1; fi
+if grep -q FAIL-ALWAYS "$2"; then i=0; while [ $i -lt 20 ]; do echo "line $i"; i=$((i+1)); done; echo "broken 壊" >&2; exit 1; fi
+stem=$(basename "$2" .qmd)
+if grep -q DRAWS "$2"; then mkdir -p assets/figures; echo png > "assets/figures/$stem.png"; fi
+[ -n "$OCTAVO_VALUES_DIR" ] || exit 0
+if grep -q RECORDS "$2"; then printf '{"n": 1.0, "m": %s, "_session": {}}' "${FAKE_M:-2}" > "$OCTAVO_VALUES_DIR/$stem.json"; fi
+exit 0
+'''
+    HELPER = (ROOT / 'templates/analysis/common/analysis/octavo.R').read_text(encoding='utf-8')
+    PY_HELPER = (ROOT / 'templates/analysis/python/analysis/octavo_helper.py').read_text(encoding='utf-8')
+    A = ('---\ntitle: "題"\noctavo:\n  manual: false\n  deps: ["prep:d/one.csv", "prep:d"]\nlang: ja\n---\n\n'
+         '<!-- octavo:example 見本 -->\n\n本文です。\n\n```{r}\nsource("octavo.R")  # 読み込み\n# 準備\nx <- 1  # 説明\n'
+         'y <- d[d$k == "本会議", ]\nov_value("n", x)\n```\n\nEnd `r x`.\n')
+    FILES = {'analysis/octavo.R': HELPER, 'analysis/octavo_helper.py': PY_HELPER, 'analysis/sub/tools.R': '# 準備\nx <- "本"\n',
+             'analysis/a.html': 'made', 'analysis/other.html': 'kept', 'analysis/a_files/x.js': 'x', 'analysis/a_cache/x': 'x',
+             'analysis/__pycache__/x.py': 'x', 'analysis/.hidden': 'x', 'analysis/sub/.q/x': 'x',
+             'assets/values/a.json': '{"n": 1, "_session": {"engine": "R", "version": "4.4", "platform": "linux", '
+                                     '"packages": {"dplyr": "1", "tidyr": "2"}}}',
+             'assets/values/b.json': '{"m": 2, "_session": {}}', 'assets/figures/a.png': b'png', 'assets/tables/t.md': '| 都道府県 |\n',
+             'assets/tables/old.typ': '// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n',
+             'assets/tables/hand.md': '<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n',
+             'figures/f.typ': '= f\n', 'tables/hand.csv': 'a\n', 'literature.bib': '@a{b}\n', 'renv.lock': '{}\n',
+             'requirements.txt': '# 説明\npandas==2.0  # 表\n', '_quarto.yml': 'project: {}\n', 'renv/activate.R': 'x', '.Rprofile': 'x',
+             'data/raw/r.csv': 'raw', 'data/derived/d.csv': 'd' * 2500, 'data/derived/big/e.csv': 'e',
+             'other/d/one.csv': '1', 'other/d/two.csv': '2', 'other/octavo.toml': 'lang = "en"\n',
+             'other/analysis/make.qmd': 'x', 'other/analysis/make.pdf': 'made', 'other/analysis/m_files/x': 'x',
+             'other/data/HASHES.json': '{}\n'}
+    CONFIG = ('# 日本語の説明\nslides_accent = "#ffffff"  # 色\nbib_file = "literature.bib"\n\n[meta]\ntitle = "論文の題"\n\n'
+              '[inputs]\nprep = "other"  # 調査\n')
+    R = ['bundle', '--replication']
+
+    @staticmethod
+    def frozen(root: Path):
+        """The one time written into the project."""
+        for p in root.rglob('HASHES.json'):
+            p.write_bytes(re.sub(rb'"_recorded": "[^"]*"', b'"_recorded": "T"', p.read_bytes()))
+
+    @staticmethod
+    def unzip(root: Path):
+        for p in filter(zipfile.is_zipfile, sorted(root.rglob('*.zip'))):
+            with zipfile.ZipFile(p) as z:
+                # what is written while packing has the time of the packing
+                rows = [[i.filename, None if i.date_time[0] > 2024 else i.date_time, oct(i.external_attr),
+                         re.sub(r'"_recorded": "[^"]*"', 'T', z.read(i).decode('utf-8'))] for i in z.infolist()]
+            p.with_suffix('.zip.txt').write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding='utf-8')
+            p.unlink()
+
+    def package(self, steps, lang='en', files=None, qmds=None, config=CONFIG, **kw):
+        """The files of the last package are in self.made."""
+        self.play([self.times, *steps, self.unzip, self.frozen], lang, qmds={'a.qmd': self.A, **(qmds or {})},
+                  files={**self.FILES, **(files or {})}, config=config, **kw)
+        text = [v for k, v in self.last[2].items() if k.endswith('.zip.txt')]
+        self.made = {row[0]: row[3] for row in json.loads(text[-1])} if text else {}
+
+    # what RustBundle tests is not run again
+    test_a_paper = test_what_is_missing_or_clashes = test_blind_review = test_which_document = None
+    test_nothing_of_yours_is_removed = test_latex_is_left_to_python_before_anything_is_written = None
+
+    def test_the_package(self):
+        for lang in ('en', 'ja'):
+            self.package([self.R, [*self.R, '--dir'], ['data', 'hash'], [*self.R, '--out', 'x.zip', '--lang', 'ja']], lang,
+                         qmds={'b.qmd': 'python two', 'm.qmd': '---\ntitle: m\noctavo:\n  manual: true\n---\n'})
+            self.assertEqual({row[1] for row in self.last[0]}, {0})
+        self.assertIn('再現用', self.made['README.md'])
+        for name in ('a.html', 'a_files/x.js', 'a_cache/x', 'replication/a.en.json', '.hidden', '__pycache__/x.py'):
+            self.assertNotIn(f'analysis/{name}', self.made)
+
+    def test_raw_data_only_when_asked(self):
+        raw = {'data/raw/r.csv', 'inputs/prep/d/one.csv'}
+        self.package([self.R, ['data', 'inputs']])
+        self.assertEqual(set(self.made) & raw, set())
+        self.assertIn('inputs/prep/analysis/make.qmd', self.made)
+        for lang in ('en', 'ja'):
+            self.package([[*self.R, '--with-raw-data']], lang)
+            self.assertLessEqual(raw, set(self.made))
+            self.assertNotIn('inputs/prep/d/two.csv', self.made)            # not named in deps
+            self.package([[*self.R, '--with-raw-data']], lang, config=self.CONFIG.replace('"other"', '"nowhere"'))
+        self.package([[*self.R, '--with-raw-data']], config='replication_exclude = ["raw/*.csv", "*.typ", "d/one.csv", "[ab].qmd"]\n'
+                     + self.CONFIG)
+        self.assertEqual(set(self.made) & raw, set())
+        self.assertNotIn('figures/f.typ', self.made)
+
+    def test_an_empty_project(self):
+        for lang in ('en', 'ja'):
+            self.play([self.R, [*self.R, '--standalone', '--lang', 'ja', '--out', 'x.zip'], [*self.R, '--verify'],
+                       self.unzip, self.frozen], lang, qmds={}, config='bib_file = "none.bib"\n')
+
+    def test_nothing_of_yours_is_removed_by_a_package(self):
+        out = lambda name, *more: [*self.R, '--out', name, *more]
+        steps = [out('mine', '--dir'), out('.', '--dir'), out('octavo.toml'), self.R, [*self.R, '--dir'],
+                 self.write('replication/mine.txt', 'mine'), [*self.R, '--dir'], out('data.zip')]
+        self.package(steps, files={'mine/n.txt': 'mine', 'replication.zip': 'not a zip'})
+        self.assertEqual([row[1] for row in self.last[0]], [1, 1, 1, 1, 0, 1, 0])
+        self.assertEqual((self.last[2]['mine/n.txt'], self.last[2]['replication/mine.txt'], self.last[2]['data/raw/r.csv']),
+                         ('mine', 'mine', b'raw'))
+
+    def test_translations(self):
+        def fill(root: Path):
+            for p in (root / 'analysis/replication').rglob('*.json'):
+                got = json.loads(p.read_text(encoding='utf-8'))
+                for kind in got:
+                    for n, line in enumerate(got[kind]):
+                        got[kind][line] = f'  Line {n} of {kind}' if n % 3 != 2 else ' '
+                got['prose']['もうない行'] = 'gone'
+                got['odd'] = 1
+                got['code']['数'] = 3
+                p.write_text(json.dumps(got, ensure_ascii=False), encoding='utf-8')
+        wide = {'c.qmd': '\u3000\n```{r}\nx <- 1 \u3000\ny <- "あ"   # い\n#| label: う\n```\n```{python 題}\n"""文\n# 文字列"""\n```\n```{r}\n# 開いたまま\n'}
+        for lang in ('en', 'ja'):
+            self.package([self.R, self.edit('analysis/a.qmd', '\n新しい行。\n'), fill, self.R, [*self.R, '--standalone']],
+                         lang, qmds=wide)
+        self.assertIn('Line 0 of prose', self.last[2]['replication.zip.txt'])
+        d = self.folder()
+        self.project(d / 'p', {'a.qmd': self.A}, files={**self.FILES, 'analysis/replication/a.en.json': '{'})
+        (d / 'py').write_text('#!/bin/sh\necho "handed: $*"\n', encoding='utf-8')
+        (d / 'py').chmod(0o755)
+        for more in ([], ['--dir']):                      # a broken translation file: Python says what is wrong with it
+            r = subprocess.run([str(self.exe), *self.R, *more], cwd=d / 'p', capture_output=True, text=True, encoding='utf-8',
+                               env={**os.environ, 'OCTAVO_PYTHON_CLI': str(d / 'py')})
+            self.assertEqual(r.stdout, f'handed: {" ".join([*self.R, *more])}\n')
+            self.assertFalse((d / 'p/replication').exists())
+
+    # ---- without the helper
+
+    R_CODE = [
+        'source(if (file.exists("octavo.R")) "octavo.R" else file.path("analysis", "octavo.R"))', 'root <- Sys.getenv("OCTAVO_ROOT", ".")  # x',
+        'd <- read.csv(file.path(ov_root(), "data", "x.csv"))', 'ov_value("n_obs", nrow(d))', 'ov_value("x", mean(d$x), ".2f", note = "a note")',
+        "ov_value(name = 'y', x = 1, fmt = NULL)", 'ov_value("z", 1, fmt = f)', 'ov_value(nm, 1)', 'ov_value("w", 1, more = 2)', 'ov_value("only")',
+        'ov_value("a", 1); ov_value("b", 2)', 'x <- ov_value("a", 1)', '  ov_value("in", 1)', 'if (x) {\nov_value("a", 1)\n}', 'd |>\n  f() |>\nov_table("t")',
+        'ov_value("a", 1) |>\n  print()', 'ov_value("a", 1)\n\n  + 2', 'ov_values(\n  a = 1, # first\n  # the second\n  b = g(ov_pval(2)) # last\n)', 'ov_values(1, b = 2)', 'ov_values()',
+        'p <- ggplot(d) +\n  geom_line() +\n  ov_scale_colour_cud()', 'ov_figure(p, "trend", width = 5)', 'ov_figure(ggplot(d) + ov_scale_fill_cud(name = "k"), "f2", dpi = 72, formats = c("pdf", "svg"))',
+        'f <- function() {\n  plot(1)  # )\n}', 'ov_figure(f, "a", formats = "png")', 'ov_figure(f, "a", formats = "svg")', 'ov_figure(\\() plot(1), "lam", height = 2)',
+        'g <- function(x) {\n  ggplot(x) + geom_line()\n}', 'ov_figure(g(1), "gg")', 'ov_figure(h(1), "hh")', 'ov_figure(mystery, "trend")', 'ov_figure(p, "x", formats = fmts)', 'ov_figure(p, paste0("fig", i))',
+        'ov_table(d, "summary", digits = 2, notes = "Note: a")', 'ov_table(list(tex = "x"), "t")', 'k <- kable(d)\nov_table(k, "t2")', 'ov_table("text", "t3")', 'ov_table(x = d,\n  name = "long"  # why\n)',
+        'x <- "ov_value(1)"', 'y <- 2  # see ov_table and octavo', '# octavo only', '#| label: octavo', 'z <- oecd_gov_x + .ov_x + my.ov_value', 's <- r"---(ov_value("a", 1) )--" )---"', "s <- R'[ov_x]'",
+        "q <- `ov_value`", 'pal <- ov_palette(3)', 'pal <- ov_palette(c("blue", "grey"))', 'pal <- ov_palette(c("blue", "odd"))', 'pal <- ov_palette(99L)', 'pal <- c(ov_cud["blue"], ov_palette())',
+        'ov_dir()', 'w <- ov_dir("figures")', 'w <- ov_dir(kind)', 'i <- ov_input("prep", "d//one.csv")', 'i <- ov_input("prep")', 'i <- ov_input(n)', 'v <- ov_pval(0.03)', 't <- ov_tint("#000000", .2)',
+        'ov_style()', 'ov_device("a.pdf", "pdf", 1, 1, 1)', 'ov_root', 'file.path(ov_root(1))', 'ov_value("open", (1', 'x <- "日本 ov_value(1)" # 語', "it's <- 1", '', 'ov_values(a = "x, y", b = c(1, 2))']
+    PY_CODE = [
+        'import os, sys', 'root = os.environ.get("OCTAVO_ROOT")', 'sys.path.insert(0, os.path.join(root, "analysis") if root else ".")', 'from octavo_helper import *', 'import octavo_helper',
+        'ov_style()', 'fig, ax = plt.subplots()', 'ov_value("n", len(d), fmt=".2f")', "ov_value('m', 1, fmt=None)", 'ov_figure(fig, "trend", formats=("png",))', 'ov_figure(fig, "sized", width=3, height=2, dpi=90)',
+        'ov_figure(fig, "half", width=3)', 'def draw():\n    plt.plot([1])', 'ov_figure(draw, "drawn")', 'p = (ggplot(d) + geom_line())', 'ov_figure(p, "nine")', 'ov_table(df, "s")', 'ov_table(df, "s2", notes="n")', 'p2 = ov_pval(0.5)',
+        'd2 = ov_root() / "data"', 'c = ov_cud["blue"]', 'c = ov_palette(["blue", "red"])', 'c = ov_palette(["blue", "grey"])', 'x = """\nov_value("a", 1)\n"""', "y = 'ov_value(' # ov_x", 'os.getcwd()', 'z = ov_input("prep", "a/b.csv")',
+        'ov_values(a=1, b={"k": 2})', 'if x:\n    ov_value("a", 1)', 'ov_value("a", 1) \\\n  + 2', 'c = ov_scale_fill_cud()', 'ov_dir("tables")', 'x = f"{ov_pval(1)}"', "s = 'open\nov_value(\"after\", 1)", '']
+    PROSE = ['Text.', 'Value `r ov_pval(p)` here.', 'And `{python} ov_pval(p)` or `r x`.', '<!-- octavo:example x -->\n\nBody <!-- keep -->', '<!-- two\nlines of Octavo\n-->\nNext', '<!-- open octavo',
+             '````{r}\nov_value("four", 1)\n````', '```{r, echo=FALSE}\nov_value("opt", 1)\n``` ', '```r\nov_value("plain", 1)\n```', '```{r}\nno end', '```{r}\n#| label: a\nsource("octavo.R")\n```']
+
+    def qmds(self, seed: int, n: int) -> dict:
+        """n files of the lines above in chance order: every line alone first, then together."""
+        import random
+        rnd = random.Random(seed)
+        one = [('r', [x]) for x in self.R_CODE] + [('python', [x]) for x in self.PY_CODE]
+        out = {f'one{i}.qmd': f'---\ntitle: t\noctavo:\n  manual: true\nlang: ja\n---\n\n```{{{lang}}}\n{code[0]}\n```\n'
+               for i, (lang, code) in enumerate(one)}
+        out.update({f'prose{i}.qmd': f'---\ntitle: t\n---\n{x}\n' for i, x in enumerate(self.PROSE)})
+        for i in range(n):
+            parts = ['---\ntitle: t\noctavo: x\n---']
+            for _ in range(rnd.randint(1, 6)):
+                lang, code = rnd.choice((('r', self.R_CODE), ('r', self.R_CODE), ('python', self.PY_CODE)))
+                head = ['#| echo: false'] if rnd.random() < .3 else []
+                chunk = '\n'.join(head + rnd.sample(code, rnd.randint(1, 5)))
+                parts += [rnd.choice(self.PROSE), f'```{{{lang}}}\n{chunk}\n```']
+            out[f'mix{i}.qmd'] = '\n\n'.join(parts) + '\n'
+        return out
+
+    def test_without_the_helper(self):
+        lone = [*self.R, '--standalone', '--dir', '--lang', 'ja']
+        for lang in ('en', 'ja'):
+            self.package([lone, [*self.R, '--standalone']], lang,
+                         files={'analysis/sub/deep/x.qmd': '```{r}\nsource("../../octavo.R")\nx <- ov_root()\n```\n'})
+            self.assertNotIn('analysis/octavo.R', self.made)
+            self.assertNotIn('octavo.toml', self.made)
+            self.package([lone], lang, files={'analysis/more.R': 'ov_value("a", 1)\n'})
+            self.assertIn('replication/analysis/octavo.R', self.last[2])
+        config = self.CONFIG + '\n[documents.x]\nsrc = "none.md"\n'
+        for seed in range(3):
+            self.package([lone], ['en', 'ja'][seed % 2], qmds=self.qmds(seed, 150), config=config)
+            self.assertEqual(self.last[0][0][1], 0)
+
+    # ---- running the package
+
+    def test_verify(self):
+        lone = [*self.R, '--standalone', '--verify']
+        fine = {'a.qmd': '```{r}\nov_value("n", 1) # RECORDS\n```\n', 'q.qmd': 'QUIET', 'n.qmd': '```{r}\n# NEEDS-RAW\n```\n',
+                'm.qmd': '---\noctavo:\n  manual: true\n---\nDRAWS\n'}
+        values = {'assets/values/a.json': '{"n": 1, "m": 2}', 'assets/values/b.json': '{"b": 1}'}
+        config = 'analysis_to = "html"\nanalysis_args = ["--quiet"]\n' + self.CONFIG
+        for lang in ('en', 'ja'):
+            self.package([[*self.R, '--verify'], [*lone, '--dir']], lang, qmds=fine, files=values, config=config)
+            self.assertEqual([r[1] for r in self.last[0]], [0, 0])
+            self.assertIn('sees renv', self.last[1])
+            self.package([[*self.R, '--verify'], [*lone, '--dir'], lone], lang, {**values, 'assets/values/a.json': '{"k": 3, "m": 5}'},
+                         fine)                                                                   # the values differ
+            self.assertEqual([r[1] for r in self.last[0]], [1, 1, 1])
+            self.assertNotIn('replication.zip.txt', self.last[2])
+            self.package([[*self.R, '--verify'], [*self.R, '--verify', '--with-raw-data']], lang, values,
+                         {**fine, 'b.qmd': 'FAIL-ALWAYS'})
+            self.package([lone], lang, {**values, 'assets/figures/left.png': b'x'}, {'a.qmd': 'DRAWS RECORDS'})
+            self.package([lone, [*self.R, '--verify']], lang, values, {'a.qmd': 'RECORDS'}, tools=())       # no quarto
+            self.package([[*self.R, '--verify']], lang, values, {'a.qmd': '---\noctavo:\n  manual: true\n---\n'})
+        elsewhere = lambda root: self.write('octavo.toml', (root / 'octavo.toml').read_text(encoding='utf-8').replace(
+            'analysis/*.qmd', 'elsewhere/*.qmd'))(root)
+        self.package([elsewhere, [*self.R, '--verify']], files={**values, 'elsewhere/z.qmd': 'x'}, qmds=fine)
+        self.assertEqual(self.last[0][0][1], 1)
+
+
+class RustRelease(RustSubmitPlay):
+    """`octavo release`, by the Rust octavo itself. `gh` is a stand-in and the remote a bare repository beside
+    the project: nothing leaves this machine."""
+
+    GH = r'''#!/bin/sh
+if [ "$1" = auth ]; then exit ${FAKE_GH_AUTH:-0}; fi
+for a in "$@"; do
+  case "$a" in
+    */notes.md) echo "gh notes"; cat "$a";;
+    *.pdf|*.docx) echo "gh file $(basename "$a") $(head -c 5 "$a")";;
+    *) echo "gh $a";;
+  esac
+done >> "$FAKE_LOG"
+if [ -n "$FAKE_GH_FAILS" ]; then echo "gh: no" >&2; exit 1; fi
+echo "https://example.org/releases/1"
+'''
+    PAPER = '---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n'
+    FILES = {'docs/paper/paper.md': PAPER, 'docs/paper/appendix.md': '# More\n\nText.\n', '.gitignore': 'build/\n',
+             'docs/talk/talk.md': '---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n',
+             'docs/日本/日本.md': '---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n',
+             'docs/bad/bad.md': '---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n'}
+
+    def ready(self, root: Path):
+        """A repository with everything committed and a remote."""
+        e = {**os.environ, **self.GIT}
+        for c in (['init', '-q', '--bare', str(root.parent / 'remote.git')], ['init', '-q', '-b', 'main'], ['add', '-A'],
+                  ['commit', '-qm', 'one'], ['remote', 'add', 'origin', '../remote.git']):
+            subprocess.run(['git', *c], cwd=root, check=True, env=e, capture_output=True)
+
+    @staticmethod
+    def pushed(root: Path):
+        out = subprocess.run(['git', '-C', str(root.parent / 'remote.git'), 'for-each-ref', '--format=%(refname) %(objecttype) %(contents)'],
+                             capture_output=True, text=True, encoding='utf-8', check=True).stdout
+        (root / 'pushed.txt').write_text(out, encoding='utf-8')
+        shutil.rmtree(root / '.git')
+
+    def go(self, steps, lang='en', env=None, tools=('gh',), **kw):
+        kw.setdefault('files', self.FILES)
+        self.play([*steps, self.pushed], lang, env, tools=(), machine=('git', 'head'), scripts={t: self.GH for t in tools},
+                  qmds=kw.pop('qmds', {}), **kw)
+
+    def test_tag_push_and_upload(self):
+        for lang in ('en', 'ja'):
+            self.go([self.ready, ['release', 'paper', 'v1', '--offline', '--dry-run'], ['release', 'paper', 'v1', '--offline'],
+                     ['release', 'paper', 'v1', '--offline'], ['release', 'talk', 'v 1'], ['release', 'talk', 'v1', '--offline', '--to', 'slides,pdf'],
+                     ['release', 'talk', 'all', '--offline'], ['release', '日本', '版', '--offline', '--anonymous']], lang)
+            seen = self.last[0]
+            self.assertEqual([x[1] for x in seen], [0, 0, 1, 1, 0, 0, 0])
+            self.assertIn('refs/tags/paper-v1 tag paper v1', self.last[2]['pushed.txt'])
+            self.assertNotIn('dry', self.last[2]['pushed.txt'])
+
+    def test_what_stands_in_the_way(self):
+        change = lambda root: (root / 'docs/paper/paper.md').write_text(self.PAPER + 'more\n', encoding='utf-8')
+        many = lambda root: [(root / f'n{i:02}.txt').write_text('x', encoding='utf-8') for i in range(12)]
+        files = {**self.FILES, 'figures/f.typ': '#circle()', 'figures/_x.typ': '', 'tables/t.csv': 'a,b\n1,2\n', 'tables/u.csv': 'a\n1\n',
+                 'assets/tables/u.typ': 'mine', 'assets/values/a.json': '{"_placeholder": "x", "a_n": 1}'}
+        for lang in ('en', 'ja'):
+            self.play([['release', 'paper', 'v1'], lambda root: self.ready(root), ['release', 'nope', 'v1'], ['release', 'bad', 'v1', '--offline'],
+                       change, ['release', 'paper', 'v1'], many, ['release', 'paper', 'a..b', '--dry-run'], self.pushed],
+                      lang, tools=(), machine=('git', 'head'), scripts={'gh': self.GH}, qmds={}, files=self.FILES)
+            self.go([self.ready, ['release', 'paper', 'v1']], lang, files=files, qmds={'a.qmd': 'one'})
+            self.assertEqual(self.last[0][0][1], 1)
+            self.go([self.ready, ['release', 'paper', 'v1']], lang, tools=())
+            self.go([self.ready, ['release', 'paper', 'v1']], lang, {'FAKE_GH_AUTH': '1'})
+        self.play([['release', 'paper', 'v1']], tools=(), qmds={}, files=self.FILES)                   # no git
+
+    def test_when_a_step_fails(self):
+        gone = lambda root: shutil.rmtree(root.parent / 'remote.git')
+        back = lambda root: subprocess.run(['git', 'init', '-q', '--bare', str(root.parent / 'remote.git')], check=True)
+        for lang in ('en', 'ja'):
+            self.go([self.ready, ['release', 'paper', 'v1', '--offline']], lang, {'FAKE_GH_FAILS': '1'})
+            self.assertEqual(self.last[0][0][1], 1)
+            self.go([self.ready, gone, ['release', 'paper', 'v1', '--offline'], back], lang)
+            self.assertEqual(self.last[2]['pushed.txt'], '')
 
 
 class ToolSetup(unittest.TestCase):

@@ -246,7 +246,7 @@ fn kind_alt(kinds: &[String]) -> String {
     escaped.join("|")
 }
 
-fn build_label_re(kinds: &[String]) -> FancyRegex {
+pub(crate) fn build_label_re(kinds: &[String]) -> FancyRegex {
     let pat = format!(r"#(?P<label>(?:{})-{NAME_PAT})(?![\w-])", kind_alt(kinds));
     FancyRegex::new(&pat).unwrap()
 }
@@ -797,6 +797,25 @@ pub fn autolabel(md: &str, envs: Option<&[(String, Env)]>) -> String {
         return md.to_string();
     }
     lines.join("\n")
+}
+
+/// The labels a text refers to (`@fig-x`, `[-@fig-x]`), wherever they stand (`REF.finditer`).
+pub(crate) fn labels_referred_to(text: &str, kinds: &[&str]) -> std::collections::BTreeSet<String> {
+    let ref_re = ref_pattern(Some(kinds));
+    let mut out = std::collections::BTreeSet::new();
+    let mut pos = 0;
+    while let Some(caps) = ref_re.captures_at(text, pos) {
+        let whole = caps.get(0).unwrap();
+        if caps.name("blabel").is_none() && !valid_bare_ref_start(text, whole.start()) {
+            pos = whole.start() + 1;
+            continue;
+        }
+        if let Some(lab) = caps.name("blabel").or_else(|| caps.name("label")) {
+            out.insert(lab.as_str().to_string());
+        }
+        pos = whole.end();
+    }
+    out
 }
 
 static INLINE_CODE_SIMPLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"`[^`\n]*`").unwrap());

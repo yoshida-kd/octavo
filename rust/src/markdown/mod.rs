@@ -8,7 +8,10 @@
 pub mod ast;
 mod attr;
 mod blocks;
+mod entities;
+mod html;
 mod inlines;
+mod macros;
 pub mod math;
 pub mod typst;
 
@@ -85,9 +88,15 @@ pub(crate) fn read_with_all_meta(text: &str, opts: Options) -> Result<DocWithMet
 fn read_with_meta(text: &str, opts: Options) -> Result<(Vec<Block>, Vec<String>), String> {
     let text = text.replace("\r\n", "\n");
     let text = blocks::expand_tabs(body(&text));
+    if text.contains([html::TAG, html::GLUED]) {
+        return Err("the text holds the marks for HTML".into());
+    }
+    let text = if html::present(&text) { html::split(&text)? } else { text };
     let lines: Vec<&str> = text.split('\n').collect();
     let mut defs = Defs::default();
-    let rblocks = Parser { defs: &mut defs, in_div: 0 }.blocks(&lines, false);
+    let without = macros::take(&lines, &mut defs.macros)?;
+    let lines = without.unwrap_or(lines);
+    let rblocks = Parser { defs: &mut defs, in_div: 0, in_html: 0 }.blocks(&lines, false);
     if let Some(why) = defs.unsupported.take() {
         return Err(why);
     }
@@ -156,7 +165,7 @@ pub fn to_typst_marked(text: &str, opts: Options) -> Result<Marked, String> {
         // where citeproc adds the reference list when the text has no place for it
         blocks.push(Block::RawBlock("typst".into(), mark("end")));
     }
-    Ok(Marked { typst: typst::write(&blocks)?, cites: st.cites, refs: st.refs == 1, meta })
+    Ok(Marked { typst: written(&blocks)?, cites: st.cites, refs: st.refs == 1, meta })
 }
 
 struct Marking {
@@ -281,7 +290,7 @@ pub fn to_typst(text: &str, opts: Options) -> Result<String, String> {
         let mut first = true;
         blocks = shift_headings(blocks, opts.shift_headings, &mut first);
     }
-    typst::write(&blocks)
+    written(&blocks)
 }
 
 fn shift_headings(blocks: Vec<Block>, by: i32, first: &mut bool) -> Vec<Block> {
@@ -303,6 +312,16 @@ fn shift_headings(blocks: Vec<Block>, by: i32, first: &mut bool) -> Vec<Block> {
         }
     }
     out
+}
+
+/// The blocks as Typst; an error if a mark put in for the HTML tags is left (a tag in a place not
+/// read as pandoc reads it).
+fn written(blocks: &[Block]) -> Result<String, String> {
+    let out = typst::write(blocks)?;
+    if out.contains([html::TAG, html::GLUED]) {
+        return Err("an HTML block tag in a place not read".into());
+    }
+    Ok(out)
 }
 
 /// Headings in document order: (attributes, text).
@@ -603,10 +622,20 @@ mod tests {
     }
 
     #[test]
-    fn html_blocks_are_left_to_pandoc() {
+    fn what_pandoc_might_read_otherwise_is_left_to_it() {
         let opts = Options::default();
-        assert!(to_typst("<details>\n<summary>x</summary>\n\ny\n\n</details>\n", opts).is_err());
-        assert!(to_typst("a <span>b</span> <!-- c -->\n", opts).is_ok());
+        for md in [
+            "- a <div>b</div>\n",                                      // a block tag inside a list's line
+            "<div>\n- a\n  </div>\n",
+            "<div\n",
+            "$\\R$\n\n\\newcommand{\\R}{x}\n",                        // defined after its use
+            "\\newcommand{\\f}[1]{#1}\n\nThe \\f x\n",                // it would take the x
+            "\\newcommand{\\f}{\\f}\n\n$\\f$\n",                     // calls itself
+            "\\newcommand{\\f}[1]{#1\n\nx\n",
+        ] {
+            assert!(to_typst(md, opts).is_err(), "{md:?}");
+        }
+        assert!(to_typst("a <span>b</span> <!-- <div> -->\n", opts).is_ok());
     }
 
     #[test]

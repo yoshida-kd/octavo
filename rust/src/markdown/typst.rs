@@ -228,7 +228,10 @@ fn write_block(out: &mut Out, b: &Block) {
         Block::Table(t) => write_table(out, t),
         Block::Figure(attr, caption, body) => write_figure(out, attr, caption, body),
         Block::Div(attr, bs) => {
-            let inner = blocks_text(bs).kept();
+            let mut inner = blocks_text(bs).kept();
+            if !inner.is_empty() && !inner.ends_with('\n') {
+                inner.push('\n');
+            }
             let mut s = format!("#block[\n{inner}]");
             if !attr.id.is_empty() {
                 s.push(' ');
@@ -572,7 +575,9 @@ impl InlineWriter {
                 Err(why) => fail(why),
             },
             Inline::RawInline(fmt, t) => {
-                if fmt == "typst" {
+                if fmt == super::inlines::UNSUPPORTED {
+                    fail(t.clone());
+                } else if fmt == "typst" {
                     self.s.push_str(t);
                 }
             }

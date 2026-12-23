@@ -1170,6 +1170,9 @@ MACRO_LINE = re.compile(r'^\\(?:newcommand|renewcommand|providecommand|'
                         r'DeclareMathOperator\*?)(?![A-Za-z]).*$')
 
 
+MACRO_NOTE = re.compile(r'\s*(?<!\\)%.*$')
+
+
 def _macro_lines(md: str):
     """コードブロックの外にある定義の行を (行番号, 行) で。"""
     fence = None
@@ -1179,7 +1182,8 @@ def _macro_lines(md: str):
             fence = None if fence == m.group(1) else (fence or m.group(1))
             continue
         if fence is None and MACRO_LINE.match(line.strip()):
-            yield i, line.strip()
+            # 後ろの `% 注釈` は外す（残すと、その文字が本文に出る）
+            yield i, MACRO_NOTE.sub('', line.strip())
 
 
 def math_macros(*texts: str) -> list:

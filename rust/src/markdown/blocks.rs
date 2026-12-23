@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 
 use super::ast::{Align, Attr, ListDelim, ListStyle};
-use super::attr;
+use super::{attr, html};
 
 /// A block before its text is read into inlines.
 #[derive(Clone, Debug)]
@@ -44,6 +44,8 @@ pub struct Defs {
     /// Something this reader does not read as pandoc does (an HTML block): the document is left
     /// to pandoc.
     pub unsupported: Option<String>,
+    /// The macros defined in the document, for its formulas.
+    pub macros: super::macros::Macros,
     /// YAML metadata blocks after the front matter, as written (`---` to `---` or `...`).
     pub meta: Vec<String>,
 }
@@ -110,17 +112,29 @@ pub struct Parser<'a> {
     /// How many fenced divs are open around the text being read: inside one, a `:::` line
     /// closes it (and ends a paragraph); outside, it is text.
     pub in_div: usize,
+    /// How many `<div>`s are open around it.
+    pub in_html: usize,
+}
+
+/// What ends the blocks being read, besides the end of the text.
+#[derive(Clone, Copy, PartialEq)]
+enum Until {
+    End,
+    /// `:::`
+    Fence,
+    /// `</div>`
+    Html,
 }
 
 impl Parser<'_> {
     /// Blocks of `lines`. `in_list`: inside a list item (a list may then start without a blank line).
     pub fn blocks(&mut self, lines: &[&str], in_list: bool) -> Vec<RBlock> {
-        self.blocks_until(lines, 0, in_list, false).0
+        self.blocks_until(lines, 0, in_list, Until::End).0
     }
 
-    /// Blocks from line `from`; with `to_close`, until a line closing a div begins a block
+    /// Blocks from line `from`, until a line closing the div (`until`) begins a block
     /// (returned: the blocks and that line, or the end).
-    fn blocks_until(&mut self, lines: &[&str], from: usize, in_list: bool, to_close: bool) -> (Vec<RBlock>, usize) {
+    fn blocks_until(&mut self, lines: &[&str], from: usize, in_list: bool, until: Until) -> (Vec<RBlock>, usize) {
         let mut out = Vec::new();
         let mut i = from;
         while i < lines.len() {
@@ -128,7 +142,14 @@ impl Parser<'_> {
                 i += 1;
                 continue;
             }
-            if to_close && is_div_close(lines[i]) {
+            if until == Until::Fence && is_div_close(lines[i]) {
+                return (out, i);
+            }
+            if self.in_html > 0 && html::on_line(lines[i]).is_some_and(|t| t.close && t.name == "div") {
+                if until != Until::Html {
+                    // `</div>` inside a list, a quotation or a `:::` div the `<div>` is outside of
+                    self.defs.unsupported.get_or_insert_with(|| "a </div> inside another block".into());
+                }
                 return (out, i);
             }
             let (block, next) = self.block(lines, i, in_list);
@@ -143,7 +164,19 @@ impl Parser<'_> {
     fn block(&mut self, lines: &[&str], i: usize, in_list: bool) -> (Option<RBlock>, usize) {
         let line = lines[i];
         let ind = indent(line);
+        if let Some(tag) = html::on_line(line) {
+            if tag.name != "div" || tag.close {
+                return (None, i + 1);
+            }
+            self.in_html += 1;
+            let (inner, j) = self.blocks_until(lines, i + 1, false, Until::Html);
+            self.in_html -= 1;
+            return (Some(RBlock::Div(tag.attr, inner)), j + 1);
+        }
         if ind >= 4 {
+            if i > 0 && html::on_line(lines[i - 1]).is_some() {
+                self.defs.unsupported.get_or_insert_with(|| "an indented line right after an HTML tag".into());
+            }
             return self.indented_code(lines, i);
         }
         let t = &line[ind..];
@@ -180,11 +213,18 @@ impl Parser<'_> {
         if let Some(r) = self.link_def(t) {
             return (r, i + 1);
         }
-        if t.starts_with("<!--") {
-            return html_comment(lines, i);
-        }
-        if let Some(tag) = html_block_tag(t) {
-            self.defs.unsupported.get_or_insert(format!("an HTML block (<{tag}>)"));
+        if t.starts_with("<!--")
+            && let Some((j, after)) = comment_end(lines, i, ind)
+        {
+            let rest = lines[j][after..].trim_start();
+            if rest.is_empty() {
+                return (Some(RBlock::RawBlock("html".into(), lines[i..=j].join("\n"))), j + 1);
+            }
+            // what follows on the line begins a block of its own
+            let mut more = vec![rest];
+            more.extend_from_slice(&lines[j + 1..]);
+            let (block, next) = self.block(&more, 0, in_list);
+            return (block, j + next.max(1));
         }
         if let Some(r) = raw_tex_block(lines, i) {
             return r;
@@ -278,7 +318,7 @@ impl Parser<'_> {
         let a = div_open(lines[i])?;
         // its blocks, read until a `:::` begins one; one never closed ends with the text it is in
         self.in_div += 1;
-        let (inner, j) = self.blocks_until(lines, i + 1, false, true);
+        let (inner, j) = self.blocks_until(lines, i + 1, false, Until::Fence);
         self.in_div -= 1;
         Some((Some(RBlock::Div(a, inner)), (j + 1).min(lines.len().max(j))))
     }
@@ -293,6 +333,7 @@ impl Parser<'_> {
                 body.push(rest.strip_prefix(' ').unwrap_or(rest));
             } else if !is_blank(l)
                 && body.last().is_some_and(|b| !is_blank(b))
+                && html::on_line(l).is_none()
                 && indent(l) < 4
                 && !(self.in_div > 0 && is_div_close(l))
             {
@@ -352,12 +393,16 @@ impl Parser<'_> {
                     j += 1;
                     continue;
                 }
+                if item.last().is_some_and(|x| !is_blank(x)) && html::on_line(l).is_some_and(|t| !t.close || t.glued) {
+                    self.defs.unsupported.get_or_insert_with(|| "an HTML block right after an item's text".into());
+                }
                 // a new item of this list (or any list marker) ends the item
                 if list_marker(&l[li..]).is_some() {
                     break;
                 }
                 // lazy continuation of a paragraph
                 if item.last().is_some_and(|x| !is_blank(x))
+                    && html::on_line(l).is_none()
                     && !(ends_lazy_line(&l[li..]) && (fence_start(&l[li..]).is_none() || fence_closes(lines, j)))
                     && !(self.in_div > 0 && is_div_close(l))
                 {
@@ -384,6 +429,10 @@ impl Parser<'_> {
         }
         let mut parsed: Vec<Vec<RBlock>> = Vec::new();
         for item in &items {
+            if item.windows(2).any(|w| !is_blank(&w[0]) && html::on_line(&w[0]).is_none() && html::on_line(&w[1]).is_some_and(|t| !t.close)) {
+                // whether the list is then tight is not known
+                self.defs.unsupported.get_or_insert_with(|| "an HTML block right after an item's text".into());
+            }
             let refs: Vec<&str> = item.iter().map(String::as_str).collect();
             parsed.push(self.blocks(&refs, true));
         }
@@ -430,7 +479,7 @@ impl Parser<'_> {
                 j += 1;
                 continue;
             }
-            if blank_run == 0 && !starts_block(l.trim_start()) && !l.trim_start().starts_with("[^") {
+            if blank_run == 0 && html::on_line(l).is_none() && !starts_block(l.trim_start()) && !l.trim_start().starts_with("[^") {
                 body.push(l.trim_start().to_string());
                 j += 1;
                 continue;
@@ -639,9 +688,19 @@ impl Parser<'_> {
 
     fn paragraph(&mut self, lines: &[&str], i: usize, in_list: bool) -> (Option<RBlock>, usize) {
         let mut j = i + 1;
+        let mut plain = false;
+        // a comment opened in the paragraph goes on over blank lines
+        while let Some((end, _)) = open_comment(lines[j - 1]).and_then(|k| comment_end(lines, j - 1, k)) {
+            j = end + 1;
+        }
         while j < lines.len() {
             let l = lines[j];
             if is_blank(l) {
+                break;
+            }
+            if let Some(tag) = html::on_line(l) {
+                // (only `</div>` on a line of its own leaves a paragraph)
+                plain = tag.glued || indent(l) > 0 || !tag.close || tag.name != "div";
                 break;
             }
             let t = l.trim_start();
@@ -661,13 +720,16 @@ impl Parser<'_> {
                 return (Some(RBlock::Header(level, a, text)), j + 1);
             }
             j += 1;
+            while let Some((end, _)) = open_comment(lines[j - 1]).and_then(|k| comment_end(lines, j - 1, k)) {
+                j = end + 1;
+            }
         }
         // the lines' indentation stays (it is kept inside inline code)
         let text: Vec<&str> =
             lines[i..j].iter().enumerate().map(|(k, l)| if k == 0 { l.trim_start() } else { l }).collect();
         let text = text.join("\n");
         // a paragraph that is only a table caption line is not one (handled by tables)
-        (Some(RBlock::Para { text, plain: false }), j)
+        (Some(RBlock::Para { text, plain }), j)
     }
 }
 
@@ -869,25 +931,6 @@ enum MarkerKind {
     Ordered(usize, ListStyle, ListDelim),
 }
 
-/// The name of an HTML block-level tag opening or closing at the start of `t`.
-fn html_block_tag(t: &str) -> Option<String> {
-    const TAGS: &[&str] = &[
-        "address", "article", "aside", "blockquote", "body", "button", "canvas", "caption", "center",
-        "col", "colgroup", "dd", "details", "dialog", "dir", "div", "dl", "dt", "embed", "fieldset",
-        "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "head", "header",
-        "hgroup", "hr", "html", "iframe", "legend", "li", "link", "main", "map", "menu", "meta", "nav",
-        "noscript", "object", "ol", "optgroup", "option", "output", "p", "pre", "progress", "script",
-        "section", "style", "summary", "table", "tbody", "td", "template", "textarea", "tfoot", "th",
-        "thead", "tr", "ul", "video",
-    ];
-    let rest = t.strip_prefix('<')?;
-    let rest = rest.strip_prefix('/').unwrap_or(rest);
-    let name: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric()).collect();
-    let after = rest[name.len()..].chars().next();
-    let lower = name.to_ascii_lowercase();
-    (TAGS.contains(&lower.as_str()) && matches!(after, None | Some('>' | ' ' | '/' | '\t'))).then_some(lower)
-}
-
 /// A task item's box (`[ ]`, `[x]`) as the character pandoc gives it.
 fn task_box(first: &str) -> String {
     for (mark, ch) in [("[ ]", "☐"), ("[x]", "☒"), ("[X]", "☒")] {
@@ -1022,18 +1065,24 @@ fn list_marker(t: &str) -> Option<Marker> {
     Some(Marker { kind: MarkerKind::Ordered(start, style, delim), width: open + tok.len() + dlen + sp.max(1) })
 }
 
-fn html_comment(lines: &[&str], i: usize) -> (Option<RBlock>, usize) {
-    let mut j = i;
-    let mut text = Vec::new();
-    while j < lines.len() {
-        text.push(lines[j]);
-        if lines[j].contains("-->") {
-            j += 1;
-            break;
-        }
-        j += 1;
+/// The line a comment opened in `lines[i]` (at byte `from`) ends on, and where after its `-->`.
+fn comment_end(lines: &[&str], i: usize, from: usize) -> Option<(usize, usize)> {
+    if let Some(k) = lines[i][from + 4..].find("-->") {
+        return Some((i, from + 4 + k + 3));
     }
-    (Some(RBlock::RawBlock("html".into(), text.join("\n"))), j)
+    (i + 1..lines.len()).find_map(|j| lines[j].find("-->").map(|k| (j, k + 3)))
+}
+
+/// A comment still open at the end of a paragraph's line (none inside a code span): where it began.
+fn open_comment(line: &str) -> Option<usize> {
+    let mut from = 0;
+    while let Some(k) = line[from..].find("<!--").map(|k| from + k) {
+        match line[k + 4..].find("-->") {
+            Some(e) => from = k + 4 + e + 3,
+            None => return line[..k].matches('`').count().is_multiple_of(2).then_some(k),
+        }
+    }
+    None
 }
 
 /// A LaTeX block: `\begin{x}…\end{x}`, or a line of commands (`\newcommand…`).
@@ -1055,8 +1104,7 @@ fn raw_tex_block(lines: &[&str], i: usize) -> Option<(Option<RBlock>, usize)> {
         return None;
     }
     let cmd: String = t[1..].chars().take_while(|c| c.is_ascii_alphabetic()).collect();
-    let known = ["newcommand", "renewcommand", "providecommand", "def", "DeclareMathOperator", "let"];
-    if known.contains(&cmd.as_str()) {
+    if super::macros::defines(t) {
         return Some((Some(RBlock::RawBlock("tex".into(), t.trim_end().to_string())), i + 1));
     }
     // a line that is one command with its arguments (`\newpage`, `\foo[a]{x}`)

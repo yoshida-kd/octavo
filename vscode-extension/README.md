@@ -103,8 +103,7 @@ the one the file you are editing belongs to.
   drawn by a bundled copy of [PDFium] as WebAssembly (licences of PDFium and the libraries built
   into it in `media/pdfium/LICENSES.md`), with Noto Sans CJK JP for Japanese that a PDF does not
   embed (SIL Open Font License, `media/fonts/OFL.txt`); nothing is fetched from the network. Only
-  the pages near the view are drawn, so long PDFs open quickly; the viewer is the same as the Refolio
-  extension's.
+  the pages near the view are drawn, so long PDFs open quickly.
 - **Handouts per session.** For lecture notes with session markers, "Make the
   session handouts" under the notes in the sidebar cuts the A4 handout into one
   PDF per session in `build/handouts/` (`octavo extract`), keeping the page

@@ -5,9 +5,11 @@
 //! standard input and output, the same exit code. So the binary can replace `octavo` on PATH, or
 //! in the editor extension, at any step of the move.
 
+mod ai;
 mod analysis;
 mod audit;
 mod bib;
+mod bibcmd;
 #[allow(dead_code)]
 mod bibread;
 mod build;
@@ -17,31 +19,64 @@ mod citeproc;
 mod citestep;
 #[cfg(test)]
 mod cli_cases;
+mod bundle;
+mod clargs;
 mod cli_json;
+mod cmdkit;
+mod confedit;
 mod envsetup;
 mod cli_json_known;
+mod cliargs;
 mod collation;
 mod config;
+mod dataset;
+mod difflib;
 mod doctor;
+mod extract;
 mod fontget;
 mod linemap;
+mod standalone;
 mod syncmarks;
 mod handmade;
 mod handoff;
 mod i18n;
+mod inputs;
 mod lint;
 mod markdown;
+mod migrate;
+mod ported;
+mod paragraphs;
 mod prepare;
 mod preview;
+mod priorwork;
+mod pytext;
 mod qr;
+mod rekey;
+mod pydiff;
+mod pyre;
+mod revise;
+mod rewrap;
+mod release;
+mod replication;
+mod review;
 mod scaffold;
 #[cfg(test)]
 mod scaffold_cases;
+mod sharedenv;
 mod slidecuts;
+mod smallcmds;
 mod toolget;
+mod translation;
+mod translate;
 mod typeset;
 mod values;
+mod valuesdiff;
+mod watch;
 mod writing;
+mod zotero;
+mod zotero_tidy;
+mod writing_cmd;
+mod zipfile;
 
 use std::process::ExitCode;
 
@@ -230,7 +265,16 @@ fn main() -> ExitCode {
             }
             Err(_) => handoff::run(&args),
         },
-        None => handoff::run(&args),
+        None => match ported::find(&args).map(|run| run(&args)) {
+            Some(Ok(code)) => code,
+            Some(Err(why)) => {
+                if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
+                    eprintln!("octavo (rust): handed to Python: {why}");
+                }
+                handoff::run(&args)
+            }
+            None => handoff::run(&args),
+        },
     }
 }
 

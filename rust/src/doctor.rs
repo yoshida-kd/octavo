@@ -520,7 +520,7 @@ fn rebuild_command(lib: &str, writable: bool) -> String {
 
 // ---------------------------------------------------------------- sharedenv & zotero sources
 
-fn shared_env_path() -> PathBuf {
+pub(crate) fn shared_env_path() -> PathBuf {
     if let Some(given) = env::var_os("REFOLIO_CONFIG").filter(|v| !v.is_empty()) {
         return PathBuf::from(given);
     }
@@ -592,31 +592,32 @@ struct SharedSettings {
     refolio: Option<String>,
 }
 
+/// The settings shared with Priorwork and Refolio (`sharedenv.load`); others being able to read them is
+/// said.
+pub(crate) fn read_shared_env(lang: &str) -> HashMap<String, String> {
+    let p = shared_env_path();
+    let Some(got) = read_env_file(&p) else {
+        return HashMap::new();
+    };
+    if is_loose(&p) {
+        eprintln!(
+            "{}",
+            tr_pairs(
+                "{path} can be read by other users; it should be mode 600 (chmod 600 {path})",
+                lang,
+                &[("path", &p.to_string_lossy())],
+            )
+        );
+    }
+    got
+}
+
 fn collect_shared_settings(lang: &str) -> SharedSettings {
     let p = shared_env_path();
     let exists = p.is_file();
     let loose = is_loose(&p);
     let path_str = p.to_string_lossy().into_owned();
-    let got = if exists {
-        match read_env_file(&p) {
-            Some(map) => {
-                if loose {
-                    eprintln!(
-                        "{}",
-                        tr_pairs(
-                            "{path} can be read by other users; it should be mode 600 (chmod 600 {path})",
-                            lang,
-                            &[("path", &path_str)],
-                        )
-                    );
-                }
-                map
-            }
-            None => HashMap::new(),
-        }
-    } else {
-        HashMap::new()
-    };
+    let got = if exists { read_shared_env(lang) } else { HashMap::new() };
 
     let old_path = home_dir()
         .unwrap_or_default()
@@ -659,7 +660,7 @@ fn collect_shared_settings(lang: &str) -> SharedSettings {
     }
 }
 
-fn source_label<'a>(where_: &'a str, lang: &str) -> &'a str {
+pub(crate) fn source_label<'a>(where_: &'a str, lang: &str) -> &'a str {
     match where_ {
         "env" => tr("environment variable", lang),
         "config" => "octavo.toml",

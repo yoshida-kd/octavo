@@ -22,9 +22,10 @@ from pathlib import Path
 from . import bib as bibmod
 from . import crossref as xref
 from . import md as mdlib
+from . import pdfpc
 from .i18n import t, tag
 
-PROBE = 'octavo prepare 1'           # = rust/src/prepare/mod.rs PROBE
+PROBE = 'octavo prepare 2'           # = rust/src/prepare/mod.rs PROBE
 RUST_BACKENDS = ('typst', 'typst-slides', 'typst-slides-handout', 'typst-notes', 'typst-poster')
 POSCITE = re.compile(r'\\poscite\{([^}]*)\}')
 
@@ -65,6 +66,9 @@ def request(cfg, doc, backend, ctx, raw: str, today: datetime.date | None = None
     for key in dict.fromkeys(POSCITE.findall(raw)):
         e = ctx.entries.get(key)
         poscite[key] = bibmod.possessive(e, poscite_lang) if e else None
+    # `::: notes` の中の引用を著者と年で書くため（pdfpc.py）。メモのあるデッキだけ
+    names = (pdfpc.cite_names(ctx.entries, mdlib.cited_keys(raw, xref.kinds_of(envs)), poscite_lang)
+             if backend.writes_pdfpc and 'notes' in raw else {})
     sel = backend.select_mark
     return {
         'raw': raw,
@@ -75,6 +79,7 @@ def request(cfg, doc, backend, ctx, raw: str, today: datetime.date | None = None
             'keeps_notes': backend.keeps_notes,
             'notes_wrap': list(backend.notes_wrap) if backend.notes_wrap else None,
             'notes_mark': backend.notes_mark,
+            'writes_pdfpc': backend.writes_pdfpc,
             'tidy_headings': backend.tidy_headings,
             'wants_abstract_file': backend.wants_abstract_file,
             'select': ({'mark': sel[1], 'keep_also': list(sel[2]), 'key': sel[0]}
@@ -135,6 +140,7 @@ def request(cfg, doc, backend, ctx, raw: str, today: datetime.date | None = None
                                 'body': b.body, 'item': _item(b.item)}
                                for b in ctx.theorem_blocks],
             'poscite': poscite,
+            'cite_names': names,
         },
     }
 
@@ -337,6 +343,7 @@ def rust_preprocess(cfg, doc, backend, ctx, raw: str):
     ctx.crossref_local = set(c['crossref_local'])
     ctx.shift_headings = c['shift_headings']
     ctx.has_inline_appendix = c['has_inline_appendix']
+    ctx.speaker_notes = list(c['speaker_notes'])
     _say(ctx, ans.get('report'))
     return ans['body'], ans['abstract']
 

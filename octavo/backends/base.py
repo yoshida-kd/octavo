@@ -78,6 +78,8 @@ class Ctx:
     # ポスター: 紙の大きさ（mm）、マスの格子（列, 行）、行の高さの比（Backend.prepare が入れる）
     # 番号を決め打ちにするもの（ラベル -> 番号）。講義のデッキをプリントの番号に合わせる
     fixed_numbers: dict = field(default_factory=dict)
+    # スライドの `::: notes` の文（置いた順。pdfpc.py が PDF の隣の .pdfpc に書く）
+    speaker_notes: list = field(default_factory=list)
     poster_paper: tuple = (841, 1189)
     poster_grid: tuple = (2, 3)
     poster_rows: list = field(default_factory=lambda: [1, 1, 1])
@@ -298,6 +300,8 @@ class Backend:
     on_screen = True
     # slides_bibliography が sheet / both のとき、参考文献だけの A4 の PDF を作るか（投影するスライド）
     makes_reference_sheet = False
+    # 発表者のメモを PDF の隣の .pdfpc に書くか（投影するスライド）
+    writes_pdfpc = False
 
     def includes_appendix(self, layout: str) -> bool:
         """体裁のファイル（main.*）が付録を実際に読み込んでいるか（コメント行は数えない）。

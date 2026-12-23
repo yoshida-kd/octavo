@@ -919,6 +919,24 @@ fn inspect_tables(
     Some((out_dir, conflicts, stale))
 }
 
+/// `figures/*.typ` not drawn since they changed (`octavo release` stops at them).
+pub(crate) fn undrawn(cfg: &Config) -> Vec<PathBuf> {
+    stale_diagrams(cfg).map(|(_, s)| s).unwrap_or_default()
+}
+
+/// `tables/*.csv` not made since they changed, whoever wrote what is there (`handtables.stale`).
+pub(crate) fn unmade(cfg: &Config) -> Vec<PathBuf> {
+    let Some((out_dir, conflicts, mut stale)) = inspect_tables(cfg, None) else { return Vec::new() };
+    let time = |p: &Path| fs::metadata(p).and_then(|m| m.modified()).ok();
+    let old = |src: &PathBuf| {
+        let stem = src.file_stem().unwrap_or_default().to_string_lossy();
+        TABLE_FORMATS.iter().any(|ext| time(&out_dir.join(format!("{stem}{ext}"))) < time(src))
+    };
+    stale.extend(conflicts.into_iter().filter(old));
+    stale.sort();
+    stale
+}
+
 /// Check whether `octavo/handtables.py::conflicts` or `stale` would act on any `tables/*.csv`.
 #[cfg_attr(not(test), allow(dead_code))]
 pub fn tables_need_work(cfg: &Config) -> bool {
@@ -1160,6 +1178,46 @@ pub(crate) fn run_tables_for_build(cfg: &Config, lang: &str) -> Result<(), Strin
         Ok(_) => Ok(()),
         Err(report) => Err(format_tables_failure(&report, lang)),
     }
+}
+
+/// `== title ====`, as wide as the CLI's headings are.
+pub(crate) fn rule(title: &str) -> String {
+    let head = format!("== {title} ");
+    let bar = 62usize.saturating_sub(head.chars().count()).max(4);
+    head + &"=".repeat(bar)
+}
+
+/// Stale figures and tables made, and said as `cli.py::run_diagrams` / `run_tables` do. False: one could
+/// not be made, and the command stops.
+pub(crate) fn run_and_say(cfg: &Config, fonts: &Arc<FontStore>, quiet: bool, lang: &str) -> bool {
+    let say = |title: &str, report: &[String]| {
+        if !quiet && !report.is_empty() {
+            println!("{}", rule(tr(title, lang)));
+            for line in report {
+                println!("  {line}");
+            }
+        }
+    };
+    // quietly, the report goes with the reason
+    let failed = |text: String| {
+        eprint!("{}", if quiet { text } else { format!("\n{}", text.trim_start_matches('\n')) });
+        false
+    };
+    match run_diagrams(cfg, fonts, lang) {
+        Ok(report) => say("Figures drawn in Typst", &report),
+        Err(report) => {
+            say("Figures drawn in Typst", &report);
+            return failed(format_diagrams_failure(if quiet { &report } else { &[] }, lang));
+        }
+    }
+    match run_tables(cfg, lang, None) {
+        Ok(report) => say("Tables made by hand", &report),
+        Err(report) => {
+            say("Tables made by hand", &report);
+            return failed(format_tables_failure(if quiet { &report } else { &[] }, lang));
+        }
+    }
+    true
 }
 
 /// Run stale figures and tables for `octavo preview-server`.

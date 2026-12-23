@@ -1,0 +1,12 @@
+{
+  "pdfpcFormat": 2,
+  "disableMarkdown": false,
+  "pages": [
+    {
+      "idx": 1,
+      "label": "2",
+      "overlay": 0,
+      "note": "はじめに**結論**を言う。\n\n- 例を一つ挙げる\n- 式は $x^2 + y^2 = 1$\n\n最後に質問を受ける。"
+    }
+  ]
+}

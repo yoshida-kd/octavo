@@ -67,6 +67,18 @@ class ZoteroError(RuntimeError):
 
 # ---------------------------------------------------------------- 接続先
 
+def _address(variable: str, real: str) -> str:
+    """つなぐ先。試験のときだけ、環境変数で偽の Zotero に替えられる（この機械の 127.0.0.1 だけ。
+    鍵がよそへ送られないように、ほかの宛先は無視する）。"""
+    import os
+    given = os.environ.get(variable, '')
+    return given if re.fullmatch(r'http://127\.0\.0\.1:[0-9]+(/[A-Za-z0-9_-]+)*', given) else real
+
+
+def _local(host: str) -> str:
+    return _address('OCTAVO_TEST_ZOTERO_LOCAL', f'http://{host}:{PORT}')
+
+
 def _wsl_host_ip() -> str | None:
     """WSL2 から見た Windows 側の IP。"""
     if 'microsoft' not in platform.uname().release.lower():
@@ -157,7 +169,7 @@ def alive() -> str | None:
     """Zotero が応答するホストを返す。"""
     for h in hosts():
         try:
-            _get(f'http://{h}:{PORT}/connector/ping', timeout=4, retries=0)
+            _get(f'{_local(h)}/connector/ping', timeout=4, retries=0)
             return h
         except (urllib.error.URLError, OSError):
             continue
@@ -171,15 +183,15 @@ def bbt_urls(host: str, kind: str, name: str, fmt: str, key: str = '') -> list:
     （名前に / を含むコレクションも、キーなら1つに決まる）。"""
     out = []
     for q in [urllib.parse.quote(name)] + ([urllib.parse.quote(key)] if key else []):
-        out += [f'http://{host}:{PORT}/better-bibtex/export/{kind}?/1/{q}.{fmt}',
-                f'http://{host}:{PORT}/better-bibtex/{kind}?/1/{q}.{fmt}',
-                f'http://{host}:{PORT}/better-bibtex/export/{kind}?/0/{q}.{fmt}']
+        out += [f'{_local(host)}/better-bibtex/export/{kind}?/1/{q}.{fmt}',
+                f'{_local(host)}/better-bibtex/{kind}?/1/{q}.{fmt}',
+                f'{_local(host)}/better-bibtex/export/{kind}?/0/{q}.{fmt}']
     return out
 
 
 def bbt_available(host: str) -> bool:
     try:
-        _get(f'http://{host}:{PORT}/better-bibtex/cayw?probe=probe', timeout=5, retries=0)
+        _get(f'{_local(host)}/better-bibtex/cayw?probe=probe', timeout=5, retries=0)
         return True
     except (urllib.error.URLError, OSError):
         return False
@@ -190,7 +202,7 @@ def bbt_available(host: str) -> bool:
 def api_collections(host: str) -> list:
     out, start = [], 0
     while True:
-        chunk = json.loads(_get(f'http://{host}:{PORT}/api/users/0/collections?limit=100&start={start}'))
+        chunk = json.loads(_get(f'{_local(host)}/api/users/0/collections?limit=100&start={start}'))
         out += chunk
         if len(chunk) < 100:
             return out
@@ -288,7 +300,7 @@ def _pinned(item: dict, fmt: str) -> tuple:
 
 def _local_bib(host: str, path: str, fmt: str) -> str:
     """ローカル API の文献（添付・メモを除いた、いちばん上の文献）を、件数の見出しを見て最後まで。"""
-    base = f'http://{host}:{PORT}/api/users/0{path}'
+    base = f'{_local(host)}/api/users/0{path}'
     out, start = [], 0
     while True:
         text, headers = _get_full(f'{base}?format=json&include=data,{fmt}&limit=100&start={start}')
@@ -316,6 +328,10 @@ def api_library_bib(host: str, fmt: str = 'biblatex') -> str:
 # ---------------------------------------------------------------- ウェブ API
 
 WEB = 'https://api.zotero.org'
+
+
+def _web() -> str:
+    return _address('OCTAVO_TEST_ZOTERO_WEB', WEB)
 
 
 def credentials_path() -> Path:
@@ -366,7 +382,7 @@ def save_credentials(key: str, uid: str) -> Path:
 
 def _web_get(path: str, params: dict) -> tuple:
     key, uid = credentials()
-    url = f'{WEB}/users/{uid}{path}?' + urllib.parse.urlencode(params)
+    url = f'{_web()}/users/{uid}{path}?' + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={'User-Agent': f'octavo/{__version__}',
                                                'Zotero-API-Key': key, 'Zotero-API-Version': '3'})
     try:
@@ -434,7 +450,7 @@ def _web_send(method: str, path: str, data, version=None) -> str:
         headers['Content-Type'] = 'application/json'
     if version is not None:
         headers['If-Unmodified-Since-Version'] = str(version)
-    req = urllib.request.Request(f'{WEB}/users/{uid}{path}', data=body, method=method, headers=headers)
+    req = urllib.request.Request(f'{_web()}/users/{uid}{path}', data=body, method=method, headers=headers)
     try:
         return _open(req, TIMEOUT)[0]
     except urllib.error.HTTPError as e:

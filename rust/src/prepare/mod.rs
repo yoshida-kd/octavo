@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 /// What `octavo prepare --probe` prints: the version of the requests `octavo prepare`, `octavo
 /// deck` and `octavo slide-cuts` read (`octavo/prepare.py::PROBE`; change both together).
-pub const PROBE: &str = "octavo prepare 1";
+pub const PROBE: &str = "octavo prepare 2";
 
 /// A request for `octavo <name>` answered in a process already running (the preview's
 /// `octavo typst-server`, `{"run": name, "request": …}`): the same answer as on stdin.
@@ -73,6 +73,7 @@ pub mod md;
 pub mod cases;
 pub mod crossref;
 pub mod deck;
+pub mod pdfpc;
 pub mod preprocess;
 pub mod theorems;
 pub mod values;

@@ -716,6 +716,7 @@ Acknowledgements: this research was funded by ...
 
 `::: notes` は話すことのメモ。スライドには出ず、**台本**だけに出る（`outputs:` に `script` を
 足すか、プレビューの3列目に選ぶ）。台本は、投影するとおりのスライドを縮め、その下にメモを付けたもの。
+メモはスライドの PDF の隣にも、発表用の画面 pdfpc の形式で書かれる（`build/slides/<name>.pdfpc`）。
 
 **配るためのスライド。**`outputs:` に `slides-handout` を足すと、同じスライドがもう1つできる。
 `.screen-only` を付けたものは投影するスライドだけに、`.no-screen` を付けたものは配るスライド

@@ -1701,7 +1701,10 @@ mod tests {
 
             central.extend_from_slice(&[0x50, 0x4b, 0x01, 0x02, 20, 0, 20, 0, 0, 0]);
             central.extend_from_slice(&method.to_le_bytes());
-            central.extend_from_slice(&[0; 8]);
+            let mut crc = flate2::Crc::new();
+            crc.update(plain);
+            central.extend_from_slice(&[0; 4]);
+            central.extend_from_slice(&crc.sum().to_le_bytes());
             central.extend_from_slice(&(compressed.len() as u32).to_le_bytes());
             central.extend_from_slice(&(plain.len() as u32).to_le_bytes());
             central.extend_from_slice(&(name.len() as u16).to_le_bytes());

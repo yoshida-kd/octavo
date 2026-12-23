@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -24,6 +25,7 @@ from . import csl as cslmod
 from . import md as mdlib
 from . import mdconvert
 from . import pandocrun
+from . import pdfpc
 from . import prepare as prepmod
 from . import theorems
 from . import typstexec
@@ -200,6 +202,7 @@ def python_preprocess(cfg, doc, backend, ctx: Ctx, raw: str) -> tuple:
         body = mdlib.strip_title_block(body)
 
     body = select_marked(cfg, doc, backend, ctx, body)
+    said = pdfpc.raw_notes(body, ctx.keep_classes) if backend.writes_pdfpc else []
     body = mdlib.filter_divs(body, ctx.keep_classes,
                              keep_notes=backend.keeps_notes,
                              report=ctx.report,
@@ -223,6 +226,10 @@ def python_preprocess(cfg, doc, backend, ctx: Ctx, raw: str) -> tuple:
     if doc.profile in ('paper', 'handout') and backend.tidy_headings:
         body = mdlib.tidy_headings(body)
     body, known = apply_crossrefs(body, doc, backend, ctx)
+    if said:
+        lang, kinds = cfg['poscite_lang'] or ctx.lang, xref.kinds_of(ctx.envs)
+        names = pdfpc.cite_names(ctx.entries, mdlib.cited_keys('\n\n'.join(said), kinds), lang)
+        ctx.speaker_notes = [pdfpc.readable(n, known, names, ctx.lang, kinds) for n in said]
     if abstract:
         abstract = xref.replace_references(
             abstract, known, lambda it, short: backend.fmt_ref(it, short, ctx), ctx.report,
@@ -922,6 +929,14 @@ def _after_typeset(cfg, doc, backend, ctx, res, out_path, appendix, bib_mode, ci
     out_dir = ctx.out_dir
     compiled = final if final is not None else res.compiled
     backend.after_compile(ctx, out_path)       # res.report は ctx.report と同じもの
+    if backend.writes_pdfpc and compiled:
+        # プレビューでは画面の更新のあとに回す: ページを引くと組み直すので、先にすると「変わった」
+        # ことが分からなくなり、分けたスライドが画面に出ない
+        last = getattr(COMPILER, 'last', None)
+        if last is None:
+            write_pdfpc(backend, ctx, out_path)
+        else:
+            last.append(lambda: write_pdfpc(backend, ctx, out_path))
     if backend.makes_reference_sheet and bib_mode in ('sheet', 'both') and cites \
             and use_citeproc:
         sheet = reference_sheet(cfg, doc, ctx, out_path, sheet_keys, mdlib.nocite_block(raw),
@@ -944,6 +959,27 @@ def _after_typeset(cfg, doc, backend, ctx, res, out_path, appendix, bib_mode, ci
                                   else f'{doc.name}.pdf')
         shutil.copyfile(compiled, named)
         res.outputs.append(named)
+
+
+def write_pdfpc(backend, ctx: Ctx, typ: Path) -> None:
+    """デッキの PDF の隣に、発表者のメモ（pdfpc.py）。ページは組み上がった形から引く。"""
+    marks = []
+    if any(ctx.speaker_notes):
+        from . import extract
+        root = backend.root_arg(ctx)
+        got = extract.resident_marks(typ, root, ['octavo-note-at'])
+        if got is not None:
+            marks = [(m['value'], m['page']) for m in got.get('octavo-note-at') or []]
+        else:
+            expr = 'query(<octavo-note-at>).map(it => (it.value, it.location().page()))'
+            try:
+                marks = json.loads(extract._run(['typst', 'eval', expr, '--in', typ.name,
+                                                 '--root', root], typ.parent) or '[]')
+            except (extract.ExtractError, ValueError):       # 古い typst（eval がない）など
+                return
+    line = pdfpc.write(typ.with_suffix('.pdf'), ctx.speaker_notes, marks, shown=ctx.cfg.rel)
+    if line:
+        ctx.say(line)
 
 
 def compile_failure(output: str, limit: int = 25) -> str:
@@ -1051,12 +1087,16 @@ def clear_old_sessions(cfg, doc, tgt: str, built: list) -> list:
     gone = []
     for f in sorted(out_dir.iterdir()):
         stem = f.name.split('.')[0]          # 台本のページの対応は <名前>.notes.json
-        if f.suffix not in ('.typ', '.pdf', '.tex', '.json') or not stem.startswith(doc.name + '-'):
+        if f.suffix not in ('.typ', '.pdf', '.tex', '.json', '.pdfpc') or not stem.startswith(doc.name + '-'):
             continue
         if stem.endswith('-references') and stem[:-len('-references')] in keep:
             continue                        # そのデッキの参考文献の別紙
         if stem in (keep_json if f.suffix == '.json' else keep) or stem in others or any(stem.startswith(o + '-') for o in others
                                                  if len(o) > len(doc.name)):
+            continue
+        if f.suffix == '.pdfpc':             # 発表者のメモ。あとから変えられたものは残す
+            if pdfpc.remove(f):
+                gone.append(f.name)
             continue
         try:
             f.unlink()

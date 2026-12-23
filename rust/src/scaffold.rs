@@ -482,7 +482,7 @@ fn py_ljust(s: &str, width: usize) -> String {
     }
 }
 
-fn py_repr_str(s: &str) -> String {
+pub(crate) fn py_repr_str(s: &str) -> String {
     let quote = if s.contains('\'') && !s.contains('"') {
         '"'
     } else {

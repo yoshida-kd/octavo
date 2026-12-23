@@ -406,18 +406,39 @@ pub fn py_json_dumps(v: &Value) -> String {
     out
 }
 
-/// Like `py_json_dumps`, matching Python's `json.dumps(val, ensure_ascii=False, indent=1)`.
-pub(crate) fn py_json_dumps_indent(v: &Value) -> String {
-    let mut out = String::new();
-    write_py_json_indent(&mut out, v, 0);
+/// JSON as `json.dumps` writes it by default: what is not ASCII as `\uXXXX`.
+pub(crate) fn py_json_dumps_ascii(v: &Value) -> String {
+    let json = py_json_dumps(v);
+    let mut out = String::with_capacity(json.len());
+    for ch in json.chars() {
+        if ch.is_ascii() {
+            out.push(ch);
+        } else {
+            for unit in ch.encode_utf16(&mut [0; 2]) {
+                let _ = write!(out, "\\u{unit:04x}");
+            }
+        }
+    }
     out
 }
 
-fn write_py_json_indent(out: &mut String, v: &Value, depth: usize) {
+/// Like `py_json_dumps`, matching Python's `json.dumps(val, ensure_ascii=False, indent=1)`.
+pub(crate) fn py_json_dumps_indent(v: &Value) -> String {
+    py_json_dumps_indent_by(v, 1)
+}
+
+/// `json.dumps(val, ensure_ascii=False, indent=step)`.
+pub(crate) fn py_json_dumps_indent_by(v: &Value, step: usize) -> String {
+    let mut out = String::new();
+    write_py_json_indent(&mut out, v, 0, step);
+    out
+}
+
+fn write_py_json_indent(out: &mut String, v: &Value, depth: usize, step: usize) {
     match v {
         Value::Array(arr) if !arr.is_empty() => {
             out.push_str("[\n");
-            let child_depth = depth + 1;
+            let child_depth = depth + step;
             for (idx, item) in arr.iter().enumerate() {
                 if idx > 0 {
                     out.push_str(",\n");
@@ -425,7 +446,7 @@ fn write_py_json_indent(out: &mut String, v: &Value, depth: usize) {
                 for _ in 0..child_depth {
                     out.push(' ');
                 }
-                write_py_json_indent(out, item, child_depth);
+                write_py_json_indent(out, item, child_depth, step);
             }
             out.push('\n');
             for _ in 0..depth {
@@ -435,7 +456,7 @@ fn write_py_json_indent(out: &mut String, v: &Value, depth: usize) {
         }
         Value::Object(map) if !map.is_empty() => {
             out.push_str("{\n");
-            let child_depth = depth + 1;
+            let child_depth = depth + step;
             for (idx, (k, val)) in map.iter().enumerate() {
                 if idx > 0 {
                     out.push_str(",\n");
@@ -445,7 +466,7 @@ fn write_py_json_indent(out: &mut String, v: &Value, depth: usize) {
                 }
                 write_py_json_str(out, k);
                 out.push_str(": ");
-                write_py_json_indent(out, val, child_depth);
+                write_py_json_indent(out, val, child_depth, step);
             }
             out.push('\n');
             for _ in 0..depth {
@@ -519,1050 +540,15 @@ fn write_py_json_str(out: &mut String, s: &str) {
     out.push('"');
 }
 
-// ---------------------------------------------------------------- i18n (subset for JSON commands)
 
-const JA_MESSAGES: &[(&str, &str)] = &[
-    ("{id} is a dependent style -> fetching its parent {parent}", "{id} は従属スタイル -> 親の {parent} を取得する"),
-    ("Documents", "原稿全般"),
-    ("Citations", "引用"),
-    ("Writing", "書き方"),
-    ("AI", "AI"),
-    ("Zotero", "Zotero"),
-    ("[placeholder]", "[仮の値]"),
-    ("p value", "p 値"),
-    ("sample size", "標本サイズ"),
-    ("percentage", "パーセント"),
-    ("decimal in parentheses (a standard error?)", "括弧内の小数（標準誤差？）"),
-    ("decimal", "小数"),
-    ("{n} {n|place is|places are} still the template (replace {n|it|them} with your own content and delete the octavo:example {n|mark|marks})", "ひな型のままの箇所 {n} 件（自分の内容に置き換えて octavo:example の印ごと消す）"),
-    ("{n} nested list {n|item is|items are} out of line (line a nested item up with its parent's text: 2 spaces under \"- \", 3 under \"1. \")", "入れ子の箇条書きで字下げが揃っていないものが {n} 個ある（子の項目は親の本文の桁に揃える: 「- 」の下なら 2 字、「1. 」の下なら 3 字）"),
-    ("too shallow to nest (it becomes a separate list)", "字下げが足りず入れ子にならない（別の箇条書きになる）"),
-    ("a full-width space in the indent (not read as a list item; use half-width spaces)", "字下げに全角の空白がある（箇条書きにならない。半角の空白にする）"),
-    ("a different width from the rest of this file", "この原稿のほかの箇所と字下げの幅が違う"),
-    ("{n} ::: {n|block is|blocks are} written so that pandoc or octavo will not read {n|it|them} as meant", "::: の囲み {n} 個が、pandoc か octavo に思ったとおりに読まれない書き方になっている"),
-    ("not read as a block — put a blank line before the opening :::", "囲みとして読まれない — 開きの ::: の前に空行を入れる"),
-    ("shown in no output — did you mean .{name}?", "どの出力にも出ない — .{name} のことか"),
-    ("shown in no output — not a name octavo knows (pdf, slides, word, …)", "どの出力にも出ない — octavo の知らない名前（pdf・slides・word など）"),
-    ("{n} {n|line breaks|lines break} in the middle of a sentence (manuscripts are one sentence per line — octavo fmt joins them)", "文の途中で改行している行が {n} 行ある（原稿は1文1行。octavo fmt でつなげる）"),
-    ("… and {n} more", "… ほか {n} 行"),
-    ("found nothing that looks like a hand-typed result", "原稿に手入力された分析結果らしき数値は見つからなかった"),
-    ("{n} {n|looks like a hand-typed number|look like hand-typed numbers} (if {n|it is a result, move it|they are results, move them} to ov_value() in the .qmd)", "手入力された数値らしきもの {n} 件（分析結果なら .qmd の ov_value() に移す）"),
-    ("If it is a result:  add ov_value(\"name\", value) to the .qmd and write {{name}} in the text", "分析結果なら:  .qmd に ov_value(\"名前\", 値) を足し、本文を {{名前}} にする"),
-    ("If it is not:       add the string to lint_accepted in octavo.toml", "結果でないなら: octavo.toml の lint_accepted にその文字列を足す"),
-    ("the bibliography is unreadable or empty: {path}", "書誌が読めない、または空: {path}"),
-    ("{n} {n|entry|entries}", "{n} 件"),
-    ("{n} {n|citation|citations}", "引用 {n} 件"),
-    ("total (without duplicates): {n}", "合計（重複を除く）: {n} 件"),
-    ("[note]", "[注意]"),
-    ("{n} cited {n|paper was|papers were} checked by Priorwork only against the abstract or not at all — read {n|it|them} before leaning on {n|it|them}:", "引いている論文のうち {n} 件は、Priorwork が要旨でしか（または、まったく）確かめていない — 強く頼る前に読む:"),
-    ("{n} {n|paper is|papers are} not in the .bib yet: add {n|it|them} to Zotero, octavo bib pull, then octavo priorwork resolve", ".bib にまだ無い論文が {n} 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve"),
-    ("[fatal]", "[致命的]"),
-    ("{n} {n|key is|keys are} not in the .bib — {n|it typesets|they typeset} as ??", ".bib にないキー {n} 件 — 組版で ?? になる"),
-    ("did you mean: {key}", "もしかして: {key}"),
-    ("octavo bib tidy looks for them in Zotero and adds them to the main collection", "octavo bib tidy で Zotero から探し、メインのコレクションに追加できる"),
-    ("[careful]", "[要注意]"),
-    ("{n} {n|pair looks|pairs look} like the same reference twice", "同じ文献が二重に入っていそう {n} 組"),
-    ("[bib flaws]", "[書誌の不備]"),
-    ("{n} — fix {n|it|them} in Zotero and export again", "{n} 件 — Zotero 側で直してエクスポートし直す"),
-    ("[accepted]", "[許容済み]"),
-    ("{n} — listed in bib_accepted as not worth fixing", "{n} 件 — bib_accepted で直さないと決めたもの"),
-    ("[unused]", "[未使用]"),
-    ("{n} {n|is|are} in the .bib but never cited ({n|it does|they do} not reach the output)", ".bib にあって引いていないもの {n} 件（残っていても組版には出ない）"),
-    ("References cited:", "引用している文献:"),
-    ("nothing wrong", "問題なし"),
-    ("{n} to deal with", "要対応 {n} 件"),
-    (
-        "{files} {n|is|are} still the starter values octavo wrote.",
-        "{files} は octavo が置いた仮の値のまま。",
-    ),
-    (
-        "Building now would put fake numbers in the text -> octavo analysis run",
-        "このまま組むと本文に仮の数字が入る -> octavo analysis run",
-    ),
-    (
-        "{n} {n|value|values} in {path} ({files} {files|file|files})",
-        "{path} の値 {n} 個（{files} ファイル）",
-    ),
-    (
-        "in the text but with no value (left as they are):",
-        "本文にあるのに値がない（そのまま残る）:",
-    ),
-    (
-        "run the analysis with octavo analysis run, and check the spelling of the names",
-        "octavo analysis run で分析を実行する。名前の綴りも確かめる",
-    ),
-    ("values nothing uses:", "使っていない値:"),
-    ("every {{…}} in the text resolves", "本文の {{…}} はすべて解決できる"),
-    ("value files with no matching .qmd:", "対応する .qmd がない値のファイル:"),
-    (
-        "if you deleted or renamed the .qmd, delete this too (stale numbers keep reaching the text). If you wrote it by hand, leave it",
-        ".qmd を消した／名前を変えたなら、このファイルも消す（古い数値が本文に入り続ける）。手で置いたものならそのままでよい",
-    ),
-    ("PDF (built-in layout)", "PDF（組み込みの体裁）"),
-    ("Slides", "スライド"),
-    ("Submission limits", "投稿規定"),
-    ("Poster", "ポスター"),
-    ("Language of the documents", "文書の言語"),
-    ("Heading of the reference list", "参考文献一覧の見出し"),
-    ("Citation style (CSL)", "引用の書式（CSL）"),
-    ("Main Zotero collection (the .bib)", "メインの Zotero コレクション（.bib になる）"),
-    ("Linked Zotero collections (surveys)", "関連の Zotero コレクション（調査など）"),
-    (
-        "Let octavo bib tidy change the Zotero collection",
-        "octavo bib tidy に Zotero のコレクションの書き換えを許す",
-    ),
-    (
-        "AI address (OpenAI-compatible, e.g. http://localhost:11434/v1)",
-        "AI のアドレス（OpenAI 互換。例: http://localhost:11434/v1）",
-    ),
-    ("AI model", "AI のモデル"),
-    ("Writing rule packs (general first)", "文章のルールのパック（一般的なものから）"),
-    ("Writing rules turned off", "使わない文章のルール"),
-    ("What to make", "作るもの"),
-    ("Made of sessions (one deck each)", "回でできている（回ごとのスライド）"),
-    ("What goes on the slides", "スライドに出すもの"),
-    ("Appendix as a separate PDF", "付録を別の PDF にする"),
-    ("Appendix after the reference list", "付録を参考文献一覧の後ろに置く"),
-    ("Numbers of figures and tables", "図表・式の番号の振り方"),
-    ("References of the slides", "スライドの参考文献"),
-    ("Aspect ratio", "縦横比"),
-    ("Accent colour", "アクセントカラー"),
-    ("Section name in the top-left corner", "左上の節名"),
-    ("Divider slide for each section", "節ごとの区切りスライド"),
-    ("Heading numbers", "見出しの番号"),
-    (
-        "Heading level of one slide (# count; empty = from the manuscript)",
-        "1枚のスライドになる見出しの段（# の数。空なら原稿から決める）",
-    ),
-    (
-        "Headings deeper than a slide (subheading = inside it, slide = one each)",
-        "それより深い見出し（subheading = 1枚の中の小見出し、slide = それぞれ1枚）",
-    ),
-    (
-        "Japanese and English works in their own forms",
-        "日本語と英語の文献を別の形で組む",
-    ),
-    ("Form of Japanese works", "日本語の文献の形"),
-    ("Date format", "日付の書式"),
-    ("Number of the first section", "最初の節の番号"),
-    ("Table of contents", "目次"),
-    ("New page at", "改ページする位置"),
-    ("Body font", "本文の書体"),
-    ("Font size", "文字の大きさ"),
-    ("Paper size", "判型"),
-    ("What goes on the poster", "ポスターに出すもの"),
-    ("[poster]", "[ポスター]"),
-    ("{n} {n|cell|cells} in a {cols}×{rows} grid", "{cols}×{rows} の格子に {n} マス"),
-    (
-        "the CJK font in poster_font must be installed (check with: octavo doctor)",
-        "poster_font の日本語フォントが入っていること（octavo doctor で確認）",
-    ),
-    (
-        "the cell {name} overflows by about {mm} mm — shorten it, make the cell bigger (span=, rows=, poster_rows) or the text smaller",
-        "マス「{name}」が {mm} mm ほどはみ出している。短くするか、マスを大きくする（span=・rows=・poster_rows）か、文字を小さくする",
-    ),
-    (
-        "the cell {name} does not fit at {at} in the {cols}×{rows} grid (it is outside the grid or on top of another cell)",
-        "マス「{name}」を {cols}×{rows} の格子の {at} に置けない（格子の外か、ほかのマスと重なる）",
-    ),
-    (
-        "the cell {name} has no room left in the {cols}×{rows} grid — make the grid bigger (poster_grid) or join fewer cells",
-        "マス「{name}」が {cols}×{rows} の格子に入りきらない。格子を大きくする（poster_grid）か、結合を減らす",
-    ),
-    ("Orientation", "向き"),
-    ("Grid (columns x rows)", "マスの格子（列×行）"),
-    ("Word limit (text)", "語数の上限（本文）"),
-    ("Character limit (text)", "文字数の上限（本文）"),
-    ("Word limit (abstract)", "語数の上限（要旨）"),
-    ("Character limit (abstract)", "文字数の上限（要旨）"),
-    ("appendix", "付録"),
-    ("[values]", "[値]"),
-    ("[warning]", "[警告]"),
-    ("{file} is not a dictionary (ignored)", "{file} の中身が辞書でない（無視する）"),
-    (
-        "{name} is in both {first} and {second} ({second} wins)",
-        "{name} が {first} と {second} の両方にある（{second} を採る）",
-    ),
-    ("no year (shows as [n.d.])", "年がない（[n.d.] と出る）"),
-    ("no author", "著者がない"),
-    (
-        "organization name split into surname and given name",
-        "団体名が姓名に割れている",
-    ),
-    (
-        "Japanese name without a comma (the given name is read as the family name)",
-        "日本語の名前に読点がない（名が姓として読まれる）",
-    ),
-    ("no page range or DOI", "ページも DOI もない"),
-    ("no journal title", "掲載誌名がない"),
-    ("no publisher", "出版社がない"),
-    (
-        "key contains characters that break typesetting",
-        "キーに組版で壊れる文字が入っている",
-    ),
-    (
-        "contains Japanese but has no langid",
-        "日本語を含むのに langid がない",
-    ),
-    ("set Language to ja in Zotero", "Zotero の Language を ja に"),
-    (
-        "Turn octavo.config.py into octavo.toml",
-        "octavo.config.py を octavo.toml に書き換える",
-    ),
-    (
-        "Move the rules from CLAUDE.md to AGENTS.md",
-        "約束事を CLAUDE.md から AGENTS.md に移す",
-    ),
-    ("Move the manuscripts into docs/", "原稿を docs/ に移す"),
-    (
-        "Rewrite the older notation in the manuscripts",
-        "原稿の前からの書き方を今の書き方に書き換える",
-    ),
-    (
-        "Replace Octavo's sections of {file} with the current ones",
-        "{file} の Octavo の節を今の版に差し替える",
-    ),
-    (
-        "{file}: the {names} {n|section has|sections have} your own edits, so {n|it is|they are} not counted; octavo migrate --rules --dry-run shows what replacing {n|it|them} would change",
-        "{file}: {names} の節には手が入っているので数えない（差し替えると何が変わるかは octavo migrate --rules --dry-run で見られる）",
-    ),
-    ("Update the analysis helper", "分析のヘルパーを今の版にする"),
-    (
-        "{file}: an edited copy of the analysis helper, so it is left as it is",
-        "{file}: 分析のヘルパーに手を入れてあるので、そのままにする",
-    ),
-    // -- init / new / scaffold (`octavo/scaffold.py`, `octavo/cli.py`) --
-    ("(already there)", "（既にある）"),
-    ("made", "作った"),
-    ("left alone", "そのまま"),
-    (
-        "unknown part: {part} (one of {allowed})",
-        "不明な部品: {part}（{allowed} のどれか）",
-    ),
-    ("({section} section)", "（{section} の節）"),
-    ("appended", "書き足した"),
-    (
-        "Wrote a project skeleton in {path}:",
-        "{path} にひな型を作った:",
-    ),
-    ("Next:", "次にやること:"),
-    ("see whether the tools are there", "環境が足りているか見る"),
-    ("add a manuscript (as many as you like)", "原稿を足す（何本でも）"),
-    ("add an analysis (.qmd)", "分析（.qmd）を足す"),
-    (
-        "The working rules are in AGENTS.md; the manual is Octavo's guide.",
-        "作業の約束事は AGENTS.md に、使い方は Octavo の手引きにある。",
-    ),
-    (
-        "the analysis environment (.venv and renv)",
-        "分析の環境（.venv と renv）",
-    ),
-    (
-        "(put the raw data in data/raw/ and say where it came from in data/raw/README.md)",
-        "（data/raw/ に原データを置き、data/raw/README.md に出所を書く）",
-    ),
-    (
-        "typeset the example (fake data — for looking only)",
-        "見本を組む（仮のデータ。眺めるためのもの）",
-    ),
-    ("typeset it through to PDF", "PDF まで組む"),
-    ("name", "名前"),
-    ("(for Python analyses)", "（Python の分析用）"),
-    (
-        "{path} (and .pdf — placeholders)",
-        "{path}（と .pdf。仮の図）",
-    ),
-    ("(example entries)", "（見本の書誌）"),
-    (
-        "{path} is already there (a figure from the analysis?) — drawing {name}.typ would overwrite it. Pick another name",
-        "{path} がもうある（分析が書いた図？）。{name}.typ を組むと上書きしてしまうので、別の名前にする",
-    ),
-    ("draws it into {files}", "{files} に組まれる"),
-    (
-        "in a paper (from slides or lecture notes: ../{folder}/)",
-        "論文の原稿に書く（スライド・講義ノートからは ../{folder}/）",
-    ),
-    (
-        "{path} is already there (a table from the analysis?) — making {name}.csv would overwrite it. Pick another name",
-        "{path} がもうある（分析が書いた表？）。{name}.csv を作ると上書きしてしまうので、別の名前にする",
-    ),
-    (
-        "fill it in (in VS Code, the Edit as a Table button; Excel works too)",
-        "中身を書く（VS Code では「表として編集」ボタン。Excel でもよい）",
-    ),
-    (
-        "the caption line in the manuscript places it",
-        "原稿のこの表題の行が、表を置く",
-    ),
-    ("makes {files}", "{files} が作られる"),
-    (
-        "which sections the two manuscripts still differ in",
-        "2つの原稿でまだ違う節",
-    ),
-    (
-        "typeset this language through to PDF",
-        "この言語の版を PDF まで組む",
-    ),
-    (
-        "unknown kind: {kind} (one of {allowed})",
-        "不明な種類: {kind}（{allowed}）",
-    ),
-    (
-        "that name will not do: {name} (no spaces, no / or \\, and it cannot start with a dot)",
-        "この名前は使えない: {name}（空白・/・\\ を含まず、. で始まらない名前にする）",
-    ),
-    (
-        "unknown engine: {engine} (one of {allowed})",
-        "不明なエンジン: {engine}（{allowed} のどれか）",
-    ),
-    (
-        "--appendix and --tex are for papers only",
-        "--appendix と --tex は論文（paper）にだけ使える",
-    ),
-    (
-        "a {kind} needs the docs/ layout: run octavo migrate --docs first, or add [documents.docs] src = \"docs/*/\" to octavo.toml",
-        "{kind} は docs/ の置き方でしか作れない。先に octavo migrate --docs を実行するか、octavo.toml に [documents.docs] src = \"docs/*/\" を足す",
-    ),
-    ("run it", "実行する"),
-    ("see the values it wrote", "書いた値を見る"),
-    (
-        "octavo build <name> could not tell them apart — pick another",
-        "octavo build <名前> で区別できなくなるので、別の名前にすること",
-    ),
-    (
-        "documents in octavo.toml is not picking up {glob} — check it",
-        "octavo.toml の documents が {glob} に一致していない。documents を確認する",
-    ),
-    (
-        "a document called {name} already exists ({path})",
-        "同じ名前の文書が既にある: {name}（{path}）",
-    ),
-    ("the A4 handout, through to PDF", "A4 プリントを PDF まで"),
-    (
-        "the slides, one PDF per session",
-        "スライドを回ごとに PDF まで",
-    ),
-    ("just one session", "1回分だけ"),
-    ("the slides, through to PDF", "スライドを PDF まで"),
-    ("the poster, through to PDF", "ポスターを PDF まで"),
-    ("note", "注意"),
-    (
-        "typeset main.typ through to PDF",
-        "main.typ を組んで PDF まで",
-    ),
-    (
-        "a Word file for your coauthors",
-        "共著者に渡す Word ファイル",
-    ),
-    (
-        "add main.tex, to typeset with LaTeX",
-        "LaTeX で組むなら main.tex を足す",
-    ),
-    ("add an appendix later", "付録を後から足す"),
-    // audit / writing / dataset / analysis messages
-    ("  ok  ", "  ok  "),
-    (" note ", " 注意 "),
-    ("fatal ", "致命的 "),
-    ("body word count", "本文の語数"),
-    (" words", "語"),
-    ("body character count", "本文の文字数"),
-    (" characters", "字"),
-    ("abstract word count", "要旨の語数"),
-    ("abstract character count", "要旨の文字数"),
-    ("{doc}: {what}", "{doc} の{what}"),
-    ("manuscript", "原稿"),
-    ("none found", "見つからない"),
-    ("add one with octavo new paper|slides|lecture <name>, or check documents in octavo.toml", "octavo new paper|slides|lecture <名前> で足すか、octavo.toml の documents を確かめる"),
-    ("none — the .qmd files are the work (each one's output is beside it)", "なし（.qmd そのものが成果物。出力はそれぞれの隣にある）"),
-    ("where manuscripts live", "原稿の置き場所"),
-    ("{n} {n|manuscript is|manuscripts are} in the older places ({files}); octavo migrate --docs moves them into docs/<name>/", "{n} 本が前からの置き場所にある（{files}）。octavo migrate --docs で docs/<名前>/ に移せる"),
-    ("{n} {n|problem|problems} in the packs (octavo writing --check)", "パックに問題が {n} 件（octavo writing --check）"),
-    ("writing rules", "文章のルール"),
-    ("{n} {n|pack|packs}: {names}", "パック {n} 個: {names}"),
-    ("places to reread", "読み直す所"),
-    ("{doc}: {n} {n|line matches|lines match} a Flag of the writing rules (octavo revise {doc})", "{doc}: 文章のルールの Flag に当たる行が {n} 件（octavo revise {doc}）"),
-    ("analysis freshness", "分析が最新か"),
-    ("{stale} of {n} {stale|is|are} stale", "{n} 本中 {stale} 本が古い"),
-    ("{n|the one is|all # are} up to date", "すべて最新"),
-    ("analysis inputs", "分析の入力"),
-    ("{n} of the deps {n|matches|match} no file", "deps のうち {n} 件が、どのファイルにも当たりません"),
-    ("every one of the deps matches a file", "deps はすべてファイルに当たっています"),
-    ("check the spelling, or run the analysis that makes the file", "綴りを確かめるか、そのファイルを作る分析を実行してください"),
-    ("value files", "値のファイル"),
-    ("{n} with no matching .qmd", "対応する .qmd がないもの {n} 件"),
-    ("every one matches a .qmd", "全部が .qmd に対応している"),
-    ("if you deleted or renamed a .qmd, delete its .json too", ".qmd を消した／改名したなら、この .json も消す"),
-    ("{{…}} in the text", "本文の {{…}}"),
-    ("{n} unresolved", "未解決 {n} 件"),
-    ("{n|the one resolves|all # resolve}", "{n} 個すべて解決できる"),
-    ("octavo analysis run, or check the spelling of the name", "octavo analysis run、または名前の綴りを確かめる"),
-    ("placeholder values", "仮の値"),
-    ("the analysis has never run: {files} {n|is|are} the starter values octavo wrote", "分析を1度も実行していない: {files} は octavo が置いた仮の値"),
-    ("these are real values", "本物の値が入っている"),
-    ("no values yet (the analysis writes them)", "まだ値がない（分析が書く）"),
-    ("run the analysis with octavo analysis run — as it is, the numbers that get typeset are fake", "octavo analysis run で分析を実行する（いまのままでは仮の数字が組まれる）"),
-    ("citation keys", "引用キー"),
-    ("{n} {n|key is|keys are} not in the .bib", ".bib にないキー {n} 件"),
-    ("{n|the one is|all # are} in the .bib", "{n} 件すべて .bib にある"),
-    ("bib contents", "書誌の内容"),
-    ("{n} to look at", "要注意 {n} 件"),
-    (" / {n} duplicate {n|pair|pairs}", "／重複 {n} 組"),
-    ("octavo checkbib (what you decide not to fix goes in bib_accepted)", "octavo checkbib（直さないと決めたものは bib_accepted へ）"),
-    ("figure files", "図のファイル"),
-    ("{n} missing", "不足 {n} 件"),
-    ("every figure the text uses is there", "本文が貼っている図は揃っている"),
-    ("octavo analysis run (or octavo build, for a figure drawn in Typst)", "octavo analysis run（Typst で描いた図なら octavo build）"),
-    ("figures drawn in Typst", "Typst で描いた図"),
-    ("{n} not drawn since {n|its .typ|their .typ} changed", "{n} 個が、.typ を直したあと組まれていない"),
-    ("octavo build draws them", "octavo build で組まれる"),
-    ("table files", "表のファイル"),
-    ("every table the text uses is there", "本文が使う表はすべてある"),
-    ("octavo analysis run (or octavo build, for a table made by hand)", "octavo analysis run（手で作る表は octavo build）"),
-    ("tables made by hand", "手で作った表"),
-    ("{n} also made by the analysis", "{n} 個は分析も同じ名前で作っている"),
-    ("{n} not made since {n|its .csv|their .csv} changed", ".csv を直したあと作られていないものが {n} 個"),
-    ("rename the .csv or the ov_table() name", ".csv か ov_table() の名前を変える"),
-    ("octavo build makes them", "octavo build で作られる"),
-    ("cross-references", "相互参照"),
-    ("{n} {n|reference points|references point} at no label", "{n} か所の参照の先にラベルがない"),
-    ("{n} {n|label is|labels are} used twice", "{n} 個のラベルが2回使われている"),
-    ("every @fig- / @tbl- / @eq- / @sec- has its label", "@fig- / @tbl- / @eq- / @sec- の参照先はすべてある"),
-    ("write the label on the figure, table, equation or heading: {example}", "図・表・式・見出しにラベルを付ける: {example}"),
-    ("unused labels", "使われていないラベル"),
-    ("{n} {n|figure, table or equation is|figures, tables or equations are} never referred to", "{n} 個の図・表・式がどこからも参照されていない"),
-    ("every labelled figure, table and equation is referred to", "ラベルを付けた図・表・式はどれも参照されている"),
-    ("refer to it with @label, or drop the label", "@ラベル で参照するか、ラベルを外す"),
-    ("placeholder figures and tables", "仮の図・表"),
-    ("{n} {n|is still a placeholder|are still the placeholders} octavo wrote", "{n} 件が、octavo が置いた仮の図のまま"),
-    ("no placeholders left", "仮の図は残っていない"),
-    ("octavo analysis run (ov_figure() / ov_table() in the .qmd rewrite them)", "octavo analysis run（.qmd の ov_figure() / ov_table() が書き直す）"),
-    ("template leftovers", "ひな型の残り"),
-    ("{n} octavo:example {n|mark|marks}", "octavo:example の印が {n} 箇所"),
-    ("no marks left", "印は残っていない"),
-    ("replace them with your own content, comment mark and all", "自分の内容に置き換えて、印のコメントごと消す"),
-    ("questions for the author", "著者への問い"),
-    ("{n} <!-- ask: --> {n|comment|comments} left", "<!-- ask: --> が {n} 件残っている"),
-    ("answer each one (write the sentence, or tell the assistant), then delete the comment", "それぞれに答え（文を書くか、AI に伝える）、コメントを消す"),
-    ("::: blocks", "::: の囲み"),
-    ("{n} {n|is|are} not read as meant", "{n} 個が思ったとおりに読まれない"),
-    ("every ::: block is read as a block", "::: の囲みはすべて囲みとして読まれる"),
-    ("hand-typed numbers", "手入力の数値"),
-    ("{n} found", "{n} 件"),
-    ("octavo lint (what is not a result: [40%]{.no-lint} in the text, or lint_accepted)", "octavo lint（結果でないものは本文で [40%]{.no-lint} とするか、lint_accepted へ）"),
-    ("length", "分量"),
-    ("{n} {n|is|are} over the limit", "{n} 件が規定を超えている"),
-    ("within the limits", "規定の範囲に収まっている"),
-    ("{label}: {got}{unit} (limit {limit}{unit}, over by {excess}{unit})", "{label}: {got}{unit}（上限 {limit}{unit}、超過 {excess}{unit}）"),
-    ("cut it down, or check the journal rules", "削るか、雑誌の規定を確かめる"),
-    ("data fingerprints", "データのハッシュ値"),
-    ("nothing recorded ({n} {n|file|files} under data/)", "記録がない（data/ に {n} 件）"),
-    ("{n} {n|differs|differ} from the record", "記録と違う {n} 件"),
-    ("matches the record from {when} ({n} {n|file|files})", "{when} の記録と一致（{n} 件）"),
-    ("octavo data hash to record / status to check", "octavo data hash で記録する / status で確かめる"),
-    ("self-citations", "自己引用"),
-    ("{n} {n|candidate|candidates}", "候補 {n} 件"),
-    ("for blind review, decide whether to mask them as Author (year) — it depends on the journal", "匿名審査なら Author (年) に伏せるか判断する（雑誌の規定による）"),
-    ("environment record", "環境の記録"),
-    ("no _session in the value files", "値のファイルに _session がない"),
-    ("running the analysis once records it (for the replication package)", "分析を1度実行すると記録される（再現用パッケージ用）"),
-    ("…and {n} more (--verbose for all of them)", "…ほか {n} 件（--verbose で全部）"),
-    ("{n} fatal. Typesetting this would be wrong", "致命的 {n} 件。このままでは組んでも間違う"),
-    ("nothing fatal ({n} to look at)", "致命的な問題はない（注意 {n} 件）"),
-    ("All clear. Ready to submit", "問題なし。投稿できる"),
-    ("contents differ", "内容が異なる"),
-    ("recorded but gone", "記録にあるがない"),
-    ("not recorded", "記録にない"),
-    ("{dep}: no input of that name is declared (inputs in octavo.toml)", "{dep}: その名前の入力は宣言されていません（octavo.toml の inputs）"),
-    ("{dep}: the folder of input {name} is not there (set {env}, or fix inputs in octavo.toml)", "{dep}: 入力 {name} のフォルダーがありません（{env} を設定するか、octavo.toml の inputs を直す）"),
-    ("{dep}: matches no file", "{dep}: どのファイルにも当たりません"),
-    ("loose files", "パックに入れていないファイル"),
-    ("unknown Stage {value} (stages: {names})", "知らない Stage {value}（使えるもの: {names}）"),
-    ("unknown Scope {value} (scopes: {names})", "知らない Scope {value}（使えるもの: {names}）"),
-    ("Count should read \"<pattern> per paragraph > N\" (sentence, paragraph or section): {value}", "Count は「<正規表現> per paragraph > N」の形で書く（sentence・paragraph・section）: {value}"),
-    ("Id {id} is used twice in this file", "Id {id} がこのファイルで二度使われている"),
-    ("no writing pack called {name} (packs: {names})", "文章のルールのパック {name} がない（パック: {names}）"),
-    ("(none)", "（なし）"),
-    ("{pack}: extends {name}, but there is no pack called {name} (packs: {names})", "{pack}: extends に {name} とあるが、そのパックがない（パック: {names}）"),
-    ("{file}: unknown section {name} (sections: {names})", "{file}: 不明な節 {name}（節: {names}）"),
-    ("unknown section {name} (sections: {names})", "不明な節 {name}（節: {names}）"),
-    ("writing_off names nothing: {id}", "writing_off に当たる項目がない: {id}"),
-    ("{id}: Replaces {target}, but there is no such entry", "{id}: Replaces に {target} とあるが、そういう項目はない"),
-    ("{file}: the Flag under \"{title}\" is not a regular expression ({pattern}: {why})", "{file}: 「{title}」の Flag が正規表現になっていない（{pattern}: {why}）"),
-    ("{file}: the Count under \"{title}\" is not a regular expression ({pattern}: {why})", "{file}: 「{title}」の Count が正規表現ではない（{pattern}: {why}）"),
-    ("Replaces {target}, but there is no such entry", "Replaces に {target} とあるが、そういう項目はない"),
-    ("the Flag {pattern} is not a regular expression ({why})", "Flag の {pattern} は正規表現ではない（{why}）"),
-    ("the Count {pattern} is not a regular expression ({why})", "Count の {pattern} は正規表現ではない（{why}）"),
-    ("Stage: lookup needs a Flag: the entry is read only when its Flag matches the text", "Stage: lookup には Flag が要る（Flag が本文に当たったときだけ読まれるので）"),
-    ("the Flag misses the Bad example: {text}", "Flag が悪い例に当たらない: {text}"),
-    ("the Flag matches the Good example: {text}", "Flag が良い例に当たる: {text}"),
-    (
-        "fetching the fonts the layouts use ({names}); only this once",
-        "レイアウトが使うフォント（{names}）を取得しています（初回だけです）",
-    ),
-    (
-        "the fonts {names} could not be fetched ({why}); a fallback font is used, so the pages may break differently",
-        "フォント {names} を取得できませんでした（{why}）。代わりのフォントで組むので、頁の区切りが変わることがあります",
-    ),
-    ("no answer", "応答なし"),
-    // -- build / prepare / preview report lines (`octavo/build.py`, `octavo/backends/`) --
-    ("[abstract]", "[要旨]"),
-    ("[anonymous]", "[匿名]"),
-    ("[appendix]", "[付録]"),
-    ("[assets]", "[素材]"),
-    ("[bib]", "[書誌]"),
-    ("[CJK]", "[日本語]"),
-    ("[conditional]", "[条件付き]"),
-    ("[crossref]", "[相互参照]"),
-    ("[figure]", "[図]"),
-    ("[layout]", "[体裁]"),
-    ("[length]", "[分量]"),
-    ("[script]", "[台本]"),
-    ("[select]", "[抜き出し]"),
-    ("[settings]", "[設定]"),
-    ("[slides]", "[スライド]"),
-    ("[split]", "[分割]"),
-    ("[stopped]", "[中止]"),
-    ("[table]", "[表]"),
-    ("[typeset]", "[組版]"),
-    ("[wrote]", "[書いた]"),
-    ("cannot read {file}: {why}", "{file} を読めない: {why}"),
-    (
-        "{path} is missing (octavo analysis run, or write {csv} and octavo build)",
-        "{path} がない（octavo analysis run か、{csv} を書いて octavo build）",
-    ),
-    (
-        "\\poscite{{{key}}}: no such key in the .bib",
-        "\\poscite{{{key}}}: .bib にキーがない",
-    ),
-    (
-        "only the parts marked .{mark} ({key}: marked)",
-        ".{mark} の印の所だけ（{key}: marked）",
-    ),
-    ("the label {label} is used twice", "ラベル {label} が2回使われている"),
-    (
-        "line {n}: ::: {.figure-note} is not right after a figure or table, so it is set as a plain paragraph",
-        "{n} 行目: ::: {.figure-note} が図表のすぐ後にないので、ふつうの段落として組む",
-    ),
-    (
-        "{file} has no session {part} (the `#` heading is gone, or its {#id} changed)",
-        "{file} に「{part}」の回がない（`#` 見出しが消えたか、{#id} が変わった）",
-    ),
-    ("building only session {part} of {file}", "{file} の {part} 回だけを組む"),
-    (
-        "dropped {n} {n|block that does|blocks that do} not belong in this output",
-        "用途に合わないブロック {n} 個を落とした",
-    ),
-    (
-        "not in the .bib, shown as \"key?\" (the PDF is made anyway; octavo check cites lists them): {keys}",
-        ".bib に無い文献は「キー?」と出した（PDF は作った。octavo check cites が一覧にする）: {keys}",
-    ),
-    (
-        "{n} {n|note|notes} under the slides of {deck}",
-        "{deck} のスライドの下にノート {n} 個",
-    ),
-    (
-        "no such {n|label|labels}: {names} (written as ??)",
-        "存在しないラベル: {names}（?? と書いた）",
-    ),
-    ("substituted {n}", "{n} 個を差し込んだ"),
-    (
-        "{name} is not in {dir}/ (left as it is)",
-        "{name} が {dir}/ にない（そのまま残した）",
-    ),
-    (
-        "nothing to restate for {names} (no block with that label)",
-        "{names} は再掲できない（そのラベルのブロックがない）",
-    ),
-    (
-        "no {file} beside the manuscript — add it with: {cmd}",
-        "原稿の隣に {file} がない。足すなら: {cmd}",
-    ),
-    ("OK", "OK"),
-    ("MISSING", "欠落"),
-    (
-        "{n} missing — typesetting will fail as it is",
-        "{n} 件足りない — このまま組版すると失敗する",
-    ),
-    (
-        "unresolved {ref} — not reachable from the output ({dir}/)",
-        "{ref} が見つからない — 出力（{dir}/）から辿れない",
-    ),
-    (
-        "{n} {n|reference points|references point} nowhere — typesetting will fail as it is",
-        "指し先を解決できない参照 {n} 件 — このまま組版すると落ちる",
-    ),
-    (
-        "{lines} {lines|line|lines} of text / {files} table {files|file|files} — {hint}",
-        "本文 {lines} 行 / 表 {files} ファイル — {hint}",
-    ),
-    (
-        "main.typ must set a CJK font (check it is installed with: octavo doctor)",
-        "main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）",
-    ),
-    (
-        "the CJK font in slides_font must be installed (check with: octavo doctor)",
-        "slides_font の日本語フォントが入っていること（octavo doctor で確認）",
-    ),
-    (
-        "{n} {n|slide|slides} (title and section slides not counted)",
-        "{n} 枚（タイトルスライドと節の区切りを除く）",
-    ),
-    ("no manuscript at {path}", "原稿がない: {path}"),
-    ("from the manuscript: {settings}", "原稿の冒頭から: {settings}"),
-    (
-        "{wrote} is not a setting and is ignored — did you mean {key}?",
-        "{wrote} という設定は無いので効かない — {key} のことか",
-    ),
-    (
-        "building with anything identifying hidden (::: {.no-anonymous} blocks and the title-block metadata)",
-        "著者が分かる箇所を伏せて組む（::: {.no-anonymous} で囲んだ部分と、タイトル部分のメタデータ）",
-    ),
-    (
-        "{file} is still the starter values octavo wrote. The numbers in the text are fake (octavo analysis run makes them real)",
-        "{file} は octavo が置いた仮の値のまま。本文の数字は仮のもの（octavo analysis run で本物にする）",
-    ),
-    (
-        "--no-citations: leaving citations unresolved (for a draft)",
-        "--no-citations: 引用を解決しない（下書き用）",
-    ),
-    (
-        "pandoc's default (chicago-author-date)",
-        "pandoc 既定 (chicago-author-date)",
-    ),
-    ("(no bibliography list)", "（一覧は出さない）"),
-    (
-        "words (without/with tables): {excl} / {incl}   characters (without spaces): {chars}",
-        "語数（表除く/含む）: {excl} / {incl}　文字数（空白等除く）: {chars}",
-    ),
-    (
-        "the CSL style {id} is not in the local cache.",
-        "CSL スタイル {id} がローカルにない。",
-    ),
-    ("fetch it with: octavo csl get {id}", "octavo csl get {id} で取得できる"),
-    ("pandoc not found.", "pandoc が見つからない。"),
-    (
-        "For a newer one, take the .deb from https://github.com/jgm/pandoc/releases (apt's is often old)",
-        "新しい版が要るなら https://github.com/jgm/pandoc/releases から .deb を入れる（apt の版は古いことが多い）",
-    ),
-    (
-        "pandoc {need} or newer is required (this is {got})",
-        "pandoc {need} 以上が要る（いま {got}）",
-    ),
-    (
-        "take a newer .deb from https://github.com/jgm/pandoc/releases",
-        "https://github.com/jgm/pandoc/releases から新しい .deb を入れる",
-    ),
-    ("needed to write {what}", "{what} の書き出しに要る"),
-    ("Typst", "Typst"),
-    ("pandoc failed:", "pandoc が失敗した:"),
-    (
-        "{file} has no `#` headings, so the slides cannot be split by session",
-        "{file} に `#` 見出しがないのでスライドを回ごとに分けられない",
-    ),
-    (
-        "session {key} has nothing marked .{mark}, so it gets no slides",
-        "回「{key}」には .{mark} の印がないので、スライドを作らない",
-    ),
-    (
-        "session {key} has nothing in it yet, so it gets no slides",
-        "回 {key} にはまだ中身がないので、スライドは作らない",
-    ),
-    (
-        "removed {n} old session {n|file|files} that no longer match the notes: {files}",
-        "講義ノートにもう無い回のファイル {n} 個を消した: {files}",
-    ),
-    (
-        "octavo build {name} --to typst-notes --compile (it typesets the slides first and lays the notes under them)",
-        "octavo build {name} --to typst-notes --compile（先にスライドを組み、その下にノートを置く）",
-    ),
-    ("({name} lives beside the manuscript)", "（{name} は原稿の隣に置く）"),
-    (
-        "the slides could not be typeset, so the script has no pictures:",
-        "スライドが組めないので、台本に貼る絵がない:",
-    ),
-    (
-        "could not read where the notes are in the slides (typst eval needs Typst 0.15):",
-        "ノートがスライドのどこにあるか読めなかった（typst eval には Typst 0.15 が要る）:",
-    ),
-    ("{n} {n|slide|slides} from {deck}", "{deck} からスライド {n} 枚"),
-    ("failed:", "失敗:"),
-    (
-        "this is the main.* arrangement, so --compile does not typeset it ({next})",
-        "main.* 方式なので --compile では組まない（{next}）",
-    ),
-    ("made {path}", "できた: {path}"),
-    ("typst failed:", "typst が失敗した:"),
-    (
-        "could not find where the appendix starts, so it stays in the same PDF (a templates/typst/crossref.typ of your own may need updating)",
-        "付録の始まりが見つからなかったので、同じ PDF に入れたままにした（自分で用意した templates/typst/crossref.typ は更新が要るかもしれない）",
-    ),
-    ("the appendix is a PDF of its own: {path}", "付録は別の PDF にした: {path}"),
-    (
-        "the slide \"{title}\" did not fit, so it goes on over a slide titled \"{title}{cont}\" (add a \\newslide to choose where it breaks)",
-        "スライド「{title}」が入りきらないので、「{title}{cont}」の1枚に続けた（分ける場所を選ぶなら \\newslide を入れる）",
-    ),
-    (
-        "the slide \"{title}\" (page {page}) did not fit and runs over {n} pages — split it with \\newslide, or shorten it",
-        "スライド「{title}」（{page} ページ）が入りきらず {n} ページになった — \\newslide で分けるか、短くする",
-    ),
-    (
-        "the untitled slide on page {page} did not fit and runs over {n} pages — split it with \\newslide, or shorten it",
-        "{page} ページの題のないスライドが入りきらず {n} ページになった — \\newslide で分けるか、短くする",
-    ),
-    // -- octavo env / setup --r-editor (`octavo/envsetup.py`) --
-    (
-        ".venv is already there",
-        ".venv はもうある",
-    ),
-    (
-        "requirements.txt lists nothing yet: add a package there, then run this again",
-        "requirements.txt にはまだ何も書いていない。パッケージを書いたら、もう一度これを実行する",
-    ),
-    (
-        "uv is not installed, so this was skipped. octavo setup installs it",
-        "uv がないので飛ばした。octavo setup が入れる",
-    ),
-    (
-        "R is not installed, so this was skipped. octavo setup installs it",
-        "R がないので飛ばした。octavo setup が入れる",
-    ),
-    (
-        "Something failed (see above). Fix it and run octavo env again.",
-        "うまくいかなかったものがある（上を見る）。直してから octavo env をもう一度",
-    ),
-    (
-        "Neither uv nor R is installed. Run octavo setup first.",
-        "uv も R もない。先に octavo setup を",
-    ),
-    (
-        "The analysis environment is ready. Commit requirements.txt and renv.lock.",
-        "分析の環境ができた。requirements.txt と renv.lock を commit する",
-    ),
-    (
-        "There is no analysis in this project, so there is nothing to set up. Add one with: {cmd}",
-        "このプロジェクトには分析がないので、用意するものはない。足すなら: {cmd}",
-    ),
-    (
-        "uv is not installed. Run octavo setup first.",
-        "uv がない。先に octavo setup を",
-    ),
-    (
-        "The analysis environment is ready. Commit requirements.txt.",
-        "分析の環境が整った。requirements.txt をコミットしておく。",
-    ),
-    (
-        "knitr, rmarkdown and languageserver are in your own R library. In VS Code, add that library to the R extension's r.libPaths so renv projects find languageserver too.",
-        "knitr・rmarkdown・languageserver を自分の R のライブラリに入れた。VS Code では、R 拡張機能の r.libPaths にそのライブラリを足すと、renv のプロジェクトでも languageserver が使われる。",
-    ),
-    (
-        "Could not install them (see above).",
-        "入れられなかった（上を参照）。",
-    ),
-    (
-        "If renv::status() says \"out-of-sync\" only for packages the code does not use (MASS or boot, which come with R, or ones you stopped using), that is harmless: nothing is missing.",
-        "renv::status() が「out-of-sync」と言っても、それがコードで使っていないパッケージ（R に付いてくる MASS や boot、使わなくなったもの）だけなら無害。足りないものはない。",
-    ),
-    // -- analysis commands (`octavo/analysis.py`, `octavo/cli.py`) --
-    ("[analysis]", "[分析]"),
-    (
-        "the analysis failed. Building around stale numbers would contradict the text, so this stops here.",
-        "分析が失敗した。数値が古いまま変換すると本文と食い違うので止める。",
-    ),
-    (
-        "Fix it, then octavo build. To build with assets/values/ as it is: octavo build --no-analysis",
-        "直してから octavo build を実行する。いまの assets/values/ のまま変換したいなら octavo build --no-analysis",
-    ),
-    (
-        "name the .qmd: octavo analysis {action} <qmd>",
-        ".qmd を名指しする: octavo analysis {action} <qmd>",
-    ),
-    (
-        "could not check (is R installed?)",
-        "調べられなかった（R は入っている？）",
-    ),
-    ("not installed: {pkgs}", "入っていない: {pkgs}"),
-    (
-        "every R package it uses is installed",
-        "使っている R のパッケージはすべて入っている",
-    ),
-    (
-        "this project has no renv yet: run octavo env first (it installs what the .qmd use)",
-        "このプロジェクトにはまだ renv がない。先に octavo env を実行する（.qmd が使うものも入る）",
-    ),
-    (
-        "installed {pkgs} (recorded in renv.lock)",
-        "{pkgs} を入れた（renv.lock に記録した）",
-    ),
-    (
-        "could not install the R package {pkg}. Install it into the project yourself, e.g. renv::install(\"{pkg}\") or renv::install(\"user/repo\") for GitHub, then renv::snapshot()",
-        "R のパッケージ {pkg} を入れられなかった。プロジェクトに自分で入れること（renv::install(\"{pkg}\")、GitHub のものは renv::install(\"user/repo\")）。そのあと renv::snapshot()",
-    ),
-    (
-        "name one .qmd: octavo analysis prose <qmd>",
-        ".qmd を1つ指定してください: octavo analysis prose <qmd>",
-    ),
-    (
-        "no analysis yet. Add one with: {cmd}",
-        "まだ分析がない。足すなら: {cmd}",
-    ),
-    (
-        "no analysis is registered. Write this in octavo.toml:",
-        "分析は登録されていない。octavo.toml に次を書く:",
-    ),
-    (
-        "name the .qmd to record as up to date: octavo analysis mark-fresh <qmd>",
-        "最新と記録する .qmd を名指しする: octavo analysis mark-fresh <qmd>",
-    ),
-    ("running {unit}…", "実行中: {unit}…"),
-    (
-        "recorded as up to date (not run): {unit}",
-        "最新と記録した（実行はしていない）: {unit}",
-    ),
-    (
-        "R could not load {lib}, a system library an R package needs. Install it with: {cmd} (octavo setup installs it too)",
-        "R のパッケージが使うシステムのライブラリ {lib} を読み込めなかった。{cmd} で入れる（octavo setup でも入る）",
-    ),
-    (
-        "R could not load {lib}, a system library an R package needs. Install the apt package that has it (apt-file search {lib} names it; the -dev one brings it too)",
-        "R のパッケージが使うシステムのライブラリ {lib} を読み込めなかった。それを含む apt のパッケージを入れる（apt-file search {lib} でわかる。-dev の付いたものを入れても入る）",
-    ),
-    ("cannot run it: {why}", "実行できない: {why}"),
-    ("failed: {unit}", "失敗: {unit}"),
-    ("ran {unit} ({secs}s)", "実行した: {unit}（{secs} 秒）"),
-    (
-        "this project has no renv yet: octavo env sets it up and installs the R packages the .qmd files use",
-        "このプロジェクトにはまだ renv がない。octavo env で用意すると、.qmd が使う R のパッケージも入る",
-    ),
-    (
-        "{unit} failed: looking for R packages it uses that are not installed…",
-        "{unit} が失敗した。使っているのに入っていない R のパッケージを探している…",
-    ),
-    (
-        "If the package is on CRAN, compiling it from source probably failed. On Linux, take the ready-made packages from Posit Package Manager (octavo doctor tells how) or install the build tools: {cmd}",
-        "CRAN にあるパッケージなら、ソースからのコンパイルに失敗した可能性が高い。Linux では Posit Package Manager のビルド済みを使う（octavo doctor が設定を案内する）か、ビルドに要るツールを入れる: {cmd}",
-    ),
-    ("the end of what R printed:", "R の出力の終わり:"),
-    (
-        "installed the R {n|package|packages} {pkgs} that {unit} uses (recorded in renv.lock), and ran it again",
-        "{unit} が使う R のパッケージ {pkgs} を入れ（renv.lock に記録）、もう一度実行した",
-    ),
-    (
-        "installed {pkgs}; running {unit} again…",
-        "{pkgs} を入れた。{unit} をもう一度実行している…",
-    ),
-    (
-        "{unit} ran without keeping its results, because jupyter-cache is not installed: add jupyter-cache to requirements.txt and run octavo env",
-        "{unit} は結果を残さずに実行した（jupyter-cache が入っていない）。requirements.txt に jupyter-cache を足して octavo env を実行する",
-    ),
-    (
-        "no registered analysis called {name}",
-        "{name} という分析は登録されていない",
-    ),
-    ("{unit} has not changed", "{unit} は変わっていない"),
-    (
-        "{unit} has no kept results yet: run the analysis once with this setting on, and saving will update the HTML",
-        "{unit} の実行結果がまだ残っていない。この設定をオンにして分析を1度実行すると、保存で HTML が更新される",
-    ),
-    (
-        "the code or the inputs of {unit} changed: run the analysis to update the HTML",
-        "{unit} のコードか入力が変わった。HTML を更新するには分析を実行する",
-    ),
-    (
-        "{unit} has a chunk with cache: false, which would run on every save: run the analysis to update the HTML",
-        "{unit} には cache: false のチャンクがあり、保存のたびに動いてしまう。HTML を更新するには分析を実行する",
-    ),
-    (
-        "no quarto, so {units} cannot be run. The numbers in {dir}/ may be stale (octavo doctor says how to install it)",
-        "Quarto がないので {units} を実行できない。{dir}/ の数値は古いままかもしれない（入れ方は octavo doctor）",
-    ),
-    (
-        "{unit}: a chunk ran although its code did not change. Its values were not kept: run the analysis",
-        "{unit}: コードは同じなのにチャンクが動いた。その値は残していない。分析を実行する",
-    ),
-    (
-        "{unit}: updated the HTML without running the code",
-        "{unit}: コードを実行せずに HTML を更新した",
-    ),
-    ("registered: {names}", "登録されているもの: {names}"),
-    ("not found: {unit}", "見つからない: {unit}"),
-    (
-        "{unit} is stale but runs only when asked (manual) — octavo analysis run {unit}",
-        "{unit} は古いが、手動指定なので自動では実行しない — octavo analysis run {unit}",
-    ),
-    (
-        "{n|the one is|all # are} up to date (not running {n|it|them})",
-        "{n} 本とも最新（実行しない）",
-    ),
-    // -- handmade figures and tables (`octavo/diagrams.py`, `octavo/handtables.py`) --
-    ("Figures drawn in Typst", "Typst で描いた図"),
-    ("Tables made by hand", "手で作った表"),
-    ("could not draw {file}", "{file} を組めなかった"),
-    ("drew {file} -> .pdf, .png", "{file} を組んだ -> .pdf, .png"),
-    (
-        "a figure could not be drawn, so this stops here (the PDF would show the old one). Fix the .typ above, then build again.",
-        "図を組めなかったので、ここで止める（このまま組むと古い図が載る）。上の .typ を直してから、もう一度 build する。",
-    ),
-    (
-        "a table could not be made, so this stops here (the PDF would show the old one). Fix the .csv above, then build again.",
-        "表を作れなかったので、ここで止める（組むと古い表のままになる）。上の .csv を直してから、もう一度組む。",
-    ),
-    (
-        "{file} is neither UTF-8 nor Shift_JIS — save it as UTF-8 CSV",
-        "{file} は UTF-8 でも Shift_JIS でもない。CSV UTF-8 で保存し直す",
-    ),
-    ("the table is empty", "表が空"),
-    (
-        "{file} and the analysis both make the table {name} — rename one of them",
-        "{file} と分析が同じ名前の表 {name} を作っている。どちらかの名前を変える",
-    ),
-    ("could not read {file}: {why}", "{file} を読めない: {why}"),
-    ("(read as Shift_JIS)", "（Shift_JIS として読んだ）"),
-    (
-        "made {file} -> .typ, .tex, .md",
-        "{file} -> .typ, .tex, .md を作った",
-    ),
-    (
-        "a figure or table could not be made (octavo build says why)",
-        "図か表を作れなかった（octavo build で理由が分かる）",
-    ),
-    // -- octavo doctor / shared settings (`octavo/doctor.py`, `octavo/sharedenv.py`) --
-    (" none ", " 不足 "),
-    ("typst", "typst"),
-    ("beamer", "beamer"),
-    ("latexmk", "latexmk"),
-    ("biber", "biber"),
-    ("pandoc", "pandoc"),
-    ("pandoc 2.11+ (CSL citations)", "pandoc 2.11+（CSL 引用）"),
-    ("pandoc 3.1+ (Typst output)", "pandoc 3.1+（Typst 出力）"),
-    ("LuaLaTeX", "LuaLaTeX"),
-    ("Typst 0.14 or newer", "Typst 0.14 以上"),
-    ("a CJK font for Typst", "Typst 用の日本語フォント"),
-    ("CJK fonts", "日本語フォント"),
-    ("ltjsarticle (texlive-lang-japanese)", "ltjsarticle（texlive-lang-japanese）"),
-    ("luatexja", "luatexja"),
-    ("sudo apt install pandoc (if it is old, take the .deb from GitHub)", "sudo apt install pandoc（古ければ GitHub の .deb を入れる）"),
-    ("sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter (then fc-cache -f)", "sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter（入れた後 fc-cache -f）"),
-    ("upgrade to pandoc 2.11 or newer (CSL citations need it)", "pandoc 2.11 以上に更新する（CSL 引用に必要）"),
-    ("upgrade to pandoc 3.1 or newer", "pandoc 3.1 以上に更新する"),
-    ("sudo apt install texlive-luatex texlive-lang-japanese", "sudo apt install texlive-luatex texlive-lang-japanese"),
-    ("sudo apt install latexmk", "sudo apt install latexmk"),
-    ("install it from https://github.com/typst/typst/releases (cargo works too)", "https://github.com/typst/typst/releases から入れる（cargo でも可）"),
-    ("upgrade Typst (octavo setup installs the version this was tested on)", "Typst を更新する（octavo setup が、動作確認済みの版を入れる）"),
-    ("not needed with CSL. Only if you go back to biblatex: sudo apt install biber", "CSL 運用では要らない。biblatex に戻すときだけ sudo apt install biber"),
-    ("sudo apt install texlive-lang-japanese", "sudo apt install texlive-lang-japanese"),
-    ("sudo apt install texlive-latex-recommended", "sudo apt install texlive-latex-recommended"),
-    ("sudo apt install texlive-latex-extra (or set beamer_theme to default if you do not use it)", "sudo apt install texlive-latex-extra（使わないなら beamer_theme を default に）"),
-    ("sudo apt install fonts-noto-cjk fonts-noto-cjk-extra", "sudo apt install fonts-noto-cjk fonts-noto-cjk-extra"),
-    ("sudo apt install fonts-noto-cjk (then fc-cache -f). For a font kept elsewhere, point TYPST_FONT_PATHS at its folder", "sudo apt install fonts-noto-cjk（入れた後 fc-cache -f）。別の場所のフォントなら TYPST_FONT_PATHS でそのフォルダを指す"),
-    ("sudo apt install fontconfig", "sudo apt install fontconfig"),
-    ("brew install pandoc", "brew install pandoc"),
-    ("brew install --cask font-biz-udgothic font-biz-udmincho font-inter", "brew install --cask font-biz-udgothic font-biz-udmincho font-inter"),
-    ("brew upgrade pandoc", "brew upgrade pandoc"),
-    ("brew install --cask mactex-no-gui (several GB; open a new terminal afterwards)", "brew install --cask mactex-no-gui（数 GB。入れたらターミナルを開き直す）"),
-    ("comes with MacTeX: brew install --cask mactex-no-gui", "MacTeX に入っている: brew install --cask mactex-no-gui"),
-    ("brew install typst", "brew install typst"),
-    ("brew upgrade typst", "brew upgrade typst"),
-    ("not needed with CSL. Only if you go back to biblatex: it comes with MacTeX", "CSL なら不要。biblatex に戻すときだけ（MacTeX に入っている）"),
-    ("comes with MacTeX (or set beamer_theme to default if you do not use it)", "MacTeX に入っている（使わないなら beamer_theme を default に）"),
-    ("MacTeX brings the Harano Aji fonts LaTeX uses: brew install --cask mactex-no-gui", "LaTeX が使う原ノ味フォントは MacTeX に入っている: brew install --cask mactex-no-gui"),
-    ("not needed on macOS", "macOS では要らない"),
-    ("brew install --cask font-noto-sans-cjk-jp font-noto-serif-cjk-jp. For a font kept elsewhere, point TYPST_FONT_PATHS at its folder", "brew install --cask font-noto-sans-cjk-jp font-noto-serif-cjk-jp。別の場所のフォントを使うなら TYPST_FONT_PATHS にそのフォルダを"),
-    ("git", "git"),
-    ("Quarto", "Quarto"),
-    ("  └ R (Rscript)", "  └ R (Rscript)"),
-    ("      └ renv", "      └ renv"),
-    ("      └ languageserver", "      └ languageserver"),
-    ("      └ knitr, rmarkdown", "      └ knitr・rmarkdown"),
-    ("      └ packages", "      └ パッケージ"),
-    ("      └ package source", "      └ パッケージの取得先"),
-    ("      └ system libraries", "      └ システムのライブラリ"),
-    ("  └ uv (Python)", "  └ uv（Python）"),
-    ("  └ CSL citations", "  └ CSL 引用"),
-    ("  └ Typst output", "  └ Typst 出力"),
-    ("  └ Rust octavo", "  └ Rust 版の octavo"),
-    ("fontconfig", "fontconfig"),
-    ("  └ visible to Typst", "  └ Typst から見えるか"),
-    ("  └ default typefaces", "  └ 既定の書体"),
-    ("display language", "表示言語"),
-    ("CSL cache", "CSL キャッシュ"),
-    ("how it runs", "実行環境"),
-    ("{url}: every package is compiled from source here (slow, needs build tools)", "{url}: ここではすべてのパッケージをソースからコンパイルする（遅く、ビルド用のツールも要る）"),
-    ("{libs} not found: {pkgs} would install but not load", "{libs} がない: {pkgs} は入っても読み込めない"),
-    ("not there", "ない"),
-    ("installed (for VS Code's R extension)", "入っている（VS Code の R 拡張機能用）"),
-    ("not installed (VS Code's R extension asks for it): {cmd}", "入っていない（VS Code の R 拡張機能が求める）: {cmd}"),
-    ("not set (Octavo takes ready-made packages from Posit Package Manager)", "未設定（Octavo は Posit Package Manager のビルド済みを使う）"),
-    ("Posit Package Manager (ready-made Linux packages)", "Posit Package Manager（Linux 用のビルド済み）"),
-    ("could not check (no ldconfig)", "調べられなかった（ldconfig がない）"),
-    ("present", "ある"),
-    ("CSL citations (--citeproc built in)", "CSL 引用（--citeproc 内蔵）"),
-    ("Typst output (-t typst)", "Typst 出力（-t typst）"),
-    ("not found", "見つからない"),
-    ("biber (not needed with CSL)", "biber（CSL 運用では不要）"),
-    ("built into the Rust octavo", "Rust 版の octavo に内蔵"),
-    ("not found (only needed to run a .qmd)", "見つからない（.qmd を実行するときだけ要る）"),
-    ("not found (only needed if the .qmd is R)", "見つからない（.qmd を R で書くときだけ要る）"),
-    ("not installed", "入っていない"),
-    ("not found (sets up .venv for a Python .qmd)", "ない（Python の .qmd に使う .venv を作る）"),
-    ("Japanese document class ltjsarticle", "日本語文書クラス ltjsarticle"),
-    ("Beamer theme metropolis", "Beamer テーマ metropolis"),
-    ("Harano Aji fonts (for LaTeX)", "原ノ味フォント（LaTeX 用）"),
-    ("macOS: LuaLaTeX finds the system fonts itself", "macOS: LuaLaTeX はシステムのフォントを自分で探す"),
-    ("no typst, so this cannot be checked", "typst がないので確認できない"),
-    ("{n} cached", "{n} 件キャッシュ済み"),
-    ("Tools", "ツール"),
-    ("Analysis (only when you use a .qmd)", "分析（.qmd を使うときだけ）"),
-    ("TeX (only when you use LaTeX / Beamer)", "TeX（LaTeX / Beamer を使うときだけ）"),
-    ("Formats you can produce", "出力できる形式"),
-    ("default", "既定"),
-    ("Settings shared with Priorwork and Refolio", "Priorwork・Refolio と共通の設定"),
-    ("can be read by other users (chmod 600)", "ほかの利用者にも読める（chmod 600 にする）"),
-    ("mode 600", "権限 600"),
-    ("file: {path} ({state})", "ファイル: {path}（{state}）"),
-    ("AI in the file: {keys} (octavo.toml and OCTAVO_AI_* come first)", "ファイルの AI の設定: {keys}（octavo.toml と OCTAVO_AI_* が先）"),
-    ("refolio (text from scanned PDFs): {where}", "refolio（スキャンした PDF の文字）: {where}"),
-    ("Typst {version}, built into the Rust octavo", "Typst {version}（Rust 版の octavo に内蔵）"),
-    ("installed", "入っている"),
-    ("not installed (Quarto needs them to run an R .qmd outside a project): {cmd}", "入っていない（プロジェクトの外で Quarto が R の .qmd を組むのに要る）: {cmd}"),
-    ("all load", "すべて読み込める"),
-    ("{n} {n|package|packages} built for an older R ({versions}) {n|does|do} not load", "古い R（{versions}）向けのパッケージ {n} 個が読み込めない"),
-    ("Windows: LuaLaTeX finds the system fonts itself", "Windows: LuaLaTeX はシステムのフォントを自分で探す"),
-    ("Typst can see no CJK font", "Typst から見える日本語フォントがない"),
-    ("all there: {names}", "揃っている: {names}"),
-    ("missing: {names} (a fallback font is used instead)", "ない: {names}（代わりのフォントで組む）"),
-    ("not found (only needed for Word and LaTeX: octavo tool-get pandoc)", "なし（Word と LaTeX にだけ要る: octavo tool-get pandoc）"),
-    ("For the analysis ({what}): {cmd}", "分析に使うもの（{what}）: {cmd}"),
-    ("To rebuild the R packages built for an older R (projects with renv are not affected):", "古い R 向けの R パッケージを入れ直す（renv を使うプロジェクトには影響しない）:"),
-    ("To take ready-made packages on Linux, put this in ~/.Rprofile (renv turns it into the binaries for your Ubuntu):", "Linux でビルド済みのパッケージを使うには、~/.Rprofile に次を書く（renv が、お使いの Ubuntu 用のビルド済みに読み替える）:"),
-    ("For LaTeX / Beamer too: {cmd} --with-tex", "LaTeX / Beamer も使うなら: {cmd} --with-tex"),
-    ("What to add", "足すもの"),
-    ("To install them all: {cmd}", "まとめて入れるなら: {cmd}"),
-    ("Every common format (typst / docx) works.", "通常使う形式（typst / docx）はすべて出力できる。"),
-    ("environment variable", "環境変数"),
-    ("the shared file", "共通の設定ファイル"),
-    ("~/.config/octavo/zotero.env (older)", "~/.config/octavo/zotero.env（前の版）"),
-    ("{key}: {where}", "{key}: {where}"),
-    ("no fc-list, so this cannot be checked", "fc-list がないので確認できない"),
-    ("— set OCTAVO_LANG=ja for Japanese", "— 日本語にするなら OCTAVO_LANG=ja"),
-    ("— fetch one with e.g. octavo csl get apa", "— octavo csl get apa などで取得できる"),
-    ("{n} {n|family|families}", "{n} 系統"),
-    ("e.g.", "例:"),
-    ("no locale set", "ロケール未設定"),
-    ("install TeX to use this (missing: {what})", "TeX を入れれば出力できる（足りない: {what}）"),
-    ("install pandoc to use this (missing: {what})", "pandoc を入れれば出力できる（足りない: {what}）"),
-    ("missing: {what}", "足りない: {what}"),
-    ("For the default typefaces:", "既定の書体を入れるなら:"),
-    ("none", "なし"),
-    ("For the system libraries R packages load:", "R のパッケージが読み込むシステムのライブラリ:"),
-    ("not set", "設定されていない"),
-    ("{path} can be read by other users; it should be mode 600 (chmod 600 {path})", "{path} はほかの利用者にも読める。権限は 600 にする（chmod 600 {path}）"),
-];
+/// Python's whole table (`octavo/lang_ja.py`), English source -> Japanese. Written with
+/// `python3 -c "import json; from octavo import lang_ja; open('rust/src/messages_ja.json', 'w')
+/// .write(json.dumps(lang_ja.MESSAGES, ensure_ascii=False, indent=0) + '\n')"` (a test compares).
+static JA_MESSAGES: LazyLock<HashMap<String, String>> =
+    LazyLock::new(|| serde_json::from_str(include_str!("messages_ja.json")).expect("messages_ja.json"));
 
 pub(crate) fn ja_of(en: &str) -> Option<&'static str> {
-    JA_MESSAGES
-        .iter()
-        .find(|(k, _)| *k == en)
-        .map(|(_, ja)| *ja)
+    JA_MESSAGES.get(en).map(String::as_str)
 }
 
 pub(crate) fn tr<'a>(en: &'a str, lang: &str) -> &'a str {
@@ -1817,14 +803,14 @@ fn run_documents(config_arg: Option<&Path>, cwd: Option<&Path>) -> Result<(Strin
 
 // ---------------------------------------------------------------- `octavo config [--doc] --json`
 
-struct Knob {
-    key: &'static str,
+pub(crate) struct Knob {
+    pub(crate) key: &'static str,
     section: &'static str,
-    kind: &'static str,
+    pub(crate) kind: &'static str,
     label: &'static str,
-    choices: &'static [Option<&'static str>],
-    docs: &'static [&'static str],
-    project: bool,
+    pub(crate) choices: &'static [Option<&'static str>],
+    pub(crate) docs: &'static [&'static str],
+    pub(crate) project: bool,
 }
 
 const SLIDE_DOCS: &[&str] = &["slides", "handout"];
@@ -1845,14 +831,14 @@ const CSL_CHOICES: &[Option<&str>] = &[
     Some("nature"),
 ];
 
-const JA_FORM_CHOICES: &[&str] = &["standard", "fullwidth", "period"];
+pub(crate) const JA_FORM_CHOICES: &[&str] = &["standard", "fullwidth", "period"];
 const JA_FORM_SAMPLES: &[&str] = &[
     "山田太郎・田中花子（2020）「題」『誌名』12（3）: 1\u{2013}20.",
     "山田太郎・田中花子（2020）「題」『誌名』12巻3号、1\u{2013}20頁。",
     "山田太郎・田中花子．2020．「題」『誌名』12巻3号、1\u{2013}20頁。",
 ];
 
-const KNOBS: &[Knob] = &[
+pub(crate) const KNOBS: &[Knob] = &[
     Knob {
         key: "lang",
         section: "document",
@@ -2273,7 +1259,7 @@ fn choices_and_samples(k: &Knob) -> (Vec<Value>, Vec<Value>) {
     (choices, Vec::new())
 }
 
-fn confedit_show(cfg: &Config, doc: Option<&Document>, lang: &str) -> Result<Vec<Value>, &'static str> {
+pub(crate) fn confedit_show(cfg: &Config, doc: Option<&Document>, lang: &str) -> Result<Vec<Value>, &'static str> {
     let mut rows = Vec::new();
     if let Some(doc) = doc {
         let view = cfg
@@ -2428,46 +1414,9 @@ pub(crate) fn input_env_name(name: &str) -> String {
     out
 }
 
-static INPUT_NAME_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\A[A-Za-z][A-Za-z0-9_-]+\z").unwrap());
-
+/// The folders of the declared inputs, by name.
 pub(crate) fn declared_inputs(cfg: &Config) -> Result<HashMap<String, PathBuf>, &'static str> {
-    let mut out = HashMap::new();
-    let Some(raw) = cfg.values.get("inputs").and_then(Value::as_object) else {
-        return Ok(out);
-    };
-    for (name, where_val) in raw {
-        if !INPUT_NAME_RE.is_match(name) {
-            continue;
-        }
-        let Some(where_str) = where_val.as_str() else {
-            continue;
-        };
-        if py_strip(where_str).is_empty() {
-            continue;
-        }
-        let env_val = env::var(input_env_name(name)).unwrap_or_default();
-        let env_trimmed = py_strip(&env_val);
-        let chosen = if env_trimmed.is_empty() {
-            where_str
-        } else {
-            env_trimmed
-        };
-        if chosen.starts_with('~') {
-            return Err("tilde expansion in inputs");
-        }
-        let mut p = PathBuf::from(chosen);
-        if !p.is_absolute() {
-            p = cfg.root.join(p);
-        }
-        let packed = cfg.root.join("inputs").join(name);
-        if env_trimmed.is_empty() && packed.is_dir() {
-            p = packed;
-        }
-        let resolved = config::py_resolve(&p).map_err(|_| "cannot resolve input path")?;
-        out.insert(name.clone(), resolved);
-    }
-    Ok(out)
+    Ok(crate::inputs::declared(cfg)?.into_iter().map(|i| (i.name, i.path)).collect())
 }
 
 fn has_glob_magic(s: &str) -> bool {
@@ -2770,7 +1719,7 @@ pub(crate) fn orphan_results(cfg: &Config, values_dir: &Path) -> Result<Vec<Stri
     Ok(orphans)
 }
 
-fn has_unported_str_value(v: &Value) -> bool {
+pub(crate) fn has_unported_str_value(v: &Value) -> bool {
     match v {
         Value::Object(_) => true,
         Value::Array(items) => items
@@ -3629,7 +2578,7 @@ fn handoff_unchecked(
 
 /// The report `octavo checkbib --json` prints (as a value), its exit code, and whether
 /// `zotero_collection` is set (the text report mentions Zotero then).
-fn checkbib_top(
+pub(crate) fn checkbib_top(
     config_arg: Option<&Path>,
     cwd: Option<&Path>,
     lang: &str,
@@ -3642,11 +2591,10 @@ fn checkbib_top(
         .ok_or("missing bib_file")?;
     let bib_path = Path::new(bib_file_str);
 
-    // TOML cannot represent tuple keys `(key, issue)`, so refuse if a non-empty `bib_accepted`
-    // is configured (let Python handle it).
+    // TOML cannot represent tuple keys `(key, issue)`, so whatever a table there holds accepts nothing
     let accepted_map: HashMap<(String, String), String> = match cfg.values.get("bib_accepted") {
         None | Some(Value::Null) => HashMap::new(),
-        Some(Value::Object(m)) if m.is_empty() => HashMap::new(),
+        Some(Value::Object(_)) => HashMap::new(),
         _ => return Err("non-empty bib_accepted"),
     };
 
@@ -3834,7 +2782,7 @@ fn run_checkbib(
 
 /// `octavo checkbib` / `octavo check cites` without `--json`: port of `check.py::run` (`--list`
 /// and `--unused` as `cmd_checkbib` passes them). Reads the same report as the `--json` output.
-fn run_checkbib_text(
+pub(crate) fn run_checkbib_text(
     config_arg: Option<&Path>,
     cwd: Option<&Path>,
     lang: &str,
@@ -4154,16 +3102,16 @@ static SYNTAX_FENCE_LINE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\A\s*(```|~~~)").unwrap());
 static SYNTAX_COMMENT_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?s)<!--.*?-->").unwrap());
-static SYNTAX_SESSION_OPEN: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static SYNTAX_SESSION_OPEN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\A:{3,}\s*\{(?P<attr>(?:[^}]*\s)?\.session(?:\s[^}]*)?)\}\s*\z").unwrap()
 });
-static SYNTAX_SLIDE_MARK: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static SYNTAX_SLIDE_MARK: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\A:{3,}\s*\{(?P<attr>(?:[^}]*\s)?\.slide(?:\s[^}]*)?)\}\s*\z").unwrap()
 });
-static SYNTAX_DIV_OPEN: LazyLock<Regex> = LazyLock::new(|| {
+pub(crate) static SYNTAX_DIV_OPEN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\A(:{3,})\s*(?:\{([^}]*)\}|([A-Za-z][\w.-]*))\s*\z").unwrap()
 });
-static SYNTAX_DIV_CLOSE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\A:{3,}\s*\z").unwrap());
+pub(crate) static SYNTAX_DIV_CLOSE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\A:{3,}\s*\z").unwrap());
 static SYNTAX_NO_TITLE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?:^|\s)\.no-title(?:\s|$)").unwrap());
 static SYNTAX_SESSION_ID: LazyLock<Regex> =
@@ -4183,7 +3131,7 @@ static SYNTAX_HANDOUT_RE: LazyLock<FancyRegex> = LazyLock::new(|| {
     FancyRegex::new(r"(?<![\w-])(\.?)(handout-only|only-handout|no-handout|not-handout)(?![\w-])")
         .unwrap()
 });
-static SYNTAX_SPAN_ATTR: LazyLock<Regex> =
+pub(crate) static SYNTAX_SPAN_ATTR: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(\]\{)([^}]*)(\})").unwrap());
 static SECTION_LINE_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?m)^<!-- octavo:section ([\w-]+) -->\s*$").unwrap());
@@ -4204,7 +3152,7 @@ fn attr_value(attr: &str, key: &str) -> Option<String> {
     Some(raw.replace("\\\"", "\""))
 }
 
-fn syntax_session_line(attr: &str) -> Option<String> {
+pub(crate) fn syntax_session_line(attr: &str) -> Option<String> {
     let rest1 = SYNTAX_SESSION_DROP_CLASS.replace_all(attr, " ");
     let rest2 = SYNTAX_SESSION_DROP_ID.replace_all(&rest1, " ");
     let rest3 = SYNTAX_SESSION_DROP_KV.replace_all(&rest2, " ");
@@ -4234,7 +3182,7 @@ fn syntax_session_line(attr: &str) -> Option<String> {
     }
 }
 
-fn syntax_newslide(attr: &str) -> Option<String> {
+pub(crate) fn syntax_newslide(attr: &str) -> Option<String> {
     let rest1 = SYNTAX_SLIDE_DROP_CLASS.replace_all(attr, " ");
     let rest2 = SYNTAX_SLIDE_DROP_TITLE.replace_all(&rest1, " ");
     if !py_strip(&rest2).is_empty() {
@@ -4256,7 +3204,7 @@ fn syntax_newslide(attr: &str) -> Option<String> {
     Some(format!("\\newslide{{{trimmed}}}"))
 }
 
-fn syntax_empty_until_close(lines: &[&str], i: usize) -> Option<usize> {
+pub(crate) fn syntax_empty_until_close(lines: &[&str], i: usize) -> Option<usize> {
     let mut j = i + 1;
     while j < lines.len() && py_strip(lines[j]).is_empty() {
         j += 1;
@@ -4268,7 +3216,7 @@ fn syntax_empty_until_close(lines: &[&str], i: usize) -> Option<usize> {
     }
 }
 
-fn syntax_hidden_lines(text: &str) -> HashSet<usize> {
+pub(crate) fn syntax_hidden_lines(text: &str) -> HashSet<usize> {
     let mut out = HashSet::new();
     let mut fence: Option<&str> = None;
     for (i, line) in text.split('\n').enumerate() {
@@ -4294,7 +3242,7 @@ fn syntax_hidden_lines(text: &str) -> HashSet<usize> {
     out
 }
 
-fn fix_handout_classes(s: &str) -> String {
+pub(crate) fn fix_handout_classes(s: &str) -> String {
     SYNTAX_HANDOUT_RE
         .replace_all(s, |caps: &fancy_regex::Captures<'_>| {
             let dot = caps.get(1).unwrap().as_str();
@@ -4308,77 +3256,6 @@ fn fix_handout_classes(s: &str) -> String {
         .into_owned()
 }
 
-/// Port of `octavo/syntax.py::plan` (returns whether any changes would be made).
-fn syntax_has_changes(text: &str, handout_ok: bool) -> bool {
-    let lines: Vec<&str> = text.split('\n').collect();
-    let hidden = syntax_hidden_lines(text);
-
-    for (i, &line) in lines.iter().enumerate() {
-        if hidden.contains(&i) {
-            continue;
-        }
-        if let Some(caps) = SYNTAX_SESSION_OPEN.captures(line) {
-            let attr = caps.name("attr").unwrap().as_str();
-            if syntax_session_line(attr).is_none() {
-                continue;
-            }
-            return true;
-        }
-        if let Some(caps) = SYNTAX_SLIDE_MARK.captures(line) {
-            let close = syntax_empty_until_close(&lines, i);
-            let attr = caps.name("attr").unwrap().as_str();
-            if close.is_some() && syntax_newslide(attr).is_some() {
-                return true;
-            }
-            continue;
-        }
-        let stripped = py_strip(line);
-        let is_div = SYNTAX_DIV_OPEN.is_match(stripped) && !SYNTAX_DIV_CLOSE.is_match(stripped);
-        let is_span = SYNTAX_SPAN_ATTR.is_match(line);
-        if (!is_div && !is_span) || !SYNTAX_HANDOUT_RE.is_match(line).unwrap_or(false) {
-            continue;
-        }
-        if !handout_ok {
-            continue;
-        }
-        let changed = if is_div {
-            fix_handout_classes(line)
-        } else {
-            SYNTAX_SPAN_ATTR
-                .replace_all(line, |caps: &regex::Captures<'_>| {
-                    format!("{}{}{}", &caps[1], fix_handout_classes(&caps[2]), &caps[3])
-                })
-                .into_owned()
-        };
-        if changed != line {
-            return true;
-        }
-    }
-    false
-}
-
-/// Port of `octavo/syntax.py::plan_all` (returns relative paths of files with changes).
-fn syntax_plan_files(cfg: &Config) -> Result<Vec<String>, &'static str> {
-    let mut files = Vec::new();
-    for doc in &cfg.documents {
-        let handout_ok =
-            doc.profile == "handout" && !doc.outputs().iter().any(|o| o == "poster");
-        let mut paths: Vec<&Path> = vec![doc.src.as_path()];
-        if let Some(ref apx) = doc.appendix
-            && apx.is_file()
-        {
-            paths.push(apx.as_path());
-        }
-        for p in paths {
-            let text = read_text_universal(p)?;
-            if syntax_has_changes(&text, handout_ok) {
-                files.push(cfg.rel(p));
-            }
-        }
-    }
-    Ok(files)
-}
-
 fn points_at_agents(text: &str) -> bool {
     let first = text
         .split('\n')
@@ -4388,11 +3265,11 @@ fn points_at_agents(text: &str) -> bool {
     first == "@AGENTS.md"
 }
 
-fn check_old_config(root: &Path) -> bool {
+pub(crate) fn check_old_config(root: &Path) -> bool {
     root.join("octavo.config.py").is_file() && !root.join("octavo.toml").exists()
 }
 
-fn check_migrate_instructions(root: &Path) -> Result<bool, &'static str> {
+pub(crate) fn check_migrate_instructions(root: &Path) -> Result<bool, &'static str> {
     if root.join("AGENTS.md").is_file() {
         return Ok(false);
     }
@@ -4459,15 +3336,18 @@ fn load_claude_section_template(name: &str, root: &Path) -> Result<Option<String
     Ok(templates::read_template(&rel, Some(root)).ok())
 }
 
-struct RulesStatus {
-    file_name: String,
-    changed: Vec<String>,
+pub(crate) struct RulesStatus {
+    pub(crate) file_name: String,
+    /// The file as it is, and with its sections replaced
+    pub(crate) old: String,
+    pub(crate) new: String,
+    pub(crate) changed: Vec<String>,
     edited: Vec<String>,
 }
 
 /// Port of `octavo/scaffold.py::rules_update` + `rules_edited`.
 /// Returns `Some(RulesStatus)` when an instruction file exists.
-fn rules_update_and_edited(root: &Path) -> Result<Option<RulesStatus>, &'static str> {
+pub(crate) fn rules_update_and_edited(root: &Path) -> Result<Option<RulesStatus>, &'static str> {
     let Some(p) = instruction_file(root)? else {
         return Ok(None);
     };
@@ -4490,6 +3370,8 @@ fn rules_update_and_edited(root: &Path) -> Result<Option<RulesStatus>, &'static 
     if marks.is_empty() {
         return Ok(Some(RulesStatus {
             file_name,
+            new: old.clone(),
+            old,
             changed: Vec::new(),
             edited: Vec::new(),
         }));
@@ -4500,10 +3382,15 @@ fn rules_update_and_edited(root: &Path) -> Result<Option<RulesStatus>, &'static 
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     let mut changed: Vec<String> = Vec::new();
+    let mut new = String::with_capacity(old.len());
 
     for (i, (start, marker_line, name)) in marks.iter().enumerate() {
         let end = marks.get(i + 1).map_or(old.len(), |&(s, _, _)| s);
         let part = &old[*start..end];
+        if i == 0 {
+            new.push_str(&old[..*start]);
+        }
+        new.push_str(part); // unless it is replaced below
         let Some(raw_tpl) = load_claude_section_template(name, root)? else {
             continue;
         };
@@ -4517,6 +3404,8 @@ fn rules_update_and_edited(root: &Path) -> Result<Option<RulesStatus>, &'static 
         let frag = format!("{}{tail}", rendered.trim_end_matches('\n'));
         if frag.trim_end_matches(is_py_ws) != part.trim_end_matches(is_py_ws) {
             changed.push(name.clone());
+            new.truncate(new.len() - part.len());
+            new.push_str(&frag);
         }
     }
 
@@ -4535,12 +3424,14 @@ fn rules_update_and_edited(root: &Path) -> Result<Option<RulesStatus>, &'static 
 
     Ok(Some(RulesStatus {
         file_name,
+        old,
+        new,
         changed,
         edited,
     }))
 }
 
-fn helper_fingerprint(data: &[u8]) -> String {
+pub(crate) fn helper_fingerprint(data: &[u8]) -> String {
     let mut norm = Vec::with_capacity(data.len());
     let mut i = 0;
     while i < data.len() {
@@ -4555,20 +3446,22 @@ fn helper_fingerprint(data: &[u8]) -> String {
     hex_sha256(&norm)
 }
 
-fn load_helper_template_bytes(rel: &str, root: &Path) -> Result<Vec<u8>, &'static str> {
+pub(crate) fn load_helper_template_bytes(rel: &str, root: &Path) -> Result<Vec<u8>, &'static str> {
     templates::read_template_bytes(rel, Some(root)).ok_or("missing helper template")
 }
 
+/// (name, language, template) (`helpers.HELPERS`)
+pub(crate) const HELPERS: &[(&str, &str, &str)] = &[
+    ("octavo.R", "r", "analysis/common/analysis/octavo.R"),
+    (
+        "octavo_helper.py",
+        "python",
+        "analysis/python/analysis/octavo_helper.py",
+    ),
+];
+
 /// Port of `octavo/helpers.py::status`.
-fn helpers_status(cfg: &Config) -> Result<Vec<(&'static str, PathBuf, &'static str)>, &'static str> {
-    const HELPERS: &[(&str, &str, &str)] = &[
-        ("octavo.R", "r", "analysis/common/analysis/octavo.R"),
-        (
-            "octavo_helper.py",
-            "python",
-            "analysis/python/analysis/octavo_helper.py",
-        ),
-    ];
+pub(crate) fn helpers_status(cfg: &Config) -> Result<Vec<(&'static str, PathBuf, &'static str)>, &'static str> {
     let used = analysis_engines(cfg)?;
     let mut out = Vec::with_capacity(HELPERS.len());
     for &(name, hlang, template) in HELPERS {
@@ -4645,7 +3538,12 @@ fn run_migrate(
             moves.join(", "),
         );
     }
-    let syntax_files = syntax_plan_files(&cfg)?;
+    let syntax_files: Vec<String> = crate::migrate::plan_all(&cfg, lang)?
+        .iter()
+        .flat_map(|(_, plans)| plans)
+        .filter(|p| !p.changes.is_empty())
+        .map(|p| cfg.rel(&p.path))
+        .collect();
     if !syntax_files.is_empty() {
         add(
             "syntax",
@@ -4658,6 +3556,7 @@ fn run_migrate(
         file_name,
         changed,
         edited,
+        ..
     }) = rules_update_and_edited(root)?
         && !changed.is_empty()
     {

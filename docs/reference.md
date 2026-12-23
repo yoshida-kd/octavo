@@ -361,7 +361,11 @@ Figures and short prompts: slides only.
 - `[words]{.slides-only}` works inside a line. Fences may be indented inside a list item;
   **an opening `:::` needs a blank line before it** (`octavo check` reports one that pandoc
   would print as text, and a class that matches no output).
-- `::: notes` is speaker notes: only the script (and Beamer) keeps them.
+- `::: notes` is speaker notes: only the script (and Beamer) keeps them. Beside a deck's PDF they
+  are also written as `<name>.pdfpc`, the notes file of the presenter program pdfpc (its JSON format
+  2; the note stays Markdown, with references as numbers and citations as author and year).
+  Octavo does not replace that file once another program, or you, changed it, and says so: delete it and build
+  again. No notes, no file.
 - `[40%]{.no-lint}` or `::: {.no-lint}` keeps a number that is not a result out of
   `octavo check lint`; `lint_accepted` in the config lists accepted text.
 - The older `.handout-only` still works (in lecture notes, the same as `.no-slides`).
@@ -468,7 +472,7 @@ style and form, length limits, fonts and writing packs.
 | Output | Makes | Lands in |
 |---|---|---|
 | `pdf` | a PDF: a paper's layout if `main.typ` is beside the manuscript, otherwise the built-in A4 handout | `build/pdf/<name>.pdf` (a paper: `build/pdf/<name>/main.pdf` and a copy at `build/pdf/<name>.pdf`) |
-| `slides` | slides (one deck per session) | `build/slides/<name>.pdf`, `<name>-slides-<session>.pdf` |
+| `slides` | slides (one deck per session) | `build/slides/<name>.pdf`, `<name>-slides-<session>.pdf`; with `::: notes`, a `.pdfpc` beside each |
 | `slides-handout` | the decks without `.screen-only`, with `.no-screen` | `build/slides-handout/` |
 | `script` | each slide shrunk, with its `::: notes` (A4) | `build/script/<name>-notes.pdf`, `<name>-notes-<session>.pdf` |
 | `poster` | a poster | `build/poster/<name>.pdf` |

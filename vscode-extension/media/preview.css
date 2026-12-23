@@ -22,9 +22,6 @@ body {
 }
 #bar button:hover:enabled { background: var(--vscode-button-secondaryHoverBackground, rgba(128,128,128,.3)); }
 #bar button:disabled { opacity: .4; cursor: default; }
-#bar.busy #label::after {
-  content: ' …'; opacity: .7;
-}
 /* 頁の縮小一覧（左の帯）と本文 */
 #main { flex: 1 1 auto; display: flex; min-height: 0; }
 #main > #view { min-width: 0; }
@@ -71,6 +68,9 @@ body {
 .textLayer span.ls { position: static; }
 .textLayer span.v { writing-mode: vertical-rl; cursor: vertical-text; }
 .textLayer ::selection { background: rgba(0, 100, 255, .3); color: transparent; }
+/* Ctrl+F の当たり: 字の色はブラウザーが決めるので、ここでも透明にする（しないと黒い字が頁の絵に重なる） */
+.textLayer ::search-text { background-color: rgba(255, 214, 0, .4); color: transparent; }
+.textLayer ::search-text:current { background-color: rgba(255, 120, 0, .5); color: transparent; }
 .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; }
 .textLayer.selecting .endOfContent { top: 0; }
 /* リンクの層（文字の層より上） */

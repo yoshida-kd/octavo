@@ -35,6 +35,7 @@ use crate::config::{self, BackendAttrs, Config, Document, py_resolve};
 use crate::handmade;
 use crate::handoff;
 use crate::i18n;
+use crate::prepare::pdfpc::{self, Written};
 use crate::prepare::{deck, md};
 use crate::prepare::preprocess::{py_strip, py_truthy};
 use crate::slidecuts::{self, CutRequest};
@@ -162,7 +163,7 @@ pub fn clear_old_sessions(cfg: &Config, doc: &Document, tgt: &str, built: &[Stri
         let stem = fname.split('.').next().unwrap_or("");
         // Python Path.suffix: empty for dotfiles without another dot, else ".<last>"
         let suffix = py_suffix(fname);
-        if !matches!(suffix, ".typ" | ".pdf" | ".tex" | ".json") || !stem.starts_with(&doc_prefix) {
+        if !matches!(suffix, ".typ" | ".pdf" | ".tex" | ".json" | ".pdfpc") || !stem.starts_with(&doc_prefix) {
             continue;
         }
         if let Some(base) = stem.strip_suffix("-references")
@@ -184,6 +185,13 @@ pub fn clear_old_sessions(cfg: &Config, doc: &Document, tgt: &str, built: &[Stri
                 .iter()
                 .any(|o| o.len() > doc.name.len() && stem.starts_with(&format!("{o}-")))
         {
+            continue;
+        }
+        if suffix == ".pdfpc" {
+            // speaker notes: one changed after Octavo wrote it stays
+            if pdfpc::remove(&f) {
+                gone.push(fname.to_string());
+            }
             continue;
         }
         if fs::remove_file(&f).is_ok() && !is_line_sidecar {
@@ -229,6 +237,8 @@ impl Default for BuildOpts {
 pub(crate) struct PreviewResult {
     pub(crate) doc: String,
     pub(crate) target: String,
+    /// The document's appendix, built as an output of its own.
+    pub(crate) appendix: bool,
     pub(crate) ok: bool,
     pub(crate) outputs: Vec<PathBuf>,
     pub(crate) compiled: Option<PathBuf>,
@@ -264,12 +274,14 @@ struct AfterJob {
 }
 
 pub(crate) struct PreviewState {
-    fonts: Arc<FontStore>,
-    docs: HashMap<Key, Doc>,
+    pub(crate) fonts: Arc<FontStore>,
+    pub(crate) docs: HashMap<Key, Doc>,
     resting: bool,
     now: Vec<(String, AfterJob)>,
     idle: Vec<(String, AfterJob)>,
     touched: Vec<Request>,
+    /// Decks whose speaker notes are written once the screen was told of the final layout.
+    last: Vec<(CompileInfo, PathBuf)>,
     cache: build::cache::PreviewCache,
     foreign_tables: handmade::ForeignCache,
 }
@@ -283,6 +295,7 @@ impl PreviewState {
             now: Vec::new(),
             idle: Vec::new(),
             touched: Vec::new(),
+            last: Vec::new(),
             cache: build::cache::PreviewCache::new(),
             foreign_tables: HashMap::new(),
         }
@@ -294,6 +307,15 @@ impl PreviewState {
             self.now.push((key, job));
         } else {
             self.idle.push((key, job));
+        }
+    }
+
+    /// The work left for after the screen's update.
+    fn finish(&mut self) {
+        for (info, typ) in std::mem::take(&mut self.last) {
+            if let Some(notes) = &info.speaker_notes {
+                write_pdfpc(self, &info, &typ, notes, &mut Vec::new());
+            }
         }
     }
 
@@ -648,6 +670,7 @@ pub(crate) fn build_and_compile_one(
     let mut res = PreviewResult {
         doc: doc.name.clone(),
         target: target.to_string(),
+        appendix,
         ok: prep.ok,
         outputs: prep.outputs,
         compiled: None,
@@ -820,26 +843,27 @@ pub(crate) fn build_and_compile_one(
 }
 
 /// Port of `TypstBackend.after_compile` -> `split_appendix`.
-fn split_appendix(
+pub(crate) fn split_appendix(
     state: &mut PreviewState,
-    info: &CompileInfo,
+    cfg: &Config,
+    doc: &Document,
+    has_inline_appendix: bool,
+    root: &Path,
     typ: &Path,
     report: &mut Vec<String>,
 ) {
     let pdf = typ.with_extension("pdf");
-    let dest = typ.with_file_name(format!("{}-appendix.pdf", info.doc_name));
-    let own = info.doc.appendix.is_none();
-    let sep = info
-        .cfg
+    let dest = typ.with_file_name(format!("{}-appendix.pdf", doc.name));
+    let own = doc.appendix.is_none();
+    let sep = cfg
         .values
         .get("appendix_separate")
         .is_some_and(py_truthy);
-    let after_refs = info
-        .cfg
+    let after_refs = cfg
         .values
         .get("appendix_after_references")
         .is_some_and(py_truthy);
-    if !(info.has_inline_appendix && sep && after_refs) {
+    if !(has_inline_appendix && sep && after_refs) {
         if own {
             let _ = fs::remove_file(&dest);
         }
@@ -847,9 +871,9 @@ fn split_appendix(
     }
 
     let Ok(typ_res) = py_resolve(typ) else { return };
-    let Ok(dir_res) = py_resolve(&info.out_dir) else { return };
+    let Ok(dir_res) = py_resolve(typ.parent().unwrap_or(typ)) else { return };
     let req = Request {
-        root: info.root_path.clone(),
+        root: root.to_path_buf(),
         main: typ_res.clone(),
         pdf: None,
         cwd: Some(dir_res.clone()),
@@ -895,7 +919,7 @@ fn split_appendix(
     let Ok(dest_res) = py_resolve(&dest) else { return };
     let Ok(pdf_res) = py_resolve(&pdf) else { return };
     let export_req = Request {
-        root: info.root_path.clone(),
+        root: root.to_path_buf(),
         main: typ_res,
         pdf: None,
         cwd: Some(dir_res),
@@ -1001,6 +1025,47 @@ fn slides_after_compile(
         };
         report.push(line);
     }
+}
+
+/// Port of `octavo/build.py::write_pdfpc`: the speaker notes beside the deck's PDF, on the pages
+/// of the finished layout.
+fn write_pdfpc(
+    state: &mut PreviewState,
+    info: &CompileInfo,
+    typ: &Path,
+    notes: &[String],
+    report: &mut Vec<String>,
+) {
+    let mut at = Vec::new();
+    if notes.iter().any(|n| !n.is_empty()) {
+        let Ok(typ_res) = py_resolve(typ) else { return };
+        let req = Request {
+            root: info.root_path.clone(),
+            main: typ_res,
+            pdf: None,
+            marks: vec!["octavo-note-at".into()],
+            ..Default::default()
+        };
+        let ans = typeset::compile_in(&mut state.docs, &req, &state.fonts);
+        if !ans.ok {
+            return;
+        }
+        let marks = ans.marks.unwrap_or_default();
+        for m in marks.get("octavo-note-at").and_then(Value::as_array).into_iter().flatten() {
+            if let (Some(i), Some(page)) = (m["value"].as_u64(), m["page"].as_u64()) {
+                at.push((i as usize, page));
+            }
+        }
+    }
+    let (path, text) = match pdfpc::write(&typ.with_extension("pdf"), notes, &at) {
+        Ok(Written::Wrote(p)) => (p, "speaker notes for presenter programs: {path}"),
+        Ok(Written::Kept(p)) => (
+            p,
+            "{path} was changed after Octavo wrote it, so it is left as it is (delete it and build again to get the notes of the manuscript)",
+        ),
+        Ok(Written::None) | Err(_) => return,
+    };
+    report.push(build::tr_tagged("notes", text, &[("path", json!(info.cfg.rel(&path)))]));
 }
 
 /// Port of `TypstPosterBackend.after_compile`.
@@ -1155,7 +1220,8 @@ fn after_typeset(
     match info.backend_name {
         "typst" => {
             if info.is_handout && !info.appendix {
-                split_appendix(state, info, compile_path, report);
+                let (doc, root) = (&info.doc, &info.root_path);
+                split_appendix(state, &info.cfg, doc, info.has_inline_appendix, root, compile_path, report);
             }
         }
         "typst-slides" | "typst-slides-handout" => {
@@ -1165,6 +1231,16 @@ fn after_typeset(
             poster_after_compile(state, info, compile_path, report);
         }
         _ => {}
+    }
+
+    if let Some(notes) = &info.speaker_notes {
+        if preview_mode && notes.iter().any(|n| !n.is_empty()) {
+            // reading the pages lays the deck out: done now, the server would no longer see that
+            // splitting a slide changed it, and the screen would keep the old pages
+            state.last.push((info.clone(), compile_path.to_path_buf()));
+        } else {
+            write_pdfpc(state, info, compile_path, notes, report);
+        }
     }
 
     if info.makes_reference_sheet
@@ -1257,6 +1333,7 @@ fn run_one_target(
             results.push(PreviewResult {
                 doc: doc.name.clone(),
                 target: target.to_string(),
+                appendix: false,
                 ok: false,
                 outputs: Vec::new(),
                 compiled: None,
@@ -1286,6 +1363,7 @@ fn run_one_target(
                 results.push(PreviewResult {
                     doc: part.name.clone(),
                     target: target.to_string(),
+                    appendix: false,
                     ok: true,
                     outputs: Vec::new(),
                     compiled: None,
@@ -1302,6 +1380,7 @@ fn run_one_target(
                 results.push(PreviewResult {
                     doc: part.name.clone(),
                     target: target.to_string(),
+                    appendix: false,
                     ok: true,
                     outputs: Vec::new(),
                     compiled: None,
@@ -1660,6 +1739,7 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
                         &job.today,
                         None,
                     );
+                    state.finish();
                     last_busy = Instant::now();
                 }
                 continue;
@@ -1736,6 +1816,7 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
                         break;
                     }
                 }
+                state.finish();
             }
             NativeOutcome::Error(err) => {
                 send_json(

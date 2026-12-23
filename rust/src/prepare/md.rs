@@ -278,7 +278,7 @@ pub fn to_yaml_block(meta: &Map<String, Value>) -> String {
     lines.join("\n")
 }
 
-fn yq(v: &Value) -> String {
+pub(crate) fn yq(v: &Value) -> String {
     let s = match v {
         Value::String(s) => s.clone(),
         Value::Bool(b) => if *b { "True" } else { "False" }.to_string(),
@@ -1822,6 +1822,11 @@ pub fn cited_keys(md: &str, kinds: Option<&[&str]>) -> BTreeSet<String> {
 
 // ---------------------------------------------------------------- math macros and comments
 
+fn without_remark(line: &str) -> &str {
+    let at = line.char_indices().find(|&(i, c)| c == '%' && !line[..i].ends_with('\\'));
+    at.map_or(line, |(i, _)| line[..i].trim_end())
+}
+
 fn macro_lines(md: &str) -> Vec<(usize, String)> {
     if !md.contains("\\newcommand")
         && !md.contains("\\renewcommand")
@@ -1843,7 +1848,8 @@ fn macro_lines(md: &str) -> Vec<(usize, String)> {
         }
         let trimmed = line.trim();
         if fence.is_none() && trimmed.starts_with('\\') && MACRO_LINE.is_match(trimmed) {
-            out.push((i, trimmed.to_string()));
+            // a `% remark` behind it goes: left, its words would be in the text
+            out.push((i, without_remark(trimmed).to_string()));
         }
     }
     out
@@ -1892,6 +1898,11 @@ pub fn drop_output_macros(text: &str, macros: &[&str]) -> String {
 /// Strip HTML comments (`<!-- ... -->`).
 pub fn strip_comments(md: &str) -> String {
     COMMENT.replace_all(md, "").into_owned()
+}
+
+/// Where the text of the leading YAML front matter is, without its `---` lines (`m.start(1)`, `m.end(1)`).
+pub fn front_matter_block(md: &str) -> Option<std::ops::Range<usize>> {
+    FRONT_MATTER.captures(md).map(|m| m.get(1).unwrap().range())
 }
 
 /// Byte offset immediately after leading YAML front matter, if present (`FRONT_MATTER.match`).

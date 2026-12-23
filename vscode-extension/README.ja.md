@@ -86,7 +86,7 @@ Remote-SSH なら、その先のマシンに入る。Windows のウィンドウ�
   開ける。PDF は同梱の [PDFium]（WebAssembly。PDFium と組み込まれたライブラリーの使用許諾は
   `media/pdfium/LICENSES.md`）で描き、PDF に埋め込まれていない日本語は同梱の Noto Sans CJK JP
   （SIL Open Font License、`media/fonts/OFL.txt`）で描くので、ネットから何かを取りに行くことはない。見えているあたりのページだけを
-  描くので、長い PDF もすぐ開く。PDF の画面は Refolio の拡張機能と同じもの。
+  描くので、長い PDF もすぐ開く。
 - **回ごとの配布資料**: 回の区切りのある講義ノートは、サイドバーで開いた中の「回ごとの配布資料を
   作る」で、A4 プリントを回ごとの PDF に切り分けて `build/handouts/` に置く（`octavo extract`。
   ページ番号は全体のまま）。講義ノートを保存するたびにも裏で作り直す（設定

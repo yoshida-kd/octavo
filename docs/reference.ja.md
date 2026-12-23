@@ -298,7 +298,7 @@ Figures and short prompts: slides only.
 
 - `only-X`、`X-only`、`no-X`、`not-X` は、どの出力名・バックエンド名・プロファイルでも使える。
 - 行の中では `[words]{.slides-only}`。箇条書きの中ではフェンスを字下げしてよい。**開きの `:::` の前には空行が要る**（pandoc が文字として出してしまうものと、どの出力にも当たらないクラスを `octavo check` が知らせる）。
-- `::: notes` は話すことのメモ。台本（と Beamer）だけに残る。
+- `::: notes` は話すことのメモ。台本（と Beamer）だけに残る。スライドの PDF の隣にも、発表用の画面 pdfpc のメモのファイル `<name>.pdfpc`（pdfpc の JSON 形式 2）として書く。メモは Markdown のままで、参照は番号に、引用は著者と年に直す。ほかのプログラムや手で変えられたファイルは置き換えず、そう知らせる（消して組み直せば、また書く）。メモがなければ作らない。
 - 結果でない数字は `[40%]{.no-lint}` か `::: {.no-lint}` で `octavo check lint` から外す。設定の `lint_accepted` に認める文字列を並べてもよい。
 - 前の `.handout-only` もまだ使える（講義ノートでは `.no-slides` と同じ）。
 
@@ -375,7 +375,7 @@ octavo build my-paper.en --compile          # build/pdf/my-paper.en.pdf
 | 出力 | 作るもの | 置き場 |
 |---|---|---|
 | `pdf` | PDF。原稿の横に `main.typ` があれば論文の体裁、なければ組み込みの A4 プリント | `build/pdf/<name>.pdf`（論文は `build/pdf/<name>/main.pdf` とそのコピー `build/pdf/<name>.pdf`） |
-| `slides` | スライド（回ごとに1つ） | `build/slides/<name>.pdf`、`<name>-slides-<session>.pdf` |
+| `slides` | スライド（回ごとに1つ） | `build/slides/<name>.pdf`、`<name>-slides-<session>.pdf`。`::: notes` があれば、それぞれの隣に `.pdfpc` |
 | `slides-handout` | `.screen-only` を除き `.no-screen` を入れたスライド | `build/slides-handout/` |
 | `script` | 縮めたスライドとその `::: notes`（A4） | `build/script/<name>-notes.pdf`、`<name>-notes-<session>.pdf` |
 | `poster` | ポスター | `build/poster/<name>.pdf` |

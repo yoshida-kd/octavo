@@ -9,7 +9,7 @@
 // it is noted, the call fails or gets zeros, the blocks are asked for, and the whole step (open, or one page's work) is
 // done again on a freshly opened document once they come. Failing a small read is safe; failing a stream's read traps
 // this build, so a large read gets zeros instead (the step is thrown away anyway). Measured on an 838 MB scan: open in
-// 3 round trips, a page in 1-4 (docs/PLAN.md "ビューアを PDFium（WASM）へ").
+// 3 round trips, a page in 1-4 (in Refolio, where this began).
 /* global PDFiumModule */
 
 const BLOCK = 16384;

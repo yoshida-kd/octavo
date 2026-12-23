@@ -1,7 +1,7 @@
 //! Markdown inlines: the text of a paragraph or heading read into the document tree.
 
 use super::ast::*;
-use super::attr;
+use super::{attr, entities, macros};
 use super::blocks::Defs;
 
 pub struct Ctx<'a> {
@@ -11,6 +11,10 @@ pub struct Ctx<'a> {
     /// Turns a footnote's blocks into the tree (they are read once their text is needed).
     pub note: &'a dyn Fn(&str) -> Option<Vec<Block>>,
 }
+
+/// The format of raw text that stands for something not read as pandoc reads it: the writer
+/// refuses the document.
+pub const UNSUPPORTED: &str = "octavo-unsupported";
 
 /// East Asian wide characters (between two of them a line break is dropped).
 pub fn is_east_asian(c: char) -> bool {
@@ -264,6 +268,7 @@ impl P<'_, '_> {
             }
             let got = match ch {
                 '\\' => self.escape(i, to),
+                '&' => entities::at(&self.c[i..to]).map(|(t, n)| (vec![Inline::Str(t)], i + n)),
                 '`' => self.code(i, to),
                 '$' => self.math(i, to),
                 '*' | '_' => self.emph(i, to),
@@ -347,6 +352,11 @@ impl P<'_, '_> {
                 }
                 _ => break,
             }
+        }
+        let name: String = self.c[i + 1..j].iter().filter(|c| **c != '*').collect();
+        if !args && macros::takes_arguments(&name, &self.cx.defs.macros) {
+            // the macro takes what follows it, whatever that is
+            return Some((vec![Inline::RawInline(UNSUPPORTED.into(), format!("\\{name} in the text"))], j));
         }
         let mut end = j;
         if !args {
@@ -438,7 +448,7 @@ impl P<'_, '_> {
             let mut j = i + 2;
             while j + 1 < to {
                 if self.c[j] == '\\' {
-                    j += 2;
+                    j = self.math_text(j, to).unwrap_or(j + 2);
                     continue;
                 }
                 if self.c[j] == '$' && self.c[j + 1] == '$' {
@@ -446,7 +456,7 @@ impl P<'_, '_> {
                     if tex.trim().is_empty() {
                         return None;
                     }
-                    return Some((vec![Inline::Math(true, tex.trim().to_string())], j + 2));
+                    return Some((vec![self.formula(true, tex.trim())], j + 2));
                 }
                 j += 1;
             }
@@ -460,7 +470,7 @@ impl P<'_, '_> {
         while j < to {
             let c = self.c[j];
             if c == '\\' {
-                j += 2;
+                j = self.math_text(j, to).unwrap_or(j + 2);
                 continue;
             }
             if c == '\n' && self.at(j + 1) == Some('\n') {
@@ -468,11 +478,28 @@ impl P<'_, '_> {
             }
             if c == '$' && !is_space(self.c[j - 1]) && !self.at(j + 1).is_some_and(|d| d.is_ascii_digit()) {
                 let tex = self.sub(i + 1, j);
-                return Some((vec![Inline::Math(false, tex)], j + 1));
+                return Some((vec![self.formula(false, &tex)], j + 1));
             }
             j += 1;
         }
         None
+    }
+
+    /// After the `\text{…}` at `i` in a formula: the `$`s inside it do not end the formula.
+    fn math_text(&self, i: usize, to: usize) -> Option<usize> {
+        let word = ['\\', 't', 'e', 'x', 't', '{'];
+        if !self.c[i..to].starts_with(&word) {
+            return None;
+        }
+        self.matching(i + 5, to, '{', '}').map(|e| e + 1)
+    }
+
+    /// A formula, with the document's macros put in.
+    fn formula(&self, display: bool, tex: &str) -> Inline {
+        match macros::expand(tex, &self.cx.defs.macros) {
+            Some(t) => Inline::Math(display, t),
+            None => Inline::RawInline(UNSUPPORTED.into(), format!("the macros in {tex:?}")),
+        }
     }
 
     /// An emphasis opened at `i`. One that never closes is text, and takes everything read
@@ -592,7 +619,7 @@ impl P<'_, '_> {
             return Some((vec![Inline::RawInline("html".into(), raw.into())], i + raw.chars().count()));
         }
         let close = rest.find('>')?;
-        let inside = &rest[1..close];
+        let inside = &entities::decode(&rest[1..close]);
         let used = rest[..=close].chars().count();
         if !inside.contains(char::is_whitespace) {
             for scheme in ["http://", "https://", "ftp://", "mailto:", "file://", "doi:"] {
@@ -619,7 +646,13 @@ impl P<'_, '_> {
                 return Some((vec![link], i + used));
             }
         }
+        if inside.starts_with('?')
+            && let Some(e) = rest.find("?>")
+        {
+            return Some((vec![Inline::RawInline("html".into(), rest[..e + 2].into())], i + rest[..e + 2].chars().count()));
+        }
         // an HTML tag
+        let inside = &rest[1..close];
         let t = inside.strip_prefix('/').unwrap_or(inside);
         if t.starts_with(char::is_alphabetic) && !inside.contains('<') {
             // any letters, as pandoc reads it: `<年>` is a tag too
@@ -947,21 +980,33 @@ fn words(src: &str) -> Vec<Inline> {
     content
 }
 
+/// `s` cut at its semicolons, but for those in brackets and those ending a character reference.
 fn split_semicolons(s: &str) -> Vec<String> {
+    let c: Vec<char> = s.chars().collect();
     let mut out = Vec::new();
     let mut cur = String::new();
     let mut depth = 0;
-    for c in s.chars() {
-        match c {
+    let mut i = 0;
+    while i < c.len() {
+        match c[i] {
             '[' | '{' => depth += 1,
             ']' | '}' => depth -= 1,
+            '&' => {
+                if let Some((_, n)) = entities::at(&c[i..]) {
+                    cur.extend(&c[i..i + n]);
+                    i += n;
+                    continue;
+                }
+            }
             ';' if depth == 0 => {
                 out.push(std::mem::take(&mut cur));
+                i += 1;
                 continue;
             }
             _ => {}
         }
-        cur.push(c);
+        cur.push(c[i]);
+        i += 1;
     }
     out.push(cur);
     out
@@ -977,11 +1022,11 @@ fn destination(s: &str) -> (String, String) {
     if let Some(rest) = s.strip_prefix('<')
         && let Some((u, t)) = rest.split_once('>')
     {
-        return (u.to_string(), title(t.trim()));
+        return (entities::decode(u), title(t.trim()));
     }
     match s.find([' ', '\n']) {
-        Some(k) => (unescape(&s[..k]), title(s[k..].trim())),
-        None => (unescape(s), String::new()),
+        Some(k) => (entities::decode(&unescape(&s[..k])), title(s[k..].trim())),
+        None => (entities::decode(&unescape(s)), String::new()),
     }
 }
 

@@ -313,15 +313,15 @@ fn which_in(
 
 /// Analysis settings validated up front before any external process runs or any file is written.
 pub(crate) struct AnalysisPlan {
-    values_dir: PathBuf,
-    figure_dir: String,
-    table_dir: String,
+    pub(crate) values_dir: PathBuf,
+    pub(crate) figure_dir: String,
+    pub(crate) table_dir: String,
     value_float_format: String,
     value_thousands_sep: bool,
-    analysis_to: Option<String>,
-    analysis_args: Vec<String>,
+    pub(crate) analysis_to: Option<String>,
+    pub(crate) analysis_args: Vec<String>,
     inputs: HashMap<String, PathBuf>,
-    units: Vec<AnalysisUnit>,
+    pub(crate) units: Vec<AnalysisUnit>,
 }
 
 /// Validate all config entries analysis needs. Returns `Err` only before anything runs or writes.
@@ -399,7 +399,7 @@ fn venv_python(venv: &Path) -> PathBuf {
 }
 
 /// Environment variables passed to quarto (`analysis.py::_env` and `inputs.py::env`).
-fn child_env_overrides(cfg: &Config, plan: &AnalysisPlan) -> Vec<(String, String)> {
+pub(crate) fn child_env(cfg: &Config, plan: &AnalysisPlan) -> Vec<(String, String)> {
     let mut vars = vec![
         ("OCTAVO_ROOT".to_string(), path_str(&cfg.root)),
         ("OCTAVO_VALUES_DIR".to_string(), path_str(&plan.values_dir)),
@@ -467,7 +467,7 @@ fn write_stamp(values_dir: &Path, stamp: &Map<String, Value>) -> bool {
     }
 }
 
-const SNAPSHOT_NAME: &str = ".values-prev.json";
+pub(crate) const SNAPSHOT_NAME: &str = ".values-prev.json";
 
 /// Port of `octavo/values.py::snapshot`: save the current values before running any analysis.
 fn snapshot_values(plan: &AnalysisPlan) {
@@ -758,7 +758,7 @@ fn render(
         cmd.arg(e);
     }
     cmd.current_dir(&cfg.root).stdin(Stdio::null());
-    for (k, v) in child_env_overrides(cfg, plan) {
+    for (k, v) in child_env(cfg, plan) {
         cmd.env(k, v);
     }
 
@@ -1018,7 +1018,7 @@ fn can_cache(
     if qmd_engine(&u.src) != "python" {
         return true;
     }
-    let env_map: HashMap<String, String> = child_env_overrides(cfg, plan).into_iter().collect();
+    let env_map: HashMap<String, String> = child_env(cfg, plan).into_iter().collect();
     let py: PathBuf = env_map
         .get("QUARTO_PYTHON")
         .filter(|v| !v.is_empty())
@@ -1769,20 +1769,42 @@ pub(crate) fn run_for_build(
     let outcome = run_units(cfg, plan, cwd, force, false, None, true, lang, None, None)
         .expect("run_units without names never fails pick");
     if !outcome.ok {
-        let stderr = format!(
-            "\n{}\n  {}\n",
-            tr(
-                "the analysis failed. Building around stale numbers would contradict the text, so this stops here.",
-                lang,
-            ),
-            tr(
-                "Fix it, then octavo build. To build with assets/values/ as it is: octavo build --no-analysis",
-                lang,
-            ),
-        );
-        return Err(stderr);
+        return Err(build_stops(lang));
     }
     Ok(outcome.ran)
+}
+
+fn build_stops(lang: &str) -> String {
+    format!(
+        "\n{}\n  {}\n",
+        tr(
+            "the analysis failed. Building around stale numbers would contradict the text, so this stops here.",
+            lang,
+        ),
+        tr(
+            "Fix it, then octavo build. To build with assets/values/ as it is: octavo build --no-analysis",
+            lang,
+        ),
+    )
+}
+
+/// `cli.py::run_analysis` before a build a person looks at: what is stale is run, and said. False: an
+/// analysis failed, and there is to be no build.
+pub(crate) fn run_and_say(cfg: &Config, plan: &AnalysisPlan, cwd: &Path, lang: &str) -> bool {
+    let mut on_note = |msg: &str| eprintln!("  {msg}");
+    let outcome = run_units(cfg, plan, cwd, false, false, None, true, lang, None, Some(&mut on_note))
+        .expect("run_units without names never fails pick");
+    if !outcome.report.is_empty() {
+        println!("{}", crate::handmade::rule(tr("Analysis", lang)));
+        for line in &outcome.report {
+            println!("  {line}");
+        }
+        let _ = io::stdout().flush();
+    }
+    if !outcome.ok {
+        eprint!("{}", build_stops(lang));
+    }
+    outcome.ok
 }
 
 #[cfg(test)]

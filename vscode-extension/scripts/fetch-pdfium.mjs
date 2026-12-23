@@ -1,8 +1,8 @@
 // PDFium as WebAssembly (pdfium-lib by paulocoutinhox, MIT build scripts; PDFium BSD-3-Clause and the parts built
-// into it) into media/pdfium/, for the PDF viewer copied from Refolio (media/engine.js loads it). The release and its
-// SHA-256 are Refolio's pin, recorded by tools/sync_viewer.py in scripts/viewer-source.json; the 5 MB wasm is not in
-// the repository (the .vsix has it). Runs from vscode:prepublish (`npm run assets`). The zip is kept in ~/.cache
-// between runs (Refolio's copy there is used too: the SHA-256 decides).
+// into it) into media/pdfium/, for the PDF viewer (media/engine.js loads it). The release and its SHA-256 are pinned in
+// scripts/pdfium.json; the 5 MB wasm is not in the repository (the .vsix has it). media/pdfium_worker.js is fitted to
+// the build's quirks: raise the release only together with trying the worker, and renew third_party/pdfium/LICENSES.md.
+// Runs from vscode:prepublish (`npm run assets`). The zip is kept in ~/.cache between runs.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -11,8 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { pdfium } = JSON.parse(readFileSync(join(root, 'scripts', 'viewer-source.json'), 'utf8'));
-const RELEASE = pdfium.release, SHA256 = pdfium.sha256;
+const { release: RELEASE, sha256: SHA256 } = JSON.parse(readFileSync(join(root, 'scripts', 'pdfium.json'), 'utf8'));
 const URL_ZIP = `https://github.com/paulocoutinhox/pdfium-lib/releases/download/${RELEASE}/wasm.zip`;
 const WANT = { 'release/node/pdfium.esm.js': 'pdfium.esm.js', 'release/node/pdfium.esm.wasm': 'pdfium.esm.wasm' };
 
@@ -24,10 +23,9 @@ const cache = join(cacheRoot, 'octavo-build', zipName);
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 
 let zip = null;
-for (const p of [cache, join(cacheRoot, 'refolio-build', zipName)]) {
-  if (!existsSync(p)) continue;
-  const b = readFileSync(p);
-  if (sha(b) === SHA256) { zip = b; break; }
+if (existsSync(cache)) {
+  const b = readFileSync(cache);
+  if (sha(b) === SHA256) zip = b;
 }
 if (!zip) {
   console.log('downloading', URL_ZIP);

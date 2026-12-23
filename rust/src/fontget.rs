@@ -169,6 +169,7 @@ pub(crate) fn unzip(data: &[u8], want: &[&str]) -> Result<Vec<(String, Vec<u8>)>
         let clen = u16_at(p + 32).ok_or_else(bad)?;
         let local = u32_at(p + 42).ok_or_else(bad)?;
         let name = String::from_utf8_lossy(data.get(p + 46..p + 46 + nlen).ok_or_else(bad)?).into_owned();
+        let p_crc = p + 16;
         p += 46 + nlen + elen + clen;
         if !want.contains(&name.as_str()) {
             continue;
@@ -184,6 +185,11 @@ pub(crate) fn unzip(data: &[u8], want: &[&str]) -> Result<Vec<(String, Vec<u8>)>
             }
             _ => return Err(bad()),
         };
+        let mut crc = flate2::Crc::new();
+        crc.update(&bytes);
+        if u32_at(p_crc) != Some(crc.sum() as usize) {
+            return Err(bad());
+        }
         out.push((name, bytes));
     }
     Ok(out)
@@ -296,23 +302,26 @@ mod tests {
                 e.finish().unwrap()
             }, 8),
         ];
-        let plain = [b"hello".len(), b"world world world".len()];
+        let plain: [&[u8]; 2] = [b"hello", b"world world world"];
         for (i, (name, data, method)) in files.iter().enumerate() {
             let off = z.len() as u32;
             z.extend_from_slice(&[0x50, 0x4b, 0x03, 0x04, 20, 0, 0, 0]);
             z.extend_from_slice(&method.to_le_bytes());
             z.extend_from_slice(&[0; 8]);
             z.extend_from_slice(&(data.len() as u32).to_le_bytes());
-            z.extend_from_slice(&(plain[i] as u32).to_le_bytes());
+            z.extend_from_slice(&(plain[i].len() as u32).to_le_bytes());
             z.extend_from_slice(&(name.len() as u16).to_le_bytes());
             z.extend_from_slice(&[0, 0]);
             z.extend_from_slice(name.as_bytes());
             z.extend_from_slice(data);
             central.extend_from_slice(&[0x50, 0x4b, 0x01, 0x02, 20, 0, 20, 0, 0, 0]);
             central.extend_from_slice(&method.to_le_bytes());
-            central.extend_from_slice(&[0; 8]);
+            let mut crc = flate2::Crc::new();
+            crc.update(plain[i]);
+            central.extend_from_slice(&[0; 4]);
+            central.extend_from_slice(&crc.sum().to_le_bytes());
             central.extend_from_slice(&(data.len() as u32).to_le_bytes());
-            central.extend_from_slice(&(plain[i] as u32).to_le_bytes());
+            central.extend_from_slice(&(plain[i].len() as u32).to_le_bytes());
             central.extend_from_slice(&(name.len() as u16).to_le_bytes());
             central.extend_from_slice(&[0; 12]);
             central.extend_from_slice(&off.to_le_bytes());

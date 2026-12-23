@@ -245,6 +245,7 @@ class Server:
         self.idle: dict = {}           # 手が空いたらする仕事 {鍵: 関数}
         self.request_start = 0.0
         self.touched: list = []        # この頼みで使った watch
+        self.last: list = []           # 画面の更新を知らせたあとにする仕事（build.write_pdfpc）
 
     # -- build.COMPILER の窓口 ---------------------------------------------
     def compile(self, cmd: list, cwd: Path, pdf: Path) -> tuple:
@@ -279,6 +280,12 @@ class Server:
             self.now.append((key, fn))
         else:
             self.idle[key] = fn
+
+    def finish(self) -> None:
+        """画面の更新を知らせたあとの仕事。"""
+        jobs, self.last = self.last, []
+        for fn in jobs:
+            _quietly(fn)
 
     def _limit(self) -> None:
         live = sorted(self.watches.items(), key=lambda kv: kv[1].used)
@@ -414,6 +421,7 @@ def serve(config_path: str) -> int:
                     key, fn = next(iter(server.idle.items()))
                     server.idle.pop(key)
                     _quietly(fn)
+                    server.finish()
                     last_busy = time.monotonic()
                 continue
             if req.get('quit'):
@@ -448,6 +456,7 @@ def serve(config_path: str) -> int:
                         if r.compiled:
                             send({'event': 'updated', 'id': rid, 'compiled': str(r.compiled)})
                     break
+            server.finish()
             last_busy = time.monotonic()
     finally:
         buildmod.COMPILER = None

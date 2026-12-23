@@ -137,7 +137,7 @@ fn chars_take(s: &str, n: usize) -> String {
 }
 
 /// Python's `str.splitlines()`: also breaks at \x0b \x0c \x1c-\x1e \x85    .
-fn py_splitlines(s: &str) -> Vec<&str> {
+pub(crate) fn py_splitlines(s: &str) -> Vec<&str> {
     let is_break = |c: char| {
         matches!(
             c,
@@ -175,7 +175,7 @@ fn py_splitlines(s: &str) -> Vec<&str> {
 }
 
 /// The text before the front matter's body, as a newline count (`text[:len-len(body)]`).
-fn body_offset(text: &str, body: &str) -> usize {
+pub(crate) fn body_offset(text: &str, body: &str) -> usize {
     text[..text.len() - body.len()].matches('\n').count()
 }
 
@@ -655,7 +655,7 @@ pub(crate) fn div_issue_text(d: &DivIssue, lang: &str) -> String {
 }
 
 /// `rewrap.wrapped`: (line, the line stripped, 60 characters) where a sentence is broken.
-fn wrapped(text: &str) -> Vec<(usize, String)> {
+pub(crate) fn wrapped(text: &str) -> Vec<(usize, String)> {
     let lines: Vec<&str> = text.split('\n').collect();
     let (_, body) = md::split_front_matter(text);
     let start = body_offset(text, &body);
@@ -670,7 +670,7 @@ fn wrapped(text: &str) -> Vec<(usize, String)> {
 }
 
 /// `rewrap._frozen`: 0-based lines that are never joined: code, `$$` math, HTML comments.
-fn frozen_lines(lines: &[&str]) -> HashSet<usize> {
+pub(crate) fn frozen_lines(lines: &[&str]) -> HashSet<usize> {
     let mut out = HashSet::new();
     let mut fence: Option<String> = None;
     let mut math = false;
@@ -718,14 +718,14 @@ fn frozen_lines(lines: &[&str]) -> HashSet<usize> {
 }
 
 #[derive(PartialEq, Eq, Clone, Copy)]
-enum LineKind {
+pub(crate) enum LineKind {
     Blank,
     Block,
     Item,
     Text,
 }
 
-fn line_kind(line: &str) -> LineKind {
+pub(crate) fn line_kind(line: &str) -> LineKind {
     if py_strip(line).is_empty() {
         LineKind::Blank
     } else if BLOCK_START.is_match(line) {
@@ -744,7 +744,7 @@ fn ends_sentence(line: &str) -> bool {
     s.chars().last().is_some_and(|c| SENTENCE_END.contains(c))
 }
 
-fn joinable(lines: &[&str], i: usize, frozen: &HashSet<usize>) -> bool {
+pub(crate) fn joinable(lines: &[&str], i: usize, frozen: &HashSet<usize>) -> bool {
     if i + 1 >= lines.len() || frozen.contains(&i) || frozen.contains(&(i + 1)) {
         return false;
     }
@@ -753,8 +753,12 @@ fn joinable(lines: &[&str], i: usize, frozen: &HashSet<usize>) -> bool {
     if !matches!(ka, LineKind::Text | LineKind::Item) || kb != LineKind::Text {
         return false;
     }
-    let hard_break = a.ends_with("  ") || a.trim_end().ends_with('\\');
-    !(hard_break || ends_sentence(a))
+    !(hard_break(a) || ends_sentence(a))
+}
+
+/// `rewrap._hard_break`: the writer broke the line on purpose.
+pub(crate) fn hard_break(line: &str) -> bool {
+    line.ends_with("  ") || line.trim_end().ends_with('\\')
 }
 
 /// `lint.py::run` without `--json`: the text report, and its exit code (1 when anything is

@@ -49,7 +49,7 @@ impl Handoff {
 const FONTS_FETCH_OFF: &[&str] = &["off", "0", "no", "false"];
 
 /// Parsed arguments for `octavo build ... --json`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Args {
     pub config: Option<PathBuf>,
     pub documents: Vec<String>,
@@ -319,6 +319,31 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
         return Ok((String::new(), ExitCode::from(1)));
     }
 
+    let results = build_docs(&cfg, &docs, explicit_targets.as_deref(), args, fonts, ran_analysis)?;
+    let all_ok = results.iter().all(|r| r.ok);
+    let serialized: Vec<Value> = results.iter().map(PreviewResult::to_json).collect();
+    let payload = json!({
+        "ok": all_ok,
+        "results": serialized,
+    });
+    let out = format!("{}\n", cli_json::py_json_dumps(&payload));
+    let code = if all_ok {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    };
+    Ok((out, code))
+}
+
+/// Convert and (`args.compile`) typeset the documents, as `octavo/build.py::run` does.
+pub(crate) fn build_docs(
+    cfg: &config::Config,
+    docs: &[config::Document],
+    explicit_targets: Option<&[&'static str]>,
+    args: &Args,
+    fonts: Arc<FontStore>,
+    ran_analysis: usize,
+) -> Result<Vec<PreviewResult>, Handoff> {
     let mut state = PreviewState::new(fonts);
     let today = chrono::Local::now().format("%Y-%m-%d").to_string();
     let opts = BuildOpts {
@@ -328,9 +353,9 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
     };
 
     let mut results: Vec<PreviewResult> = Vec::new();
-    for doc in &docs {
-        let tgts: Vec<&'static str> = match &explicit_targets {
-            Some(t) => t.clone(),
+    for doc in docs {
+        let tgts: Vec<&'static str> = match explicit_targets {
+            Some(t) => t.to_vec(),
             None => doc
                 .targets
                 .iter()
@@ -379,6 +404,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
                     results.push(PreviewResult {
                         doc: doc.name.clone(),
                         target: tgt.to_string(),
+                        appendix: false,
                         ok: false,
                         outputs: Vec::new(),
                         compiled: None,
@@ -411,6 +437,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
                         results.push(PreviewResult {
                             doc: part.name.clone(),
                             target: tgt.to_string(),
+                            appendix: false,
                             ok: true,
                             outputs: Vec::new(),
                             compiled: None,
@@ -427,6 +454,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
                         results.push(PreviewResult {
                             doc: part.name.clone(),
                             target: tgt.to_string(),
+                            appendix: false,
                             ok: true,
                             outputs: Vec::new(),
                             compiled: None,
@@ -442,7 +470,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
                     built.push(part.name.clone());
                     let r = match preview::build_and_compile_one(
                         &mut state,
-                        &cfg,
+                        cfg,
                         part,
                         tgt,
                         false,
@@ -457,7 +485,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
                     results.push(r);
                 }
 
-                let gone = preview::clear_old_sessions(&cfg, doc, tgt, &built);
+                let gone = preview::clear_old_sessions(cfg, doc, tgt, &built);
                 if !gone.is_empty()
                     && let Some(last) = results.last_mut()
                 {
@@ -472,7 +500,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
 
             let r = match preview::build_and_compile_one(
                 &mut state,
-                &cfg,
+                cfg,
                 doc,
                 tgt,
                 false,
@@ -489,7 +517,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
             if with_appendix {
                 let r = match preview::build_and_compile_one(
                     &mut state,
-                    &cfg,
+                    cfg,
                     doc,
                     tgt,
                     true,
@@ -506,19 +534,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
         }
     }
 
-    let all_ok = results.iter().all(|r| r.ok);
-    let serialized: Vec<Value> = results.iter().map(PreviewResult::to_json).collect();
-    let payload = json!({
-        "ok": all_ok,
-        "results": serialized,
-    });
-    let out = format!("{}\n", cli_json::py_json_dumps(&payload));
-    let code = if all_ok {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::from(1)
-    };
-    Ok((out, code))
+    Ok(results)
 }
 
 #[cfg(test)]

@@ -97,8 +97,19 @@ fn repo_roots() -> Vec<PathBuf> {
     out
 }
 
+/// The bundled templates' folder, if this octavo has one beside it (`paths.templates_dir`).
+pub(crate) fn bundled_dir() -> Option<PathBuf> {
+    repo_roots().first().map(|r| r.join("templates"))
+}
+
+/// A bundled template, whatever overrides it.
+pub(crate) fn bundled_bytes(rel: &str) -> Option<Vec<u8>> {
+    let disk = bundled_dir().and_then(|d| fs::read(d.join(rel)).ok());
+    disk.or_else(|| embedded_template(rel).map(<[u8]>::to_vec))
+}
+
 /// Match `octavo/tmpl.py::check_name`: reject absolute / `..` / empty paths and normalize to POSIX.
-fn normalize_rel(rel: &str) -> Option<String> {
+pub(crate) fn normalize_rel(rel: &str) -> Option<String> {
     let norm = rel.replace('\\', "/");
     if norm.starts_with('/') {
         return None;
@@ -297,7 +308,7 @@ fn walk_dir_files(base: &Path, dir: &Path, out: &mut Vec<(String, PathBuf)>) {
         };
         if ty.is_dir() {
             walk_dir_files(base, &path, out);
-        } else if ty.is_file()
+        } else if path.is_file()
             && let Ok(rel) = path.strip_prefix(base)
         {
             let posix = rel
@@ -409,7 +420,7 @@ pub fn tree_with(
 
 // ---------------------------------------------------------------- CSL (octavo/csl.py)
 
-const CSL_ALIASES: &[(&str, &str)] = &[
+pub(crate) const CSL_ALIASES: &[(&str, &str)] = &[
     ("apa", "apa"),
     ("apa7", "apa"),
     ("chicago", "chicago-author-date"),
@@ -443,9 +454,11 @@ pub fn style_id(name: &str) -> String {
 
 fn csl_cache_dirs() -> Vec<PathBuf> {
     let mut dirs = Vec::new();
+    // a clone's own folder only for the octavo inside it, not for a copy taken elsewhere
+    let exe = env::current_exe().and_then(|p| p.canonicalize()).unwrap_or_default();
     for repo in repo_roots() {
         let d = repo.join("csl");
-        if d.is_dir() && !dirs.contains(&d) {
+        if repo.canonicalize().is_ok_and(|r| exe.starts_with(r)) && d.is_dir() && !dirs.contains(&d) {
             dirs.push(d);
         }
     }
@@ -502,10 +515,12 @@ const CSL_SOURCES: &[&str] = &[
 ];
 
 #[derive(Debug, PartialEq, Eq)]
-enum FetchFailed {
-    /// No source answered (Python: CSLError "could not fetch …").
-    Unreachable,
-    /// An answer Python would treat otherwise (not UTF-8, not a CSL, not writable).
+pub(crate) enum FetchFailed {
+    /// No source had this style (its ID, and what the last one said).
+    Unreachable(String, String),
+    /// What came back for this ID is something else.
+    NotCsl(String),
+    /// Not UTF-8, not writable: Python stops with a traceback.
     Other,
 }
 
@@ -549,8 +564,18 @@ pub(crate) fn cached_csl_stems() -> Vec<String> {
         .collect()
 }
 
-/// The text at `url`, or None for any failure (urllib's URLError / OSError: try the next source).
-fn http_text(url: &str) -> Option<Result<String, ()>> {
+/// The sources; a debug build (the tests) takes others from OCTAVO_TEST_CSL_SOURCES.
+fn csl_sources() -> Vec<String> {
+    let test = if cfg!(debug_assertions) { env::var("OCTAVO_TEST_CSL_SOURCES").ok() } else { None };
+    match test {
+        Some(list) => list.split(' ').map(str::to_string).collect(),
+        None => CSL_SOURCES.iter().map(|s| s.to_string()).collect(),
+    }
+}
+
+/// The text at `url`; Err for any failure (urllib's URLError / OSError: the next source is tried), worded
+/// as urllib words the ones a server answers.
+fn http_text(url: &str) -> Result<Result<String, ()>, String> {
     // ring as the process's crypto provider (an Err only says one is installed already).
     // Deprecated only for lacking post-quantum key exchange, not needed to fetch a public style
     #[allow(deprecated)]
@@ -563,25 +588,36 @@ fn http_text(url: &str) -> Option<Result<String, ()>> {
         .get(url)
         .header("User-Agent", &format!("octavo/{}", env!("CARGO_PKG_VERSION")))
         .call()
-        .ok()?;
-    let bytes = resp.body_mut().with_config().limit(16 << 20).read_to_vec().ok()?;
-    Some(String::from_utf8(bytes).map_err(|_| ()))
+        .map_err(|e| match e {
+            ureq::Error::StatusCode(code) => {
+                let reason = ureq::http::StatusCode::from_u16(code).ok().and_then(|c| c.canonical_reason());
+                format!("HTTP Error {code}: {}", reason.unwrap_or_default())
+            }
+            e => format!("<urlopen error {e}>"),
+        })?;
+    let bytes = resp.body_mut().with_config().limit(16 << 20).read_to_vec().map_err(|e| e.to_string())?;
+    Ok(String::from_utf8(bytes).map_err(|_| ()))
 }
 
 /// Port of `octavo/csl.py::fetch`: the first source that answers; a dependent style fetches its
 /// parent (up to 3 levels); the text is written to the cache as Python writes it.
-fn fetch_csl(sid: &str, depth: u32) -> Result<PathBuf, FetchFailed> {
+pub(crate) fn fetch_csl(sid: &str, depth: u32) -> Result<PathBuf, FetchFailed> {
     let dir = csl_write_dir().ok_or(FetchFailed::Other)?;
     fs::create_dir_all(&dir).map_err(|_| FetchFailed::Other)?;
     let dest = dir.join(format!("{sid}.csl"));
-    let text = CSL_SOURCES
-        .iter()
-        .find_map(|tmpl| http_text(&tmpl.replace("{id}", sid)))
-        .ok_or(FetchFailed::Unreachable)?
+    let mut answer = Err(String::new());
+    for tmpl in csl_sources() {
+        answer = http_text(&tmpl.replace("{id}", sid));
+        if answer.is_ok() {
+            break;
+        }
+    }
+    let text = answer
+        .map_err(|why| FetchFailed::Unreachable(sid.to_string(), why))?
         // Python's decode('utf-8') would raise, uncaught
         .map_err(|()| FetchFailed::Other)?;
     if !text.contains("<style") {
-        return Err(FetchFailed::Other);
+        return Err(FetchFailed::NotCsl(sid.to_string()));
     }
     let parent = Regex::new(
         r#"(?i)<link\s[^>]*href="https?://www\.zotero\.org/styles/([\w.-]+)"[^>]*rel="independent-parent""#,
@@ -627,7 +663,7 @@ pub fn resolve_csl(
         // tries again), except for chicago-author-date, which falls back to pandoc's default
         return match fetch_csl(&sid, 0) {
             Ok(p) => Ok(CslOutcome::File(p)),
-            Err(FetchFailed::Unreachable) if sid == "chicago-author-date" => Ok(CslOutcome::Default),
+            Err(FetchFailed::Unreachable(..)) if sid == "chicago-author-date" => Ok(CslOutcome::Default),
             Err(_) => Err(Refused),
         };
     }

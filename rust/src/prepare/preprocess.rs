@@ -14,6 +14,7 @@ use super::crossref::{
     self, Env, HEADING, IMAGE, Item, TABLE_CAPTION, appendix_heading, label_in, lines_outside_code,
 };
 use super::md;
+use super::pdfpc;
 use super::theorems::{self, Block};
 use super::values;
 
@@ -52,6 +53,7 @@ struct BackendCfg {
     keeps_notes: bool,
     notes_wrap: Option<(String, String)>,
     notes_mark: Option<String>,
+    writes_pdfpc: bool,
     tidy_headings: bool,
     wants_abstract_file: bool,
     select: Option<SelectCfg>,
@@ -115,6 +117,7 @@ struct Ctx {
     envs: Vec<(String, Env)>,
     theorem_blocks: Vec<Block>,
     poscite: HashMap<String, Option<String>>,
+    cite_names: pdfpc::Names,
     // Mutable state updated by preprocess.
     meta: Map<String, Value>,
     has_sessions: bool,
@@ -201,7 +204,7 @@ pub(crate) fn py_strip(s: &str) -> &str {
     s.trim_matches(is_py_ws)
 }
 
-fn py_split_ws(s: &str) -> Vec<&str> {
+pub(crate) fn py_split_ws(s: &str) -> Vec<&str> {
     s.split(is_py_ws).filter(|t| !t.is_empty()).collect()
 }
 
@@ -1004,6 +1007,7 @@ fn parse_request(req: &Value) -> (String, String, BackendCfg, DocCfg, Cfg, Ctx) 
         keeps_notes: b["keeps_notes"].as_bool().unwrap_or(false),
         notes_wrap,
         notes_mark: b["notes_mark"].as_str().map(str::to_string),
+        writes_pdfpc: b["writes_pdfpc"].as_bool().unwrap_or(false),
         tidy_headings: b["tidy_headings"].as_bool().unwrap_or(true),
         wants_abstract_file: b["wants_abstract_file"].as_bool().unwrap_or(false),
         select,
@@ -1119,6 +1123,14 @@ fn parse_request(req: &Value) -> (String, String, BackendCfg, DocCfg, Cfg, Ctx) 
         }
     }
 
+    let mut cite_names = pdfpc::Names::new();
+    if let Some(map) = x["cite_names"].as_object() {
+        for (k, v) in map {
+            let part = |i: usize| v[i].as_str().unwrap_or("").to_string();
+            cite_names.insert(k.clone(), (part(0), part(1), part(2)));
+        }
+    }
+
     let ctx = Ctx {
         doc_meta: x["doc_meta"].as_object().cloned().unwrap_or_default(),
         out_dir: PathBuf::from(x["out_dir"].as_str().unwrap_or("")),
@@ -1147,6 +1159,7 @@ fn parse_request(req: &Value) -> (String, String, BackendCfg, DocCfg, Cfg, Ctx) 
         envs,
         theorem_blocks,
         poscite,
+        cite_names,
         meta: Map::new(),
         has_sessions: false,
         shift_headings: -1,
@@ -1207,6 +1220,8 @@ pub fn preprocess(req: &Value) -> Value {
 
     body = select_marked_step(&doc, &backend, &mut ctx, &body);
     let keep_refs: HashSet<&str> = ctx.keep_classes.iter().map(String::as_str).collect();
+    let said =
+        if backend.writes_pdfpc { pdfpc::raw_notes(&body, &keep_refs) } else { Vec::new() };
     let notes_wrap = backend
         .notes_wrap
         .as_ref()
@@ -1239,6 +1254,13 @@ pub fn preprocess(req: &Value) -> Value {
         body = md::tidy_headings(&body);
     }
     let (mut body, known) = apply_crossrefs(&body, &backend, &cfg, &mut ctx);
+    let speaker_notes: Vec<String> = if said.is_empty() {
+        Vec::new()
+    } else {
+        let kinds_owned = crossref::kinds_of(Some(&ctx.envs));
+        let kinds: Vec<&str> = kinds_owned.iter().map(String::as_str).collect();
+        said.iter().map(|n| pdfpc::readable(n, &known, &ctx.cite_names, &lang, &kinds)).collect()
+    };
     if !abstract_text.is_empty() {
         let kinds_owned = crossref::kinds_of(Some(&ctx.envs));
         let kinds: Vec<&str> = kinds_owned.iter().map(String::as_str).collect();
@@ -1296,6 +1318,7 @@ pub fn preprocess(req: &Value) -> Value {
             "crossref_local": crossref_local,
             "shift_headings": ctx.shift_headings,
             "has_inline_appendix": ctx.has_inline_appendix,
+            "speaker_notes": speaker_notes,
         },
         "report": ctx.report,
     })

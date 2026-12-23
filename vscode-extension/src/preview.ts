@@ -419,7 +419,7 @@ export class PdfPanel {
         PdfPanel.changedEmitter.fire();
     }
 
-    /** PDF の中身を渡す。ただの Uint8Array に写して送る（Refolio と同じ形）: 型付き配列は postMessage で
+    /** PDF の中身を渡す。ただの Uint8Array に写して送る: 型付き配列は postMessage で
      *  JSON にならずにバイト列のまま渡るので、base64 より速い（5 MB で数ミリ秒と約 30 ミリ秒）。
      *  Node の Buffer をそのまま渡すと、SSH などでつないだ VS Code では JSON の {type, data} になり、
      *  空の PDF が届いた（Buffer はプールの一部を指すことがあるので、写しにする）。 */
@@ -449,7 +449,7 @@ export class PdfPanel {
             () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[
                 Math.floor(Math.random() * 62)]).join('');
         const uri = (f: string): vscode.Uri => w.asWebviewUri(vscode.Uri.joinPath(this.media, f));
-        // ビューア（Refolio の写し）は PDFium の WebAssembly を blob の module worker で動かす。script-src に nonce と
+        // ビューアは PDFium の WebAssembly を blob の module worker で動かす。script-src に nonce と
         // 'wasm-unsafe-eval'、worker-src に blob:、connect-src に cspSource（engine.js が pdfium/ と fonts/ を fetch する）。
         const csp = [
             `default-src 'none'`,
