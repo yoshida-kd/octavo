@@ -7,6 +7,7 @@
 
 mod ai;
 mod analysis;
+mod argparse;
 mod audit;
 mod bib;
 mod bibcmd;
@@ -20,15 +21,14 @@ mod citestep;
 #[cfg(test)]
 mod cli_cases;
 mod bundle;
-mod clargs;
 mod cli_json;
 mod cmdkit;
 mod confedit;
 mod envsetup;
 mod cli_json_known;
-mod cliargs;
 mod collation;
 mod config;
+mod configmove;
 mod dataset;
 mod difflib;
 mod doctor;
@@ -42,6 +42,7 @@ mod handoff;
 mod i18n;
 mod inputs;
 mod lint;
+mod locks;
 mod markdown;
 mod migrate;
 mod ported;
@@ -86,7 +87,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// What this binary does itself; everything else is handed to the Python `octavo`.
 #[derive(Debug, PartialEq, Eq)]
 enum Native {
-    Version,
     /// Typst kept running for the preview (`typeset.rs`); internal, not in `octavo --help`.
     TypstServer,
     TypstServerProbe,
@@ -109,9 +109,11 @@ enum Native {
     ToolGet,
     /// Project settings dump (`config/`); internal.
     ConfigDump,
+    /// How the command line is read (`argparse.rs`); internal.
+    ArgsDump,
     /// Typst build without typesetting (`build/`); internal.
     BuildTypst,
-    /// Native `octavo build ... --json` (`build/command.rs`).
+    /// `octavo build` (`build/command.rs`).
     Build(build::command::Args),
     /// Resident preview server (`preview.rs`).
     PreviewServer(Option<std::path::PathBuf>),
@@ -129,6 +131,19 @@ enum Native {
     Scaffold(scaffold::Command),
 }
 
+/// Commands of this binary that are not in `octavo --help`; they read their own arguments.
+fn internal(args: &[String]) -> bool {
+    const NAMES: [&str; 11] = [
+        "typst-server", "md2typst", "cite-format", "prepare", "deck", "slide-cuts", "typst-fonts", "font-cache",
+        "config-dump", "build-typst", "args-dump",
+    ];
+    match args.first().map(String::as_str) {
+        Some("preview-server" | "tool-get") => args.get(1).is_some_and(|a| a == "--probe"),
+        Some(name) => NAMES.contains(&name),
+        None => false,
+    }
+}
+
 /// Which command the arguments ask for, if this binary has it. Options before the command are
 /// left to the Python CLI (it knows which of them take a value).
 fn native(args: &[String]) -> Option<Native> {
@@ -138,7 +153,6 @@ fn native(args: &[String]) -> Option<Native> {
 
 fn native_with(args: &[String], force_python_preview: bool) -> Option<Native> {
     match args.first().map(String::as_str) {
-        Some("--version") if args.len() == 1 => Some(Native::Version),
         Some("typst-server") if args.len() == 1 => Some(Native::TypstServer),
         Some("typst-server") if args.len() == 2 && args[1] == "--probe" => Some(Native::TypstServerProbe),
         Some("md2typst") => Some(Native::Md2Typst),
@@ -151,10 +165,9 @@ fn native_with(args: &[String], force_python_preview: bool) -> Option<Native> {
         Some("font-cache") => Some(Native::FontCache),
         Some("tool-get") => Some(Native::ToolGet),
         Some("config-dump") => Some(Native::ConfigDump),
+        Some("args-dump") => Some(Native::ArgsDump),
         Some("build-typst") => Some(Native::BuildTypst),
-        Some("build") if args.iter().any(|a| a == "--json") => {
-            build::command::parse_args(&args[1..]).map(Native::Build)
-        }
+        Some("build") => build::command::parse_args(&args[1..]).map(Native::Build),
         Some("preview-server") if !force_python_preview => {
             if args.len() == 2 && args[1] == "--probe" {
                 Some(Native::PreviewServerProbe)
@@ -176,13 +189,21 @@ fn native_with(args: &[String], force_python_preview: bool) -> Option<Native> {
 }
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    match native(&args) {
-        Some(Native::Version) => {
-            // The same line as the Python CLI's `--version` (the extension compares it)
-            println!("octavo {VERSION}");
-            ExitCode::SUCCESS
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    if !internal(&args) {
+        match argparse::read(&args, i18n::language()) {
+            argparse::Asked::Run(given) => args = given.plain(),
+            argparse::Asked::Print(s) => {
+                print!("{s}");
+                return ExitCode::SUCCESS;
+            }
+            argparse::Asked::Wrong(s) => {
+                eprint!("{s}");
+                return ExitCode::from(2);
+            }
         }
+    }
+    match native(&args) {
         Some(Native::TypstServer) => typeset::serve(),
         Some(Native::TypstServerProbe) => {
             println!("{}", typeset::PROBE);
@@ -200,6 +221,10 @@ fn main() -> ExitCode {
         Some(Native::TypstFonts) => typeset::list_fonts(),
         Some(Native::FontCache) => fontget::command(&args[1..]),
         Some(Native::ToolGet) => toolget::command(&args[1..]),
+        Some(Native::ArgsDump) => {
+            argparse::dump(&args[1..], i18n::language());
+            ExitCode::SUCCESS
+        }
         Some(Native::ConfigDump) => config::command(&args[1..]),
         Some(Native::BuildTypst) => build::command(&args[1..]),
         Some(Native::Build(ref cmd)) => match build::command::run(cmd) {
@@ -261,7 +286,15 @@ fn main() -> ExitCode {
             Ok(out) => {
                 print!("{}", out.stdout);
                 eprint!("{}", out.stderr);
-                ExitCode::from(out.code)
+                match scaffold::env_after(&args).filter(|_| out.code == 0) {
+                    Some(project) => {
+                        println!();
+                        let after = vec!["env".to_string(), format!("--config={}", project.display())];
+                        envsetup::run(&envsetup::Command::Env { config: Some(project) })
+                            .unwrap_or_else(|_| handoff::run(&after))
+                    }
+                    None => ExitCode::from(out.code),
+                }
             }
             Err(_) => handoff::run(&args),
         },
@@ -288,42 +321,10 @@ mod tests {
 
     #[test]
     fn only_what_this_binary_has_is_answered_here() {
-        assert_eq!(native(&v(&["--version"])), Some(Native::Version));
-        assert_eq!(native(&v(&["--version", "x"])), None);
-        assert_eq!(native(&v(&["build"])), None);
-        assert_eq!(native(&v(&["build", "--compile", "--no-analysis", "--offline"])), None);
-        assert_eq!(native(&v(&["build", "--sessions", "--json"])), None);
-        assert_eq!(
-            native(&v(&["build", "--force-analysis", "--json"])),
-            Some(Native::Build(build::command::Args {
-                config: None,
-                documents: vec![],
-                to: None,
-                appendix: false,
-                compile: false,
-                offline: false,
-                citations: true,
-                no_analysis: false,
-                force_analysis: true,
-                anonymous: false,
-            }))
-        );
+        for line in [&["build"][..], &["build", "--sessions", "--json"], &["build", "lec", "--compile"]] {
+            assert!(matches!(native(&v(line)), Some(Native::Build(_))), "{line:?}");
+        }
         assert_eq!(native(&v(&["build", "--unknown", "--json"])), None);
-        assert_eq!(
-            native(&v(&["build", "lec", "--compile", "--json", "--no-analysis", "--offline"])),
-            Some(Native::Build(build::command::Args {
-                config: None,
-                documents: vec!["lec".into()],
-                to: None,
-                appendix: false,
-                compile: true,
-                offline: true,
-                citations: true,
-                no_analysis: true,
-                force_analysis: false,
-                anonymous: false,
-            }))
-        );
         assert_eq!(native(&v(&[])), None);
         assert_eq!(native(&v(&["typst-server"])), Some(Native::TypstServer));
         assert_eq!(native(&v(&["typst-server", "--probe"])), Some(Native::TypstServerProbe));
@@ -371,7 +372,7 @@ mod tests {
             native(&v(&["documents", "--json"])),
             Some(Native::JsonQuery(cli_json::Command::Documents { config: None }))
         );
-        assert_eq!(native(&v(&["documents"])), None);
+        assert!(matches!(native(&v(&["documents"])), Some(Native::JsonQuery(cli_json::Command::DocumentsText { .. }))));
         assert_eq!(
             native(&v(&["config", "--doc", "paper", "--json"])),
             Some(Native::JsonQuery(cli_json::Command::Config {
@@ -397,8 +398,7 @@ mod tests {
                 config: Some(std::path::PathBuf::from("sub")),
             }))
         );
-        assert_eq!(native(&v(&["analysis"])), None);
-        assert_eq!(native(&v(&["analysis", "run", "--json"])), None);
+        assert!(matches!(native(&v(&["analysis"])), Some(Native::Analysis(analysis::Command::Status { .. }))));
         assert_eq!(
             native(&v(&["analysis", "run", "--force", "a.qmd"])),
             Some(Native::Analysis(analysis::Command::Run {
@@ -439,7 +439,6 @@ mod tests {
                 names: vec!["a.qmd".into()],
             }))
         );
-        assert_eq!(native(&v(&["analysis", "mark-fresh", "a.qmd", "--json"])), None);
         assert_eq!(
             native(&v(&["checkbib", "--json"])),
             Some(Native::JsonQuery(cli_json::Command::Checkbib { config: None }))
@@ -540,7 +539,7 @@ mod tests {
                 force: false,
             }))
         );
-        assert_eq!(native(&v(&["init", "proj", "--env"])), None);
+        assert!(matches!(native(&v(&["init", "proj", "--env"])), Some(Native::Scaffold(_))));
         assert_eq!(
             native(&v(&["new", "paper", "p1", "--json"])),
             Some(Native::Scaffold(scaffold::Command::New {
@@ -556,6 +555,6 @@ mod tests {
                 force: false,
             }))
         );
-        assert_eq!(native(&v(&["new", "analysis", "a1", "--env"])), None);
+        assert!(matches!(native(&v(&["new", "analysis", "a1", "--env"])), Some(Native::Scaffold(_))));
     }
 }

@@ -14,20 +14,13 @@ use crate::analysis::which;
 use crate::build::command::{Args, build_docs};
 use crate::bundle::Holder;
 use crate::cli_json::{self, analysis_units, tr, tr_pairs};
-use crate::cliargs;
+use crate::argparse;
 use crate::cmdkit::{self, text_of};
 use crate::config::Config;
 use crate::i18n;
 use crate::prepare::preprocess::py_strip;
 use crate::preview::PreviewResult;
 use crate::{handmade, typeset, values, watch};
-
-const SPEC: cliargs::Spec = cliargs::Spec {
-    flags: &["--anonymous", "--offline", "--dry-run"],
-    values: &[cliargs::CONFIG, ("--to", Some('t'))],
-    optional: &[],
-    positional: (2, 2),
-};
 
 struct Git<'a>(&'a Path);
 
@@ -157,7 +150,7 @@ fn notes(tag: &str, sha: &str, files: &[(PathBuf, String)]) -> String {
 }
 
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
-    let a = cliargs::parse(&args[1..], &SPEC)?;
+    let a = argparse::given(args)?;
     let lang = i18n::language();
     let cfg = cli_json::load_config(a.config(), None)?;
     let targets = a.value("--to").filter(|t| !t.is_empty()).map(watch::targets).transpose()?;
@@ -166,7 +159,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
         eprintln!("{why}");
         Ok(ExitCode::from(1))
     };
-    let dry_run = a.flag("--dry-run");
+    let dry_run = a.has("--dry-run");
     let tag = match preflight(&cfg, name, label, !dry_run, lang)? {
         Ok(tag) => tag,
         Err(why) => return stop(format!("{}\n{why}", tr("not released:", lang))),
@@ -175,9 +168,9 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
     let ask = Args {
         appendix: doc.appendix.is_some(),
         compile: true,
-        offline: a.flag("--offline"),
+        offline: a.has("--offline"),
         citations: true,
-        anonymous: a.flag("--anonymous"),
+        anonymous: a.has("--anonymous"),
         ..Args::default()
     };
     // only build/ is written so far: what Rust cannot typeset, the Python CLI begins again

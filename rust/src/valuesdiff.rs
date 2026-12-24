@@ -11,7 +11,7 @@ use serde_json::Value;
 
 use crate::analysis::{SNAPSHOT_NAME, decode_text, which};
 use crate::cli_json::{has_unported_str_value, load_config, slot_map, tr, tr_pairs, tr_slots};
-use crate::cliargs;
+use crate::argparse;
 use crate::config::Config;
 use crate::i18n;
 use crate::prepare::preprocess::{py_str, py_strip, py_truthy};
@@ -99,15 +99,8 @@ fn snapshot(values_dir: &Path) -> Result<(String, Texts), &'static str> {
     Ok((d.get("_taken").map_or_else(String::new, py_str), out))
 }
 
-const SPEC: cliargs::Spec = cliargs::Spec {
-    flags: &["--json", "--unused"],
-    values: &[cliargs::CONFIG],
-    optional: &["--diff"],
-    positional: (0, 0),
-};
-
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
-    let a = cliargs::parse(&args[1..], &SPEC)?;
+    let a = argparse::given(args)?;
     let at = a.value("--diff").ok_or("only --diff is answered here")?;
     let cfg = load_config(a.config(), None)?;
     let lang = i18n::language();

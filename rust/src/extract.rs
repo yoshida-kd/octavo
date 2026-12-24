@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 
 use crate::build::command::{Args, build_docs};
 use crate::build::{self, tr_tagged};
-use crate::clargs::{self, Spec};
+use crate::argparse;
 use crate::cli_json::{self, py_json_dumps, tr, tr_pairs};
 use crate::confedit;
 use crate::config::{Config, Document, py_resolve};
@@ -23,12 +23,6 @@ use crate::i18n;
 use crate::prepare::preprocess::{py_strip, py_truthy};
 use crate::preview::{self, PreviewState};
 use crate::typeset::{self, Export, Marks, Request};
-
-const SPEC: Spec = Spec {
-    flags: &[("cover", ' '), ("offline", ' '), ("json", ' ')],
-    values: &[("config", 'c'), ("session", 's'), ("pages", 'p')],
-    many: false,
-};
 
 /// What was cut (`extract.run`).
 struct Made {
@@ -61,12 +55,12 @@ fn parse_pages(spec: &str) -> Option<Ranges> {
 
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
     let lang = i18n::language();
-    let a = clargs::parse(args, &SPEC)?;
+    let a = argparse::given(args)?.filled()?;
     let [name] = a.positional.as_slice() else {
         return Err("arguments the command does not take".into());
     };
-    let quiet = a.has("json");
-    if a.value("pages").is_some_and(|p| p.chars().any(|c| c.is_numeric() && !c.is_ascii()) || p.len() > 200) {
+    let quiet = a.has("--json");
+    if a.value("--pages").is_some_and(|p| p.chars().any(|c| c.is_numeric() && !c.is_ascii()) || p.len() > 200) {
         return Err("page numbers written in an unusual way".into());
     }
     let cfg = cli_json::load_config(a.config(), None)?;
@@ -86,11 +80,11 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
         return Ok(ExitCode::from(1));
     }
     let sessions: Vec<String> = a
-        .value("session")
+        .value("--session")
         .map(|s| s.split(',').map(|k| py_strip(k).to_string()).filter(|k| !k.is_empty()).collect())
         .unwrap_or_default();
     let mut state = PreviewState::new(fonts);
-    let opts = Opts { sessions, pages: a.value("pages"), cover: a.has("cover"), offline: a.has("offline"), lang };
+    let opts = Opts { sessions, pages: a.value("--pages"), cover: a.has("--cover"), offline: a.has("--offline"), lang };
     let made = match cut(&cfg, &doc, &mut state, &opts) {
         Ok(made) => made,
         Err(Stop::Python(why)) => return Err(why),
@@ -122,6 +116,22 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
     let n = cli_json::slot_map(&[("n", json!(made.handouts.len()))]);
     println!("\n{}", cli_json::tr_slots("made {n} {n|file|files}", lang, &n));
     Ok(ExitCode::SUCCESS)
+}
+
+/// Every session of `doc`, for `build --sessions`: the report, or what went wrong. `Err`: Python's.
+pub(crate) fn cut_all(
+    cfg: &Config,
+    doc: &Document,
+    fonts: &Arc<typst_kit::fonts::FontStore>,
+    offline: bool,
+    lang: &'static str,
+) -> Result<Result<Vec<String>, String>, String> {
+    let opts = Opts { sessions: Vec::new(), pages: None, cover: false, offline, lang };
+    match cut(cfg, doc, &mut PreviewState::new(fonts.clone()), &opts) {
+        Ok(made) => Ok(Ok(made.report)),
+        Err(Stop::Say(why)) => Ok(Err(why)),
+        Err(Stop::Python(why)) => Err(why),
+    }
 }
 
 struct Opts<'a> {

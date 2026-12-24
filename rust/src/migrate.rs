@@ -3,7 +3,8 @@
 //! `octavo/scaffold.py` (`--rules`, and CLAUDE.md -> AGENTS.md). What could be brought up to date
 //! (`--json`) is found in `cli_json.rs`, with the same functions.
 //!
-//! `--toml` is answered only where there is nothing to convert: the old settings file is Python code.
+//! `--toml` is in `configmove.rs`. A project still on the old settings file is read only for it (and for
+//! `--json`); the other moves go to the Python CLI there.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
@@ -19,54 +20,48 @@ use serde_json::{Value, json};
 use crate::analysis::which;
 use crate::build::command::{Args, build_docs};
 use crate::build::templates;
-use crate::clargs::{self, Spec};
+use crate::argparse;
 use crate::cli_json::{self, read_text_universal, slot_map, tr, tr_pairs, tr_slots};
 use crate::config::{self, Config, Document};
+use crate::configmove;
 use crate::difflib::{splitlines, unified_diff};
 use crate::i18n;
 use crate::prepare::md;
 use crate::prepare::preprocess::{is_py_ws, py_strip};
-use crate::prepare::values::mask_code;
+use crate::prepare::values::{mask_code, unmask_code};
 use crate::scaffold;
 use crate::typeset;
 
-const SPEC: Spec = Spec {
-    flags: &[
-        ("docs", ' '),
-        ("dry-run", ' '),
-        ("syntax", ' '),
-        ("rules", ' '),
-        ("helper", ' '),
-        ("toml", ' '),
-        ("allow-dirty", ' '),
-        ("json", ' '),
-    ],
-    values: &[("config", 'c')],
-    many: false,
-};
-
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
     let lang = i18n::language();
-    let a = clargs::parse(args, &SPEC)?;
+    let a = argparse::given(args)?.filled()?;
     if !a.positional.is_empty() {
         return Err("arguments the command does not take".into());
     }
-    if a.has("json") {
+    if a.has("--json") {
         let (out, code) = cli_json::run(&cli_json::Command::Migrate { config: a.config().map(Path::to_path_buf) })?;
         print!("{out}");
         return Ok(code);
     }
+    let first = !["--docs", "--syntax", "--rules", "--helper"].iter().any(|f| a.has(f)); // the order below
+    if a.has("--toml")
+        && first
+        && let Some(old) = configmove::load(a.config())?
+        && cli_json::check_old_config(&old.cfg.root)
+    {
+        return old.convert(a.has("--dry-run"), lang);
+    }
     let cfg = cli_json::load_config(a.config(), None)?;
-    let (dry_run, allow_dirty) = (a.has("dry-run"), a.has("allow-dirty"));
-    if a.has("docs") {
+    let (dry_run, allow_dirty) = (a.has("--dry-run"), a.has("--allow-dirty"));
+    if a.has("--docs") {
         docs(&cfg, dry_run, allow_dirty, lang)
-    } else if a.has("syntax") {
+    } else if a.has("--syntax") {
         syntax(&cfg, dry_run, allow_dirty, lang)
-    } else if a.has("rules") {
+    } else if a.has("--rules") {
         rules(&cfg.root, dry_run, allow_dirty, lang)
-    } else if a.has("helper") {
+    } else if a.has("--helper") {
         helper(&cfg, dry_run, lang)
-    } else if a.has("toml") {
+    } else if a.has("--toml") {
         toml(&cfg.root, lang)
     } else {
         instructions(&cfg, dry_run, lang)
@@ -178,9 +173,6 @@ fn root_name(root: &Path) -> String {
 // ---------------------------------------------------------------- --toml
 
 fn toml(root: &Path, lang: &str) -> Result<ExitCode, String> {
-    if cli_json::check_old_config(root) {
-        return Err("octavo.config.py is Python code".into());
-    }
     if root.join("octavo.toml").is_file() {
         println!("{}", tr_pairs("{file} is already the settings file", lang, &[("file", "octavo.toml")]));
     } else {
@@ -415,20 +407,43 @@ fn plan_moves<'a>(cfg: &'a Config, lang: &str) -> Result<(Vec<Move<'a>>, Vec<Str
         }
         moves.push(mv);
     }
+    // an appendix that `src` finds too would move twice: it goes with its manuscript only
+    let mut alone: Vec<usize> = Vec::new();
+    for (i, mv) in moves.iter().enumerate() {
+        let owner = moves.iter().enumerate().find(|(j, o)| {
+            *j != i && !alone.contains(j) && o.others.iter().any(|(a, _)| *a == mv.doc.src)
+        });
+        if let Some((_, owner)) = owner {
+            skipped.push(tr_pairs(
+                "{name}: it is the appendix of {owner}, and goes with it",
+                lang,
+                &[("name", &mv.doc.name), ("owner", &owner.doc.name)],
+            ));
+            alone.push(i);
+        }
+    }
+    let mut i = 0;
+    moves.retain(|_| {
+        i += 1;
+        !alone.contains(&(i - 1))
+    });
     Ok((moves, skipped))
 }
 
-/// A paper's only `# title`, where `##` follows it (`relocate.title_heading`).
-fn title_heading(text: &str) -> Option<String> {
+/// A paper's only `# title`, where `##` follows it, and the text without that line (`relocate.take_title`).
+fn take_title(body: &str) -> Option<(String, String)> {
     static H1: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^#[ \t]+(\S.*)$").unwrap());
     static SUB: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^#{2,3}[ \t]+\S").unwrap());
-    let masked = mask_code(&md::split_front_matter(text).1).0;
+    let (masked, code) = mask_code(body);
     let mut h1 = H1.captures_iter(&masked);
     let (only, sub) = (h1.next()?, SUB.find(&masked)?);
     if h1.next().is_some() || only.get(0)?.start() >= sub.start() {
         return None;
     }
-    Some(py_strip(&only[1]).to_string())
+    let line = only.get(0)?;
+    let after = &masked[line.end()..];
+    let rest = format!("{}{}", &masked[..line.start()], after.strip_prefix('\n').unwrap_or(after));
+    Some((unmask_code(py_strip(&only[1]), &code), unmask_code(&rest, &code)))
 }
 
 /// The moved manuscript: figure paths, what it makes, and a paper's title (`relocate.rewrite`).
@@ -444,17 +459,14 @@ fn rewrite(text: &str, mv: &Move, old_dir: &Path, new_dir: &Path) -> String {
         text = format!("{}{}{}", &text[..block.start], kept.join("\n"), &text[block.end..]);
     }
     let mut front = mv.front.clone();
+    let off = md::front_matter_end(&text).unwrap_or(0);
     if mv.doc.profile == "paper"
-        && let Some(title) = title_heading(&text).filter(|t| !t.is_empty())
+        && let Some((title, body)) = take_title(&text[off..])
     {
         if !has_title {
             front.insert(0, format!("title: {}", md::yq(&json!(title))));
         }
-        let off = md::front_matter_end(&text).unwrap_or(0);
-        let line = Regex::new(&format!(r"(?m)^#[ \t]+{}[ \t]*\n?", regex::escape(&title))).ok();
-        if let Some(m) = line.and_then(|re| re.find(&text[off..]).map(|m| m.range())) {
-            text.replace_range(off + m.start..off + m.end, "");
-        }
+        text.replace_range(off.., &body);
     }
     scaffold::with_front(&text, &front.iter().map(String::as_str).collect::<Vec<_>>())
 }
@@ -528,7 +540,7 @@ fn docs(cfg: &Config, dry_run: bool, allow_dirty: bool, lang: &str) -> Result<Ex
         }
     }
     let head = if dry_run { dry(lang) } else { String::new() };
-    for mv in &moves {
+    for (i, mv) in moves.iter().enumerate() {
         println!("{head}{} -> {}", cfg.rel(&mv.doc.src), cfg.rel(&mv.dest));
         for (a, b) in &mv.others {
             println!("{head}  {} -> {}", cfg.rel(a), cfg.rel(b));
@@ -537,7 +549,7 @@ fn docs(cfg: &Config, dry_run: bool, allow_dirty: bool, lang: &str) -> Result<Ex
         for n in &mv.notes {
             println!("  {}  {n}", tr("note", lang));
         }
-        if !dry_run && let Err(e) = carry_out(root, mv, has_git) {
+        if !dry_run && let Err(e) = carry_out(root, mv, &moves[i + 1..], has_git) {
             return Ok(failed(&mv.dest, &e));
         }
     }
@@ -568,19 +580,28 @@ fn docs(cfg: &Config, dry_run: bool, allow_dirty: bool, lang: &str) -> Result<Ex
     Ok(ExitCode::SUCCESS)
 }
 
-fn carry_out(root: &Path, mv: &Move, in_git: bool) -> io::Result<()> {
+fn carry_out(root: &Path, mv: &Move, later: &[Move], in_git: bool) -> io::Result<()> {
     let read = |p: &Path| read_text_universal(p).map_err(io::Error::other);
     let src = &mv.doc.src;
     let old_dir = src.parent().unwrap_or(root);
     let new_dir = mv.dest.parent().unwrap_or(root);
+    let files = || std::iter::once((src, &mv.dest)).chain(mv.others.iter().map(|(a, b)| (a, b)));
+    let locks: Vec<_> = files().map(|(a, _)| crate::locks::before_move(a)).collect();
     move_path(root, src, &mv.dest, in_git)?;
     for (a, b) in &mv.others {
-        move_path(root, a, b, in_git)?;
+        if later.iter().any(|m| m.others.iter().any(|(x, _)| x == a)) {
+            fs::write(b, fs::read(a)?)?; // an appendix several manuscripts share: the last one takes the file
+        } else {
+            move_path(root, a, b, in_git)?;
+        }
         if b.extension().is_some_and(|e| e == "md") {
             fs::write(b, md::rebase_links(&read(b)?, old_dir, new_dir))?;
         }
     }
     fs::write(&mv.dest, rewrite(&read(&mv.dest)?, mv, old_dir, new_dir))?;
+    for ((a, b), l) in files().zip(locks) {
+        crate::locks::after_move(a, b, l)?;
+    }
     if old_dir != root {
         let _ = fs::remove_dir(old_dir); // only if nothing is left in it
     }
@@ -778,8 +799,10 @@ fn syntax(cfg: &Config, dry_run: bool, allow_dirty: bool, lang: &str) -> Result<
     // Whether Rust can build every document shows only as it does: nothing is said until the end, and
     // a refusal puts every manuscript back, so that the Python CLI can begin from the start.
     let mut originals: Vec<(PathBuf, Vec<u8>)> = Vec::new();
+    let held = crate::locks::hold(cfg);
     match rewrite_all(cfg, &plans, &mut out, &mut originals, lang) {
         Ok(failed) => {
+            held.release();
             print!("{out}");
             Ok(ExitCode::from(u8::from(failed)))
         }

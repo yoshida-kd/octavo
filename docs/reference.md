@@ -463,6 +463,27 @@ style and form, length limits, fonts and writing packs.
   `trend.png`.
 - `bib tidy` sorts the Zotero collection by the main manuscript's sections only.
 
+### 3.14 Locked text
+
+```bash
+octavo lock my-paper --line 42             # the paragraph on line 42
+octavo lock my-paper --line 42 --section   # the section it is in
+octavo lock my-paper --document            # the manuscript and its appendix, with title and abstract
+octavo lock                                # every lock, and what became of it
+octavo lock --check                        # exit code 1 if any locked text was changed
+octavo lock my-paper --restore 3f9a        # the locked text again
+octavo lock my-paper --accept 3f9a         # keep it as it is now, and lock that
+octavo lock my-paper --unlock 3f9a         # remove the mark
+```
+
+A lock is a mark above the text (`<!-- lock: ID -->`, `<!-- lock section: ID -->`, `<!-- lock document: ID -->`)
+and a copy of the text in `locks.json` beside the manuscript; keep both in git. **Do not change locked text;
+propose the change instead**, and leave `--accept` and `--unlock` to the user. Line breaks, comments, moving the
+text and the numbers behind `{{…}}` are no change; renaming citation keys with `octavo bib rekey` is not either.
+`--restore` also puts back text that was removed with its mark. `octavo check` lists what changed (a note, never
+fatal); `octavo revise` and the `octavo ai` tasks that revise propose nothing for locked text. A mark written by hand
+(`<!-- lock -->`) has no copy yet: `octavo lock my-paper --line N` on that text records it.
+
 ---
 
 ## 4. Outputs
@@ -640,7 +661,7 @@ and `octavo migrate --toml` turns it into `octavo.toml` ([2.4](#24-projects-from
 | `value_float_format`, `value_thousands_sep` | how numbers look |
 | `word_limit`, `char_limit`, `abstract_word_limit`, `abstract_char_limit` | submission limits |
 | `anonymous_drop_meta` | front-matter keys `--anonymous` removes |
-| `lint_accepted`, `bib_accepted` | accepted findings |
+| `lint_accepted`, `bib_accepted` | accepted findings: a list of texts; a table of `.bib` entries, `smith2020 = { "no page range or DOI" = "the reason" }`, or `smith2020 = "the reason"` for all of an entry's findings |
 | `slides_*`, `poster_*`, `first_section`, `pagebreak`, `font`, `fontsize`, `toc`, `date_format` | looks ([4](#4-outputs)) |
 | `appendix_separate`, `appendix_after_references` | the appendix |
 | `docx_reference` | Word styles |
@@ -1435,6 +1456,7 @@ octavo check values [--unused] [--diff [REF]] [--json]
 octavo check cites [--list] [--unused] [--json]
 octavo check lint [--json]
 octavo fmt [name] [--apply]
+octavo lock [name] [--line N [--section] | --document] [--accept|--restore|--unlock ID...] [--check] [--json]
 octavo bib pull|tidy|collections|login
 octavo csl get|list|which [ID]
 octavo priorwork [resolve|link|cards|ask|requests] [--dry-run] [--json]

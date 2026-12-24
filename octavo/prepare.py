@@ -147,7 +147,8 @@ def request(cfg, doc, backend, ctx, raw: str, today: datetime.date | None = None
 
 def message(m: dict) -> str:
     """One report line from Rust: `{tag, text, slots}` -> the line Python would have written."""
-    head = f'{tag(m["tag"])} ' if m.get('tag') else ''
+    # `values][warning`: two marks, each translated
+    head = ''.join(map(tag, m['tag'].split(']['))) + ' ' if m.get('tag') else ''
     return head + t(m['text'], **(m.get('slots') or {}))
 
 
@@ -385,3 +386,16 @@ def rust_cuts(kind: str, req: dict) -> dict | None:
     if ans is None:
         ans = call('slide-cuts', {kind: req})
     return ans if ans and ans.get('ok') else None
+
+
+def locks_item(cfg) -> dict | None:
+    """`octavo check` の「ロックした文章」（Rust の octavo に聞く。無ければ None）。"""
+    exe = binary()
+    if not exe or not cfg.source:
+        return None
+    r = subprocess.run([exe, 'lock', '--json', f'--config={cfg.source}'], capture_output=True, text=True,
+                       encoding='utf-8')
+    try:
+        return json.loads(r.stdout)['check']
+    except (ValueError, KeyError):
+        return None

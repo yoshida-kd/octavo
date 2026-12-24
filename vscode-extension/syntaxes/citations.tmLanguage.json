@@ -1,8 +1,11 @@
 {
-  "$comment": "Octavo: colours citations [@a; @b, p. 3], [-@a], @a and cross-references @fig-x in Markdown (injected; the manuscript language stays markdown).",
+  "$comment": "Octavo: colours citations [@a; @b, p. 3], [-@a], @a cross-references @fig-x and footnotes [^1], [^1]:, ^[…] in Markdown (injected; the manuscript language stays markdown).",
   "scopeName": "octavo.citations.injection",
   "injectionSelector": "L:text.html.markdown -markup.fenced_code -markup.inline.raw -markup.raw -comment -meta.embedded, L:text.html.octavo-qmd -markup.fenced_code -markup.inline.raw -markup.raw -comment -meta.embedded",
   "patterns": [
+    {
+      "include": "#footnote"
+    },
     {
       "include": "#bracketed"
     },
@@ -11,6 +14,37 @@
     }
   ],
   "repository": {
+    "footnote": {
+      "patterns": [
+        {
+          "match": "\\[\\^[^\\s\\[\\]^]+\\](?!\\()",
+          "name": "entity.name.function.footnote.octavo"
+        },
+        {
+          "name": "meta.footnote.inline.octavo",
+          "begin": "\\^\\[(?=(?:[^\\[\\]\\n]|\\[[^\\[\\]\\n]*\\])*\\])",
+          "beginCaptures": {
+            "0": {
+              "name": "entity.name.function.footnote.octavo"
+            }
+          },
+          "end": "\\]",
+          "endCaptures": {
+            "0": {
+              "name": "entity.name.function.footnote.octavo"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#bracketed"
+            },
+            {
+              "include": "#key"
+            }
+          ]
+        }
+      ]
+    },
     "bracketed": {
       "name": "meta.citation.bracketed.octavo",
       "begin": "\\[(?=(?:[^\\[\\]\\n]|\\[[^\\[\\]\\n]*\\])*?(?<![\\w.@])-?@[\\w{])(?=(?:[^\\[\\]\\n]|\\[[^\\[\\]\\n]*\\])*\\](?![(\\[{]))",

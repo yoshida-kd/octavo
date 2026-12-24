@@ -203,11 +203,16 @@ def accepted_reason(accepted: dict, key: str, issue: str):
     """bib_accepted に書いた理由。なければ None。
 
     指摘の文言は英語が元で、日本語の表示のまま書き写されることもあるので、
-    どちらで書いてあっても当たるようにする。"""
+    どちらで書いてあっても当たるようにする。書き方は {キー: {指摘: 理由}}、その文献の指摘を
+    まとめて認めるなら {キー: 理由}。octavo.config.py の {(キー, 指摘): 理由} も読む。"""
+    accepted = accepted or {}
+    own = accepted.get(key, {})
     for w in (issue, catalog('ja').get(issue)):
-        if w and (key, w) in (accepted or {}):
+        if w and (key, w) in accepted:
             return accepted[(key, w)]
-    return None
+        if w and isinstance(own, dict) and w in own:
+            return str(own[w] or '')
+    return None if isinstance(own, dict) else str(own or '')
 
 
 def duplicates(entries: dict) -> list:

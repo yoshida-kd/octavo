@@ -392,7 +392,35 @@ pub fn accepted_reason<'a>(
     {
         return Some(reason.as_str());
     }
-    None
+    accepted.get(&(key.to_string(), String::new())).map(String::as_str)
+}
+
+/// `bib_accepted` of octavo.toml: `{key: {finding: reason}}`, or `{key: reason}` for every finding about
+/// that entry (kept under an empty finding).
+pub fn accepted_of(values: &Map<String, Value>) -> Result<HashMap<(String, String), String>, &'static str> {
+    fn reason(v: &Value) -> Result<String, &'static str> {
+        match v {
+            Value::Null => Ok(String::new()),
+            Value::String(s) => Ok(s.clone()),
+            _ => Err("a reason in bib_accepted that is not text"),
+        }
+    }
+    let mut out = HashMap::new();
+    let table = match values.get("bib_accepted") {
+        None | Some(Value::Null) => return Ok(out),
+        Some(Value::Object(table)) => table,
+        Some(_) => return Err("bib_accepted is not a table"),
+    };
+    for (key, v) in table {
+        if let Value::Object(own) = v {
+            for (issue, why) in own {
+                out.insert((key.clone(), issue.clone()), reason(why)?);
+            }
+        } else {
+            out.insert((key.clone(), String::new()), reason(v)?);
+        }
+    }
+    Ok(out)
 }
 
 /// One bibliographic finding: `(key, english_issue, detail)`.

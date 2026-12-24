@@ -23,6 +23,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use regex::Regex;
 use serde_json::{Map, Value};
 
+use crate::argparse;
 use crate::cli_json::{
     self, AnalysisUnit, STAMP_NAME, analysis_key, analysis_units, declared_inputs, digest_paths,
     hex_sha256, input_env_name, is_stale, py_json_dumps, py_json_dumps_indent, py_stem, qmd_engine,
@@ -106,6 +107,11 @@ fn build_check_script(paths: &str) -> String {
 /// `--json` and with Python for the human-readable report).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {
+    /// The list of the analyses, for a person.
+    Status {
+        config: Option<PathBuf>,
+        names: Vec<String>,
+    },
     Run {
         config: Option<PathBuf>,
         names: Vec<String>,
@@ -137,56 +143,31 @@ pub enum Command {
 /// Python's argparse allows. Unknown options, `status`, invalid actions, or flag combinations
 /// Python treats differently return `None` to hand off to Python.
 pub fn parse_args(args: &[String]) -> Option<Command> {
-    let mut config: Option<PathBuf> = None;
-    let mut force = false;
-    let mut keep_cache = false;
-    let mut json = false;
-    let mut positionals: Vec<String> = Vec::new();
-
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if let Some((path, next)) = cli_json::parse_config_flag(args, i) {
-            config = Some(path);
-            i = next;
-        } else if a == "--force" {
-            force = true;
-            i += 1;
-        } else if a == "--keep-cache" {
-            keep_cache = true;
-            i += 1;
-        } else if a == "--json" {
-            json = true;
-            i += 1;
-        } else if a.starts_with('-') {
-            return None;
-        } else {
-            positionals.push(a.to_string());
-            i += 1;
-        }
-    }
-
-    let (action, rest) = positionals.split_first()?;
-    let names = rest.to_vec();
-    match action.as_str() {
-        "run" if !json => Some(Command::Run {
+    let a = argparse::of("analysis", args)?;
+    let config = a.config().map(Path::to_path_buf);
+    let (force, keep_cache, json) = (a.has("--force"), a.has("--keep-cache"), a.has("--json"));
+    let action = a.positional.first().map_or("status", String::as_str);
+    let names = a.positional.get(1..).unwrap_or_default().to_vec();
+    match action {
+        "status" if !json => Some(Command::Status { config, names }),
+        "run" => Some(Command::Run {
             config,
             names,
             force,
             keep_cache,
         }),
-        "mark-fresh" if !json && !force && !keep_cache => Some(Command::MarkFresh { config, names }),
-        "prose" if !force && !keep_cache => Some(Command::Prose {
+        "mark-fresh" if !json => Some(Command::MarkFresh { config, names }),
+        "prose" => Some(Command::Prose {
             config,
             names,
             json,
         }),
-        "missing" if !force && !keep_cache => Some(Command::Missing {
+        "missing" => Some(Command::Missing {
             config,
             names,
             json,
         }),
-        "install" if !force && !keep_cache => Some(Command::Install {
+        "install" => Some(Command::Install {
             config,
             names,
             json,
@@ -1576,6 +1557,103 @@ fn run_packages(
     }
 }
 
+/// The analyses, whether each is up to date, and what they read and wrote (`cli.cmd_analysis`).
+fn status(cfg: &Config, names: &[String], lang: &str) -> Result<ExitCode, &'static str> {
+    let units = analysis_units(cfg)?;
+    if units.is_empty() {
+        print_no_analysis(cfg, lang);
+        return Ok(ExitCode::SUCCESS);
+    }
+    if !names.is_empty() {
+        let names = names.join(" ");
+        eprintln!("{}", tr_pairs("name a .qmd only with run: octavo analysis run {names}", lang, &[("names", &names)]));
+        return Ok(ExitCode::from(1));
+    }
+    let count = |n: usize| slot_map(&[("n", Value::from(n))]);
+    let warning = tr("[warning]", lang);
+    let values_dir = cfg.values.get("values_dir").and_then(Value::as_str).ok_or("missing values_dir")?;
+    let mut out = String::new();
+    let mut line = |s: String| {
+        out.push_str(&s);
+        out.push('\n');
+    };
+    let quarto = cli_json::quarto_version();
+    line(format!("quarto: {}", quarto.as_deref().unwrap_or(tr("not found (see octavo doctor)", lang))));
+    line(tr_pairs("results go in: {path}", lang, &[("path", values_dir)]) + "\n");
+    let stamp = read_stamp(cfg);
+    let (mut stale, mut manual_stale) = (0, 0);
+    for u in &units {
+        let mut mark = if !u.src.is_file() {
+            tr("gone", lang)
+        } else if is_stale(cfg, u, &stamp) {
+            *(if u.manual { &mut manual_stale } else { &mut stale }) += 1;
+            tr("stale", lang)
+        } else {
+            tr("fresh", lang)
+        }
+        .to_string();
+        if u.manual {
+            mark = format!("{mark} · {}", tr("manual", lang));
+        }
+        let deps = match u.deps.len() {
+            0 => String::new(),
+            n => format!("  {}", tr_slots("({n} watched {n|input|inputs})", lang, &count(n))),
+        };
+        line(format!("  [{mark}] {}{deps}", analysis_key(cfg, &u.src)));
+        for (dep, why) in &u.unmatched {
+            line(format!("      {warning} {}", crate::audit::unmatched_note(dep, why, lang)));
+        }
+    }
+    let inputs = crate::inputs::declared(cfg)?;
+    if !inputs.is_empty() {
+        line(format!("\n{}", tr("inputs:", lang)));
+    }
+    for i in &inputs {
+        let place = format!("  {}: {}", i.name, i.path.display());
+        if !i.path.is_dir() {
+            let text = "no such folder (set {env}, or fix inputs in octavo.toml)";
+            let env = cli_json::input_env_name(&i.name);
+            line(format!("{place}  {warning} {}", tr_pairs(text, lang, &[("env", &env)])));
+            continue;
+        }
+        line(place);
+        for k in crate::inputs::upstream_stale(&i.path)? {
+            let text = "{unit} there has changed since it last ran (run it in that project; octavo does not run it from here)";
+            let unit = k.as_str().unwrap_or_default();
+            line(format!("      {} {}", tr("[note]", lang), tr_pairs(text, lang, &[("unit", unit)])));
+        }
+    }
+    let dir = Path::new(values_dir);
+    let loaded = crate::values::load_ordered_strict(dir).map_err(|()| "unreadable or invalid values JSON")?;
+    for w in &loaded.warnings {
+        line(format!("  {}", cli_json::render_values_warning(w, lang)));
+    }
+    let slots = slot_map(&[
+        ("values", Value::from(loaded.values.len())),
+        ("files", Value::from(crate::values::files(dir).len())),
+    ]);
+    line(format!("\n{}", tr_slots("{values} {values|value|values} in {files} {files|file|files}", lang, &slots)));
+    let orphans = cli_json::orphan_results(cfg, dir)?;
+    if !orphans.is_empty() {
+        line(format!("\n{}", tr("value files with no matching .qmd:", lang)));
+        for name in &orphans {
+            line(format!("  {name}"));
+        }
+        let text = "if you deleted or renamed the .qmd, delete this too (stale numbers keep reaching the text). If you wrote it by hand, leave it";
+        line(format!("  -> {}", tr(text, lang)));
+    }
+    if stale > 0 {
+        let text = "{n} {n|is|are} stale. Run {n|it|them} with octavo analysis run (octavo build runs {n|it|them} too)";
+        line(format!("\n{}", tr_slots(text, lang, &count(stale))));
+    }
+    if manual_stale > 0 {
+        let text = "{n} manual {n|one is|ones are} stale. octavo build does not run {n|it|them}: run {n|it|them} with octavo analysis run";
+        line(format!("{}{}", if stale > 0 { "" } else { "\n" }, tr_slots(text, lang, &count(manual_stale))));
+    }
+    print!("{out}");
+    Ok(ExitCode::SUCCESS)
+}
+
 fn print_no_analysis(cfg: &Config, lang: &str) {
     if cfg.values.get("analysis").is_some_and(py_truthy) {
         println!(
@@ -1603,6 +1681,10 @@ pub fn run(cmd: &Command) -> Result<ExitCode, &'static str> {
     let cwd = env::current_dir().map_err(|_| "cannot read current working directory")?;
 
     match cmd {
+        Command::Status { config, names } => {
+            let cfg = config::load(config.as_deref()).map_err(|_| "config::load refused")?;
+            status(&cfg, names, lang)
+        }
         Command::Missing {
             config,
             names,
@@ -1788,11 +1870,11 @@ fn build_stops(lang: &str) -> String {
     )
 }
 
-/// `cli.py::run_analysis` before a build a person looks at: what is stale is run, and said. False: an
-/// analysis failed, and there is to be no build.
-pub(crate) fn run_and_say(cfg: &Config, plan: &AnalysisPlan, cwd: &Path, lang: &str) -> bool {
+/// `cli.py::run_analysis` before a build a person looks at: what is stale (`force`: everything) is run,
+/// and said. How many ran; None: one failed, and there is to be no build.
+pub(crate) fn run_and_say(cfg: &Config, plan: &AnalysisPlan, cwd: &Path, force: bool, lang: &str) -> Option<usize> {
     let mut on_note = |msg: &str| eprintln!("  {msg}");
-    let outcome = run_units(cfg, plan, cwd, false, false, None, true, lang, None, Some(&mut on_note))
+    let outcome = run_units(cfg, plan, cwd, force, false, None, true, lang, None, Some(&mut on_note))
         .expect("run_units without names never fails pick");
     if !outcome.report.is_empty() {
         println!("{}", crate::handmade::rule(tr("Analysis", lang)));
@@ -1803,8 +1885,9 @@ pub(crate) fn run_and_say(cfg: &Config, plan: &AnalysisPlan, cwd: &Path, lang: &
     }
     if !outcome.ok {
         eprint!("{}", build_stops(lang));
+        return None;
     }
-    outcome.ok
+    Some(outcome.ran)
 }
 
 #[cfg(test)]
@@ -1817,18 +1900,17 @@ mod tests {
 
     #[test]
     fn parse_args_accepts_flags_before_or_after_names_and_rejects_unknowns() {
-        assert_eq!(parse_args(&v(&[])), None);
+        assert_eq!(parse_args(&v(&[])), Some(Command::Status { config: None, names: vec![] }));
         assert_eq!(parse_args(&v(&["status", "--json"])), None);
         assert_eq!(parse_args(&v(&["bogus"])), None);
-        assert_eq!(parse_args(&v(&["run", "--json"])), None);
         assert_eq!(parse_args(&v(&["run", "--unknown"])), None);
         assert_eq!(parse_args(&v(&["mark-fresh", "a", "--json"])), None);
-        assert_eq!(parse_args(&v(&["prose", "a", "--force"])), None);
-        assert_eq!(parse_args(&v(&["missing", "--keep-cache"])), None);
         assert_eq!(parse_args(&v(&["install", "--config"])), None);
+        // as argparse: the names stand together
+        assert_eq!(parse_args(&v(&["run", "a.qmd", "--force", "b"])), None);
 
         assert_eq!(
-            parse_args(&v(&["--force", "-c", "sub", "run", "a.qmd", "--keep-cache", "b"])),
+            parse_args(&v(&["--force", "-c", "sub", "run", "a.qmd", "b", "--keep-cache"])),
             Some(Command::Run {
                 config: Some(PathBuf::from("sub")),
                 names: vec!["a.qmd".into(), "b".into()],

@@ -2,7 +2,7 @@
   "name": "octavo",
   "displayName": "Octavo",
   "description": "%extension.description%",
-  "version": "0.8.6",
+  "version": "0.8.7",
   "publisher": "yoshida-kd",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -76,6 +76,9 @@
         ]
       }
     ],
+    "submenus": [
+      { "id": "octavo.lock", "label": "%submenu.lock.label%", "icon": "$(lock)" }
+    ],
     "viewsContainers": {
       "activitybar": [
         { "id": "octavo", "title": "Octavo", "icon": "media/octavo.svg" }
@@ -138,6 +141,56 @@
         "title": "%command.qmdRunLine.title%",
         "category": "Octavo",
         "enablement": "!octavo.quartoExtension"
+      },
+      {
+        "command": "octavo.bothLanguages",
+        "title": "%command.bothLanguages.title%",
+        "category": "Octavo",
+        "icon": "$(split-horizontal)"
+      },
+      {
+        "command": "octavo.bothLanguagesColumns",
+        "title": "%command.bothLanguagesColumns.title%",
+        "category": "Octavo"
+      },
+      {
+        "command": "octavo.lockParagraph",
+        "title": "%command.lockParagraph.title%",
+        "category": "Octavo",
+        "icon": "$(lock)"
+      },
+      {
+        "command": "octavo.lockSection",
+        "title": "%command.lockSection.title%",
+        "category": "Octavo",
+        "icon": "$(lock)"
+      },
+      {
+        "command": "octavo.lockDocument",
+        "title": "%command.lockDocument.title%",
+        "category": "Octavo",
+        "icon": "$(lock)"
+      },
+      {
+        "command": "octavo.unlock",
+        "title": "%command.unlock.title%",
+        "category": "Octavo",
+        "icon": "$(unlock)"
+      },
+      {
+        "command": "octavo.lockDiff",
+        "title": "%command.lockDiff.title%",
+        "category": "Octavo"
+      },
+      {
+        "command": "octavo.lockRestore",
+        "title": "%command.lockRestore.title%",
+        "category": "Octavo"
+      },
+      {
+        "command": "octavo.lockAccept",
+        "title": "%command.lockAccept.title%",
+        "category": "Octavo"
       },
       {
         "command": "octavo.sidebarRefresh",
@@ -640,7 +693,18 @@
           "command": "octavo.showOutput"
         }
       ],
+      "octavo.lock": [
+        { "command": "octavo.lockParagraph", "group": "1@1" },
+        { "command": "octavo.lockSection", "group": "1@2" },
+        { "command": "octavo.lockDocument", "group": "1@3" },
+        { "command": "octavo.unlock", "when": "octavo.lockHere", "group": "2@1" }
+      ],
       "editor/context": [
+        {
+          "submenu": "octavo.lock",
+          "when": "octavo.hasConfig && editorLangId == markdown",
+          "group": "octavo"
+        },
         {
           "command": "octavo.aiRun",
           "when": "octavo.hasConfig && (editorLangId == markdown || editorLangId == quarto || editorLangId == plaintext)",
@@ -663,6 +727,8 @@
         }
       ],
       "editor/title": [
+        { "command": "octavo.bothLanguages", "when": "octavo.hasOtherLanguage && editorLangId == markdown && !isInDiffEditor", "group": "navigation@5" },
+        { "command": "octavo.bothLanguagesColumns", "when": "octavo.hasOtherLanguage && editorLangId == markdown && !isInDiffEditor", "group": "octavo@5" },
         { "command": "octavo.pdf.thumbnails", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')", "group": "navigation@20" },
         { "command": "octavo.pdf.back", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')", "group": "navigation@21" },
         { "command": "octavo.pdf.forward", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')", "group": "navigation@22" },
@@ -868,6 +934,14 @@
           "type": "boolean",
           "default": true,
           "description": "%config.previewFast.description%"
+        },
+        "octavo.sideBySide": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["ja", "en", "pdf", "ja-pdf", "en-pdf"] },
+          "default": [],
+          "uniqueItems": true,
+          "maxItems": 4,
+          "markdownDescription": "%config.sideBySide.description%"
         },
         "octavo.previewFollowCursor": {
           "type": "boolean",

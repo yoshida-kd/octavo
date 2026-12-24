@@ -11,7 +11,8 @@ use regex::Regex;
 use serde_json::{Map, Value, json};
 
 use crate::cli_json::{hex_sha256, py_json_dumps_indent, read_text_universal, tr};
-use crate::cmdkit::{Args, Said, Takes, chars, document, pad, refuse, say};
+use crate::argparse;
+use crate::cmdkit::{Said, chars, document, pad, refuse, say};
 use crate::config::{Config, Document};
 use crate::prepare::preprocess::{is_py_ws, py_strip};
 use crate::prepare::{crossref, md, values};
@@ -71,8 +72,10 @@ pub(crate) struct Section {
 
 impl Section {
     fn digest(&self) -> String {
+        // a lock is no change to the text
+        let unlocked = self.text.split('\n').filter(|l| !md::is_lock(l)).collect::<Vec<_>>().join("\n");
         let lines: Vec<&str> =
-            py_strip(&self.text).split('\n').map(|ln| ln.trim_end_matches(is_py_ws)).collect();
+            py_strip(&unlocked).split('\n').map(|ln| ln.trim_end_matches(is_py_ws)).collect();
         hex_sha256(lines.join("\n").as_bytes())[..16].to_string()
     }
 }
@@ -121,7 +124,7 @@ pub(crate) fn sections(text: &str, appendix: bool, lang: &str) -> Res<Vec<Sectio
     }
     let first = heads.first().map_or(lines.len(), |h| h.0);
     let before = lines[..first].join("\n");
-    if !py_strip(&before).is_empty() {
+    if !py_strip(&md::blank_locks(&before)).is_empty() {
         out.push(Section {
             key: format!("{prefix}_preamble"),
             title: tr("before the first heading", lang).to_string(),
@@ -461,21 +464,15 @@ pub(crate) fn collect(cfg: &Config, lang: &str) -> Res<Vec<(String, String)>> {
 
 /// `octavo translation [NAME] [--lang L] [--mark [KEY …] | --print KEY] [--json]`.
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
-    let options = [
-        ("--lang", Takes::One),
-        ("--mark", Takes::Rest { least: 0 }),
-        ("--print", Takes::One),
-        ("--json", Takes::Nothing),
-    ];
-    let args = Args::parse(&args[1..], &options).ok_or("arguments this octavo does not read")?;
+    let args = argparse::given(args)?;
     let want = args.many("--lang").and_then(|v| v.last()).map(String::as_str);
-    if args.rest.len() > 1 || want.is_some_and(|w| w != "ja" && w != "en") {
+    if args.positional.len() > 1 || want.is_some_and(|w| w != "ja" && w != "en") {
         return Err("arguments this octavo does not read".to_string());
     }
     let lang = crate::i18n::language();
-    let cfg = args.config()?;
+    let cfg = args.load_config()?;
     let mut said = Said::default();
-    let Some(name) = args.rest.first() else {
+    let Some(name) = args.positional.first() else {
         return overview(&cfg, args.has("--json"), said, lang);
     };
     let (main, other) = match find_pair(&cfg, name, want, lang)? {

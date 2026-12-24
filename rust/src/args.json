@@ -1,0 +1,4780 @@
+{
+ "description": [
+  "octavo — build LaTeX / Typst / Beamer / Word from a Markdown manuscript.\n\n    octavo build                                                build everything the config says\n    octavo build example-paper --to word                        build document example-paper as Word\n    octavo build --to all --compile                             build every format, typeset them too\n    octavo watch --to beamer                                    rebuild whenever a manuscript is saved\n    octavo build lecture-name --sessions                        cut the lecture handout into one PDF per session\n    octavo documents                                            list the registered manuscripts\n    octavo config [set KEY VALUE]                               show or change the common settings\n    octavo analysis                                             is the analysis (.qmd) up to date?\n    octavo analysis run                                         run the stale .qmd through quarto\n    octavo check values                                         cross-check {{…}} against assets/values/\n    octavo check values --diff [ref]                            what moved since last time (or a git version)\n    octavo check lint                                           find results typed into the manuscript\n    octavo fmt [name] [--apply]                                 put the manuscripts one sentence to a line\n    octavo lock [name] [--line N]                               lock text that is settled, and see what changed since\n    octavo check                                                check everything before submitting\n    octavo bundle [paper name]                                  repackage it for a submission system\n    octavo review returned.docx                                 list a coauthor's tracked changes\n    octavo data hash|status                                     record / check the data fingerprints\n    octavo data track data/raw/x.csv                            let git take a file under data/ (it is ignored by default)\n    octavo check cites                                          cross-check citation keys against the .bib\n    octavo bib pull --collection X                              fetch the .bib from Zotero\n    octavo csl get apa                                          fetch a journal's style (CSL)\n    octavo doctor                                               diagnose the environment\n    octavo setup                                                install the tools (Typst, quarto, R, uv, fonts; pandoc only if needed)\n    octavo env                                                  set up this project's R and Python packages for the analysis (.venv and renv)\n    octavo init 2026-study                                      write a project skeleton\n    octavo new paper|slides|lecture|analysis|figure|table name  add a manuscript, an analysis, a figure or a table\n    octavo template list                                        which templates are in use, and how to make your own\n    octavo release name v1-submitted                            tag this version, PDF to a GitHub Release\n    octavo docs [section]                                       the reference for AI assistants (octavo docs --search WORD)",
+  "octavo — Markdown の原稿から LaTeX / Typst / Beamer / Word を作る。\n\n    octavo build                                                設定どおりに全部作る\n    octavo build example-paper --to word                        文書 example-paper を Word にする\n    octavo build --to all --compile                             すべての形式を作り、組版まで行う\n    octavo watch --to beamer                                    原稿を保存するたびに作り直す\n    octavo build lecture-name --sessions                        講義ノートを回ごとの PDF に切り分ける\n    octavo documents                                            登録されている原稿の一覧\n    octavo config [set KEY VALUE]                               よく使う設定を見る・変える\n    octavo analysis                                             分析 (.qmd) が最新かどうか\n    octavo analysis run                                         古い .qmd を Quarto で実行する\n    octavo check values                                         本文の {{…}} と assets/values/ の突き合わせ\n    octavo check values --diff [ref]                            前回（か git の版）からの数値の変化\n    octavo check lint                                           原稿に手入力された数値を探す\n    octavo fmt [name] [--apply]                                 原稿を1文1行にそろえる\n    octavo lock [name] [--line N]                               確定した文章をロックする・変わっていないか見る\n    octavo check                                                投稿前にまとめて検査する\n    octavo bundle [paper name]                                  投稿システムに上げる形にまとめ直す\n    octavo review returned.docx                                 共著者の変更履歴を一覧にする\n    octavo data hash|status                                     データのハッシュ値を記録する／確かめる\n    octavo data track data/raw/x.csv                            data/ の中のファイルを git に入れる（既定では除外されている）\n    octavo check cites                                          引用キーと .bib の突き合わせ\n    octavo bib pull --collection X                              Zotero から .bib を取得する\n    octavo csl get apa                                          雑誌の書式（CSL）を取得する\n    octavo doctor                                               環境の診断\n    octavo setup                                                ツールを入れる（Typst・Quarto・R・uv・フォント。pandoc は要るときだけ）\n    octavo env                                                  このプロジェクトの分析で使う R と Python のパッケージを整える（.venv と renv）\n    octavo init 2026-study                                      プロジェクトのひな型を作る\n    octavo new paper|slides|lecture|analysis|figure|table name  原稿・分析・図・表を足す\n    octavo template list                                        どのテンプレートが使われているか・自分用の作り方\n    octavo release name v1-submitted                            この版にタグ、PDF を GitHub Release へ\n    octavo docs [section]                                       AI アシスタント向けのリファレンス（octavo docs --search 言葉）"
+ ],
+ "arguments": [
+  {
+   "options": [
+    "-h",
+    "--help"
+   ],
+   "dest": "help",
+   "nargs": 0,
+   "metavar": null,
+   "choices": null,
+   "help": [
+    "show this help message and exit",
+    "show this help message and exit"
+   ],
+   "required": false,
+   "int": false,
+   "append": false
+  },
+  {
+   "options": [
+    "--version"
+   ],
+   "dest": "version",
+   "nargs": 0,
+   "metavar": null,
+   "choices": null,
+   "help": [
+    "show program's version number and exit",
+    "show program's version number and exit"
+   ],
+   "required": false,
+   "int": false,
+   "append": false
+  },
+  {
+   "options": [],
+   "dest": "cmd",
+   "nargs": "A...",
+   "metavar": null,
+   "choices": [
+    "build",
+    "extract",
+    "config",
+    "documents",
+    "preview-server",
+    "watch",
+    "analysis",
+    "priorwork",
+    "ai",
+    "translation",
+    "writing",
+    "revise",
+    "values",
+    "lint",
+    "fmt",
+    "lock",
+    "check",
+    "bundle",
+    "review",
+    "data",
+    "checkbib",
+    "bib",
+    "csl",
+    "doctor",
+    "setup",
+    "tool-get",
+    "migrate",
+    "env",
+    "init",
+    "new",
+    "reference-docx",
+    "outline",
+    "selftest",
+    "release",
+    "template",
+    "docs",
+    "targets"
+   ],
+   "help": null,
+   "required": true,
+   "int": false,
+   "append": false
+  }
+ ],
+ "commands": [
+  {
+   "name": "build",
+   "help": [
+    "build the manuscripts",
+    "原稿を変換する"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "documents",
+     "nargs": "*",
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "document names (default: all of them)",
+      "文書の名前（既定: 全部）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--to",
+      "-t"
+     ],
+     "dest": "to",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "output formats: latex/typst/beamer/typst-slides/typst-slides-handout/typst-notes/typst-poster/docx / all / print. Several, comma-separated",
+      "出力形式: latex/typst/beamer/typst-slides/typst-slides-handout/typst-notes/typst-poster/docx / all / print。コンマ区切りで複数"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--appendix"
+     ],
+     "dest": "appendix",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "build the appendix too",
+      "付録も変換する"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--compile"
+     ],
+     "dest": "compile",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "typeset it as well (latexmk / typst compile)",
+      "組版まで実行する（latexmk / typst compile）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--offline"
+     ],
+     "dest": "offline",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "do not go and fetch a CSL",
+      "CSL を取りに行かない"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--no-citations"
+     ],
+     "dest": "no_citations",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "leave citations unresolved (a fast look at a draft)",
+      "引用を解決しない（下書きを速く見たいとき）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--no-analysis"
+     ],
+     "dest": "no_analysis",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "do not run the .qmd (build with assets/values/ as it is)",
+      ".qmd を実行しない（いまの assets/values/ のまま変換する）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--force-analysis"
+     ],
+     "dest": "force_analysis",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "run the .qmd again even if it is not stale",
+      "古くなくても .qmd を再実行する"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--anonymous"
+     ],
+     "dest": "anonymous",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "build for blind review (hide anything identifying)",
+      "匿名審査用に組む（著者が分かる箇所を伏せる）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--sessions"
+     ],
+     "dest": "sessions",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "also cut lecture notes into one PDF per session (build/handouts/; what octavo extract does)",
+      "講義ノートを回ごとの PDF にも切り出す（build/handouts/。octavo extract と同じ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "print the results as machine-readable JSON (including where the PDF landed)",
+      "結果を JSON 形式で出す（できた PDF の場所を含む）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "extract",
+   "help": [
+    "cut the lecture handout into one PDF per session",
+    "講義ノートを回ごとの PDF に切り分ける"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "document",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the lecture notes (document name)",
+      "講義ノート（文書名）"
+     ],
+     "required": true,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--session",
+      "-s"
+     ],
+     "dest": "session",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "only these sessions (their ids, comma-separated; several make one PDF)",
+      "この回だけ（区切りの id をカンマ区切りで。複数なら1つの PDF にまとめる）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--pages",
+      "-p"
+     ],
+     "dest": "pages",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "cut these printed page numbers instead (12-19,21)",
+      "回の代わりに、このページ番号（印字の番号）で切る（12-19,21）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--cover"
+     ],
+     "dest": "cover",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "put the cover and the contents in front",
+      "表紙と目次を前に付ける"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--offline"
+     ],
+     "dest": "offline",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "do not go and fetch a CSL",
+      "CSL を取りに行かない"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "print the result as machine-readable JSON",
+      "結果を機械で読める JSON で出す"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "config",
+   "help": [
+    "show or change the common settings",
+    "よく使う設定を見る・変える"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "action",
+     "nargs": "?",
+     "metavar": null,
+     "choices": [
+      "show",
+      "set",
+      "unset"
+     ],
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "key",
+     "nargs": "?",
+     "metavar": null,
+     "choices": null,
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "value",
+     "nargs": "?",
+     "metavar": null,
+     "choices": null,
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--doc"
+     ],
+     "dest": "doc",
+     "nargs": null,
+     "metavar": "NAME",
+     "choices": null,
+     "help": [
+      "this document's own settings (written at the top of its manuscript)",
+      "その文書だけの設定（原稿の冒頭に書く）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "documents",
+   "help": [
+    "list the registered manuscripts",
+    "登録されている原稿の一覧"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "preview-server",
+   "help": [
+    "stay running for the VS Code preview: build on request, keeping Typst warm (JSON lines on stdin/stdout)",
+    "VS Code のプレビューのために動き続ける: 頼まれたら組む。Typst を動かしたままにする（標準入出力に1行1つの JSON）"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "watch",
+   "help": [
+    "watch the manuscripts and rebuild",
+    "原稿の変更を監視して作り直す"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "documents",
+     "nargs": "*",
+     "metavar": null,
+     "choices": null,
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--to",
+      "-t"
+     ],
+     "dest": "to",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--appendix"
+     ],
+     "dest": "appendix",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--compile"
+     ],
+     "dest": "compile",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--no-citations"
+     ],
+     "dest": "no_citations",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--no-analysis"
+     ],
+     "dest": "no_analysis",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "analysis",
+   "help": [
+    "run the analysis (.qmd)",
+    "分析（.qmd）を実行する"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "action",
+     "nargs": "?",
+     "metavar": null,
+     "choices": [
+      "status",
+      "run",
+      "mark-fresh",
+      "prose",
+      "missing",
+      "install"
+     ],
+     "help": [
+      "status=see whether it is up to date (default) / run=run it / mark-fresh=record the named .qmd as up to date without running it / prose=if only the prose of the named .qmd changed, update its HTML without running the code / missing=list the R packages the named .qmd use but are not installed / install=install them",
+      "status=最新かどうか見る（既定） / run=実行する / mark-fresh=名指しした .qmd を、実行せずに最新と記録する / prose=名指しした .qmd の地の文だけが変わっていれば、コードを実行せずに HTML を更新する / missing=名指しした .qmd が使っているのに入っていない R のパッケージを挙げる / install=それを入れる"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "names",
+     "nargs": "*",
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "with run: only these .qmd (run even if not stale)",
+      "run と一緒に: この .qmd だけ（古くなくても実行する）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--force"
+     ],
+     "dest": "force",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "run it again even if it is not stale",
+      "古くなくても再実行する"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--keep-cache"
+     ],
+     "dest": "keep_cache",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "with run: keep the results for analysis prose (Python needs jupyter-cache)",
+      "run と一緒に: 結果を analysis prose のために残す（Python は jupyter-cache が必要）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "priorwork",
+   "help": [
+    "what came from Priorwork (literature/priorwork/)",
+    "Priorwork から受け取ったもの（literature/priorwork/）"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "action",
+     "nargs": "?",
+     "metavar": null,
+     "choices": [
+      "list",
+      "resolve",
+      "link",
+      "cards",
+      "ask",
+      "requests"
+     ],
+     "help": [
+      "list=what is there (default) / resolve=replace @PRIORWORK:<DOI> with the .bib keys / link=add the surveys' Zotero collections to zotero_linked / cards=the papers' cards (JSON) / ask=send a request to the Priorwork workspace / requests=what became of them",
+      "list=一覧（既定） / resolve=@PRIORWORK:<DOI> を .bib のキーに置き換える / link=サーベイの Zotero コレクションを zotero_linked に足す / cards=論文のカード（JSON） / ask=Priorwork のワークスペースに依頼を送る / requests=依頼がどうなったか"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--workspace"
+     ],
+     "dest": "workspace",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "ask, requests: the Priorwork workspace (default: OCTAVO_PRIORWORK_WORKSPACE)",
+      "ask, requests: Priorwork のワークスペース（既定は OCTAVO_PRIORWORK_WORKSPACE）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--kind"
+     ],
+     "dest": "kind",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "start",
+      "use-surveys",
+      "other"
+     ],
+     "help": [
+      "ask: start=make a survey from the manuscript / use-surveys=use surveys already there",
+      "ask: start=原稿からサーベイを作る / use-surveys=あるサーベイを使う"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--manuscript"
+     ],
+     "dest": "manuscript",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "ask: the manuscript the request is about",
+      "ask: 依頼の対象の原稿"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--text"
+     ],
+     "dest": "text",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "ask: the request (default: read from stdin)",
+      "ask: 依頼の文（既定は標準入力から読む）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "survey",
+     "nargs": "?",
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "link: only this survey",
+      "link: このサーベイだけ"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--dry-run"
+     ],
+     "dest": "dry_run",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show what would change, change nothing",
+      "何が変わるかを見せるだけで、変えない"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "ai",
+   "help": [
+    "hand a set task (proofread, summarize, ocr, …) to an AI; the answer is written to a file",
+    "決まった頼みごと（校正・要約・文字起こし…）を AI に渡す。答えはファイルに書く"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "action",
+     "nargs": "?",
+     "metavar": null,
+     "choices": [
+      "list",
+      "check",
+      "run"
+     ],
+     "help": [
+      "list the tasks, check the connection, or run a task",
+      "仕事の一覧、つながるかの確認、仕事の実行"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "task",
+     "nargs": "?",
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "run: the task",
+      "run: 仕事"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "file",
+     "nargs": "?",
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "run: the file to send (text, PDF or image)",
+      "run: 送るファイル（テキスト・PDF・画像）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--lines"
+     ],
+     "dest": "lines",
+     "nargs": null,
+     "metavar": "FROM-TO",
+     "choices": null,
+     "help": [
+      "run: only these lines of a text file",
+      "run: テキストのこの行だけ"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--section"
+     ],
+     "dest": "section",
+     "nargs": null,
+     "metavar": "KEY",
+     "choices": null,
+     "help": [
+      "run: only this section of a manuscript (its label)",
+      "run: 原稿のこの節だけ（ラベル）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--out"
+     ],
+     "dest": "out",
+     "nargs": null,
+     "metavar": "FILE",
+     "choices": null,
+     "help": [
+      "run: write the answer here instead",
+      "run: 答えを代わりにここに書く"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--force"
+     ],
+     "dest": "force",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "run: replace a file octavo ai did not write",
+      "run: octavo ai が書いたのではないファイルも置き換える"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--dry-run"
+     ],
+     "dest": "dry_run",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show what would change, change nothing",
+      "何が変わるかを見せるだけで、変えない"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "translation",
+   "help": [
+    "a manuscript and its version in another language, section by section",
+    "原稿と別の言語の版の、節ごとの対応"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "name",
+     "nargs": "?",
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the document (the main one, or the one in another language)",
+      "文書（主の原稿でも、別の言語の原稿でも）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--lang"
+     ],
+     "dest": "lang",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "ja",
+      "en"
+     ],
+     "help": [
+      "which language, when there are several",
+      "どの言語か（いくつもあるとき）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--mark"
+     ],
+     "dest": "mark",
+     "nargs": "*",
+     "metavar": "KEY",
+     "choices": null,
+     "help": [
+      "record these sections (default: every section in both) as matched as they are now",
+      "これらの節（省けば両方にある節すべて）を、今の中身で「合わせた」と記録する"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--print"
+     ],
+     "dest": "print",
+     "nargs": null,
+     "metavar": "KEY",
+     "choices": null,
+     "help": [
+      "what is needed to bring one section in line (for the AI)",
+      "1つの節を揃えるための材料（AI 向け）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "writing",
+   "help": [
+    "the writing rules and phrase bank to follow",
+    "従う文章のルールとフレーズバンク"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--for"
+     ],
+     "dest": "for_doc",
+     "nargs": null,
+     "metavar": "DOC",
+     "choices": null,
+     "help": [
+      "what this manuscript uses",
+      "この原稿が使う分"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--file"
+     ],
+     "dest": "file",
+     "nargs": null,
+     "metavar": "FILE",
+     "choices": null,
+     "help": [
+      "the manuscript (or appendix) file being written",
+      "書いている原稿（か付録）のファイル"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--line"
+     ],
+     "dest": "line",
+     "nargs": null,
+     "metavar": "N",
+     "choices": null,
+     "help": [
+      "the line being written: its heading picks the section",
+      "書いている行（その見出しから節を選ぶ）"
+     ],
+     "required": false,
+     "int": true,
+     "append": false
+    },
+    {
+     "options": [
+      "--section"
+     ],
+     "dest": "section",
+     "nargs": null,
+     "metavar": "NAME",
+     "choices": null,
+     "help": [
+      "the section being written (introduction, results, …)",
+      "書いている節（introduction、results など）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--all"
+     ],
+     "dest": "all",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "every section",
+      "すべての節"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--section-only"
+     ],
+     "dest": "section_only",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "leave out what is read for every section: only the files for this section (when moving on to another section)",
+      "どの節でも読むものを除き、この節のファイルだけにする（別の節に移ったとき）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--flags"
+     ],
+     "dest": "flags",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the lines a rule's Flag: matches, rule by rule (places to reread)",
+      "ルールの Flag: に当たった行を、ルールごとに（読み直す所）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--kind"
+     ],
+     "dest": "kind",
+     "nargs": null,
+     "metavar": "KIND",
+     "choices": null,
+     "help": [
+      "only this kind of paragraph from the phrase bank (pack/file#heading); with --line, read from the paragraph's <!-- para: … --> mark",
+      "フレーズバンクのこの種類の段落だけ（パック/ファイル#見出し）。--line なら、その段落の <!-- para: … --> から読む"
+     ],
+     "required": false,
+     "int": false,
+     "append": true
+    },
+    {
+     "options": [
+      "--print"
+     ],
+     "dest": "print",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "print the rules themselves, layered (for the AI)",
+      "ルールの本文を重ねて出す（AI が読むもの）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--check"
+     ],
+     "dest": "check",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "check the packs: fields, regular expressions, each Flag against its Good and Bad examples, Replaces",
+      "パックの点検: 欄、正規表現、Flag を良い例・悪い例に当てる、Replaces"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--pack-dir"
+     ],
+     "dest": "pack_dir",
+     "nargs": null,
+     "metavar": "DIR",
+     "choices": null,
+     "help": [
+      "with --check: the packs in this folder, outside any project",
+      "--check と一緒に: このフォルダのパック（プロジェクトの外で）"
+     ],
+     "required": false,
+     "int": false,
+     "append": true
+    },
+    {
+     "options": [
+      "--stats"
+     ],
+     "dest": "stats",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "for each rule, how often octavo revise found it, and how often it was fixed or judged fine",
+      "ルールごとに、octavo revise が当てた数と、直した数・これでよいとした数"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--harvest"
+     ],
+     "dest": "harvest",
+     "nargs": null,
+     "metavar": "REF",
+     "choices": null,
+     "help": [
+      "the sentences revised since this git version, as material for new rules",
+      "この git の版から直した文（ルールの案の材料）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--docx"
+     ],
+     "dest": "docx",
+     "nargs": null,
+     "metavar": "FILE",
+     "choices": null,
+     "help": [
+      "with --harvest: also a coauthor's changes in this .docx",
+      "--harvest と一緒に: この .docx の共著者の変更も"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "revise",
+   "help": [
+    "the places to reread in a manuscript, and what to hand the AI to revise it",
+    "原稿の読み直す所と、推敲を AI に頼むときに渡すもの"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "document",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the manuscript (document name)",
+      "原稿（文書の名前）"
+     ],
+     "required": true,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--file"
+     ],
+     "dest": "file",
+     "nargs": null,
+     "metavar": "FILE",
+     "choices": null,
+     "help": [
+      "only this file (the manuscript or its appendix)",
+      "このファイルだけ（原稿か付録）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--section"
+     ],
+     "dest": "section",
+     "nargs": null,
+     "metavar": "NAME",
+     "choices": null,
+     "help": [
+      "only this section (introduction, results, …)",
+      "この節だけ（introduction・results など）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--lines"
+     ],
+     "dest": "lines",
+     "nargs": null,
+     "metavar": "A-B",
+     "choices": null,
+     "help": [
+      "only the paragraphs in these lines (60-120)",
+      "この行の範囲の段落だけ（60-120）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--all"
+     ],
+     "dest": "all",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "also the findings judged fine, and every paragraph (not only those changed since the last pass)",
+      "これでよいとした指摘も、すべての段落も（前の回から変わった段落だけでなく）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--print"
+     ],
+     "dest": "print",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "what to hand the AI: the rules to check, pass by pass, with the text",
+      "AI に渡すもの: 当てるルールを回に分けて、本文と一緒に"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--pass"
+     ],
+     "dest": "pass_no",
+     "nargs": null,
+     "metavar": "N",
+     "choices": null,
+     "help": [
+      "with --print: only pass N",
+      "--print と一緒に: N 回目だけ"
+     ],
+     "required": false,
+     "int": true,
+     "append": false
+    },
+    {
+     "options": [
+      "--fine"
+     ],
+     "dest": "fine",
+     "nargs": "+",
+     "metavar": "KEY",
+     "choices": null,
+     "help": [
+      "record these findings as needing no change (they stay hidden until their sentence changes)",
+      "この指摘をこれでよいと記録する（その文が変わるまで出ない）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--verdict"
+     ],
+     "dest": "verdict",
+     "nargs": 3,
+     "metavar": [
+      "RULE",
+      "LINE",
+      "VERDICT"
+     ],
+     "choices": null,
+     "help": [
+      "record the author's decision on a finding the AI raised: fixed or fine",
+      "AI が挙げた指摘への著者の判断を記録する: fixed（直した）か fine（これでよい）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--note"
+     ],
+     "dest": "note",
+     "nargs": null,
+     "metavar": "TEXT",
+     "choices": null,
+     "help": [
+      "with --verdict: what the finding was",
+      "--verdict と一緒に: どんな指摘だったか"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--no-record"
+     ],
+     "dest": "no_record",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "do not record this pass",
+      "この回を記録しない"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON (without --print, records no pass)",
+      "機械可読な JSON（--print なしなら回を記録しない）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "values",
+   "help": [
+    "cross-check {{…}} in the text against assets/values/",
+    "本文の {{…}} と assets/values/ の突き合わせ"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--unused"
+     ],
+     "dest": "unused",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "also list values the text does not use",
+      "本文が使っていない値も出す"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--diff"
+     ],
+     "dest": "diff",
+     "nargs": "?",
+     "metavar": "REF",
+     "choices": null,
+     "help": [
+      "what changed since the analysis last ran; pass a git tag or commit to compare with that version",
+      "前に分析を実行したときからの変化。git のタグやコミットを渡すとその版と比べる"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "lint",
+   "help": [
+    "find results typed into the manuscript",
+    "原稿に手入力された数値を探す"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "fmt",
+   "help": [
+    "put the manuscripts one sentence to a line",
+    "原稿を1文1行にそろえる"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "names",
+     "nargs": "*",
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "document names (default: every manuscript)",
+      "文書の名前（省略すると、すべての原稿）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--apply"
+     ],
+     "dest": "apply",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "rewrite the files (without it, only the changes are shown)",
+      "ファイルを書き換える（付けなければ、変更を見せるだけ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--no-split"
+     ],
+     "dest": "no_split",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "only join lines broken mid-sentence; do not break a Japanese line after each 。",
+      "文の途中の改行をつなぐだけにする（和文を「。」ごとに改行しない）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--allow-dirty"
+     ],
+     "dest": "allow_dirty",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "go ahead even with uncommitted changes",
+      "コミットしていない変更があっても進める"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "lock",
+   "help": [
+    "mark text as settled, and see whether it was changed since",
+    "確定した文章をロックし、そのあと変わっていないかを見る"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "document",
+     "nargs": "?",
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the document name (default: every document)",
+      "文書の名前（既定: すべての文書）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--line"
+     ],
+     "dest": "line",
+     "nargs": null,
+     "metavar": "N",
+     "choices": null,
+     "help": [
+      "lock the paragraph on this line",
+      "この行の段落をロックする"
+     ],
+     "required": false,
+     "int": true,
+     "append": false
+    },
+    {
+     "options": [
+      "--section"
+     ],
+     "dest": "section",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "with --line: the whole section the line is in",
+      "--line と使う: その行のある節をまるごと"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--document"
+     ],
+     "dest": "whole",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the whole document, with its title, abstract and appendix",
+      "文書をまるごと（題・要旨・付録も）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--file"
+     ],
+     "dest": "file",
+     "nargs": null,
+     "metavar": "FILE",
+     "choices": null,
+     "help": [
+      "the file the line is in (the manuscript or its appendix)",
+      "その行のあるファイル（原稿か付録）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--accept"
+     ],
+     "dest": "accept",
+     "nargs": "+",
+     "metavar": "ID",
+     "choices": null,
+     "help": [
+      "keep these as they are now, and lock that",
+      "いまの文章を認めて、それをロックする"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--restore"
+     ],
+     "dest": "restore",
+     "nargs": "+",
+     "metavar": "ID",
+     "choices": null,
+     "help": [
+      "put the locked text of these back",
+      "ロックしたときの文章に戻す"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--unlock"
+     ],
+     "dest": "unlock",
+     "nargs": "+",
+     "metavar": "ID",
+     "choices": null,
+     "help": [
+      "these may be changed again",
+      "ロックを外す"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--check"
+     ],
+     "dest": "check",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "exit with 1 if any locked text was changed",
+      "ロックした文章が変わっていれば、1 で終わる"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "check",
+   "help": [
+    "check everything before submitting",
+    "投稿前にまとめて検査する"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "part",
+     "nargs": "?",
+     "metavar": null,
+     "choices": [
+      "values",
+      "cites",
+      "lint"
+     ],
+     "help": [
+      "just one of the checks: values ({{…}} against the analysis), cites (citation keys against the .bib) or lint (results typed into the text)",
+      "検査を1つだけ: values（{{…}} と分析の値）、cites（引用キーと .bib）、lint（本文に手入力された結果）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--unused"
+     ],
+     "dest": "unused",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "values / cites: also list what the text does not use",
+      "values / cites: 本文が使っていないものも並べる"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--diff"
+     ],
+     "dest": "diff",
+     "nargs": "?",
+     "metavar": "REF",
+     "choices": null,
+     "help": [
+      "values: what changed since the analysis last ran, or since a git version",
+      "values: 分析を最後に実行してから、または git の版から、何が変わったか"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--list"
+     ],
+     "dest": "list",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "cites: list the references you cite",
+      "cites: 引いている文献を並べる"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--strict"
+     ],
+     "dest": "strict",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "treat warnings as failures too (for CI)",
+      "注意も失敗として扱う（CI 向け）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--verbose",
+      "-v"
+     ],
+     "dest": "verbose",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "print every detail",
+      "内訳を全部出す"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--anonymous"
+     ],
+     "dest": "anonymous",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "add the blind-review checks as well (self-citations and the like)",
+      "匿名審査で出すときの検査も足す（自己引用など）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "bundle",
+   "help": [
+    "repackage it for submission",
+    "投稿用にまとめ直す"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "document",
+     "nargs": "?",
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "which paper to pack (you can leave this out if there is only one)",
+      "まとめる論文の名前（論文が1本だけなら省略できる）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--to",
+      "-t"
+     ],
+     "dest": "to",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "format (default: typst)",
+      "形式（既定: typst）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--out"
+     ],
+     "dest": "out",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "where to write it (default: submission-<name>.zip)",
+      "出力先（既定: submission-<名前>.zip）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--dir"
+     ],
+     "dest": "dir",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "leave it as a folder instead of a zip",
+      "zip にせずフォルダで残す"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--anonymous"
+     ],
+     "dest": "anonymous",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "for blind review (run octavo build --anonymous first)",
+      "匿名審査用（先に octavo build --anonymous）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--replication"
+     ],
+     "dest": "replication",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "make the post-acceptance replication package (a different set of files)",
+      "採択後の再現用パッケージを作る（投稿用とは中身が異なる）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--with-raw-data"
+     ],
+     "dest": "with_raw_data",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "put data/raw in the --replication package too (check it may be shared)",
+      "--replication に data/raw も入れる（再配布可か確かめて）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--standalone"
+     ],
+     "dest": "standalone",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "in the --replication package, rewrite the .qmd files so they do not need the helpers",
+      "--replication のパッケージの中の .qmd を、ヘルパーなしで動くように書き換える"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--lang"
+     ],
+     "dest": "lang",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "en",
+      "ja"
+     ],
+     "help": [
+      "the language of the --replication package (default: en). en lists the Japanese lines of the analysis in translation files and applies what is translated; ja translates nothing",
+      "--replication のパッケージの言語（既定は en）。en は分析の日本語の行を翻訳ファイルに書き出し、訳のあるものを当てる。ja は何も訳さない"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--verify"
+     ],
+     "dest": "verify",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "with --replication: run the package itself in a temporary folder and compare the values with the record",
+      "--replication と一緒に: パッケージそのものを一時フォルダで実行し、数値を記録と比べる"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "review",
+   "help": [
+    "read a coauthor's tracked changes out of a .docx",
+    "共著者が返してきた .docx の変更履歴を見る"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "docx",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the .docx that came back",
+      "戻ってきた .docx"
+     ],
+     "required": true,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--comments"
+     ],
+     "dest": "comments",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "comments only",
+      "コメントだけ"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--insertions"
+     ],
+     "dest": "insertions",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "insertions only",
+      "挿入だけ"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "data",
+   "help": [
+    "data fingerprints",
+    "データのハッシュ値"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "action",
+     "nargs": "?",
+     "metavar": null,
+     "choices": [
+      "status",
+      "hash",
+      "track",
+      "inputs"
+     ],
+     "help": [
+      "status=check against the record (default) / hash=write the record / track=let git take files under data/ (octavo data track data/raw/x.csv) / inputs=the declared inputs (other projects and folders)",
+      "status=記録と照らす（既定）/ hash=記録を書く / track=data/ の中のファイルを git に入れる（octavo data track data/raw/x.csv）/ inputs=宣言した入力（ほかのプロジェクトやフォルダー）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "files",
+     "nargs": "*",
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "track: the files to put in git / inputs: one name, to print its folder",
+      "track: git に入れるファイル / inputs: 名前を1つ（その場所を表示する）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "inputs: machine-readable JSON",
+      "inputs: 機械可読な JSON"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "checkbib",
+   "help": [
+    "cross-check citation keys against the .bib",
+    "引用キーと .bib の突き合わせ"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--list"
+     ],
+     "dest": "list",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "list the references you cite",
+      "引いている文献を一覧する"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--unused"
+     ],
+     "dest": "unused",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "also list entries you never cite",
+      "引いていない書誌も出す"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "print one line of machine-readable JSON (for the VS Code extension and friends)",
+      "JSON 形式で1行出す（VS Code 拡張などが読み取る）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "bib",
+   "help": [
+    "talk to Zotero",
+    "Zotero との受け渡し"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "action",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "pull",
+      "collections",
+      "clean",
+      "login",
+      "tidy",
+      "rekey"
+     ],
+     "help": null,
+     "required": true,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--collection"
+     ],
+     "dest": "collection",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "Zotero collection name (default: zotero_collection in the config, or the whole library)",
+      "Zotero のコレクション名（省略すると設定の zotero_collection、それも無ければライブラリ全体）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--format"
+     ],
+     "dest": "format",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "biblatex",
+      "bibtex"
+     ],
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--out"
+     ],
+     "dest": "out",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "where to write it (default: bib_file from the config)",
+      "出力先（既定: config の bib_file）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable output (collections)",
+      "機械可読の出力（collections）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--source"
+     ],
+     "dest": "source",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "auto",
+      "local",
+      "web"
+     ],
+     "help": [
+      "where to read Zotero: the Zotero running here (local), the web API (web), or local if it answers, else web (auto)",
+      "Zotero をどこから読むか: このマシンの Zotero（local）、ウェブ API（web）、応答すれば local・無ければ web（auto）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--user-id"
+     ],
+     "dest": "user_id",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "login: your Zotero user ID (zotero.org/settings/keys)",
+      "login: Zotero のユーザー ID（zotero.org/settings/keys）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--api-key"
+     ],
+     "dest": "api_key",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "login: the API key (better given on stdin)",
+      "login: API キー（標準入力で渡すほうがよい）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--apply"
+     ],
+     "dest": "apply",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "tidy: change Zotero as planned (needs zotero_write: True)",
+      "tidy: 計画どおりに Zotero を書き換える（zotero_write: True が要る）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--keys"
+     ],
+     "dest": "keys",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "tidy: only these citation keys (comma-separated)",
+      "tidy: この引用キーの文献だけ（カンマ区切り）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--library"
+     ],
+     "dest": "library",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "tidy: also look in the whole library for cited works (slow the first time)",
+      "tidy: 引いている文献をライブラリ全体からも探す（1回目は時間がかかる）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "record",
+     "nargs": "?",
+     "metavar": "FILE",
+     "choices": null,
+     "help": [
+      "rekey: the record of renamed keys (Priorwork's zotero-keys.json)",
+      "rekey: 付け替えたキーの記録（Priorwork の zotero-keys.json）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--dry-run"
+     ],
+     "dest": "dry_run",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "rekey: count only, write nothing",
+      "rekey: 数えるだけで、何も書かない"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--bib"
+     ],
+     "dest": "bib",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "rekey: also rename the entries in the .bib",
+      "rekey: .bib の項目のキーも直す"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "csl",
+   "help": [
+    "the journal's style (CSL)",
+    "雑誌の書式（CSL スタイル）"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "action",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "get",
+      "list",
+      "which"
+     ],
+     "help": null,
+     "required": true,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "name",
+     "nargs": "?",
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "a style ID or an alias",
+      "スタイル ID か別名"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "doctor",
+   "help": [
+    "diagnose the environment",
+    "環境の診断"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--verbose",
+      "-v"
+     ],
+     "dest": "verbose",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "setup",
+   "help": [
+    "install the tools (Typst, quarto, R, uv, fonts; pandoc only if needed)",
+    "ツールを入れる（Typst・Quarto・R・uv・フォント。pandoc は要るときだけ）"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--with-pandoc"
+     ],
+     "dest": "with_pandoc",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "pandoc too (for Word and LaTeX)",
+      "pandoc も（Word と LaTeX に要る）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--with-tex"
+     ],
+     "dest": "with_tex",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "TeX Live too (several GB)",
+      "TeX Live も入れる（数 GB）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--no-quarto"
+     ],
+     "dest": "no_quarto",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "leave out quarto",
+      "Quarto を入れない"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--no-r"
+     ],
+     "dest": "no_r",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "leave out R",
+      "R を入れない"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--check"
+     ],
+     "dest": "check",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "only show what would be installed",
+      "何を入れるか見るだけ"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--r-editor"
+     ],
+     "dest": "r_editor",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "only install the R packages used outside a project (knitr and rmarkdown for Quarto, languageserver for VS Code's R extension) into your own R library",
+      "プロジェクトの外で使う R のパッケージ（Quarto 用の knitr・rmarkdown、VS Code の R 拡張機能用の languageserver）だけを自分の R のライブラリに入れる"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "tool-get",
+   "help": [
+    "put pandoc, uv, quarto or the Python part of Octavo (octavo-kit) in ~/.local/bin, without administrator rights",
+    "pandoc・uv・quarto・Octavo の Python の部分（octavo-kit）を、管理者の権限なしで ~/.local/bin に入れる"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "tool",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "pandoc",
+      "uv",
+      "quarto",
+      "octavo-kit"
+     ],
+     "help": null,
+     "required": true,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "migrate",
+   "help": [
+    "bring an older project up to date: its CLAUDE.md rules into AGENTS.md, or with --docs its manuscripts into docs/",
+    "前からのプロジェクトを今の形にする: CLAUDE.md の約束を AGENTS.md へ、--docs なら原稿を docs/ へ"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--docs"
+     ],
+     "dest": "docs",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "move the manuscripts from papers/, slides/ and lectures/ into docs/<name>/<name>.md",
+      "papers/・slides/・lectures/ の原稿を docs/<名前>/<名前>.md へ移す"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--dry-run"
+     ],
+     "dest": "dry_run",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "say what would change, and change nothing",
+      "何が変わるかだけ言い、何も変えない"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--syntax"
+     ],
+     "dest": "syntax",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "rewrite the older notation in the manuscripts (::: {.session}, ::: {.slide}, .handout-only) into the current one, checking that every output stays the same",
+      "原稿の前からの書き方（::: {.session}、::: {.slide}、.handout-only）を今の書き方に書き換える（出力が変わらないことを確かめる）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--rules"
+     ],
+     "dest": "rules",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "replace Octavo's sections of AGENTS.md with the current ones",
+      "AGENTS.md の Octavo の節を、今の版に差し替える"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--helper"
+     ],
+     "dest": "helper",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "replace analysis/octavo.R and octavo_helper.py with the current version, unless you have edited them",
+      "analysis/octavo.R と octavo_helper.py を今の版に置き換える（手を入れてあるものはそのまま）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--toml"
+     ],
+     "dest": "toml",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "turn the old settings file octavo.config.py into octavo.toml",
+      "前の設定ファイル octavo.config.py を octavo.toml に書き換える"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--allow-dirty"
+     ],
+     "dest": "allow_dirty",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "go ahead even with uncommitted changes",
+      "コミットしていない変更があっても進める"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "list what could be brought up to date, as JSON, and change nothing",
+      "今の形にできるものを JSON で出す（何も変えない）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "env",
+   "help": [
+    "set up this project's R and Python packages for the analysis (.venv and renv)",
+    "このプロジェクトの分析で使う R と Python のパッケージを整える（.venv と renv）"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "init",
+   "help": [
+    "write a project skeleton (add manuscripts with octavo new)",
+    "プロジェクトのひな型を作る（原稿は octavo new で足す）"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "dir",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": null,
+     "required": true,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--lang"
+     ],
+     "dest": "lang",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "ja",
+      "en"
+     ],
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--with"
+     ],
+     "dest": "with_parts",
+     "nargs": null,
+     "metavar": "PARTS",
+     "choices": null,
+     "help": [
+      "what to start with, comma-separated: analysis, paper, slides, lecture (name one as paper=NAME)",
+      "最初に置くもの（カンマ区切り）: analysis, paper, slides, lecture（名前は paper=名前 のように）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--all"
+     ],
+     "dest": "all",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "start with all four: an analysis, a paper, slides and lecture notes",
+      "4つとも置く（分析・論文・スライド・講義ノート）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--example"
+     ],
+     "dest": "example",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "make them examples (alone: an analysis of made-up data and an example paper)",
+      "見本にする（これだけなら、仮のデータの分析と見本の論文1本）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--engine"
+     ],
+     "dest": "engine",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "r",
+      "python"
+     ],
+     "help": [
+      "the analysis part: the language of the .qmd — r (default) or python (brings octavo_helper.py and what Quarto needs to run Python)",
+      "分析の部分: .qmd の言語。r（既定）か python（octavo_helper.py と、Quarto が Python を動かすのに要るものを置く）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--env"
+     ],
+     "dest": "env",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "with an analysis: set up its environment (octavo env) right after",
+      "分析を作るとき: そのまま環境（octavo env）を整える"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--force"
+     ],
+     "dest": "force",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "overwrite files that are already there",
+      "既存のファイルも上書きする"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "new",
+   "help": [
+    "add a manuscript, an analysis, a figure or a table",
+    "原稿・分析・図・表を足す"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "kind",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "paper",
+      "slides",
+      "lecture",
+      "poster",
+      "analysis",
+      "figure",
+      "table"
+     ],
+     "help": [
+      "paper=a paper / slides=talk slides / lecture=lecture notes (an A4 handout + a deck per session) / analysis=a .qmd / figure=a figure drawn in Typst (figures/<name>.typ) / table=a table made by hand (tables/<name>.csv)",
+      "paper=論文 / slides=発表スライド / lecture=講義ノート（A4 プリント + 回ごとのスライド） / analysis=分析（.qmd） / figure=Typst で描く図（figures/<名前>.typ） / table=手で作る表（tables/<名前>.csv）"
+     ],
+     "required": true,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "name",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the document name (it becomes the file or folder name)",
+      "文書の名前（ファイル名・フォルダ名になる）"
+     ],
+     "required": true,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--example"
+     ],
+     "dest": "example",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "write an example rather than the bare frame",
+      "骨組みではなく見本を置く"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--appendix"
+     ],
+     "dest": "appendix",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "paper: add appendix.md as well (also to an existing paper)",
+      "論文: appendix.md も置く（既にある論文にも足せる）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--tex"
+     ],
+     "dest": "tex",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "paper: add main.tex as well, for LaTeX (also to an existing paper)",
+      "論文: LaTeX 用の main.tex も置く（既にある論文にも足せる）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--lang"
+     ],
+     "dest": "lang",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "ja",
+      "en"
+     ],
+     "help": [
+      "the language this document is written in (default: the manuscript's own lang, else the project's); it picks the template, and a different one is written to the manuscript's front matter",
+      "文書を書く言語（省略すると、原稿の冒頭の lang、なければプロジェクトの言語）。ひな型がこれで決まり、プロジェクトと違うときは原稿の冒頭に書く"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--engine"
+     ],
+     "dest": "engine",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "r",
+      "python"
+     ],
+     "help": [
+      "analysis: the language of the .qmd — r (default) or python (brings octavo_helper.py and what Quarto needs to run Python)",
+      "analysis: .qmd の言語。r（既定）か python（octavo_helper.py と、Quarto が Python を動かすのに要るものを置く）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--env"
+     ],
+     "dest": "env",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "analysis: set up the analysis environment (octavo env) right after",
+      "analysis: 作ったあと、そのまま分析の環境（octavo env）を整える"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "print one line of machine-readable JSON (for the VS Code extension and friends)",
+      "JSON 形式で1行出す（VS Code 拡張などが読み取る）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--force"
+     ],
+     "dest": "force",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "overwrite files that are already there",
+      "既存のファイルも上書きする"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "reference-docx",
+   "help": [
+    "write a Word reference .docx",
+    "Word のスタイル定義用 .docx を作る"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "out",
+     "nargs": "?",
+     "metavar": null,
+     "choices": null,
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "outline",
+   "help": [
+    "show the heading structure",
+    "原稿の見出し構成を見る"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "documents",
+     "nargs": "*",
+     "metavar": null,
+     "choices": null,
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--paragraphs"
+     ],
+     "dest": "paragraphs",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "each paragraph: its kind, the claim in its <!-- para: … --> mark and its first sentence",
+      "段落ごとに、種類と、<!-- para: … --> に書いた主張と、本文の最初の文"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--contains"
+     ],
+     "dest": "contains",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "with --paragraphs: under each paragraph, the Contains: line of its kind (to check the paragraph against; nothing is compared for you)",
+      "--paragraphs と一緒に: 各段落の下に、その種類の Contains: の行を添える（段落と照らすため。照合はしない）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--lines"
+     ],
+     "dest": "lines",
+     "nargs": null,
+     "metavar": "A-B",
+     "choices": null,
+     "help": [
+      "with --paragraphs: only the paragraphs in these lines (60-120)",
+      "--paragraphs と一緒に: この行の範囲の段落だけ（60-120）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "selftest",
+   "help": [
+    "build a small manuscript for real and show how the citations come out",
+    "小さな原稿を実際に組んで、引用の出方を見せる"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--to",
+      "-t"
+     ],
+     "dest": "to",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "formats (default: everything that works)",
+      "形式（既定: 出力できるもの全部）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--csl"
+     ],
+     "dest": "csl",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the style to try",
+      "試す書式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--keep"
+     ],
+     "dest": "keep",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "keep what it built",
+      "生成したファイルを残す"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--offline"
+     ],
+     "dest": "offline",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": null,
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "release",
+   "help": [
+    "tag this version and put its PDF on a GitHub Release",
+    "この版にタグを打ち、PDF を GitHub Release に置く"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "document",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the document name",
+      "文書の名前"
+     ],
+     "required": true,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "label",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "what this version is, e.g. v1-submitted (the tag becomes <document>-<label>)",
+      "何の版か。例: v1-submitted（タグは <文書>-<ラベル> になる）"
+     ],
+     "required": true,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--to",
+      "-t"
+     ],
+     "dest": "to",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "formats (default: the document's targets)",
+      "形式（既定は文書の targets）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--anonymous"
+     ],
+     "dest": "anonymous",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "build for blind review (hide anything identifying)",
+      "匿名審査用に組む（著者が分かる箇所を伏せる）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--offline"
+     ],
+     "dest": "offline",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "do not go and fetch a CSL",
+      "CSL を取りに行かない"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--dry-run"
+     ],
+     "dest": "dry_run",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "check and build, but tag, push and upload nothing",
+      "確認と組版だけして、タグ・push・アップロードはしない"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "template",
+   "help": [
+    "list, copy or compare the templates you can override",
+    "上書きできるテンプレートの一覧・コピー・同梱版との差分"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--config",
+      "-c"
+     ],
+     "dest": "config",
+     "nargs": null,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the settings file, octavo.toml, or its folder (default: here)",
+      "設定ファイル octavo.toml か、そのフォルダ（既定: ここ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "action",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "list",
+      "copy",
+      "diff"
+     ],
+     "help": null,
+     "required": true,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "name",
+     "nargs": "?",
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the template, e.g. slides/typst-slides.typ",
+      "テンプレートの名前（例: slides/typst-slides.typ）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--user"
+     ],
+     "dest": "user",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "copy it for all your projects (~/.config/octavo/templates)",
+      "自分の全プロジェクト用にコピーする（~/.config/octavo/templates）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--force"
+     ],
+     "dest": "force",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "overwrite files that are already there",
+      "既存のファイルも上書きする"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--json"
+     ],
+     "dest": "json",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "machine-readable JSON",
+      "JSON 形式"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "docs",
+   "help": [
+    "the reference for AI assistants, section by section",
+    "AI アシスタント向けのリファレンスを節ごとに"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [],
+     "dest": "topic",
+     "nargs": "*",
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "a section number (3.2) or words from its heading",
+      "節の番号（3.2）か、見出しの言葉"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--search"
+     ],
+     "dest": "search",
+     "nargs": null,
+     "metavar": "WORD",
+     "choices": null,
+     "help": [
+      "every section that mentions WORD",
+      "WORD が出てくる節すべて"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--all"
+     ],
+     "dest": "all",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "the whole reference",
+      "リファレンス全体"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    },
+    {
+     "options": [
+      "--lang"
+     ],
+     "dest": "lang",
+     "nargs": null,
+     "metavar": null,
+     "choices": [
+      "ja",
+      "en"
+     ],
+     "help": [
+      "the language (default: the display language)",
+      "言語（既定は表示の言語）"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  },
+  {
+   "name": "targets",
+   "help": [
+    "list the output formats",
+    "出力できる形式の一覧"
+   ],
+   "arguments": [
+    {
+     "options": [
+      "-h",
+      "--help"
+     ],
+     "dest": "help",
+     "nargs": 0,
+     "metavar": null,
+     "choices": null,
+     "help": [
+      "show this help message and exit",
+      "show this help message and exit"
+     ],
+     "required": false,
+     "int": false,
+     "append": false
+    }
+   ]
+  }
+ ]
+}

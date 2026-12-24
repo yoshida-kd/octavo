@@ -23,7 +23,8 @@ use crate::analysis::{decode_text, which};
 use crate::build::templates;
 use crate::bundle::{Holder, name_of};
 use crate::cli_json::{load_config, py_json_dumps, py_json_dumps_ascii, py_stem, slot_map, tr, tr_pairs, tr_slots};
-use crate::cliargs;
+use crate::argparse::{self, Given};
+use crate::cmdkit::py_path;
 use crate::config::{Config, py_resolve};
 use crate::dataset::write_text;
 use crate::doctor::{read_shared_env, shared_env_path, source_label};
@@ -848,9 +849,9 @@ fn check(cfg: &Config, json: bool, lang: &str) -> Result<ExitCode, String> {
     Ok(code)
 }
 
-fn run_task(cfg: &Config, found: &[Task], a: &cliargs::Args, lang: &str) -> Result<ExitCode, String> {
+fn run_task(cfg: &Config, found: &[Task], a: &Given, lang: &str) -> Result<ExitCode, String> {
     static LINES: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\A([0-9]+)-([0-9]+)\z").unwrap());
-    let json = a.flag("--json");
+    let json = a.has("--json");
     let fail = |why: String| {
         if json {
             println!("{}", py_json_dumps(&json!({"ok": false, "error": why, "output": null})));
@@ -882,15 +883,15 @@ fn run_task(cfg: &Config, found: &[Task], a: &cliargs::Args, lang: &str) -> Resu
         }
     }
     let cwd = env::current_dir().map_err(|e| e.to_string())?;
-    let source = cwd.join(cliargs::py_path(file));
-    let asked = Asked { lines, section: given("--section"), out: given("--out"), force: a.flag("--force") };
+    let source = cwd.join(py_path(file));
+    let asked = Asked { lines, section: given("--section"), out: given("--out"), force: a.has("--force") };
     let mut job = match prepare(cfg, task, source, &asked, lang) {
         Ok(job) => job,
         Err(Stop::Python(why)) => return Err(why),
         Err(Stop::Ai(AiError(why))) => return fail(why),
     };
     let output = cfg.rel(&job.output);
-    if a.flag("--dry-run") {
+    if a.has("--dry-run") {
         let slots = [("file", &cfg.rel(&job.source)[..]), ("kind", job.kind), ("task", &task.name), ("out", &output)];
         println!("{}", tr_pairs("would send {file} ({kind}) to the task {task} and write {out}", lang, &slots));
         if !job.passes.is_empty() {
@@ -917,16 +918,9 @@ fn run_task(cfg: &Config, found: &[Task], a: &cliargs::Args, lang: &str) -> Resu
     Ok(ExitCode::SUCCESS)
 }
 
-const SPEC: cliargs::Spec = cliargs::Spec {
-    flags: &["--force", "--dry-run", "--json"],
-    values: &[cliargs::CONFIG, ("--lines", None), ("--section", None), ("--out", None)],
-    optional: &[],
-    positional: (0, 3),
-};
-
 /// `octavo ai [list|check|run TASK FILE]`.
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
-    let a = cliargs::parse(&args[1..], &SPEC)?;
+    let a = argparse::given(args)?;
     let action = a.positional.first().map_or("list", String::as_str);
     // urllib sends through a proxy named in the environment, even to this machine
     for name in ["http_proxy", "https_proxy", "all_proxy"] {
@@ -938,8 +932,8 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
     let lang = i18n::language();
     let found = tasks(&cfg.root)?;
     match action {
-        "list" => Ok(list(&found, a.flag("--json"), lang)),
-        "check" => check(&cfg, a.flag("--json"), lang),
+        "list" => Ok(list(&found, a.has("--json"), lang)),
+        "check" => check(&cfg, a.has("--json"), lang),
         "run" => run_task(&cfg, &found, &a, lang),
         other => Err(format!("no such action: {other}")),
     }

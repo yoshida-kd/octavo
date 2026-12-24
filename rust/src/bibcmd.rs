@@ -10,34 +10,19 @@ use serde_json::{Value, json};
 use crate::cli_json::{self, load_config, py_json_dumps};
 use crate::config::Config;
 use crate::prepare::preprocess::{py_strip, py_truthy};
-use crate::pytext::{self, Given, Opt, chosen, flag, shown, valued};
+use crate::argparse::{self, Given};
+use crate::pytext::{self, shown};
 use crate::zotero::{self, t};
 use crate::{i18n, priorwork, rekey, sharedenv, zotero_tidy};
 
-const OPTS: &[Opt] = &[
-    valued(&["--config", "-c"]),
-    valued(&["--collection"]),
-    chosen(&["--format"], &["biblatex", "bibtex"]),
-    valued(&["--out"]),
-    flag(&["--json"]),
-    chosen(&["--source"], &["auto", "local", "web"]),
-    valued(&["--user-id"]),
-    valued(&["--api-key"]),
-    flag(&["--apply"]),
-    valued(&["--keys"]),
-    flag(&["--library"]),
-    flag(&["--dry-run"]),
-    flag(&["--bib"]),
-];
-
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
-    let given = pytext::parse(&args[1..], OPTS, 2)?;
-    let action = given.positionals.first().map_or("", String::as_str);
+    let given = argparse::given(args)?;
+    let action = given.positional.first().map_or("", String::as_str);
     let code = match action {
         "login" => login(&given),
         "collections" => collections(&given),
         "pull" | "tidy" | "rekey" | "clean" => {
-            let cfg = load_config(given.config().as_deref(), None)?;
+            let cfg = load_config(given.config(), None)?;
             match action {
                 "pull" => pull(&cfg, &given)?,
                 "tidy" => zotero_tidy::run(&cfg, &given)?,
@@ -54,14 +39,14 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
 /// it would stay in the shell's history) and is never shown.
 fn login(given: &Given) -> u8 {
     let mut line = String::new();
-    let key = match given.get("--api-key").filter(|k| !k.is_empty()) {
+    let key = match given.value("--api-key").filter(|k| !k.is_empty()) {
         Some(k) => k,
         None => {
             let _ = std::io::stdin().read_line(&mut line);
             &line
         }
     };
-    let (key, uid) = (py_strip(key), given.get("--user-id").unwrap_or(""));
+    let (key, uid) = (py_strip(key), given.value("--user-id").unwrap_or(""));
     if key.is_empty() || uid.is_empty() {
         eprintln!("{}", t("usage: octavo bib login --user-id ID (and the API key on stdin)", &[]));
         return 2;
@@ -93,7 +78,7 @@ fn login(given: &Given) -> u8 {
 
 fn collections(given: &Given) -> u8 {
     let as_json = given.has("--json");
-    match zotero::collections(given.get("--source").unwrap_or("auto")) {
+    match zotero::collections(given.value("--source").unwrap_or("auto")) {
         Ok(cols) if as_json => {
             let rows: Vec<Value> = cols.iter().map(zotero::Collection::as_json).collect();
             println!("{}", py_json_dumps(&json!({"ok": true, "collections": rows})));
@@ -124,12 +109,12 @@ fn pull(cfg: &Config, given: &Given) -> Result<u8, String> {
     // what the check afterwards would refuse is refused before anything is fetched or written
     let source = cfg.source.as_deref();
     cli_json::checkbib_top(source, None, i18n::language())?;
-    let dest = given.get("--out").filter(|o| !o.is_empty()).map_or_else(|| bib_file(cfg), pytext::path);
-    let named = given.get("--collection").filter(|c| !c.is_empty()).map(Value::from);
+    let dest = given.value("--out").filter(|o| !o.is_empty()).map_or_else(|| bib_file(cfg), pytext::path);
+    let named = given.value("--collection").filter(|c| !c.is_empty()).map(Value::from);
     let set = cfg.values.get("zotero_collection").filter(|c| py_truthy(c));
     let names = zotero::as_list(named.as_ref().or(set));
-    let format = given.get("--format").unwrap_or("biblatex");
-    let (n, src) = match zotero::pull(&dest, &names, format, given.get("--source").unwrap_or("auto")) {
+    let format = given.value("--format").unwrap_or("biblatex");
+    let (n, src) = match zotero::pull(&dest, &names, format, given.value("--source").unwrap_or("auto")) {
         Ok(got) => got,
         Err(e) => {
             eprintln!("{e}");
@@ -172,7 +157,7 @@ const NOISY_FIELDS: [&str; 7] =
 /// A copy of the .bib without the needless fields; the original stays as it is.
 fn clean(cfg: &Config, given: &Given) -> Result<u8, String> {
     let src = bib_file(cfg);
-    let out = given.get("--out").filter(|o| !o.is_empty()).map_or_else(
+    let out = given.value("--out").filter(|o| !o.is_empty()).map_or_else(
         || src.with_file_name(format!("{}.clean.bib", cli_json::py_stem(&src))),
         pytext::path,
     );

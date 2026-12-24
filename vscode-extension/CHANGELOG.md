@@ -3,6 +3,30 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.8.7
+
+- **Text that is settled can be locked**: a paragraph, a section or the whole manuscript, from the
+  right-click menu. A padlock shows it, AI assistants are told to leave it alone, and if it is changed
+  anyway (by you or outside the editor), Octavo says so, shows the difference, and puts it back if you
+  wish. On the command line: `octavo lock`.
+- **The two languages of a manuscript side by side**: manuscripts and PDFs in up to four
+  columns, chosen by you (both manuscripts with the PDF of the one you are in, one manuscript with both
+  PDFs, …). The others follow the cursor, and sections changed on one side only are marked.
+- Text in the PDF viewer can be selected by dragging again.
+- **Footnotes are coloured in the editor**: `[^1]`, `[^1]: …` and `^[…]`.
+- `bib_accepted` (problems in the `.bib` you decide not to fix) works in `octavo.toml`: under
+  `[bib_accepted]`, `smith2020 = { "no page range or DOI" = "the reason" }`, or
+  `smith2020 = "the reason"` for all of an entry's problems. The notice in the editor shows the line to write.
+- `octavo migrate --docs`: a paper's title with code in it (`` `lm()` ``) came out broken; an appendix
+  that was also read as a manuscript of its own, or that several manuscripts share, stopped the move
+  half way.
+- `octavo build`, `octavo analysis`, `octavo documents`, `--help` and the messages about wrong arguments
+  no longer need the Python part, except for Word, LaTeX and Beamer.
+- `octavo csl get` without a name asks for one instead of looking for a style called "None".
+- `octavo migrate --toml` (`octavo.config.py` to `octavo.toml`) works without the Python part, for
+  settings written as plain values, and keeps every comment, also those inside a table and those that
+  stand on their own.
+
 ## 0.8.6
 
 - **Searching in the PDF (Ctrl+F) no longer covers the words it finds**: the page's own letters stay

@@ -61,6 +61,7 @@ def parse(text: str) -> list:
     joined            コメントが本文の行の直後にある（pandoc は前の段落とつなぐ）
     heading / heading_line / heading_level   直前の見出し
     """
+    text = mdlib.blank_locks(text)                 # ロックの印は段落の一部でない
     lines = text.split('\n')
     start = 0
     m = mdlib.FRONT_MATTER.match(text)

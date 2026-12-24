@@ -36,6 +36,7 @@ use regex::Regex;
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 
+use crate::argparse;
 use crate::bib;
 use crate::build::templates;
 use crate::cli_json_known;
@@ -57,6 +58,10 @@ pub enum Command {
     Config {
         config: Option<PathBuf>,
         doc: Option<String>,
+    },
+    /// `octavo documents` without `--json`: the list for a person.
+    DocumentsText {
+        config: Option<PathBuf>,
     },
     Values {
         config: Option<PathBuf>,
@@ -99,299 +104,34 @@ pub enum Command {
 /// `checkbib`, or `migrate` (pending list) when `--json` is requested. Returns `None` for any
 /// argument shape that should stay with Python.
 pub fn parse_args(args: &[String]) -> Option<Command> {
-    let head = args.first()?.as_str();
-    let rest = &args[1..];
-    match head {
-        "documents" => parse_documents(rest),
-        "config" => parse_config(rest),
-        "values" => parse_values(rest),
-        "check" => parse_check(rest),
-        "lint" => parse_lint(rest),
-        "analysis" => parse_analysis(rest),
-        "checkbib" => parse_checkbib(rest),
-        "migrate" => parse_migrate(rest),
-        _ => None,
-    }
-}
-
-pub(crate) fn parse_config_flag(args: &[String], i: usize) -> Option<(PathBuf, usize)> {
-    let a = args[i].as_str();
-    if a == "--config" || a == "-c" {
-        let val = args.get(i + 1)?;
-        if val.is_empty() || val.starts_with('-') {
-            return None;
+    let a = argparse::given(args).ok()?;
+    let config = a.config().map(Path::to_path_buf);
+    let json = a.has("--json");
+    let words: Vec<&str> = a.positional.iter().map(String::as_str).collect();
+    let text = |config| Command::ValuesText { config, unused: a.has("--unused") };
+    let cites = |config| Command::CheckbibText { config, list: a.has("--list"), unused: a.has("--unused") };
+    Some(match (a.command.as_str(), &words[..]) {
+        ("documents", []) => if json { Command::Documents { config } } else { Command::DocumentsText { config } },
+        ("config", [] | ["show"]) if json && a.value("--doc") != Some("") => {
+            Command::Config { config, doc: a.value("--doc").map(str::to_string) }
         }
-        Some((PathBuf::from(val), i + 2))
-    } else if let Some(val) = a.strip_prefix("--config=") {
-        if val.is_empty() {
-            return None;
-        }
-        Some((PathBuf::from(val), i + 1))
-    } else if let Some(val) = a.strip_prefix("-c")
-        && !val.is_empty()
-    {
-        Some((PathBuf::from(val), i + 1))
-    } else {
-        None
-    }
-}
-
-fn parse_documents(args: &[String]) -> Option<Command> {
-    let mut config: Option<PathBuf> = None;
-    let mut json = false;
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if a == "--json" {
-            json = true;
-            i += 1;
-        } else if let Some((path, next)) = parse_config_flag(args, i) {
-            config = Some(path);
-            i = next;
-        } else {
-            return None;
-        }
-    }
-    json.then_some(Command::Documents { config })
-}
-
-fn parse_config(args: &[String]) -> Option<Command> {
-    let mut config: Option<PathBuf> = None;
-    let mut doc: Option<String> = None;
-    let mut json = false;
-    let mut saw_action = false;
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if a == "--json" {
-            json = true;
-            i += 1;
-        } else if a == "--doc" {
-            let val = args.get(i + 1)?;
-            if val.is_empty() || val.starts_with('-') {
-                return None;
-            }
-            doc = Some(val.clone());
-            i += 2;
-        } else if let Some(val) = a.strip_prefix("--doc=") {
-            if val.is_empty() {
-                return None;
-            }
-            doc = Some(val.to_string());
-            i += 1;
-        } else if let Some((path, next)) = parse_config_flag(args, i) {
-            config = Some(path);
-            i = next;
-        } else if a == "show" && !saw_action {
-            saw_action = true;
-            i += 1;
-        } else {
-            return None;
-        }
-    }
-    json.then_some(Command::Config { config, doc })
-}
-
-fn parse_values(args: &[String]) -> Option<Command> {
-    let mut config: Option<PathBuf> = None;
-    let mut json = false;
-    let mut unused = false;
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if a == "--json" {
-            json = true;
-            i += 1;
-        } else if a == "--unused" {
-            // Does not affect `--json` output.
-            unused = true;
-            i += 1;
-        } else if let Some((path, next)) = parse_config_flag(args, i) {
-            config = Some(path);
-            i = next;
-        } else {
-            return None;
-        }
-    }
-    if json {
-        Some(Command::Values { config })
-    } else {
-        Some(Command::ValuesText { config, unused })
-    }
-}
-
-/// `octavo lint [--config PATH]` without `--json`.
-fn parse_lint(args: &[String]) -> Option<Command> {
-    let mut config: Option<PathBuf> = None;
-    let mut i = 0;
-    while i < args.len() {
-        let (path, next) = parse_config_flag(args, i)?;
-        config = Some(path);
-        i = next;
-    }
-    Some(Command::LintText { config })
-}
-
-/// `octavo check` (whole-project audit, or `values`/`cites`/`lint` text reports).
-fn parse_check(args: &[String]) -> Option<Command> {
-    if args.first().map(String::as_str) == Some("lint") {
-        return parse_lint(&args[1..]);
-    }
-    if args.first().map(String::as_str) == Some("cites") {
-        let (config, list, unused) = parse_checkbib_text_options(&args[1..])?;
-        return Some(Command::CheckbibText { config, list, unused });
-    }
-    if args.first().map(String::as_str) == Some("values") {
-        let mut config: Option<PathBuf> = None;
-        let mut unused = false;
-        let mut i = 1;
-        while i < args.len() {
-            let a = args[i].as_str();
-            if a == "--unused" {
-                unused = true;
-                i += 1;
-            } else if let Some((path, next)) = parse_config_flag(args, i) {
-                config = Some(path);
-                i = next;
-            } else {
-                return None;
-            }
-        }
-        return Some(Command::ValuesText { config, unused });
-    }
-    // Whole-project `octavo check` (no part); `--json` gives the items, their places and the text.
-    let mut config: Option<PathBuf> = None;
-    let mut json = false;
-    let mut strict = false;
-    let mut verbose = false;
-    let mut anonymous = false;
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if a == "--strict" {
-            strict = true;
-            i += 1;
-        } else if a == "--verbose" || a == "-v" {
-            verbose = true;
-            i += 1;
-        } else if a == "--anonymous" {
-            anonymous = true;
-            i += 1;
-        } else if a == "--json" {
-            json = true;
-            i += 1;
-        } else if let Some((path, next)) = parse_config_flag(args, i) {
-            config = Some(path);
-            i = next;
-        } else {
-            return None;
-        }
-    }
-    Some(Command::Check {
-        config,
-        strict,
-        verbose,
-        anonymous,
-        json,
+        ("values", []) if !a.has("--diff") => if json { Command::Values { config } } else { text(config) },
+        ("check", ["values"]) if a.only(&["--unused"]) => text(config),
+        ("check", ["cites"]) if a.only(&["--unused", "--list"]) => cites(config),
+        ("check", ["lint"]) if a.only(&[]) => Command::LintText { config },
+        ("check", []) if a.only(&["--strict", "--verbose", "--anonymous", "--json"]) => Command::Check {
+            config,
+            strict: a.has("--strict"),
+            verbose: a.has("--verbose"),
+            anonymous: a.has("--anonymous"),
+            json,
+        },
+        ("lint", []) if !json => Command::LintText { config },
+        ("analysis", [] | ["status" | "mark-fresh", ..]) if json => Command::Analysis { config },
+        ("checkbib", []) => if json { Command::Checkbib { config } } else { cites(config) },
+        ("migrate", []) if json && a.only(&["--json"]) => Command::Migrate { config },
+        _ => return None,
     })
-}
-
-fn parse_analysis(args: &[String]) -> Option<Command> {
-    let mut config: Option<PathBuf> = None;
-    let mut json = false;
-    let mut saw_action = false;
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if a == "--json" {
-            json = true;
-            i += 1;
-        } else if let Some((path, next)) = parse_config_flag(args, i) {
-            config = Some(path);
-            i = next;
-        } else if a == "status" && !saw_action {
-            saw_action = true;
-            i += 1;
-        } else {
-            return None;
-        }
-    }
-    json.then_some(Command::Analysis { config })
-}
-
-fn parse_checkbib(args: &[String]) -> Option<Command> {
-    let mut config: Option<PathBuf> = None;
-    let mut json = false;
-    let mut list = false;
-    let mut unused = false;
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if a == "--json" {
-            json = true;
-            i += 1;
-        } else if a == "--list" {
-            list = true;
-            i += 1;
-        } else if a == "--unused" {
-            unused = true;
-            i += 1;
-        } else if let Some((path, next)) = parse_config_flag(args, i) {
-            config = Some(path);
-            i = next;
-        } else {
-            return None;
-        }
-    }
-    if json {
-        Some(Command::Checkbib { config })
-    } else {
-        Some(Command::CheckbibText { config, list, unused })
-    }
-}
-
-/// The options of `check cites` / `checkbib` that the text report takes: `--list`, `--unused`,
-/// and the config path.
-fn parse_checkbib_text_options(args: &[String]) -> Option<(Option<PathBuf>, bool, bool)> {
-    let mut config: Option<PathBuf> = None;
-    let mut list = false;
-    let mut unused = false;
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if a == "--list" {
-            list = true;
-            i += 1;
-        } else if a == "--unused" {
-            unused = true;
-            i += 1;
-        } else if let Some((path, next)) = parse_config_flag(args, i) {
-            config = Some(path);
-            i = next;
-        } else {
-            return None;
-        }
-    }
-    Some((config, list, unused))
-}
-
-fn parse_migrate(args: &[String]) -> Option<Command> {
-    let mut config: Option<PathBuf> = None;
-    let mut json = false;
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if a == "--json" {
-            json = true;
-            i += 1;
-        } else if let Some((path, next)) = parse_config_flag(args, i) {
-            config = Some(path);
-            i = next;
-        } else {
-            return None;
-        }
-    }
-    json.then_some(Command::Migrate { config })
 }
 
 // ---------------------------------------------------------------- Python JSON serializer
@@ -547,8 +287,12 @@ fn write_py_json_str(out: &mut String, s: &str) {
 static JA_MESSAGES: LazyLock<HashMap<String, String>> =
     LazyLock::new(|| serde_json::from_str(include_str!("messages_ja.json")).expect("messages_ja.json"));
 
+/// What only the Rust octavo says.
+static JA_RUST: LazyLock<HashMap<String, String>> =
+    LazyLock::new(|| serde_json::from_str(include_str!("messages_ja_rust.json")).expect("messages_ja_rust.json"));
+
 pub(crate) fn ja_of(en: &str) -> Option<&'static str> {
-    JA_MESSAGES.get(en).map(String::as_str)
+    JA_MESSAGES.get(en).or_else(|| JA_RUST.get(en)).map(String::as_str)
 }
 
 pub(crate) fn tr<'a>(en: &'a str, lang: &str) -> &'a str {
@@ -668,6 +412,7 @@ pub fn run_with(
 ) -> Result<(String, u8), &'static str> {
     match cmd {
         Command::Documents { config } => run_documents(config.as_deref(), cwd),
+        Command::DocumentsText { config } => run_documents_text(config.as_deref(), cwd, lang),
         Command::Config { config, doc } => run_config(config.as_deref(), doc.as_deref(), cwd, lang),
         Command::Values { config } => run_values(config.as_deref(), cwd, lang),
         Command::ValuesText { config, unused } => {
@@ -702,8 +447,32 @@ pub fn run_with(
 
 // ---------------------------------------------------------------- `octavo documents --json`
 
-fn run_documents(config_arg: Option<&Path>, cwd: Option<&Path>) -> Result<(String, u8), &'static str> {
+fn run_documents_text(config_arg: Option<&Path>, cwd: Option<&Path>, lang: &str) -> Result<(String, u8), &'static str> {
+    use crate::cmdkit::pad;
     let cfg = load_config(config_arg, cwd)?;
+    let rows = document_rows(&cfg)?;
+    if rows.is_empty() {
+        let none = tr("no documents registered. Add one with e.g. octavo new paper <name>", lang);
+        return Ok((format!("{none}\n"), 0));
+    }
+    let mut out = String::new();
+    let text = |v: &Value| v.as_str().unwrap_or_default().to_string();
+    for (r, d) in rows.iter().zip(&cfg.documents) {
+        let mark = if r["exists"] == true { String::new() } else { format!(" {}", tr("(no manuscript)", lang)) };
+        let _ = writeln!(out, "  {} {} {}{mark}", pad(&d.name, 20), pad(&d.outputs().join(", "), 22), text(&r["rel"]));
+        if let Some(appendix) = &d.appendix {
+            let _ = writeln!(out, "  {} {}: {}", pad("", 20), tr("appendix", lang), cfg.rel(appendix));
+        }
+        for part in r["parts"].as_array().into_iter().flatten() {
+            let lines = slot_map(&[("a", part["start_line"].clone()), ("b", part["end_line"].clone())]);
+            let lines = tr_slots("(lines {a}-{b})", lang, &lines);
+            let _ = writeln!(out, "  {} {} {} {lines}", pad("", 22), pad(&text(&part["name"]), 18), text(&part["title"]));
+        }
+    }
+    Ok((out, 0))
+}
+
+fn document_rows(cfg: &Config) -> Result<Vec<Value>, &'static str> {
     let mut rows: Vec<Value> = Vec::with_capacity(cfg.documents.len());
 
     for d in &cfg.documents {
@@ -785,7 +554,12 @@ fn run_documents(config_arg: Option<&Path>, cwd: Option<&Path>) -> Result<(Strin
         row.insert("hidden".into(), Value::Object(hidden));
         rows.push(Value::Object(row));
     }
+    Ok(rows)
+}
 
+fn run_documents(config_arg: Option<&Path>, cwd: Option<&Path>) -> Result<(String, u8), &'static str> {
+    let cfg = load_config(config_arg, cwd)?;
+    let rows = document_rows(&cfg)?;
     let mut top = Map::new();
     top.insert("root".into(), Value::String(path_str(&cfg.root)));
     top.insert(
@@ -2240,7 +2014,7 @@ pub(crate) fn analysis_engines(cfg: &Config) -> Result<HashSet<&'static str>, &'
 }
 
 /// Port of `octavo/analysis.py::quarto_version`.
-fn quarto_version() -> Option<String> {
+pub(crate) fn quarto_version() -> Option<String> {
     let exe = crate::analysis::which("quarto")?;
     let output = ProcessCommand::new(exe)
         .arg("--version")
@@ -2591,12 +2365,7 @@ pub(crate) fn checkbib_top(
         .ok_or("missing bib_file")?;
     let bib_path = Path::new(bib_file_str);
 
-    // TOML cannot represent tuple keys `(key, issue)`, so whatever a table there holds accepts nothing
-    let accepted_map: HashMap<(String, String), String> = match cfg.values.get("bib_accepted") {
-        None | Some(Value::Null) => HashMap::new(),
-        Some(Value::Object(_)) => HashMap::new(),
-        _ => return Err("non-empty bib_accepted"),
-    };
+    let accepted_map = bib::accepted_of(&cfg.values)?;
 
     let entries = bib::parse(bib_path);
 
@@ -3496,7 +3265,19 @@ fn run_migrate(
     cwd: Option<&Path>,
     lang: &str,
 ) -> Result<(String, u8), &'static str> {
-    let cfg = load_config(config_arg, cwd)?;
+    let at = match (config_arg, cwd) {
+        (Some(p), Some(dir)) => Some(dir.join(p)),
+        (p, dir) => p.or(dir).map(Path::to_path_buf),
+    };
+    let old = crate::configmove::load(at.as_deref()).map_err(|_| "the old settings file is not plain values")?;
+    let read;
+    let cfg = match &old {
+        Some(old) => &old.cfg,
+        None => {
+            read = load_config(config_arg, cwd)?;
+            &read
+        }
+    };
     let root = cfg.root.as_path();
     let mut updates: Vec<Value> = Vec::new();
     let mut notes: Vec<Value> = Vec::new();
@@ -3529,7 +3310,7 @@ fn run_migrate(
             String::new(),
         );
     }
-    let moves = relocate_plan_names(&cfg)?;
+    let moves = relocate_plan_names(cfg)?;
     if !moves.is_empty() {
         add(
             "docs",
@@ -3538,7 +3319,7 @@ fn run_migrate(
             moves.join(", "),
         );
     }
-    let syntax_files: Vec<String> = crate::migrate::plan_all(&cfg, lang)?
+    let syntax_files: Vec<String> = crate::migrate::plan_all(cfg, lang)?
         .iter()
         .flat_map(|(_, plans)| plans)
         .filter(|p| !p.changes.is_empty())
@@ -3586,7 +3367,7 @@ fn run_migrate(
             )));
         }
     }
-    let helper_states = helpers_status(&cfg)?;
+    let helper_states = helpers_status(cfg)?;
     let old_helpers: Vec<&str> = helper_states
         .iter()
         .filter(|&&(_, _, st)| st == "old" || st == "missing")
@@ -3615,6 +3396,9 @@ fn run_migrate(
     let mut top = Map::new();
     top.insert("updates".into(), Value::Array(updates));
     top.insert("notes".into(), Value::Array(notes));
+    if let Some(old) = &old {
+        old.note(lang);
+    }
 
     let mut out = py_json_dumps(&Value::Object(top));
     out.push('\n');
@@ -3648,7 +3432,7 @@ mod tests {
                 config: Some(PathBuf::from("sub"))
             })
         );
-        assert_eq!(parse_args(&v(&["documents"])), None);
+        assert_eq!(parse_args(&v(&["documents"])), Some(Command::DocumentsText { config: None }));
         assert_eq!(parse_args(&v(&["documents", "--json", "--help"])), None);
 
         assert_eq!(

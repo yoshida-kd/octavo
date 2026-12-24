@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 
 use crate::analysis::which;
 use crate::build::templates;
-use crate::clargs::{self, Spec};
+use crate::argparse;
 use crate::cli_json::{self, py_json_dumps, read_text_universal, tr, tr_pairs};
 use crate::config;
 use crate::difflib::{splitlines, unified_diff};
@@ -98,10 +98,9 @@ fn search<'a>(lines: &[&str], secs: &[Section<'a>], word: &str) -> Vec<Section<'
 }
 
 pub fn docs(args: &[String]) -> Result<ExitCode, String> {
-    const SPEC: Spec = Spec { flags: &[("all", ' ')], values: &[("search", ' '), ("lang", ' ')], many: true };
-    let a = clargs::parse(args, &SPEC)?;
+    let a = argparse::given(args)?.filled()?;
     let lang = i18n::language();
-    let text = match a.value("lang").unwrap_or(lang) {
+    let text = match a.value("--lang").unwrap_or(lang) {
         "ja" => REFERENCE[1],
         "en" => REFERENCE[0],
         _ => return Err("a language there is none of".into()),
@@ -113,12 +112,12 @@ pub fn docs(args: &[String]) -> Result<ExitCode, String> {
         .filter(|l| !l.contains("<!-- pages:skip -->"))
         .collect();
     let print = |s: &Section| println!("{}\n", py_strip(&lines[s.2..s.3].join("\n")));
-    if a.has("all") {
+    if a.has("--all") {
         println!("{}", lines.join("\n"));
         return Ok(ExitCode::SUCCESS);
     }
     let secs = sections(&lines);
-    if let Some(word) = a.value("search") {
+    if let Some(word) = a.value("--search") {
         let hits = search(&lines, &secs, word);
         if hits.is_empty() {
             println!("{}", tr_pairs("nothing in the reference mentions {word}", lang, &[("word", word)]));
@@ -192,9 +191,8 @@ fn files_under(dir: &Path) -> Vec<(String, PathBuf)> {
 }
 
 pub fn template(args: &[String]) -> Result<ExitCode, String> {
-    const SPEC: Spec = Spec { flags: &[("user", ' '), ("force", ' '), ("json", ' ')], values: &[("config", 'c')], many: false };
     let lang = i18n::language();
-    let a = clargs::parse(args, &SPEC)?;
+    let a = argparse::given(args)?.filled()?;
     let (action, typed) = match a.positional.as_slice() {
         [action] => (action.as_str(), None),
         [action, name] => (action.as_str(), Some(name.as_str()).filter(|n| !n.is_empty())),
@@ -218,7 +216,7 @@ pub fn template(args: &[String]) -> Result<ExitCode, String> {
         templates::embedded_templates().iter().map(|(n, _)| *n).filter(|n| *n != "README.md").collect();
     let user = templates::user_templates_dir().ok_or("no home folder")?;
     if action == "list" {
-        return list_templates(&bundled, root, &user, a.has("json"), lang);
+        return list_templates(&bundled, root, &user, a.has("--json"), lang);
     }
     // the word template is copied out of pandoc
     let word = action == "copy" && matches!(name.as_deref(), Some("word" | WORD_TEMPLATE));
@@ -232,7 +230,7 @@ pub fn template(args: &[String]) -> Result<ExitCode, String> {
         return Ok(ExitCode::from(1));
     }
     if action == "copy" {
-        let dest = match (a.has("user"), root) {
+        let dest = match (a.has("--user"), root) {
             (true, _) => user.join(&name),
             (false, Some(root)) => root.join("templates").join(&name),
             (false, None) => {
@@ -241,7 +239,7 @@ pub fn template(args: &[String]) -> Result<ExitCode, String> {
             }
         };
         let path = shown(&dest);
-        if dest.exists() && !a.has("force") {
+        if dest.exists() && !a.has("--force") {
             say("{path} is already there (--force overwrites it)", &[("path", &path)]);
             return Ok(ExitCode::from(1));
         }
@@ -354,9 +352,8 @@ fn title_of(path: &Path) -> String {
 }
 
 pub fn csl(args: &[String]) -> Result<ExitCode, String> {
-    const SPEC: Spec = Spec { flags: &[], values: &[("config", 'c')], many: false };
     let lang = i18n::language();
-    let a = clargs::parse(args, &SPEC)?;
+    let a = argparse::given(args)?.filled()?;
     let cache = templates::csl_write_dir().ok_or("no home folder")?;
     match a.positional.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["list"] | ["list", _] => {
@@ -374,6 +371,14 @@ pub fn csl(args: &[String]) -> Result<ExitCode, String> {
             let mut names: Vec<&str> = templates::CSL_ALIASES.iter().map(|(n, _)| *n).collect();
             names.sort_unstable();
             println!("{} {}", tr("aliases:", lang), names.join(", "));
+        }
+        ["get"] => {
+            eprintln!("{}", tr("name the style to fetch, e.g. octavo csl get apa", lang));
+            return Ok(ExitCode::from(2));
+        }
+        ["get", name] if py_strip(name).is_empty() => {
+            eprintln!("{}", tr("name the style to fetch, e.g. octavo csl get apa", lang));
+            return Ok(ExitCode::from(2));
         }
         ["get", name] => {
             let id = templates::style_id(name);

@@ -15,7 +15,8 @@ use crate::config::Config;
 use crate::i18n;
 use crate::prepare::preprocess::{is_py_ws, py_strip, py_truthy};
 use crate::prepare::{crossref, md};
-use crate::pytext::{self, Given};
+use crate::argparse::Given;
+use crate::pytext::{self};
 use crate::zotero::{self, Collection, Fail, t};
 
 type Res<T> = Result<T, Fail>;
@@ -678,7 +679,7 @@ fn record_path(cfg: &Config) -> PathBuf {
 
 pub fn run(cfg: &Config, given: &Given) -> Result<u8, String> {
     let keys: Vec<String> = given
-        .get("--keys")
+        .value("--keys")
         .unwrap_or("")
         .split(',')
         .map(|k| py_strip(k).to_string())

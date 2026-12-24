@@ -57,6 +57,7 @@ USAGE_LINES = (
     ('octavo check values --diff [ref]', 'what moved since last time (or a git version)'),
     ('octavo check lint', 'find results typed into the manuscript'),
     ('octavo fmt [name] [--apply]', 'put the manuscripts one sentence to a line'),
+    ('octavo lock [name] [--line N]', 'lock text that is settled, and see what changed since'),
     ('octavo check', 'check everything before submitting'),
     ('octavo bundle [paper name]', 'repackage it for a submission system'),
     ('octavo review returned.docx', "list a coauthor's tracked changes"),
@@ -1754,6 +1755,9 @@ def cmd_csl(args) -> int:
         print(t('aliases:') + ' ' + ', '.join(sorted(cslmod.ALIASES)))
         return 0
     if args.action == 'get':
+        if not (args.name or '').strip():
+            print(t('name the style to fetch, e.g. octavo csl get apa'), file=sys.stderr)
+            return 2
         try:
             p = cslmod.fetch(args.name)
         except cslmod.CSLError as e:
@@ -1825,6 +1829,17 @@ def cmd_tool_get(args) -> int:
                 'the VS Code extension); install {tool} yourself instead', tool=args.tool), file=sys.stderr)
         return 1
     return subprocess.call([exe, 'tool-get', args.tool])
+
+
+def cmd_lock(args) -> int:
+    """確定した文章のロック（Rust の octavo がする: rust/src/locks.rs）。"""
+    from . import prepare
+    exe = prepare.binary()
+    if not exe:
+        print(t('octavo lock needs the Rust octavo (in the octavo-kit wheel for Linux, macOS and Windows, '
+                'or the VS Code extension)'), file=sys.stderr)
+        return 1
+    return subprocess.call([exe, *args.argv])
 
 
 def cmd_env(args) -> int:
@@ -2529,6 +2544,20 @@ def make_parser() -> argparse.ArgumentParser:
                    help=t('go ahead even with uncommitted changes'))
     p.set_defaults(func=cmd_fmt)
 
+    p = with_config(sub.add_parser('lock', help=t('mark text as settled, and see whether it was changed since')))
+    p.add_argument('document', nargs='?', help=t('the document name (default: every document)'))
+    p.add_argument('--line', type=int, metavar='N', help=t('lock the paragraph on this line'))
+    p.add_argument('--section', action='store_true', help=t('with --line: the whole section the line is in'))
+    p.add_argument('--document', dest='whole', action='store_true',
+                   help=t('the whole document, with its title, abstract and appendix'))
+    p.add_argument('--file', metavar='FILE', help=t('the file the line is in (the manuscript or its appendix)'))
+    p.add_argument('--accept', nargs='+', metavar='ID', help=t('keep these as they are now, and lock that'))
+    p.add_argument('--restore', nargs='+', metavar='ID', help=t('put the locked text of these back'))
+    p.add_argument('--unlock', nargs='+', metavar='ID', help=t('these may be changed again'))
+    p.add_argument('--check', action='store_true', help=t('exit with 1 if any locked text was changed'))
+    p.add_argument('--json', action='store_true', help=t('machine-readable JSON'))
+    p.set_defaults(func=cmd_lock)
+
     p = with_config(sub.add_parser('check', help=t('check everything before submitting')))
     p.add_argument('part', nargs='?', choices=['values', 'cites', 'lint'],
                    help=t('just one of the checks: values ({{…}} against the analysis), cites '
@@ -2765,6 +2794,44 @@ def make_parser() -> argparse.ArgumentParser:
     return ap
 
 
+def argument_tables() -> dict:
+    """The commands and their arguments as the Rust octavo reads and explains them
+    (`rust/src/args.json`; a test keeps the file equal to this). Texts are [English, Japanese]."""
+    def describe(lang: str) -> dict:
+        keep = os.environ.get('OCTAVO_LANG')
+        os.environ['OCTAVO_LANG'] = lang
+        try:
+            ap = make_parser()
+        finally:
+            if keep is None:
+                del os.environ['OCTAVO_LANG']
+            else:
+                os.environ['OCTAVO_LANG'] = keep
+
+        def arguments(parser) -> list:
+            fmt = parser._get_formatter()
+            return [{'options': a.option_strings, 'dest': a.dest, 'nargs': a.nargs, 'metavar': a.metavar,
+                     'choices': None if a.choices is None else list(a.choices),
+                     'help': fmt._expand_help(a) if a.help else None, 'required': a.required and a.nargs != '*',   # Python 3.11 はこれも要ると言う
+                    
+                     'int': a.type is int, 'append': isinstance(a, argparse._AppendAction)}
+                    for a in parser._actions]
+        sub = next(a for a in ap._actions if isinstance(a, argparse._SubParsersAction))
+        return {'description': ap.description, 'arguments': arguments(ap),
+                'commands': [{'name': c.dest, 'help': c.help, 'arguments': arguments(sub.choices[c.dest])}
+                             for c in sub._choices_actions]}
+
+    def both(en, ja, text=False):
+        if isinstance(en, dict):
+            return {k: both(en[k], ja[k], k in ('help', 'description')) for k in en}
+        if text:
+            return None if en is None else [en, ja]
+        if isinstance(en, list):
+            return [both(a, b) for a, b in zip(en, ja, strict=True)]
+        return en
+    return both(describe('en'), describe('ja'))
+
+
 def main(argv=None) -> int:
     if os.name == 'nt':
         # Windows では、パイプ（VS Code の拡張機能が読む）への出力が既定で
@@ -2775,6 +2842,7 @@ def main(argv=None) -> int:
             except (AttributeError, ValueError):
                 pass
     args = make_parser().parse_args(argv)
+    args.argv = list(sys.argv[1:] if argv is None else argv)
     # fonts the Rust octavo fetched: a `typst` command run from here sees them too
     fontfetch.export()
     try:

@@ -13,7 +13,8 @@ use crate::cli_json::read_text_universal;
 use crate::config::{self, Config};
 use crate::prepare::values::{mask_code, unmask_code};
 use crate::prepare::{md, preprocess::is_py_ws};
-use crate::pytext::{self, Given, JsonError, shown};
+use crate::argparse::Given;
+use crate::pytext::{self, JsonError, shown};
 use crate::zotero::t;
 
 /// The record: every name that came up -> the name it has at the end of the history, which may take
@@ -167,7 +168,7 @@ fn files(cfg: &Config) -> Vec<PathBuf> {
 }
 
 pub fn run(cfg: &Config, given: &Given) -> Result<u8, String> {
-    let Some(record) = given.positionals.get(1).filter(|r| !r.is_empty()) else {
+    let Some(record) = given.positional.get(1).filter(|r| !r.is_empty()) else {
         eprintln!("{}", t("usage: octavo bib rekey FILE (a record of renamed keys)", &[]));
         return Ok(2);
     };
@@ -191,6 +192,7 @@ pub fn run(cfg: &Config, given: &Given) -> Result<u8, String> {
         let r = if dry { Ok(()) } else { std::fs::write(p, text) };
         r.inspect_err(|e| eprintln!("{}", pytext::os_error(e, p))).is_ok()
     };
+    let held = crate::locks::hold(cfg); // a renamed key is no change to locked text
     let mut total = 0;
     for (p, text) in files.iter().zip(&texts) {
         let (new, n) = rewrite(text, &mapping);
@@ -201,6 +203,9 @@ pub fn run(cfg: &Config, given: &Given) -> Result<u8, String> {
                 return Ok(1);
             }
         }
+    }
+    if !dry {
+        held.release();
     }
     if let Some(text) = bib_text.filter(|_| given.has("--bib")) {
         let (new, n, clash) = rewrite_bib(&text, &mapping);

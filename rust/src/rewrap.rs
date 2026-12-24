@@ -7,7 +7,8 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::cli_json::{read_text_universal, tr};
-use crate::cmdkit::{Args, Said, Takes, git, path_text, refuse, say, text_of};
+use crate::argparse;
+use crate::cmdkit::{Said, git, path_text, refuse, say, text_of};
 use crate::lint::{LineKind, body_offset, frozen_lines, hard_break, joinable, line_kind};
 use crate::prepare::md;
 use crate::prepare::preprocess::{is_py_ws, py_strip};
@@ -95,14 +96,12 @@ pub(crate) fn rewrap(text: &str, split: bool) -> String {
 
 /// `octavo fmt [names] [--apply] [--no-split] [--allow-dirty]`.
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
-    let options =
-        [("--apply", Takes::Nothing), ("--no-split", Takes::Nothing), ("--allow-dirty", Takes::Nothing)];
-    let args = Args::parse(&args[1..], &options).ok_or("arguments this octavo does not read")?;
+    let args = argparse::given(args)?;
     let lang = crate::i18n::language();
-    let cfg = args.config()?;
+    let cfg = args.load_config()?;
     let sources = cfg.sources();
     let mut unknown: Vec<&str> =
-        args.rest.iter().map(String::as_str).filter(|n| !sources.iter().any(|(s, _, _)| s == n)).collect();
+        args.positional.iter().map(String::as_str).filter(|n| !sources.iter().any(|(s, _, _)| s == n)).collect();
     unknown.sort_unstable();
     unknown.dedup();
     if !unknown.is_empty() {
@@ -110,7 +109,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
     }
     let mut todo = Vec::new();
     for (name, src, _) in sources {
-        if !args.rest.is_empty() && !args.rest.contains(&name) {
+        if !args.positional.is_empty() && !args.positional.contains(&name) {
             continue;
         }
         let old = read_text_universal(&src)?;

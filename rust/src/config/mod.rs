@@ -218,6 +218,16 @@ pub fn current_name(key: &str) -> &str {
     tables().key_aliases.get(key).map_or(key, String::as_str)
 }
 
+/// Whether `key` is a setting (one of `DEFAULTS`).
+pub fn is_setting(key: &str) -> bool {
+    tables().raw.defaults.contains_key(key)
+}
+
+/// The renamed keys, in their order: (former name, current name).
+pub fn key_aliases() -> impl Iterator<Item = (&'static str, &'static str)> {
+    tables().raw.key_aliases.iter().filter_map(|(old, new)| Some((old.as_str(), new.as_str()?)))
+}
+
 /// The former names of a key (`config.aliases_of`).
 pub fn aliases_of(key: &str) -> Vec<&'static str> {
     let old = tables().raw.key_aliases.iter();
@@ -1890,13 +1900,15 @@ pub fn load(path: Option<&Path>) -> Result<Config, Refused> {
     from_text(&p, &text)
 }
 
+/// The values a settings file holds (`tomlio.loads`: the string "none" is no value).
+pub fn values_of(text: &str) -> Result<Map<String, Value>, Refused> {
+    let parsed: toml::Table = toml::from_str(text).map_err(|_| Refused)?;
+    parsed.into_iter().map(|(k, v)| Ok((k, toml_to_json(v)?))).collect()
+}
+
 /// The settings `text` would give as the settings file `p`.
 pub fn from_text(p: &Path, text: &str) -> Result<Config, Refused> {
-    let parsed: toml::Table = toml::from_str(text).map_err(|_| Refused)?;
-    let mut raw = Map::new();
-    for (k, v) in parsed {
-        raw.insert(k, toml_to_json(v)?);
-    }
+    let raw = values_of(text)?;
     let root = p.parent().ok_or(Refused)?.to_path_buf();
     let mut cfg = Config::from_values(root, raw)?;
     cfg.source = Some(p.to_path_buf());

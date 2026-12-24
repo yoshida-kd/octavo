@@ -10,7 +10,8 @@ use serde_json::{Value, json};
 
 use crate::build::tag_for;
 use crate::cli_json::{read_text_universal, tr};
-use crate::cmdkit::{Args, Said, Takes, chars, refuse, say};
+use crate::argparse::{self, Given};
+use crate::cmdkit::{Said, chars, refuse, say};
 use crate::prepare::md;
 use crate::prepare::preprocess::{is_py_ws, py_strip};
 use crate::pyre::{self, PyRe, PyReError};
@@ -93,6 +94,7 @@ fn front_matter_lines(text: &str) -> usize {
 }
 
 pub(crate) fn parse(text: &str) -> Vec<Para> {
+    let text = &md::blank_locks(text);
     let lines: Vec<&str> = text.split('\n').collect();
     let mut paras: Vec<Para> = Vec::new();
     // the paragraphs under way take their heading from here
@@ -757,15 +759,9 @@ pub(crate) fn line_range(text: &str, lang: &str) -> Res<Result<(usize, Option<us
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
     static HEAD: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"^(#{1,4})\s+(.+?)(\s*\{#[^}]*\})?$").unwrap());
-    let options = [
-        ("--paragraphs", Takes::Nothing),
-        ("--contains", Takes::Nothing),
-        ("--lines", Takes::One),
-        ("--json", Takes::Nothing),
-    ];
-    let args = Args::parse(&args[1..], &options).ok_or("arguments this octavo does not read")?;
+    let args = argparse::given(args)?;
     let lang = crate::i18n::language();
-    let cfg = args.config()?;
+    let cfg = args.load_config()?;
     if args.has("--paragraphs") {
         return outline_paragraphs(&cfg, &args, lang);
     }
@@ -774,7 +770,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
     }
     let mut said = Said::default();
     for (name, src, appendix) in cfg.sources() {
-        if !args.rest.is_empty() && !args.rest.contains(&name) {
+        if !args.positional.is_empty() && !args.positional.contains(&name) {
             continue;
         }
         let profile = cfg.documents.iter().find(|d| d.name == name).map_or("", |d| &d.profile);
@@ -789,7 +785,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
     Ok(said.done(0))
 }
 
-fn outline_paragraphs(cfg: &crate::config::Config, args: &Args, lang: &str) -> Result<ExitCode, String> {
+fn outline_paragraphs(cfg: &crate::config::Config, args: &Given, lang: &str) -> Result<ExitCode, String> {
     let range = match args.one("--lines").map(|s| line_range(s, lang)).transpose()? {
         Some(Err(message)) => return Ok(refuse(message, 2)),
         Some(Ok(r)) => Some(r),
@@ -797,7 +793,7 @@ fn outline_paragraphs(cfg: &crate::config::Config, args: &Args, lang: &str) -> R
     };
     let mut got = Vec::new();
     for (name, src, appendix) in cfg.sources() {
-        if !args.rest.is_empty() && !args.rest.contains(&name) {
+        if !args.positional.is_empty() && !args.positional.contains(&name) {
             continue;
         }
         let doc = cfg.documents.iter().find(|d| d.name == name).ok_or("a source of no document")?;

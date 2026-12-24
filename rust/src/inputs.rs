@@ -101,7 +101,7 @@ pub fn commit(path: &Path) -> Map<String, Value> {
 }
 
 /// The analyses of an Octavo project that changed since they last ran there.
-fn upstream_stale(path: &Path) -> Result<Vec<Value>, &'static str> {
+pub(crate) fn upstream_stale(path: &Path) -> Result<Vec<Value>, &'static str> {
     if config::find(path).is_none() {
         return Ok(Vec::new());
     }

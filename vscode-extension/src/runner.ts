@@ -178,7 +178,7 @@ function childEnv(): NodeJS.ProcessEnv {
 // ほかのコマンド（--version・doctor など、CLI の版を見るもの）は octavo.command を呼ぶ。それが無ければ、
 // どれも同梱の octavo に渡す（答えられないものは NO_PYTHON_EXIT で返り、Python の部分を入れるかを聞ける）
 const RUST_FIRST = new Set(['documents', 'config', 'values', 'analysis', 'checkbib', 'migrate', 'new', 'build',
-                            'check', 'preview-server', 'tool-get', 'env', 'setup']);
+                            'check', 'preview-server', 'tool-get', 'env', 'setup', 'lock']);
 
 /** その名前のプログラムが、octavo に渡す PATH にあるか（この機械で動かすときだけ分かる。ほかは undefined）。 */
 export function onPath(name: string): boolean | undefined {

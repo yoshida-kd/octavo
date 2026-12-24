@@ -20,10 +20,11 @@ use chrono::Local;
 use regex::Regex;
 use serde_json::{Map, Value};
 
+use crate::argparse;
 use crate::build::font_expr;
 use crate::build::templates;
 use crate::cli_json::{
-    analysis_engines, analysis_units, instruction_file, parse_config_flag, py_json_dumps, tr,
+    analysis_engines, analysis_units, instruction_file, py_json_dumps, tr,
     tr_pairs,
 };
 use crate::config::{self, Config, py_resolve};
@@ -209,176 +210,53 @@ pub struct RunOpts<'a> {
     pub lang: &'a str,
 }
 
-/// Parse `octavo init ...` or `octavo new ...`. Returns `None` for `--env`, `--help`, invalid
+/// Parse `octavo init ...` or `octavo new ...`. Returns `None` for `--help`, invalid
 /// argparse choices, unknown flags, or any argument shape that Python's argparse should handle.
 pub fn parse_args(args: &[String]) -> Option<Command> {
-    let head = args.first()?.as_str();
-    let rest = &args[1..];
-    match head {
-        "init" => parse_init(rest),
-        "new" => parse_new(rest),
+    let a = argparse::given(args).ok()?;
+    let text = |option: &str| a.value(option).map(str::to_string);
+    let (example, force) = (a.has("--example"), a.has("--force"));
+    let engine = text("--engine").unwrap_or_else(|| "r".into());
+    match (a.command.as_str(), &a.positional[..]) {
+        ("init", [dir]) => Some(Command::Init {
+            dir: PathBuf::from(dir),
+            lang: text("--lang").unwrap_or_else(|| "ja".into()),
+            with_parts: text("--with"),
+            all: a.has("--all"),
+            example,
+            engine,
+            force,
+        }),
+        ("new", [kind, name]) => Some(Command::New {
+            config: a.config().map(Path::to_path_buf),
+            kind: kind.clone(),
+            name: name.clone(),
+            example,
+            appendix: a.has("--appendix"),
+            tex: a.has("--tex"),
+            lang: text("--lang"),
+            engine,
+            json: a.has("--json"),
+            force,
+        }),
         _ => None,
     }
 }
 
-fn parse_opt_value<'a>(
-    args: &'a [String],
-    i: usize,
-    flag: &str,
-) -> Option<(&'a str, usize)> {
-    let a = args[i].as_str();
-    if a == flag {
-        let val = args.get(i + 1)?;
-        if val.starts_with('-') {
-            return None;
-        }
-        Some((val.as_str(), i + 2))
-    } else if let Some(val) = a.strip_prefix(flag).and_then(|s| s.strip_prefix('=')) {
-        Some((val, i + 1))
-    } else {
-        None
-    }
-}
-
-fn parse_init(args: &[String]) -> Option<Command> {
-    let mut dir: Option<PathBuf> = None;
-    let mut lang = "ja".to_string();
-    let mut with_parts: Option<String> = None;
-    let mut all = false;
-    let mut example = false;
-    let mut engine = "r".to_string();
-    let mut force = false;
-
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if a == "--all" {
-            all = true;
-            i += 1;
-        } else if a == "--example" {
-            example = true;
-            i += 1;
-        } else if a == "--force" {
-            force = true;
-            i += 1;
-        } else if a == "--env" {
-            // `--env` runs `octavo env` -> hand to Python.
-            return None;
-        } else if let Some((val, next)) = parse_opt_value(args, i, "--lang") {
-            if val != "ja" && val != "en" {
-                return None;
-            }
-            lang = val.to_string();
-            i = next;
-        } else if let Some((val, next)) = parse_opt_value(args, i, "--with") {
-            with_parts = Some(val.to_string());
-            i = next;
-        } else if let Some((val, next)) = parse_opt_value(args, i, "--engine") {
-            if !ENGINES.contains(&val) {
-                return None;
-            }
-            engine = val.to_string();
-            i = next;
-        } else if a.starts_with('-') {
-            return None;
-        } else if dir.is_none() {
-            dir = Some(PathBuf::from(a));
-            i += 1;
-        } else {
-            return None;
-        }
-    }
-
-    Some(Command::Init {
-        dir: dir?,
-        lang,
-        with_parts,
-        all,
-        example,
-        engine,
-        force,
-    })
-}
-
-fn parse_new(args: &[String]) -> Option<Command> {
-    let mut config: Option<PathBuf> = None;
-    let mut kind: Option<String> = None;
-    let mut name: Option<String> = None;
-    let mut example = false;
-    let mut appendix = false;
-    let mut tex = false;
-    let mut lang: Option<String> = None;
-    let mut engine = "r".to_string();
-    let mut json = false;
-    let mut force = false;
-
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if a == "--example" {
-            example = true;
-            i += 1;
-        } else if a == "--appendix" {
-            appendix = true;
-            i += 1;
-        } else if a == "--tex" {
-            tex = true;
-            i += 1;
-        } else if a == "--json" {
-            json = true;
-            i += 1;
-        } else if a == "--force" {
-            force = true;
-            i += 1;
-        } else if a == "--env" {
-            // `--env` runs `octavo env` -> hand to Python.
-            return None;
-        } else if let Some((path, next)) = parse_config_flag(args, i) {
-            config = Some(path);
-            i = next;
-        } else if let Some((val, next)) = parse_opt_value(args, i, "--lang") {
-            if val != "ja" && val != "en" {
-                return None;
-            }
-            lang = Some(val.to_string());
-            i = next;
-        } else if let Some((val, next)) = parse_opt_value(args, i, "--engine") {
-            if !ENGINES.contains(&val) {
-                return None;
-            }
-            engine = val.to_string();
-            i = next;
-        } else if a.starts_with('-') {
-            return None;
-        } else if kind.is_none() {
-            if !is_valid_new_kind(a) {
-                return None;
-            }
-            kind = Some(a.to_string());
-            i += 1;
-        } else if name.is_none() {
-            name = Some(a.to_string());
-            i += 1;
-        } else {
-            return None;
-        }
-    }
-
-    Some(Command::New {
-        config,
-        kind: kind?,
-        name: name?,
-        example,
-        appendix,
-        tex,
-        lang,
-        engine,
-        json,
-        force,
-    })
-}
-
 // ---------------------------------------------------------------- entry points
+
+/// Whether `octavo env` is to follow (`--env`, where an analysis was made): the project's place.
+pub fn env_after(args: &[String]) -> Option<PathBuf> {
+    let a = argparse::given(args).ok().filter(|a| a.has("--env"))?;
+    let first = a.positional.first()?;
+    if a.command == "new" {
+        return (first == "analysis" && !a.has("--json")).then(|| a.config().unwrap_or(Path::new(".")).to_path_buf());
+    }
+    let named = a.value("--with").unwrap_or_default().split(',').any(|p| {
+        crate::prepare::preprocess::py_strip(p.split('=').next().unwrap_or_default()) == "analysis"
+    });
+    (named || a.has("--all")).then(|| PathBuf::from(first))
+}
 
 /// Execute a parsed `init` or `new` command using the process working directory, default template
 /// search paths, current date, and environment language.
@@ -2157,7 +2035,8 @@ mod tests {
                 force: false,
             })
         );
-        assert_eq!(parse_args(&v(&["init", "proj", "--env"])), None);
+        assert!(env_after(&v(&["init", "proj", "--env"])).is_none());
+        assert_eq!(env_after(&v(&["init", "proj", "--env", "--with", "paper, analysis=a"])), Some("proj".into()));
         assert_eq!(parse_args(&v(&["init", "--help"])), None);
         assert_eq!(parse_args(&v(&["init", "proj", "--lang", "fr"])), None);
         assert_eq!(parse_args(&v(&["init"])), None);
@@ -2177,7 +2056,8 @@ mod tests {
                 force: false,
             })
         );
-        assert_eq!(parse_args(&v(&["new", "analysis", "a1", "--env"])), None);
+        assert_eq!(env_after(&v(&["new", "analysis", "a1", "--env"])), Some(".".into()));
+        assert_eq!(env_after(&v(&["new", "paper", "a1", "--env"])), None);
         assert_eq!(parse_args(&v(&["new", "unknown", "x"])), None);
         assert_eq!(parse_args(&v(&["new", "paper"])), None);
     }

@@ -443,6 +443,14 @@ def collect(cfg, anonymous: bool = False) -> list:
             lines=[f'{doc}: {line}' for doc, line in found],
             hint=t('octavo translation <document> shows them section by section')))
 
+    # -- 確定した文章のロック（octavo lock。Rust の octavo だけが見る）------------------
+    if any(mdlib.LOCK_LINE.match(ln) for _, p, _ in cfg.sources() for ln in mdlib.read(p).split('\n')) \
+            or any((p.parent / 'locks.json').is_file() for _, p, _ in cfg.sources()):
+        from . import prepare
+        item = prepare.locks_item(cfg)
+        if item:
+            items.append(Item(ok=not item['lines'], fatal=False, **item))
+
     # -- 再現性 -------------------------------------------------------------
     # 値を書かない .qmd（レポート）だけなら、記録が残らないのは当然なので出さない
     if has_analysis and valmod.files(cfg):

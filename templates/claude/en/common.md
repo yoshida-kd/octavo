@@ -183,6 +183,20 @@ the next line. A blank line separates paragraphs.
   `:::` blocks and math are left alone). Run it only when the user asks, and commit first so the
   rewrite is a change of its own
 
+## Locked text is not changed
+
+A paragraph under `<!-- lock: … -->`, the section under `<!-- lock section: … -->`, and a whole file
+with `<!-- lock document: … -->` at its top are **settled: the author has decided on every word**.
+
+- **Never change locked text**, not even a typo, a citation or a figure's caption, and never remove, move or
+  copy a lock's mark by itself. Text may be added before and after it, not inside a locked section
+- When locked text needs a change (a wrong number, a claim another section now contradicts), **say what and
+  why, and propose the wording in your answer**. The user makes the change or unlocks it
+- Never run `octavo lock --unlock` or `--accept`, and never edit `locks.json`, unless the user asks for
+  that lock by name. "Revise the paper" does not unlock anything
+- After editing a manuscript that has locks, run `octavo lock --check`. If it reports a change of yours,
+  put the text back (`octavo lock <name> --restore <id>`) and say so
+
 ## Drafts from Priorwork (literature/priorwork/)
 
 `literature/priorwork/` is where Priorwork, the literature survey tool, delivers its writing; it is

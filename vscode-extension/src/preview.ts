@@ -49,7 +49,7 @@ export interface DocInfo {
     hidden: Record<string, number[][]>;
 }
 
-interface DocumentsReport { root: string; config: string | null; documents: DocInfo[] }
+export interface DocumentsReport { root: string; config: string | null; documents: DocInfo[] }
 interface BuildOne { doc: string; target: string; ok: boolean; outputs: string[];
                      compiled: string | null; report: string[] }
 interface BuildReport { ok: boolean; results: BuildOne[] }
@@ -491,6 +491,15 @@ export class PdfPanel {
     }
 }
 
+/** 2つの言語の原稿を並べるときの、PDF の置き方。 */
+export interface PairView {
+    docs: [DocInfo, DocInfo];
+    /** PDF の列（2つまで）。'active' は、最後に触った原稿のもの */
+    pdfs: { doc: DocInfo | 'active'; column: number }[];
+    /** from の原稿の行に当たる、to の原稿の行（どちらも 0 始まり） */
+    match(from: DocInfo, to: DocInfo, line: number): number | undefined;
+}
+
 // --------------------------------------------------------------------- 本体
 export class PreviewManager implements vscode.Disposable {
     private main?: PdfPanel;
@@ -499,6 +508,8 @@ export class PreviewManager implements vscode.Disposable {
     private staleHidden = '';
     private side?: PdfPanel;
     private doc?: DocInfo;
+    /** 2つの言語の原稿を並べているあいだ、その2つと、PDF の置き方（bothLanguages.ts が決める） */
+    private pair?: PairView;
     private configUri?: vscode.Uri;
     private sideOverride?: SideMode;
     private part?: Part;
@@ -555,6 +566,7 @@ export class PreviewManager implements vscode.Disposable {
                 }
             }),
             vscode.window.onDidChangeTextEditorSelection((e) => this.onCursor(e)),
+            vscode.window.onDidChangeActiveTextEditor((e) => void this.onActive(e)),
             vscode.window.tabGroups.onDidChangeTabs((e) => this.onTabsChanged(e)),
             vscode.workspace.onDidChangeConfiguration((e) => {
                 if (e.affectsConfiguration('octavo.previewFast')
@@ -714,7 +726,77 @@ export class PreviewManager implements vscode.Disposable {
         }
         this.doc = doc;
         this.part = this.partAt(editor.selection.active.line + 1);
+        this.remember();
         this.ensurePanels();
+        await this.build();
+        this.lastSyncLine = -1;
+        this.scheduleSync(0);
+    }
+
+    /** 2つの言語の原稿を並べたときのプレビュー（3列目に1つ。bothLanguages.ts）。 */
+    async openPair(pair: PairView, first: DocInfo): Promise<void> {
+        this.configUri = await findConfig();
+        this.pair = pair;
+        this.doc = first;
+        this.part = undefined;
+        this.remember();
+        this.ensurePanels();
+        await this.build();
+        this.lastSyncLine = -1;
+        this.scheduleSync(0);
+    }
+
+    /** 並べるのをやめる。残った原稿があれば、そのプレビューとして続ける。 */
+    endPair(rest?: DocInfo): void {
+        const other = this.pair && rest;
+        this.pair = undefined;
+        if (!rest) {
+            this.closePanels();
+        }
+        this.side?.dispose();                        // もう片方の PDF
+        this.side = undefined;
+        if (other && this.live) {
+            this.doc = rest;
+            void this.build();
+        }
+    }
+
+    /** いまの中身を「最後に組んだもの」として覚える（開いた直後に届くファイルの知らせを、書き換えと取らない）。 */
+    private remember(): void {
+        const p = editorPath(this.doc?.src);
+        const open = vscode.workspace.textDocuments.find((d) => samePath(d.uri.fsPath, p));
+        if (open && !open.isDirty) {
+            this.lastText.set(open.uri.fsPath, open.getText());
+        }
+    }
+
+    closePanels(): void {
+        this.pair = undefined;
+        this.main?.dispose();
+        this.side?.dispose();
+        this.main = undefined;
+        this.side = undefined;
+        this.syncContext();
+    }
+
+    /** 並べているとき、もう片方の原稿に移ったら、その PDF に替える。 */
+    private async onActive(e: vscode.TextEditor | undefined): Promise<void> {
+        const p = e?.document.uri.fsPath;
+        const next = p && this.live ? this.pair?.docs.find((d) => samePath(editorPath(d.src), p)) : undefined;
+        if (!next || next.name === this.doc?.name) {
+            return;
+        }
+        this.doc = next;
+        this.part = undefined;
+        this.remember();
+        if (!this.pair?.pdfs.some((x) => x.doc === 'active')) {
+            this.lastSyncLine = -1;                  // どちらの PDF も出ている。位置だけ合わせる
+            this.scheduleSync(0);
+            return;
+        }
+        for (const panel of [this.main, this.side]) {
+            if (panel && this.pairDoc(panel) === next) this.places.delete(panel);
+        }
         await this.build();
         this.lastSyncLine = -1;
         this.scheduleSync(0);
@@ -809,8 +891,18 @@ export class PreviewManager implements vscode.Disposable {
         return MAIN_ORDER.find((x) => t.includes(x));
     }
 
+    /** 並べているとき、その列の PDF はどちらの原稿のものか。 */
+    private pairDoc(panel: PdfPanel | undefined): DocInfo | undefined {
+        const at = this.pair?.pdfs[panel && panel === this.side ? 1 : 0]?.doc;
+        return at === 'active' ? this.doc : at;
+    }
+
+    private pairTarget(doc: DocInfo | undefined): string | undefined {
+        return [...MAIN_ORDER, ...SLIDE_ORDER].find((x) => doc?.targets.includes(x));
+    }
+
     private sideTarget(): string | undefined {
-        if (!this.doc || this.sideMode === 'none' || !this.slideish) {
+        if (!this.doc || this.pair || this.sideMode === 'none' || !this.slideish) {
             return undefined;
         }
         if (this.sideMode === 'notes') {
@@ -822,6 +914,19 @@ export class PreviewManager implements vscode.Disposable {
     }
 
     private ensurePanels(): void {
+        if (this.pair) {
+            const [first, second] = this.pair.pdfs;
+            const make = (column: number, gone: () => void): PdfPanel => {
+                const panel = new PdfPanel(this.media, column, 'Octavo', () => { gone(); this.syncContext(); this.stopServerIfClosed(); },
+                                           () => this.toggleFollow(), (a) => void this.onStale(a), true, this.log);
+                panel.follow(this.following);
+                return panel;
+            };
+            if (first && !this.main) this.main = make(first.column, () => { this.main = undefined; });
+            if (second && !this.side) this.side = make(second.column, () => { this.side = undefined; });
+            this.syncContext();
+            return;
+        }
         const main = this.mainTarget();
         if (main && !this.main) {
             this.main = new PdfPanel(this.media, vscode.ViewColumn.Two, 'Octavo',
@@ -870,7 +975,10 @@ export class PreviewManager implements vscode.Disposable {
                 // 2つの列は別々の出力（build/ の別のフォルダー）なので、同時に組む
                 // （図・表を書き直すときは、CLI が別の名前に書いてから置き換える）
                 const part = this.part?.name ?? this.doc.name;
-                await Promise.all([
+                await Promise.all(this.pair ? [this.main, this.side].map((panel) => {
+                    const doc = this.pairDoc(panel);
+                    return doc ? this.buildInto(panel, doc.name, this.pairTarget(doc)) : Promise.resolve();
+                }) : [
                     sideOnly ? Promise.resolve()
                         : this.buildInto(this.main, this.doc.name, this.mainTarget()),
                     this.buildInto(this.side, part, this.sideTarget()),
@@ -1016,8 +1124,8 @@ export class PreviewManager implements vscode.Disposable {
     /** 原稿（と付録）のタブがどこにも残っていなければ、プレビューも閉じる
      *  （設定 octavo.previewCloseWithManuscript で止められる）。 */
     private onTabsChanged(e: vscode.TabChangeEvent): void {
-        if (!this.live || !this.doc || e.closed.length === 0) {
-            return;
+        if (!this.live || !this.doc || this.pair || e.closed.length === 0) {
+            return;                                  // 並べているあいだは bothLanguages.ts が見る
         }
         if (!vscode.workspace.getConfiguration('octavo').get<boolean>('previewCloseWithManuscript', true)) {
             return;
@@ -1044,6 +1152,11 @@ export class PreviewManager implements vscode.Disposable {
         this.syncContext();
     }
 
+    /** 組み直しのもとになる原稿と付録。 */
+    private sources(): (string | null)[] {
+        return (this.pair?.docs ?? (this.doc ? [this.doc] : [])).flatMap((d) => [d.src, d.appendix]);
+    }
+
     private onSave(saved: vscode.TextDocument): void {
         if (!this.live || !this.doc) {
             return;
@@ -1053,8 +1166,7 @@ export class PreviewManager implements vscode.Disposable {
         // .tex を保存しただけで組み直しが走るのは驚きなので、配下かどうかを見る。
         const root = this.configUri ? dirOf(this.configUri) : '';
         const inProject = root !== '' && !path.relative(root, p).startsWith('..');
-        const mine = samePath(editorPath(this.doc.src), p)
-            || samePath(editorPath(this.doc.appendix), p)
+        const mine = this.sources().some((s) => samePath(editorPath(s), p))
             || (inProject && /\.(bib|qmd|typ|tex|csl|csv)$/i.test(p));
         if (!mine) {
             return;
@@ -1066,7 +1178,14 @@ export class PreviewManager implements vscode.Disposable {
     /** 原稿が組み直しの理由のとき。回の区切りが動いているかもしれないので引き直してから組む。 */
     private rebuildFor(p: string): void {
         void (async () => {
-            if (samePath(editorPath(this.doc?.src), p)) {
+            if (this.pair) {
+                // 載らない囲みの行などが変わっているかもしれないので、両方とも引き直す
+                const now = await this.documents();
+                const fresh = (d: DocInfo): DocInfo => now.find((x) => x.name === d.name) ?? d;
+                this.pair.docs = [fresh(this.pair.docs[0]), fresh(this.pair.docs[1])];
+                this.pair.pdfs.forEach((x) => { if (x.doc !== 'active') x.doc = fresh(x.doc); });
+                if (this.doc) this.doc = fresh(this.doc);
+            } else if (samePath(editorPath(this.doc?.src), p)) {
                 const fresh = await this.findDocument(p);
                 if (fresh) {
                     this.doc = fresh;
@@ -1088,7 +1207,7 @@ export class PreviewManager implements vscode.Disposable {
             return;
         }
         const p = uri.fsPath;
-        if (!(samePath(editorPath(this.doc.src), p) || samePath(editorPath(this.doc.appendix), p))) {
+        if (!this.sources().some((s) => samePath(editorPath(s), p))) {
             return;
         }
         let text: string;
@@ -1167,6 +1286,10 @@ export class PreviewManager implements vscode.Disposable {
             return;                         // 同じ行の中で動いただけなら、画面は動かさない
         }
         this.lastSyncLine = line;
+        if (this.pair) {
+            void this.syncPair(editor.document, line);
+            return;
+        }
         // その列の PDF に載らない囲みの中の文は探さない（同じ語が遠くの別の所で見つかってしまう）
         const hiddenIn = (target: string | undefined): number[][] =>
             (target && this.doc?.hidden?.[target]) || [];
@@ -1188,6 +1311,24 @@ export class PreviewManager implements vscode.Disposable {
             this.side.sync(syncNeedles(editor.document, line, hidden), within,
                            placeAt(this.places.get(this.side) ?? [], editor.document, line, hidden,
                                    { span: p ? [p.start_line, p.end_line] : undefined, deck: true }));
+        }
+    }
+
+    /** 並べているとき: それぞれの PDF を、その原稿の当たる行へ。 */
+    private async syncPair(from: vscode.TextDocument, line: number): Promise<void> {
+        for (const panel of [this.main, this.side]) {
+            const doc = this.pairDoc(panel);
+            if (!panel || !doc || !this.doc) continue;
+            const mine = doc.name === this.doc.name;
+            const uri = resolvePathFromTool(doc.src);
+            const at = mine ? line : this.pair?.match(this.doc, doc, line);
+            if (at === undefined || !uri) continue;
+            const text = mine ? from : await vscode.workspace.openTextDocument(uri);
+            const n = Math.min(at, text.lineCount - 1);
+            const target = this.pairTarget(doc);
+            const hidden = (target && doc.hidden?.[target]) || [];
+            panel.sync(syncNeedles(text, n, hidden), n / Math.max(1, text.lineCount - 1),
+                       placeAt(this.places.get(panel) ?? [], text, n, hidden));
         }
     }
 }

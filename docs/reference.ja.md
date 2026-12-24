@@ -366,6 +366,21 @@ octavo build my-paper.en --compile          # build/pdf/my-paper.en.pdf
 - 図は言語ごとの版を持てる。`ov_figure(p, "trend.en")` が書いた `trend.en.pdf` と `.png` を、英語の原稿は `trend.*` の代わりに使う。原稿には `trend.png` と書いたままでよい。
 - `bib tidy` が Zotero のコレクションを仕分けるのは、主の原稿の節だけ。
 
+### 3.14 ロックした文章
+
+```bash
+octavo lock my-paper --line 42             # 42 行目の段落
+octavo lock my-paper --line 42 --section   # その行のある節
+octavo lock my-paper --document            # 原稿と付録をまるごと（題と要旨も）
+octavo lock                                # すべてのロックと、変わっていないか
+octavo lock --check                        # ロックした文章が変わっていれば終了コード 1
+octavo lock my-paper --restore 3f9a        # ロックしたときの文章に戻す
+octavo lock my-paper --accept 3f9a         # いまの文章を認めて、それをロックする
+octavo lock my-paper --unlock 3f9a         # 印を外す
+```
+
+ロックは、文章の上の印（`<!-- lock: ID -->`、`<!-- lock section: ID -->`、`<!-- lock document: ID -->`）と、原稿の横の `locks.json` に控えた文章からなる。どちらも git に入れる。**ロックした文章は直さず、提案だけする**。`--accept` と `--unlock` は利用者に任せる。改行の位置、コメント、文章の移動、`{{…}}` に入る数値は変更に数えない。`octavo bib rekey` による引用キーの付け替えも同じ。印ごと消された文章も `--restore` で戻る。`octavo check` は変わったものを並べる（注意だけで、致命的とはしない）。`octavo revise` と、推敲をする `octavo ai` は、ロックした文章には何も提案しない。手で書いた印（`<!-- lock -->`）にはまだ控えがない。その文章に `octavo lock my-paper --line N` をすると控えを取る。
+
 ---
 
 ## 4. 出力
@@ -513,7 +528,7 @@ TOML: `キー = 値`、まとまりは `[名前]` の下、分析は1つずつ `
 | `value_float_format`、`value_thousands_sep` | 数値の見え方 |
 | `word_limit`、`char_limit`、`abstract_word_limit`、`abstract_char_limit` | 投稿の分量の上限 |
 | `anonymous_drop_meta` | `--anonymous` で消す冒頭のキー |
-| `lint_accepted`、`bib_accepted` | 認める検出 |
+| `lint_accepted`、`bib_accepted` | 認める検出。前者は文字列の並び。後者は `.bib` の項目の表で、`smith2020 = { "ページも DOI もない" = "理由" }`。その文献の指摘をすべて認めるなら `smith2020 = "理由"` |
 | `slides_*`、`poster_*`、`first_section`、`pagebreak`、`font`、`fontsize`、`toc`、`date_format` | 見た目（[4](#4-出力)） |
 | `appendix_separate`、`appendix_after_references` | 付録 |
 | `docx_reference` | Word のスタイル |
@@ -1097,6 +1112,7 @@ octavo check values [--unused] [--diff [REF]] [--json]
 octavo check cites [--list] [--unused] [--json]
 octavo check lint [--json]
 octavo fmt [name] [--apply]
+octavo lock [name] [--line N [--section] | --document] [--accept|--restore|--unlock ID...] [--check] [--json]
 octavo bib pull|tidy|collections|login
 octavo csl get|list|which [ID]
 octavo priorwork [resolve|link|cards|ask|requests] [--dry-run] [--json]

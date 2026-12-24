@@ -30,6 +30,7 @@ use fancy_regex::Regex as FancyRegex;
 use serde_json::{Map, Value, json};
 use typst_kit::fonts::FontStore;
 
+use crate::argparse;
 use crate::build::{self, BuildRefused, CompileInfo};
 use crate::config::{self, BackendAttrs, Config, Document, py_resolve};
 use crate::handmade;
@@ -57,27 +58,7 @@ const REST_SECS: u64 = 600;
 /// Returns `None` for `--help`, unknown flags, missing option values, or positional arguments
 /// (so `main.rs` hands them off to Python's argparse).
 pub fn parse_args(args: &[String]) -> Option<Option<PathBuf>> {
-    let mut config: Option<PathBuf> = None;
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if a == "--config" || a == "-c" {
-            let val = args.get(i + 1)?;
-            config = Some(PathBuf::from(val));
-            i += 2;
-        } else if let Some(val) = a.strip_prefix("--config=") {
-            config = Some(PathBuf::from(val));
-            i += 1;
-        } else if let Some(val) = a.strip_prefix("-c")
-            && !val.is_empty()
-        {
-            config = Some(PathBuf::from(val));
-            i += 1;
-        } else {
-            return None;
-        }
-    }
-    Some(config)
+    Some(argparse::of("preview-server", args)?.config().map(Path::to_path_buf))
 }
 
 // ---------------------------------------------------------------- lecture session helpers
@@ -245,6 +226,8 @@ pub(crate) struct PreviewResult {
     pub(crate) report: Vec<String>,
     /// The preview's: where each manuscript line went (`syncmarks::positions`); not in `build --json`.
     pub(crate) lines: Option<Value>,
+    /// How to typeset it, when it was not (`build` for a person says so).
+    pub(crate) hint: Option<String>,
 }
 
 impl PreviewResult {
@@ -433,6 +416,15 @@ fn next_step(info: &CompileInfo) -> String {
                 &[("name", json!("main.typ"))],
             )
         )
+    }
+}
+
+/// `Backend.build_hint`: for a paper, Octavo's own command, which needs no Typst installed.
+fn build_hint(info: &CompileInfo) -> String {
+    if info.standalone || info.backend_name == "typst-notes" {
+        next_step(info)
+    } else {
+        format!("octavo build {} --to {} --compile", info.doc_name, info.backend_name)
     }
 }
 
@@ -675,8 +667,12 @@ pub(crate) fn build_and_compile_one(
         outputs: prep.outputs,
         compiled: None,
         lines: None,
+        hint: None,
         report: prep.report,
     };
+    if res.ok && !do_compile {
+        res.hint = prep.info.as_ref().map(build_hint);
+    }
     if !res.ok || !do_compile {
         return Ok(res);
     }
@@ -1338,6 +1334,7 @@ fn run_one_target(
                 outputs: Vec::new(),
                 compiled: None,
                 lines: None,
+                hint: None,
                 report: vec![build::tr_tagged(
                     "stopped",
                     "{file} has no `#` headings, so the slides cannot be split by session",
@@ -1368,6 +1365,7 @@ fn run_one_target(
                     outputs: Vec::new(),
                     compiled: None,
                     lines: None,
+                    hint: None,
                     report: vec![build::tr_tagged(
                         "split",
                         "session {key} has nothing marked .{mark}, so it gets no slides",
@@ -1385,6 +1383,7 @@ fn run_one_target(
                     outputs: Vec::new(),
                     compiled: None,
                     lines: None,
+                    hint: None,
                     report: vec![build::tr_tagged(
                         "split",
                         "session {key} has nothing in it yet, so it gets no slides",

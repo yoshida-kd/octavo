@@ -1,31 +1,34 @@
-//! Native `octavo build ... --json` command in Rust (ported from `octavo/cli.py::cmd_build`,
+//! `octavo build` in Rust, for a person and with `--json` (ported from `octavo/cli.py::cmd_build`,
 //! `octavo/build.py::run`, and `octavo/fontfetch.py::ensure`).
 //!
 //! Answers Typst builds (`typst`, `typst-slides`, `typst-slides-handout`, `typst-notes`,
 //! `typst-poster`) wholly in-process without starting Python, running any stale `.qmd` analysis
-//! units, `figures/*.typ`, and `tables/*.csv` quietly first. Anything it cannot answer identically
-//! (missing `--json`, `--sessions`, unknown flags, non-Typst targets including `all`/`print`,
-//! projects with no documents, config errors, or any `Refused` / `BuildRefused` during the build)
-//! returns `Err` without printing to stdout so `main.rs` hands the command to the Python CLI.
+//! units, `figures/*.typ`, and `tables/*.csv` first. What it cannot answer identically (non-Typst
+//! targets including `all`/`print`, refused settings, or any `Refused` / `BuildRefused` during the
+//! build) returns `Err` so `main.rs` hands the command to the Python CLI.
 
 use std::collections::HashSet;
 use std::env;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
 use typst_kit::fonts::FontStore;
 
+use crate::argparse;
 use crate::analysis;
 use crate::cli_json;
+use crate::cmdkit;
 use crate::config;
+use crate::extract;
 use crate::fontget;
 use crate::handmade;
 use crate::i18n;
-use crate::prepare::preprocess::py_truthy;
+use crate::prepare::preprocess::{py_str, py_truthy};
 use crate::preview::{self, BuildOpts, PreviewResult, PreviewState};
 use crate::typeset;
+use crate::watch;
 
 /// Reason `build/command.rs` handed a build to Python.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -48,7 +51,7 @@ impl Handoff {
 /// Values of `OCTAVO_FONTS_FETCH` that disable automatic font fetching (`fontfetch.OFF`).
 const FONTS_FETCH_OFF: &[&str] = &["off", "0", "no", "false"];
 
-/// Parsed arguments for `octavo build ... --json`.
+/// Parsed arguments for `octavo build`.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Args {
     pub config: Option<PathBuf>,
@@ -61,92 +64,27 @@ pub struct Args {
     pub no_analysis: bool,
     pub force_analysis: bool,
     pub anonymous: bool,
+    /// Lecture notes cut into one PDF per session as well.
+    pub sessions: bool,
+    pub json: bool,
 }
 
-/// Parse `octavo build` arguments (after the `build` subcommand word).
-///
-/// Returns `None` whenever Python must handle the command: no `--json`, `--sessions`,
-/// missing option values, or any unknown option.
+/// Parse `octavo build` arguments (after the `build` subcommand word); `None` when they are wrong.
 pub fn parse_args(args: &[String]) -> Option<Args> {
-    let mut config: Option<PathBuf> = None;
-    let mut documents: Vec<String> = Vec::new();
-    let mut to: Option<String> = None;
-    let mut appendix = false;
-    let mut compile = false;
-    let mut offline = false;
-    let mut citations = true;
-    let mut no_analysis = false;
-    let mut force_analysis = false;
-    let mut anonymous = false;
-    let mut json = false;
-
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if let Some((path, next)) = cli_json::parse_config_flag(args, i) {
-            config = Some(path);
-            i = next;
-        } else if a == "--to" || a == "-t" {
-            let val = args.get(i + 1)?;
-            if val.is_empty() || val.starts_with('-') {
-                return None;
-            }
-            to = Some(val.clone());
-            i += 2;
-        } else if let Some(val) = a.strip_prefix("--to=") {
-            if val.is_empty() {
-                return None;
-            }
-            to = Some(val.to_string());
-            i += 1;
-        } else if let Some(val) = a.strip_prefix("-t")
-            && !val.is_empty()
-        {
-            to = Some(val.to_string());
-            i += 1;
-        } else if a == "--appendix" {
-            appendix = true;
-            i += 1;
-        } else if a == "--compile" {
-            compile = true;
-            i += 1;
-        } else if a == "--offline" {
-            offline = true;
-            i += 1;
-        } else if a == "--no-citations" {
-            citations = false;
-            i += 1;
-        } else if a == "--no-analysis" {
-            no_analysis = true;
-            i += 1;
-        } else if a == "--force-analysis" {
-            force_analysis = true;
-            i += 1;
-        } else if a == "--anonymous" {
-            anonymous = true;
-            i += 1;
-        } else if a == "--json" {
-            json = true;
-            i += 1;
-        } else if a == "--sessions" || a.starts_with('-') {
-            return None;
-        } else {
-            documents.push(a.to_string());
-            i += 1;
-        }
-    }
-
-    json.then_some(Args {
-        config,
-        documents,
-        to,
-        appendix,
-        compile,
-        offline,
-        citations,
-        no_analysis,
-        force_analysis,
-        anonymous,
+    let a = argparse::of("build", args)?.filled().ok()?;
+    Some(Args {
+        config: a.config().map(Path::to_path_buf),
+        to: a.value("--to").map(str::to_string),
+        appendix: a.has("--appendix"),
+        compile: a.has("--compile"),
+        offline: a.has("--offline"),
+        citations: !a.has("--no-citations"),
+        no_analysis: a.has("--no-analysis"),
+        force_analysis: a.has("--force-analysis"),
+        anonymous: a.has("--anonymous"),
+        sessions: a.has("--sessions"),
+        json: a.has("--json"),
+        documents: a.positional,
     })
 }
 
@@ -238,26 +176,92 @@ fn refuse_after_analysis(ran_analysis: usize, reason: &'static str) -> Handoff {
     }
 }
 
-/// Execute `octavo build ... --json`.
+/// A name in `--to` that is no output: what the Python CLI says (`backends.get`).
+fn unknown_target(spec: &str, lang: &str) -> Option<String> {
+    if matches!(spec, "all" | "ALL" | "print") {
+        return None;
+    }
+    let compact = spec.replace(' ', "");
+    let name = compact.split(',').find(|n| !n.is_empty() && config::backend_of(n).is_none())?;
+    Some(format!(
+        "{}\n  {}",
+        cli_json::tr_pairs("unknown output format: {name}", lang, &[("name", name)]),
+        cli_json::tr_pairs("available: {names}", lang, &[("names", &config::output_names().join(", "))]),
+    ))
+}
+
+/// `Config.describe()`.
+fn describe(cfg: &config::Config, lang: &str) -> String {
+    let docs: Vec<String> = cfg.documents.iter().map(|d| format!("{}({})", d.name, d.profile)).collect();
+    let text = |k: &str| cfg.values.get(k).map_or_else(|| "None".into(), py_str);
+    let bib = text("bib_file");
+    let bib = Path::new(&bib).file_name().unwrap_or_default().to_string_lossy();
+    let (documents, bibliography) = (cli_json::tr("documents", lang), cli_json::tr("bib", lang));
+    format!("{documents} [{}] / {bibliography} {bib} / CSL {} / lang {}\n", docs.join(", "), text("csl"), text("lang"))
+}
+
+/// `cli.build_sessions`: each lecture's handout cut into one PDF per session. What there is to say
+/// goes in `out`; false: one could not be cut.
+fn sessions(
+    cfg: &config::Config,
+    docs: &[config::Document],
+    args: &Args,
+    fonts: &Arc<FontStore>,
+    out: &mut String,
+    lang: &'static str,
+) -> Result<bool, String> {
+    let mut ok = true;
+    for doc in docs.iter().filter(|d| d.profile == "handout" && d.src.is_file()) {
+        let text = cli_json::read_text_universal(&doc.src)?;
+        if !crate::prepare::md::has_session_markers(&text) {
+            continue;
+        }
+        match extract::cut_all(cfg, doc, fonts, args.offline, lang)? {
+            Ok(report) if !args.json => {
+                let title = format!("{} -> {}", doc.name, cli_json::tr("handouts per session", lang));
+                let lines = std::iter::once(handmade::rule(&title)).chain(report.iter().map(|l| format!("  {l}")));
+                out.extend(lines.map(|l| l + "\n"));
+            }
+            Ok(_) => {}
+            Err(why) => {
+                ok = false;
+                if !args.json {
+                    eprintln!("{why}");
+                }
+            }
+        }
+    }
+    Ok(ok)
+}
+
+/// Execute `octavo build`.
 ///
-/// Returns `Ok((json_stdout, exit_code))` when handled natively, or `Err(handoff)` to hand off
-/// to the Python CLI (having printed nothing to stdout).
+/// Returns `Ok((stdout, exit_code))` when handled natively, or `Err(handoff)` to hand off to the
+/// Python CLI (having printed nothing to stdout but, for a person, how the analysis went).
 pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
     let cfg = config::load(args.config.as_deref()).map_err(|_| Handoff::before("config::load refused"))?;
 
     // Check every reason to refuse that can be known beforehand before running any analysis.
-    let docs = if !args.documents.is_empty() {
-        args.documents
-            .iter()
-            .map(|name| cfg.document(name).map_err(|_| Handoff::before("unknown document")))
-            .collect::<Result<Vec<_>, _>>()?
-    } else {
-        if cfg.documents.is_empty() {
-            return Err(Handoff::before("no documents in config"));
-        }
-        cfg.documents.clone()
+    let lang = i18n::language();
+    let stop = |why: &str| {
+        eprintln!("{why}");
+        Ok((String::new(), ExitCode::from(1)))
     };
+    let docs = if args.documents.is_empty() {
+        cfg.documents.clone()
+    } else {
+        match args.documents.iter().map(|name| cmdkit::document(&cfg, name, lang)).collect::<Result<Vec<_>, _>>() {
+            Ok(docs) => docs,
+            Err(why) => return stop(&why),
+        }
+    };
+    if args.sessions && docs.iter().any(|d| d.part.is_some()) {
+        return Err(Handoff::before("one session of a lecture"));
+    }
 
+    if let Some(why) = args.to.as_deref().and_then(|spec| unknown_target(spec, lang)) {
+        return stop(&why);
+    }
     let explicit_targets = match args.to.as_deref() {
         Some(spec) => Some(resolve_targets(spec).map_err(Handoff::before)?),
         None => None,
@@ -294,40 +298,66 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
         None
     };
 
-    // Run stale (or forced) analysis units quietly before reading values or building manuscripts.
-    let lang = i18n::language();
+    // Run stale (or forced) analysis units before reading values or building manuscripts.
     let ran_analysis = if let Some((cwd, plan)) = analysis_setup {
-        match analysis::run_for_build(&cfg, &plan, &cwd, args.force_analysis, lang) {
-            Ok(ran) => ran,
-            Err(stderr_msg) => {
-                eprint!("{stderr_msg}");
-                return Ok((String::new(), ExitCode::from(1)));
-            }
+        let ran = if args.json {
+            analysis::run_for_build(&cfg, &plan, &cwd, args.force_analysis, lang).map_err(|why| eprint!("{why}")).ok()
+        } else {
+            analysis::run_and_say(&cfg, &plan, &cwd, args.force_analysis, lang)
+        };
+        match ran {
+            Some(ran) => ran,
+            None => return Ok((String::new(), ExitCode::from(1))),
         }
     } else {
         0
     };
 
     // Fetch layout fonts before drawing figures/*.typ (they use them too).
-    let fonts = ensure_fonts(args.offline, true);
-    if let Err(stderr_msg) = handmade::run_diagrams_for_build(&cfg, &fonts, lang) {
-        eprint!("{stderr_msg}");
+    let fonts = ensure_fonts(args.offline, args.json);
+    if !handmade::run_and_say(&cfg, &fonts, args.json, lang) {
         return Ok((String::new(), ExitCode::from(1)));
     }
-    if let Err(stderr_msg) = handmade::run_tables_for_build(&cfg, lang) {
-        eprint!("{stderr_msg}");
-        return Ok((String::new(), ExitCode::from(1)));
+    if docs.is_empty() {
+        let units = cli_json::analysis_units(&cfg).map_err(|why| refuse_after_analysis(ran_analysis, why))?;
+        if units.is_empty() {
+            if args.to.is_none() && !args.json {
+                print!("{}", describe(&cfg, lang));
+            }
+            return stop(cli_json::tr(
+                "no documents to build. Add a manuscript with octavo new paper|slides|lecture <name>, or write it into documents in octavo.toml",
+                lang,
+            ));
+        }
+        // a project of .qmd files alone: the analysis was all there is to do
+        let out = if args.json {
+            cli_json::py_json_dumps(&json!({"ok": true, "results": []}))
+        } else {
+            cli_json::tr("no manuscripts to typeset — each .qmd's output is beside it", lang).to_string()
+        };
+        return Ok((out + "\n", ExitCode::SUCCESS));
     }
 
-    let results = build_docs(&cfg, &docs, explicit_targets.as_deref(), args, fonts, ran_analysis)?;
+    let results = build_docs(&cfg, &docs, explicit_targets.as_deref(), args, fonts.clone(), ran_analysis)?;
     let all_ok = results.iter().all(|r| r.ok);
-    let serialized: Vec<Value> = results.iter().map(PreviewResult::to_json).collect();
-    let payload = json!({
-        "ok": all_ok,
-        "results": serialized,
-    });
-    let out = format!("{}\n", cli_json::py_json_dumps(&payload));
-    let code = if all_ok {
+    let mut out = if args.json {
+        let serialized: Vec<Value> = results.iter().map(PreviewResult::to_json).collect();
+        cli_json::py_json_dumps(&json!({"ok": all_ok, "results": serialized})) + "\n"
+    } else {
+        let about = if args.to.is_none() && args.documents.is_empty() { describe(&cfg, lang) } else { String::new() };
+        about + &watch::results_text(&results, true, lang)
+    };
+    let cut = if args.sessions && all_ok {
+        sessions(&cfg, &docs, args, &fonts, &mut out, lang).map_err(|why| {
+            if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
+                eprintln!("octavo (rust): {why}");
+            }
+            refuse_after_analysis(ran_analysis, "the handouts per session")
+        })?
+    } else {
+        true
+    };
+    let code = if all_ok && cut {
         ExitCode::SUCCESS
     } else {
         ExitCode::from(1)
@@ -409,6 +439,7 @@ pub(crate) fn build_docs(
                         outputs: Vec::new(),
                         compiled: None,
                         lines: None,
+                        hint: None,
                         report: vec![super::tr_tagged(
                             "stopped",
                             "{file} has no `#` headings, so the slides cannot be split by session",
@@ -442,6 +473,7 @@ pub(crate) fn build_docs(
                             outputs: Vec::new(),
                             compiled: None,
                             lines: None,
+                            hint: None,
                             report: vec![super::tr_tagged(
                                 "split",
                                 "session {key} has nothing marked .{mark}, so it gets no slides",
@@ -459,6 +491,7 @@ pub(crate) fn build_docs(
                             outputs: Vec::new(),
                             compiled: None,
                             lines: None,
+                            hint: None,
                             report: vec![super::tr_tagged(
                                 "split",
                                 "session {key} has nothing in it yet, so it gets no slides",
@@ -547,9 +580,8 @@ mod tests {
 
     #[test]
     fn parse_args_accepts_known_json_flags_and_rejects_handoff_flags() {
-        assert_eq!(parse_args(&v(&[])), None);
-        assert_eq!(parse_args(&v(&["--compile"])), None);
-        assert_eq!(parse_args(&v(&["--json", "--sessions"])), None);
+        assert_eq!(parse_args(&v(&[])), Some(Args { citations: true, ..Args::default() }));
+        assert!(parse_args(&v(&["--json", "--sessions"])).is_some_and(|a| a.json && a.sessions));
         assert_eq!(parse_args(&v(&["--json", "--unknown"])), None);
         assert_eq!(parse_args(&v(&["--json", "--to"])), None);
         assert_eq!(parse_args(&v(&["--json", "--config"])), None);
@@ -584,6 +616,8 @@ mod tests {
                 no_analysis: true,
                 force_analysis: true,
                 anonymous: true,
+                sessions: false,
+                json: true,
             }
         );
 
@@ -623,23 +657,12 @@ mod tests {
     }
 
     fn base_args(dir: &std::path::Path) -> Args {
-        Args {
-            config: Some(dir.to_path_buf()),
-            documents: Vec::new(),
-            to: None,
-            appendix: false,
-            compile: false,
-            offline: true,
-            citations: true,
-            no_analysis: false,
-            force_analysis: false,
-            anonymous: false,
-        }
+        Args { config: Some(dir.to_path_buf()), citations: true, offline: true, json: true, ..Args::default() }
     }
 
     #[test]
     fn hands_off_on_diagrams_tables_no_docs_and_non_typst() {
-        // 1. Project with .qmd unit but no documents -> handoff
+        // 1. Project with .qmd unit but no documents: the analysis is all there is
         let d1 = temp_dir("nodocs");
         std::fs::write(
             d1.join("octavo.toml"),
@@ -648,10 +671,8 @@ mod tests {
         .unwrap();
         std::fs::create_dir_all(d1.join("analysis")).unwrap();
         std::fs::write(d1.join("analysis/a.qmd"), "---\ntitle: A\n---\n").unwrap();
-        assert_eq!(
-            run(&base_args(&d1)).unwrap_err(),
-            Handoff::before("no documents in config")
-        );
+        let (out, _) = run(&Args { no_analysis: true, ..base_args(&d1) }).unwrap();
+        assert_eq!(out, "{\"ok\": true, \"results\": []}\n");
         let _ = std::fs::remove_dir_all(&d1);
 
         // 2. Manual stale .qmd unit does not run automatically and does not hand off

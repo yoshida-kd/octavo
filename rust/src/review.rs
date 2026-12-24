@@ -10,7 +10,8 @@ use roxmltree::{Document, Node};
 use serde_json::Value;
 
 use crate::cli_json::{py_json_dumps, slot_map, tr, tr_pairs, tr_slots};
-use crate::cliargs;
+use crate::argparse;
+use crate::cmdkit::py_path;
 use crate::fontget;
 use crate::i18n;
 use crate::prepare::preprocess::{py_split_ws, py_strip};
@@ -210,9 +211,6 @@ fn show(path: &Path, paras: &[Para], lang: &str) {
     }
 }
 
-const SPEC: cliargs::Spec =
-    cliargs::Spec { flags: &["--comments", "--insertions", "--json"], values: &[], optional: &[], positional: (1, 1) };
-
 /// The changes of a .docx for `octavo writing --harvest`: paragraphs as `{context, changes: [{kind,
 /// author, text}]}`. The inner `Err` is said to the reader.
 pub(crate) fn for_harvest(path: &Path, lang: &str) -> Result<Result<Vec<Value>, String>, String> {
@@ -229,14 +227,14 @@ pub(crate) fn for_harvest(path: &Path, lang: &str) -> Result<Result<Vec<Value>, 
 }
 
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
-    let a = cliargs::parse(&args[1..], &SPEC)?;
+    let a = argparse::given(args)?;
     let lang = i18n::language();
-    let path = cliargs::py_path(&a.positional[0]);
+    let path = py_path(&a.positional[0]);
     let mut paras = match collect(&path, lang) {
         Ok(paras) => paras,
         Err(Stop::Python(why)) => return Err(why),
         Err(Stop::Said(why)) => {
-            if a.flag("--json") {
+            if a.has("--json") {
                 eprintln!("{why}");
             } else {
                 println!("{why}");
@@ -244,13 +242,13 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
             return Ok(ExitCode::from(1));
         }
     };
-    if a.flag("--json") {
+    if a.has("--json") {
         println!("{}", as_json(paras));
         return Ok(ExitCode::SUCCESS);
     }
-    let only = if a.flag("--comments") {
+    let only = if a.has("--comments") {
         "comment"
-    } else if a.flag("--insertions") {
+    } else if a.has("--insertions") {
         "ins"
     } else {
         ""

@@ -21,7 +21,8 @@ use crate::build::{file_stem, strip_typst_line_comments, splits_appendix};
 use crate::cli_json::{
     load_config, py_json_dumps_indent, py_stem, read_text_universal, slot_map, tr, tr_pairs, tr_slots,
 };
-use crate::cliargs;
+use crate::argparse::{self, Given};
+use crate::cmdkit::py_path;
 use crate::config::{self, BackendAttrs, Config, Document, backend_attrs, py_resolve};
 use crate::dataset::{walk_files, write_text};
 use crate::i18n;
@@ -130,7 +131,7 @@ fn flatten(text: &str) -> Result<(String, Vec<String>), Stop> {
             for re in REFS.iter() {
                 let flat = re.replace_all(&line, |m: &Captures| {
                     refs.push(m["path"].to_string());
-                    format!("{}\"{}\"", &m["head"], name_of(&cliargs::py_path(&m["path"])))
+                    format!("{}\"{}\"", &m["head"], name_of(&py_path(&m["path"])))
                 });
                 line = flat.into_owned();
             }
@@ -190,7 +191,7 @@ fn collect(cfg: &Config, backend: &BackendAttrs, dest: &Path, doc: &Document, la
             for rel in refs {
                 let p = py_resolve(&out_dir.join(&rel))?;
                 // a layout that makes the appendix its own PDF needs none when the paper has none
-                let appendix = name_of(&cliargs::py_path(&rel)) == format!("appendix{}", backend.ext);
+                let appendix = name_of(&py_path(&rel)) == format!("appendix{}", backend.ext);
                 if !p.is_file() && appendix && splits_appendix(&text) {
                     continue;
                 }
@@ -378,17 +379,10 @@ fn check_out(cfg: &Config, out: &Path, as_dir: bool, lang: &str) -> Result<(), S
 
 // ---------------------------------------------------------------- octavo bundle
 
-const SPEC: cliargs::Spec = cliargs::Spec {
-    flags: &["--dir", "--anonymous", "--replication", "--with-raw-data", "--standalone", "--verify"],
-    values: &[cliargs::CONFIG, ("--to", Some('t')), ("--out", None), ("--lang", None)],
-    optional: &[],
-    positional: (0, 1),
-};
-
-fn make(cfg: &Config, a: &cliargs::Args, target: &'static str, lang: &str) -> Result<ExitCode, Stop> {
-    let as_replication = a.flag("--replication");
-    let verify = a.flag("--verify");
-    if a.flag("--standalone") && !as_replication {
+fn make(cfg: &Config, a: &Given, target: &'static str, lang: &str) -> Result<ExitCode, Stop> {
+    let as_replication = a.has("--replication");
+    let verify = a.has("--verify");
+    if a.has("--standalone") && !as_replication {
         return Err(Stop::Said(tr("--standalone goes with --replication", lang).into()));
     }
     if (a.value("--lang").is_some() || verify) && !as_replication {
@@ -400,7 +394,7 @@ fn make(cfg: &Config, a: &cliargs::Args, target: &'static str, lang: &str) -> Re
     if doc.is_some() && !(backend.binary || target.starts_with("typst")) {
         return Err("a LaTeX output".into());
     }
-    let as_dir = a.flag("--dir");
+    let as_dir = a.has("--dir");
     let default = doc.as_ref().map_or("replication".to_string(), |d| format!("submission-{}", d.name));
     let name = match a.value("--out").filter(|o| !o.is_empty()) {
         Some(out) => out.to_string(),
@@ -418,15 +412,15 @@ fn make(cfg: &Config, a: &cliargs::Args, target: &'static str, lang: &str) -> Re
     }
     let gathered = match &doc {
         Some(doc) => collect(cfg, backend, &work, doc, lang).and_then(|mut res| {
-            if a.flag("--anonymous") && !res.files.is_empty() {
+            if a.has("--anonymous") && !res.files.is_empty() {
                 check_anonymous(cfg, backend, &work, &mut res, lang)?;
             }
             Ok(res)
         }),
         None => {
             let asked = replication::Asked {
-                raw: a.flag("--with-raw-data"),
-                standalone: a.flag("--standalone"),
+                raw: a.has("--with-raw-data"),
+                standalone: a.has("--standalone"),
                 japanese: a.value("--lang") == Some("ja"),
                 verify,
             };
@@ -496,7 +490,7 @@ fn make(cfg: &Config, a: &cliargs::Args, target: &'static str, lang: &str) -> Re
 }
 
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
-    let a = cliargs::parse(&args[1..], &SPEC)?;
+    let a = argparse::given(args)?;
     if !matches!(a.value("--lang"), None | Some("en" | "ja")) {
         return Err("--lang".into());
     }

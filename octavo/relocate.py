@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import md as mdlib
+from . import values as valmod
 from .i18n import t
 
 DOCS_ENTRY = "        'docs': {\n            'src': 'docs/*/',\n        },\n"      # 前の形（octavo.config.py）
@@ -40,7 +41,7 @@ class Move:
 
 def plan(cfg) -> tuple:
     """(移すもの, 移せないものの説明) を返す。何も書き換えない。"""
-    moves, skipped = [], []
+    moves, skipped, alone = [], [], []
     docs_dir = cfg.root / 'docs'
     for doc in cfg.documents.values():
         src = Path(doc.src)
@@ -79,23 +80,33 @@ def plan(cfg) -> tuple:
                                   'of a paper; it will now be typeset (delete it if it was a note)',
                                   name=doc.name))
         moves.append(mv)
-    return moves, skipped
+    # 付録の原稿が src にも当たると、同じファイルを2度移すことになる。本文と一緒に移すだけにする
+    kept = []
+    for mv in moves:
+        owner = next((o.name for o in moves if o is not mv and o not in alone
+                      and any(a == mv.src for a, _ in o.others)), None)
+        if owner is None:
+            kept.append(mv)
+        else:
+            alone.append(mv)
+            skipped.append(t('{name}: it is the appendix of {owner}, and goes with it',
+                             name=mv.name, owner=owner))
+    return kept, skipped
 
 
 def _masked(text: str) -> str:
-    from . import values as valmod
     return valmod.mask_code(text)[0]
 
 
-def title_heading(text: str) -> tuple:
-    """論文の `# 題` が1つだけで `##` が続くなら (題, 行の位置) を返す。なければ (None, None)。"""
-    _, body = mdlib.split_front_matter(text)
-    masked = _masked(body)
+def take_title(body: str) -> tuple:
+    """論文の `# 題` が1つだけで `##` が続くなら (題, その行を除いた本文)。なければ (None, 本文)。"""
+    masked, code = valmod.mask_code(body)
     h1 = list(re.finditer(r'^#[ \t]+(\S.*)$', masked, re.M))
     sub = re.search(r'^#{2,3}[ \t]+\S', masked, re.M)
     if len(h1) == 1 and sub and h1[0].start() < sub.start():
-        return h1[0].group(1).strip(), h1[0]
-    return None, None
+        rest = masked[:h1[0].start()] + masked[h1[0].end():].removeprefix('\n')
+        return valmod.unmask_code(h1[0].group(1).strip(), code), valmod.unmask_code(rest, code)
+    return None, body
 
 
 def rewrite(text: str, mv: Move, old_dir: Path, new_dir: Path, is_paper: bool) -> str:
@@ -111,17 +122,13 @@ def rewrite(text: str, mv: Move, old_dir: Path, new_dir: Path, is_paper: bool) -
         text = text[:m.start(1)] + head + text[m.end(1):]
     front = list(mv.front)
     if is_paper:
-        title, h = title_heading(text)
+        m = mdlib.FRONT_MATTER.match(text)
+        off = m.end() if m else 0
+        title, body = take_title(text[off:])
         if title:
             # 題は冒頭の title: に。もうあれば見出しを消すだけ
             if 'title' not in meta:
                 front.insert(0, 'title: ' + mdlib._yq(title))
-            m = mdlib.FRONT_MATTER.match(text)
-            off = m.end() if m else 0
-            body = text[off:]
-            line = re.search(r'^#[ \t]+' + re.escape(title) + r'[ \t]*\n?', body, re.M)
-            if line:
-                body = body[:line.start()] + body[line.end():]
             text = text[:off] + body
     return with_front(text, front)
 
@@ -188,7 +195,7 @@ def run(cfg, dry_run: bool = False, allow_dirty: bool = False) -> int:
                 dirty='octavo migrate --docs --allow-dirty'))
             return 1
     head = '(' + t('dry run') + ') ' if dry_run else ''
-    for mv in moves:
+    for i, mv in enumerate(moves):
         print(f'{head}{cfg.rel(mv.src)} -> {cfg.rel(mv.dest)}')
         for a, b in mv.others:
             print(f'{head}  {cfg.rel(a)} -> {cfg.rel(b)}')
@@ -201,7 +208,10 @@ def run(cfg, dry_run: bool = False, allow_dirty: bool = False) -> int:
         old_dir = mv.src.parent
         _move(root, mv.src, mv.dest, in_git)
         for a, b in mv.others:
-            _move(root, a, b, in_git)
+            if any(a == x for later in moves[i + 1:] for x, _ in later.others):
+                shutil.copyfile(a, b)       # 複数の原稿で共有する付録: 最後の原稿が元を持っていく
+            else:
+                _move(root, a, b, in_git)
             if b.suffix == '.md':
                 b.write_text(mdlib.rebase_links(b.read_text(encoding='utf-8'), old_dir, b.parent),
                              encoding='utf-8')

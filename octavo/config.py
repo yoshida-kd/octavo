@@ -198,7 +198,7 @@ DEFAULTS: dict = {
     'slides_bibliography': None,
     'poscite_lang': None,          # \poscite の言語。None なら lang
     'typst_citations': 'csl',      # 'csl' | 'native'
-    'bib_accepted': {},            # {('key','no page range or DOI'): '理由'}（日本語の文言でも可）
+    'bib_accepted': {},            # {'key': {'no page range or DOI': '理由'}}（日本語の文言でも可）、{'key': '理由'}
 
     # ---- 言語・語彙 -------------------------------------------------------
     'lang': 'ja',                  # 'ja' | 'en'

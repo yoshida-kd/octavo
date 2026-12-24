@@ -385,6 +385,13 @@ the sections with where each stands:
 
 The tooltip shows any reference, citation or `{{value}}` that one side has and the other lacks.
 
+**Edit Side by Side**, above the list of sections (or the button at the top right of the manuscript), puts
+manuscripts and PDFs beside each other. The first time it asks what to show, up to four columns from the
+left: say, the Japanese manuscript, the English one and the PDF of the one you are editing, or the English
+manuscript with its PDF and the Japanese PDF. To change it later, use **Choose What to Put Side by Side**
+under "…" at the top right. As the cursor moves, the other manuscript and the PDFs show the same place. A
+section changed on one side only is marked at its heading.
+
 Right-click a section and choose **Copy for the AI** to copy both versions and what differs; your AI
 assistant can then bring the side that is behind in line. Once you have read the result, **Record as
 Matched**. **Check before submitting** lists what is still out of step.
@@ -392,6 +399,27 @@ Matched**. **Check before submitting** lists what is still out of step.
 A figure with words in it can have one version per language: save the English one as
 `trend.en.png` (`ov_figure(p, "trend.en")`). The English manuscript then uses it, while both
 manuscripts still write `trend.png`.
+
+### 3.10 Locking text that is settled
+
+Text you have finished can be locked, so that it stays as it is. Right-click in a paragraph and choose,
+under **Lock Text**, **Lock This Paragraph**, **Lock This Section** or **Lock This Whole Manuscript**.
+A mark, `<!-- lock: … -->`, goes above the text and a padlock appears beside the line numbers. The mark
+does not show in the PDF or any other output.
+
+Your AI assistant is told to leave locked text alone and only to propose changes to it (in a project made
+earlier, **Bring This Project Up to Date** in the sidebar adds this rule). If the text is rewritten all the
+same, Octavo tells you. **See the Change** shows the two side by side; then **Put It Back** or **Keep the
+Change**. When you change locked text yourself and save, it asks the same, once.
+
+These do not count as a change:
+
+- moving the paragraph, or adding text before and after it (adding inside a locked section or manuscript does count)
+- where the lines break, and comments
+- the numbers the analysis puts in `{{values}}`
+
+**Unlock**, on the same menu, leaves the manuscript as it was before. A lock does not stop an edit; it
+makes sure you notice it and can undo it.
 
 ---
 

@@ -3,6 +3,7 @@
 //! LaTeX, what `build_docs` refuses) is run as `octavo build` in a process of its own.
 
 use std::collections::HashMap;
+use std::fmt::Write as _;
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -17,7 +18,7 @@ use typst_kit::fonts::FontStore;
 
 use crate::analysis;
 use crate::build::command::{Args, build_docs};
-use crate::clargs::{self, Parsed, Spec};
+use crate::argparse::{self, Given};
 use crate::cli_json::{self, analysis_units, slot_map, tr, tr_pairs, tr_slots};
 use crate::confedit;
 use crate::config::{self, Config, Document};
@@ -25,12 +26,6 @@ use crate::handmade;
 use crate::i18n;
 use crate::preview::PreviewResult;
 use crate::typeset;
-
-const SPEC: Spec = Spec {
-    flags: &[("appendix", ' '), ("compile", ' '), ("no-citations", ' '), ("no-analysis", ' ')],
-    values: &[("config", 'c'), ("to", 't')],
-    many: true,
-};
 
 // ---------------------------------------------------------------- Ctrl-C
 
@@ -144,26 +139,32 @@ pub(crate) fn targets(spec: &str) -> Result<Vec<&'static str>, String> {
     if out.is_empty() { Err("no output named".into()) } else { Ok(out) }
 }
 
-fn print_results(results: &[PreviewResult], lang: &str) {
+/// `cli.print_results`: what was built, for a person; `hints`: and how to typeset what was not.
+pub(crate) fn results_text(results: &[PreviewResult], hints: bool, lang: &str) -> String {
+    let mut out = String::new();
     for r in results {
         let label = config::backend_attrs(&r.target).map_or("", |b| b.label.as_str());
-        println!("\n{}", handmade::rule(&format!("{} -> {}", r.doc, tr(label, lang))));
+        let _ = writeln!(out, "\n{}", handmade::rule(&format!("{} -> {}", r.doc, tr(label, lang))));
         for line in &r.report {
-            println!("  {line}");
+            let _ = writeln!(out, "  {line}");
+        }
+        if let Some(hint) = r.hint.as_ref().filter(|_| hints && r.ok) {
+            let _ = writeln!(out, "  {} {hint}", tr("next:", lang));
         }
     }
     let count = |n: usize| slot_map(&[("n", json!(n))]);
     let made = results.iter().map(|r| r.outputs.len()).sum();
     let bad = results.iter().filter(|r| !r.ok).count();
     let failed = if bad > 0 { format!(" / {}", tr_slots("{n} failed", lang, &count(bad))) } else { String::new() };
-    println!("\n{}{failed}", tr_slots("made {n} {n|file|files}", lang, &count(made)));
+    let _ = writeln!(out, "\n{}{failed}", tr_slots("made {n} {n|file|files}", lang, &count(made)));
+    out
 }
 
 impl Job<'_> {
     /// `Err`: the command cannot go on, and why.
-    fn build(&self, a: &Parsed) -> Result<(), String> {
+    fn build(&self, a: &Given) -> Result<(), String> {
         if let Some(plan) = &self.plan
-            && !analysis::run_and_say(self.cfg, plan, &self.cwd, self.lang)
+            && analysis::run_and_say(self.cfg, plan, &self.cwd, false, self.lang).is_none()
         {
             return Ok(());
         }
@@ -186,7 +187,7 @@ impl Job<'_> {
         if native {
             match build_docs(self.cfg, &docs, self.targets.as_deref(), &self.args, self.fonts.clone(), 0) {
                 Ok(results) => {
-                    print_results(&results, self.lang);
+                    print!("{}", results_text(&results, false, self.lang));
                     return Ok(());
                 }
                 Err(h) if std::env::var_os("OCTAVO_RUST_WHY").is_some() => {
@@ -198,14 +199,14 @@ impl Job<'_> {
         // the documents by name: without any, `octavo build` begins with a line about the project
         let mut cmd = Command::new(std::env::current_exe().map_err(|e| e.to_string())?);
         cmd.arg("build").args(docs.iter().map(|d| &d.name)).args(["--offline", "--no-analysis"]);
-        for flag in ["appendix", "compile", "no-citations"] {
+        for flag in ["--appendix", "--compile", "--no-citations"] {
             if a.has(flag) {
-                cmd.arg(format!("--{flag}"));
+                cmd.arg(flag);
             }
         }
-        for name in ["to", "config"] {
+        for name in ["--to", "--config"] {
             if let Some(v) = a.value(name) {
-                cmd.arg(format!("--{name}={v}"));
+                cmd.arg(format!("{name}={v}"));
             }
         }
         let _ = io::stdout().flush();
@@ -225,9 +226,9 @@ fn documents(cfg: &Config, names: &[String], lang: &str) -> Result<Vec<Document>
 
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
     let lang = i18n::language();
-    let a = clargs::parse(args, &SPEC)?;
+    let a = argparse::given(args)?.filled()?;
     let cfg = cli_json::load_config(a.config(), None)?;
-    let to = a.value("to").map(targets).transpose()?;
+    let to = a.value("--to").map(targets).transpose()?;
     let stop = |why: String| {
         eprintln!("{why}");
         Ok(ExitCode::from(1))
@@ -237,16 +238,16 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
         Err(why) => return stop(why),
     };
     let on = |k: &str| cfg.values.get(k).is_some_and(crate::prepare::preprocess::py_truthy);
-    let runs_analysis = !a.has("no-analysis") && on("analysis") && on("analysis_auto");
+    let runs_analysis = !a.has("--no-analysis") && on("analysis") && on("analysis_auto");
     let job = Job {
         cfg: &cfg,
         names: &a.positional,
         targets: to,
         args: Args {
-            appendix: a.has("appendix"),
-            compile: a.has("compile"),
+            appendix: a.has("--appendix"),
+            compile: a.has("--compile"),
             offline: true,
-            citations: !a.has("no-citations"),
+            citations: !a.has("--no-citations"),
             ..Args::default()
         },
         plan: if runs_analysis { Some(analysis::validate_config(&cfg)?) } else { None },

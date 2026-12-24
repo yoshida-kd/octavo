@@ -1064,6 +1064,70 @@ class BibTeX(unittest.TestCase):
             self.assertEqual(bib.accepted_reason({('yamada2020', issue): '紀要'},
                                                  'yamada2020', 'no page range or DOI'), '紀要')
 
+    def test_accepted_as_octavo_toml_writes_it(self):
+        from octavo import tomlio
+        for line, others in (('yamada2020 = { "no page range or DOI" = "紀要" }', True),
+                             ('yamada2020 = { "ページも DOI もない" = "紀要" }', True), ('yamada2020 = "紀要"', False)):
+            acc = tomlio.loads('[bib_accepted]\n' + line + '\n')['bib_accepted']
+            bad, ok = bib.problems(self.e, set(self.e), acc)
+            self.assertIn(('yamada2020', 'no page range or DOI'), {(k, w) for k, w, _ in ok}, line)
+            self.assertEqual(any(k == 'yamada2020' for k, _, _ in bad), others, line)
+            self.assertEqual(bib.accepted_reason(acc, 'yamada2020', 'no page range or DOI'), '紀要')
+            self.assertIsNone(bib.accepted_reason(acc, 'noyear', 'no page range or DOI'))
+
+    def test_the_older_settings_keep_every_comment(self):
+        from octavo import tomlio
+        old = ded("""
+            CONFIG = {
+                # about documents
+                'documents': {
+                    # about papers
+                    'papers': {
+                        'src': 'papers/*/paper.md',  # where
+                        'targets': [
+                            'typst',  # first
+                            # in a list
+                        ],
+                    },  # after papers
+                    # at the end of documents
+                },
+
+                # a loose note
+                # 'figure_dir': 'figs',   # a sample
+
+                # ---- analysis
+                'analysis': [
+                    # shared data
+                    {'src': 'analysis/a.qmd', 'manual': True},  # slow
+                    # the second
+                    {'src': 'analysis/b.qmd'},
+                ],
+                'lang': 'ja',
+                # last
+            }
+        """)
+        cfg, doc = tomlio.from_python(old)
+        self.assertEqual(tomlio.loads(doc), cfg)
+        for c in ('about documents', 'about papers', 'where', 'first', 'in a list', 'after papers',
+                  'at the end of documents', 'a loose note', 'a sample', '---- analysis', 'shared data',
+                  'slow', 'the second', 'last'):
+            self.assertEqual(len(re.findall('# ' + re.escape(c) + '$', doc, re.M)), 1, c + '\n' + doc)
+        self.assertIn('# shared data\n[[analysis]]  # slow\nsrc = "analysis/a.qmd"', doc)
+        self.assertIn('# the second\n[[analysis]]\nsrc = "analysis/b.qmd"', doc)
+        # 見本の行は、# を外しても上の表の中に入らない所（最初の表より前）に
+        self.assertLess(doc.index('figure_dir = "figs"'), doc.index('\n[documents.papers]'))
+
+    def test_accepted_moves_from_the_older_settings(self):
+        from octavo import configmove
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        (d / 'octavo.config.py').write_text(
+            "CONFIG = {'bib_accepted': {('a1', 'no publisher'): 'x', ('a1', 'no author'): 'y'}}\n", encoding='utf-8')
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(configmove.run(d), 0)
+        self.assertEqual(config.load(d / 'octavo.toml')['bib_accepted'],
+                         {'a1': {'no publisher': 'x', 'no author': 'y'}})
+
     def test_clean_drops_noise_only(self):
         out = self.dir / 'clean.bib'
         n, p = bib.clean(self.p, out)
@@ -1296,6 +1360,64 @@ class RustConfigTables(unittest.TestCase):
         path = ROOT / 'rust' / 'src' / 'config' / 'tables.json'
         self.assertEqual(json.loads(path.read_text(encoding='utf-8')),
                          json.loads(json.dumps(config.rust_tables())))
+
+
+class RustArguments(unittest.TestCase):
+    """The command line in the Rust octavo (rust/src/argparse.rs): the same table, help, messages and
+    reading as the Python CLI's argparse."""
+
+    def test_the_table_is_pythons(self):
+        # after a change: python3 tools/rust-compare/write_args.py
+        from octavo import cli
+        path = ROOT / 'rust' / 'src' / 'args.json'
+        self.assertEqual(json.loads(path.read_text(encoding='utf-8')), json.loads(json.dumps(cli.argument_tables())))
+
+    # argparse words its messages and lays out the help differently from 3.13 on; the Rust octavo keeps 3.12's
+    @unittest.skipUnless(shutil.which('cargo') and sys.version_info[:2] == (3, 12), 'cargo と Python 3.12 が要る')
+    def test_help_messages_and_reading(self):
+        from octavo import cli
+        exe = str(RustBinary.binary())
+        env = {k: v for k, v in os.environ.items() if k not in ('OCTAVO_LANG', 'COLUMNS')}
+
+        def python(argv, add):
+            out, err = io.StringIO(), io.StringIO()
+            with unittest.mock.patch.dict(os.environ, add), contextlib.redirect_stdout(out), \
+                    contextlib.redirect_stderr(err):
+                try:
+                    return {'run': vars(cli.make_parser().parse_args(argv))}
+                except SystemExit as e:
+                    return {'print': out.getvalue()} if e.code == 0 else {'wrong': err.getvalue()}
+
+        def same(argv, **add):
+            add = {'OCTAVO_LANG': 'en', 'COLUMNS': '80', **add}
+            r = subprocess.run([exe, 'args-dump', *argv], capture_output=True, text=True, encoding='utf-8',
+                               env={**env, **add})
+            got = json.loads(r.stdout)
+            if 'run' in got:
+                got = python(got['run'], add)
+            self.assertEqual(got, python(argv, add), (argv, add))
+
+        table = cli.argument_tables()['commands']
+        for c in [[], *([c['name']] for c in table)]:
+            for add in ({}, {'OCTAVO_LANG': 'ja'}, {'COLUMNS': '43'}, {'OCTAVO_LANG': 'ja', 'COLUMNS': '133'}):
+                same([*c, '--help'], **add)
+            same([*c, '--nonsense'])
+        rnd = random.Random(1)
+        odd = ['x', 'a b', '-5', '', '--', '-', '1_000', '-x y', 'v=1', '日本', '-cdir', '-tpdf', '-vh', '--=', 'show', 'ja']
+        for _ in range(600):
+            c = rnd.choice(table)
+            argv = [c['name']]
+            for _ in range(rnd.randint(0, 6)):
+                a = rnd.choice(c['arguments'])
+                v = rnd.choice((a['choices'] or []) + odd)
+                if a['options'] and rnd.random() < .8:
+                    o = rnd.choice(a['options'])
+                    if o.startswith('--') and rnd.random() < .25:
+                        o = o[:rnd.randint(3, len(o))]
+                    argv += [o] if a['nargs'] == 0 else rnd.choice([[o + '=' + v], [o, v], [o, v], [o]])
+                else:
+                    argv.append(v)
+            same(argv)
 
 
 class RustKnownHashes(unittest.TestCase):
@@ -4945,10 +5067,8 @@ More text, see @sec-intro.
         fake.chmod(0o755)
         root = self.project(d / 'p')
         env = dict(os.environ, OCTAVO_RUST=str(exe), OCTAVO_LANG='en', OCTAVO_PYTHON_CLI=str(fake))
-        for extra in (['--to', 'word'], ['--sessions'], []):
-            # without --json the report is printed for a person (translated): still Python's
-            argv = [str(exe), 'build', '--compile', '--no-analysis', '--offline', *extra] + (
-                ['--json'] if extra else [])
+        for extra in (['--to', 'word'], ['--to', 'word', '--json'], ['--to', 'all']):
+            argv = [str(exe), 'build', '--compile', '--no-analysis', '--offline', *extra]
             code, _, err = self.run_build(argv, root, env)
             self.assertEqual(code, 7, extra)
             self.assertIn('handed to python: build', err)
@@ -5520,6 +5640,18 @@ class RustPriorwork(RustZoteroPlay):
             self.play([['priorwork'], ['priorwork', '--json'], ['priorwork', 'cards'], ['priorwork', 'resolve'],
                        ['priorwork', 'link'], ['priorwork', 'link', '--json'], ['priorwork', 'link', 'nosuch'],
                        ['checkbib'], ['checkbib', '--unused']], lang)
+
+    def test_accepted_findings(self):
+        bib_ = ('@article{roe2000,\n author = {Roe, A.},\n title = {A}\n}\n\n@book{doe2001,\n author = {Doe, B.},\n title = {B}\n}\n')
+        paper = {'docs/paper/paper.md': '---\ntitle: P\n---\n\n# A\n\n[@roe2000; @doe2001]\n', 'literature/literature.bib': bib_}
+        for lang in ('en', 'ja'):
+            for line in ('roe2000 = "known"', 'roe2000 = { "no journal title" = "known", "ページも DOI もない" = "none" }',
+                         'roe2000 = { "no such finding" = "x" }\ndoe2001 = ""', ''):
+                self.play([['checkbib'], ['checkbib', '--json'], ['check', '--json']], lang, files=paper,
+                          config='[bib_accepted]\n' + line + '\n')
+                rows = json.loads(self.last[0][1][2])['accepted']
+                self.assertEqual({r['reason'] for r in rows if r['key'] == 'roe2000'},
+                                 {'known', ''} if 'DOI' in line else {'known'} if 'known' in line else set())
 
     def test_link(self):
         """The line in octavo.toml: written new, rewritten with its comment kept, added where there is no
@@ -7104,11 +7236,6 @@ class RustFmtAndOutline(RustWriting):
         self.play([['fmt', '--apply']], tools=(), files={self.PAPER: self.BROKEN}, handed=True)
         self.play([['fmt']], tools=(), files={self.PAPER: self.BROKEN})
 
-    def test_wrong_arguments_are_left_to_python(self):
-        for args in (['fmt', '--app'], ['fmt', '--help'], ['fmt', 'a', '--apply', 'b'], ['outline', '--lines'],
-                     ['outline', '--json=1'], ['outline', '-x']):
-            self.play([args], handed=True)
-
     PLAN = ('---\ntitle: P\noutputs: [pdf]\n---\n\nBefore any heading we show that it grows.\n\n# Introduction {#sec-intro}\n\n'
             '<!-- para: phrases#opening | It opens -->\nWe show that the gap is wide [@a2020]. More of it.\nAnd more.\n\n'
             '<!-- PARA: + | goes on -->\n> We show that nothing moved. Not at all.\n\nNo mark here; see Fig. 2. Next.\n\n'
@@ -7189,7 +7316,7 @@ class RustTranslation(RustWriting):
 
     def test_what_is_left_to_python(self):
         files = {**self.FILES, 'docs/paper/paper.md': '---\ntitle: [a, b]\n---\n\n# A\n'}
-        self.play([[*self.T, 'paper'], [*self.T, 'paper', '--mark'], [*self.T, '--lang', 'fr'], [*self.T, 'a', 'b']],
+        self.play([[*self.T, 'paper'], [*self.T, 'paper', '--mark']],
                   files=files, handed=True)
 
 
@@ -7315,8 +7442,7 @@ class RustWritingPacks(RustWriting):
     def test_patterns_left_to_python(self):
         for flag in ('(?x) a b', r'(\w)(?(1)a|b)', '[[a]', r'\N{DASH}'):
             self.play([[*self.W, '--check']], files={'notes/writing/rules/a.md': f'## One\nFlag: {flag}\n'}, handed=True)
-        for args in (['--line', 'x'], ['--section', ''], ['paper'], ['--for'], ['--al']):
-            self.play([[*self.W, *args]], handed=True)
+        self.play([[*self.W, '--section', '']], handed=True)
 
 
 class RustRevise(RustWriting):
@@ -7406,7 +7532,7 @@ class RustRevise(RustWriting):
                   config='revise_sentence_words = 5\nrevise_sentence_chars = 0\n')
 
     def test_what_is_left_to_python(self):
-        for args in (['revise'], [*self.R, 'bare'], [*self.R, '--verdict', 'x', '1'], [*self.R, '--fine'], [*self.R, '--pass', 'two'], [*self.R, '--fine', '']):
+        for args in ([*self.R, '--fine', ''],):
             self.play([args], files=self.FILES, handed=True)
         self.play([self.R], files={**self.FILES, 'notes/writing/rules/z.md': '## Z\nCount: a* per sentence > 1\n'}, handed=True)
 
@@ -10950,6 +11076,20 @@ class RustMigrate(RustMoved):
                                  ['migrate', '--docs']), lang, files=self.FILES)
             self.assertIn('docs/研究/研究.md', self.outputs())
 
+    def test_docs_with_an_appendix_that_is_found_as_a_manuscript(self):
+        """The appendix goes with its manuscript only; one that several share goes with each."""
+        own = self.LEGACY.replace('lectures/more/*.md', 'lectures/lec-more.md')
+        shared = {'lectures/lec.md': '# One {#w1}\n\ntext\n', 'lectures/lec2.md': '# Two\n\ntext\n',
+                  'lectures/lec-more.md': '# Extra\n\n![a](a.png)\n'}
+        for lang in ('en', 'ja'):
+            self.play([self.put('octavo.toml', own), self.git('add', '-A'), self.git('commit', '-q', '-m', 'y'),
+                       ['migrate', '--docs', '--dry-run'], ['migrate', '--docs'], ['documents', '--json']], lang, files=shared)
+            files = {k.removeprefix('project/') for k in self.last[2]}
+            self.assertIn('docs/lec/appendix.md', files)
+            self.assertIn('docs/lec2/appendix.md', files)
+            self.assertNotIn('docs/lec-more/lec-more.md', files)
+            self.assertFalse([f for f in files if f.startswith('lectures/')])
+
     def test_docs_without_a_repository(self):
         crlf = {k: v.replace('\n', '\r\n') for k, v in self.FILES.items()}
         steps = self.start(['migrate', '--docs'], self.raw('docs/two/two.md', 'docs/研究/appendix.md', 'docs/研究/研究.md'))
@@ -11118,6 +11258,83 @@ class RustMigrate(RustMoved):
                        lambda root: (root / 'octavo.toml').rename(root / 'other.toml'),
                        ['migrate', '--toml', '-c', 'other.toml']], lang, git=False)
 
+    # every shape of comment and value the older settings files hold
+    OLDER = [
+        TomlSettings.OLD,
+        ded('''
+            # -*- coding: utf-8 -*-
+            """Settings of a project.
+
+              Indented words.
+            """
+            # above
+
+            CONFIG = {  # opened
+                # about documents
+                'documents': {  # after the brace
+                    # about papers
+                    'papers': {
+                        'src': 'papers/*/paper.md',  # where
+                        'targets': [
+                            'typst',  # first
+                            # in a list
+                        ],
+                    },  # after papers
+                    # at the end of documents
+                },
+
+                # a loose note
+                # 'figure_dir': 'figs',   # a sample
+
+                #   'csl': 'apa', # 1 # 2
+                #'word_limit': 10,
+                # 'bib_accepted': {('smith2020', 'no publisher'): 'a report'},
+                # 'bad': apa,
+                # 'two': 1, 'more': 2
+
+                # ---- 分析
+                'analysis': [
+                    # shared data
+                    {'src': 'analysis/a.qmd', 'manual': True},  # slow
+                    # the second
+                    {'src': 'analysis/b.qmd', 'deps': ('data/x',
+                                                       # inside
+                                                       'data/y')},
+                ],
+                'typst_slides_accent': None,
+                'handout_font': 'A', 'font': 'B',   # both
+                'meta': {'title': 'It\\'s "T"', 'author': '著者' '名', 'odd key': 1.50},
+                'inputs': {},
+                'bib_accepted': {
+                    # why
+                    ('smith2020', 'no publisher'): 'a report',  # really
+                    ('smith2020', 'no author'): """x
+            y # not a comment""",
+                    'lee2021': 'fine',
+                },
+                'word_limit': 8000,
+                'zotero_linked': [],   #
+                # 'last': 'one',
+                # and words
+            }
+            # below
+            '''),
+        "CONFIG = {}\n", "CONFIG = {'lang': 'ja'}", "# a\n\nCONFIG = {'meta': {'title': 'none'}}  # differs\n",
+    ]
+
+    def test_toml_from_the_older_settings(self):
+        old = 'octavo.config.py'
+        for lang in ('en', 'ja'):
+            for text in (*self.OLDER, self.OLDER[1].replace('\n', '\r\n')):
+                self.play([lambda root: (root / 'octavo.toml').unlink(), self.put(old, text),
+                           self.put('draft.md', 'x\n'), ['migrate', '--json'],
+                           ['migrate', '--toml', '--dry-run'], ['migrate', '--toml'], self.raw(old, 'octavo.toml'),
+                           ['migrate', '--toml', '-c', old], ['migrate', '--json']], lang, git=False)
+            # keys that are no setting any more: warned about, and carried over
+            self.play([lambda root: (root / 'octavo.toml').unlink(), self.put('draft.md', 'x\n'),
+                       self.put(old, "CONFIG = {'table_map': {'a': 1}, 'lang': 'ja', 'results_dir': 'r'}\n"),
+                       ['migrate', '--toml'], self.raw(old, 'octavo.toml')], lang, git=False)
+
 
 class RustExtract(RustMoved):
     """`octavo extract` in the Rust octavo: the same pages in the same files, the same words."""
@@ -11164,6 +11381,289 @@ class RustExtract(RustMoved):
                       files={**self.FILES, 'docs/lec/lec.md': text.replace('outputs:', front + 'outputs:')})
 
 
+class Locks(unittest.TestCase):
+    """`octavo lock` (rust/src/locks.rs): settled text is marked and recorded, a change is noticed and undone."""
+
+    TEXT = ded("""
+        ---
+        title: 題
+        outputs: [pdf]
+        csl: apa
+        abstract: |
+          要旨の文。
+          もう一文。
+        ---
+
+        # 序論 {#sec-a}
+
+        最初の段落。 二文目 [@smith2003]。
+
+        <!-- para: | 主張 -->
+        二つめの段落 {{n_obs}} 件。
+
+        - 項目
+
+        - 項目2
+
+        ## 節の中
+
+        節の文章。
+
+        # 結論
+
+        終わり。
+        """)
+
+    def setUp(self):
+        if not shutil.which('cargo'):
+            self.skipTest('cargo が要る')
+        self.exe = RustBinary.binary()
+        self.d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.d, ignore_errors=True)
+        (self.d / 'octavo.toml').write_text('[documents.docs]\nsrc = "docs/*/"\n', encoding='utf-8')
+        self.p = self.d / 'docs' / 'a' / 'a.md'
+        self.p.parent.mkdir(parents=True)
+        self.p.write_text(self.TEXT, encoding='utf-8')
+
+    def run_(self, *args, code=0, lang='en'):
+        r = subprocess.run([str(self.exe), *args], cwd=self.d, capture_output=True, text=True, encoding='utf-8',
+                           env={**os.environ, 'OCTAVO_LANG': lang, 'OCTAVO_PYTHON_CLI': '/nonexistent'})
+        self.assertEqual(r.returncode, code, r.stdout + r.stderr)
+        return r.stdout
+
+    def lock(self, *args, **kw):
+        return json.loads(self.run_('lock', 'a', *args, '--json', **kw))
+
+    def line(self, text: str) -> str:
+        return str(next(i for i, ln in enumerate(self.read().split('\n'), 1) if text in ln))
+
+    def read(self) -> str:
+        return self.p.read_text(encoding='utf-8')
+
+    def edit(self, a: str, b: str):
+        t = self.read()
+        self.assertIn(a, t)
+        self.p.write_text(t.replace(a, b, 1), encoding='utf-8')
+
+    def states(self) -> list:
+        return [x['state'] for x in self.lock()['locks']]
+
+    def test_a_paragraph(self):
+        got = self.lock('--line', self.line('二つめ'))
+        i = got['added'][0]
+        self.assertIn(f'<!-- lock: {i} -->\n<!-- para: | 主張 -->\n二つめ', self.read())
+        self.assertEqual(self.lock('--line', self.line('二つめ'))['added'], [i])          # already locked
+        self.assertEqual(self.states(), ['same'])
+        locked = self.read()
+        # no change: line breaks, comments, what stands around it, its place
+        self.edit('段落 {{n_obs}}', '段落\n{{n_obs}}')
+        self.edit('<!-- para: | 主張 -->', '<!-- para: | 別の主張 -->')
+        self.edit('最初の段落。', '書き直した段落。')
+        self.assertEqual(self.states(), ['same'])
+        self.edit('二つめの段落', '二番目の段落')
+        self.assertEqual(self.states(), ['changed'])
+        self.run_('lock', '--check', code=1)
+        self.lock('--restore', i)
+        self.assertIn('二つめの段落', self.read())
+        self.assertIn('書き直した段落。', self.read())
+        self.assertEqual(self.states(), ['same'])
+        self.run_('lock', '--check')
+        # accepted: the new wording is what is locked
+        self.edit('二つめの段落', '二番目の段落')
+        self.assertEqual(self.lock('--accept', i)['changed'], 0)
+        self.assertIn('二番目の段落', (self.p.parent / 'locks.json').read_text(encoding='utf-8'))
+        # unlocked: neither mark nor record is left
+        self.lock('--unlock', i)
+        self.assertNotIn('lock', self.read())
+        self.assertFalse((self.p.parent / 'locks.json').exists())
+        self.assertNotEqual(locked, self.read())
+
+    def test_unlocking_leaves_the_file_as_it_was(self):
+        for args in (['--line', '12'], ['--line', '12', '--section'], ['--document']):
+            i = self.lock(*args)['added'][0]
+            self.assertNotEqual(self.read(), self.TEXT)
+            self.lock('--unlock', i)
+            self.assertEqual(self.read(), self.TEXT, args)
+        self.p.write_bytes(self.TEXT.replace('\n', '\r\n').encode('utf-8'))
+        i = self.lock('--line', '12')['added'][0]
+        self.assertNotIn(b'\n', self.p.read_bytes().replace(b'\r\n', b''))
+        self.lock('--unlock', i)
+        self.assertEqual(self.p.read_bytes(), self.TEXT.replace('\n', '\r\n').encode('utf-8'))
+
+    def test_what_an_assistant_may_do_to_it(self):
+        i = self.lock('--line', self.line('二つめ'))['added'][0]
+        locked, mark = self.read(), f'<!-- lock: {i} -->\n'
+        self.edit(mark, '')                                              # the mark alone
+        self.assertEqual(self.states(), ['unmarked'])
+        self.lock('--restore', i)
+        self.assertEqual(self.states(), ['same'])
+        self.p.write_text(locked, encoding='utf-8')
+        self.edit(mark, '')                                              # the mark, and the text rewritten
+        self.edit('二つめの段落 {{n_obs}} 件。', 'まるで違う文章。')
+        self.assertEqual(self.states(), ['gone'])
+        self.lock('--restore', i)
+        self.assertEqual(self.states(), ['same'])
+        self.assertNotIn('まるで違う文章', self.read())                 # it took the place of the rewritten one
+        self.p.write_text(locked, encoding='utf-8')
+        self.edit('二つめの段落 {{n_obs}} 件。', '二つめの\n\n段落 {{n_obs}} 件。')      # split in two
+        self.assertEqual(self.states(), ['changed'])
+        self.p.write_text(locked, encoding='utf-8')
+        self.edit('- 項目\n', mark + '二つめの段落 {{n_obs}} 件。\n\n- 項目\n')       # copied, with its mark
+        self.assertEqual(self.states(), ['same', 'new'])
+        self.p.write_text(locked, encoding='utf-8')
+        self.edit(self.read()[self.read().index('# 序論'):], '# 別\n')           # everything around it gone too
+        self.assertEqual(self.states(), ['gone'])
+        self.lock('--restore', i)
+        self.assertEqual(self.states(), ['same'])
+        self.edit(self.read()[self.read().index('<!-- lock'):], '')
+        self.assertEqual(self.lock('--accept', i)['locks'], [])                  # let go
+        self.assertIn('no lock zzzz', subprocess.run([str(self.exe), 'lock', '--accept', 'zzzz'], cwd=self.d, text=True,
+                      capture_output=True, encoding='utf-8', env={**os.environ, 'OCTAVO_LANG': 'en'}).stderr)
+
+    def test_a_section_and_a_document(self):
+        s = self.lock('--line', self.line('最初の'), '--section')
+        row = s['locks'][0]
+        self.assertEqual((row['scope'], row['excerpt'][:4], row['end_line']), ('section', '# 序論', int(self.line('節の文章'))))
+        self.edit('終わり。', '終わりの文。')                                   # another section
+        self.assertEqual(self.states(), ['same'])
+        self.edit('節の文章。', '節の文章。足した。')                           # an addition inside it
+        self.assertEqual(self.states(), ['changed'])
+        self.lock('--restore', row['id'])
+        self.assertEqual(self.states(), ['same'])
+        (self.p.parent / 'appendix.md').write_text('# 付録\n\n中身。\n', encoding='utf-8')
+        got = self.lock('--document')
+        self.assertEqual(len(got['added']), 2)
+        self.assertEqual([x['scope'] for x in got['locks']], ['document', 'section', 'document'])
+        self.edit('csl: apa', 'csl: chicago-author-date')                       # a setting is no text
+        self.assertEqual(self.states(), ['same'] * 3)
+        self.edit('  もう一文。', '  違う一文。')
+        self.assertEqual(self.states(), ['changed', 'same', 'same'])
+        self.lock('--restore', got['locks'][0]['id'])
+        self.assertEqual(self.states(), ['same'] * 3)
+        self.assertIn('csl: chicago-author-date', self.read())
+        self.edit('節の文章。', '')                                              # both that hold it
+        self.assertEqual(self.states(), ['changed', 'changed', 'same'])
+        self.lock('--restore', got['locks'][0]['id'])
+        self.assertEqual(self.states(), ['same'] * 3)
+
+    def test_marks_written_by_hand(self):
+        self.edit('終わり。', '<!-- lock -->\n終わり。\n\n```\n<!-- lock -->\n```')
+        self.assertEqual(self.states(), ['new'])
+        self.lock('--line', self.line('終わり。'))
+        self.assertEqual(self.states(), ['same'])
+        self.assertEqual(self.read().count('lock'), 2)
+        # a paragraph copied with its mark: the copy gets an id of its own
+        mark = re.search(r'<!-- lock: \w+ -->\n終わり。\n', self.read()).group(0)
+        self.edit(mark, mark + '\n' + mark)
+        self.assertEqual(self.states(), ['same', 'new'])
+        self.lock('--line', str(len(self.read()[:self.read().rindex('終わり。')].split('\n'))))
+        self.assertEqual(self.states(), ['same', 'same'])
+
+    def test_a_moved_manuscript_takes_its_locks_along(self):
+        (self.d / 'octavo.toml').write_text(
+            '[documents.papers]\nsrc = "papers/*/paper.md"\nprofile = "paper"\n', encoding='utf-8')
+        p = self.d / 'papers' / 'b' / 'paper.md'
+        p.parent.mkdir(parents=True)
+        p.write_text('---\ntitle: B\n---\n\n# A\n\n![x](../../figures/x.png)\n\n文章。\n', encoding='utf-8')
+        for n in ('7', '9'):
+            self.run_('lock', 'b', '--line', n if n == '7' else '10')
+        self.run_('migrate', '--docs', '--allow-dirty')
+        self.assertFalse(p.parent.exists())
+        got = json.loads(self.run_('lock', 'b', '--json'))['locks']
+        self.assertEqual([(x['state'], x['file']) for x in got], [('same', 'docs/b/b.md')] * 2)
+
+    def test_the_others_leave_it_alone(self):
+        self.lock('--line', self.line('二つめ'))
+        # check says so in both CLIs; a revision proposes nothing for it
+        for lang, head in (('en', 'locked text'), ('ja', 'ロックした文章')):
+            for argv in ([str(self.exe)], [sys.executable, str(ROOT / 'bin' / 'octavo')]):
+                r = subprocess.run([*argv, 'check', '--json'], cwd=self.d, capture_output=True, text=True, encoding='utf-8',
+                                   env={**os.environ, 'OCTAVO_LANG': lang, 'OCTAVO_RUST': str(self.exe)})
+                item = next(i for i in json.loads(r.stdout)['items'] if i['label'] == head)
+                self.assertTrue(item['ok'], item)
+        out = self.run_('revise', 'a', '--print', '--no-record')
+        self.assertIn('最初の段落', out)
+        self.assertNotIn('二つめの段落', out)
+        # renamed citation keys are no change, a changed one is
+        self.lock('--line', self.line('最初の'))
+        (self.d / 'keys.json').write_text('{"smith2003": "smithExample2003"}', encoding='utf-8')
+        subprocess.run([str(self.exe), 'bib', 'rekey', 'keys.json'], cwd=self.d, capture_output=True)
+        self.assertIn('smithExample2003', self.read())
+        self.assertEqual(self.states(), ['same', 'same'])
+        self.edit('smith', 'jones')
+        self.assertIn('changed', self.states())
+
+
+class RustForAPerson(RustMoved):
+    """`octavo build` and `octavo analysis` without `--json` in the Rust octavo: the same words, results
+    and files as Python's."""
+
+    SEE = ('build/',)
+    FILES = {**RustExtract.FILES,
+             'docs/paper/paper.md': '---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-i}\n\nn = {{a_n}}, @sec-x.\n',
+             'docs/paper/appendix.md': '# Extra {#sec-x}\n\nMore, see @sec-i.\n',
+             'docs/talk/talk.md': '---\ntitle: T\noutputs: [slides, script, slides-handout]\n---\n\n# A\n\n## B\n\nx\n\n::: notes\nsay\n:::\n'}
+
+    def test_build(self):
+        off = ['--offline']
+        for lang in ('en', 'ja'):
+            self.play([['build', *off], ['build', *off], ['build', *off, '--compile'], ['build', 'paper', *off],
+                       ['build', 'talk', '--to', 'slides', '--compile', *off], ['build', 'paper', '-tpdf', '--comp', *off],
+                       ['build', 'plain', 'nothing', *off], ['build', 'plain', '--to', 'pdf,odd', *off],
+                       ['build', 'plain', '--to', 'odd', '--json', *off], ['build', 'nothing', '--json', *off],
+                       ['build', 'plain', '--anonymous', '--no-citations', *off],
+                       self.edit('analysis/a.qmd'), ['build', 'plain', *off], ['build', 'plain', '--force-analysis', *off],
+                       ['build', 'plain', '--no-analysis', *off]],
+                      lang, files=self.FILES, qmds={'a.qmd': 'one', 'm.qmd': '---\noctavo:\n  manual: true\n---\nx\n'})
+            self.assertIn('build/slides/talk-slides.pdf' if 'build/slides/talk-slides.pdf' in self.last[2]
+                          else 'build/slides/talk.pdf', self.last[2])
+
+    def test_build_with_a_pdf_per_session(self):
+        for lang in ('en', 'ja'):
+            self.play([['build', '--sessions', '--offline'], ['build', 'lec', '--sessions', '--json', '--offline'],
+                       ['build', 'plain', '--sessions', '--compile', '--offline']], lang, files=RustExtract.FILES)
+            self.assertIn('build/handouts/lec-w1.pdf', self.last[2])
+
+    def test_what_stops_a_build(self):
+        for lang in ('en', 'ja'):
+            self.play([['build', '--offline'], ['build', '--json', '--offline']], lang, qmds={'a.qmd': 'FAIL-ALWAYS'})
+            for name, text in (('figures/dag.typ', '#nothing()\n'), ('tables/t.csv', '"a,b\n'),
+                               ('docs/plain/plain.md', '# A\n\n```{=typst}\n#nothing()\n```\n')):
+                self.play([['build', 'plain', '--compile', '--offline'], ['build', 'plain', '--compile', '--offline', '--json']],
+                          lang, files={**self.FILES, name: text})
+
+    def test_no_manuscripts(self):
+        gone = lambda root: shutil.rmtree(root / 'docs')
+        for lang in ('en', 'ja'):
+            for qmds in ({'a.qmd': 'one'}, {}):
+                self.play([gone, ['build', '--offline'], ['build', '--json', '--offline']], lang, qmds=qmds)
+
+    def test_documents_and_the_environment_after(self):
+        for lang in ('en', 'ja'):
+            self.play([['documents'], ['documents', '-c', 'docs/..'], lambda root: shutil.rmtree(root / 'docs'), ['documents']],
+                      lang, files={**self.FILES, 'docs/講義/講義.md': RustConfigSet.LECTURE['docs/講義/講義.md']})
+            for made in (['new', 'analysis', 'more', '--env'], ['new', 'analysis', 'more', '--env', '--json'],
+                         ['new', 'paper', 'more', '--env'], ['init', 'p', '--env'],
+                         ['init', 'p', '--all', '--env', '--engine', 'python'], ['init', 'p', '--with', 'analysis=x', '--env']):
+                self.play([made], lang, tools=('quarto', 'Rscript', 'uv'))
+
+    def test_analysis_listing(self):
+        qmds = {'a.qmd': 'one', 'b.qmd': '---\ntitle: b\noctavo:\n  deps: ["data/x.csv", "data/none.csv", "prep:a.csv", "odd:a"]\n---\n\nx\n',
+                'm.qmd': '---\ntitle: m\noctavo:\n  manual: true\n---\n\nx\n', 'n.qmd': '---\noctavo:\n  manual: true\n---\nx\n'}
+        files = {'data/x.csv': 'x\n', 'other/octavo.toml': 'analysis = ["*.qmd"]\n', 'other/up.qmd': 'x\n',
+                 'assets/values/old.json': '{"a_n": 2, "z": 1}', 'assets/values/list.json': '[1]'}
+        config = '[inputs]\nprep = "other"\ngone = "nowhere"\n'
+        for lang in ('en', 'ja'):
+            self.play([['analysis'], ['analysis', 'status'], ['analysis', 'run'], ['analysis'], self.edit('analysis/m.qmd'),
+                       ['analysis'], ['analysis', 'status', 'a'], ['analysis', 'status', 'a', '--json'],
+                       ['analysis', 'run', '--json'], ['analysis', 'mark-fresh', 'a', '--json'], ['analysis', '--force']],
+                      lang, qmds=qmds, files=files, config=config)
+            self.play([['analysis']], lang, qmds=qmds, tools=())
+            self.play([['analysis']], lang)
+            self.play([lambda root: (root / 'octavo.toml').write_text('lang = "ja"\nanalysis = []\n', encoding='utf-8'),
+                       ['analysis'], ['analysis', 'run']], lang)
+
+
 class RustSmallCommands(RustMoved):
     """`octavo targets`, `docs`, `template` and `csl` in the Rust octavo."""
 
@@ -11175,6 +11675,12 @@ class RustSmallCommands(RustMoved):
                        *[['docs', n] for n in numbers[::4]], ['docs', '3.'], ['docs', 'posters'], ['docs', 'Word', 'output'],
                        ['docs', 'a'], ['docs', ''], ['docs', '--search', 'poster'], ['docs', '--search', 'ポスター', '--lang', 'ja'],
                        ['docs', '--search=qqqq'], ['docs', '99'], ['docs', 'no such words'], ['docs', '--all', 'x']], lang)
+
+    def test_a_style_without_a_name(self):
+        for lang in ('en', 'ja'):
+            self.play([['csl', 'get'], ['csl', 'get', ''], ['csl', 'get', ' ']], lang)
+            self.assertEqual({r[1] for r in self.last[0]}, {2})
+            self.assertIn('octavo csl get apa', self.last[0][0][3])
 
     @newer_argparse
     def test_template(self):
@@ -13741,7 +14247,7 @@ class RustBundle(RustSubmitPlay):
         for more in (['--to', 'latex'], ['--to', 'tex', '--dir'], ['--to', 'pdf,word'], ['--to', 'nothing']):
             r = subprocess.run([str(self.exe), 'bundle', 'paper', *more], cwd=d / 'p', capture_output=True, text=True,
                                env={**os.environ, 'OCTAVO_PYTHON_CLI': str(d / 'py')})
-            self.assertEqual(r.stdout, f'handed: bundle paper {" ".join(more)}\n', r.stderr)
+            self.assertEqual(r.stdout.replace('=', ' '), f'handed: bundle paper {" ".join(more)}\n', r.stderr)
         self.assertEqual(seen(), before)
 
 
@@ -15463,6 +15969,10 @@ class MigrateToDocs(unittest.TestCase):
     def test_a_title_heading_moves_into_the_front_matter(self):
         from octavo import relocate
         mv = relocate.Move('x', Path('a'), Path('b'), front=['outputs: [pdf]'])
+        got = relocate.rewrite('```r\n# Of `lm()`\n```\n\n# Of `lm()`  \n\n## Intro\n', mv, Path('/p/papers/x'),
+                               Path('/p/docs/x'), True)
+        self.assertEqual(got.split('---\n')[1:], ['title: Of `lm()`\noutputs: [pdf]\n',
+                                                  '\n```r\n# Of `lm()`\n```\n\n\n## Intro\n'], got)
         got = relocate.rewrite('# The Title\n\n## Intro\n\nText.\n', mv, Path('/p/papers/x'),
                                Path('/p/docs/x'), True)
         self.assertTrue(got.startswith('---\ntitle: The Title\noutputs: [pdf]\n---\n'), got)

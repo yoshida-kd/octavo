@@ -51,7 +51,8 @@ class Section:
     part: str = 'body'         # body | appendix
 
     def digest(self) -> str:
-        norm = '\n'.join(ln.rstrip() for ln in self.text.strip().split('\n'))
+        text = '\n'.join(ln for ln in self.text.split('\n') if not mdlib.LOCK_LINE.match(ln))   # ロックは変更でない
+        norm = '\n'.join(ln.rstrip() for ln in text.strip().split('\n'))
         return hashlib.sha256(norm.encode('utf-8')).hexdigest()[:16]
 
 
@@ -77,7 +78,7 @@ def sections(md: str, part: str = 'body') -> list:
                           h.group('attr') or ''))
     first = heads[0][0] if heads else len(lines)
     pre = '\n'.join(lines[:first]).strip()
-    if pre:
+    if mdlib.blank_locks(pre).strip():
         out.append(Section(prefix + PREAMBLE, t('before the first heading'), head_lines + 1, pre, part))
     stack: list = []           # [(深さ, 鍵)]
     count: dict = {}           # (親の鍵, 深さ) -> ラベルのない見出しの数

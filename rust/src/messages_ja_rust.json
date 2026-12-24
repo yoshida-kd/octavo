@@ -1,0 +1,23 @@
+{
+"paragraph": "段落",
+"section": "節",
+"document": "文書",
+"as it was locked": "ロックしたときのまま",
+"changed since it was locked": "ロックしたあとに変わった",
+"the lock's mark was removed (the text is as it was)": "ロックの印が消えている（文章は元のまま）",
+"removed or rewritten, with its mark": "印ごと消えたか、書き換えられた",
+"marked, but its text is not recorded yet": "印はあるが、文章がまだ記録されていない",
+"nothing to lock on line {line}": "{line} 行目にロックするものがない",
+"{file}: put back on line {line}; if a rewritten version still stands near it, remove that one": "{file}: {line} 行目に戻した。書き換えられたほうが近くに残っていれば、消す",
+"name the document to lock text in: octavo lock <name> --line N": "どの文書かを書く: octavo lock <名前> --line N",
+"{name} has no such file": "{name} にそのファイルはない",
+"no lock {id}": "{id} というロックはない",
+"nothing is locked. Lock a paragraph with octavo lock <name> --line N (--section, --document)": "ロックした文章はない。段落をロックするには octavo lock <名前> --line N（節は --section、文書は --document）",
+"the other language's section changed since the two were matched": "もう片方の言語の同じ節が、合わせたあとに変わった",
+"{n} {n|is|are} not as locked: --restore ID puts the text back, --accept ID keeps it as it is now": "{n} 件がロックしたときと違う。--restore ID で元に戻し、--accept ID でいまの文章を認める",
+"locked text": "ロックした文章",
+"{n} {n|lock|locks}, all as locked": "{n} 件、すべてそのまま",
+"{n} not as locked": "{n} 件が変わった",
+"octavo lock <document> shows them; --restore puts the text back, --accept keeps it": "octavo lock <文書> で見られる。--restore で元に戻し、--accept で認める",
+"locked: propose nothing for it": "ロック済み: 直す提案をしない"
+}

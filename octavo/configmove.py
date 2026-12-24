@@ -2,7 +2,7 @@
 """`octavo migrate --config` — 前の設定ファイル octavo.config.py（Python）を octavo.toml に。
 
 値は CONFIG を Python の値として読む（計算を書いていれば、実行して得た値を書く）。前の名前の鍵
-（typst_slides_aspect など）は今の名前にする。コメントは最上位の鍵の上と行末のものを写す。
+（typst_slides_aspect など）は今の名前にする。コメントも写す（表の内側のものも）。
 書いたあと、新旧を設定として読み比べて同じなら前のファイルを消す。違えば何も変えない。
 """
 from __future__ import annotations
@@ -52,6 +52,7 @@ def convert(old: Path) -> tuple[dict, str, list]:
         notes.append(t('renamed: {pairs}', pairs=', '.join(f'{a} -> {b}' for a, b in rename.items())))
     if dropped:
         notes.append(t('dropped (the current name is also written): {keys}', keys=', '.join(dropped)))
+    values = tomlio.by_entry(values)
     _, doc = tomlio.from_python(text, values=values, rename=rename)
     return values, doc, notes
 
@@ -79,7 +80,7 @@ def run(root: Path, dry_run: bool = False) -> int:
         print(doc)
         return 0
     # 読み比べ: 新しい文書を設定として読んだ値が、前のファイルの値（名前は今のもの）と同じか
-    if _plain(tomlio.loads(doc)) != _plain(configmod.renamed(configmod.read_values(old))):
+    if _plain(tomlio.loads(doc)) != _plain(tomlio.by_entry(configmod.renamed(configmod.read_values(old)))):
         print(t('the converted settings differ from {path}; nothing was changed', path=old.name),
               file=sys.stderr)
         return 1

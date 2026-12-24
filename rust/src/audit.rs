@@ -713,7 +713,7 @@ pub(crate) fn session_info(values_dir: &Path) -> Vec<(String, Map<String, Value>
     out
 }
 
-fn unmatched_note(dep: &str, why: &str, lang: &str) -> String {
+pub(crate) fn unmatched_note(dep: &str, why: &str, lang: &str) -> String {
     if why == "no-input" {
         return tr_slots(
             "{dep}: no input of that name is declared (inputs in octavo.toml)",
@@ -1037,12 +1037,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
     });
 
     // -- placeholder values & bibliography
-    let accepted_map: HashMap<(String, String), String> = match cfg.values.get("bib_accepted") {
-        None | Some(Value::Null) => HashMap::new(),
-        // TOML has no keys of two parts, so whatever a table there holds accepts nothing
-        Some(Value::Object(_)) => HashMap::new(),
-        _ => return Err("non-empty bib_accepted"),
-    };
+    let accepted_map = bib::accepted_of(&cfg.values)?;
     let bib_file_str = cfg
         .values
         .get("bib_file")
@@ -1597,6 +1592,21 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             detail,
             lines: found.into_iter().map(|(doc, line)| format!("{doc}: {line}")).collect(),
             hint: tr("octavo translation <document> shows them section by section", lang).to_string(),
+        });
+    }
+
+    // -- locked text (shown only where something is locked)
+    if let Some(found) = crate::locks::collect(cfg, lang).map_err(|why| -> &'static str { why.leak() })? {
+        let text = |k: &str| found[k].as_str().unwrap_or_default().to_string();
+        let lines: Vec<String> =
+            found["lines"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect();
+        items.push(AuditItem {
+            ok: lines.is_empty(),
+            fatal: false,
+            label: text("label"),
+            detail: text("detail"),
+            lines,
+            hint: text("hint"),
         });
     }
 

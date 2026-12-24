@@ -17,6 +17,7 @@ use std::time::Duration;
 use regex::Regex;
 use serde_json::{Map, Value};
 
+use crate::argparse;
 #[cfg(any(all(not(target_os = "macos"), not(windows)), test))]
 use crate::analysis::R_SYSLIBS;
 use crate::analysis::{decode_text, run_with_timeout, which};
@@ -37,16 +38,8 @@ pub struct Args {
 
 /// Parse arguments after `doctor`. Anything beyond `--verbose`/`-v` and `--json` goes to Python.
 pub fn parse_args(args: &[String]) -> Option<Args> {
-    let mut verbose = false;
-    let mut json = false;
-    for a in args {
-        match a.as_str() {
-            "--verbose" | "-v" => verbose = true,
-            "--json" => json = true,
-            _ => return None,
-        }
-    }
-    Some(Args { verbose, json })
+    let a = argparse::of("doctor", args)?;
+    Some(Args { verbose: a.has("--verbose"), json: a.has("--json") })
 }
 
 // ---------------------------------------------------------------- constants & tables

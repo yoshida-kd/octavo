@@ -13,6 +13,7 @@
 import { fetchFonts } from './fonts';
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { BothLanguages } from './bothLanguages';
 import { Runs } from './runs';
 import { AnalysisUnit, fetchAnalysis, runAnalysisWithProgress } from './analysis';
 import { BibCache } from './bib';
@@ -22,6 +23,7 @@ import { HandoutManager } from './handouts';
 import { CardCache, CardHoverProvider } from './cards';
 import { askPriorwork, chooseCollection, choosePriorworkWorkspace, currentCollections, login, priorworkLink,
          priorworkRequest, priorworkResolve, tidyCollection, whenRequestSent } from './literature';
+import { Locks } from './locks';
 import { DocInfo, PreviewManager } from './preview';
 import { TableEditorProvider } from './tableEditor';
 import { PdfViewProvider, openPdfWhenReady } from './pdfView';
@@ -113,6 +115,8 @@ export function activate(context: vscode.ExtensionContext): void {
     registerQmdOutline(context);
     registerQmdEmbedded(context);
     context.subscriptions.push(new FolderCheck(context));
+    context.subscriptions.push(new BothLanguages(preview, (line) => output.appendLine(line)));
+    context.subscriptions.push(new Locks(context, (line) => output.appendLine(line)));
     const qmdPreview = new QmdPreview((line) => output.appendLine(line), () => analysisRunning);
     const handouts = new HandoutManager(preview, (line) => output.appendLine(line));
     const rPackages = new RPackageCheck((line) => output.appendLine(line));

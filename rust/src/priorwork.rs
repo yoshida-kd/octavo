@@ -15,30 +15,22 @@ use sha2::{Digest, Sha256};
 use crate::cli_json::{load_config, py_json_dumps, read_text_universal, slot_map, tr, tr_pairs, tr_slots};
 use crate::config::{self, Config};
 use crate::prepare::preprocess::{py_strip, py_truthy};
-use crate::pytext::{self, JsonError, Opt, chosen, flag, get_or, shown, str_of, text_of, valued};
+use crate::argparse;
+use crate::pytext::{self, JsonError, get_or, shown, str_of, text_of};
 use crate::{bib, i18n, sharedenv};
 
-const OPTS: &[Opt] = &[
-    valued(&["--config", "-c"]),
-    valued(&["--workspace"]),
-    chosen(&["--kind"], &["start", "use-surveys", "other"]),
-    valued(&["--manuscript"]),
-    valued(&["--text"]),
-    flag(&["--dry-run"]),
-    flag(&["--json"]),
-];
 const ACTIONS: &[&str] = &["list", "resolve", "link", "cards", "ask", "requests"];
 
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
-    let given = pytext::parse(&args[1..], OPTS, 2)?;
-    let action = given.positionals.first().map_or("list", String::as_str);
+    let given = argparse::given(args)?;
+    let action = given.positional.first().map_or("list", String::as_str);
     if !ACTIONS.contains(&action) {
         return Err(format!("action {action}"));
     }
-    let survey = given.positionals.get(1).map_or("", String::as_str);
+    let survey = given.positional.get(1).map_or("", String::as_str);
     let (as_json, dry) = (given.has("--json"), given.has("--dry-run"));
     let lang = i18n::language();
-    let cfg = load_config(given.config().as_deref(), None)?;
+    let cfg = load_config(given.config(), None)?;
     let rows = read(&cfg, lang)?;
     let code = match action {
         "list" => list(&cfg, &rows, as_json, lang),
@@ -48,7 +40,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
         }
         "ask" | "requests" => {
             let env = std::env::var("OCTAVO_PRIORWORK_WORKSPACE").ok();
-            let ws = given.get("--workspace").filter(|w| !w.is_empty()).map(str::to_string).or(env);
+            let ws = given.value("--workspace").filter(|w| !w.is_empty()).map(str::to_string).or(env);
             let ws = ws.filter(|w| !w.is_empty()).map(|w| pytext::path(&w));
             match ws.filter(|w| w.join(".priorwork").is_dir()) {
                 None => {
@@ -65,8 +57,8 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
                 }
                 Some(ws) if action == "requests" => requests(&cfg, &ws, as_json, lang)?,
                 Some(ws) => {
-                    let kind = given.get("--kind").unwrap_or("other");
-                    ask(&cfg, &ws, kind, given.get("--text"), given.get("--manuscript"), as_json, lang)?
+                    let kind = given.value("--kind").unwrap_or("other");
+                    ask(&cfg, &ws, kind, given.value("--text"), given.value("--manuscript"), as_json, lang)?
                 }
             }
         }
@@ -525,12 +517,14 @@ fn resolve(cfg: &Config, as_json: bool, dry: bool, lang: &str) -> Result<u8, Str
         }
     }
     if !dry {
+        let held = crate::locks::hold(cfg);
         for (p, new, _) in &changed {
             if let Err(e) = pytext::write_text(p, new) {
                 eprintln!("{}", pytext::os_error(&e, p));
                 return Ok(1);
             }
         }
+        held.release();
     }
     let total: usize = changed.iter().map(|(_, _, n)| n).sum();
     let left: Vec<String> = left.into_iter().collect();

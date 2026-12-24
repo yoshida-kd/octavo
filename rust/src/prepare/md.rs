@@ -1006,6 +1006,32 @@ pub fn slide_marks(md: &str, slides: bool, lang: &str, level: Option<usize>) -> 
 
 // ---------------------------------------------------------------- headings and page breaks
 
+static LOCK: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^[ \t]*<!--[ \t]*(?i:lock)(?:[ \t]+(?i:(section|document)))?[ \t]*(?::[ \t]*([A-Za-z0-9]*)[ \t]*)?-->[ \t]*$").unwrap()
+});
+
+/// A lock's mark (`locks.rs`), alone on its line: what it holds ("" for a paragraph), and its id.
+pub fn lock_mark(line: &str) -> Option<(&str, &str)> {
+    if !line.contains("<!--") {
+        return None;
+    }
+    let m = LOCK.captures(line)?;
+    Some((m.get(1).map_or("", |x| x.as_str()), m.get(2).map_or("", |x| x.as_str())))
+}
+
+pub fn is_lock(line: &str) -> bool {
+    lock_mark(line).is_some()
+}
+
+/// The text with a blank line for each lock's mark: a comment there would come between a figure and
+/// its note, or make a slide of its own.
+pub fn blank_locks(text: &str) -> std::borrow::Cow<'_, str> {
+    if !text.contains("<!--") || !text.split('\n').any(is_lock) {
+        return text.into();
+    }
+    text.split('\n').map(|l| if is_lock(l) { "" } else { l }).collect::<Vec<_>>().join("\n").into()
+}
+
 /// A blank line between an ATX heading and a line of only `-` / `=` right below it (pandoc would
 /// read that line as a setext underline). Code is not looked at.
 pub fn keep_atx_headings(md: &str) -> String {
@@ -1021,6 +1047,11 @@ pub fn keep_atx_headings(md: &str) -> String {
             };
             prev_heading = false;
         } else if fence.is_none() {
+            if is_lock(line) {
+                out.push(""); // see `blank_locks`
+                prev_heading = false;
+                continue;
+            }
             if prev_heading && SETEXT_UNDER.is_match(line) {
                 out.push("");
             }

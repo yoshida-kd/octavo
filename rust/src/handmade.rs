@@ -1171,15 +1171,6 @@ pub(crate) fn run_diagrams_for_build(
     }
 }
 
-/// Port of `cli.py::run_tables(cfg, quiet=True)` for `octavo build --json`.
-/// Returns `Err(stderr_text)` on failure.
-pub(crate) fn run_tables_for_build(cfg: &Config, lang: &str) -> Result<(), String> {
-    match run_tables(cfg, lang, None) {
-        Ok(_) => Ok(()),
-        Err(report) => Err(format_tables_failure(&report, lang)),
-    }
-}
-
 /// `== title ====`, as wide as the CLI's headings are.
 pub(crate) fn rule(title: &str) -> String {
     let head = format!("== {title} ");

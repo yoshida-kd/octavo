@@ -9,8 +9,9 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command as ProcessCommand, ExitCode};
 
+use crate::argparse;
 use crate::analysis::{R_FUNCTIONS_TAIL, R_REPOS, TempRScript, which};
-use crate::cli_json::{self, analysis_engines, analysis_units, tr, tr_pairs};
+use crate::cli_json::{analysis_engines, analysis_units, tr, tr_pairs};
 use crate::config;
 use crate::i18n;
 use crate::prepare::preprocess::py_strip;
@@ -83,19 +84,10 @@ pub enum Command {
 
 /// `env [--config PATH]` or `setup --r-editor`; anything else is Python's.
 pub fn parse_args(args: &[String]) -> Option<Command> {
-    match args.first()?.as_str() {
-        "env" => {
-            let rest = &args[1..];
-            let mut config = None;
-            let mut i = 0;
-            while i < rest.len() {
-                let (path, next) = cli_json::parse_config_flag(rest, i)?;
-                config = Some(path);
-                i = next;
-            }
-            Some(Command::Env { config })
-        }
-        "setup" if args.len() == 2 && args[1] == "--r-editor" => Some(Command::REditor),
+    let a = argparse::given(args).ok()?;
+    match a.command.as_str() {
+        "env" => Some(Command::Env { config: a.config().map(Path::to_path_buf) }),
+        "setup" if a.has("--r-editor") && a.only(&["--r-editor"]) => Some(Command::REditor),
         _ => None,
     }
 }

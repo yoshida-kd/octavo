@@ -20,6 +20,7 @@ const COMMANDS: &[(&str, Run)] = &[
     ("docs", smallcmds::docs),
     ("extract", extract::run),
     ("fmt", crate::rewrap::run),
+    ("lock", crate::locks::run),
     ("migrate", migrate::run),
     ("outline", crate::paragraphs::run),
     ("priorwork", crate::priorwork::run),

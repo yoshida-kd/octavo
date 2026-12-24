@@ -618,6 +618,18 @@ def slide_marks(md: str, slides: bool, lang: str = 'ja', level: int | None = Non
 SETEXT_UNDER = re.compile(r'^\s*(?:-+|=+)\s*$')
 
 
+# 確定した文章のロックの印（octavo lock。Rust の locks.rs）。1行に印だけ
+LOCK_LINE = re.compile(r'^[ \t]*<!--[ \t]*lock(?:[ \t]+(?:section|document))?[ \t]*'
+                       r'(?::[ \t]*[A-Za-z0-9]*[ \t]*)?-->[ \t]*$', re.I | re.A)
+
+
+def blank_locks(text: str) -> str:
+    """ロックの印の行を空行に（印が残ると、図と注が離れたり、空のスライドができたりする）。"""
+    if '<!--' not in text:
+        return text
+    return '\n'.join('' if LOCK_LINE.match(ln) else ln for ln in text.split('\n'))
+
+
 def keep_atx_headings(md: str) -> str:
     """`#` の見出しのすぐ下が `-` や `=` だけの行なら、あいだに空行を入れる。
 
@@ -633,6 +645,10 @@ def keep_atx_headings(md: str) -> str:
             fence = None if fence == f.group(1) else (fence or f.group(1))
             prev_heading = False
         elif not fence:
+            if LOCK_LINE.match(line):
+                out.append('')                       # blank_locks と同じ
+                prev_heading = False
+                continue
             if prev_heading and SETEXT_UNDER.match(line):
                 out.append('')
             prev_heading = bool(re.match(r'#{1,6}[ \t]', line))

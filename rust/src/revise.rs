@@ -14,8 +14,10 @@ use serde_json::{Map, Value, json};
 
 use crate::build::tag_for;
 use crate::cli_json::{hex_sha256, read_text_universal, tr};
-use crate::cmdkit::{Args, Said, Takes, chars, document, from_here, refuse, say};
+use crate::argparse::{self, Given};
+use crate::cmdkit::{Said, chars, document, from_here, refuse, say};
 use crate::config::{Config, Document};
+use crate::locks;
 use crate::paragraphs;
 use crate::prepare::md;
 use crate::prepare::preprocess::{is_py_ws, py_strip};
@@ -83,6 +85,8 @@ struct Unit {
     /// The paragraph's fingerprint.
     fp: String,
     lines: Vec<(usize, String)>,
+    /// In locked text (`octavo lock`): nothing is to be proposed for it.
+    locked: bool,
     /// The masked sentences and the line each begins on.
     sentences: Vec<(usize, String)>,
 }
@@ -132,6 +136,7 @@ fn units(cfg: &Config, doc: &Document, known: &[String]) -> Res<Vec<Unit>> {
         }
         let text = read_text_universal(&src)?;
         let all: Vec<&str> = text.split('\n').collect();
+        let locked = locks::locked_lines(&text);
         let mut sections: HashMap<Option<usize>, Option<String>> = HashMap::new();
         for p in paragraphs::parse(&text) {
             let (Some(line), Some(end)) = (p.body_line, p.body_end) else {
@@ -156,6 +161,7 @@ fn units(cfg: &Config, doc: &Document, known: &[String]) -> Res<Vec<Unit>> {
                 kind: p.kind,
                 claim: p.claim,
                 fp: sha(&bare.join("\n"), 16),
+                locked: locked.contains(&line),
                 sentences: sentences(&lines),
                 lines,
             };
@@ -719,6 +725,10 @@ fn collect(cfg: &Config, doc: Document, lang: &str) -> Res<Got> {
     found.extend(abbreviations(&us, lang)?);
     found.extend(term_variants(&us, &read_terms(&cfg.root, doc_lang)?, lang)?);
     found.extend(others(cfg, &doc, &us, &sel, lang)?);
+    for (_, src, _) in cfg.sources().into_iter().filter(|s| s.0 == doc.name) {
+        let (file, locked) = (cfg.rel(&src), locks::locked_lines(&read_text_universal(&src)?));
+        found.retain(|f| f.file != file || !locked.contains(&f.line));
+    }
     let rank = |f: &Finding| CHECKS.iter().position(|c| *c == f.check);
     found.sort_by(|a, b| {
         (&a.file, a.line, rank(a), &a.rule).cmp(&(&b.file, b.line, rank(b), &b.rule))
@@ -895,7 +905,7 @@ fn revise_rules<'a>(got: &'a Got, us: &[&Unit], found: &[&Finding]) -> Vec<&'a I
 fn passes(got: &Got, range: &Range<'_>, every: bool, lang: &str) -> Vec<Pass> {
     let us: Vec<&Unit> = got.units.iter().filter(|u| range.unit(u)).collect();
     let fs: Vec<&Finding> = got.findings.iter().filter(|f| range.finding(f)).collect();
-    let todo: Vec<&Unit> = us.iter().copied().filter(|u| every || got.changed.contains(&u.fp)).collect();
+    let todo: Vec<&Unit> = us.iter().copied().filter(|u| !u.locked && (every || got.changed.contains(&u.fp))).collect();
     let rules = revise_rules(got, &us, &fs);
     let mut groups: Vec<(&'static str, Vec<&Item>)> = Vec::new();
     for scope in ["text", "section", "document"] {
@@ -1018,8 +1028,9 @@ fn pass_text(
             let (kind, claim) = (some(&u.kind), some(&u.claim));
             let body: Vec<&str> = u.lines.iter().map(|(_, x)| x.as_str()).collect();
             out.push(format!(
-                "- {}: {}{}{}",
+                "- {}: {}{}{}{}",
                 u.line,
+                if u.locked { format!("({}) ", tr("locked: propose nothing for it", lang)) } else { String::new() },
                 if kind.is_empty() { String::new() } else { format!("[{kind}] ") },
                 if claim.is_empty() { String::new() } else { format!("{claim} — ") },
                 paragraphs::first_sentence(&body.join("\n"))
@@ -1032,6 +1043,9 @@ fn pass_text(
             if last != Some((&u.file, u.heading_line)) {
                 last = Some((&u.file, u.heading_line));
                 out.push(format!("## {}  ({}:{})\n", some(&u.heading), u.file, u.heading_line.unwrap_or(1)));
+            }
+            if u.locked {
+                out.push(format!("<!-- {} -->", tr("locked: propose nothing for it", lang)));
             }
             let (kind, claim) = (some(&u.kind), some(&u.claim));
             if !kind.is_empty() || !claim.is_empty() {
@@ -1139,26 +1153,13 @@ pub(crate) fn stats(cfg: &Config, only: Option<&str>, lang: &str) -> Res<Result<
 /// `octavo revise DOC [--file F] [--section S] [--lines A-B] [--all] [--print [--pass N]] [--fine KEY …]
 /// [--verdict RULE LINE fixed|fine [--note TEXT]] [--no-record] [--json]`.
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
-    let options = [
-        ("--file", Takes::One),
-        ("--section", Takes::One),
-        ("--lines", Takes::One),
-        ("--all", Takes::Nothing),
-        ("--print", Takes::Nothing),
-        ("--pass", Takes::One),
-        ("--fine", Takes::Rest { least: 1 }),
-        ("--verdict", Takes::Exactly(3)),
-        ("--note", Takes::One),
-        ("--no-record", Takes::Nothing),
-        ("--json", Takes::Nothing),
-    ];
-    let args = Args::parse(&args[1..], &options).ok_or("arguments this octavo does not read")?;
-    let [name] = args.rest.as_slice() else {
+    let args = argparse::given(args)?;
+    let [name] = args.positional.as_slice() else {
         return Err("arguments this octavo does not read".to_string());
     };
     let pass = args.number("--pass")?;
     let lang = crate::i18n::language();
-    let cfg = args.config()?;
+    let cfg = args.load_config()?;
     let doc = match document(&cfg, name, lang) {
         Ok(d) => d,
         Err(message) => return Ok(refuse(message, 2)),
@@ -1216,7 +1217,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
     Ok(said.done(code))
 }
 
-fn decide(got: &mut Got, args: &Args, file: Option<&str>, lang: &str) -> Result<ExitCode, String> {
+fn decide(got: &mut Got, args: &Given, file: Option<&str>, lang: &str) -> Result<ExitCode, String> {
     let fine = args.many("--fine").unwrap_or(&[]);
     let verdict = args.many("--verdict").unwrap_or(&[]);
     // before anything is written

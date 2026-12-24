@@ -11,7 +11,8 @@ use serde_json::{Value, json};
 
 use crate::build::templates;
 use crate::cli_json::{read_text_universal, tr};
-use crate::cmdkit::{Args, Said, Takes, document, from_here, git, pad, path_text, refuse, say, text_of};
+use crate::argparse::{self, Given};
+use crate::cmdkit::{Said, document, from_here, git, pad, path_text, refuse, say, text_of};
 use crate::build::tag_for;
 use crate::config::{self, Config, Document};
 use crate::paragraphs;
@@ -20,28 +21,9 @@ use crate::pydiff::{self, Tag};
 use crate::revise;
 use crate::writing::{self, PackFile, Res, Selection, Wanted};
 
-const OPTIONS: [(&str, Takes); 16] = [
-    ("--for", Takes::One),
-    ("--file", Takes::One),
-    ("--line", Takes::One),
-    ("--section", Takes::One),
-    ("--all", Takes::Nothing),
-    ("--section-only", Takes::Nothing),
-    ("--flags", Takes::Nothing),
-    ("--kind", Takes::OneMore),
-    ("--print", Takes::Nothing),
-    ("--check", Takes::Nothing),
-    ("--pack-dir", Takes::OneMore),
-    ("--stats", Takes::Nothing),
-    ("--harvest", Takes::One),
-    ("--docx", Takes::One),
-    ("--json", Takes::Nothing),
-    ("--config", Takes::One),
-];
-
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
-    let args = Args::parse(&args[1..], &OPTIONS).ok_or("arguments this octavo does not read")?;
-    if !args.rest.is_empty() || (args.has("--section") && args.one("--section").is_none()) {
+    let args = argparse::given(args)?;
+    if !args.positional.is_empty() || (args.has("--section") && args.one("--section").is_none()) {
         return Err("arguments this octavo does not read".to_string());
     }
     let line = args.number("--line")?.filter(|n| *n > 0);
@@ -53,7 +35,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
         }
         return Ok(refuse(tr("--pack-dir goes with --check", lang), 2));
     }
-    let cfg = args.config()?;
+    let cfg = args.load_config()?;
     if args.has("--check") {
         return check(Some(&cfg), None, as_json, lang);
     }
@@ -173,7 +155,7 @@ fn for_manuscript(
     doc: &Document,
     file: Option<PathBuf>,
     line: Option<usize>,
-    args: &Args,
+    args: &Given,
     lang: &str,
 ) -> Result<ExitCode, String> {
     static BETWEEN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[,;\s]+").unwrap());

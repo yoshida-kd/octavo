@@ -557,7 +557,10 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
             if (!r) {
                 return [{ kind: 'message', label: vscode.l10n.t('Could not read the sections (see the output).') }];
             }
-            const rows: Node[] = r.sections.map((s): Node => ({ kind: 'tsec', other: node.other, s }));
+            const rows: Node[] = [{ kind: 'action', label: vscode.l10n.t('Edit Side by Side'), icon: 'split-horizontal',
+                                    command: 'octavo.bothLanguages', args: [{ doc: { name: node.other } }],
+                                    tooltip: vscode.l10n.t('The two manuscripts and the PDF in three columns; the other one follows the cursor') }];
+            rows.push(...r.sections.map((s): Node => ({ kind: 'tsec', other: node.other, s })));
             rows.push({ kind: 'action', label: vscode.l10n.t('Record Every Section as Matched'), icon: 'check-all',
                         command: 'octavo.translationMark', args: [{ other: node.other }],
                         tooltip: vscode.l10n.t('After the two agree; a section changed later shows again') });

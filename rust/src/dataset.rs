@@ -19,7 +19,7 @@ use crate::cli_json::{
     analysis_units, hex_sha256, load_config, py_json_dumps_ascii, py_json_dumps_indent, read_text_universal, slot_map,
     tr, tr_pairs, tr_slots,
 };
-use crate::cliargs;
+use crate::argparse;
 use crate::config::{Config, py_resolve};
 use crate::i18n;
 use crate::inputs::{self, Input};
@@ -550,12 +550,9 @@ fn status(cfg: &Config, lang: &str) -> Result<ExitCode, String> {
     Ok(ExitCode::from(1))
 }
 
-const SPEC: cliargs::Spec =
-    cliargs::Spec { flags: &["--json"], values: &[cliargs::CONFIG], optional: &[], positional: (0, usize::MAX) };
-
 /// `octavo data [status|hash|track|inputs]`.
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
-    let a = cliargs::parse(&args[1..], &SPEC)?;
+    let a = argparse::given(args)?;
     let action = a.positional.first().map_or("status", String::as_str);
     if !matches!(action, "status" | "hash" | "track" | "inputs") {
         return Err(format!("no such action: {action}"));
@@ -564,7 +561,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
     let cfg = load_config(a.config(), None)?;
     let lang = i18n::language();
     match action {
-        "inputs" => inputs::run(&cfg, files.first().map(String::as_str), a.flag("--json"), lang),
+        "inputs" => inputs::run(&cfg, files.first().map(String::as_str), a.has("--json"), lang),
         "track" => track(&cfg, files, lang),
         "hash" => {
             let (n, p) = write(&cfg)?;

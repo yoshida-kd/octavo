@@ -14,7 +14,7 @@ use regex::Regex;
 use serde_json::{Map, Value, json};
 
 use crate::build::poster;
-use crate::clargs::{self, Spec};
+use crate::argparse;
 use crate::cli_json::{self, KNOBS, Knob, read_text_universal, tr, tr_pairs};
 use crate::config::{self, Config, Document};
 use crate::i18n;
@@ -22,8 +22,6 @@ use crate::prepare::md;
 use crate::prepare::preprocess::{is_py_ws, py_str, py_strip};
 use crate::prepare::values::py_float_str;
 use crate::scaffold::py_repr_str;
-
-const SPEC: Spec = Spec { flags: &[("json", ' ')], values: &[("config", 'c'), ("doc", ' ')], many: false };
 
 /// Why an edit did not happen: a message for the reader, or something only Python can settle.
 enum Stop {
@@ -543,14 +541,14 @@ fn set_doc_value(cfg: &Config, doc: &Document, key: &str, raw: Option<&str>, lan
 
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
     let lang = i18n::language();
-    let a = clargs::parse(args, &SPEC)?;
+    let a = argparse::given(args)?.filled()?;
     let pos: Vec<&str> = a.positional.iter().map(String::as_str).collect();
     let action = pos.first().copied().unwrap_or("show");
     if !matches!(action, "show" | "set" | "unset") || pos.len() > 3 {
         return Err("arguments the command does not take".into());
     }
     let cfg = cli_json::load_config(a.config(), None)?;
-    let doc = match a.value("doc").map(|name| document(&cfg, name, lang)).transpose() {
+    let doc = match a.value("--doc").map(|name| document(&cfg, name, lang)).transpose() {
         Ok(doc) => doc,
         Err(why) => {
             eprintln!("{why}");
@@ -558,7 +556,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
         }
     };
     if action == "show" {
-        return show(&cfg, doc.as_ref(), a.has("json"), lang);
+        return show(&cfg, doc.as_ref(), a.has("--json"), lang);
     }
     let path = doc.as_ref().map(|d| d.src.clone()).or(cfg.source.clone()).ok_or("no settings file")?;
     let key = pos.get(1).copied().unwrap_or("");
@@ -572,7 +570,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
         None => set_value(&cfg, &path, key, raw, lang),
     };
     match done {
-        Ok(value) if a.has("json") => {
+        Ok(value) if a.has("--json") => {
             println!("{}", cli_json::py_json_dumps(&json!({"ok": true, "key": key, "value": value})));
         }
         Ok(value) => println!(
@@ -585,7 +583,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
         ),
         Err(Stop::Python(why)) => return Err(why),
         Err(Stop::Say(why)) => {
-            if a.has("json") {
+            if a.has("--json") {
                 println!("{}", cli_json::py_json_dumps(&json!({"ok": false, "error": why})));
             } else {
                 eprintln!("{why}");
