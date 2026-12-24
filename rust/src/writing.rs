@@ -16,7 +16,7 @@ use regex::Regex;
 use serde_json::{Map, Value, json};
 
 use crate::build::templates;
-use crate::cli_json::{read_text_universal, slot_map, tr, tr_slots};
+use crate::cli_json::{read_text_universal, slot_map, tr, tr_pairs, tr_slots};
 use crate::cmdkit::{chars, git, path_text, py_path, say, stem, text_of};
 use crate::config::{self, Config, Document};
 use crate::paragraphs::{self, EntryFields};
@@ -1954,7 +1954,10 @@ fn compiled(src: &str) -> Res<Result<PyRe, String>> {
     match PyRe::new(src, false) {
         Ok(re) => Ok(Ok(re)),
         Err(PyReError::Invalid(why)) => Ok(Err(why)),
-        Err(PyReError::Unsure(why)) => Err(format!("{why}: {src}")),
+        // what Python might still make of it is not worth the whole command: the other rules go on
+        Err(PyReError::Unsure(why)) => {
+            Ok(Err(tr_pairs("Octavo does not read it: {why}", crate::i18n::language(), &[("why", why)])))
+        }
     }
 }
 

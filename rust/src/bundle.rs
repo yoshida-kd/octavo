@@ -17,6 +17,8 @@ use fancy_regex::{Captures, Regex};
 use serde_json::{Map, Value};
 
 use crate::audit::{fmt_commas, self_citations};
+use crate::build::command::unknown_target;
+use crate::build::pandoc_out::code_of;
 use crate::build::{file_stem, strip_typst_line_comments, splits_appendix};
 use crate::cli_json::{
     load_config, py_json_dumps_indent, py_stem, read_text_universal, slot_map, tr, tr_pairs, tr_slots,
@@ -28,6 +30,7 @@ use crate::dataset::{walk_files, write_text};
 use crate::i18n;
 use crate::prepare::preprocess::{py_str, py_strip, py_truthy};
 use crate::replication;
+use crate::watch;
 use crate::zipfile;
 
 /// Why a bundle is not made: said to the reader (exit 1), or left to the Python CLI.
@@ -141,6 +144,32 @@ fn flatten(text: &str) -> Result<(String, Vec<String>), Stop> {
     Ok((out.join("\n"), refs))
 }
 
+/// The same for LaTeX (`LatexBackend.flatten_assets`). The definitions of commands (`#1`) and what is
+/// read only if it is there (`\\IfFileExists`) are not followed either.
+fn flatten_latex(text: &str) -> (String, Vec<String>) {
+    static GRAPHICS: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?P<head>\\includegraphics(?:\[[^\]]*\])?)\{(?P<path>[^{}#]+)\}").unwrap());
+    static KEYED: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?P<head>\\(?:inputtable|input|include))\{(?P<path>[^{}#]+)\}").unwrap());
+    let mut refs = Vec::new();
+    let mut out = Vec::new();
+    for line in text.split('\n') {
+        let mut code = code_of(line).to_string();
+        let comment = &line[code.len()..];
+        if !code.contains('#') && !code.contains("\\IfFileExists") {
+            for (re, ext) in [(&*GRAPHICS, ""), (&*KEYED, ".tex")] {
+                let flat = re.replace_all(&code, |m: &Captures| {
+                    refs.push(format!("{}{ext}", &m["path"]));
+                    format!("{}{{{}}}", &m["head"], name_of(&py_path(&m["path"])))
+                });
+                code = flat.into_owned();
+            }
+        }
+        out.push(code + comment);
+    }
+    (out.join("\n"), refs)
+}
+
 /// The document's output and the files it refers to, side by side in `dest`.
 fn collect(cfg: &Config, backend: &BackendAttrs, dest: &Path, doc: &Document, lang: &str) -> Result<Package, Stop> {
     let mut res = Package::new();
@@ -156,9 +185,6 @@ fn collect(cfg: &Config, backend: &BackendAttrs, dest: &Path, doc: &Document, la
     // a document whole in itself lies beside the others', one with a main.* has the folder to itself
     let whole = backend.always_standalone || doc.profile != "paper";
     let one = format!("{}{}", file_stem(backend, &doc.name, None), backend.ext);
-    if one.contains(['*', '?', '[']) {
-        return Err("a document name with * ? [".into());
-    }
     let mut texts: Vec<PathBuf> = fs::read_dir(&out_dir)?
         .filter_map(Result::ok)
         .map(|e| e.path())
@@ -183,7 +209,11 @@ fn collect(cfg: &Config, backend: &BackendAttrs, dest: &Path, doc: &Document, la
         // the texts first: one referring to another must not put the original over the flattened copy
         for src in &texts {
             let text = read_text_universal(src)?;
-            let (flat, refs) = flatten(&text)?;
+            let (flat, refs) = match target {
+                "latex" => flatten_latex(&text),
+                "beamer" => (text.clone(), Vec::new()),
+                _ => flatten(&text)?,
+            };
             let copy = dest.join(name_of(src));
             write_text(&copy, &flat)?;
             res.files.push(copy);
@@ -230,6 +260,11 @@ fn collect(cfg: &Config, backend: &BackendAttrs, dest: &Path, doc: &Document, la
 /// Whether the layout really switches on `anonymous` (a comment about it does not count).
 fn uses_guard(backend: &BackendAttrs, text: &str) -> bool {
     static GUARD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"#if\s+anonymous\b").unwrap());
+    static TEX_GUARD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?<!\\newif)\\ifanonymous").unwrap());
+    if backend.name == "latex" {
+        let code: Vec<&str> = text.split('\n').map(code_of).collect();
+        return TEX_GUARD.is_match(&code.join("\n")).unwrap_or(false);
+    }
     if backend.anonymous_guard.is_empty() {
         return false;
     }
@@ -245,7 +280,7 @@ fn check_anonymous(cfg: &Config, backend: &BackendAttrs, dest: &Path, res: &mut 
         None => Vec::new(),
         Some(Value::Array(a)) => a.iter().map(py_str).collect(),
         Some(Value::String(s)) => vec![s.clone()],
-        Some(_) => return Err("meta.author".into()),
+        Some(other) => vec![py_str(other)],
     };
     needles.extend(meta.and_then(|m| m.get("institute")).filter(|i| py_truthy(i)).map(py_str));
     needles.retain(|n| !py_strip(n).is_empty());
@@ -391,9 +426,6 @@ fn make(cfg: &Config, a: &Given, target: &'static str, lang: &str) -> Result<Exi
     let document = a.positional.first().map(String::as_str);
     let doc = if as_replication { None } else { Some(pick_paper(cfg, document, lang)?) };
     let backend = backend_attrs(target).ok_or("an output this octavo does not know")?;
-    if doc.is_some() && !(backend.binary || target.starts_with("typst")) {
-        return Err("a LaTeX output".into());
-    }
     let as_dir = a.has("--dir");
     let default = doc.as_ref().map_or("replication".to_string(), |d| format!("submission-{}", d.name));
     let name = match a.value("--out").filter(|o| !o.is_empty()) {
@@ -496,7 +528,19 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
     }
     let target = match a.value("--to").filter(|t| !t.is_empty()) {
         None => "typst",
-        Some(to) => config::backend_of(to).ok_or("--to with several formats, or an unknown one")?,
+        Some(to) => {
+            if let Some(why) = unknown_target(to, i18n::language()) {
+                eprintln!("{why}");
+                return Ok(ExitCode::from(1));
+            }
+            match watch::targets(to)?[..] {
+                [one] => one,
+                _ => {
+                    eprintln!("{}", tr("bundle packs one format at a time (--to typst, say)", i18n::language()));
+                    return Ok(ExitCode::from(1));
+                }
+            }
+        }
     };
     let cfg = load_config(a.config(), None)?;
     match make(&cfg, &a, target, i18n::language()) {

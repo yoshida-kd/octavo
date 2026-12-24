@@ -3,8 +3,8 @@
 //!
 //! The pattern is parsed, not passed on: `\w`, `\s` and `\b` cover other characters in Rust, `\Z` and
 //! `{,3}` are written differently, and what Python refuses (a look-behind of varying width, `\p`) must be
-//! refused in Python's words. What this module is not sure to read the same is `Unsure`; the caller then
-//! leaves the whole command to Python.
+//! refused in Python's words. What this module is not sure to read the same is `Unsure`: the
+//! rule is left out, with a warning.
 
 use std::fmt::Write as _;
 use std::sync::{LazyLock, OnceLock};

@@ -140,6 +140,18 @@ class TypstBackend(Backend):
         show = f'octavo-appendix.with({", ".join(opts)})' if opts else 'octavo-appendix'
         return '\n```{=typst}\n' + brk + f'#show: {show}\n```\n'
 
+    def fmt_appendix_section(self, key: str, title: str, ctx: Ctx) -> str:
+        # 付録の章は新しいページから（回の区切りは付録にはない）。目印は octavo extract が読む。体裁の
+        # ファイルでなくここに書くのは、講義が handout.typ の写しを持っていても効くように
+        if not ctx.is_handout or not ctx.cfg['pagebreak']:
+            return ''
+        mark = ''
+        if key:
+            mark = ('#context { let pn = here().page-numbering(); [#metadata((key: ' + typst_string(key)
+                    + ', title: ' + typst_string(title) + ', page: here().page(), shown: if pn == none { none } '
+                    'else { numbering(pn, ..counter(page).get()) })) <octavo-appendix-section>] }\n')
+        return '\n```{=typst}\n#pagebreak(weak: true)\n' + mark + '```\n'
+
     def fmt_theorem(self, env, item, title: str, body: str, ctx: Ctx) -> str:
         """`#octavo-theorem(…)[` 本文（Markdown のまま） `] <ラベル>`。"""
         args = [f'"{env.counter or env.name}"', f'[{_content_escape(env.word)}]',

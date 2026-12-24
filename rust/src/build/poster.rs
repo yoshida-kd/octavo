@@ -9,6 +9,7 @@ use regex::Regex;
 use serde_json::{Map, Value, json};
 
 use crate::build::{BuildRefused, relpath, tr_text};
+use crate::config;
 use crate::prepare::crossref::attr_value;
 use crate::prepare::deck::font_expr;
 use crate::prepare::md;
@@ -401,7 +402,7 @@ pub(crate) fn logo_paths(
         None => Vec::new(),
         Some(Value::String(s)) => vec![s.clone()],
         Some(Value::Array(a)) => a.iter().map(py_str).collect(),
-        Some(_) => return Err(BuildRefused("invalid poster logo metadata")),
+        Some(other) => vec![py_str(other)],
     };
     if drop.contains("logo") {
         return Ok(Vec::new());
@@ -420,7 +421,10 @@ pub(crate) fn qr_svg(
     let Some(url) = meta.get("qr").filter(|v| py_truthy(v)) else {
         return Ok(None);
     };
-    let svg = qr::svg(&py_str(url), 4).map_err(|_| BuildRefused("QR text exceeds capacity"))?;
+    let svg = qr::svg(&py_str(url), 4).map_err(|_| {
+        config::refuse(tr_text("the address or text of qr: is too long for a QR code", &[]));
+        BuildRefused("QR text exceeds capacity")
+    })?;
     Ok(Some((format!("{doc_name}-qr.svg"), svg)))
 }
 

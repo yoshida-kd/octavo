@@ -1,5 +1,5 @@
 //! `octavo extract`: a lecture handout cut into one PDF per session, by pages, so that page numbers and the
-//! numbers of figures stay those of the whole. Ported from `octavo/extract.py` and
+//! numbers of figures stay those of the whole; the sections of the appendix too. Ported from `octavo/extract.py` and
 //! `octavo/cli.py::cmd_extract`. The whole is laid out once (`typeset.rs`); the marks of the sessions are
 //! read from it and every cut taken from it.
 
@@ -60,9 +60,6 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
         return Err("arguments the command does not take".into());
     };
     let quiet = a.has("--json");
-    if a.value("--pages").is_some_and(|p| p.chars().any(|c| c.is_numeric() && !c.is_ascii()) || p.len() > 200) {
-        return Err("page numbers written in an unusual way".into());
-    }
     let cfg = cli_json::load_config(a.config(), None)?;
     let doc = match confedit::document(&cfg, name, lang) {
         Ok(doc) => doc,
@@ -71,18 +68,19 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
             return Ok(ExitCode::from(1));
         }
     };
-    if doc.part.is_some() {
-        return Err("one session of a lecture".into());
-    }
     cfg.for_document(&doc).map_err(|_| "config::for_document refused")?;
     let fonts = Arc::new(typeset::fonts());
     if !handmade::run_and_say(&cfg, &fonts, quiet, lang) {
         return Ok(ExitCode::from(1));
     }
-    let sessions: Vec<String> = a
+    let (doc, own) = whole(&cfg, doc);
+    let mut sessions: Vec<String> = a
         .value("--session")
         .map(|s| s.split(',').map(|k| py_strip(k).to_string()).filter(|k| !k.is_empty()).collect())
         .unwrap_or_default();
+    if let Some(key) = own {
+        sessions = vec![key];
+    }
     let mut state = PreviewState::new(fonts);
     let opts = Opts { sessions, pages: a.value("--pages"), cover: a.has("--cover"), offline: a.has("--offline"), lang };
     let made = match cut(&cfg, &doc, &mut state, &opts) {
@@ -118,6 +116,15 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
     Ok(ExitCode::SUCCESS)
 }
 
+/// The lecture a session's name (`lecture-w1`) belongs to, and the session's key.
+fn whole(cfg: &Config, doc: Document) -> (Document, Option<String>) {
+    let lecture = doc.part.as_ref().and_then(|key| doc.name.strip_suffix(&format!("-{key}")));
+    match lecture.and_then(|name| cfg.documents.iter().find(|d| d.name == name)) {
+        Some(d) => (d.clone(), doc.part),
+        None => (doc, None),
+    }
+}
+
 /// Every session of `doc`, for `build --sessions`: the report, or what went wrong. `Err`: Python's.
 pub(crate) fn cut_all(
     cfg: &Config,
@@ -126,8 +133,9 @@ pub(crate) fn cut_all(
     offline: bool,
     lang: &'static str,
 ) -> Result<Result<Vec<String>, String>, String> {
-    let opts = Opts { sessions: Vec::new(), pages: None, cover: false, offline, lang };
-    match cut(cfg, doc, &mut PreviewState::new(fonts.clone()), &opts) {
+    let (doc, own) = whole(cfg, doc.clone());
+    let opts = Opts { sessions: own.into_iter().collect(), pages: None, cover: false, offline, lang };
+    match cut(cfg, &doc, &mut PreviewState::new(fonts.clone()), &opts) {
         Ok(made) => Ok(Ok(made.report)),
         Err(Stop::Say(why)) => Ok(Err(why)),
         Err(Stop::Python(why)) => Err(why),
@@ -181,7 +189,7 @@ fn cut(cfg: &Config, doc: &Document, state: &mut PreviewState, o: &Opts) -> Resu
         })
     };
     // the marks come with the layout of the whole, and every cut is taken from it
-    let marks = ["octavo-session", "octavo-body", "octavo-end", "octavo-appendix-page"];
+    let marks = ["octavo-session", "octavo-body", "octavo-end", "octavo-appendix-page", "octavo-appendix-section"];
     let whole = request(Some(resolve(&pdf)?), &marks, Vec::new())?;
     let ans = typeset::compile_in(&mut state.docs, &whole, &state.fonts);
     if !ans.ok {
@@ -203,9 +211,16 @@ fn cut(cfg: &Config, doc: &Document, state: &mut PreviewState, o: &Opts) -> Resu
     report.push(format!("{} {}", build::tag("pages"), cfg.rel(&table_path)));
 
     let sessions = table["sessions"].as_array().cloned().unwrap_or_default();
+    // the sessions and the sections of the appendix; of two with one key, the first
+    let mut cuttable: Vec<Value> = Vec::new();
+    for s in sessions.iter().chain(table["appendix"].as_array().into_iter().flatten()) {
+        if !cuttable.iter().any(|c| c["key"] == s["key"]) {
+            cuttable.push(s.clone());
+        }
+    }
     let body = table["body"].as_i64().unwrap_or(1);
     let pages_of = |s: &Value| (s["first"].as_i64().unwrap_or(1), s["last"].as_i64().unwrap_or(1));
-    let by_key: HashMap<&str, &Value> = sessions.iter().filter_map(|s| Some((s["key"].as_str()?, s))).collect();
+    let by_key: HashMap<&str, &Value> = cuttable.iter().filter_map(|s| Some((s["key"].as_str()?, s))).collect();
     let src = cfg.rel(&doc.src);
     let jobs: Vec<(String, Ranges)> = if let Some(pages) = o.pages {
         let ranges = parse_pages(pages)
@@ -217,12 +232,7 @@ fn cut(cfg: &Config, doc: &Document, state: &mut PreviewState, o: &Opts) -> Resu
         let unknown: Vec<&str> =
             o.sessions.iter().map(String::as_str).filter(|k| !by_key.contains_key(k)).collect();
         if !unknown.is_empty() {
-            let mut known: Vec<&str> = Vec::new();
-            for k in sessions.iter().filter_map(|s| s["key"].as_str()) {
-                if !known.contains(&k) {
-                    known.push(k);
-                }
-            }
+            let known: Vec<&str> = cuttable.iter().filter_map(|s| s["key"].as_str()).collect();
             let known = if known.is_empty() { tr("(none)", lang).to_string() } else { known.join(", ") };
             return Err(say(
                 "no session {names} in {file} (sessions: {known})",
@@ -237,7 +247,7 @@ fn cut(cfg: &Config, doc: &Document, state: &mut PreviewState, o: &Opts) -> Resu
                 &[("file", &src)],
             ));
         }
-        sessions.iter().map(|s| (s["key"].as_str().unwrap_or("").to_string(), vec![pages_of(s)])).collect()
+        cuttable.iter().map(|s| (s["key"].as_str().unwrap_or("").to_string(), vec![pages_of(s)])).collect()
     };
 
     let out_dir = cfg.values["out_dirs"]["typst"].as_str().map(Path::new).and_then(Path::parent);
@@ -329,5 +339,24 @@ fn page_table(marks: &Marks, skip: &[String]) -> Option<Value> {
             })
         })
         .collect();
-    Some(json!({"body": body, "last": last, "sessions": rows}))
+    let mut table = json!({"body": body, "last": last, "sessions": rows});
+    let parts = of("octavo-appendix-section");
+    if !parts.is_empty() {
+        let whole = page(of("octavo-end").last()?);
+        let rows = parts.iter().enumerate().map(|(i, m)| {
+            let end = parts.get(i + 1).map_or(whole, |n| page(n) - 1).max(page(m));
+            // printed as A-1: the number at the end goes on
+            let printed = m["shown"].as_str().and_then(|s| {
+                let head = s.trim_end_matches(|c: char| c.is_ascii_digit());
+                let n: i64 = s[head.len()..].parse().ok()?;
+                Some(format!("{head}{}", n + end - page(m)))
+            });
+            json!({
+                "key": m["key"], "title": m["title"], "first": page(m), "last": end, "shown_first": m["shown"],
+                "shown_last": printed,
+            })
+        });
+        table["appendix"] = rows.collect();
+    }
+    Some(table)
 }

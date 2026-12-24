@@ -1,10 +1,9 @@
 //! Port of Octavo's settings reading (`octavo/config.py::load`).
 //!
-//! Handles clean `octavo.toml` (and `*.toml`) loads only. Whenever Python would print a warning,
-//! exit with an error, or require unported validation (such as `octavo.config.py`, custom
-//! `japanese_citation_forms`, custom `poster_*` layout settings, or invalid `inputs`), this module
-//! refuses (`{"refused": true}`) so Python handles the load instead.
+//! What is wrong with the settings is said here, in Python's words (`refuse`, `take_said`). Only an old
+//! `octavo.config.py` that is more than plain values is refused without a word, for Python to read.
 
+use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::env;
 use std::ffi::OsString;
@@ -17,17 +16,18 @@ use regex::Regex;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
+use crate::confedit::py_repr;
 use crate::prepare::md as mdlib;
 
 #[cfg(test)]
 mod cases;
 
-/// Marker returned when the Rust port declines to load a config and hands it back to Python.
+/// The settings cannot be used. The reason, where there is one to tell, is kept by `refuse`; without
+/// one the command is handed to Python.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Refused;
 
 const OLD_CONFIG_FILE: &str = "octavo.config.py";
-const DEFAULT_JA_FORMS: &[&str] = &["standard", "fullwidth", "period"];
 const DICT_MERGE_KEYS: &[&str] = &["out_dirs", "figure_ext", "meta", "theorem_envs"];
 const LIST_VALIDATE_KEYS: &[&str] = &[
     "analysis",
@@ -413,7 +413,8 @@ fn normalize_newlines(s: String) -> String {
 fn read_text_opt(path: &Path) -> Result<Option<String>, Refused> {
     match fs::read(path) {
         Ok(bytes) => {
-            let s = String::from_utf8(bytes).map_err(|_| Refused)?;
+            let s = String::from_utf8(bytes)
+                .map_err(|_| refuse(say("{path} is not UTF-8 text", &[("path", &path.to_string_lossy())])))?;
             Ok(Some(normalize_newlines(s)))
         }
         Err(_) => Ok(None),
@@ -480,6 +481,10 @@ pub fn doc_settings(src: &Path, text: Option<&str>) -> Result<Map<String, Value>
         meta.insert(key, v);
     }
 
+    let file = || src.to_string_lossy().into_owned();
+    let wrong = |text: &str, k: &str, got: &str| {
+        refuse(say(text, &[("file", &file()), ("key", k), ("got", &py_repr(&Value::String(got.to_string())))]))
+    };
     let mut out = Map::new();
     for k in &t.raw.doc_keys {
         let Some(v) = meta.get(k) else {
@@ -489,22 +494,26 @@ pub fn doc_settings(src: &Path, text: Option<&str>) -> Result<Map<String, Value>
             let raw_items: Vec<String> = match v {
                 Value::String(s) => vec![s.clone()],
                 Value::Array(arr) => arr.iter().map(fm_py_str).collect(),
-                _ => return Err(Refused),
+                other => vec![fm_py_str(other)],
             };
             let items: Vec<String> = raw_items
                 .into_iter()
                 .map(|x| py_strip(&x).to_string())
                 .filter(|x| !x.is_empty())
                 .collect();
-            if items.is_empty() {
-                return Err(Refused);
+            let bad: Vec<&str> = items.iter().map(String::as_str).filter(|x| backend_of(x).is_none()).collect();
+            if !bad.is_empty() || items.is_empty() {
+                let bad = if bad.is_empty() { "[]".to_string() } else { bad.join(", ") };
+                return Err(refuse(format!(
+                    "{}\n  {}",
+                    say("{file}: {key} has unknown outputs: {bad}", &[("file", &file()), ("key", k), ("bad", &bad)]),
+                    say("available: {names}", &[("names", &output_names().join(", "))]),
+                )));
             }
             let mut dedup = Vec::new();
             let mut seen = HashSet::new();
             for x in &items {
-                let Some(b) = backend_of(x) else {
-                    return Err(Refused);
-                };
+                let Some(b) = backend_of(x) else { continue };
                 if seen.insert(b) {
                     dedup.push(Value::String(b.to_string()));
                 }
@@ -516,7 +525,7 @@ pub fn doc_settings(src: &Path, text: Option<&str>) -> Result<Map<String, Value>
             let raw_items: Vec<String> = match v {
                 Value::String(s) => vec![s.clone()],
                 Value::Array(arr) => arr.iter().map(fm_py_str).collect(),
-                _ => return Err(Refused),
+                other => vec![fm_py_str(other)],
             };
             let items: Vec<String> = raw_items
                 .into_iter()
@@ -573,7 +582,7 @@ pub fn doc_settings(src: &Path, text: Option<&str>) -> Result<Map<String, Value>
             out.insert(k.clone(), Value::Null);
         } else if t.int_doc_keys.contains(k) {
             let cleaned = s.replace(',', "");
-            let n: i64 = cleaned.parse().map_err(|_| Refused)?;
+            let n: i64 = cleaned.parse().map_err(|_| wrong("{file}: {key} must be a whole number (got {got})", k, &s))?;
             out.insert(k.clone(), Value::Number(n.into()));
         } else if t.bool_doc_keys.contains(k) {
             match low.as_str() {
@@ -583,7 +592,7 @@ pub fn doc_settings(src: &Path, text: Option<&str>) -> Result<Map<String, Value>
                 "false" | "no" => {
                     out.insert(k.clone(), Value::Bool(false));
                 }
-                _ => return Err(Refused),
+                _ => return Err(wrong("{file}: {key} must be true or false (got {got})", k, &s)),
             }
         } else {
             out.insert(k.clone(), Value::String(s));
@@ -829,12 +838,10 @@ fn has_glob_magic(s: &str) -> bool {
 
 /// Python-compatible `Path(root).glob(pattern)`, sorted component-by-component.
 pub fn py_glob(root: &Path, pattern: &str) -> Result<Vec<PathBuf>, Refused> {
-    if pattern.is_empty() || pattern.starts_with('/') {
-        return Err(Refused);
-    }
     let parts: Vec<&str> = pattern.split('/').filter(|s| !s.is_empty()).collect();
-    if parts.is_empty() {
-        return Err(Refused);
+    if parts.is_empty() || pattern.starts_with('/') {
+        let text = "{pattern} cannot be looked for: write a path from the project's folder, such as docs/*/";
+        return Err(refuse(say(text, &[("pattern", &py_repr(&json!(pattern)))])));
     }
 
     let mut current: Vec<PathBuf> = vec![root.to_path_buf()];
@@ -922,9 +929,9 @@ fn toml_to_json(val: toml::Value) -> Result<Value, Refused> {
             }
         }
         toml::Value::Integer(i) => Ok(Value::Number(i.into())),
-        toml::Value::Float(f) => serde_json::Number::from_f64(f)
-            .map(Value::Number)
-            .ok_or(Refused),
+        toml::Value::Float(f) => {
+            Ok(serde_json::Number::from_f64(f).map_or_else(|| Value::String(f.to_string().to_lowercase()), Value::Number))
+        }
         toml::Value::Boolean(b) => Ok(Value::Bool(b)),
         toml::Value::Array(arr) => {
             let mut out = Vec::with_capacity(arr.len());
@@ -940,7 +947,8 @@ fn toml_to_json(val: toml::Value) -> Result<Value, Refused> {
             }
             Ok(Value::Object(map))
         }
-        toml::Value::Datetime(_) => Err(Refused),
+        // a date written without quotes
+        toml::Value::Datetime(d) => Ok(Value::String(d.to_string())),
     }
 }
 
@@ -1061,6 +1069,64 @@ impl Document {
     }
 }
 
+// ---------------------------------------------------------------- what is wrong with the settings
+
+thread_local! {
+    static SAID: RefCell<Option<String>> = const { RefCell::new(None) };
+    static WARNED: RefCell<HashSet<String>> = RefCell::new(HashSet::new());
+}
+
+/// A refusal with its reason in the user's words. The command stops with it (`handoff::run`).
+pub fn refuse(why: String) -> Refused {
+    SAID.with_borrow_mut(|s| *s = Some(why));
+    Refused
+}
+
+/// The reason of the last refusal, if it gave one.
+pub fn take_said() -> Option<String> {
+    SAID.take()
+}
+
+pub fn has_said() -> bool {
+    SAID.with_borrow(Option::is_some)
+}
+
+/// On standard error, once.
+pub(crate) fn warn(text: &str) {
+    if WARNED.with_borrow_mut(|w| w.insert(text.to_string())) {
+        eprintln!("{text}");
+    }
+}
+
+fn say(english: &str, slots: &[(&str, &str)]) -> String {
+    crate::cli_json::tr_pairs(english, crate::i18n::language(), slots)
+}
+
+fn not_allowed(key: &str, allowed: &str, got: &Value) -> Refused {
+    let allowed = say(allowed, &[]);
+    refuse(say("{key} must be {allowed} (got {got})", &[("key", key), ("allowed", &allowed), ("got", &py_repr(got))]))
+}
+
+/// `inputs.problems`.
+fn input_problems(raw: &Value) -> Vec<String> {
+    if !is_truthy(raw) {
+        return Vec::new();
+    }
+    let Some(inputs) = raw.as_object() else {
+        return vec![say("inputs takes names and folders: {{'prep': '../survey-prep'}}", &[])];
+    };
+    let mut out = Vec::new();
+    for (name, folder) in inputs {
+        if !INPUT_NAME_RE.is_match(name) {
+            let text = "input name {name}: use two or more letters, digits, - or _, starting with a letter";
+            out.push(say(text, &[("name", &py_repr(&json!(name)))]));
+        } else if !folder.as_str().is_some_and(|w| !py_strip(w).is_empty()) {
+            out.push(say("input {name}: give the folder as text", &[("name", name)]));
+        }
+    }
+    out
+}
+
 #[derive(Debug, Clone)]
 pub struct Config {
     pub root: PathBuf,
@@ -1073,16 +1139,20 @@ pub struct Config {
 }
 
 impl Config {
+    /// The settings come from `octavo.config.py`: read here, but edited by Python alone.
+    pub fn in_old_file(&self) -> bool {
+        self.source.as_ref().and_then(|p| p.file_name()).is_some_and(|n| n == OLD_CONFIG_FILE)
+    }
+
     pub fn from_values(root: PathBuf, raw_values: Map<String, Value>) -> Result<Self, Refused> {
         let t = tables();
         let values = renamed(&raw_values);
         let explicit: BTreeSet<String> = values.keys().cloned().collect();
 
-        // Unknown keys cause Python to print a warning -> refuse.
-        for k in values.keys() {
-            if !t.raw.defaults.contains_key(k) {
-                return Err(Refused);
-            }
+        let unknown: Vec<&str> =
+            explicit.iter().map(String::as_str).filter(|k| !t.raw.defaults.contains_key(*k)).collect();
+        if !unknown.is_empty() {
+            warn(&say("warning: unknown keys in the config (ignored): {keys}", &[("keys", &unknown.join(", "))]));
         }
 
         let mut v = t.raw.defaults.clone();
@@ -1095,7 +1165,7 @@ impl Config {
                 None | Some(Value::Null) => Map::new(),
                 Some(Value::Object(m)) => m.clone(),
                 Some(Value::Array(a)) if a.is_empty() => Map::new(),
-                _ => return Err(Refused),
+                Some(other) => return Err(not_allowed(k, "a table", other)),
             };
             if k == "out_dirs" || k == "figure_ext" {
                 let mut mapped = Map::new();
@@ -1117,7 +1187,7 @@ impl Config {
                 && !val.is_null()
             {
                 let Some(s) = val.as_str() else {
-                    return Err(Refused);
+                    return Err(not_allowed(k, "text", val));
                 };
                 let resolved = py_resolve(&root.join(s))?;
                 v.insert(
@@ -1131,7 +1201,7 @@ impl Config {
         let out_dirs_obj = v["out_dirs"].as_object().ok_or(Refused)?;
         for (k, pval) in out_dirs_obj {
             let Some(pstr) = pval.as_str() else {
-                return Err(Refused);
+                return Err(not_allowed(&format!("out_dirs.{k}"), "text", pval));
             };
             let resolved = py_resolve(&root.join(pstr))?;
             resolved_out_dirs.insert(
@@ -1157,7 +1227,7 @@ impl Config {
             None | Some(Value::Null) => Map::new(),
             Some(Value::Object(m)) => m.clone(),
             Some(Value::Array(a)) if a.is_empty() => Map::new(),
-            _ => return Err(Refused),
+            Some(other) => return Err(not_allowed("documents", "a table", other)),
         };
 
         let mut cfg = Self {
@@ -1174,228 +1244,126 @@ impl Config {
         Ok(cfg)
     }
 
+    /// Would the settings still be sound with these laid over them?
+    pub(crate) fn check(&self, own: Map<String, Value>) -> Result<(), Refused> {
+        let mut view = self.clone();
+        view.values.extend(own);
+        view.validate()
+    }
+
+    /// `Config._validate`: the first setting that cannot be used, and what it may be.
     fn validate(&self) -> Result<(), Refused> {
         let v = &self.values;
         let t = tables();
+        let get = |k: &str| v.get(k).unwrap_or(&Value::Null);
+        let text = |k: &str| get(k).as_str();
+        let int = |k: &str| get(k).as_i64();
+        let need = |ok: bool, k: &str, allowed: &str| if ok { Ok(()) } else { Err(not_allowed(k, allowed, get(k))) };
+        let one_of = |k: &str, names: &[&str]| {
+            need(text(k).is_some_and(|x| names.contains(&x)), k, &format!("'{}'", names.join("'/'")))
+        };
+        let one_of_or_none =
+            |k: &str, names: &[&str], shown: &str| need(get(k).is_null() || text(k).is_some_and(|x| names.contains(&x)), k, shown);
 
-        // lang
-        if !matches!(v.get("lang").and_then(Value::as_str), Some("ja" | "en")) {
-            return Err(Refused);
-        }
-
-        // crossref_numbering
-        match v.get("crossref_numbering") {
-            Some(Value::Null) | None => {}
-            Some(Value::String(s)) if s == "section" || s == "document" => {}
-            _ => return Err(Refused),
-        }
-
-        // ai_url
-        match v.get("ai_url") {
-            Some(Value::Null) | None => {}
-            Some(Value::String(s)) if s.starts_with("http://") || s.starts_with("https://") => {}
-            _ => return Err(Refused),
-        }
-
-        // ai_timeout
-        if !v
-            .get("ai_timeout")
-            .and_then(Value::as_i64)
-            .is_some_and(|n| n > 0)
-        {
-            return Err(Refused);
-        }
-
-        // revise_sentence_words, revise_sentence_chars
+        need(matches!(text("lang"), Some("ja" | "en")), "lang", "'ja' or 'en'")?;
+        one_of_or_none("crossref_numbering", &["section", "document"], "'section'/'document'")?;
+        let web = |s: &str| s.starts_with("http://") || s.starts_with("https://");
+        need(
+            get("ai_url").is_null() || text("ai_url").is_some_and(web),
+            "ai_url",
+            "an http:// or https:// address, or \"none\"",
+        )?;
+        need(int("ai_timeout").is_some_and(|n| n > 0), "ai_timeout", "a whole number of seconds")?;
         for k in ["revise_sentence_words", "revise_sentence_chars"] {
-            if !v.get(k).and_then(Value::as_i64).is_some_and(|n| n >= 0) {
-                return Err(Refused);
-            }
+            need(int(k).is_some_and(|n| n >= 0), k, "a whole number (0 to turn it off)")?;
         }
-
-        // ai_allow, ai_private
         for k in ["ai_allow", "ai_private"] {
-            let Some(arr) = v.get(k).and_then(Value::as_array) else {
-                return Err(Refused);
-            };
-            if !arr.iter().all(Value::is_string) {
-                return Err(Refused);
-            }
+            need(get(k).as_array().is_some_and(|a| a.iter().all(Value::is_string)), k, "a list of strings")?;
         }
-
-        // typst_citations
-        if !matches!(
-            v.get("typst_citations").and_then(Value::as_str),
-            Some("csl" | "native")
-        ) {
-            return Err(Refused);
-        }
-
-        // slides_aspect
-        if !matches!(
-            v.get("slides_aspect").and_then(Value::as_str),
-            Some("16-9" | "4-3")
-        ) {
-            return Err(Refused);
-        }
-
-        // slides_numbering
-        if !matches!(
-            v.get("slides_numbering"),
-            None | Some(Value::Null) | Some(Value::String(_))
-        ) {
-            return Err(Refused);
-        }
-
-        // hyphenated_initials
-        if !matches!(
-            v.get("hyphenated_initials").and_then(Value::as_str),
-            Some("first" | "style")
-        ) {
-            return Err(Refused);
-        }
-
-        // hyphenated_initials_by_entry
-        match v.get("hyphenated_initials_by_entry") {
-            Some(Value::Object(m))
-                if m.values()
-                    .all(|x| matches!(x.as_str(), Some("first" | "style"))) => {}
-            _ => return Err(Refused),
-        }
-
-        // first_section
-        if !v
-            .get("first_section")
-            .and_then(Value::as_i64)
-            .is_some_and(|n| n >= 0)
-        {
-            return Err(Refused);
-        }
-
-        // slides_bibliography
-        if let Some(sb) = v.get("slides_bibliography")
-            && !sb.is_null()
-        {
-            let norm = slide_bib_value(sb);
-            let Some(s) = norm.as_str() else {
-                return Err(Refused);
-            };
-            if !t.slide_bib.contains(s) {
-                return Err(Refused);
-            }
-        }
-
-        // japanese_citation_forms / japanese-forms.json override (refusal rule)
-        match v.get("japanese_citation_forms") {
-            None | Some(Value::Null) => {}
-            Some(Value::Object(m)) if m.is_empty() => {}
-            _ => return Err(Refused),
-        }
-        if self
-            .root
-            .join("templates/citations/japanese-forms.json")
-            .is_file()
-        {
-            return Err(Refused);
-        }
-        let Some(jcf) = v.get("japanese_citation_form").and_then(Value::as_str) else {
-            return Err(Refused);
-        };
-        if !DEFAULT_JA_FORMS.contains(&jcf) {
-            return Err(Refused);
-        }
-
-        // slide_level
-        match v.get("slide_level") {
-            None | Some(Value::Null) => {}
-            Some(val) => {
-                if !val.as_i64().is_some_and(|n| (1..=6).contains(&n)) {
-                    return Err(Refused);
-                }
-            }
-        }
-
-        // slide_deeper_headings
-        if !matches!(
-            v.get("slide_deeper_headings").and_then(Value::as_str),
-            Some("subheading" | "slide")
-        ) {
-            return Err(Refused);
-        }
-
-        // slides_select, poster_select
+        need(matches!(text("typst_citations"), Some("csl" | "native")), "typst_citations", "'csl' or 'native'")?;
+        need(matches!(text("slides_aspect"), Some("16-9" | "4-3")), "slides_aspect", "'16-9' or '4-3'")?;
+        need(
+            matches!(get("slides_numbering"), Value::Null | Value::String(_)),
+            "slides_numbering",
+            "a Typst numbering string (\"1.\" and the like) or \"none\"",
+        )?;
+        one_of("hyphenated_initials", &["first", "style"])?;
+        need(
+            get("hyphenated_initials_by_entry")
+                .as_object()
+                .is_some_and(|m| m.values().all(|x| matches!(x.as_str(), Some("first" | "style")))),
+            "hyphenated_initials_by_entry",
+            "a table of citation keys, each 'first' or 'style'",
+        )?;
+        need(int("first_section").is_some_and(|n| n >= 0), "first_section", "a whole number, 0 or more")?;
+        let bib = get("slides_bibliography");
+        need(
+            bib.is_null() || slide_bib_value(bib).as_str().is_some_and(|x| t.slide_bib.contains(x)),
+            "slides_bibliography",
+            &format!("'{}'", t.raw.slide_bib.join("'/'")),
+        )?;
+        let forms = crate::jaforms::names(&self.root, get("japanese_citation_forms")).map_err(refuse)?;
+        one_of("japanese_citation_form", &forms.iter().map(String::as_str).collect::<Vec<_>>())?;
+        need(
+            get("slide_level").is_null() || int("slide_level").is_some_and(|n| (1..=6).contains(&n)),
+            "slide_level",
+            "a whole number from 1 to 6, or \"none\"",
+        )?;
+        one_of("slide_deeper_headings", &["subheading", "slide"])?;
         for k in ["slides_select", "poster_select"] {
-            if !matches!(v.get(k).and_then(Value::as_str), Some("all" | "marked")) {
-                return Err(Refused);
-            }
+            one_of(k, &["all", "marked"])?;
         }
-
-        // poster_*: validated with the same parser that builds posters (build/poster.rs).
-        if !poster_settings_valid(v) {
-            return Err(Refused);
-        }
-
-        // pagebreak
-        match v.get("pagebreak") {
-            None | Some(Value::Null) => {}
-            Some(Value::String(s)) if s == "session" || s == "section" => {}
-            _ => return Err(Refused),
-        }
-
-        // fontsize
-        let Some(fs_str) = v.get("fontsize").and_then(Value::as_str) else {
-            return Err(Refused);
+        one_of("poster_orientation", &["portrait", "landscape"])?;
+        // the parser that builds posters (build/poster.rs)
+        use crate::build::poster;
+        let orientation = text("poster_orientation").unwrap_or("portrait");
+        need(
+            text("poster_size").is_some_and(|x| poster::paper_mm(x, orientation).is_some()),
+            "poster_size",
+            "'a0'/'a1'/'a2'/'b0'/'b1' or a size like '1189x841mm'",
+        )?;
+        let grid = poster::grid_shape(get("poster_grid"));
+        need(grid.is_some(), "poster_grid", "columns x rows, like '2x3'")?;
+        need(
+            poster::row_ratios(v.get("poster_rows"), grid.unwrap_or_default().1).is_some(),
+            "poster_rows",
+            "one positive number per row of poster_grid, like [1, 2, 1]",
+        )?;
+        let font_ok = match get("poster_font") {
+            Value::Null | Value::String(_) => true,
+            Value::Array(a) => a.iter().all(Value::is_string),
+            _ => false,
         };
-        if !FONTSIZE_RE.is_match(fs_str) {
-            return Err(Refused);
-        }
-
-        // slides_accent
-        match v.get("slides_accent") {
-            None | Some(Value::Null) => {}
-            Some(Value::String(s)) if ACCENT_RE.is_match(s) => {}
-            _ => return Err(Refused),
-        }
-
-        // out_dirs and figure_ext keys
-        for k in ["out_dirs", "figure_ext"] {
-            let Some(obj) = v.get(k).and_then(Value::as_object) else {
-                return Err(Refused);
-            };
-            for bk in obj.keys() {
-                if !t.backends.contains(bk) {
-                    return Err(Refused);
-                }
+        need(font_ok, "poster_font", "a list of strings")?;
+        one_of_or_none("pagebreak", &["session", "section"], "'session'/'section'/None")?;
+        need(text("fontsize").is_some_and(|x| FONTSIZE_RE.is_match(x)), "fontsize", "a size in points like '11pt'")?;
+        need(
+            get("slides_accent").is_null() || text("slides_accent").is_some_and(|x| ACCENT_RE.is_match(x)),
+            "slides_accent",
+            "a hex colour like \"#0e2f92\", or \"none\"",
+        )?;
+        for (k, english) in [
+            ("out_dirs", "unknown formats in out_dirs: {names}"),
+            ("figure_ext", "unknown formats in figure_ext: {names}"),
+        ] {
+            let mut unknown: Vec<&str> = get(k)
+                .as_object()
+                .map(|m| m.keys().map(String::as_str).filter(|b| !t.backends.contains(*b)).collect())
+                .unwrap_or_default();
+            unknown.sort_unstable();
+            if !unknown.is_empty() {
+                return Err(refuse(say(english, &[("names", &unknown.join(", "))])));
             }
         }
-
-        // list keys
         for &k in LIST_VALIDATE_KEYS {
-            if !v.get(k).is_some_and(Value::is_array) {
-                return Err(Refused);
+            if !get(k).is_array() {
+                return Err(refuse(say("{key} must be a list (got {got})", &[("key", k), ("got", &py_repr(get(k)))])));
             }
         }
-
-        // inputs (matches inputs.problems)
-        if let Some(raw_inputs) = v.get("inputs")
-            && is_truthy(raw_inputs)
-        {
-            let Some(obj) = raw_inputs.as_object() else {
-                return Err(Refused);
-            };
-            for (name, where_val) in obj {
-                if !INPUT_NAME_RE.is_match(name) {
-                    return Err(Refused);
-                }
-                let Some(w) = where_val.as_str() else {
-                    return Err(Refused);
-                };
-                if py_strip(w).is_empty() {
-                    return Err(Refused);
-                }
-            }
+        let wrong = input_problems(get("inputs"));
+        if !wrong.is_empty() {
+            return Err(refuse(wrong.join("\n")));
         }
-
         Ok(())
     }
 
@@ -1406,24 +1374,24 @@ impl Config {
 
         if !spec.is_empty() {
             for (name, val) in spec {
-                let Some(d) = val.as_object() else {
-                    return Err(Refused);
-                };
-                let Some(src_pat) = d.get("src").and_then(Value::as_str) else {
-                    return Err(Refused);
-                };
+                let no_src = || refuse(say("documents['{name}'] needs at least 'src'", &[("name", name)]));
+                let d = val.as_object().ok_or_else(no_src)?;
+                let src_pat = d.get("src").and_then(Value::as_str).ok_or_else(no_src)?;
+                let not = |k: &str, allowed: &str, got: &Value| not_allowed(&format!("documents.{name}.{k}"), allowed, got);
 
                 let derived = !d.contains_key("profile");
                 let prof = match d.get("profile") {
                     None => "paper",
                     Some(p) => {
-                        let Some(ps) = p.as_str() else {
-                            return Err(Refused);
-                        };
-                        if !t.profiles.contains(ps) {
-                            return Err(Refused);
+                        match p.as_str().filter(|x| t.profiles.contains(*x)) {
+                            Some(x) => x,
+                            None => {
+                                let text = "documents['{name}'] has a bad profile: {got} (one of {allowed})";
+                                let allowed = t.raw.profiles.join("/");
+                                let slots = [("name", name.as_str()), ("got", &py_repr(p)), ("allowed", &allowed)];
+                                return Err(refuse(say(text, &slots)));
+                            }
                         }
-                        ps
                     }
                 };
 
@@ -1431,43 +1399,46 @@ impl Config {
                 let common_targets: Vec<String> = match listed_val {
                     None => vec!["typst".to_string()],
                     Some(Value::Array(arr)) => {
+                        let bad: Vec<String> = arr
+                            .iter()
+                            .filter(|x| x.as_str().and_then(backend_of).is_none())
+                            .map(|x| x.as_str().map_or_else(|| py_repr(x), str::to_string))
+                            .collect();
+                        if !bad.is_empty() {
+                            let slots = [("name", name.as_str()), ("bad", &bad.join(", "))];
+                            return Err(refuse(say("documents['{name}'] has bad targets: {bad}", &slots)));
+                        }
                         let mut out = Vec::new();
                         let mut seen = HashSet::new();
-                        for item in arr {
-                            let Some(s) = item.as_str() else {
-                                return Err(Refused);
-                            };
-                            let Some(b) = backend_of(s) else {
-                                return Err(Refused);
-                            };
+                        for b in arr.iter().filter_map(|x| x.as_str().and_then(backend_of)) {
                             if seen.insert(b) {
                                 out.push(b.to_string());
                             }
                         }
                         out
                     }
-                    Some(_) => return Err(Refused),
+                    Some(other) => return Err(not("outputs", "a list of strings", other)),
                 };
 
                 let ap: Option<&str> = match d.get("appendix") {
                     None | Some(Value::Null) => None,
                     Some(Value::String(s)) if s.is_empty() => None,
                     Some(Value::String(s)) => Some(s.as_str()),
-                    Some(_) => return Err(Refused),
+                    Some(other) => return Err(not("appendix", "text", other)),
                 };
 
                 let common_out: Option<PathBuf> = match d.get("out") {
                     None | Some(Value::Null) => None,
                     Some(Value::String(s)) if s.is_empty() => None,
                     Some(Value::String(s)) => Some(py_resolve(&self.root.join(s))?),
-                    Some(_) => return Err(Refused),
+                    Some(other) => return Err(not("out", "text", other)),
                 };
 
                 let common_meta: Map<String, Value> = match d.get("meta") {
                     None | Some(Value::Null) => Map::new(),
                     Some(Value::Object(m)) => m.clone(),
                     Some(Value::Array(a)) if a.is_empty() => Map::new(),
-                    Some(_) => return Err(Refused),
+                    Some(other) => return Err(not("meta", "a table", other)),
                 };
 
                 let split = d
@@ -1483,8 +1454,14 @@ impl Config {
                                of: Option<String>,
                                lang: Option<String>|
                  -> Result<(), Refused> {
-                    if by_name.contains_key(&nm) {
-                        return Err(Refused);
+                    if let Some(&i) = by_name.get(&nm) {
+                        return Err(refuse(format!(
+                            "{}\n  {}\n  {}\n  {}",
+                            say("two documents share the name {name}", &[("name", &nm)]),
+                            docs[i].src.display(),
+                            src.display(),
+                            say("rename one of the manuscripts (or its folder)", &[]),
+                        )));
                     }
                     let text = read_text_opt(&src)?.unwrap_or_default();
                     let mut own = doc_settings(&src, Some(&text))?;
@@ -1505,8 +1482,8 @@ impl Config {
                     if let (Some(o), Some(tg)) = (own.get("outputs"), own.get("targets"))
                         && o != tg
                     {
-                        // Python prints a warning to stderr -> refuse.
-                        return Err(Refused);
+                        let text = "{file}: both outputs and targets are written; outputs is used";
+                        warn(&say(text, &[("file", &self.rel(&src))]));
                     }
                     let targets = extract_targets(own.get("outputs"))
                         .or_else(|| extract_targets(own.get("targets")))
@@ -1748,7 +1725,10 @@ impl Config {
             }
         }
         view.doc_explicit = own.keys().cloned().collect();
-        view.validate()?;
+        view.validate().map_err(|why| match take_said() {
+            Some(said) => refuse(format!("{}: {said}", self.rel(&doc.src))),
+            None => why,
+        })?;
         Ok(view)
     }
 
@@ -1805,7 +1785,14 @@ impl Config {
                 }
             }
         }
-        Err(Refused)
+        let names: Vec<&str> = self.documents.iter().map(|d| d.name.as_str()).collect();
+        let all = if names.is_empty() { say("(none)", &[]) } else { names.join(", ") };
+        let mut why = say("no document called {name}", &[("name", name)]);
+        why += &format!("\n  {}", say("documents: {names}", &[("names", &all)]));
+        if names.is_empty() {
+            why += &format!("\n  {}", say("to add a manuscript: octavo new paper|slides|lecture <name>", &[]));
+        }
+        Err(refuse(why))
     }
 
     /// Split a sessions document into per-session parts (`Config.parts`).
@@ -1886,15 +1873,30 @@ fn with_lang_suffix(apx: &Path, lg: &str) -> PathBuf {
     apx.with_file_name(new_name)
 }
 
-/// Load a project configuration from `path` (file or folder), or refuse.
+/// Load a project configuration from `path` (file or folder), or refuse. What the settings have wrong
+/// is kept (`take_said`): the command ends with it. An old `octavo.config.py` is read when it holds plain
+/// values; one that computes them is refused without a word, for Python can still read it.
 pub fn load(path: Option<&Path>) -> Result<Config, Refused> {
+    take_said();
     let p = resolve(path)?;
     if !p.is_file() {
-        return Err(Refused);
+        return Err(refuse(format!(
+            "{}\n  {}",
+            say("no config file at {path}", &[("path", &p.to_string_lossy())]),
+            say("To start from scratch: octavo init my-paper", &[]),
+        )));
     }
-    // Only TOML config files are handled in Rust (refuse old `octavo.config.py`).
     if p.extension().and_then(|e| e.to_str()) != Some("toml") {
-        return Err(Refused);
+        let path = p.to_string_lossy();
+        let Some(old) = crate::configmove::load(Some(&p)).ok().flatten() else {
+            let text = "{path} is the old settings file, and it computes its values (or imports them), which this octavo does not do: write the values out, then octavo migrate --toml turns it into octavo.toml";
+            crate::handoff::hint(say(text, &[("path", &path)]));
+            return Err(Refused);
+        };
+        let text = "{path} is the old settings file, which this octavo reads but does not change: octavo migrate --toml turns it into octavo.toml; then try again";
+        crate::handoff::hint(say(text, &[("path", &path)]));
+        old.note(crate::i18n::language());
+        return Ok(old.cfg);
     }
     let text = read_text_opt(&p)?.ok_or(Refused)?;
     from_text(&p, &text)
@@ -1902,13 +1904,26 @@ pub fn load(path: Option<&Path>) -> Result<Config, Refused> {
 
 /// The values a settings file holds (`tomlio.loads`: the string "none" is no value).
 pub fn values_of(text: &str) -> Result<Map<String, Value>, Refused> {
-    let parsed: toml::Table = toml::from_str(text).map_err(|_| Refused)?;
+    values_in(text, "octavo.toml")
+}
+
+fn values_in(text: &str, path: &str) -> Result<Map<String, Value>, Refused> {
+    let parsed: toml::Table = toml::from_str(text).map_err(|e| {
+        let at = e.span().map(|r| {
+            let before = &text[..r.start.min(text.len())];
+            let line = before.matches('\n').count() + 1;
+            let column = before.rsplit('\n').next().unwrap_or("").chars().count() + 1;
+            format!(" (at line {line}, column {column})")
+        });
+        let error = format!("{}{}", e.message().trim().replace('\n', ", "), at.unwrap_or_default());
+        refuse(say("{path} is not valid TOML: {error}", &[("path", path), ("error", &error)]))
+    })?;
     parsed.into_iter().map(|(k, v)| Ok((k, toml_to_json(v)?))).collect()
 }
 
 /// The settings `text` would give as the settings file `p`.
 pub fn from_text(p: &Path, text: &str) -> Result<Config, Refused> {
-    let raw = values_of(text)?;
+    let raw = values_in(text, &p.to_string_lossy())?;
     let root = p.parent().ok_or(Refused)?.to_path_buf();
     let mut cfg = Config::from_values(root, raw)?;
     cfg.source = Some(p.to_path_buf());
@@ -2034,24 +2049,15 @@ pub fn command(args: &[String]) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// `config.py`'s poster checks, shared with `build::poster`.
-fn poster_settings_valid(v: &Map<String, Value>) -> bool {
-    crate::build::poster::from_config(v).is_some()
-}
-
 #[cfg(test)]
 mod tests {
     #[test]
     fn poster_settings_pass_only_what_python_accepts() {
         let base = |k: &str, v: Value| {
             let mut m = Map::new();
-            m.insert("poster_orientation".into(), json!("portrait"));
-            m.insert("poster_size".into(), json!("a0"));
             m.insert("poster_grid".into(), json!("2x3"));
-            m.insert("poster_rows".into(), Value::Null);
-            m.insert("poster_font".into(), Value::Null);
             m.insert(k.into(), v);
-            super::poster_settings_valid(&m)
+            super::Config::from_values(std::env::temp_dir(), m).is_ok()
         };
         assert!(base("poster_rows", json!(["1", "2", "1"])));
         assert!(base("poster_rows", json!([1, 2.5, "1fr"])));
@@ -2237,9 +2243,11 @@ slides_bibliography: true
         let resolved_old = resolve(Some(&dir.join("octavo.config.py"))).unwrap();
         assert_eq!(resolved_old, py_resolve(&toml_path).unwrap());
 
-        // Existing octavo.config.py is refused
+        // octavo.config.py is refused when it is more than plain values
         let py_cfg = dir.join("octavo.config.py");
-        fs::write(&py_cfg, "CONFIG = {}\n").unwrap();
+        fs::write(&py_cfg, "CONFIG = {'lang': 'en'}\n").unwrap();
+        assert!(load(Some(&py_cfg)).is_ok_and(|c| c.in_old_file()));
+        fs::write(&py_cfg, "CONFIG = dict(lang='en')\n").unwrap();
         assert_eq!(dump(Some(&py_cfg)), json!({"refused": true}));
         let _ = fs::remove_file(&py_cfg);
 
@@ -2286,9 +2294,9 @@ slides_bibliography: true
         .unwrap();
         assert_eq!(dump(Some(&toml_path)), json!({"refused": true}));
 
-        // Unknown key triggers refusal
+        // An unknown key is warned about, and no more
         fs::write(&toml_path, "unknown_setting = 1\n").unwrap();
-        assert_eq!(dump(Some(&toml_path)), json!({"refused": true}));
+        assert_ne!(dump(Some(&toml_path)), json!({"refused": true}));
 
         let _ = fs::remove_dir_all(&dir);
     }

@@ -718,6 +718,11 @@ static PIECES: LazyLock<FancyRegex> = LazyLock::new(|| {
 
 /// `textwrap.wrap`.
 fn wrap(text: &str, width: usize) -> Vec<String> {
+    wrap_hanging(text, width, width)
+}
+
+/// `textwrap.wrap` with room for `first` characters on the first line and `rest` on the others.
+pub(crate) fn wrap_hanging(text: &str, first: usize, rest: usize) -> Vec<String> {
     let text = text.split_ascii_whitespace().collect::<Vec<_>>().join(" ");
     let mut pieces: Vec<Vec<char>> = Vec::new();
     let mut last = 0;
@@ -738,6 +743,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
         if !lines.is_empty() && pieces.last().is_some_and(space) {
             pieces.pop();
         }
+        let width = if lines.is_empty() { first } else { rest };
         let mut line: Vec<Vec<char>> = Vec::new();
         let mut used = 0;
         while let Some(p) = pieces.pop_if(|p| used + p.len() <= width) {

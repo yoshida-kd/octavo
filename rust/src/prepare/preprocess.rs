@@ -1,4 +1,4 @@
-//! Whole Markdown preprocessing (`octavo/build.py:preprocess`) for the Typst backends,
+//! Whole Markdown preprocessing (`octavo/build.py:preprocess`) for every output (LaTeX, Beamer and Word: `tex.rs`),
 //! together with the backend hooks and context helpers it calls.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -15,6 +15,7 @@ use super::crossref::{
 };
 use super::md;
 use super::pdfpc;
+use super::tex;
 use super::theorems::{self, Block};
 use super::values;
 
@@ -22,6 +23,7 @@ static H1_SEARCH: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^# \S").un
 static ISO_DATE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(\d{4})-(\d{1,2})-(\d{1,2})$").unwrap());
 static FOOTNOTE_REF: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[\^[^\]]+\]").unwrap());
+static ID: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"#([\w.:-]+)").unwrap());
 static REFS_DIV: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\{#refs\}").unwrap());
 
 const MONTHS: [&str; 12] = [
@@ -61,6 +63,15 @@ struct BackendCfg {
     figure_ext: String,
     table_ext: String,
     uses_citeproc: bool,
+    /// Beamer: the caption under a figure (`beamer_figure_captions`).
+    figure_captions: bool,
+}
+
+impl BackendCfg {
+    /// LaTeX, Beamer, Word: their forms are in `tex.rs`.
+    fn is_typst(&self) -> bool {
+        self.name.starts_with("typst")
+    }
 }
 
 struct DocCfg {
@@ -75,6 +86,7 @@ struct Cfg {
     date_format: Option<String>,
     slide_deeper_headings: String,
     slides_numbering: bool,
+    pagebreak: String,
     appendix_after_references: bool,
     typst_citations: String,
     reference_section_title: Option<String>,
@@ -454,6 +466,9 @@ fn missing_table(cfg: &Cfg, path: &Path, name: &str) -> Msg {
 
 fn fmt_ref(item: &Item, short: bool, backend: &BackendCfg, cfg: &Cfg, ctx: &Ctx) -> String {
     let lang = ctx.lang(cfg);
+    if !backend.is_typst() {
+        return tex::fmt_ref(&backend.name, item, short, &lang, &ctx.crossref_local);
+    }
     if backend.name == "typst-notes" {
         return crossref::text_of(item, &lang, short);
     }
@@ -466,7 +481,10 @@ fn fmt_ref(item: &Item, short: bool, backend: &BackendCfg, cfg: &Cfg, ctx: &Ctx)
     crossref::text_of(item, &lang, short)
 }
 
-fn fmt_session(attrs: &BTreeMap<String, String>, ctx: &Ctx) -> String {
+fn fmt_session(attrs: &BTreeMap<String, String>, backend: &BackendCfg, ctx: &Ctx) -> String {
+    if !backend.is_typst() {
+        return tex::fmt_session(&backend.name, ctx.standalone);
+    }
     if !ctx.is_handout {
         return String::new();
     }
@@ -482,7 +500,9 @@ fn fmt_session(attrs: &BTreeMap<String, String>, ctx: &Ctx) -> String {
 }
 
 fn fmt_pagebreak(backend: &BackendCfg) -> &'static str {
-    if backend.is_slides {
+    if !backend.is_typst() {
+        tex::fmt_pagebreak(&backend.name)
+    } else if backend.is_slides {
         ""
     } else {
         "```{=typst}\n#pagebreak()\n```"
@@ -530,7 +550,7 @@ fn fmt_figure(
 ) -> String {
     let alt = m.name("alt").map_or("", |x| x.as_str());
     let path_arg = m.name("path").map_or("", |x| x.as_str());
-    if backend.name == "typst" {
+    if matches!(backend.name.as_str(), "typst" | "latex" | "docx") {
         let mut attr = py_strip(m.name("attr").map_or("", |x| x.as_str())).to_string();
         if !attr.contains("width=") {
             let w = (cfg.figure_width * 100.0) as i64;
@@ -552,6 +572,20 @@ fn fmt_figure(
         ));
         let title = m.name("title").map_or("", |x| x.as_str());
         return format!("![{alt}]({path}{title}){{{attr}}}");
+    }
+
+    if backend.name == "beamer" {
+        let rel = ctx.figure_target(path_arg, backend, cfg);
+        let cap = py_split_ws(alt).join(" ");
+        let shown = label.filter(|l| !l.is_empty()).map(str::to_string).unwrap_or_else(|| {
+            if cap.is_empty() { "-".into() } else { cap.chars().take(30).collect() }
+        });
+        ctx.report.push(Msg::new(
+            Some("figure"),
+            "{label} -> {rel}",
+            [("label", json!(shown)), ("rel", json!(rel))],
+        ));
+        return tex::beamer_figure(&rel, &cap, label, backend.figure_captions);
     }
 
     // TypstSlidesBackend.fmt_figure (used by typst-slides, typst-slides-handout, typst-notes, typst-poster).
@@ -608,6 +642,9 @@ fn fmt_figure(
 }
 
 fn fmt_figure_note(part: &str, kind: &str, backend: &BackendCfg) -> String {
+    if !backend.is_typst() {
+        return tex::fmt_figure_note(&backend.name, part);
+    }
     let raw = if backend.figure_box.as_deref() == Some("height: 1fr") {
         if kind == "tbl" {
             match part {
@@ -645,6 +682,37 @@ fn fmt_external_table(
 ) -> String {
     let p = ctx.table_path(name, None, backend, cfg);
     let fname = format!("{name}{}", backend.table_ext);
+    if backend.name == "docx" {
+        // Word reads neither .typ nor .tex: the Markdown version becomes a table of the text
+        let Ok(text) = std::fs::read_to_string(&p) else {
+            ctx.report.push(missing_table(cfg, &p, name));
+            return format!("**[{name}.md ?]**\n\n: {caption} {{#{label}}}");
+        };
+        ctx.report.push(Msg::new(
+            Some("table"),
+            "{label} -> {rel}",
+            [("label", json!(label)), ("rel", json!(cfg.rel(&p)))],
+        ));
+        let text = text.replace("\r\n", "\n");
+        return format!("{}\n\n: {caption} {{#{label}}}", py_strip(&text));
+    }
+    if !backend.is_typst() {
+        let beamer = backend.name == "beamer";
+        if !beamer && !cfg.table_files.contains(&fname) {
+            ctx.report.push(missing_table(cfg, &p, name));
+        }
+        let rel = ctx.rel(&p);
+        let rel = rel.strip_suffix(&backend.table_ext).unwrap_or(&rel);
+        ctx.report.push(Msg::new(
+            Some("table"),
+            "{label} -> {rel}",
+            [
+                ("label", json!(label)),
+                ("rel", json!(format!("\\{}{{{rel}}}", if beamer { "input" } else { "inputtable" }))),
+            ],
+        ));
+        return tex::table(&backend.name, name, rel, caption, label);
+    }
     if !cfg.table_files.contains(&fname) {
         ctx.report.push(missing_table(cfg, &p, name));
     }
@@ -661,6 +729,11 @@ fn fmt_external_table(
 }
 
 fn fmt_appendix_start(backend: &BackendCfg, cfg: &Cfg, ctx: &Ctx) -> String {
+    // lecture notes begin each session on a new page; the appendix has none, so its sections do
+    let each = ctx.is_handout && ctx.has_sessions && cfg.pagebreak == "session";
+    if !backend.is_typst() {
+        return tex::fmt_appendix_start(&backend.name, ctx.standalone, each);
+    }
     let brk = if ctx.is_handout {
         "#pagebreak(weak: true)\n"
     } else {
@@ -680,6 +753,24 @@ fn fmt_appendix_start(backend: &BackendCfg, cfg: &Cfg, ctx: &Ctx) -> String {
         format!("octavo-appendix.with({})", opts.join(", "))
     };
     format!("\n```{{=typst}}\n{brk}#show: {show}\n```\n")
+}
+
+/// Before each section (`#`) of the appendix: a new page, and the mark `octavo extract` cuts it by. (Here
+/// and not in `handout.typ`: a lecture may carry a copy of that.)
+fn fmt_appendix_section(key: &str, title: &str, backend: &BackendCfg, cfg: &Cfg, ctx: &Ctx) -> String {
+    if !backend.is_typst() || !ctx.is_handout || cfg.pagebreak.is_empty() {
+        return String::new();
+    }
+    let mark = if key.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "#context {{ let pn = here().page-numbering(); [#metadata((key: {}, title: {}, page: here().page(), shown: if pn == none {{ none }} else {{ numbering(pn, ..counter(page).get()) }})) <octavo-appendix-section>] }}\n",
+            typst_string(key),
+            typst_string(title)
+        )
+    };
+    format!("\n```{{=typst}}\n#pagebreak(weak: true)\n{mark}```\n")
 }
 
 fn fmt_theorem(
@@ -875,8 +966,19 @@ fn apply_crossrefs(
         known.insert(lab, it);
     }
 
-    // All Typst backends number themselves (`numbers_itself == true`).
-    let body = crossref::label_equations(body, None);
+    let body = if backend.name == "docx" {
+        // Word does not count (`numbers_itself` is false): the numbers go in as text
+        let slides = ctx.profile == "slides";
+        let lang = ctx.lang(cfg);
+        let mut lines: Vec<String> = body.split('\n').map(str::to_string).collect();
+        for it in &nums.items {
+            lines[it.line] = tex::number_in_text(&lines[it.line], it, slides, &lang);
+        }
+        let mut tag = |lab: &str| known.get(lab).map_or_else(String::new, |it| format!("({})", it.number));
+        crossref::label_equations(&lines.join("\n"), Some(&mut tag))
+    } else {
+        crossref::label_equations(body, None)
+    };
     let kinds_owned = crossref::kinds_of(Some(&ctx.envs));
     let kinds: Vec<&str> = kinds_owned.iter().map(String::as_str).collect();
     let mut ref_report = Vec::new();
@@ -942,6 +1044,24 @@ fn apply_crossrefs(
             let app = fmt_appendix_start(backend, cfg, ctx);
             lines[i] = format!("{refs}{app}\n{}", lines[i]);
         }
+        if appendix_started
+            && !ctx.appendix
+            && line.starts_with('#')
+            && let Some(h) = HEADING.captures(&line)
+            && h["hash"].len() == top
+        {
+            // its name when cut out: `{#report}` if it has one, else A, B, …
+            let own = h.name("attr").and_then(|a| ID.captures(a.as_str())).map(|c| c[1].to_string());
+            let number = || {
+                nums.items.iter().find(|it| it.line == i && it.kind == "sec" && it.level == 1).map(|it| it.number.clone())
+            };
+            let key = own.map(|k| k.strip_prefix("sec-").unwrap_or(&k).to_string()).or_else(number).unwrap_or_default();
+            let before = fmt_appendix_section(&key, py_strip(&h["title"]), backend, cfg, ctx);
+            if !before.is_empty() {
+                let at = lines[i].len() - line.len(); // after what begins the appendix
+                lines[i] = format!("{}{before}\n{line}", &lines[i][..at]);
+            }
+        }
     }
     for (start, open, close, kind) in groups {
         lines[close] = fmt_figure_note("close", kind, backend);
@@ -966,8 +1086,16 @@ fn apply_crossrefs(
         &items_by_line,
         &ctx.theorem_blocks,
         &ctx.envs,
-        |env, item, title, body| fmt_theorem(env, item, title, body, &lang),
+        |env, item, title, body| {
+            if !backend.is_typst() {
+                return tex::fmt_theorem(&backend.name, env, item, title, body, &lang);
+            }
+            fmt_theorem(env, item, title, body, &lang)
+        },
         |env, item, title, body, short| {
+            if !backend.is_typst() {
+                return tex::fmt_restate(&backend.name, env, item, title, body, short, &lang, local_ref);
+            }
             fmt_restate(env, item, title, body, short, &lang, local_ref)
         },
     );
@@ -1015,6 +1143,7 @@ fn parse_request(req: &Value) -> (String, String, BackendCfg, DocCfg, Cfg, Ctx) 
         figure_ext: b["figure_ext"].as_str().unwrap_or(".pdf").to_string(),
         table_ext: b["table_ext"].as_str().unwrap_or(".typ").to_string(),
         uses_citeproc: b["uses_citeproc"].as_bool().unwrap_or(true),
+        figure_captions: b["figure_captions"].as_bool().unwrap_or(false),
     };
 
     let d = &req["doc"];
@@ -1052,6 +1181,8 @@ fn parse_request(req: &Value) -> (String, String, BackendCfg, DocCfg, Cfg, Ctx) 
             .unwrap_or("subheading")
             .to_string(),
         slides_numbering: c["slides_numbering"].as_bool().unwrap_or(false),
+        // null: no page breaks; an older Python does not send it
+        pagebreak: c.get("pagebreak").map_or("session", |v| v.as_str().unwrap_or("")).to_string(),
         appendix_after_references: c["appendix_after_references"].as_bool().unwrap_or(true),
         typst_citations: c["typst_citations"].as_str().unwrap_or("csl").to_string(),
         reference_section_title: c["reference_section_title"].as_str().map(str::to_string),
@@ -1246,7 +1377,7 @@ pub fn preprocess(req: &Value) -> Value {
     body = md::page_breaks(&body, fmt_pagebreak(&backend));
     if md::has_session_markers(&body) {
         ctx.has_sessions = true;
-        body = md::replace_session_markers(&body, |a| fmt_session(a, &ctx));
+        body = md::replace_session_markers(&body, |a| fmt_session(a, &backend, &ctx));
     }
     body = theorems::expand(&body, &ctx.theorem_blocks, &ctx.envs, Some(&mut ctx.report));
     body = md::replace_poscite(&body, |k| fmt_poscite(k, &backend, &cfg, &mut ctx));

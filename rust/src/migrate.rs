@@ -52,6 +52,9 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
         return old.convert(a.has("--dry-run"), lang);
     }
     let cfg = cli_json::load_config(a.config(), None)?;
+    if cfg.in_old_file() {
+        return Err("a move of a project on octavo.config.py".into());
+    }
     let (dry_run, allow_dirty) = (a.has("--dry-run"), a.has("--allow-dirty"));
     if a.has("--docs") {
         docs(&cfg, dry_run, allow_dirty, lang)

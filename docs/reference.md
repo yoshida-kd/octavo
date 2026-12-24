@@ -553,7 +553,7 @@ with Inter.
 | Key | Default | What |
 |---|---|---|
 | `first_section` | `1` | `0` numbers a guidance session "0" |
-| `pagebreak` | `"session"` | `"section"`: at each `#`; `"none"`: only at markers |
+| `pagebreak` | `"session"` | `"session"`: at the markers, and at each `#` of the appendix (without markers: at each `#`); `"section"`: at each `#`; `"none"`: only at markers |
 | `font`, `fontsize` | BIZ UDGothic + Inter, `"11pt"` | |
 | `toc` | on with `sessions` | the contents |
 | `date_format` | `"%B %-d, %Y"` (Japanese `"%Y年%-m月%-d日"`) | |
@@ -568,6 +568,9 @@ octavo build course --sessions                     # build/handouts/course-<sess
 octavo extract course --session third --cover      # one or more sessions (comma-separated), with the cover
 octavo extract course --pages 12-19                # by printed page numbers
 ```
+
+The sections (`#`) of the appendix are cut too: `course-report.pdf` for `# Report {.appendix #report}`, else
+`course-A.pdf`, `course-B.pdf` (`--session report`).
 
 ### 4.4 Slides
 

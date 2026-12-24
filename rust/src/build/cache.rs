@@ -110,6 +110,7 @@ struct CachedJaForms {
     root: PathBuf,
     json_bytes: Vec<u8>,
     form_name: String,
+    extra: Value,
     args: Vec<String>,
 }
 
@@ -574,6 +575,7 @@ impl PreviewCache {
         if let Some(ref cached) = self.ja_forms
             && cached.root == cfg.root
             && cached.form_name == form_name
+            && Some(&cached.extra) == cfg.values.get("japanese_citation_forms")
             && cached.json_bytes == json_bytes
         {
             return Ok(cached.args.clone());
@@ -583,6 +585,7 @@ impl PreviewCache {
             root: cfg.root.clone(),
             json_bytes,
             form_name: form_name.to_string(),
+            extra: cfg.values.get("japanese_citation_forms").cloned().unwrap_or(Value::Null),
             args: args.clone(),
         });
         Ok(args)

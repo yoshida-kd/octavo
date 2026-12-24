@@ -289,6 +289,20 @@ fn word_template() -> Result<Vec<u8>, String> {
     }
 }
 
+/// `octavo reference-docx [OUT]`: pandoc's own styles in a file to edit in Word.
+pub fn reference_docx(args: &[String]) -> Result<ExitCode, String> {
+    let a = argparse::given(args)?;
+    let dest = PathBuf::from(a.positional.first().map_or("reference.docx", String::as_str));
+    write_new(&dest, &word_template()?).map_err(|e| e.to_string())?;
+    let said = tr_pairs(
+        "Wrote {path}. Open it in Word, set up the styles (Heading 1, Body Text, Table Caption and so on), then write this in octavo.toml:",
+        i18n::language(),
+        &[("path", &shown(&dest))],
+    );
+    println!("{said}\n  docx_reference = \"{}\"", dest.file_name().unwrap_or_default().to_string_lossy());
+    Ok(ExitCode::SUCCESS)
+}
+
 fn list_templates(
     bundled: &[&str],
     root: Option<&Path>,
@@ -383,7 +397,8 @@ pub fn csl(args: &[String]) -> Result<ExitCode, String> {
         ["get", name] => {
             let id = templates::style_id(name);
             if id.is_empty() || !id.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_')) {
-                return Err("a style ID with unusual characters".into());
+                eprintln!("{id}: {}", tr("what came back is not a CSL (check the ID)", lang));
+                return Ok(ExitCode::from(1));
             }
             let why = match templates::fetch_csl(&id, 0) {
                 Ok(p) => {
@@ -395,24 +410,7 @@ pub fn csl(args: &[String]) -> Result<ExitCode, String> {
                     );
                     return Ok(ExitCode::SUCCESS);
                 }
-                Err(templates::FetchFailed::Unreachable(id, why)) => format!(
-                    "{}\n  {}\n  {}",
-                    tr_pairs(
-                        "could not fetch the CSL style {id}: {why}",
-                        lang,
-                        &[("id", &format!("'{id}'")), ("why", &why)]
-                    ),
-                    tr("style IDs are listed at https://www.zotero.org/styles", lang),
-                    tr_pairs(
-                        "to place it by hand: {path}",
-                        lang,
-                        &[("path", &shown(&cache.join(format!("{id}.csl"))))]
-                    ),
-                ),
-                Err(templates::FetchFailed::NotCsl(id)) => {
-                    format!("{id}: {}", tr("what came back is not a CSL (check the ID)", lang))
-                }
-                Err(templates::FetchFailed::Other) => return Err("the style could not be read or kept".into()),
+                Err(failed) => failed.said(lang),
             };
             eprintln!("{why}");
             return Ok(ExitCode::from(1));

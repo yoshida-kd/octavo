@@ -1,11 +1,9 @@
 //! `octavo build` in Rust, for a person and with `--json` (ported from `octavo/cli.py::cmd_build`,
 //! `octavo/build.py::run`, and `octavo/fontfetch.py::ensure`).
 //!
-//! Answers Typst builds (`typst`, `typst-slides`, `typst-slides-handout`, `typst-notes`,
-//! `typst-poster`) wholly in-process without starting Python, running any stale `.qmd` analysis
-//! units, `figures/*.typ`, and `tables/*.csv` first. What it cannot answer identically (non-Typst
-//! targets including `all`/`print`, refused settings, or any `Refused` / `BuildRefused` during the
-//! build) returns `Err` so `main.rs` hands the command to the Python CLI.
+//! Answers every output without starting Python (LaTeX, Beamer and Word through pandoc), running
+//! any stale `.qmd` analysis units, `figures/*.typ`, and `tables/*.csv` first. What it cannot
+//! answer identically (refused settings, or any `Refused` / `BuildRefused` during the build) returns `Err` so `main.rs` hands the command to the Python CLI.
 
 use std::collections::HashSet;
 use std::env;
@@ -13,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 
-use serde_json::{Value, json};
+use serde_json::json;
 use typst_kit::fonts::FontStore;
 
 use crate::argparse;
@@ -88,35 +86,6 @@ pub fn parse_args(args: &[String]) -> Option<Args> {
     })
 }
 
-/// Port of `octavo/backends/__init__.py::resolve_targets`, refusing any target outside
-/// `DECK_BACKENDS` (including `all`, `ALL`, `print`, Word, LaTeX, Beamer).
-fn resolve_targets(spec: &str) -> Result<Vec<&'static str>, &'static str> {
-    if spec == "all" || spec == "ALL" {
-        return Err("target 'all' includes non-Typst backends");
-    }
-    if spec == "print" {
-        return Err("target 'print' includes non-Typst backends");
-    }
-    let mut out = Vec::new();
-    let compact = spec.replace(' ', "");
-    for name in compact.split(',') {
-        if name.is_empty() {
-            continue;
-        }
-        let backend = config::backend_of(name).ok_or("unknown target")?;
-        if !super::DECK_BACKENDS.contains(&backend) {
-            return Err("non-Typst target");
-        }
-        if !out.contains(&backend) {
-            out.push(backend);
-        }
-    }
-    if out.is_empty() {
-        return Err("empty target spec");
-    }
-    Ok(out)
-}
-
 /// Port of `octavo/fontfetch.py::ensure`: fetch any missing layout fonts before typesetting,
 /// returning a `FontStore` that sees the fetched fonts.
 fn ensure_fonts(offline: bool, quiet: bool) -> Arc<FontStore> {
@@ -177,7 +146,7 @@ fn refuse_after_analysis(ran_analysis: usize, reason: &'static str) -> Handoff {
 }
 
 /// A name in `--to` that is no output: what the Python CLI says (`backends.get`).
-fn unknown_target(spec: &str, lang: &str) -> Option<String> {
+pub(crate) fn unknown_target(spec: &str, lang: &str) -> Option<String> {
     if matches!(spec, "all" | "ALL" | "print") {
         return None;
     }
@@ -255,24 +224,17 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
             Err(why) => return stop(&why),
         }
     };
-    if args.sessions && docs.iter().any(|d| d.part.is_some()) {
-        return Err(Handoff::before("one session of a lecture"));
-    }
-
     if let Some(why) = args.to.as_deref().and_then(|spec| unknown_target(spec, lang)) {
         return stop(&why);
     }
     let explicit_targets = match args.to.as_deref() {
-        Some(spec) => Some(resolve_targets(spec).map_err(Handoff::before)?),
+        Some(spec) => Some(watch::targets(spec).map_err(|_| Handoff::before("empty target spec"))?),
         None => None,
     };
     if explicit_targets.is_none() {
         for doc in &docs {
             for t in &doc.targets {
-                let backend = config::backend_of(t).ok_or(Handoff::before("unknown document target"))?;
-                if !super::DECK_BACKENDS.contains(&backend) {
-                    return Err(Handoff::before("non-Typst document target"));
-                }
+                config::backend_of(t).ok_or(Handoff::before("unknown document target"))?;
             }
         }
     }
@@ -341,8 +303,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
     let results = build_docs(&cfg, &docs, explicit_targets.as_deref(), args, fonts.clone(), ran_analysis)?;
     let all_ok = results.iter().all(|r| r.ok);
     let mut out = if args.json {
-        let serialized: Vec<Value> = results.iter().map(PreviewResult::to_json).collect();
-        cli_json::py_json_dumps(&json!({"ok": all_ok, "results": serialized})) + "\n"
+        cli_json::py_json_dumps(&preview::answer(&results)) + "\n"
     } else {
         let about = if args.to.is_none() && args.documents.is_empty() { describe(&cfg, lang) } else { String::new() };
         about + &watch::results_text(&results, true, lang)
@@ -440,6 +401,7 @@ pub(crate) fn build_docs(
                         compiled: None,
                         lines: None,
                         hint: None,
+                        needs: Vec::new(),
                         report: vec![super::tr_tagged(
                             "stopped",
                             "{file} has no `#` headings, so the slides cannot be split by session",
@@ -474,6 +436,7 @@ pub(crate) fn build_docs(
                             compiled: None,
                             lines: None,
                             hint: None,
+                            needs: Vec::new(),
                             report: vec![super::tr_tagged(
                                 "split",
                                 "session {key} has nothing marked .{mark}, so it gets no slides",
@@ -492,6 +455,7 @@ pub(crate) fn build_docs(
                             compiled: None,
                             lines: None,
                             hint: None,
+                            needs: Vec::new(),
                             report: vec![super::tr_tagged(
                                 "split",
                                 "session {key} has nothing in it yet, so it gets no slides",
@@ -573,6 +537,7 @@ pub(crate) fn build_docs(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::Value;
 
     fn v(a: &[&str]) -> Vec<String> {
         a.iter().map(|s| s.to_string()).collect()
@@ -628,23 +593,6 @@ mod tests {
         assert!(short.citations);
     }
 
-    #[test]
-    fn resolve_targets_allows_only_typst_deck_backends() {
-        assert_eq!(
-            resolve_targets("pdf, slides , script, slides-handout").unwrap(),
-            vec!["typst", "typst-slides", "typst-notes", "typst-slides-handout"]
-        );
-        assert_eq!(resolve_targets("pdf,typst").unwrap(), vec!["typst"]);
-        assert!(resolve_targets("all").is_err());
-        assert!(resolve_targets("ALL").is_err());
-        assert!(resolve_targets("print").is_err());
-        assert!(resolve_targets("word").is_err());
-        assert!(resolve_targets("latex").is_err());
-        assert_eq!(resolve_targets("poster").unwrap(), vec!["typst-poster"]);
-        assert_eq!(resolve_targets("typst-poster").unwrap(), vec!["typst-poster"]);
-        assert!(resolve_targets("no-such-target").is_err());
-        assert!(resolve_targets(" , ").is_err());
-    }
 
     fn temp_dir(label: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
@@ -661,7 +609,7 @@ mod tests {
     }
 
     #[test]
-    fn hands_off_on_diagrams_tables_no_docs_and_non_typst() {
+    fn builds_diagrams_tables_and_word_without_handing_off() {
         // 1. Project with .qmd unit but no documents: the analysis is all there is
         let d1 = temp_dir("nodocs");
         std::fs::write(
@@ -731,7 +679,7 @@ mod tests {
         assert!(d3.join("assets/tables/t.md").is_file());
         let _ = std::fs::remove_dir_all(&d3);
 
-        // 4. Document with word output -> handoff unless --to pdf overrides
+        // 4. A document with Word among its outputs: through pandoc where there is one, else `needs`
         let d4 = temp_dir("non-typst-doc");
         std::fs::write(
             d4.join("octavo.toml"),
@@ -745,7 +693,11 @@ mod tests {
         )
         .unwrap();
         std::fs::write(d4.join("literature.bib"), "").unwrap();
-        assert!(run(&base_args(&d4)).is_err());
+        let (out, _) = run(&base_args(&d4)).expect("Word should not hand off");
+        let parsed: Value = serde_json::from_str(&out).unwrap();
+        let there = crate::analysis::which("pandoc").is_some();
+        assert_eq!(parsed["ok"], json!(there));
+        assert_eq!(parsed.get("needs").is_some(), !there);
         let mut only_pdf = base_args(&d4);
         only_pdf.to = Some("pdf".into());
         let (out, code) = run(&only_pdf).expect("--to pdf should build natively");

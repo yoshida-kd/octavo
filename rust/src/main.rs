@@ -41,6 +41,7 @@ mod handmade;
 mod handoff;
 mod i18n;
 mod inputs;
+mod jaforms;
 mod lint;
 mod locks;
 mod markdown;
@@ -64,6 +65,7 @@ mod scaffold;
 #[cfg(test)]
 mod scaffold_cases;
 mod sharedenv;
+mod selftest;
 mod slidecuts;
 mod smallcmds;
 mod toolget;
@@ -233,9 +235,7 @@ fn main() -> ExitCode {
                 code
             }
             Err(handoff) => {
-                if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
-                    eprintln!("octavo (rust): handed to Python: {}", handoff.reason);
-                }
+                handoff::explain(handoff.reason);
                 let mut args = args;
                 if handoff.analysis_done {
                     // What just ran must not run a second time
@@ -257,18 +257,14 @@ fn main() -> ExitCode {
             }
             Err(why) => {
                 // OCTAVO_RUST_WHY=1 says why the Rust octavo handed the command to Python
-                if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
-                    eprintln!("octavo (rust): handed to Python: {why}");
-                }
+                handoff::explain(why);
                 handoff::run(&args)
             }
         },
         Some(Native::Analysis(ref cmd)) => match analysis::run(cmd) {
             Ok(code) => code,
             Err(why) => {
-                if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
-                    eprintln!("octavo (rust): handed to Python: {why}");
-                }
+                handoff::explain(why);
                 handoff::run(&args)
             }
         },
@@ -276,9 +272,7 @@ fn main() -> ExitCode {
         Some(Native::EnvSetup(ref cmd)) => match envsetup::run(cmd) {
             Ok(code) => code,
             Err(why) => {
-                if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
-                    eprintln!("octavo (rust): handed to Python: {why}");
-                }
+                handoff::explain(why);
                 handoff::run(&args)
             }
         },
@@ -301,9 +295,7 @@ fn main() -> ExitCode {
         None => match ported::find(&args).map(|run| run(&args)) {
             Some(Ok(code)) => code,
             Some(Err(why)) => {
-                if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
-                    eprintln!("octavo (rust): handed to Python: {why}");
-                }
+                handoff::explain(&why);
                 handoff::run(&args)
             }
             None => handoff::run(&args),

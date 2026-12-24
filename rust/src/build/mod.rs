@@ -29,7 +29,8 @@ pub use crate::config::Refused;
 
 pub(crate) mod cache;
 pub mod command;
-mod mdconvert;
+pub(crate) mod mdconvert;
+pub(crate) mod pandoc_out;
 pub(crate) mod poster;
 pub(crate) mod templates;
 
@@ -70,15 +71,6 @@ mod outputs;
 
 /// Backends that Python sends to `octavo prepare` (`octavo/prepare.py::RUST_BACKENDS`).
 pub const RUST_BACKENDS: &[&str] = &[
-    "typst",
-    "typst-slides",
-    "typst-slides-handout",
-    "typst-notes",
-    "typst-poster",
-];
-
-/// Typst backends built natively in Rust (`build-typst`, `build --json`, `preview-server`).
-pub(crate) const DECK_BACKENDS: &[&str] = &[
     "typst",
     "typst-slides",
     "typst-slides-handout",
@@ -156,6 +148,10 @@ pub(crate) struct PreparedBuild {
     pub outputs: Vec<PathBuf>,
     pub report: Vec<String>,
     pub info: Option<CompileInfo>,
+    /// How a LaTeX or Beamer output is typeset (`info` is the Typst ones').
+    pub latex: Option<pandoc_out::Latex>,
+    /// What is missing on this machine (`Result.needs`): pandoc.
+    pub needs: Vec<&'static str>,
 }
 
 /// Backends considered printed output when deciding `fixes_numbers` (`octavo/build.py::PRINTED`).
@@ -269,8 +265,11 @@ fn layout_text(doc: &Document, backend: &BackendAttrs) -> String {
     }
 }
 
-/// `TypstBackend.includes_appendix` (shared by all `RUST_BACKENDS`).
-fn includes_appendix(layout: &str) -> bool {
+/// `Backend.includes_appendix`.
+fn includes_appendix(layout: &str, backend: &BackendAttrs) -> bool {
+    if backend.main_name.ends_with(".tex") {
+        return pandoc_out::includes_appendix(layout);
+    }
     INCLUDE_APPENDIX_RE.is_match(&strip_typst_line_comments(layout))
 }
 
@@ -281,7 +280,8 @@ pub(crate) fn splits_appendix(layout: &str) -> bool {
 
 /// `octavo/build.py::appendix_apart`.
 pub(crate) fn appendix_apart(cfg: &Config, doc: &Document, backend: &BackendAttrs) -> bool {
-    splits_appendix(&layout_text(doc, backend))
+    backend.pandoc_to == "typst"
+        && splits_appendix(&layout_text(doc, backend))
         && cfg.values.get("appendix_separate").is_some_and(py_truthy)
 }
 
@@ -585,7 +585,7 @@ fn sibling_crossrefs(ctx: &mut Ctx<'_>) -> Result<(), Refused> {
         let items = crossref::number(&text, &mode, !ctx.appendix, None, None, 1, Some(&envs))
             .labels_ordered();
         let layout = layout_text(ctx.doc, ctx.backend);
-        if includes_appendix(&layout) && !appendix_apart(ctx.cfg, ctx.doc, ctx.backend) {
+        if includes_appendix(&layout, ctx.backend) && !appendix_apart(ctx.cfg, ctx.doc, ctx.backend) {
             for (k, _) in &items {
                 ctx.crossref_local.insert(k.clone());
             }
@@ -784,7 +784,8 @@ fn build_request(ctx: &Ctx<'_>, raw: &str, today: &str) -> Result<Value, Refused
             "figure_box": backend.figure_box,
             "figure_ext": figure_ext(backend, cfg),
             "table_ext": backend.table_ext,
-            "uses_citeproc": uses_citeproc(cfg),
+            "uses_citeproc": backend.pandoc_to != "typst" || uses_citeproc(cfg),
+            "figure_captions": cfg.values.get("beamer_figure_captions").is_some_and(py_truthy),
         },
         "doc": {
             "profile": doc.profile,
@@ -797,6 +798,7 @@ fn build_request(ctx: &Ctx<'_>, raw: &str, today: &str) -> Result<Value, Refused
             "date_format": cfg.values.get("date_format").cloned().unwrap_or(Value::Null),
             "slide_deeper_headings": cfg.values.get("slide_deeper_headings").cloned().unwrap_or(Value::Null),
             "slides_numbering": cfg.values.get("slides_numbering").is_some_and(py_truthy),
+            "pagebreak": cfg.values.get("pagebreak").cloned().unwrap_or(Value::Null),
             "appendix_after_references": cfg.values.get("appendix_after_references").is_some_and(py_truthy),
             "typst_citations": cfg.values.get("typst_citations").cloned().unwrap_or(Value::Null),
             "reference_section_title": cfg.values.get("reference_section_title").cloned().unwrap_or(Value::Null),
@@ -1211,7 +1213,7 @@ fn render_msg_array(arr: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-fn comma_usize(n: usize) -> String {
+pub(crate) fn comma_usize(n: usize) -> String {
     let s = n.to_string();
     let bytes = s.as_bytes();
     let mut out = String::with_capacity(s.len() + s.len() / 3);
@@ -2459,6 +2461,8 @@ fn build_failed(report: Vec<String>) -> PreparedBuild {
         outputs: Vec::new(),
         report,
         info: None,
+        latex: None,
+        needs: Vec::new(),
     }
 }
 
@@ -2476,7 +2480,7 @@ pub fn build_typst(
     today: &str,
 ) -> Result<BuildResult, BuildRefused> {
     let backend_name = config::backend_of(target).ok_or(BuildRefused("unknown target"))?;
-    if !DECK_BACKENDS.contains(&backend_name) {
+    if !RUST_BACKENDS.contains(&backend_name) {
         return Err(BuildRefused("non-Typst backend"));
     }
     let _backend = config::backend_attrs(backend_name).ok_or(BuildRefused("unknown backend"))?;
@@ -2504,6 +2508,152 @@ pub fn build_typst(
     })
 }
 
+/// Where pandoc looks for pictures.
+fn resource_path(ctx: &Ctx<'_>) -> [String; 2] {
+    let figures = ctx.cfg.values.get("figure_dir").and_then(Value::as_str).unwrap_or("");
+    let sep = if cfg!(windows) { ";" } else { ":" };
+    let dirs = format!("{}{sep}{}{sep}{figures}", ctx.out_dir.display(), ctx.cfg.root.display());
+    ["--resource-path".to_string(), dirs]
+}
+
+/// An output named as before the decks had a mark in their names is removed: it would confuse.
+fn remove_old_names(ctx: &Ctx<'_>, out_stem: &str) {
+    if ctx.standalone() && out_stem != ctx.doc_name {
+        for ext in [ctx.backend.ext.as_str(), ".pdf"] {
+            let legacy = ctx.out_dir.join(format!("{}{ext}", ctx.doc_name));
+            if legacy.is_file() {
+                let _ = fs::remove_file(&legacy);
+            }
+        }
+    }
+}
+
+/// The abstract's citation arguments: no reference list there.
+fn abstract_citations(
+    ctx: &Ctx<'_>,
+    use_citeproc: bool,
+    lua_filter: Option<&Path>,
+    doc_src_text: Option<&str>,
+) -> Result<Result<Vec<String>, String>, BuildRefused> {
+    if !use_citeproc {
+        return Ok(Ok(Vec::new()));
+    }
+    let cfg = ctx.cfg;
+    let plain = templates::find_template("citations/citeproc.lua", Some(&cfg.root))
+        .ok_or(BuildRefused("missing citations/citeproc.lua template"))?;
+    let mut args = match mdconvert::citeproc_args(
+        Path::new(cfg.values.get("bib_file").and_then(Value::as_str).unwrap_or("")),
+        ctx.csl.as_deref(),
+        cfg.values.get("csl_locale").and_then(Value::as_str),
+        None,
+        cfg.values.get("link_citations").is_some_and(py_truthy),
+        true,
+        lua_filter,
+        None,
+        Some(plain.as_path()),
+    ) {
+        Ok(a) => a,
+        Err(e) => return Ok(Err(e)),
+    };
+    if lua_filter.is_some() {
+        args.extend(templates::ja_form_meta_args(cfg).map_err(|_| BuildRefused("ja_form_meta_args failed"))?);
+    }
+    args.extend(citation_name_args(cfg, ctx.doc, ctx.backend, ctx, &[], doc_src_text)?);
+    Ok(Ok(args))
+}
+
+/// A paper's words and characters, counted with the values in place.
+fn length_report(ctx: &mut Ctx<'_>, src: &Path) -> Result<(), BuildRefused> {
+    if ctx.doc.profile != "paper" || ctx.appendix {
+        return Ok(());
+    }
+    let raw_src = read_md(src).map_err(|_| BuildRefused("unreadable manuscript for length"))?;
+    let val_cfg = values_cfg(ctx.cfg).map_err(|_| BuildRefused("invalid values_cfg"))?;
+    let (subbed, _) = prep_values::substitute(&raw_src, &ctx.values, &val_cfg, None);
+    let counted = md::drop_math_macros(&md::drop_references(&subbed));
+    let (excl, incl) = md::word_count(&counted);
+    let chars = md::char_count(&counted);
+    ctx.say(tr_tagged(
+        "length",
+        "words (without/with tables): {excl} / {incl}   characters (without spaces): {chars}",
+        &[
+            ("excl", json!(comma_usize(excl))),
+            ("incl", json!(comma_usize(incl))),
+            ("chars", json!(comma_usize(chars))),
+        ],
+    ));
+    Ok(())
+}
+
+/// The second half of a build for LaTeX, Beamer and Word: pandoc and what follows it.
+#[allow(clippy::too_many_arguments)]
+fn through_pandoc(
+    mut ctx: Ctx<'_>,
+    body: &str,
+    abstract_text: &str,
+    cite_args: &[String],
+    east_asian: bool,
+    src: &Path,
+    out_path: &Path,
+    abstract_cites: impl Fn(&Ctx<'_>) -> Result<Result<Vec<String>, String>, BuildRefused>,
+) -> Result<PreparedBuild, BuildRefused> {
+    let stopped = |e: &dyn std::fmt::Display| Ok(build_failed(vec![format!("{} {e}", tag("stopped"))]));
+    let backend = ctx.backend;
+    let input = mdconvert::input_format(east_asian, pandoc_out::input_extras(&backend.name));
+    let mut own = vec!["-f".to_string(), input];
+    own.extend(pandoc_out::pandoc_args(&mut ctx)?);
+    let mut args = own.clone();
+    args.extend_from_slice(cite_args);
+    if ctx.shift_headings != 0 {
+        args.push(format!("--shift-heading-level-by={}", ctx.shift_headings));
+    }
+    args.extend(resource_path(&ctx));
+    remove_old_names(&ctx, &out_path.file_stem().unwrap_or_default().to_string_lossy());
+
+    if backend.binary {
+        if let Err(e) = mdconvert::pandoc_file(body, &args, out_path, &ctx.out_dir) {
+            return stopped(&e);
+        }
+    } else {
+        let text = match mdconvert::pandoc_text(body, &args, &ctx.out_dir, false) {
+            Ok(t) => pandoc_out::finish(&ctx, &t),
+            Err(e) => return stopped(&e),
+        };
+        if let Err(e) = put_text(out_path, &text) {
+            return stopped(&e);
+        }
+        pandoc_out::check(&text, &mut ctx)?;
+    }
+    let mut outputs = vec![out_path.to_path_buf()];
+    ctx.say(format!("{} {}", tag("wrote"), out_path.display()));
+    match pandoc_out::write_parts(&ctx)? {
+        Ok(parts) => outputs.extend(parts),
+        Err(e) => return stopped(&e),
+    }
+
+    if backend.wants_abstract_file && !ctx.appendix && !(abstract_text.is_empty() && ctx.standalone()) {
+        let p = ctx.out_dir.join(format!("abstract{}", backend.ext));
+        let mut text = String::new();
+        if !abstract_text.is_empty() {
+            match abstract_cites(&ctx)? {
+                Ok(cites) => own.extend(cites),
+                Err(e) => return stopped(&e),
+            }
+            text = pandoc_out::abstract_text(&ctx, abstract_text, &own);
+        }
+        if let Err(e) = fs::write(&p, &text) {
+            return stopped(&e);
+        }
+        if !text.is_empty() {
+            ctx.say(format!("{} {}", tag("abstract"), p.display()));
+        }
+        outputs.push(p);
+    }
+    length_report(&mut ctx, src)?;
+    let latex = pandoc_out::latex(&ctx, out_path);
+    Ok(PreparedBuild { ok: true, outputs, report: ctx.report, info: None, latex, needs: Vec::new() })
+}
+
 /// Run a Typst build (without typesetting) for an already-resolved `Config` and `Document`,
 /// returning `PreparedBuild` with `CompileInfo` for `preview.rs`.
 #[allow(clippy::too_many_arguments)]
@@ -2522,10 +2672,22 @@ pub(crate) fn build_typst_doc(
     let timing = std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some();
     let t_start = timing.then(std::time::Instant::now);
     let backend_name = config::backend_of(target).ok_or(BuildRefused("unknown target"))?;
-    if !DECK_BACKENDS.contains(&backend_name) {
-        return Err(BuildRefused("non-Typst backend"));
-    }
     let backend = config::backend_attrs(backend_name).ok_or(BuildRefused("unknown backend"))?;
+    let by_pandoc = backend.pandoc_to != "typst";
+    // Without pandoc there is nothing to say of the manuscript yet (`needs`: it can be fetched)
+    let pandoc_missing = |want: &[u32], why: &str| {
+        mdconvert::pandoc_require(want, why).err().map(|e| PreparedBuild {
+            needs: vec!["pandoc"],
+            ..build_failed(vec![format!("{} {e}", tag("stopped"))])
+        })
+    };
+    if by_pandoc {
+        let (a, b) = backend.min_pandoc;
+        let what = json!(tr_text(&backend.label, &[]));
+        if let Some(failed) = pandoc_missing(&[a, b], &tr_text("needed to write {what}", &[("what", what)])) {
+            return Ok(failed);
+        }
+    }
 
     let src = if appendix {
         match doc.appendix.as_deref() {
@@ -2888,6 +3050,15 @@ pub(crate) fn build_typst_doc(
 
     let mut appended_refs: Option<String> = None;
     if use_citeproc {
+        if by_pandoc {
+            let why = tr_text("needed for CSL citation processing (--citeproc)", &[]);
+            if let Some(failed) = pandoc_missing(&[2, 11], &why) {
+                return Ok(failed);
+            }
+            if !mdconvert::pandoc_at_least(&[2, 19, 1]) {
+                return Err(BuildRefused("a pandoc without citeproc for Lua filters"));
+            }
+        }
         let csl_name = cfg.values.get("csl").and_then(Value::as_str);
         match templates::resolve_csl(csl_name, Some(&cfg.root), !offline) {
             Err(Refused) => {
@@ -3044,6 +3215,11 @@ pub(crate) fn build_typst_doc(
         .values
         .get("east_asian_line_breaks")
         .is_some_and(py_truthy);
+    if by_pandoc {
+        return through_pandoc(ctx, &body, &abstract_text, &cite_args, east_asian, src, &out_path, |ctx| {
+            abstract_citations(ctx, use_citeproc, lua_filter.as_deref(), doc_src_text.as_deref())
+        });
+    }
     let fmt = mdconvert::input_format(east_asian, &["raw_attribute"]);
     let writer = if uses_citeproc(&cfg) {
         let exts = mdconvert::typst_writer_extensions();
@@ -3068,42 +3244,29 @@ pub(crate) fn build_typst_doc(
     if ctx.shift_headings != 0 {
         args.push(format!("--shift-heading-level-by={}", ctx.shift_headings));
     }
-    let fig_dir_str = cfg
-        .values
-        .get("figure_dir")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let res_sep = if cfg!(windows) { ";" } else { ":" };
-    args.push("--resource-path".to_string());
-    args.push(format!(
-        "{}{res_sep}{}{res_sep}{fig_dir_str}",
-        out_dir.display(),
-        cfg.root.display()
-    ));
+    args.extend(resource_path(&ctx));
 
     let out_stem = out_path
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
-    if ctx.standalone() && out_stem != ctx.doc_name {
-        for ext in [backend.ext.as_str(), ".pdf"] {
-            let legacy = out_dir.join(format!("{}{ext}", ctx.doc_name));
-            if legacy.is_file() {
-                let _ = fs::remove_file(&legacy);
-            }
-        }
-    }
+    remove_old_names(&ctx, &out_stem);
 
     let store_path = out_path.with_file_name(format!(".{out_stem}.octavo-md2typst.json"));
-    let conv = match mdconvert::run_with_pieces_cached(
-        &body,
-        &args,
-        &out_dir,
-        Some(&store_path),
-        cache.as_deref_mut(),
-    ) {
+    let mut conv = mdconvert::run_with_pieces_cached(&body, &args, &out_dir, Some(&store_path), cache.as_deref_mut());
+    // What is not read here exactly as pandoc reads it goes through pandoc whole
+    let (major, minor) = backend.min_pandoc;
+    let what = json!(tr_text(&backend.label, &[]));
+    let why = tr_text("needed to write {what}", &[("what", what)]);
+    if matches!(conv, Ok(None)) {
+        if let Some(failed) = pandoc_missing(&[major, minor], &why) {
+            return Ok(failed);
+        }
+        conv = mdconvert::pandoc_text(&body, &args, &out_dir, false).map(|t| Some(mdconvert::Converted::whole(t)));
+    }
+    let conv = match conv {
         Ok(Some(c)) => c,
-        Ok(None) => return Err(BuildRefused("mdconvert returned None (needs full pandoc)")),
+        Ok(None) => unreachable!("pandoc answers or fails"),
         Err(e) => {
             return Ok(build_failed(vec![format!("{} {e}", tag("stopped"))]));
         }
@@ -3241,48 +3404,24 @@ pub(crate) fn build_typst_doc(
     }
     if !abstract_text.is_empty() && backend.wants_abstract_file && !appendix {
         let mut ab_args = base_pandoc_args;
-        if use_citeproc {
-            let plain = templates::find_template("citations/citeproc.lua", Some(&cfg.root))
-                .ok_or(BuildRefused("missing citations/citeproc.lua template"))?;
-            let extra = match mdconvert::citeproc_args(
-                Path::new(bib_file_str),
-                ctx.csl.as_deref(),
-                csl_locale,
-                None,
-                link_citations,
-                true,
-                lua_filter.as_deref(),
-                None,
-                Some(plain.as_path()),
-            ) {
-                Ok(a) => a,
-                Err(e) => {
-                    return Ok(build_failed(vec![format!("{} {e}", tag("stopped"))]));
-                }
-            };
-            ab_args.extend(extra);
-            if lua_filter.is_some() {
-                let ja_args = templates::ja_form_meta_args(&cfg)
-                    .map_err(|_| BuildRefused("ja_form_meta_args failed"))?;
-                ab_args.extend(ja_args);
-            }
-            ab_args.extend(citation_name_args(
-                &cfg,
-                doc,
-                backend,
-                &ctx,
-                &[],
-                doc_src_text.as_deref(),
-            )?);
-        }
+        ab_args.extend(match abstract_citations(&ctx, use_citeproc, lua_filter.as_deref(), doc_src_text.as_deref())? {
+            Ok(a) => a,
+            Err(e) => return Ok(build_failed(vec![format!("{} {e}", tag("stopped"))])),
+        });
         let ab_store = out_dir.join(".abstract.octavo-md2typst.json");
-        let ab_raw = match mdconvert::run(&abstract_text, &ab_args, &out_dir, Some(&ab_store)) {
+        let mut converted = mdconvert::run(&abstract_text, &ab_args, &out_dir, Some(&ab_store));
+        if matches!(converted, Ok(None)) {
+            if let Some(failed) = pandoc_missing(&[major, minor], &why) {
+                return Ok(failed);
+            }
+            converted = mdconvert::pandoc_text(&abstract_text, &ab_args, &out_dir, true).map(Some);
+        }
+        let ab_raw = match converted {
             Ok(Some(s)) => {
                 let mrefs: Vec<&str> = ctx.math_macros.iter().map(String::as_str).collect();
                 md::drop_output_macros(&s, &mrefs)
             }
-            Ok(None) => return Err(BuildRefused("mdconvert returned None for abstract")),
-            Err(_) => abstract_text.clone(),
+            Ok(None) | Err(_) => abstract_text.clone(),
         };
         let ab_clean = HYPERTARGET_RE.replace_all(&ab_raw, "$1\n");
         let p = out_dir.join(format!("abstract{}", backend.ext));
@@ -3294,24 +3433,7 @@ pub(crate) fn build_typst_doc(
         ctx.say(format!("{} {}", tag("abstract"), p.display()));
     }
 
-    // ---- paper length report ---------------------------------------------
-    if doc.profile == "paper" && !appendix {
-        let raw_src = read_md(src).map_err(|_| BuildRefused("unreadable manuscript for length"))?;
-        let val_cfg = values_cfg(&cfg).map_err(|_| BuildRefused("invalid values_cfg"))?;
-        let (subbed, _) = prep_values::substitute(&raw_src, &ctx.values, &val_cfg, None);
-        let counted = md::drop_math_macros(&md::drop_references(&subbed));
-        let (excl, incl) = md::word_count(&counted);
-        let chars = md::char_count(&counted);
-        ctx.say(tr_tagged(
-            "length",
-            "words (without/with tables): {excl} / {incl}   characters (without spaces): {chars}",
-            &[
-                ("excl", json!(comma_usize(excl))),
-                ("incl", json!(comma_usize(incl))),
-                ("chars", json!(comma_usize(chars))),
-            ],
-        ));
-    }
+    length_report(&mut ctx, src)?;
 
     let standalone = ctx.standalone();
     let is_handout = ctx.is_handout();
@@ -3400,6 +3522,8 @@ pub(crate) fn build_typst_doc(
         outputs,
         report: ctx.report,
         info: Some(info),
+        latex: None,
+        needs: Vec::new(),
     })
 }
 
@@ -3589,8 +3713,12 @@ hint = { name = "Hint", numbered = false }
 
     #[test]
     fn appendix_layout_comment_stripping() {
-        assert!(!includes_appendix("// #include \"appendix.typ\"\n"));
-        assert!(includes_appendix("#include \"appendix.typ\"\n"));
+        let typst = config::backend_attrs("typst").unwrap();
+        assert!(!includes_appendix("// #include \"appendix.typ\"\n", typst));
+        assert!(includes_appendix("#include \"appendix.typ\"\n", typst));
+        let latex = config::backend_attrs("latex").unwrap();
+        assert!(!includes_appendix("50\\% % \\input{appendix}\n", latex));
+        assert!(includes_appendix("\\input{appendix.tex}\n", latex));
         assert!(!splits_appendix("// octavo-part\n"));
         assert!(splits_appendix("#let p = octavo-part\n"));
     }
@@ -3680,10 +3808,10 @@ targets = ["typst-slides", "typst-slides-handout", "typst-notes"]
         fs::write(dir.join("literature.bib"), "").unwrap();
         let cfg = dir.join("octavo.toml");
 
-        // Online: would try to download -> refused
-        let err = build_typst(&cfg, "handout", "typst", false, false, true, false, "2026-05-01")
-            .unwrap_err();
-        assert!(err.0.contains("CSL"));
+        // Online: there is no such style to fetch (or no network), and the report says so
+        let res = build_typst(&cfg, "handout", "typst", false, false, true, false, "2026-05-01")
+            .expect("a style that cannot be fetched should not refuse");
+        assert!(!res.ok && res.report[0].contains("definitely-not-a-cached-csl-xyz-999"));
 
         // Offline: returns ok=false with [stopped] message
         let res = build_typst(&cfg, "handout", "typst", false, false, true, true, "2026-05-01")

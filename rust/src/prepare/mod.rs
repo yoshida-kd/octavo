@@ -75,5 +75,6 @@ pub mod crossref;
 pub mod deck;
 pub mod pdfpc;
 pub mod preprocess;
+pub mod tex;
 pub mod theorems;
 pub mod values;

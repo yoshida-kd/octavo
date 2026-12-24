@@ -179,22 +179,12 @@ impl Job<'_> {
             )
             .to_string());
         }
-        let ours = |b: &str| crate::build::DECK_BACKENDS.contains(&config::backend_of(b).unwrap_or(b));
-        let native = match &self.targets {
-            Some(t) => t.iter().all(|b| ours(b)),
-            None => docs.iter().all(|d| d.targets.iter().all(|b| ours(b))),
-        };
-        if native {
-            match build_docs(self.cfg, &docs, self.targets.as_deref(), &self.args, self.fonts.clone(), 0) {
-                Ok(results) => {
-                    print!("{}", results_text(&results, false, self.lang));
-                    return Ok(());
-                }
-                Err(h) if std::env::var_os("OCTAVO_RUST_WHY").is_some() => {
-                    eprintln!("octavo (rust): handed to Python: {}", h.reason);
-                }
-                Err(_) => {}
+        match build_docs(self.cfg, &docs, self.targets.as_deref(), &self.args, self.fonts.clone(), 0) {
+            Ok(results) => {
+                print!("{}", results_text(&results, false, self.lang));
+                return Ok(());
             }
+            Err(h) => crate::handoff::explain(h.reason),
         }
         // the documents by name: without any, `octavo build` begins with a line about the project
         let mut cmd = Command::new(std::env::current_exe().map_err(|e| e.to_string())?);

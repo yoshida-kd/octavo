@@ -812,10 +812,10 @@ impl Old {
     /// What the Python CLI says when it reads such a file.
     pub fn note(&self, lang: &str) {
         let text = "note: {path} is the old settings file; `octavo migrate --toml` turns it into octavo.toml";
-        eprintln!("{}", tr_pairs(text, lang, &[("path", &self.path.to_string_lossy())]));
+        config::warn(&tr_pairs(text, lang, &[("path", &self.path.to_string_lossy())]));
         if !self.unknown.is_empty() {
             let text = "warning: unknown keys in the config (ignored): {keys}";
-            eprintln!("{}", tr_pairs(text, lang, &[("keys", &self.unknown.join(", "))]));
+            config::warn(&tr_pairs(text, lang, &[("keys", &self.unknown.join(", "))]));
         }
     }
 

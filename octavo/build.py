@@ -371,6 +371,7 @@ def apply_crossrefs(body: str, doc, backend, ctx: Ctx) -> tuple:
                                         'or table, so it is set as a plain paragraph', n=i + 1))
     noted = {g[0] for g in groups if g[3] == 'fig'}
     appendix_started = ctx.appendix
+    sections = {it.line: it for it in nums.items if it.kind == 'sec' and it.level == 1}
     for i, line in xref._lines_outside_code(body):
         s = line.strip()
         m = xref.IMAGE.match(s)
@@ -390,6 +391,15 @@ def apply_crossrefs(body: str, doc, backend, ctx: Ctx) -> tuple:
             ctx.has_inline_appendix = True
             lines[i] = (references_before_appendix(body, h, backend, ctx)
                         + backend.fmt_appendix_start(ctx) + '\n' + lines[i])
+        if h and appendix_started and not ctx.appendix and len(h.group('hash')) == top:
+            # 付録の章: `{#report}` があればそれ、なければ A, B, … が、切り出した PDF の名前になる
+            own = re.search(r'#([\w.:-]+)', h.group('attr') or '')
+            sec = sections.get(i)
+            key = own.group(1).removeprefix('sec-') if own else sec.number if sec else ''
+            before = backend.fmt_appendix_section(key, h.group('title').strip(), ctx)
+            if before:
+                at = len(lines[i]) - len(line)              # 付録の始まりの指示は、その前に
+                lines[i] = lines[i][:at] + before + '\n' + line
     for start, open_, close, kind in groups:
         lines[close] = backend.fmt_figure_note('close', kind, ctx)
         lines[open_] = backend.fmt_figure_note('middle', kind, ctx)

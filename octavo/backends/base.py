@@ -207,6 +207,12 @@ class Ctx:
         return xref.theorem_envs(self.cfg, self.lang)
 
     @property
+    def appendix_sections_break(self) -> bool:
+        """回の区切りのある講義ノートの付録。本文は回ごとに改ページするが、付録には回がないので、
+        章（`#`）ごとに新しいページから始める（`pagebreak: none` なら改ページしない）。"""
+        return self.is_handout and self.has_sessions and self.cfg['pagebreak'] == 'session'
+
+    @property
     def is_handout(self) -> bool:
         """完結した文書で、スライドでないもの（講義ノートの A4 プリント）。"""
         return self.standalone and not self.backend.is_slides and self.backend.handout_layout
@@ -340,6 +346,10 @@ class Backend:
     # -- 回の区切り・事例などのブロック（Markdown 段階）--------------------------
     def fmt_session(self, attrs: dict, ctx: Ctx) -> str:
         """回の区切り（`::: {.session …}`）。既定は何も出さない。"""
+        return ''
+
+    def fmt_appendix_section(self, key: str, title: str, ctx: Ctx) -> str:
+        """付録の章（`#`）の直前に入れるもの。key は切り出すときの印（{#id} か A, B, …）。"""
         return ''
 
     def fmt_appendix_start(self, ctx: Ctx) -> str:

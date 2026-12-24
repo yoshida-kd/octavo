@@ -93,7 +93,10 @@ class LatexBackend(Backend):
 
     def fmt_appendix_start(self, ctx: Ctx) -> str:
         brk = '\\clearpage\n' if ctx.standalone else ''
-        return '\n```{=latex}\n' + brk + '\\appendix\n```\n'
+        each = ''
+        if ctx.appendix_sections_break:
+            each = '\\let\\octavosection\\section\n\\renewcommand{\\section}{\\clearpage\\octavosection}\n'
+        return '\n```{=latex}\n' + brk + '\\appendix\n' + each + '```\n'
 
     def fmt_theorem(self, env, item, title: str, body: str, ctx: Ctx) -> str:
         opt = f'[{tex_escape(title)}]' if title else ''
@@ -112,7 +115,7 @@ class LatexBackend(Backend):
             tt = f'（{tex_escape(title)}）' if ja else f' ({tex_escape(title)}).'
         page = f'p.~\\pageref{{{item.label}}}' if local else ''
         if short:
-            tail = f'\\dotfill{page}' if page else ''
+            tail = f'\\dotfill {page}' if page else ''
             return f'```{{=latex}}\n\\par\\noindent\\textbf{{{head}}}\\quad {tt}{tail}\\par\n```'
         return (f'```{{=latex}}\n\\par\\medskip\\noindent\\textbf{{{head}}}{tt}\\quad\n```\n\n'
                 + body.strip('\n')

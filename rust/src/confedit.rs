@@ -11,9 +11,8 @@ use std::process::ExitCode;
 use std::sync::LazyLock;
 
 use regex::Regex;
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 
-use crate::build::poster;
 use crate::argparse;
 use crate::cli_json::{self, KNOBS, Knob, read_text_universal, tr, tr_pairs};
 use crate::config::{self, Config, Document};
@@ -166,8 +165,7 @@ fn parse_value(k: &Knob, raw: &str, lang: &str) -> Result<Value, Stop> {
         let mut got = if s.starts_with('[') {
             match literal_list(s) {
                 Literal::List(items) => clean(items),
-                Literal::No => return say("{key} takes a name or a list of names"),
-                Literal::Unsure => return Err("a list with more than names in it".into()),
+                Literal::No | Literal::Unsure => return say("{key} takes a name or a list of names"),
             }
         } else {
             split(s, &[';'])
@@ -191,7 +189,7 @@ fn parse_value(k: &Knob, raw: &str, lang: &str) -> Result<Value, Stop> {
                         .map(|x| py_strip(x).trim_matches(['"', '\'']).to_string())
                         .collect()
                 }
-                Literal::Unsure => return Err("a list with more than names in it".into()),
+                Literal::Unsure => return say("{key} takes a name or a list of names"),
             }
         } else {
             split(s, &[';', ','])
@@ -218,7 +216,7 @@ fn parse_value(k: &Knob, raw: &str, lang: &str) -> Result<Value, Stop> {
             let digits = s.replace(',', "");
             let digits = py_strip(&digits);
             if digits.contains('_') || digits.chars().any(|c| c.is_numeric() && !c.is_ascii()) || digits.len() > 18 {
-                return Err("a number written in an unusual way".into());
+                return say("{key} takes a whole number");
             }
             let least = if k.key == "first_section" { 0 } else { 1 };
             match digits.parse::<i64>() {
@@ -255,72 +253,6 @@ fn parse_value(k: &Knob, raw: &str, lang: &str) -> Result<Value, Stop> {
         }
         _ => Ok(Value::String(s.to_string())),
     }
-}
-
-/// The first thing `Config._validate` would stop at among the settings that can be written from here.
-fn problem(v: &Map<String, Value>, lang: &str) -> Option<String> {
-    static FONTSIZE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\A\d+(?:\.\d+)?pt\z").unwrap());
-    static ACCENT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\A#[0-9A-Fa-f]{6}\z").unwrap());
-    let get = |k: &str| v.get(k).unwrap_or(&Value::Null);
-    let text = |k: &str| get(k).as_str();
-    let bad = |k: &str, allowed: &str| {
-        Some(tr_pairs(
-            "{key} must be {allowed} (got {got})",
-            lang,
-            &[("key", k), ("allowed", tr(allowed, lang)), ("got", &py_repr(get(k)))],
-        ))
-    };
-    if !matches!(text("lang"), Some("ja" | "en")) {
-        return bad("lang", "'ja' or 'en'");
-    }
-    if !get("crossref_numbering").is_null() && !matches!(text("crossref_numbering"), Some("section" | "document")) {
-        return bad("crossref_numbering", "'section'/'document'");
-    }
-    if !get("ai_url").is_null() && !text("ai_url").is_some_and(|s| s.starts_with("http://") || s.starts_with("https://")) {
-        return bad("ai_url", "an http:// or https:// address, or \"none\"");
-    }
-    if !matches!(text("slides_aspect"), Some("16-9" | "4-3")) {
-        return bad("slides_aspect", "'16-9' or '4-3'");
-    }
-    if !get("first_section").as_i64().is_some_and(|n| n >= 0) {
-        return bad("first_section", "a whole number, 0 or more");
-    }
-    if !text("japanese_citation_form").is_some_and(|s| cli_json::JA_FORM_CHOICES.contains(&s)) {
-        return bad("japanese_citation_form", &format!("'{}'", cli_json::JA_FORM_CHOICES.join("'/'")));
-    }
-    if !get("slide_level").is_null() && !get("slide_level").as_i64().is_some_and(|n| (1..=6).contains(&n)) {
-        return bad("slide_level", "a whole number from 1 to 6, or \"none\"");
-    }
-    if !matches!(text("slide_deeper_headings"), Some("subheading" | "slide")) {
-        return bad("slide_deeper_headings", "'subheading'/'slide'");
-    }
-    for k in ["slides_select", "poster_select"] {
-        if !matches!(text(k), Some("all" | "marked")) {
-            return bad(k, "'all'/'marked'");
-        }
-    }
-    if !matches!(text("poster_orientation"), Some("portrait" | "landscape")) {
-        return bad("poster_orientation", "'portrait'/'landscape'");
-    }
-    if poster::paper_mm(&py_str(get("poster_size")), text("poster_orientation").unwrap_or("")).is_none() {
-        return bad("poster_size", "'a0'/'a1'/'a2'/'b0'/'b1' or a size like '1189x841mm'");
-    }
-    let Some((_, rows)) = poster::grid_shape(get("poster_grid")) else {
-        return bad("poster_grid", "columns x rows, like '2x3'");
-    };
-    if poster::row_ratios(v.get("poster_rows"), rows).is_none() {
-        return bad("poster_rows", "one positive number per row of poster_grid, like [1, 2, 1]");
-    }
-    if !get("pagebreak").is_null() && !matches!(text("pagebreak"), Some("session" | "section")) {
-        return bad("pagebreak", "'session'/'section'/None");
-    }
-    if !FONTSIZE.is_match(&py_str(get("fontsize"))) {
-        return bad("fontsize", "a size in points like '11pt'");
-    }
-    if !get("slides_accent").is_null() && !text("slides_accent").is_some_and(|s| ACCENT.is_match(s)) {
-        return bad("slides_accent", "a hex colour like \"#0e2f92\", or \"none\"");
-    }
-    None
 }
 
 // ---------------------------------------------------------------- octavo.toml
@@ -423,7 +355,7 @@ fn drop_double_blank(lines: &mut Vec<String>, at: usize) {
 }
 
 /// The setting written to octavo.toml (`raw`: `None` takes it out); the value it has now.
-fn set_value(cfg: &Config, path: &Path, key: &str, raw: Option<&str>, lang: &str) -> Result<Value, Stop> {
+fn set_value(path: &Path, key: &str, raw: Option<&str>, lang: &str) -> Result<Value, Stop> {
     let k = knob(key, lang)?;
     if !k.project {
         return Err(Stop::Say(tr_pairs("{key} is set per document — use --doc NAME", lang, &[("key", k.key)])));
@@ -442,11 +374,8 @@ fn set_value(cfg: &Config, path: &Path, key: &str, raw: Option<&str>, lang: &str
     if new == text {
         return Ok(value);
     }
-    if config::from_text(path, &new).is_err() {
-        let mut v = cfg.values.clone();
-        v.insert(k.key.into(), value);
-        return Err(problem(&v, lang).map_or(Stop::Python("the settings after the edit".into()), Stop::Say));
-    }
+    config::from_text(path, &new)
+        .map_err(|_| config::take_said().map_or_else(|| Stop::from("the settings after the edit"), Stop::Say))?;
     fs::write(path, &new).map_err(|e| Stop::Python(e.to_string()))?;
     Ok(value)
 }
@@ -527,12 +456,9 @@ fn set_doc_value(cfg: &Config, doc: &Document, key: &str, raw: Option<&str>, lan
     if new == text {
         return Ok(value);
     }
-    let own = config::doc_settings(&doc.src, Some(&new)).map_err(|_| Stop::from("the manuscript's settings"))?;
-    let mut v = cfg.values.clone();
-    v.extend(own);
-    if let Some(why) = problem(&v, lang) {
-        return Err(Stop::Say(why));
-    }
+    let wrong = |_| config::take_said().map_or_else(|| Stop::from("the manuscript's settings"), Stop::Say);
+    let own = config::doc_settings(&doc.src, Some(&new)).map_err(wrong)?;
+    cfg.check(own).map_err(wrong)?;
     fs::write(&doc.src, &new).map_err(|e| Stop::Python(e.to_string()))?;
     Ok(value)
 }
@@ -558,6 +484,9 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
     if action == "show" {
         return show(&cfg, doc.as_ref(), a.has("--json"), lang);
     }
+    if doc.is_none() && cfg.in_old_file() {
+        return Err("an edit of octavo.config.py".into());
+    }
     let path = doc.as_ref().map(|d| d.src.clone()).or(cfg.source.clone()).ok_or("no settings file")?;
     let key = pos.get(1).copied().unwrap_or("");
     let raw = pos.get(2).copied().filter(|_| action == "set");
@@ -567,7 +496,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
     }
     let done = match &doc {
         Some(d) => set_doc_value(&cfg, d, key, raw, lang),
-        None => set_value(&cfg, &path, key, raw, lang),
+        None => set_value(&path, key, raw, lang),
     };
     match done {
         Ok(value) if a.has("--json") => {

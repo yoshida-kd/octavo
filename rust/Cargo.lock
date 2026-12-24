@@ -1504,12 +1504,13 @@ dependencies = [
 
 [[package]]
 name = "octavo"
-version = "0.8.7"
+version = "0.8.8"
 dependencies = [
  "chrono",
  "comemo",
  "fancy-regex 0.14.0",
  "flate2",
+ "indexmap",
  "regex",
  "roxmltree",
  "rustls",

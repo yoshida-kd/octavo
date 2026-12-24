@@ -22,7 +22,6 @@
 //! Python.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
-use std::env;
 use std::fmt::Write as _;
 use std::fs;
 use std::io::Read;
@@ -41,6 +40,7 @@ use crate::bib;
 use crate::build::templates;
 use crate::cli_json_known;
 use crate::config::{self, Config, Document};
+use crate::jaforms;
 use crate::prepare::crossref;
 use crate::prepare::md;
 use crate::prepare::preprocess::{is_py_ws, py_strip, py_truthy};
@@ -605,13 +605,6 @@ const CSL_CHOICES: &[Option<&str>] = &[
     Some("nature"),
 ];
 
-pub(crate) const JA_FORM_CHOICES: &[&str] = &["standard", "fullwidth", "period"];
-const JA_FORM_SAMPLES: &[&str] = &[
-    "山田太郎・田中花子（2020）「題」『誌名』12（3）: 1\u{2013}20.",
-    "山田太郎・田中花子（2020）「題」『誌名』12巻3号、1\u{2013}20頁。",
-    "山田太郎・田中花子．2020．「題」『誌名』12巻3号、1\u{2013}20頁。",
-];
-
 pub(crate) const KNOBS: &[Knob] = &[
     Knob {
         key: "lang",
@@ -843,7 +836,7 @@ pub(crate) const KNOBS: &[Knob] = &[
         section: "citations",
         kind: "choice",
         label: "Form of Japanese works",
-        choices: &[], // filled from JA_FORM_CHOICES / JA_FORM_SAMPLES
+        choices: &[], // the forms (jaforms.rs)
         docs: ALL_DOCS,
         project: true,
     },
@@ -995,27 +988,13 @@ fn section_label(section: &str) -> &'static str {
     }
 }
 
-fn has_user_jaforms_override() -> bool {
-    let base = env::var_os("XDG_CONFIG_HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")));
-    base.is_some_and(|b| {
-        b.join("octavo/templates/citations/japanese-forms.json")
-            .is_file()
-    })
-}
-
-fn choices_and_samples(k: &Knob) -> (Vec<Value>, Vec<Value>) {
+fn choices_and_samples(k: &Knob, cfg: &Config) -> (Vec<Value>, Vec<Value>) {
     if k.key == "japanese_citation_form" {
-        let choices = JA_FORM_CHOICES
-            .iter()
-            .map(|s| Value::String((*s).to_string()))
-            .collect();
-        let samples = JA_FORM_SAMPLES
-            .iter()
-            .map(|s| Value::String((*s).to_string()))
-            .collect();
+        // (the settings were read, so the forms are sound)
+        let extra = cfg.values.get("japanese_citation_forms").unwrap_or(&Value::Null);
+        let forms = jaforms::forms(&cfg.root, extra).unwrap_or_default();
+        let choices = forms.keys().cloned().map(Value::String).collect();
+        let samples = forms.values().map(|f| Value::String(jaforms::sample(f))).collect();
         return (choices, samples);
     }
     if k.key == "outputs" {
@@ -1067,7 +1046,7 @@ pub(crate) fn confedit_show(cfg: &Config, doc: Option<&Document>, lang: &str) ->
                     default = Value::Bool(doc.sessions);
                 }
             }
-            let (choices, samples) = choices_and_samples(k);
+            let (choices, samples) = choices_and_samples(k, cfg);
             let explicit = view.doc_explicit.contains(k.key)
                 || (k.key == "outputs" && view.doc_explicit.contains("targets"));
 
@@ -1094,7 +1073,7 @@ pub(crate) fn confedit_show(cfg: &Config, doc: Option<&Document>, lang: &str) ->
         if !k.project {
             continue;
         }
-        let (choices, samples) = choices_and_samples(k);
+        let (choices, samples) = choices_and_samples(k, cfg);
         let value = cfg
             .values
             .get(k.key)
@@ -1128,9 +1107,6 @@ fn run_config(
     cwd: Option<&Path>,
     lang: &str,
 ) -> Result<(String, u8), &'static str> {
-    if has_user_jaforms_override() {
-        return Err("user japanese-forms.json override present");
-    }
     let cfg = load_config(config_arg, cwd)?;
     let doc = match doc_name {
         Some(name) => Some(cfg.document(name).map_err(|_| "config::document refused")?),

@@ -401,8 +401,9 @@ the A4 handout):
 
 The handout is ordered **text, references, appendix**, wherever the appendix heading stands in
 the file. The appendix's pages are numbered A-1, A-2, … from 1, and it is made as a PDF of its own
-(`<name>-appendix.pdf`), so the handout you give out has no appendix in it. The session handouts
-leave it out too. Two settings, in the sidebar's **Settings for this
+(`<name>-appendix.pdf`), so the handout you give out has no appendix in it. Each `#` of
+the appendix starts on a new page and gets a PDF of its own beside the session handouts:
+`<name>-report.pdf` for `# Report {.appendix #report}`, else `<name>-A.pdf`, `<name>-B.pdf`. Two settings, in the sidebar's **Settings for this
 document** or at the top of the manuscript:
 
 | Setting | Does |

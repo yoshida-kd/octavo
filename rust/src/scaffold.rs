@@ -4,7 +4,7 @@
 //! Uses `crate::build::templates` (project -> user -> bundled disk/embedded) for all template
 //! files, `crate::cli_json` (`tr`, `tr_pairs`, `py_json_dumps`, `analysis_units`,
 //! `analysis_engines`, `instruction_file`) for messages and `--json` output, and
-//! `crate::config::load` (which refuses old `octavo.config.py` projects).
+//! `crate::config::load` (projects on the old `octavo.config.py` are left to Python).
 //!
 //! Refuses `--env`, old `octavo.config.py` projects, and any unported options or situations so
 //! `main.rs` hands them unchanged to Python.
@@ -610,6 +610,15 @@ fn touch_file(path: &Path) -> Result<(), &'static str> {
 
 // ---------------------------------------------------------------- placeholder figures
 
+/// The placeholder figure `path` names, `.png` or `.pdf`, in its usual size.
+pub(crate) fn placeholder_figure(path: &Path) -> Result<(), &'static str> {
+    if path.extension().is_some_and(|e| e == "png") {
+        write_placeholder_png(path)
+    } else {
+        write_placeholder_pdf(path, 480, 270)
+    }
+}
+
 fn write_placeholder_png(path: &Path) -> Result<(), &'static str> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|_| "cannot create figure directory")?;
@@ -686,7 +695,11 @@ fn load_config(config_arg: Option<&Path>, cwd: Option<&Path>) -> Result<Config, 
         (None, Some(dir)) => Some(dir),
         (None, None) => None,
     };
-    config::load(target).map_err(|_| "config::load refused")
+    let cfg = config::load(target).map_err(|_| "config::load refused")?;
+    if cfg.in_old_file() {
+        return Err("a project on octavo.config.py");
+    }
+    Ok(cfg)
 }
 
 fn cfg_path(cfg: &Config, key: &str) -> Result<PathBuf, &'static str> {

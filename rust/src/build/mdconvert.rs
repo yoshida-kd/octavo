@@ -380,7 +380,41 @@ pub fn citeproc_args(
     Ok(args)
 }
 
+/// `[WARNING] Invalid 'lang' value ''` comes with every Japanese LaTeX document: the template's
+/// `lang` is emptied on purpose (`pandoc_out::no_babel_for_japanese`).
+static EXPECTED_WARNINGS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"\[WARNING\] Invalid 'lang' value ''\.\n\s*Use an IETF language tag[^\n]*\n?").unwrap()
+});
+
+fn show_warnings(stderr: &str) {
+    let rest = EXPECTED_WARNINGS.replace_all(stderr, "");
+    for line in rest.trim().split('\n').filter(|_| !rest.trim().is_empty()) {
+        eprintln!("  pandoc: {line}");
+    }
+}
+
+/// `pandocrun.run`: the text pandoc writes, its warnings shown unless `quiet`.
+pub(crate) fn pandoc_text(md: &str, args: &[String], cwd: &Path, quiet: bool) -> Result<String, String> {
+    let (out, warnings) = pandoc_output(md, args, cwd)?;
+    if !quiet {
+        show_warnings(&warnings);
+    }
+    Ok(out)
+}
+
+/// `pandocrun.run_to_file`: pandoc writes the file itself (Word).
+pub(crate) fn pandoc_file(md: &str, args: &[String], out: &Path, cwd: &Path) -> Result<(), String> {
+    let mut args = args.to_vec();
+    args.extend(["-o".to_string(), out.to_string_lossy().into_owned()]);
+    pandoc_text(md, &args, cwd, false).map(|_| ())
+}
+
 pub fn run_pandoc(md: &str, args: &[String], cwd: &Path) -> Result<String, String> {
+    pandoc_output(md, args, cwd).map(|(out, _)| out)
+}
+
+/// Standard output and standard error of a pandoc that succeeded.
+fn pandoc_output(md: &str, args: &[String], cwd: &Path) -> Result<(String, String), String> {
     let mut child = Command::new("pandoc")
         .args(args)
         .current_dir(cwd)
@@ -424,11 +458,8 @@ pub fn run_pandoc(md: &str, args: &[String], cwd: &Path) -> Result<String, Strin
             args.join(" ")
         )
     })?;
-    if stdout.contains('\r') {
-        Ok(stdout.replace("\r\n", "\n").replace('\r', "\n"))
-    } else {
-        Ok(stdout)
-    }
+    let fold = |s: String| if s.contains('\r') { s.replace("\r\n", "\n").replace('\r', "\n") } else { s };
+    Ok((fold(stdout), fold(String::from_utf8_lossy(&output.stderr).into_owned())))
 }
 
 // ---------------------------------------------------------------- mdconvert (octavo/mdconvert.py)
@@ -710,6 +741,13 @@ fn put(text: &str, pieces: &[String]) -> String {
 pub struct Converted {
     pub typst: String,
     pub pieces: Option<Vec<String>>,
+}
+
+impl Converted {
+    /// The whole document, converted by pandoc.
+    pub(crate) fn whole(typst: String) -> Self {
+        Self { typst, pieces: None }
+    }
 }
 
 /// Port of `octavo/mdconvert.py::run`.

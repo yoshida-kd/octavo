@@ -3,6 +3,20 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.8.8
+
+- Word, LaTeX and Beamer are built without the Python part too (pandoc still converts them), and so are
+  `octavo selftest`, `octavo reference-docx` and `octavo setup`.
+- What is wrong with the settings, forms of Japanese works of your own (`japanese_citation_forms`), `bundle`
+  of a LaTeX paper and a project still on `octavo.config.py` no longer need the Python part.
+- Lecture notes with sessions: each `#` of the appendix starts on a new page, as each session does
+  (`pagebreak: none` turns it off).
+- The session handouts include the sections of the appendix, one PDF each: `…-report.pdf` for
+  `# Report {.appendix #report}`, else `…-A.pdf`, `…-B.pdf`.
+- `octavo extract lecture-w1` (a session by its name) cuts that session out of the lecture's handout.
+- LaTeX: a list of titles (`::: {.list-of .question .titles}`) no longer stops the typesetting with an
+  unknown command `\dotfillp`.
+
 ## 0.8.7
 
 - **Text that is settled can be locked**: a paragraph, a section or the whole manuscript, from the

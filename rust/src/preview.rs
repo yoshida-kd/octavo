@@ -228,6 +228,8 @@ pub(crate) struct PreviewResult {
     pub(crate) lines: Option<Value>,
     /// How to typeset it, when it was not (`build` for a person says so).
     pub(crate) hint: Option<String>,
+    /// What this machine lacks for it (pandoc), for the extension to offer.
+    pub(crate) needs: Vec<&'static str>,
 }
 
 impl PreviewResult {
@@ -245,6 +247,17 @@ impl PreviewResult {
         }
         out
     }
+}
+
+/// The `results` of a build or a preview, with `needs` when a tool is missing (the extension offers it).
+pub(crate) fn answer(results: &[PreviewResult]) -> Value {
+    let mut out = json!({"ok": results.iter().all(|r| r.ok)});
+    let needs: std::collections::BTreeSet<&str> = results.iter().flat_map(|r| r.needs.iter().copied()).collect();
+    if !needs.is_empty() {
+        out["needs"] = json!(needs);
+    }
+    out["results"] = results.iter().map(PreviewResult::to_json).collect();
+    out
 }
 
 /// Deferred post-typeset job scheduled via `Server.later`.
@@ -668,12 +681,20 @@ pub(crate) fn build_and_compile_one(
         compiled: None,
         lines: None,
         hint: None,
+        needs: prep.needs,
         report: prep.report,
     };
     if res.ok && !do_compile {
-        res.hint = prep.info.as_ref().map(build_hint);
+        res.hint = match &prep.latex {
+            Some(l) => Some(l.next_step()),
+            None => prep.info.as_ref().map(build_hint),
+        };
     }
     if !res.ok || !do_compile {
+        return Ok(res);
+    }
+    if let Some(latex) = &prep.latex {
+        (res.ok, res.compiled) = latex.compile(&mut res.report);
         return Ok(res);
     }
     let Some(mut info) = prep.info else {
@@ -1335,6 +1356,7 @@ fn run_one_target(
                 compiled: None,
                 lines: None,
                 hint: None,
+                needs: Vec::new(),
                 report: vec![build::tr_tagged(
                     "stopped",
                     "{file} has no `#` headings, so the slides cannot be split by session",
@@ -1366,6 +1388,7 @@ fn run_one_target(
                     compiled: None,
                     lines: None,
                     hint: None,
+                    needs: Vec::new(),
                     report: vec![build::tr_tagged(
                         "split",
                         "session {key} has nothing marked .{mark}, so it gets no slides",
@@ -1384,6 +1407,7 @@ fn run_one_target(
                     compiled: None,
                     lines: None,
                     hint: None,
+                    needs: Vec::new(),
                     report: vec![build::tr_tagged(
                         "split",
                         "session {key} has nothing in it yet, so it gets no slides",
@@ -1618,9 +1642,14 @@ fn try_native(
     req: &Value,
 ) -> NativeOutcome {
     state.cache.begin_request();
+    config::take_said();
     let res = try_native_inner(state, config_path, req);
     state.cache.end_request();
-    res
+    match (res, config::take_said()) {
+        // the settings are wrong: shown in place of the preview
+        (NativeOutcome::Fallback, Some(why)) => NativeOutcome::Error(why),
+        (res, _) => res,
+    }
 }
 
 fn try_native_inner(
@@ -1636,9 +1665,6 @@ fn try_native_inner(
     let Some(target) = req.get("to").and_then(Value::as_str) else {
         return NativeOutcome::Fallback;
     };
-    if !build::DECK_BACKENDS.contains(&target) {
-        return NativeOutcome::Fallback;
-    }
     let Ok(base_cfg) = state.cache.load_config(config_path) else {
         return NativeOutcome::Fallback;
     };
@@ -1762,16 +1788,9 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
         match try_native(&mut state, config_path.as_deref(), &req) {
             NativeOutcome::Answered(results) => {
                 let t_before_send = timing.then(Instant::now);
-                let all_ok = results.iter().all(|r| r.ok);
-                let serialized: Vec<Value> = results.iter().map(PreviewResult::to_json).collect();
-                send_json(
-                    &out,
-                    &json!({
-                        "id": rid,
-                        "ok": all_ok,
-                        "results": serialized,
-                    }),
-                );
+                let mut said = json!({"id": rid});
+                said.as_object_mut().unwrap().extend(answer(&results).as_object().unwrap().clone());
+                send_json(&out, &said);
                 if let (Some(rs), Some(bs)) = (req_start, t_before_send) {
                     let now = Instant::now();
                     eprintln!(

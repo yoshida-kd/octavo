@@ -23,6 +23,11 @@ use std::process::{Command, ExitCode};
 
 use crate::i18n::t;
 
+thread_local! {
+    static WHY: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+    static HINT: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+
 pub const SKIP_VAR: &str = "OCTAVO_HANDOFF_SKIP";
 pub const CLI_VAR: &str = "OCTAVO_PYTHON_CLI";
 /// Exit code when no Python `octavo` can be found or started; the VS Code extension reads it
@@ -205,7 +210,25 @@ pub fn spawn_python_cli(
     }
 }
 
+/// What to tell the user in place of the reason, should there be no Python octavo.
+pub fn hint(text: String) {
+    HINT.with_borrow_mut(|h| *h = Some(text));
+}
+
+/// With `OCTAVO_RUST_WHY=1`: why the command goes to Python (not when it ends here, see `run`).
+pub fn explain(why: &str) {
+    WHY.with_borrow_mut(|w| *w = why.to_string());
+    if std::env::var_os("OCTAVO_RUST_WHY").is_some() && !crate::config::has_said() {
+        eprintln!("octavo (rust): handed to Python: {why}");
+    }
+}
+
 pub fn run(args: &[String]) -> ExitCode {
+    if let Some(why) = crate::config::take_said() {
+        // the settings are wrong, and Python would say the same
+        eprintln!("{why}");
+        return ExitCode::from(1);
+    }
     let look = Look {
         env: &|k| std::env::var_os(k),
         is_file: &|p| p.is_file(),
@@ -226,6 +249,18 @@ pub fn run(args: &[String]) -> ExitCode {
             Ok(code) => return code,
             Err(e) => last_error = Some((head.to_string_lossy().into_owned(), e)),
         }
+    }
+    if let Some(hint) = HINT.take() {
+        eprintln!("{hint}");
+        return ExitCode::from(NO_PYTHON_EXIT);
+    }
+    let why = WHY.take();
+    if !why.is_empty() {
+        // a command of this octavo stopped at something odd (a file that cannot be written, a setting of
+        // the wrong kind): the Python octavo might still do it, but there is none
+        eprintln!("{}", t("`octavo {command}` could not be done: {why}",
+                          &[("command", command_word(args)), ("why", &why)]));
+        return ExitCode::from(NO_PYTHON_EXIT);
     }
     if let Some((command, error)) = last_error {
         eprintln!("{}", t("could not run {command}: {error}",

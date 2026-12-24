@@ -97,6 +97,7 @@ def request(cfg, doc, backend, ctx, raw: str, today: datetime.date | None = None
             'date_format': cfg['date_format'],
             'slide_deeper_headings': cfg['slide_deeper_headings'],
             'slides_numbering': bool(cfg['slides_numbering']),
+            'pagebreak': cfg['pagebreak'],
             'appendix_after_references': bool(cfg['appendix_after_references']),
             'typst_citations': cfg['typst_citations'],
             'reference_section_title': cfg['reference_section_title'],

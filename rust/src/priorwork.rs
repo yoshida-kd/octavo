@@ -619,11 +619,6 @@ fn link(
 
 /// `confedit.set_value(…, 'zotero_linked', …)`: the inner `Err` is what the user is told.
 fn set_linked(cfg: &Config, all: &[String], lang: &str) -> Result<Result<(), String>, String> {
-    // Python hands the names over as JSON text read back as a Python list: a character outside the
-    // BMP becomes two halves there, and the file cannot be written
-    if all.iter().any(|n| n.chars().any(|c| c as u32 > 0xffff)) {
-        return Err("a collection name outside the BMP".into());
-    }
     let got: Vec<&str> = all.iter().map(|n| py_strip(n)).filter(|n| !n.is_empty()).collect();
     let key = "zotero_linked";
     if got.is_empty() {
@@ -633,7 +628,7 @@ fn set_linked(cfg: &Config, all: &[String], lang: &str) -> Result<Result<(), Str
         [one] => json!(one),
         _ => json!(got),
     };
-    let path = cfg.source.clone().ok_or("no settings file")?;
+    let path = cfg.source.clone().filter(|_| !cfg.in_old_file()).ok_or("an edit of octavo.config.py")?;
     let text = read_text_universal(&path)?;
     let Some(new) = crate::confedit::with_setting(&text, key, &value, lang) else {
         let why = "{key} spans several lines in octavo.toml — edit it by hand";

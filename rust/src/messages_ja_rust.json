@@ -19,5 +19,14 @@
 "{n} {n|lock|locks}, all as locked": "{n} 件、すべてそのまま",
 "{n} not as locked": "{n} 件が変わった",
 "octavo lock <document> shows them; --restore puts the text back, --accept keeps it": "octavo lock <文書> で見られる。--restore で元に戻し、--accept で認める",
-"locked: propose nothing for it": "ロック済み: 直す提案をしない"
+"locked: propose nothing for it": "ロック済み: 直す提案をしない",
+"{path} is not UTF-8 text": "{path} は UTF-8 の文章ではありません",
+"{pattern} cannot be looked for: write a path from the project's folder, such as docs/*/": "{pattern} は探せません。プロジェクトのフォルダーから見たパスを書いてください（docs/*/ など）",
+"a table": "表",
+"text": "文字列",
+"the address or text of qr: is too long for a QR code": "qr: の文字列が長すぎて、QR コードに入りません",
+"`octavo {command}` could not be done: {why}": "`octavo {command}` はできませんでした: {why}",
+"Octavo does not read it: {why}": "Octavo では読めません: {why}",
+"{path} is the old settings file, and it computes its values (or imports them), which this octavo does not do: write the values out, then octavo migrate --toml turns it into octavo.toml": "{path} は前の形の設定ファイルで、値を計算（または import）しています。この octavo はそれを実行しません。値をそのまま書いてから octavo migrate --toml を実行すると、octavo.toml に書き換えられます",
+"{path} is the old settings file, which this octavo reads but does not change: octavo migrate --toml turns it into octavo.toml; then try again": "{path} は前の形の設定ファイルで、この octavo は読めますが書き換えられません。octavo migrate --toml で octavo.toml にしてから、もう一度実行してください"
 }

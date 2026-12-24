@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command as ProcessCommand, ExitCode};
 
 use crate::argparse;
+use crate::build::templates;
 use crate::analysis::{R_FUNCTIONS_TAIL, R_REPOS, TempRScript, which};
 use crate::cli_json::{analysis_engines, analysis_units, tr, tr_pairs};
 use crate::config;
@@ -80,14 +81,107 @@ const R_NEEDS: [&str; 2] = ["knitr", "rmarkdown"];
 pub enum Command {
     Env { config: Option<PathBuf> },
     REditor,
+    Tools(Tools),
 }
 
-/// `env [--config PATH]` or `setup --r-editor`; anything else is Python's.
+/// `octavo setup`: what is asked of the installer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Tools {
+    with_pandoc: bool,
+    with_tex: bool,
+    no_quarto: bool,
+    no_r: bool,
+    check: bool,
+}
+
+#[cfg(windows)]
+const SCRIPT: (&str, &[u8]) = ("setup.ps1", include_bytes!("../../setup.ps1"));
+#[cfg(not(windows))]
+const SCRIPT: (&str, &[u8]) = ("setup.sh", include_bytes!("../../setup.sh"));
+
+/// The installer, and whether it is a clone's (it then links the clone's octavo): the file of the
+/// clone or the package this binary is in, else the one inside it.
+fn installer() -> Option<(PathBuf, bool)> {
+    let exe = std::env::current_exe().unwrap_or_default();
+    for root in templates::repo_roots() {
+        let script = root.join(SCRIPT.0);
+        // (not the folder it was compiled in, once the binary has been moved elsewhere)
+        if exe.starts_with(&root) && script.is_file() {
+            return Some((script, root.join("octavo").join("cli.py").is_file()));
+        }
+    }
+    templates::materialize_embedded(SCRIPT.0, SCRIPT.1).map(|p| (p, false))
+}
+
+/// `octavo setup` (`cli.cmd_setup`): the installer does the work.
+fn tools(t: &Tools, lang: &str) -> ExitCode {
+    let stop = |why: &str| {
+        eprintln!("{}", tr(why, lang));
+        ExitCode::from(1)
+    };
+    let mut cmd;
+    let flags: [(bool, &str); 5];
+    let version;
+    if cfg!(windows) {
+        if t.with_tex {
+            return stop(
+                "On Windows, octavo setup does not install TeX. Install MiKTeX or TeX Live yourself if you need LaTeX / Beamer.",
+            );
+        }
+        cmd = ProcessCommand::new("powershell");
+        cmd.args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]);
+        flags = [
+            (t.with_pandoc, "-WithPandoc"),
+            (false, ""),
+            (t.no_quarto, "-NoQuarto"),
+            (t.no_r, "-NoR"),
+            (t.check, "-Check"),
+        ];
+        version = "-OctavoVersion";
+    } else {
+        let Some(bash) = which("bash") else {
+            return stop("setup.sh or bash is missing, so this cannot run here");
+        };
+        cmd = ProcessCommand::new(bash);
+        flags = [
+            (t.with_pandoc, "--with-pandoc"),
+            (t.with_tex, "--with-tex"),
+            (t.no_quarto, "--no-quarto"),
+            (t.no_r, "--no-r"),
+            (t.check, "--check"),
+        ];
+        version = "--octavo-version";
+    }
+    let Some((script, clone)) = installer() else {
+        return stop(if cfg!(windows) {
+            "setup.ps1 is missing, so this cannot run here"
+        } else {
+            "setup.sh or bash is missing, so this cannot run here"
+        });
+    };
+    cmd.arg(script).args(flags.iter().filter(|(on, _)| *on).map(|(_, f)| f));
+    if !clone {
+        // the command line too, in the version that is running
+        cmd.args([version, crate::VERSION]);
+    }
+    match cmd.status() {
+        Ok(s) => s.code().and_then(|c| u8::try_from(c).ok()).map_or(ExitCode::FAILURE, ExitCode::from),
+        Err(e) => stop(&e.to_string()),
+    }
+}
+
 pub fn parse_args(args: &[String]) -> Option<Command> {
     let a = argparse::given(args).ok()?;
     match a.command.as_str() {
         "env" => Some(Command::Env { config: a.config().map(Path::to_path_buf) }),
-        "setup" if a.has("--r-editor") && a.only(&["--r-editor"]) => Some(Command::REditor),
+        "setup" if a.has("--r-editor") => Some(Command::REditor),
+        "setup" => Some(Command::Tools(Tools {
+            with_pandoc: a.has("--with-pandoc"),
+            with_tex: a.has("--with-tex"),
+            no_quarto: a.has("--no-quarto"),
+            no_r: a.has("--no-r"),
+            check: a.has("--check"),
+        })),
         _ => None,
     }
 }
@@ -257,5 +351,6 @@ pub fn run(cmd: &Command) -> Result<ExitCode, &'static str> {
     match cmd {
         Command::Env { config } => env(config.as_deref(), lang),
         Command::REditor => r_editor(lang),
+        Command::Tools(t) => Ok(tools(t, lang)),
     }
 }

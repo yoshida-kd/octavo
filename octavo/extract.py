@@ -12,6 +12,8 @@
   3. 対応表を build/pdf/<名前>.pages.json に書く
   4. `typst compile --pages` で回ごとの PDF を build/handouts/<名前>-<id>.pdf に書く
 
+付録の章（`# 題 {.appendix #id}` から先の `#`）も1つずつ切り出す。印は {#id}、なければ A, B, …。
+
 ページの切り出しにも Typst を使う（qpdf などを足さない）。回の頭は必ず改ページ
 しているので、前後の回が同じページに混ざることはない。
 """
@@ -122,7 +124,7 @@ def page_table(typ: Path, root: str, skip=()) -> dict:
     次の回に取られる。
     """
     got = marks_of(typ, root, ['octavo-session', 'octavo-body', 'octavo-end',
-                               'octavo-appendix-page'])
+                               'octavo-appendix-page', 'octavo-appendix-section'])
     sessions = [m for m in got['octavo-session'] if m.get('key') not in skip]
     body = got['octavo-body']
     end = got['octavo-end']
@@ -150,7 +152,20 @@ def page_table(typ: Path, root: str, skip=()) -> dict:
             s['shown_last'] = str(int(b['shown']) + s['last'] - b['page'])
         except (TypeError, ValueError):
             s['shown_last'] = None
-    return {'body': b['page'], 'last': last, 'sessions': out}
+    table = {'body': b['page'], 'last': last, 'sessions': out}
+    parts = got['octavo-appendix-section']
+    if parts:
+        table['appendix'] = [_appendix_part(m, parts[i + 1]['page'] - 1 if i + 1 < len(parts) else end[-1]['page'])
+                             for i, m in enumerate(parts)]
+    return table
+
+
+def _appendix_part(m: dict, last: int) -> dict:
+    """付録の章の1つ（page_table の appendix）。印字のページ番号は A-1 の形。"""
+    last = max(last, m['page'])
+    n = re.fullmatch(r'(.*?)(\d+)', m.get('shown') or '')
+    return {'key': m['key'], 'title': m.get('title'), 'first': m['page'], 'last': last, 'shown_first': m.get('shown'),
+            'shown_last': f'{n.group(1)}{int(n.group(2)) + last - m["page"]}' if n else None}
 
 
 def parse_pages(spec: str, table: dict) -> list:
@@ -171,6 +186,9 @@ def run(cfg, name: str, sessions: list | None = None, pages: str | None = None,
         cover: bool = False, offline: bool = False) -> dict:
     """切り出す。{'pdf': 全体, 'table': 対応表のパス, 'made': [(印, PDF)], 'report': […]}"""
     doc = cfg.document(name)
+    if doc.part is not None:                    # 回の名前（lecture-w1）なら、講義ノートのその回だけ
+        sessions = [doc.part]
+        doc = cfg.document(doc.name[:-len(doc.part) - 1])
     if doc.profile != 'handout':
         raise ExtractError(t('{name} is not lecture notes (profile handout); only a '
                              'lecture handout can be cut into sessions', name=name))
@@ -191,7 +209,11 @@ def run(cfg, name: str, sessions: list | None = None, pages: str | None = None,
                           encoding='utf-8')
     report.append(f'{tag("pages")} {cfg.rel(table_path)}')
 
-    by_key = {s['key']: s for s in table['sessions']}
+    # 回と、付録の章（`#`）。同じ印なら回を先に
+    by_key: dict = {}
+    for s in table['sessions'] + table.get('appendix', []):
+        by_key.setdefault(s['key'], s)
+    cuts = list(by_key.values())
     jobs: list = []                       # [(印, [(a, b)])]
     if pages:
         jobs.append(('p' + re.sub(r'[^\d,-]', '', pages).replace(',', '_'),
@@ -209,7 +231,7 @@ def run(cfg, name: str, sessions: list | None = None, pages: str | None = None,
             raise ExtractError(t('{file} has no session markers (::: {.session #id}), so '
                                  'there is nothing to cut. --pages 12-19 cuts by page '
                                  'number', file=cfg.rel(doc.src)))
-        jobs = [(s['key'], [(s['first'], s['last'])]) for s in table['sessions']]
+        jobs = [(s['key'], [(s['first'], s['last'])]) for s in cuts]
 
     out_dir = Path(cfg['out_dirs']['typst']).parent / 'handouts'
     out_dir.mkdir(parents=True, exist_ok=True)

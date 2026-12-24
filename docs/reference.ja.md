@@ -428,7 +428,7 @@ octavo targets                        # the output names
 | キー | 既定 | 内容 |
 |---|---|---|
 | `first_section` | `1` | `0` でガイダンスの回を「0」にする |
-| `pagebreak` | `"session"` | `"section"`: `#` ごと、`"none"`: 区切りでだけ |
+| `pagebreak` | `"session"` | `"session"`: 区切りと、付録の `#` ごと（区切りがなければ `#` ごと）、`"section"`: `#` ごと、`"none"`: 区切りでだけ |
 | `font`、`fontsize` | BIZ UDゴシック + Inter、`"11pt"` | |
 | `toc` | `sessions` のときオン | 目次 |
 | `date_format` | `"%Y年%-m月%-d日"`（英語は `"%B %-d, %Y"`） | |
@@ -442,6 +442,9 @@ octavo build course --sessions                     # build/handouts/course-<sess
 octavo extract course --session third --cover      # 1つ以上の回（カンマ区切り）を表紙付きで
 octavo extract course --pages 12-19                # 印刷されたページ番号で
 ```
+
+付録の章（`#`）も1つずつ切り出す。`# Report {.appendix #report}` は `course-report.pdf`、印がなければ
+`course-A.pdf`、`course-B.pdf`（1つだけなら `--session report`）。
 
 ### 4.4 スライド
 
