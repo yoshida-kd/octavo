@@ -17,6 +17,7 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { AnalysisReport, fetchAnalysis } from './analysis';
+import { LARGEST, delta } from './pdfDelta';
 import { dirOf, findConfig, readToolFile, resolvePathFromTool, runCapture, spawnTool } from './runner';
 import * as cp from 'child_process';
 import { NO_PYTHON_EXIT, neededTools, offerTool } from './needs';
@@ -103,6 +104,7 @@ class PreviewServer {
     private next = 1;
     private failed = false;
     private readonly waiting = new Map<number, (r: BuildReport | undefined) => void>();
+    private readonly pages = new Map<number, (p: Pages) => void>();
 
     constructor(private readonly cwd: string, private readonly log: (s: string) => void,
                 private readonly onUpdated: (compiled: string, lines?: number[][]) => void) {}
@@ -160,6 +162,11 @@ class PreviewServer {
             } catch {
                 continue;
             }
+            if (msg.event === 'pages') {
+                const p = msg as unknown as { id: number; from: number; pages: number; data: string };
+                this.pages.get(p.id)?.({ from: p.from, pages: p.pages, data: new Uint8Array(Buffer.from(p.data, 'base64')) });
+                continue;
+            }
             if (msg.event === 'updated') {
                 if (msg.compiled) {
                     this.onUpdated(msg.compiled, msg.lines ?? undefined);
@@ -180,7 +187,9 @@ class PreviewServer {
         }
     }
 
-    build(doc: string, to: string): Promise<BuildReport | undefined> {
+    /** texts: まだ保存していない原稿（パス -> 中身）。それで組めたときだけ、答えに draft: true が付く。 */
+    build(doc: string, to: string, texts?: Record<string, string>, near?: Near,
+          onPages?: (p: Pages) => void): Promise<BuildReport & { draft?: boolean } | undefined> {
         const child = this.start();
         if (!child?.stdin) {
             return Promise.resolve(undefined);
@@ -191,8 +200,11 @@ class PreviewServer {
                 this.waiting.delete(id);
                 resolve(undefined);
             }, 180000);
-            this.waiting.set(id, (r) => { clearTimeout(timer); resolve(r); });
-            child.stdin?.write(JSON.stringify({ id, doc, to }) + '\n');
+            if (near && onPages) {
+                this.pages.set(id, onPages);
+            }
+            this.waiting.set(id, (r) => { clearTimeout(timer); this.pages.delete(id); resolve(r); });
+            child.stdin?.write(JSON.stringify({ id, doc, to, texts, near }) + '\n');
         });
     }
 
@@ -211,12 +223,27 @@ class PreviewServer {
     }
 }
 
+/** 画面に見えている頁（1 から）と、その PDF の頁数。長い文書では、これを先に組んでもらう */
+interface Near { from: number; to: number; pages: number; }
+/** 先に届く頁だけの PDF */
+interface Pages { from: number; pages: number; data: Uint8Array; }
+/** これより短い文書は、まるごとでも十分に速い */
+const NEAR_FROM = 20;
+
+/** 保存していない原稿 */
+interface Draft { path: string; text: string; }
+
+const frontMatter = (text: string): string => /^---\r?\n[\s\S]*?\n(---|\.\.\.)\s*?\n/.exec(text)?.[0] ?? '';
+
 // --------------------------------------------------------------------- 表示
 /** PDF を1つ映す webview。中身の差し替えでスクロール位置は保つ。 */
 /** ビューアが知らせてくる今の様子（エディタ上部のボタン・ステータスバーが使う。viewerControls.ts）。 */
 export interface ViewerState {
     page: number;
     pageCount: number;
+    /** 画面に出ている最初と最後の頁 */
+    first?: number;
+    last?: number;
     labels: string[] | null;
     zoom: number;
     fit: string | null;
@@ -243,6 +270,13 @@ export class PdfPanel {
     following: boolean | undefined;
     private ready = false;
     private queued: unknown[] = [];
+    /** 画面に送った最後の PDF（次は、これとの差だけを送る） */
+    private shown?: { id: number; data: Uint8Array };
+    private sends = 0;
+    private resend?: () => void;
+    private sending?: { at: number; size: number; sent: number };
+    /** 見えている頁だけの PDF を先に出したときの控え（差だけを送る） */
+    private near?: { id: number; data: Uint8Array };
     /** 最後に送った「ここへ」（新しい PDF を読み終えたら送り直す） */
     private lastSync?: { type: string; needles: string[]; ratio: number; at?: { page: number; y: number } };
 
@@ -263,6 +297,9 @@ export class PdfPanel {
         } else {
             this.panel = place;
             this.panel.webview.options = { enableScripts: true, localResourceRoots: [media] };
+        }
+        if (this.panel.viewType === 'octavo.preview') {
+            this.panel.iconPath = vscode.Uri.joinPath(media, 'icon.png');      // the tab (a restored one too)
         }
         this.panel.webview.html = this.html();
         // 前に出たビューアを覚える（エディタ上部のボタンとステータスバーは、それに効く）
@@ -286,6 +323,8 @@ export class PdfPanel {
             if (m?.type === 'view') {
                 this.state.page = Number(m.page) || 1;
                 this.state.pageCount = Number(m.pageCount) || 0;
+                this.state.first = Number(m.first) || undefined;
+                this.state.last = Number(m.last) || undefined;
                 this.state.zoom = Number(m.zoom) || 100;
                 this.state.fit = typeof m.fit === 'string' ? m.fit : null;
                 if (Array.isArray(m.labels) || m.labels === null) {
@@ -309,8 +348,18 @@ export class PdfPanel {
                 void vscode.commands.executeCommand('octavo.pdf.goToPage');
                 return;
             }
+            if (m?.type === 'pagesShown' && typeof m.text === 'string') {
+                log?.(`[preview] ${m.text}, on screen after ${Date.now() - Number(m.at)} ms`);
+                return;
+            }
+            if (m?.type === 'pagesUnknown') {
+                this.near = undefined;             // 差のもとを画面が持っていない。次は全部を送る（いまのは、まるごとの PDF が来る）
+                return;
+            }
             if (m?.type === 'timing' && typeof m.text === 'string') {
-                log?.(`[preview] ${m.text}`);
+                // 「shown in」は届いてから。送り始めてからの時間も出す（SSH の先では、送る時間のほうが長い）
+                const s = this.sending;
+                log?.(`[preview] ${m.text}` + (s ? `; sent ${s.sent} of ${s.size} KB, on screen after ${Date.now() - s.at} ms` : ''));
                 return;
             }
             if (m?.type === 'open' && typeof m.url === 'string'
@@ -346,6 +395,13 @@ export class PdfPanel {
             }
             if (m?.type === 'markFresh' || m?.type === 'dismissStale') {
                 onStale(m.type === 'markFresh' ? 'mark' : 'dismiss');
+                return;
+            }
+            if (m?.type === 'resend') {
+                // 差分のもとになる PDF を画面が持っていなかった: まるごと送り直す
+                const again = this.resend;
+                this.shown = undefined;
+                again?.();
                 return;
             }
             if (m?.type === 'ready') {
@@ -422,9 +478,39 @@ export class PdfPanel {
     /** PDF の中身を渡す。ただの Uint8Array に写して送る: 型付き配列は postMessage で
      *  JSON にならずにバイト列のまま渡るので、base64 より速い（5 MB で数ミリ秒と約 30 ミリ秒）。
      *  Node の Buffer をそのまま渡すと、SSH などでつないだ VS Code では JSON の {type, data} になり、
-     *  空の PDF が届いた（Buffer はプールの一部を指すことがあるので、写しにする）。 */
+     *  空の PDF が届いた（Buffer はプールの一部を指すことがあるので、写しにする）。
+     *  前に送った PDF があれば、変わったところだけを送る（pdfDelta.ts）。 */
     show(bytes: Uint8Array, label: string, timing?: string): void {
-        this.post({ type: 'pdf', label, timing, data: new Uint8Array(bytes) });
+        const data = new Uint8Array(bytes);
+        const last = this.shown;
+        const d = this.ready && last ? delta(last.data, data) : undefined;
+        const id = ++this.sends;
+        this.resend = () => this.show(data, label, timing);
+        this.sending = { at: Date.now(), size: Math.ceil(data.length / 1000),
+                         sent: Math.ceil((d ? d.fresh.length : data.length) / 1000) };
+        if (d && last) {
+            this.post({ type: 'pdfParts', label, timing, id, base: last.id, size: data.length, parts: d.parts, fresh: d.fresh });
+        } else {
+            this.post({ type: 'pdf', label, timing, id, data });
+        }
+        this.shown = data.length <= LARGEST ? { id, data } : undefined;
+    }
+
+    /** 長い文書で、先に組んでほしい頁。 */
+    get visible(): Near | undefined {
+        const s = this.state;
+        return this.ready && s.pageCount >= NEAR_FROM && s.first && s.last
+            ? { from: s.first, to: s.last, pages: s.pageCount } : undefined;
+    }
+
+    /** 見えている頁だけを先に差し替える（続けてまるごとの PDF が来る）。 */
+    showPages(p: Pages, timing: string): void {
+        const d = this.near ? delta(this.near.data, p.data) : undefined;
+        const id = ++this.sends;
+        this.post({ type: 'pages', id, from: p.from, pages: p.pages, at: Date.now(),
+                    timing: `${timing}; sent ${Math.ceil((d ? d.fresh.length : p.data.length) / 1000)} KB`,
+                    ...(d ? { base: this.near?.id, size: p.data.length, parts: d.parts, fresh: d.fresh } : { data: p.data }) });
+        this.near = { id, data: p.data };
     }
 
     error(message: string): void {
@@ -540,6 +626,12 @@ export class PreviewManager implements vscode.Disposable {
     private restoreTimer?: NodeJS.Timeout;
     /** 原稿ごとに、最後に組んだときの中身（保存で組んだあと、同じ中身で二度組まない） */
     private readonly lastText = new Map<string, string>();
+    /** 原稿ごとに、エディタが最後に保存した時刻 */
+    private readonly savedAt = new Map<string, number>();
+    /** 保存を待たずに組むもの（自動保存、autoSave.ts）: 次に組むもの・組んでいるもの・画面に出たもの */
+    private draftNext?: Draft;
+    private draftNow?: Draft;
+    private draftShown?: Draft;
     private readonly busyEmitter = new vscode.EventEmitter<boolean>();
     /** 組んでいるあいだ true。回ごとの配布資料の更新は、これが false になるまで待つ
      *  （同じ build/pdf/<名前>.typ を書くので、同時には実行しない）。 */
@@ -656,6 +748,7 @@ export class PreviewManager implements vscode.Disposable {
     private syncContext(): void {
         void vscode.commands.executeCommand('setContext', 'octavo.previewCanChooseColumn',
                                             this.live && this.slideish);
+        void vscode.commands.executeCommand('setContext', 'octavo.previewOpen', this.live);
     }
 
     /** スライドを出す文書か（論文に台本やスライドの列は要らない）。 */
@@ -975,6 +1068,17 @@ export class PreviewManager implements vscode.Disposable {
                 // 2つの列は別々の出力（build/ の別のフォルダー）なので、同時に組む
                 // （図・表を書き直すときは、CLI が別の名前に書いてから置き換える）
                 const part = this.part?.name ?? this.doc.name;
+                const draft = this.draftNow = this.draftNext;
+                this.draftNext = undefined;
+                this.draftShown = undefined;
+                if (draft) {
+                    const made = await Promise.all([this.draftInto(this.main, this.doc.name, this.mainTarget(), draft),
+                                                    this.draftInto(this.side, part, this.sideTarget(), draft)]);
+                    this.draftShown = made.every(Boolean) ? draft : undefined;
+                    this.draftNow = undefined;
+                    sideOnly = this.againSideOnly;
+                    continue;
+                }
                 await Promise.all(this.pair ? [this.main, this.side].map((panel) => {
                     const doc = this.pairDoc(panel);
                     return doc ? this.buildInto(panel, doc.name, this.pairTarget(doc)) : Promise.resolve();
@@ -1021,6 +1125,26 @@ export class PreviewManager implements vscode.Disposable {
         await this.showStale();
     }
 
+    /** 保存していない文章で組んで見せる。書きかけで組めないときは、前の PDF のままにして false。 */
+    private async draftInto(panel: PdfPanel | undefined, docName: string, target: string | undefined, draft: Draft): Promise<boolean> {
+        if (!panel || !target || !this.configUri) {
+            return true;
+        }
+        const t0 = Date.now();
+        const got = await this.previewServer(dirOf(this.configUri), panel === this.side ? 'side' : 'main')
+            .build(docName, target, { [draft.path]: draft.text }, panel.visible, (p) => this.pagesFirst(panel, docName, t0, p));
+        const one = got?.draft ? got.results.find((x) => x.compiled) : undefined;
+        const bytes = one?.ok && one.compiled ? await readToolFile(one.compiled) : undefined;
+        if (!one?.compiled || !bytes) {
+            return false;
+        }
+        const name = one.compiled.split(/[\\/]/).pop() ?? docName;
+        panel.show(bytes, name, `${name}: preview-server (before saving) ${((Date.now() - t0) / 1000).toFixed(2)} s`);
+        this.shown.set(panel, one.compiled);
+        this.places.set(panel, (one as BuildOne & { lines?: number[][] | null }).lines ?? []);
+        return true;
+    }
+
     private async buildInto(panel: PdfPanel | undefined, docName: string,
                             target: string | undefined): Promise<void> {
         if (!panel || !target || !this.configUri) {
@@ -1036,7 +1160,8 @@ export class PreviewManager implements vscode.Disposable {
         }
         const t0 = Date.now();
         const slot = panel === this.side ? 'side' : 'main';
-        let got = fast ? await this.previewServer(cwd, slot).build(docName, target) : undefined;
+        let got = fast ? await this.previewServer(cwd, slot).build(
+            docName, target, undefined, this.shown.get(panel) ? panel.visible : undefined, (p) => this.pagesFirst(panel, docName, t0, p)) : undefined;
         let how = 'preview-server';
         let r: { stdout: string; stderr: string; code?: number | null } = { stdout: '', stderr: '' };
         if (!got) {
@@ -1075,6 +1200,10 @@ export class PreviewManager implements vscode.Disposable {
         this.shown.set(panel, one.compiled);
         // 常駐の Rust octavo は、原稿の各行が PDF のどこに組まれたかを返す（ほかの組み方では無い）
         this.places.set(panel, (one as BuildOne & { lines?: number[][] | null }).lines ?? []);
+    }
+
+    private pagesFirst(panel: PdfPanel, docName: string, t0: number, p: Pages): void {
+        panel.showPages(p, `${docName}: the pages in view first ${((Date.now() - t0) / 1000).toFixed(2)} s`);
     }
 
     private previewServer(cwd: string, slot: 'main' | 'side'): PreviewServer {
@@ -1157,6 +1286,25 @@ export class PreviewManager implements vscode.Disposable {
         return (this.pair?.docs ?? (this.doc ? [this.doc] : [])).flatMap((d) => [d.src, d.appendix]);
     }
 
+    /** この文書は、いまプレビューに出ている原稿（か付録）か（自動保存が聞く）。 */
+    shows(doc: vscode.TextDocument): boolean {
+        return this.live && doc.uri.scheme === 'file'
+            && this.sources().some((s) => samePath(editorPath(s), doc.uri.fsPath));
+    }
+
+    /** 保存を待たずに、エディタにある文章で組む。組めなければ何もしない（保存したときに組む）。 */
+    draft(doc: vscode.TextDocument): void {
+        const text = doc.getText();
+        const p = doc.uri.fsPath;
+        // 設定（front matter）を直しているあいだは待つ: 文書の一覧や出力の種類も変わりうる
+        if (!this.shows(doc) || this.pair || !vscode.workspace.getConfiguration('octavo').get<boolean>('previewFast', true)
+                || frontMatter(text) !== frontMatter(this.lastText.get(p) ?? '')) {
+            return;
+        }
+        this.draftNext = { path: p, text };
+        void this.build();
+    }
+
     private onSave(saved: vscode.TextDocument): void {
         if (!this.live || !this.doc) {
             return;
@@ -1172,10 +1320,12 @@ export class PreviewManager implements vscode.Disposable {
             return;
         }
         this.lastText.set(p, saved.getText());
+        this.savedAt.set(p, Date.now());
         this.rebuildFor(p);
     }
 
-    /** 原稿が組み直しの理由のとき。回の区切りが動いているかもしれないので引き直してから組む。 */
+    /** 原稿が組み直しの理由のとき。すぐに組み、そのあいだに文書のことを引き直す。回の区切りや出力が
+     *  動いていたときだけ、もう一度組む（待ってから組むと、保存のたびにその分だけ遅れる）。 */
     private rebuildFor(p: string): void {
         void (async () => {
             if (this.pair) {
@@ -1186,14 +1336,25 @@ export class PreviewManager implements vscode.Disposable {
                 this.pair.pdfs.forEach((x) => { if (x.doc !== 'active') x.doc = fresh(x.doc); });
                 if (this.doc) this.doc = fresh(this.doc);
             } else if (samePath(editorPath(this.doc?.src), p)) {
+                const what = (): string => JSON.stringify([this.doc?.name, this.part?.name, this.mainTarget(), this.sideTarget()]);
+                const before = what();
+                // 同じ文章で、保存を待たずにもう組んであれば組み直さない
+                const same = (d?: Draft): boolean => d !== undefined && d.path === p && d.text === this.lastText.get(p);
+                if (same(this.draftNow)) {
+                    await this.running;
+                }
+                const first = same(this.draftShown) ? Promise.resolve() : this.build();
                 const fresh = await this.findDocument(p);
-                if (fresh) {
+                if (fresh && !this.pair) {
                     this.doc = fresh;
                     const line = vscode.window.activeTextEditor?.selection.active.line;
                     this.part = this.partAt((line ?? 0) + 1);
                 }
+                if (what() === before) {
+                    return first;
+                }
             }
-            await this.build();
+            return this.build();
         })();
     }
 
@@ -1228,7 +1389,8 @@ export class PreviewManager implements vscode.Disposable {
             await reloadFromDisk(open, text);
             return;
         }
-        if (open?.isDirty) {
+        // 保存の途中にも字が打たれると、控え（lastText）は書かれたものより先に進んでいる。ぶつかったのではない
+        if (open?.isDirty && Date.now() - (this.savedAt.get(p) ?? 0) > 1500) {
             const compare = vscode.l10n.t('Compare');
             const disk = vscode.l10n.t('Use the file on disk');
             const pick = await vscode.window.showWarningMessage(vscode.l10n.t(

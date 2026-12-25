@@ -529,8 +529,10 @@ pub fn continue_overflow(m: &mut dyn Measure, typ: &Path, root: &Path, text: &st
     Outcome { done, left, text: changed.then_some(text), memo: keep, inserted_at }
 }
 
-/// `json.dumps(keep, indent=0)`.
+/// `json.dumps(keep, indent=0, sort_keys=True)`.
 fn memo_json(keep: &[(String, i64)]) -> String {
+    let mut keep = keep.to_vec();
+    keep.sort();
     let items: Vec<String> =
         keep.iter().map(|(k, v)| format!("{}: {v}", Value::String(k.clone()))).collect();
     format!("{{\n{}\n}}", items.join(",\n"))

@@ -880,6 +880,44 @@ pub fn lecture_slide_level(md: &str) -> usize {
     }
 }
 
+/// Put under a section with nothing in it, unseen (Typst decks only; `promote_sections_with_content` reads it).
+pub const EMPTY_SECTION: &str = "#metadata(none) <octavo-empty-section>";
+
+static COMMENT_LINE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\s*<!--(?:[^-]|-[^-]|--[^>])*-->\s*$").unwrap());
+
+/// `md.mark_empty_sections`: a heading above the slide level with neither text nor headings under it gets the
+/// mark, and so a slide with its title alone. Called before the divs are dropped: a section whose content is
+/// `.pdf-only` was left out on purpose.
+pub fn mark_empty_sections(md: &str, depth: usize) -> String {
+    let lines: Vec<&str> = md.split('\n').collect();
+    let level = |l: &str| {
+        l.starts_with('#')
+            .then(|| ANY_HEADING.captures(l).map(|h| h.name("hash").unwrap().as_str().len()))
+            .flatten()
+    };
+    let mut out: Vec<&str> = Vec::with_capacity(lines.len());
+    let mut fence: Option<&str> = None;
+    for (i, &line) in lines.iter().enumerate() {
+        out.push(line);
+        if let Some(mark) = fence_mark(line) {
+            fence = toggle_fence(fence, mark);
+            continue;
+        }
+        let Some(own) = level(line).filter(|&l| fence.is_none() && l < depth) else {
+            continue;
+        };
+        let next = lines[i + 1..].iter().find(|l| !(py_strip(l).is_empty() || COMMENT_LINE.is_match(l)));
+        let empty = match next {
+            None => true,
+            Some(l) => SESSION_LINE.is_match(l) || level(l).is_some_and(|n| n <= own),
+        };
+        if empty {
+            out.extend(["", "```{=typst}", EMPTY_SECTION, "```", ""]);
+        }
+    }
+    out.join("\n")
+}
+
 /// Rewrite slide breaks (`::: {.slide}`, `\newslide`) and heading slide attributes for output.
 pub fn slide_marks(md: &str, slides: bool, lang: &str, level: Option<usize>) -> String {
     let lines: Vec<&str> = md.split('\n').collect();

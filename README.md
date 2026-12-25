@@ -79,7 +79,7 @@ octavo doctor                                     # reports anything still missi
    project yet it offers **New project**: choose where, the language, the parts you
    need (an analysis in R or Python, a paper, slides, lecture notes) and whether to
    fill them with examples. An analysis gets its environment set up right after.
-2. Open a manuscript and press the **PDF** button at the top right of the editor: the
+2. Open a manuscript and press the **Octavo** button at the top right of the editor: the
    PDF appears beside it, is rebuilt on every save, and follows your cursor.
 3. Add more from the **+** at the top of the Octavo sidebar.
 

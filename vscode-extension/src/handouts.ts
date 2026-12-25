@@ -7,6 +7,7 @@
 // 保存のたびの更新では通知を出さない（ステータスバーだけ。失敗は出力パネルへ）。
 
 import * as vscode from 'vscode';
+import { autoSaved } from './autoSave';
 import { DocInfo, editorPath, PreviewManager, samePath } from './preview';
 import { dirOf, findConfig, resolvePathFromTool, runCapture, runStreaming } from './runner';
 
@@ -23,9 +24,13 @@ function lastJson<T>(text: string): T | undefined {
 
 interface Job { cwd: string; name: string }
 
+/** 自動保存のあと、回ごとの配布資料を作り直すまで待つ時間（次の自動保存でまた延びる） */
+const AFTER_AUTO_SAVE = 15000;
+
 export class HandoutManager implements vscode.Disposable {
     private readonly status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 99);
     private readonly subs: vscode.Disposable[] = [];
+    private notBefore = 0;
     private pending?: Job;               // 次に作り直すもの（保存が続けば最後の1つ）
     private timer?: NodeJS.Timeout;
     private running?: vscode.CancellationTokenSource;
@@ -94,6 +99,7 @@ export class HandoutManager implements vscode.Disposable {
             || !vscode.workspace.getConfiguration('octavo').get<boolean>('updateHandoutsOnSave', true)) {
             return;
         }
+        const auto = autoSaved(saved);
         const configUri = await findConfig();
         if (!configUri) {
             return;
@@ -106,13 +112,15 @@ export class HandoutManager implements vscode.Disposable {
             return;
         }
         this.pending = { cwd, name: doc.name };
+        // 自動保存（autoSave.ts）は書いているあいだ何度も起きる。手が止まってから作る
+        this.notBefore = auto ? Date.now() + AFTER_AUTO_SAVE : 0;
         this.kick(800);
     }
 
     /** 少し待ってから、プレビューが組んでいなければ作り直す。 */
     private kick(delay: number): void {
         clearTimeout(this.timer);
-        this.timer = setTimeout(() => void this.run(), delay);
+        this.timer = setTimeout(() => void this.run(), Math.max(delay, this.notBefore - Date.now()));
     }
 
     /** 途中のものを止める（止めたものは pending に戻して、あとでやり直す）。 */

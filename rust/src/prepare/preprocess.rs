@@ -1349,6 +1349,13 @@ pub fn preprocess(req: &Value) -> Value {
         body = md::strip_title_block(&body);
     }
 
+    if backend.is_slides && backend.is_typst() {
+        let level = ctx.slide_level.filter(|&l| l != 0).unwrap_or_else(|| {
+            let keep: HashSet<&str> = ctx.keep_classes.iter().map(String::as_str).collect();
+            md::deck_slide_level(&md::filter_divs(&body, &keep, false, None, None, None))
+        });
+        body = md::mark_empty_sections(&body, level);
+    }
     body = select_marked_step(&doc, &backend, &mut ctx, &body);
     let keep_refs: HashSet<&str> = ctx.keep_classes.iter().map(String::as_str).collect();
     let said =

@@ -71,6 +71,7 @@ mod smallcmds;
 mod toolget;
 mod translation;
 mod translate;
+mod relayout;
 mod typeset;
 mod values;
 mod valuesdiff;

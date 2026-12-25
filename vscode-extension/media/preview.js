@@ -800,6 +800,7 @@ async function render(src, timing) {
     message.classList.remove('on');
     report(true);
     buildOutline();
+    if (doc.numPages >= NEAR_FROM) whenIdle().then(nearReady);
     if (saved && saved.side && !sideOpen()) setSide(true, false); else buildSide();
     if (timing) vscode.postMessage({ type: 'timing', text: `${timing}; shown in ${Math.round(performance.now() - t0)} ms` });
   } catch (e) {
@@ -807,6 +808,46 @@ async function render(src, timing) {
   } finally {
     finish();
   }
+}
+
+// ---- 長い文書では、見えている頁だけの小さな PDF（pages）が、まるごとの PDF より先に来る。見えている頁の絵だけを
+// 差し替える。頁数や頁の大きさが違うとき、まるごとの PDF がもう来ているときは何もしない（すぐ後に全部が来る）。
+// worker は PDF を1つしか開かないので、これには別のエンジンを使う（長い文書を開いたら、手の空いたときに用意しておく）
+let nearEngine = null, lastNear = null;
+const NEAR_FROM = 20;
+function nearReady() {
+  if (!nearEngine) nearEngine = createEngine({ onRead: () => undefined, onPassword: async () => null });
+  return nearEngine;
+}
+async function showPages(m) {
+  const data = m.parts ? joined(m, lastNear) : u8(m.data);
+  lastNear = data ? { id: m.id, data } : null;
+  if (!data) { vscode.postMessage({ type: 'pagesUnknown' }); return; }
+  const g = gen;
+  const same = () => g === gen && !rendering && doc && doc.numPages === m.pages;
+  if (!same()) return;
+  try {
+    const part = await nearReady().open({ data });
+    const made = [];
+    for (const i of onScreen()) {
+      const page = part.pages[i - (m.from - 1)], slot = slots[i];
+      if (!page || !slot || !slot.canvas) continue;
+      if (Math.abs(page.width - slot.page.width) > 0.5 || Math.abs(page.height - slot.page.height) > 0.5) return;
+      const canvas = document.createElement('canvas');
+      canvas.style.cssText = slot.canvas.style.cssText;
+      await page.render(canvas, slot.canvas.width, slot.canvas.height).promise;
+      made.push([slot, canvas]);
+    }
+    if (!same()) return;                        // まるごとの PDF が先に着いた
+    for (const [slot, canvas] of made) {
+      if (!slot.canvas) continue;
+      const old = slot.canvas;
+      old.replaceWith(canvas);
+      slot.canvas = canvas;
+      release(old);
+    }
+    if (made.length) vscode.postMessage({ type: 'pagesShown', text: m.timing, at: m.at });
+  } catch (e) { /* まるごとの PDF が来る */ }
 }
 
 // ---- 原稿のカーソルに合わせてスクロールする（forward sync）
@@ -969,10 +1010,11 @@ function report(force) {
   const label = pageLabels && pageLabels[i] && pageLabels[i] !== String(i + 1) ? pageLabels[i] : null;
   pagesLabel.textContent = (label ? `${label} (${i + 1})` : String(i + 1)) + ' / ' + doc.numPages;
   vscode.setState({ page: i, frac: a ? a.frac : 0, scale, src, side: sideOpen() });
-  const key = `${i}/${doc.numPages}/${zoom}/${scale}`;
+  const shown = onScreen();
+  const key = `${i}/${doc.numPages}/${zoom}/${scale}/${shown[0]}-${shown[shown.length - 1]}`;
   if (!force && key === reported) return;
   reported = key;
-  vscode.postMessage({ type: 'view', page: i + 1, pageCount: doc.numPages, label, labels: force ? pageLabels : undefined,
+  vscode.postMessage({ type: 'view', page: i + 1, pageCount: doc.numPages, first: shown[0] + 1, last: shown[shown.length - 1] + 1, label, labels: force ? pageLabels : undefined,
                        zoom, fit: scale === -2 ? 'auto' : scale === 0 ? 'width' : scale === -1 ? 'page' : null });
 }
 let scrollAt = 0, lastTop = 0;
@@ -993,13 +1035,38 @@ function goToPage(p) {
   scrollToPoint(i);
 }
 
+// The PDF from the last one and what is new in it (src/pdfDelta.ts), or null when the last one is not here
+let lastPdf = null;       // { id, data }
+const u8 = (x) => (x instanceof Uint8Array ? x : new Uint8Array(x));
+function joined(m, lastPdf) {
+  if (!lastPdf || lastPdf.id !== m.base) return null;
+  const out = new Uint8Array(m.size), fresh = u8(m.fresh);
+  let at = 0, used = 0;
+  for (const [from, n] of m.parts) {
+    if (at + n > m.size) return null;
+    if (from < 0) { out.set(fresh.subarray(used, used + n), at); used += n; }
+    else out.set(lastPdf.data.subarray(from, from + n), at);
+    at += n;
+  }
+  return at === m.size ? out : null;
+}
+
 window.addEventListener('message', (ev) => {
   const m = ev.data;
   if (!m) return;
   if (m.type === 'pdf') {
     label.textContent = m.label || '';
     // バイト列のまま届く（拡張機能は、ただの Uint8Array に写して送る。PdfPanel.show）
-    render({ data: m.data instanceof Uint8Array ? m.data : new Uint8Array(m.data) }, m.timing);
+    lastPdf = { id: m.id, data: u8(m.data) };
+    render({ data: lastPdf.data }, m.timing);
+  } else if (m.type === 'pdfParts') {
+    const data = joined(m, lastPdf);
+    if (!data) { lastPdf = null; vscode.postMessage({ type: 'resend' }); return; }
+    label.textContent = m.label || '';
+    lastPdf = { id: m.id, data };
+    render({ data }, m.timing);
+  } else if (m.type === 'pages') {
+    showPages(m);
   } else if (m.type === 'pdfFile') {
     // a big PDF: its size and a mark of its version (gen); the bytes come as 'bytes' when the engine asks ('read')
     label.textContent = m.label || '';

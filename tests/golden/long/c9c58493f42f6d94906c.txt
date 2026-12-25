@@ -120,7 +120,7 @@ octavo targets                        # the output names
   landed (`compiled`).
 - `octavo watch` rebuilds on every save.
 - `octavo preview-server` is what the VS Code preview runs: it stays running, builds when asked
-  (JSON lines on stdin/stdout) and keeps Typst running, so a save shows in about a second: inside
+  (JSON lines on stdin/stdout) and keeps Typst running, so a save shows in about 0.1 s: inside
   the Rust `octavo` when there is one (it comes inside the extension and the `octavo-kit` wheel for
   Linux x64 / arm64, macOS arm64 / x64 and Windows x64 / arm64; else it is found beside a development clone,
   on `PATH`, or named by `OCTAVO_RUST`; `OCTAVO_RUST=off` turns it off), else `typst watch`. The Rust

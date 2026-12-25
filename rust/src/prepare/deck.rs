@@ -412,6 +412,10 @@ fn finish(req: &Value) -> Value {
         None if levels.contains(&1) && levels.contains(&2) => 2,
         None => levels.iter().copied().min().unwrap_or(1),
     };
+    if req["cfg"]["slides_section_slides"].as_bool().unwrap_or(false) {
+        // the section has a slide of its own: none with the title alone
+        body = body.replace(&format!("{}\n", super::md::EMPTY_SECTION), "");
+    }
     if slide_level >= 2 {
         body = promote_sections_with_content(&body, slide_level);
     }

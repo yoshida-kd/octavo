@@ -80,7 +80,7 @@ octavo targets                        # the output names
 - `outputs:` がなければ `pdf`。前の名前（`typst`、`typst-slides`、`typst-notes`、`docx`、`latex`）と `targets:` も同じように読む。
 - `--no-analysis` は分析を実行せずに組む。`--json` は出力の場所（`compiled`）を返す。
 - `octavo watch` は保存のたびに組み直す。
-- `octavo preview-server` は VS Code のプレビューが動かすもの。動き続け、頼まれたら組み（標準入出力に1行1つの JSON）、Typst を動かしたままにするので、保存してから1秒ほどで映る。Rust 版の `octavo` があればその中で Typst を動かし（拡張と `octavo-kit` の wheel に入っている。Linux x64 / arm64、macOS arm64 / x64、Windows x64 / arm64。ほかは開発用の clone の中、`PATH`、または `OCTAVO_RUST` に書いたもの。`OCTAVO_RUST=off` で使わない）、なければ `typst watch`。Rust 版の `octavo` は Typst で組むビルドの文字の処理も受け持つ（`octavo build` でも。結果は同じ）。`build/` にできるものは `octavo build` と同じ。付録を別の PDF にするプリントは、付録までの1冊（`<名前>.preview.pdf`）を映す。
+- `octavo preview-server` は VS Code のプレビューが動かすもの。動き続け、頼まれたら組み（標準入出力に1行1つの JSON）、Typst を動かしたままにするので、保存してから0.1秒ほどで映る。Rust 版の `octavo` があればその中で Typst を動かし（拡張と `octavo-kit` の wheel に入っている。Linux x64 / arm64、macOS arm64 / x64、Windows x64 / arm64。ほかは開発用の clone の中、`PATH`、または `OCTAVO_RUST` に書いたもの。`OCTAVO_RUST=off` で使わない）、なければ `typst watch`。Rust 版の `octavo` は Typst で組むビルドの文字の処理も受け持つ（`octavo build` でも。結果は同じ）。`build/` にできるものは `octavo build` と同じ。付録を別の PDF にするプリントは、付録までの1冊（`<名前>.preview.pdf`）を映す。
 - 引用は、変わったときだけ組み直す。結果を出力の隣（`.<名前>.octavo-cites.json`）に置き、引用・`.bib`・CSL・メタデータが同じあいだは使い回す。スライドを「（続き）」に分けた場所も同じように覚えておく（`<デッキ>.octavo-cuts.json`）。
 
 ### 4.5 ポスター

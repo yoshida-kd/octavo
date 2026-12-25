@@ -4686,6 +4686,55 @@ class TypstExec(unittest.TestCase):
                       (ROOT / 'rust' / 'src' / 'doctor.rs').read_text(encoding='utf-8'))
 
 
+class EmptySections(unittest.TestCase):
+    """見出しだけの節は題だけの1枚になる。わざと落とした節（.pdf-only など）は出ない。Rust と Python で同じ。"""
+
+    SESSIONS = {
+        'outline': ('# A\n\n## B\n\n## C\n', ['B', 'C']),
+        'one': ('# A\n<!-- later -->\n', ['A']),
+        'slide': ('# A\n\n## B\n\n### S\n\n- x\n\n## C\n\n# D\n\ntext\n', ['S', 'C', 'D']),
+        'dropped': ('# A\n\n### S\n\n- x\n\n## H\n\n::: {.pdf-only}\nx\n:::\n\n::: {.pdf-only}\n## I\n:::\n', ['S']),
+        'code': ('# A\n\n### S\n\n```\n# no\n# no\n```\n', ['S'])}
+
+    def titles(self, extra: str = '', rust: bool = True) -> dict:
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        make_project(d / 'p', docs=(), example=False, analysis=False, legacy=False)
+        md = d / 'p' / 'docs' / 'lec' / 'lec.md'
+        md.parent.mkdir(parents=True)
+        md.write_text('---\ntitle: T\noutputs: [pdf, slides]\nsessions: true\n' + extra + '---\n\n' + ''.join(
+            f'\\session{{{k}}} {{#{k}}}\n\n{text}\n' for k, (text, _) in self.SESSIONS.items()), encoding='utf-8')
+        env = {'OCTAVO_RUST': str(RustBinary.binary()) if rust else 'off'}
+        with unittest.mock.patch.dict(os.environ, env), contextlib.redirect_stdout(io.StringIO()):
+            res = build.run(config.load(d / 'p' / 'octavo.toml'), targets=['typst-slides'], offline=True, citations=False)
+        self.assertTrue(all(r.ok for r in res), [r.report for r in res])
+        self.out = d / 'p' / 'build' / 'slides'
+        self.texts = {k: (self.out / f'lec-slides-{k}.typ').read_text(encoding='utf-8') for k in self.SESSIONS}
+        return {k: re.findall(r'(?m)^=== (.+)$', t) for k, t in self.texts.items()}
+
+    def test_a_section_with_nothing_in_it_is_a_slide(self):
+        want = {k: titles for k, (_, titles) in self.SESSIONS.items()}
+        self.assertEqual(self.titles(rust=False), want)
+        python = self.texts
+        if shutil.which('cargo'):
+            self.assertEqual(self.titles(), want)
+            self.assertEqual(self.texts, python)
+
+    def test_with_section_slides_the_section_is_there_already(self):
+        for rust in (False, True) if shutil.which('cargo') else (False,):
+            got = self.titles('slides_section_slides: true\n', rust)
+            self.assertEqual(got['outline'], [])
+            self.assertNotIn('octavo-empty-section', self.texts['outline'])
+
+    def test_the_remembered_cuts_stay(self):
+        self.titles(rust=False)
+        cfg = config.load(self.out.parents[1] / 'octavo.toml')
+        for name in ('lec-slides-one.octavo-cuts.json', 'lec-slides-gone.octavo-cuts.json'):
+            (self.out / name).write_text('{}', encoding='utf-8')
+        gone = build.clear_old_sessions(cfg, cfg.document('lec'), 'typst-slides', [f'lec-{k}' for k in self.SESSIONS])
+        self.assertEqual(gone, ['lec-slides-gone.octavo-cuts.json'])
+
+
 class RustBuild(unittest.TestCase):
     """A Typst build's text work in the Rust octavo (prepare.py: `octavo prepare` with its session
     stage, `octavo deck`, `octavo slide-cuts`) writes what the Python path writes: per-session decks,
@@ -5368,6 +5417,140 @@ class RustSelftest(unittest.TestCase):
         py, rust = self.both('reference-docx', 'look.docx')
         self.assertEqual(rust, py)
         self.assertEqual(rust[3], ['look.docx'])
+
+
+class PreviewBeforeSaving(unittest.TestCase):
+    """The preview server builds the text the editor has, not saved yet (`texts`): what auto-save shows first."""
+
+    def test_the_text_of_the_editor(self):
+        if not shutil.which('cargo'):
+            self.skipTest('cargo が要る')
+        exe = RustBinary.binary()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve() / 'p'
+            md = root / 'docs' / 'lec' / 'lec.md'
+            md.parent.mkdir(parents=True)
+            (root / 'octavo.toml').write_text('lang = "en"\n\n[documents.docs]\nsrc = "docs/*/"\n', encoding='utf-8')
+            text = '---\ntitle: T\noutputs: [pdf, slides]\n---\n\n# One\n\nsaved words\n'
+            md.write_text(text, encoding='utf-8')
+            new = text.replace('saved', 'unsaved')
+            asks = [{'texts': {str(md): new}}, {}, {'texts': {str(md): new.replace('\n', '\r\n')}}, {'texts': {str(root / 'no.md'): 'x'}},
+                    # what only Python could answer is not answered from the older file
+                    {'texts': {str(md): new}, 'to': 'odd'}]
+            lines = ''.join(json.dumps({'id': i, 'doc': 'lec', 'to': 'typst-slides', **a}) + '\n' for i, a in enumerate(asks))
+            env = {**os.environ, 'OCTAVO_LANG': 'en', 'OCTAVO_PYTHON_CLI': shutil.which('false') or 'false'}
+            typ, seen = root / 'build' / 'slides' / 'lec.typ', []
+            proc = subprocess.Popen([str(exe), 'preview-server'], cwd=root, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL, text=True, encoding='utf-8')
+            for line in lines.splitlines():
+                proc.stdin.write(line + '\n')
+                proc.stdin.flush()
+                while True:
+                    a = json.loads(proc.stdout.readline())
+                    if 'event' not in a:
+                        break
+                seen.append((a['id'], a['ok'], a.get('draft'), 'unsaved words' in typ.read_text(encoding='utf-8')))
+            proc.communicate('{"quit": true}\n', timeout=60)
+            self.assertEqual(seen[:4], [(0, True, True, True), (1, True, None, False), (2, True, True, True), (3, True, None, False)])
+            self.assertEqual(seen[4][:3], (4, False, False))
+            self.assertEqual(md.read_text(encoding='utf-8'), text)
+
+
+class LaidOutAgain(unittest.TestCase):
+    """The resident Typst starts from the last layout (rust/src/relayout.rs): what comes out must be what a fresh one
+    makes, whatever was changed between; and the pages in view come before the whole PDF (`near`)."""
+
+    HEAD = ('#set page(height: 200pt, numbering: "1 / 1", header: context [#counter(page).display() of #counter(page).final().first(): '
+            '#query(selector(heading).before(here())).map(h => h.body).join[, ]])\n#set heading(numbering: "1.1")\n#outline()\n')
+
+    def test_the_same_as_from_nothing(self):
+        if not shutil.which('cargo'):
+            self.skipTest('cargo が要る')
+        exe, d = RustBinary.binary(), Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        typ, rng = d / 'x.typ', random.Random(3)
+        parts = [f'= Part {i} <p{i}>\n' + 'Words of it. ' * 30 + f'See @p{(i * 7 + 3) % 12} on #context locate(<p{i}>).page().\n'
+                 for i in range(12)]
+
+        def start():
+            p = subprocess.Popen([str(exe), 'typst-server'], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                 stderr=subprocess.DEVNULL, text=True, encoding='utf-8')
+            self.addCleanup(p.stdout.close)
+            return p
+
+        def ask(p, pdf):
+            p.stdin.write(json.dumps({'root': str(d), 'main': str(typ), 'pdf': str(d / pdf), 'cwd': str(d)}) + '\n')
+            p.stdin.flush()
+            a = json.loads(p.stdout.readline())
+            data = re.sub(rb'/(CreationDate|ModDate)\s*\([^)]*\)|/ID\s*\[[^]]*\]|<xmp:\w+Date>[^<]*|<xmpMM:\w+>[^<]*', b'',
+                          (d / pdf).read_bytes()) if a['ok'] else b''
+            return a['ok'], a['output'], a['pages'], hashlib.sha256(data).hexdigest()
+
+        warm, seen = start(), set()
+        for n in range(25):
+            now = list(parts)
+            for _ in range(rng.randint(1, 3)):
+                i = rng.randrange(len(now))
+                what = rng.choice(('words', 'gone', 'new', 'break', 'swap'))
+                if what == 'words':
+                    now[i] += 'More words. ' * rng.randint(1, 60)
+                elif what == 'gone' and rng.random() < 0.5:
+                    del now[i]                    # and with it a label others refer to: an error, said the same way
+                elif what == 'new':
+                    now.insert(i, '== New one\nText.\n')
+                elif what == 'break':
+                    now[i] += '#pagebreak()\n'
+                else:
+                    now[i], now[0] = now[0], now[i]
+            typ.write_text(self.HEAD + '\n'.join(now), encoding='utf-8')
+            fresh = start()
+            got, want = ask(warm, 'warm.pdf'), ask(fresh, 'fresh.pdf')
+            fresh.communicate('{"quit": true}\n', timeout=60)
+            self.assertEqual(got, want, n)
+            seen.add(got[0])
+        warm.communicate('{"quit": true}\n', timeout=60)
+        self.assertEqual(seen, {True, False})
+
+    def test_the_pages_in_view_come_first(self):
+        if not shutil.which('cargo'):
+            self.skipTest('cargo が要る')
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve() / 'p'
+            md = root / 'docs' / 'a' / 'a.md'
+            md.parent.mkdir(parents=True)
+            (root / 'octavo.toml').write_text('lang = "en"\n\n[documents.docs]\nsrc = "docs/*/"\n', encoding='utf-8')
+            text = '---\ntitle: T\noutputs: [pdf]\n---\n\n' + '\n\n\\newpage\n\n'.join(f'# Part {i}\n\nwords' for i in range(6))
+            proc = subprocess.Popen([str(RustBinary.binary()), 'preview-server'], cwd=root, stdin=subprocess.PIPE,
+                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding='utf-8',
+                                    env={**os.environ, 'OCTAVO_LANG': 'en'})
+
+            def ask(**more):
+                md.write_text(text + f'\n\n{len(events)}\n', encoding='utf-8')
+                proc.stdin.write(json.dumps({'id': len(events), 'doc': 'a', 'to': 'typst', **more}) + '\n')
+                proc.stdin.flush()
+                before = []
+                while True:
+                    m = json.loads(proc.stdout.readline())
+                    if m.get('event') == 'pages':
+                        before.append(m)
+                    elif 'event' not in m:
+                        events.append(before)
+                        return m
+            events = []
+            pdf = Path(ask()['results'][0]['compiled'])
+            pages = len(re.findall(rb'/Type\s*/Page\b', pdf.read_bytes()))
+            self.assertGreaterEqual(pages, 6)
+            ask(near={'from': 2, 'to': 3, 'pages': pages})
+            ask(near={'from': 2, 'to': 3, 'pages': pages + 1})          # not the pages the screen has: only the whole
+            ask()
+            proc.communicate('{"quit": true}\n', timeout=60)
+            self.assertEqual([len(e) for e in events], [0, 1, 0, 0])
+            import base64
+            first = events[1][0]
+            data = base64.b64decode(first['data'], validate=True)
+            self.assertEqual((first['id'], first['from'], first['pages']), (1, 2, pages))
+            self.assertTrue(data.startswith(b'%PDF'))
+            self.assertEqual(len(re.findall(rb'/Type\s*/Page\b', data)), 2)
 
 
 class PreviewLinePositions(unittest.TestCase):
@@ -8046,6 +8229,42 @@ class PdfViewer(unittest.TestCase):
             sent |= set(re.findall(r"(?:post|send|postMessage)\(\{ type: '(\w+)'", text))
         self.assertGreater(len(sent), 8)
         self.assertEqual(sent - known, set())
+
+    def test_only_what_is_new_in_a_pdf_is_sent(self):
+        if not _node_reads_typescript():
+            self.skipTest('a node that reads TypeScript が要る')
+        page = (self.EXT / 'media' / 'preview.js').read_text(encoding='utf-8')
+        joined = re.search(r'(?ms)^let lastPdf.*?^}\n', page).group(0)
+        script = '''import { delta } from %s;
+%s
+const pdf = (objs, tail) => new Uint8Array(Buffer.from('%%PDF-1.7\\n' + objs.map((o, i) => `${i + 1} 0 obj\\n${o}\\nendobj\\n`).join('') + tail, 'latin1'));
+const objs = Array.from({ length: 200 }, (_, i) => `<< /N ${i} >> stream \\xff\\x00\\x80${'x'.repeat(i)}`);
+const last = pdf(objs, 'xref 1');
+const tries = {
+  same: last,
+  one: pdf(objs.map((o, i) => (i === 7 ? 'new' : o)), 'xref 2'),
+  moved: pdf([...objs.slice(0, 50).reverse(), ...objs.slice(50)], 'xref 3'),
+  fewer: pdf(objs.slice(0, 120), ''),
+  other: pdf(objs.map((o) => 'q' + o), 'xref 4'),
+  empty: new Uint8Array(0),
+};
+const out = {};
+for (const [k, next] of Object.entries(tries)) {
+  const d = delta(last, next);
+  if (!d) { out[k] = 'whole'; continue; }
+  lastPdf = { id: 1, data: last };
+  const m = { base: 1, size: next.length, parts: d.parts, fresh: d.fresh };
+  const got = joined(m, lastPdf);
+  out[k] = [Buffer.compare(Buffer.from(got), Buffer.from(next)) === 0, d.fresh.length < next.length / 2, joined({ ...m, base: 2 }, lastPdf) === null];
+}
+console.log(JSON.stringify(out));
+''' % (json.dumps((self.EXT / 'src' / 'pdfDelta.ts').as_uri()), joined)
+        r = subprocess.run([shutil.which('node'), '--no-warnings', '--experimental-strip-types', '--input-type=module', '-e', script],
+                           capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        good = [True, True, True]
+        self.assertEqual(json.loads(r.stdout), {'same': good, 'one': good, 'moved': good, 'fewer': good, 'other': 'whole',
+                                                'empty': [True, False, True]})
 
 
 def _node_reads_typescript() -> bool:

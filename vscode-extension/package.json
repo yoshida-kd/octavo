@@ -2,7 +2,7 @@
   "name": "octavo",
   "displayName": "Octavo",
   "description": "%extension.description%",
-  "version": "0.8.9",
+  "version": "0.8.10",
   "publisher": "yoshida-kd",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -146,7 +146,7 @@
         "command": "octavo.bothLanguages",
         "title": "%command.bothLanguages.title%",
         "category": "Octavo",
-        "icon": "$(split-horizontal)"
+        "icon": "$(globe)"
       },
       {
         "command": "octavo.bothLanguagesColumns",
@@ -202,7 +202,7 @@
         "command": "octavo.openConfig",
         "title": "%command.openConfig.title%",
         "category": "Octavo",
-        "icon": "$(go-to-file)"
+        "icon": "$(settings-gear)"
       },
       {
         "command": "octavo.editSetting",
@@ -213,13 +213,13 @@
         "command": "octavo.previewDoc",
         "title": "%command.previewDoc.title%",
         "category": "Octavo",
-        "icon": "$(file-pdf)"
+        "icon": { "light": "media/preview-light.svg", "dark": "media/preview-dark.svg" }
       },
       {
         "command": "octavo.buildDoc",
         "title": "%command.buildDoc.title%",
         "category": "Octavo",
-        "icon": "$(play)"
+        "icon": "$(file-pdf)"
       },
       {
         "command": "octavo.check",
@@ -231,7 +231,7 @@
         "command": "octavo.analysisRun",
         "title": "%command.analysisRun.title%",
         "category": "Octavo",
-        "icon": "$(graph)"
+        "icon": "$(run-all)"
       },
       {
         "command": "octavo.analysisRunOne",
@@ -261,7 +261,7 @@
         "command": "octavo.build",
         "title": "%command.build.title%",
         "category": "Octavo",
-        "icon": "$(play)"
+        "icon": "$(file-pdf)"
       },
       {
         "command": "octavo.buildAll",
@@ -277,13 +277,25 @@
         "command": "octavo.preview",
         "title": "%command.preview.title%",
         "category": "Octavo",
-        "icon": "$(file-pdf)"
+        "icon": { "light": "media/preview-light.svg", "dark": "media/preview-dark.svg" }
+      },
+      {
+        "command": "octavo.autoSaveOn",
+        "title": "%command.autoSaveOn.title%",
+        "category": "Octavo",
+        "icon": "$(sync-ignored)"
+      },
+      {
+        "command": "octavo.autoSaveOff",
+        "title": "%command.autoSaveOff.title%",
+        "category": "Octavo",
+        "icon": "$(sync)"
       },
       {
         "command": "octavo.previewColumn",
         "title": "%command.previewColumn.title%",
         "category": "Octavo",
-        "icon": "$(vm)"
+        "icon": "$(layout-sidebar-right)"
       },
       {
         "command": "octavo.previewRefresh",
@@ -295,7 +307,7 @@
         "command": "octavo.watchTypstFile",
         "title": "%command.watchTypstFile.title%",
         "category": "Octavo",
-        "icon": "$(eye)"
+        "icon": { "light": "media/preview-light.svg", "dark": "media/preview-dark.svg" }
       },
       {
         "command": "octavo.stopWatching",
@@ -306,7 +318,7 @@
         "command": "octavo.checkbib",
         "title": "%command.checkbib.title%",
         "category": "Octavo",
-        "icon": "$(book)"
+        "icon": "$(library)"
       },
       {
         "command": "octavo.doctor",
@@ -416,13 +428,13 @@
         "command": "octavo.chooseZoteroCollection",
         "title": "%command.chooseZoteroCollection.title%",
         "category": "Octavo",
-        "icon": "$(add)"
+        "icon": "$(edit)"
       },
       {
         "command": "octavo.chooseLinkedCollections",
         "title": "%command.chooseLinkedCollections.title%",
         "category": "Octavo",
-        "icon": "$(add)"
+        "icon": "$(edit)"
       },
       {
         "command": "octavo.writingShow",
@@ -479,7 +491,7 @@
         "command": "octavo.askPriorwork",
         "title": "%command.askPriorwork.title%",
         "category": "Octavo",
-        "icon": "$(library)"
+        "icon": "$(telescope)"
       },
       {
         "command": "octavo.insertCitation",
@@ -508,8 +520,8 @@
       { "command": "octavo.pdf.thumbnails", "title": "%command.pdfThumbnails.title%", "category": "Octavo", "icon": "$(layout-sidebar-left)" },
       { "command": "octavo.pdf.back", "title": "%command.pdfBack.title%", "category": "Octavo", "icon": "$(arrow-left)", "enablement": "octavo.pdf.canGoBack" },
       { "command": "octavo.pdf.forward", "title": "%command.pdfForward.title%", "category": "Octavo", "icon": "$(arrow-right)", "enablement": "octavo.pdf.canGoForward" },
-      { "command": "octavo.pdf.follow", "title": "%command.pdfFollow.title%", "category": "Octavo", "icon": "$(link)" },
-      { "command": "octavo.pdf.unfollow", "title": "%command.pdfUnfollow.title%", "category": "Octavo", "icon": "$(link-external)" },
+      { "command": "octavo.pdf.follow", "title": "%command.pdfFollow.title%", "category": "Octavo", "icon": { "light": "media/follow-off-light.svg", "dark": "media/follow-off-dark.svg" } },
+      { "command": "octavo.pdf.unfollow", "title": "%command.pdfUnfollow.title%", "category": "Octavo", "icon": { "light": "media/follow-on-light.svg", "dark": "media/follow-on-dark.svg" } },
       { "command": "octavo.pdf.zoomOut", "title": "%command.pdfZoomOut.title%", "category": "Octavo", "icon": "$(zoom-out)" },
       { "command": "octavo.pdf.fitWidth", "title": "%command.pdfFitWidth.title%", "category": "Octavo", "icon": "$(arrow-both)" },
       { "command": "octavo.pdf.zoomIn", "title": "%command.pdfZoomIn.title%", "category": "Octavo", "icon": "$(zoom-in)" },
@@ -540,6 +552,8 @@
         { "command": "octavo.chooseLinkedCollections", "when": "view == octavo.project && viewItem == octavo.collections.linked", "group": "inline" }
       ],
       "commandPalette": [
+        { "command": "octavo.autoSaveOn", "when": "editorLangId == markdown && octavo.previewOpen && !config.octavo.previewAutoSave" },
+        { "command": "octavo.autoSaveOff", "when": "editorLangId == markdown && octavo.previewOpen && config.octavo.previewAutoSave" },
         { "command": "octavo.pdf.goToPage", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
         { "command": "octavo.pdf.goToSection", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
         { "command": "octavo.pdf.thumbnails", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')" },
@@ -727,6 +741,8 @@
         }
       ],
       "editor/title": [
+        { "command": "octavo.autoSaveOn", "when": "editorLangId == markdown && octavo.previewOpen && !config.octavo.previewAutoSave && !isInDiffEditor", "group": "navigation@4" },
+        { "command": "octavo.autoSaveOff", "when": "editorLangId == markdown && octavo.previewOpen && config.octavo.previewAutoSave && !isInDiffEditor", "group": "navigation@4" },
         { "command": "octavo.bothLanguages", "when": "octavo.hasOtherLanguage && editorLangId == markdown && !isInDiffEditor", "group": "navigation@5" },
         { "command": "octavo.bothLanguagesColumns", "when": "octavo.hasOtherLanguage && editorLangId == markdown && !isInDiffEditor", "group": "octavo@5" },
         { "command": "octavo.pdf.thumbnails", "when": "(activeWebviewPanelId == 'octavo.preview' || activeCustomEditorId == 'octavo.pdf')", "group": "navigation@20" },
@@ -929,6 +945,12 @@
           "type": "boolean",
           "default": true,
           "description": "%config.previewCloseWithManuscript.description%"
+        },
+        "octavo.previewAutoSave": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "%config.previewAutoSave.description%"
         },
         "octavo.previewFast": {
           "type": "boolean",

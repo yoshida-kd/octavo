@@ -20,6 +20,7 @@
 
 use std::collections::HashMap;
 use std::io::{BufRead, Write};
+use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Instant, SystemTime};
@@ -355,18 +356,18 @@ impl Doc {
     /// Lay the document out again and write `req.pdf`; the answer goes in `last`.
     fn lay_out(&mut self, req: &Request) {
         self.time.reset();
-        self.laid = None;
+        let last = self.laid.take();
         self.written.clear();
         let timing = std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some();
         let t0 = Instant::now();
-        let result = typst::compile::<PagedDocument>(&*self);
+        let result = crate::relayout::compile(&*self, last);
         let t1 = Instant::now();
         let mut diags: Vec<SourceDiagnostic> = Vec::new();
         let mut tail = String::new();
         match result.output {
             Ok(doc) => match &req.pdf {
                 None => self.laid = Some(doc),
-                Some(pdf) => match out_bytes(&doc, pdf, req.ppi) {
+                Some(pdf) => match first_then_bytes(&doc, pdf, req.ppi) {
                     Ok(bytes) => match write_timed(timing, t0, t1, pdf, &bytes) {
                         Ok(()) => {
                             self.written.insert(pdf.clone());
@@ -389,6 +390,46 @@ impl Doc {
     }
 }
 
+/// The pages on the screen, wanted before the whole PDF is made (the preview server's `near`): a long handout takes
+/// longer to write and to send than to lay out. For the next document laid out for a PDF, once; only if it still has as
+/// many pages as the screen shows.
+pub struct First {
+    pub from: usize,
+    pub to: usize,
+    pub pages: usize,
+    pub send: SendPages,
+}
+
+type SendPages = Box<dyn Fn(&[u8]) + Send>;
+
+static FIRST: Mutex<Option<First>> = Mutex::new(None);
+
+pub fn set_first(first: Option<First>) {
+    *FIRST.lock().unwrap() = first;
+}
+
+fn send_first(doc: &PagedDocument) {
+    let Some(f) = FIRST.lock().unwrap().take() else { return };
+    let (Some(from), Some(to)) = (NonZeroUsize::new(f.from), NonZeroUsize::new(f.to.min(f.pages))) else { return };
+    if doc.pages().len() != f.pages || from > to {
+        return;
+    }
+    let options = typst_pdf::PdfOptions {
+        timestamp: now(),
+        page_ranges: Some(typst::layout::PageRanges::new(vec![Some(from)..=Some(to)])),
+        tagged: false,
+        ..Default::default()
+    };
+    if let Ok(bytes) = typst_pdf::pdf(doc, &options) {
+        (f.send)(&bytes);
+    }
+}
+
+fn first_then_bytes(doc: &PagedDocument, path: &Path, ppi: Option<f32>) -> Result<Vec<u8>, OutError> {
+    send_first(doc);
+    out_bytes(doc, path, ppi)
+}
+
 /// The whole document as a PDF.
 fn write_out(doc: &PagedDocument, path: &Path, ppi: Option<f32>) -> Result<(), String> {
     let bytes = out_bytes(doc, path, ppi).map_err(|e| match e {
@@ -408,7 +449,7 @@ enum OutError {
 fn out_bytes(doc: &PagedDocument, path: &Path, ppi: Option<f32>) -> Result<Vec<u8>, OutError> {
     let png = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("png"));
     if !png {
-        return pdf_bytes(doc).map_err(OutError::Diags);
+        return pdf_bytes(doc, path).map_err(OutError::Diags);
     }
     if doc.pages().len() != 1 {
         return Err(OutError::Text(
@@ -422,8 +463,11 @@ fn out_bytes(doc: &PagedDocument, path: &Path, ppi: Option<f32>) -> Result<Vec<u
         .map_err(|e| OutError::Text(format!("error: could not encode the PNG: {e}\n")))
 }
 
-fn pdf_bytes(doc: &PagedDocument) -> typst::diag::SourceResult<Vec<u8>> {
-    typst_pdf::pdf(doc, &typst_pdf::PdfOptions { timestamp: now(), ..Default::default() })
+fn pdf_bytes(doc: &PagedDocument, path: &Path) -> typst::diag::SourceResult<Vec<u8>> {
+    // `<name>.preview.pdf` is only ever looked at in the preview, which has no use for the tags (the structure read
+    // aloud): without them a long handout is 40% smaller to send. What people get keeps them.
+    let tagged = !path.to_string_lossy().ends_with(".preview.pdf");
+    typst_pdf::pdf(doc, &typst_pdf::PdfOptions { timestamp: now(), tagged, ..Default::default() })
 }
 
 fn pdf_errors(errs: &[SourceDiagnostic]) -> String {
@@ -460,7 +504,6 @@ fn marks_of(doc: &PagedDocument, labels: &[String]) -> Marks {
 
 /// Some pages of the document, as a PDF of their own (the CLI's `--pages from-to`).
 fn export(doc: &PagedDocument, e: &Export) -> Result<(), String> {
-    use std::num::NonZeroUsize;
     use typst::layout::PageRanges;
     let spans = if e.ranges.is_empty() { vec![(e.from, e.to)] } else { e.ranges.clone() };
     let ranges = spans.iter().map(|&(a, b)| NonZeroUsize::new(a)..=NonZeroUsize::new(b)).collect();

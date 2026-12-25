@@ -41,14 +41,17 @@ for the Literature**.
 
 ### 1.2 The preview
 
-Open a manuscript and press the **PDF** button at the top right of the editor. The PDF opens
+Open a manuscript and press the **Octavo** button at the top right of the editor. The PDF opens
 beside it and is rebuilt every time you save.
 
-- It scrolls to where your cursor is (the link button in the editor's title bar turns that off). You can
+- It scrolls to where your cursor is (the crosshair in the preview's title bar turns that off). You can
   still scroll it on its own.
+- To see the PDF follow as you write, press the button with the two arrows at the top right of the
+  manuscript. The PDF catches up as soon as you pause, and the manuscript is saved by itself half a
+  second after you stop typing. Press it again to turn this off.
 - Text can be selected, links followed, and ☰ lists the bookmarks. Click in the PDF and press
   Ctrl+F (⌘F on a Mac) to search it.
-- For slides and lecture notes, the **screen** button at the top right picks a third column:
+- For slides and lecture notes, the **right-column** button at the top right picks a third column:
   the deck for the session the cursor is in, the speaker script, or nothing.
 - The preview never runs the analysis. When something is out of date, a bar above the PDF
   says so, with a button to run it.
@@ -71,7 +74,7 @@ me which numbers changed since I submitted"*. More in [10](#10-working-with-an-a
 Open an empty folder in VS Code. The Octavo sidebar offers **New project**; press it, choose
 every part and tick **Fill them with examples**. You get an analysis of made-up data, a paper,
 a slide deck, lecture notes and a poster that use it, and the analysis environment is set up
-right after (the first time takes a few minutes). Open the paper and press the **PDF** button.
+right after (the first time takes a few minutes). Open the paper and press the **Octavo** button.
 
 ### 2.2 Start your own
 

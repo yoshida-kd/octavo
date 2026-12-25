@@ -211,10 +211,29 @@ fn profile_defaults(profile: &str) -> Result<ProfileOpts, Refused> {
     }
 }
 
+/// Manuscripts as the editor has them, not saved yet: (canonical path, text). The preview server's request brings
+/// them (`texts`), and they hold until the next request: what is done after the answer reads the same text.
+static UNSAVED: std::sync::Mutex<Vec<(std::path::PathBuf, String)>> = std::sync::Mutex::new(Vec::new());
+
+pub(crate) fn set_unsaved(texts: Vec<(std::path::PathBuf, String)>) {
+    *UNSAVED.lock().unwrap() = texts;
+}
+
+fn unsaved(path: &Path) -> Option<String> {
+    let held = UNSAVED.lock().unwrap();
+    if held.is_empty() {
+        return None;
+    }
+    let real = fs::canonicalize(path).ok()?;
+    held.iter().find(|(p, _)| *p == real).map(|(_, t)| t.clone())
+}
+
 /// Read a UTF-8 file with Python universal newline translation (`\r\n` / `\r` -> `\n`).
 pub(crate) fn read_md(path: &Path) -> Result<String, Refused> {
-    let bytes = fs::read(path).map_err(|_| Refused)?;
-    let s = String::from_utf8(bytes).map_err(|_| Refused)?;
+    let s = match unsaved(path) {
+        Some(text) => text,
+        None => String::from_utf8(fs::read(path).map_err(|_| Refused)?).map_err(|_| Refused)?,
+    };
     if !s.contains('\r') {
         return Ok(s);
     }

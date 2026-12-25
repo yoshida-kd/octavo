@@ -1504,7 +1504,7 @@ dependencies = [
 
 [[package]]
 name = "octavo"
-version = "0.8.9"
+version = "0.8.10"
 dependencies = [
  "chrono",
  "comemo",
@@ -1520,6 +1520,7 @@ dependencies = [
  "terminal_size",
  "toml",
  "typst",
+ "typst-eval",
  "typst-kit",
  "typst-layout",
  "typst-pdf",

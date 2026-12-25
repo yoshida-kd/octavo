@@ -53,7 +53,7 @@ document is built, and they stay right when you re-run the analysis or reorder s
 
 ## 4. Build
 
-Open the manuscript and press the **PDF** button at the top right of the editor.
+Open the manuscript and press the **Octavo** button at the top right of the editor.
 The PDF appears beside it, follows your cursor and is rebuilt on every save.
 
 To get slides, a handout, a poster or a Word file as well, list them in the manuscript's

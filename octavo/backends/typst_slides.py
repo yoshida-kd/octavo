@@ -31,6 +31,7 @@ from pathlib import Path
 from .base import Ctx
 from ..i18n import t, tag
 from .latex import check_assets, check_cjk
+from ..md import EMPTY_SECTION
 from .typst import TypstBackend, crossref_rules, font_expr, typst_escape
 
 FOOTNOTE_REF = re.compile(r'\[\^[^\]]+\]')
@@ -167,6 +168,8 @@ class TypstSlidesBackend(TypstBackend):
             slide_level = max(1, ctx.slide_level + ctx.shift_headings)
         else:
             slide_level = 2 if {1, 2} <= levels else (min(levels) if levels else 1)
+        if ctx.cfg['slides_section_slides']:
+            body = body.replace(EMPTY_SECTION + '\n', '')      # 節の扉が出るので、題だけの1枚は要らない
         if slide_level >= 2:
             body = promote_sections_with_content(body, slide_level)
         # 図表・式の番号: 見出しが2段なら「#」の節ごと、講義の回のデッキならその回の
@@ -254,6 +257,7 @@ def fitted_figure(rel: str, cap: str, tail: str) -> str:
 def promote_sections_with_content(typ: str, slide_level: int = 2) -> str:
     """1枚より上の段の見出しの直後に本文があるなら、節の扉ではなく題のある1枚にする。
 
+    中身のない節には、原稿の段階で見えない印を置いてある（md.mark_empty_sections）ので、題だけの1枚になる。
     `# 今日の狙い` の下にいきなり箇条書きがある原稿や、citeproc が足す
     「参考文献」の見出しがこれに当たる。扉にすると中身が題のない次の
     ページに流れてしまう。
@@ -611,7 +615,7 @@ def continue_overflow(typ, root: str, cont: str, rounds: int = 30, pre=None,
             done.append(_plain_title(base))
     try:
         if keep:
-            memo.write_text(json.dumps(keep, indent=0), encoding='utf-8')
+            memo.write_text(json.dumps(keep, indent=0, sort_keys=True), encoding='utf-8')
         else:
             memo.unlink(missing_ok=True)
     except OSError:

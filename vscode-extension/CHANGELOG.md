@@ -3,6 +3,27 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.8.10
+
+- **The preview after a save, over Remote-SSH**: only the parts of the PDF that changed are sent to the viewer (a
+  handout of 1.7 MB: about 0.4 MB; a deck of 0.5 MB: 1 to 16 KB). The Octavo output panel now says how much was sent and how
+  long it took until it was on the screen.
+- **Saving by itself while you write** (a button at the top right of the manuscript, or `octavo.previewAutoSave`; off by default): with the preview open, a manuscript is
+  saved half a second after the last keystroke, and the PDF is made from what is in the editor before that, as soon as
+  you pause (a save over Remote-SSH alone takes 0.1 to 0.2 s). The preview also starts building at once, instead of first asking which
+  documents there are.
+- **Slides: a section with nothing in it yet is shown**, as a slide with its title alone. A session with only headings above
+  the slide level (`#`, `##` in lecture notes) had no slides but the title page, without a word. A section whose text is
+  for the handout only (`.pdf-only` …) is left out as before.
+- Building all the decks of a lecture again no longer forgets where the long slides were broken (one real course: 7.3 s to
+  1.3 s).
+- **Long documents in the preview** (a 67-page handout: 0.17 s to under 0.1 s from the pause to the screen). Typst starts
+  from the last layout instead of from nothing (40 ms to 13 ms, the same PDF to the byte), and the pages in view are
+  made and shown before the whole PDF.
+- **Icons**: the preview has Octavo's own (button and tab), and one icon has one meaning: ▶ runs an analysis, the PDF icon makes
+  the PDF files, the globe is the other language. "Follow the cursor" shows whether it is on.
+- PDF viewer: pages with pictures are drawn again (another zoom, scrolling back) in about half the time.
+
 ## 0.8.9
 
 - **Writing rules**: `octavo revise` gives the AI the title and the abstract from the top of the manuscript, which it

@@ -52,7 +52,7 @@ We analyse {{n_obs}} observations. @fig-trend shows the trend.
 
 ## 4. 作る
 
-原稿を開いて、エディタ右上の **PDF** のボタンを押します。横に PDF が出て、カーソルに
+原稿を開いて、エディタ右上の **Octavo** のボタンを押します。横に PDF が出て、カーソルに
 合わせて動き、保存するたびに作り直されます。
 
 スライド・プリント・ポスター・Word も作るには、原稿の `outputs:` に並べます

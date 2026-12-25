@@ -190,3 +190,9 @@ agrees to be bound by the terms and conditions of this License
 Agreement.
 
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved
+
+==============================================================================
+rust/src/relayout.rs — follows `compile_impl` of the crate typst 0.15.1 (src/lib.rs), by the Typst Project Developers,
+changed to start from the last layout of the same document
+https://github.com/typst/typst — Apache-2.0 (http://www.apache.org/licenses/LICENSE-2.0; the text is in this notice
+with the typst crates)

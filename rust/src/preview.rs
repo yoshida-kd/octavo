@@ -152,7 +152,8 @@ pub fn clear_old_sessions(cfg: &Config, doc: &Document, tgt: &str, built: &[Stri
         {
             continue;
         }
-        let is_line_sidecar = fname.ends_with(".typ.octavo-lines.json");
+        // the remembered cuts and the line map are named as the deck
+        let is_line_sidecar = fname.ends_with(".typ.octavo-lines.json") || fname.ends_with(".octavo-cuts.json");
         let in_keep = if is_line_sidecar {
             keep.contains(stem)
         } else if suffix == ".json" {
@@ -1703,6 +1704,44 @@ fn try_native_inner(
     }
 }
 
+/// `{"near": {"from": 12, "to": 13, "pages": 67}}`: these pages (from 1) first, in an event before the answer:
+/// `{"event": "pages", "id", "from", "pages", "data": <a PDF of them, base64>}`.
+fn first_pages(req: &Value, rid: &Value, out: &Arc<Mutex<Stdout>>) -> Option<typeset::First> {
+    let near = req.get("near")?;
+    let n = |k: &str| near.get(k).and_then(Value::as_u64).map(|n| n as usize);
+    let (from, pages, rid, out) = (n("from")?, n("pages")?, rid.clone(), Arc::clone(out));
+    Some(typeset::First {
+        from,
+        to: n("to")?,
+        pages,
+        send: Box::new(move |pdf| {
+            send_json(&out, &json!({"event": "pages", "id": rid, "from": from, "pages": pages, "data": base64(pdf)}));
+        }),
+    })
+}
+
+fn base64(bytes: &[u8]) -> String {
+    const SIGNS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for c in bytes.chunks(3) {
+        let n = c.iter().fold(0u32, |n, &b| n << 8 | u32::from(b)) << (8 * (3 - c.len()));
+        for k in 0..4 {
+            out.push(if k <= c.len() { SIGNS[(n >> (18 - 6 * k)) as usize & 63] as char } else { '=' });
+        }
+    }
+    out
+}
+
+fn unsaved_texts(req: &Value) -> Vec<(PathBuf, String)> {
+    let Some(texts) = req.get("texts").and_then(Value::as_object) else {
+        return Vec::new();
+    };
+    texts
+        .iter()
+        .filter_map(|(p, t)| Some((std::fs::canonicalize(p).ok()?, t.as_str()?.to_string())))
+        .collect()
+}
+
 /// Run `octavo preview-server`.
 pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
     let out = Arc::new(Mutex::new(std::io::stdout()));
@@ -1785,10 +1824,22 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
         let rid = req.get("id").cloned().unwrap_or(Value::Null);
         state.touched.clear();
 
+        // the text of the editor before it is saved: {"texts": {path: text}}
+        let texts = unsaved_texts(&req);
+        let draft = !texts.is_empty();
+        build::set_unsaved(texts);
+        typeset::set_first(first_pages(&req, &rid, &out));
         match try_native(&mut state, config_path.as_deref(), &req) {
+            // only the file on disk can be handed to Python: the editor asks again once it is saved
+            NativeOutcome::Fallback if draft => {
+                send_json(&out, &json!({"id": rid, "ok": false, "results": [], "draft": false}));
+            }
             NativeOutcome::Answered(results) => {
                 let t_before_send = timing.then(Instant::now);
                 let mut said = json!({"id": rid});
+                if draft {
+                    said["draft"] = json!(true);
+                }
                 said.as_object_mut().unwrap().extend(answer(&results).as_object().unwrap().clone());
                 send_json(&out, &said);
                 if let (Some(rs), Some(bs)) = (req_start, t_before_send) {
@@ -1952,12 +2003,14 @@ mod tests {
         fs::write(sdir.join("lec-slides-old.pdf"), b"%PDF").unwrap();
         fs::write(sdir.join("lec-old.notes.json"), b"{}").unwrap();
         fs::write(sdir.join("lec-s1.notes.json"), b"{}").unwrap();
+        fs::write(sdir.join("lec-slides-s1.octavo-cuts.json"), b"{}").unwrap();
 
         let gone = clear_old_sessions(&cfg, &doc, "typst-slides", &["lec-s1".to_string()]);
         assert_eq!(gone, vec!["lec-old.notes.json", "lec-slides-old.pdf"]);
         assert!(sdir.join("lec-slides-s1.pdf").is_file());
         assert!(sdir.join("lec-slides-s1-references.pdf").is_file());
         assert!(sdir.join("lec-s1.notes.json").is_file());
+        assert!(sdir.join("lec-slides-s1.octavo-cuts.json").is_file());
 
         let _ = fs::remove_dir_all(&dir);
     }

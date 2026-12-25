@@ -27,14 +27,14 @@ for AI assistants).
    `public-policy`). `docs/public-policy/public-policy.md` is made and opened. At its top,
    `outputs: [pdf, slides]` means "make the A4 handout and the slides", and `sessions: true`
    "made of several sessions (one deck each)".
-3. Press the **PDF button** at the top right of the editor (Open Preview). The window splits
+3. Press the **Octavo button** at the top right of the editor (Open Preview). The window splits
    in three:
 
    | Left | Middle | Right |
    |---|---|---|
    | the manuscript | the A4 handout | the deck for the session the cursor is in |
 
-   Every save rebuilds them. The **screen button** at the top right picks what the right
+   Every save rebuilds them. The **right-column button** at the top right picks what the right
    column shows: Slides, Speaker script, or nothing.
 4. Open the lecture notes in the sidebar: inside are **the sessions** (click one to jump to
    it), **Make the session handouts** and **Settings for this document**.

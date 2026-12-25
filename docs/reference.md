@@ -516,7 +516,7 @@ octavo targets                        # the output names
   landed (`compiled`).
 - `octavo watch` rebuilds on every save.
 - `octavo preview-server` is what the VS Code preview runs: it stays running, builds when asked
-  (JSON lines on stdin/stdout) and keeps Typst running, so a save shows in about a second: inside
+  (JSON lines on stdin/stdout) and keeps Typst running, so a save shows in about 0.1 s: inside
   the Rust `octavo` when there is one (it comes inside the extension and the `octavo-kit` wheel for
   Linux x64 / arm64, macOS arm64 / x64 and Windows x64 / arm64; else it is found beside a development clone,
   on `PATH`, or named by `OCTAVO_RUST`; `OCTAVO_RUST=off` turns it off), else `typst watch`. The Rust
@@ -580,7 +580,7 @@ The sections (`#`) of the appendix are cut too: `course-report.pdf` for `# Repor
 | `slides_accent` | `"#0e2f92"` | `"none"`: black only |
 | `slides_numbering` | `"none"` | heading numbers (`"1."`, `"1.1"`) |
 | `slides_section_slides` | `false` | a divider slide per `#` section |
-| `slide_level` | `"none"` | the heading level of one slide (`3` = `###`); `"none"` = from the manuscript (lecture notes `###`, other decks one below the shallowest). Beamer too |
+| `slide_level` | `"none"` | the heading level of one slide (`3` = `###`); `"none"` = from the manuscript (lecture notes `###`, other decks one below the shallowest). Beamer too. In Typst decks a higher heading with nothing under it in the manuscript is a slide with its title alone |
 | `slide_deeper_headings` | `"subheading"` | headings deeper than that: `"subheading"` inside the slide, `"slide"` a slide each |
 | `slides_running_header` | `true` | the section in the top-left corner |
 | `slides_font` | BIZ UDGothic + Inter | |

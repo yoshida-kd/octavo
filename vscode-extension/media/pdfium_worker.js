@@ -121,7 +121,27 @@ function received(m) {
 }
 
 function closeDoc() {
+  kept.forEach((p) => M._FPDF_ClosePage(p));
+  kept.clear();
   if (doc) { M._FPDF_CloseDocument(doc); doc = 0; }
+}
+
+// The last pages stay open: a page is drawn, then asked for its text and links, and drawn again at another zoom.
+// PDFium keeps an open page's pictures decoded, so drawing it again takes half the time or less.
+const KEEP_PAGES = 4;
+const kept = new Map();          // page index -> FPDF_PAGE of doc, the most recently used last
+function openPage(d, index) {
+  let page = kept.get(index);
+  if (page) { kept.delete(index); kept.set(index, page); return page; }
+  page = M._FPDF_LoadPage(d, index);
+  if (!page) return 0;
+  kept.set(index, page);
+  if (kept.size > KEEP_PAGES) {
+    const [old, p] = kept.entries().next().value;
+    kept.delete(old);
+    M._FPDF_ClosePage(p);
+  }
+  return page;
 }
 
 function openDoc() {
@@ -243,7 +263,7 @@ function outline(d) {
 }
 
 function links(d, index) {
-  const page = M._FPDF_LoadPage(d, index);
+  const page = openPage(d, index);
   if (!page) return [];
   const out = [];
   const pos = alloc(4), link = alloc(4), r = alloc(16);
@@ -258,14 +278,13 @@ function links(d, index) {
     out.push({ x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1), ...go });
   }
   M._free(pos); M._free(link); M._free(r);
-  M._FPDF_ClosePage(page);
   return out;
 }
 
 // The page's text as runs (a line or a part of one), each with its box as fractions of the page and its direction:
 // what a text layer needs (spans the user selects, copies and finds with Ctrl+F).
 function text(d, index) {
-  const page = M._FPDF_LoadPage(d, index);
+  const page = openPage(d, index);
   if (!page) return [];
   const tp = M._FPDFText_LoadPage(page);
   const runs = [];
@@ -302,7 +321,6 @@ function text(d, index) {
     M._free(r);
     M._FPDFText_ClosePage(tp);
   }
-  M._FPDF_ClosePage(page);
   // p: where each UTF-16 unit's glyph starts along the line (x, or y when vertical; null for a space or a pair's 2nd half)
   return runs.map((q) => {
     const s = q.s.replace(/ +$/, '');
@@ -329,10 +347,10 @@ function joins(run, c) {
 }
 
 function render(d, index, w, h) {
-  const page = M._FPDF_LoadPage(d, index);
+  const page = openPage(d, index);
   if (!page) throw new Error('page ' + index);
   const bmp = M._FPDFBitmap_Create(w, h, 0);
-  if (!bmp) { M._FPDF_ClosePage(page); throw new Error('no memory for ' + w + 'x' + h); }
+  if (!bmp) throw new Error('no memory for ' + w + 'x' + h);
   M._FPDFBitmap_FillRect(bmp, 0, 0, w, h, 0xFFFFFFFF);
   // FPDF_ANNOT 0x01 | FPDF_REVERSE_BYTE_ORDER 0x10 (RGBA for ImageData)
   M._FPDF_RenderPageBitmap(bmp, page, 0, 0, w, h, 0, 0x01 | 0x10);
@@ -343,16 +361,16 @@ function render(d, index, w, h) {
     const src = M.HEAPU8;
     if (stride === w * 4) out.set(src.subarray(ptr, ptr + w * h * 4));
     else for (let y = 0; y < h; y++) out.set(src.subarray(ptr + y * stride, ptr + y * stride + w * 4), y * w * 4);
-    for (let i = 3; i < out.length; i += 4) out[i] = 255;          // the bitmap without alpha leaves it unset
+    const px = new Uint32Array(out.buffer);                        // little-endian, as every machine VS Code runs on
+    for (let i = 0; i < px.length; i++) px[i] |= 0xFF000000;       // the bitmap without alpha leaves it unset
   }
   M._FPDFBitmap_Destroy(bmp);
-  M._FPDF_ClosePage(page);
   return out;
 }
 
 // Are there fonts the PDF does not embed? Then the page sends the Japanese font (PDFium in WASM sees no system fonts).
 function needsFonts(d, index) {
-  const page = M._FPDF_LoadPage(d, index);
+  const page = openPage(d, index);
   if (!page) return false;
   let need = false;
   const n = M._FPDFPage_CountObjects(page);
@@ -362,7 +380,6 @@ function needsFonts(d, index) {
     const f = M._FPDFTextObj_GetFont(o);
     if (f && !M._FPDFFont_GetIsEmbedded(f)) need = true;
   }
-  M._FPDF_ClosePage(page);
   return need;
 }
 

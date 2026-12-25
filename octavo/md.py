@@ -615,6 +615,37 @@ def slide_marks(md: str, slides: bool, lang: str = 'ja', level: int | None = Non
     return '\n'.join(out)
 
 
+# 中身のない節の下に置く、見えない印（Typst のスライドだけ。typst_slides.promote_sections_with_content が読む）
+EMPTY_SECTION = '#metadata(none) <octavo-empty-section>'
+
+
+def mark_empty_sections(md: str, depth: int) -> str:
+    """原稿で中身が空の節（1枚の段 depth より浅い見出しの下に、本文も見出しもない）に印を置く。
+
+    節は、下に1枚の見出しか本文があって初めてスライドになる。見出しだけを並べた書きかけの原稿では、
+    何も言わずに消えてしまうので、題だけの1枚にする。**囲みを落とす前に**呼ぶ: 中身が
+    `.pdf-only` などで落ちた節はわざと省いたものなので、印を置かない。
+    """
+    lines = md.split('\n')
+    out, fence = [], None
+    for i, line in enumerate(lines):
+        out.append(line)
+        f = FENCE_LINE.match(line)
+        if f:
+            fence = None if fence == f.group(1) else (fence or f.group(1))
+            continue
+        h = None if fence else ANY_HEADING.match(line)
+        if not h or len(h.group('hash')) >= depth:
+            continue
+        j = i + 1
+        while j < len(lines) and (not lines[j].strip() or re.fullmatch(r'\s*<!--(?:(?!-->).)*-->\s*', lines[j])):
+            j += 1
+        after = ANY_HEADING.match(lines[j]) if j < len(lines) else None
+        if j == len(lines) or SESSION_LINE.match(lines[j]) or (after and len(after.group('hash')) <= len(h.group('hash'))):
+            out += ['', '```{=typst}', EMPTY_SECTION, '```', '']
+    return '\n'.join(out)
+
+
 SETEXT_UNDER = re.compile(r'^\s*(?:-+|=+)\s*$')
 
 

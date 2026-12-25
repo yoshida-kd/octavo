@@ -201,6 +201,10 @@ def python_preprocess(cfg, doc, backend, ctx: Ctx, raw: str) -> tuple:
         # docs/<名前>/ の文書は題を冒頭の title: にだけ書く約束なので、見出しはすべて本文
         body = mdlib.strip_title_block(body)
 
+    if backend.is_slides and backend.name.startswith('typst'):
+        # 見出しだけの節も1枚に（段は、下の slide_marks が使うのと同じ）
+        body = mdlib.mark_empty_sections(body, ctx.slide_level or mdlib.deck_slide_level(
+            mdlib.filter_divs(body, ctx.keep_classes)))
     body = select_marked(cfg, doc, backend, ctx, body)
     said = pdfpc.raw_notes(body, ctx.keep_classes) if backend.writes_pdfpc else []
     body = mdlib.filter_divs(body, ctx.keep_classes,
@@ -1101,7 +1105,9 @@ def clear_old_sessions(cfg, doc, tgt: str, built: list) -> list:
             continue
         if stem.endswith('-references') and stem[:-len('-references')] in keep:
             continue                        # そのデッキの参考文献の別紙
-        if stem in (keep_json if f.suffix == '.json' else keep) or stem in others or any(stem.startswith(o + '-') for o in others
+        # 分け目の控え（.octavo-cuts.json）と行の対応は、デッキと同じ名前
+        beside = f.name.endswith(('.octavo-cuts.json', '.typ.octavo-lines.json'))
+        if stem in (keep_json if f.suffix == '.json' and not beside else keep) or stem in others or any(stem.startswith(o + '-') for o in others
                                                  if len(o) > len(doc.name)):
             continue
         if f.suffix == '.pdfpc':             # 発表者のメモ。あとから変えられたものは残す

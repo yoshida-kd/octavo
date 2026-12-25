@@ -19,6 +19,7 @@ import { AnalysisUnit, fetchAnalysis, runAnalysisWithProgress } from './analysis
 import { BibCache } from './bib';
 import { CitationCompletionProvider, CitationHoverProvider, fixMissingReferences, insertCitationCommand } from './citations';
 import { DiagnosticsManager } from './diagnostics';
+import { AutoSave, setAutoSave } from './autoSave';
 import { HandoutManager } from './handouts';
 import { CardCache, CardHoverProvider } from './cards';
 import { askPriorwork, chooseCollection, choosePriorworkWorkspace, currentCollections, login, priorworkLink,
@@ -58,13 +59,13 @@ import { ValueCompletionProvider, ValueDiagnostics, ValueHoverProvider } from '.
 function targetItems(): (vscode.QuickPickItem & { id: string })[] {
     return [
         { id: 'pdf', label: '$(file-pdf) pdf', description: vscode.l10n.t('The PDF (your main.typ beside the manuscript, or the built-in layout)') },
-        { id: 'slides', label: '$(device-camera) slides', description: vscode.l10n.t('Slides (one deck per session for lecture notes)') },
-        { id: 'slides-handout', label: '$(device-camera) slides-handout', description: vscode.l10n.t('Slides to hand out: the same deck without .screen-only parts (answers), with .no-screen ones') },
+        { id: 'slides', label: '$(vm) slides', description: vscode.l10n.t('Slides (one deck per session for lecture notes)') },
+        { id: 'slides-handout', label: '$(vm) slides-handout', description: vscode.l10n.t('Slides to hand out: the same deck without .screen-only parts (answers), with .no-screen ones') },
         { id: 'poster', label: '$(layout) poster', description: vscode.l10n.t('A poster (A0 by default; the top-level headings make the cells)') },
         { id: 'script', label: '$(note) script', description: vscode.l10n.t('The speaker script for a deck (A4, with ::: notes)') },
         { id: 'word', label: '$(file-word) word', description: 'Word' },
         { id: 'tex', label: '$(file-text) tex', description: vscode.l10n.t('LuaLaTeX (needs TeX; body.tex, or a standalone .tex for handouts)') },
-        { id: 'beamer', label: '$(device-camera) beamer', description: vscode.l10n.t('Talk and lecture slides (needs TeX; a standalone .tex)') },
+        { id: 'beamer', label: '$(vm) beamer', description: vscode.l10n.t('Talk and lecture slides (needs TeX; a standalone .tex)') },
     ];
 }
 
@@ -118,6 +119,7 @@ export function activate(context: vscode.ExtensionContext): void {
     context.subscriptions.push(new BothLanguages(preview, (line) => output.appendLine(line)));
     context.subscriptions.push(new Locks(context, (line) => output.appendLine(line)));
     const qmdPreview = new QmdPreview((line) => output.appendLine(line), () => analysisRunning);
+    context.subscriptions.push(new AutoSave((d) => preview.shows(d), (d) => preview.draft(d), (line) => output.appendLine(line)));
     const handouts = new HandoutManager(preview, (line) => output.appendLine(line));
     const rPackages = new RPackageCheck((line) => output.appendLine(line));
     const tree = new OctavoTree((line) => output.appendLine(line));
@@ -471,6 +473,8 @@ export function activate(context: vscode.ExtensionContext): void {
                     await runAnalysis(cwd, [name]);
                 }
             }),
+        vscode.commands.registerCommand('octavo.autoSaveOn', () => setAutoSave(true)),
+        vscode.commands.registerCommand('octavo.autoSaveOff', () => setAutoSave(false)),
         vscode.commands.registerCommand('octavo.previewColumn', () => preview.chooseSide()),
         vscode.commands.registerCommand('octavo.previewRefresh', () => preview.refresh()),
 

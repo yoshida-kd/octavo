@@ -63,7 +63,7 @@ picture, including installing from a terminal.
    (.qmd)…** (R or Python; the first one sets the environment up too), and on a paper **Add an appendix** / right-click **Add main.tex
    (LaTeX)**. With an analysis, **Analysis → Set Up This Project's Analysis
    Environment** makes its `.venv` (uv) and renv.
-3. Open the manuscript and click the PDF icon in the editor title bar
+3. Open the manuscript and click the Octavo icon in the editor title bar
    (**Octavo: Open the Live Preview**). Save, and the PDF follows.
 
 The extension switches itself on in any workspace that has an
@@ -127,8 +127,9 @@ the one the file you are editing belongs to.
   installed with Octavo (an extension pack — each can be uninstalled on its own).
   The Quarto extension is not needed; if you have it installed, its buttons are
   used instead of Octavo's, and you can disable it to avoid two of each.
-- **A fast preview.** While the preview is open, Octavo and Typst keep running so a save shows in about a second. If the computer feels slow or the preview does not update, turn off `octavo.previewFast`: each save then builds from scratch and nothing stays running.
-- **Follows the cursor.** Moving the cursor in a manuscript scrolls the PDF preview to the same place; the preview can still be scrolled on its own, and the link button in the editor's title bar (or `octavo.previewFollowCursor`) turns the following off.
+- **The PDF as you type.** Turn it on with the button at the top right of the manuscript (or `octavo.previewAutoSave`) and, while the preview is open, the PDF follows as soon as you pause; the manuscript is saved half a second after you stop typing.
+- **A fast preview.** While the preview is open, Octavo and Typst keep running so a save shows in about 0.1 s. If the computer feels slow or the preview does not update, turn off `octavo.previewFast`: each save then builds from scratch and nothing stays running.
+- **Follows the cursor.** Moving the cursor in a manuscript scrolls the PDF preview to the same place; the preview can still be scrolled on its own, and the crosshair in the preview's title bar (or `octavo.previewFollowCursor`) turns the following off.
 - **A `.qmd` shows its HTML.** Opening one in an Octavo project shows the HTML it last rendered beside it, or a note if there is none yet; running the analysis opens or reloads it. The button in the title bar brings the view back after you close it. `octavo.qmdPreview` turns off the automatic opening. Nothing is rendered by opening or saving, unless you turn on `octavo.qmdPreviewOnSave`: then a save that changed only the prose updates the HTML without running the code.
 - **Citations.** Completion on `@` (with author and year), hover for the
   full entry (also on `\poscite{key}`), `Ctrl+Alt+@` to search and insert,

@@ -398,10 +398,10 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
               command: 'octavo.bibPull', icon: 'cloud-download',
               tooltip: vscode.l10n.t('Write the main collection to the .bib') },
             { kind: 'action', label: vscode.l10n.t('Tidy the Main Zotero Collection (bib tidy)'),
-              command: 'octavo.bibTidy', icon: 'sparkle',
+              command: 'octavo.bibTidy', icon: 'list-tree',
               tooltip: vscode.l10n.t('Make the main collection hold exactly what the manuscripts cite') },
             { kind: 'action', label: vscode.l10n.t('Check the Bibliography (checkbib)'),
-              command: 'octavo.checkbib', icon: 'book' });
+              command: 'octavo.checkbib', icon: 'library' });
         // Zotero の設定のうち、コレクション（上の二つの見出し）でないもの
         for (const st of (await this.loadSettings()) ?? []) {
             if (st.section === 'literature' && st.kind !== 'collections') {
@@ -427,7 +427,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
                         tooltip: vscode.l10n.t('With a workspace, requests go to Priorwork as files and their progress shows here; without one they are copied to the clipboard') });
         }
         rows.push({ kind: 'action', label: vscode.l10n.t('Ask Priorwork for the Literature…'),
-                    command: 'octavo.askPriorwork', icon: 'comment-discussion',
+                    command: 'octavo.askPriorwork', icon: 'telescope',
                     tooltip: vscode.l10n.t('For the manuscript open in the editor (or right-click a paper above)') });
         for (const s of await this.loadSurveys()) {
             rows.push(s.survey ? { kind: 'survey', s }
@@ -557,7 +557,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
             if (!r) {
                 return [{ kind: 'message', label: vscode.l10n.t('Could not read the sections (see the output).') }];
             }
-            const rows: Node[] = [{ kind: 'action', label: vscode.l10n.t('Edit Side by Side'), icon: 'split-horizontal',
+            const rows: Node[] = [{ kind: 'action', label: vscode.l10n.t('Edit Side by Side'), icon: 'globe',
                                     command: 'octavo.bothLanguages', args: [{ doc: { name: node.other } }],
                                     tooltip: vscode.l10n.t('The two manuscripts and the PDF in three columns; the other one follows the cursor') }];
             rows.push(...r.sections.map((s): Node => ({ kind: 'tsec', other: node.other, s })));
@@ -570,7 +570,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
             const r = await this.loadWriting(node.doc.name);
             const rows: Node[] = [
                 { kind: 'action', label: vscode.l10n.t('Show the Rules for Where the Cursor Is'),
-                  command: 'octavo.writingShow', icon: 'open-preview',
+                  command: 'octavo.writingShow', icon: 'whole-word',
                   tooltip: vscode.l10n.t('What the AI reads before writing there: the rules, and the phrases of that section') },
                 { kind: 'action', label: vscode.l10n.t('Choose the Packs…'), command: 'octavo.choosePacks',
                   icon: 'list-ordered', args: [{ doc: node.doc }],
@@ -664,7 +664,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
                 sections.push({ kind: 'section', label: items[0].section_label, items });
             }
             sections.push({ kind: 'action', label: vscode.l10n.t('Open octavo.toml'),
-                            command: 'octavo.openConfig', icon: 'go-to-file' });
+                            command: 'octavo.openConfig', icon: 'settings-gear' });
             return sections;
         }
         if (node.kind === 'section') {
@@ -746,7 +746,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
                 }[node.id];
                 const it = new vscode.TreeItem(label, C);
                 it.id = `octavo.sub.${node.id}`;
-                it.iconPath = new vscode.ThemeIcon({ zotero: 'library', priorwork: 'telescope', main: 'book',
+                it.iconPath = new vscode.ThemeIcon({ zotero: 'library', priorwork: 'telescope', main: 'folder-library',
                                                      linked: 'references', requests: 'mail',
                                                      envcheck: 'pulse' }[node.id]);
                 if (node.id === 'envcheck') {
