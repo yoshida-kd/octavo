@@ -1,0 +1,69 @@
+---
+title: t
+---
+
+Body <!-- keep -->
+
+```{python}
+#| echo: false
+c = ov_palette(["blue", "red"])
+root = os.environ.get("OCTAVO_ROOT")
+from pathlib import Path
+c = ov_scale_fill_cud()
+os.getcwd()
+sys.path.insert(0, os.path.join(root, "analysis") if root else ".")
+```
+
+Body <!-- keep -->
+
+```{r}
+ov_figure(p, "trend", width = 5)
+ov_figure(mystery, "trend")
+q <- `ov_value`
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+pal <- c(blue = "#0072B2", orange = "#E69F00", green = "#009E73")
+cat("a:", format(1), "\n")
+# first
+# the second
+cat("b:", format(g(format_p(2))), "\n")
+pal <- ov_palette(99L)
+root <- Sys.getenv("OCTAVO_ROOT", ".")  # x
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{python}
+#| echo: false
+ov_figure(fig, "half", width=3)
+ov_figure(fig, "trend", formats=("png",))
+root = os.environ.get("OCTAVO_ROOT")
+c = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73", "vermillion": "#D55E00", "skyblue": "#56B4E9", "purple": "#CC79A7", "yellow": "#F0E442", "grey": "#999999", "black": "#000000"}["blue"]
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+#| echo: false
+ov_values(1, b = 2)
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{python}
+z = Path("..") / "inputs" / "prep" / "a" / "b.csv"
+```

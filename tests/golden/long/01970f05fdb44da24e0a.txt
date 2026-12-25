@@ -1,0 +1,16 @@
+### 9.1 パックとファイル
+
+- パックはフォルダー `<パック>/` で、`rules/*.md`・`phrases/*.md` と、任意の `pack.md`（`title`、`extends`、`sections`）を入れる。置き場所は `~/.config/octavo/writing/`（すべてのプロジェクト）か `notes/writing/`（そのプロジェクト。前からの `writing/` も読む）。同じパックの同じ名前のファイルはプロジェクトのものが勝つ。`rules/`・`phrases/` に直接置いたファイルはパック `local` で、いつも最後。
+- ファイルの冒頭: `title`、`lang`（`en`/`ja`。なければどの言語でも）、`applies`（`paper`、`slides`、`lecture`、`poster`、`all`。既定 `all`）、`section`（なければいつも読む）。`##` の見出し1つが項目1つで、id は `パック/ファイル#slug`（小文字にし、英数字以外の続きを `-` に。同じ見出しの2つ目は `-2`）。
+- ルールは書いたとおりに出る。ただし、Octavo だけが読む行は渡さない。
+  - `Flag: <正規表現>`（検出）: 1行に Python の `re` の式を1つ、何行でも。大文字小文字を区別する（しないなら頭に `(?i)`）。`` ` `` で囲んでもよい
+  - `Id:`: 見出しを直しても変わらない slug。見出しから作った slug と `Alias:`（別名）の名前でも引ける
+  - `Stage:`（段階）: `draft`（既定。書くときに読み、推敲でも当てる）、`revise`（`octavo revise` だけ）、`lookup`（その `Flag:` が本文に当たったときだけ読む。語法のメモ）
+  - `Section:`（節）: この項目の節。ファイルの `section` に代わる
+  - `Scope:`（範囲）: `sentence`（既定）、`paragraph`、`first-sentence`・`last-sentence`（`Flag:` を段落の最初・最後の文にだけ当てる）、`section`、`document`（`octavo revise` が渡す材料が変わる）
+  - `Replaces: パック/ファイル#id`（置き換え）: この項目を使う間、その項目を使わない
+  - `Count: <正規表現> per sentence|paragraph|section > N`（数える。`>=` も）
+
+  ファイルの冒頭に `stage:`・`scope:` を書くと、そのファイルの項目の既定になる。`Good:` / `Bad:`（良い例 / 悪い例）は何度書いてもよく、例は同じ行か、下の `- ` / `> ` の行に書く。`octavo writing --check` が `Flag:` をそれらに当てる。フレーズでは `When:` / `Note:` / `Source:`（場面 / 注意 / 出典）が JSON の欄になり（`Contains:` と `Repeat: yes`（繰り返し。`repeat` が true: この種類が続いても注を付けない）も）、箇条書きが型になる（`- Open:` / `- Body:` / `- Close:` は段落の中の位置）。〈 〉は埋める所、`〈A / B〉` は選ぶ言葉。ほかの行はそのまま出るだけで、読み取らない。
+- 冒頭に `entries: sentences` と書いたフレーズのファイルは、段落の種類ではなく、1つの段落の中の文を並べたもの。ある節を名指しするフレーズのファイルがどれもそうなら、その節の段落には `no-kind` を付けない。
+

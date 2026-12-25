@@ -1,0 +1,67 @@
+---
+title: t
+---
+
+Body <!-- keep -->
+
+```{r}
+
+p <- ggplot(d) +
+  geom_line() +
+  ggplot2::scale_colour_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")))
+ov_value("open", (1
+ov_figure(p, "x", formats = fmts)
+root <- Sys.getenv("OCTAVO_ROOT", ".")  # x
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+dir.create(file.path("..", "assets", "tables"), recursive = TRUE, showWarnings = FALSE)
+```
+
+Value `r ov_pval(p)` here.
+
+```{r}
+ov_values()
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.pdf"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.svg"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, dpi = 72)
+```
+
+Text.
+
+```{r}
+#| echo: false
+ov_style()
+# Note: a
+write.csv(d, file.path("..", "assets", "tables", "summary.csv"), row.names = FALSE)
+w <- ov_dir(kind)
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{python}
+#| echo: false
+from octavo_helper import *
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+c = ["#0072B2", "#999999"]
+c = ov_palette(["blue", "red"])
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s.csv", index=False)
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{r}
+write.csv(d, file.path("..", "assets", "tables", "long.csv"), row.names = FALSE)
+```
+
+Body <!-- keep -->
+
+```{r}
+#| echo: false
+ov_values(1, b = 2)
+```

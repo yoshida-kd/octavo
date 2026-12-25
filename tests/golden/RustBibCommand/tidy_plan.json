@@ -1,0 +1,1338 @@
+[
+ [
+  [
+   [
+    [
+     "bib",
+     "tidy"
+    ],
+    0,
+    {
+     "long": "b5b0c657723a92f1e614.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"write\": false, \"main\": \"Paper\", \"linked\": [\"Survey\", \"Survey / Appendix\"], \"add\": [{\"key\": \"bydoi\", \"title\": \"Title of bydoi — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"Survey / Appendix\", \"where\": \"linked\", \"mark\": \"PRIORWORK:10.1/doi\"}, {\"key\": \"wanted\", \"title\": \"Title of wanted — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"Survey\", \"where\": \"linked\"}], \"sort\": [{\"key\": \"first\", \"title\": \"Title of first — 題\", \"pinned\": true, \"to\": [\"Paper / 00 Opening\"]}, {\"key\": \"kept\", \"title\": \"Title of kept — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\", \"Paper / 02 方法 と *data*\"]}], \"uncited\": [{\"key\": \"inTheory\", \"title\": \"Title of inTheory — 題\", \"pinned\": true, \"to\": [\"Paper / Not cited\"]}, {\"key\": \"stale\", \"title\": \"Title of stale — 題\", \"pinned\": true, \"to\": [\"Paper / Not cited\"]}], \"unpinned\": [{\"key\": \"zot_loose\", \"title\": \"Title of loose — 題\"}], \"not_found\": [\"ghost\", \"hofstede1990\", \"loose2\", \"nowhere\", \"onslides\"], \"near\": {\"hofstede1990\": \"hofstede1990a\", \"loose2\": \"zot_loose2\"}, \"create\": [\"Paper / 01 Intro\", \"Paper / 02 方法 と *data*\", \"Paper / Not cited\", \"Paper / 00 Opening\"], \"delete\": [], \"rename\": []}\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--library"
+    ],
+    0,
+    {
+     "long": "0117b36f1c1f027bb2a6.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--json",
+     "--library"
+    ],
+    0,
+    "{\"ok\": true, \"write\": false, \"main\": \"Paper\", \"linked\": [\"Survey\", \"Survey / Appendix\"], \"add\": [{\"key\": \"bydoi\", \"title\": \"Title of bydoi — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"Survey / Appendix\", \"where\": \"linked\", \"mark\": \"PRIORWORK:10.1/doi\"}, {\"key\": \"nowhere\", \"title\": \"Title of nowhere — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"the library (in no collection)\", \"where\": \"library\"}, {\"key\": \"wanted\", \"title\": \"Title of wanted — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"Survey\", \"where\": \"linked\"}], \"sort\": [{\"key\": \"first\", \"title\": \"Title of first — 題\", \"pinned\": true, \"to\": [\"Paper / 00 Opening\"]}, {\"key\": \"kept\", \"title\": \"Title of kept — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\", \"Paper / 02 方法 と *data*\"]}], \"uncited\": [{\"key\": \"inTheory\", \"title\": \"Title of inTheory — 題\", \"pinned\": true, \"to\": [\"Paper / Not cited\"]}, {\"key\": \"stale\", \"title\": \"Title of stale — 題\", \"pinned\": true, \"to\": [\"Paper / Not cited\"]}], \"unpinned\": [{\"key\": \"zot_loose\", \"title\": \"Title of loose — 題\"}], \"not_found\": [\"ghost\", \"hofstede1990\", \"loose2\", \"onslides\"], \"near\": {\"hofstede1990\": \"hofstede1990a\", \"loose2\": \"zot_loose2\"}, \"create\": [\"Paper / 01 Intro\", \"Paper / 02 方法 と *data*\", \"Paper / Not cited\", \"Paper / 00 Opening\"], \"delete\": [], \"rename\": []}\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MA/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MT/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/S/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/S2/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items?format=json&include=biblatex&limit=50&itemKey=C%2CG",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?since=7&format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/deleted?since=7",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?since=7&format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/deleted?since=7",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items?format=json&include=biblatex&limit=50&itemKey=C%2CG",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?since=7&format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/deleted?since=7",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "cache/octavo/zotero-42.json": [
+    "0o664",
+    "{\"format\": 2, \"version\": 7, \"read\": [\"M\", \"MA\", \"MT\", \"S\", \"S2\"], \"whole\": true, \"items\": {\"A\": {\"item\": \"A\", \"version\": 7, \"collections\": [\"M\"], \"cite\": \"kept\", \"pinned\": true, \"title\": \"Title of kept — 題\", \"doi\": \"\"}, \"B\": {\"item\": \"B\", \"version\": 7, \"collections\": [\"M\", \"S\"], \"cite\": \"stale\", \"pinned\": true, \"title\": \"Title of stale — 題\", \"doi\": \"\"}, \"C\": {\"item\": \"C\", \"version\": 7, \"collections\": [\"M\"], \"cite\": \"zot_loose\", \"pinned\": false, \"title\": \"Title of loose — 題\", \"doi\": \"\"}, \"J\": {\"item\": \"J\", \"version\": 7, \"collections\": [\"MA\", \"M\"], \"cite\": \"first\", \"pinned\": true, \"title\": \"Title of first — 題\", \"doi\": \"\"}, \"D\": {\"item\": \"D\", \"version\": 7, \"collections\": [\"MT\"], \"cite\": \"inTheory\", \"pinned\": true, \"title\": \"Title of inTheory — 題\", \"doi\": \"10.5/extra\"}, \"E1\": {\"item\": \"E1\", \"version\": 7, \"collections\": [\"S\", \"S2\"], \"cite\": \"wanted\", \"pinned\": true, \"title\": \"Title of wanted — 題\", \"doi\": \"\"}, \"G\": {\"item\": \"G\", \"version\": 7, \"collections\": [\"S\"], \"cite\": \"zot_loose2\", \"pinned\": false, \"title\": \"Title of loose2 — 題\", \"doi\": \"\"}, \"I\": {\"item\": \"I\", \"version\": 7, \"collections\": [\"S\"], \"cite\": \"hofstede1990a\", \"pinned\": true, \"title\": \"Title of hofstede1990a — 題\", \"doi\": \"\"}, \"H\": {\"item\": \"H\", \"version\": 7, \"collections\": [\"S2\"], \"cite\": \"bydoi\", \"pinned\": true, \"title\": \"Title of bydoi — 題\", \"doi\": \"10.1/doi\"}, \"F\": {\"item\": \"F\", \"version\": 7, \"collections\": [], \"cite\": \"nowhere\", \"pinned\": true, \"title\": \"Title of nowhere — 題\", \"doi\": \"\"}}}"
+   ],
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\nzotero_collection = \"Paper\"\nzotero_linked = \"Survey\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "tidy"
+    ],
+    1,
+    "",
+    "set the main collection first (zotero_collection): octavo bib tidy keeps that one collection in step with the manuscripts\n"
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"set the main collection first (zotero_collection): octavo bib tidy keeps that one collection in step with the manuscripts\"}\n",
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "tidy"
+    ],
+    1,
+    "",
+    "more than one collection is called 'appendix'; give the path (parent / child): Paper / Appendix, Survey / Appendix\n"
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"more than one collection is called 'appendix'; give the path (parent / child): Paper / Appendix, Survey / Appendix\"}\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\nzotero_collection = \"appendix\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "tidy"
+    ],
+    1,
+    "",
+    "octavo bib tidy reads Zotero through the web API: octavo bib login\n"
+   ],
+   [
+    [
+     "bib",
+     "tidy"
+    ],
+    1,
+    "",
+    "the Zotero web API failed (HTTP Error 500: Internal Server Error)\n"
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"the Zotero web API refused (HTTP Error 403: Forbidden). Check the API key and the user ID (octavo bib login)\"}\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\nzotero_collection = \"Paper\"\nzotero_linked = \"Survey\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "tidy",
+     "--apply"
+    ],
+    1,
+    "main collection: Paper\nlinked: Survey, Survey / Appendix\n\ncollections to make (4):\n  + Paper / 01 Intro\n  + Paper / 02 方法 と *data*\n  + Paper / Not cited\n  + Paper / 00 Opening\n\ncited but not in the main collection — to add (2):\n  + bydoi                        Title of bydoi — 題  ← Survey / Appendix  (cited as PRIORWORK:10.1/doi, found by its DOI)  → Paper / 01 Intro\n  + wanted                       Title of wanted — 題  ← Survey  → Paper / 01 Intro\n\ncited — to sort into the sections they are cited in (2):\n  > first                        Title of first — 題  → Paper / 00 Opening\n  > kept                         Title of kept — 題  → Paper / 01 Intro, Paper / 02 方法 と *data*\n\ncited nowhere — to move into the uncited collection, still in the main one (2):\n  - inTheory                     Title of inTheory — 題  → Paper / Not cited\n  - stale                        Title of stale — 題  → Paper / Not cited\n\nnot cited, but the citation key is not pinned, so left alone (1):\n  ? zot_loose                    Title of loose — 題\n\ncited keys not found, with a key in Zotero that looks close — a typo in the manuscript? (2):\n  ? hofstede1990                 → hofstede1990a\n  ? loose2                       → zot_loose2\n\ncited but in neither the main nor the linked collections (5): ghost, hofstede1990, loose2, nowhere, onslides (octavo bib tidy --library looks in the whole library)\n",
+    "\nOctavo may not change Zotero in this project. To allow it, set 'zotero_write': True in octavo.toml\n"
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--apply",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"write\": false, \"main\": \"Paper\", \"linked\": [\"Survey\", \"Survey / Appendix\"], \"add\": [{\"key\": \"bydoi\", \"title\": \"Title of bydoi — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"Survey / Appendix\", \"where\": \"linked\", \"mark\": \"PRIORWORK:10.1/doi\"}, {\"key\": \"wanted\", \"title\": \"Title of wanted — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"Survey\", \"where\": \"linked\"}], \"sort\": [{\"key\": \"first\", \"title\": \"Title of first — 題\", \"pinned\": true, \"to\": [\"Paper / 00 Opening\"]}, {\"key\": \"kept\", \"title\": \"Title of kept — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\", \"Paper / 02 方法 と *data*\"]}], \"uncited\": [{\"key\": \"inTheory\", \"title\": \"Title of inTheory — 題\", \"pinned\": true, \"to\": [\"Paper / Not cited\"]}, {\"key\": \"stale\", \"title\": \"Title of stale — 題\", \"pinned\": true, \"to\": [\"Paper / Not cited\"]}], \"unpinned\": [{\"key\": \"zot_loose\", \"title\": \"Title of loose — 題\"}], \"not_found\": [\"ghost\", \"hofstede1990\", \"loose2\", \"nowhere\", \"onslides\"], \"near\": {\"hofstede1990\": \"hofstede1990a\", \"loose2\": \"zot_loose2\"}, \"create\": [\"Paper / 01 Intro\", \"Paper / 02 方法 と *data*\", \"Paper / Not cited\", \"Paper / 00 Opening\"], \"delete\": [], \"rename\": [], \"error\": \"Octavo may not change Zotero in this project. To allow it, set 'zotero_write': True in octavo.toml\"}\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MA/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MT/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/S/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/S2/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items?format=json&include=biblatex&limit=50&itemKey=C%2CG",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?since=7&format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/deleted?since=7",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "cache/octavo/zotero-42.json": [
+    "0o664",
+    "{\"format\": 2, \"version\": 7, \"read\": [\"M\", \"MA\", \"MT\", \"S\", \"S2\"], \"whole\": false, \"items\": {\"A\": {\"item\": \"A\", \"version\": 7, \"collections\": [\"M\"], \"cite\": \"kept\", \"pinned\": true, \"title\": \"Title of kept — 題\", \"doi\": \"\"}, \"B\": {\"item\": \"B\", \"version\": 7, \"collections\": [\"M\", \"S\"], \"cite\": \"stale\", \"pinned\": true, \"title\": \"Title of stale — 題\", \"doi\": \"\"}, \"C\": {\"item\": \"C\", \"version\": 7, \"collections\": [\"M\"], \"cite\": \"zot_loose\", \"pinned\": false, \"title\": \"Title of loose — 題\", \"doi\": \"\"}, \"J\": {\"item\": \"J\", \"version\": 7, \"collections\": [\"MA\", \"M\"], \"cite\": \"first\", \"pinned\": true, \"title\": \"Title of first — 題\", \"doi\": \"\"}, \"D\": {\"item\": \"D\", \"version\": 7, \"collections\": [\"MT\"], \"cite\": \"inTheory\", \"pinned\": true, \"title\": \"Title of inTheory — 題\", \"doi\": \"10.5/extra\"}, \"E1\": {\"item\": \"E1\", \"version\": 7, \"collections\": [\"S\", \"S2\"], \"cite\": \"wanted\", \"pinned\": true, \"title\": \"Title of wanted — 題\", \"doi\": \"\"}, \"G\": {\"item\": \"G\", \"version\": 7, \"collections\": [\"S\"], \"cite\": \"zot_loose2\", \"pinned\": false, \"title\": \"Title of loose2 — 題\", \"doi\": \"\"}, \"I\": {\"item\": \"I\", \"version\": 7, \"collections\": [\"S\"], \"cite\": \"hofstede1990a\", \"pinned\": true, \"title\": \"Title of hofstede1990a — 題\", \"doi\": \"\"}, \"H\": {\"item\": \"H\", \"version\": 7, \"collections\": [\"S2\"], \"cite\": \"bydoi\", \"pinned\": true, \"title\": \"Title of bydoi — 題\", \"doi\": \"10.1/doi\"}}}"
+   ],
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\nzotero_collection = \"Paper\"\nzotero_linked = \"Survey\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "tidy"
+    ],
+    0,
+    "メインのコレクション: Paper\n関連: Survey, Survey / Appendix\n\n作るコレクション（4件）:\n  + Paper / 01 Intro\n  + Paper / 02 方法 と *data*\n  + Paper / Not cited\n  + Paper / 00 Opening\n\n引用しているがメインに無い — 追加する（2件）:\n  + bydoi                        Title of bydoi — 題  ← Survey / Appendix  （原稿では PRIORWORK:10.1/doi として引用。DOI で見つけた）  → Paper / 01 Intro\n  + wanted                       Title of wanted — 題  ← Survey  → Paper / 01 Intro\n\n引用している — 引用している節へ仕分ける（2件）:\n  > first                        Title of first — 題  → Paper / 00 Opening\n  > kept                         Title of kept — 題  → Paper / 01 Intro, Paper / 02 方法 と *data*\n\nどこでも引用していない — メインに残したまま「非引用文献」へ移す（2件）:\n  - inTheory                     Title of inTheory — 題  → Paper / Not cited\n  - stale                        Title of stale — 題  → Paper / Not cited\n\n引用していないが、引用キーが固定されていないのでそのままにする（1件）:\n  ? zot_loose                    Title of loose — 題\n\n見つからないキーのうち、Zotero に近いキーのあるもの — 原稿の打ち間違いでは？（2）:\n  ? hofstede1990                 → hofstede1990a\n  ? loose2                       → zot_loose2\n\n引いているが、メインにも関連のコレクションにもない（5）: ghost, hofstede1990, loose2, nowhere, onslides（octavo bib tidy --library でライブラリ全体を探す）\n\n何も変更していない。octavo bib tidy --apply で上のとおり Zotero を書き換える（変えるのは文献がどのコレクションに入っているかと、仕分けのコレクションだけで、文献は消さない）\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"write\": false, \"main\": \"Paper\", \"linked\": [\"Survey\", \"Survey / Appendix\"], \"add\": [{\"key\": \"bydoi\", \"title\": \"Title of bydoi — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"Survey / Appendix\", \"where\": \"linked\", \"mark\": \"PRIORWORK:10.1/doi\"}, {\"key\": \"wanted\", \"title\": \"Title of wanted — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"Survey\", \"where\": \"linked\"}], \"sort\": [{\"key\": \"first\", \"title\": \"Title of first — 題\", \"pinned\": true, \"to\": [\"Paper / 00 Opening\"]}, {\"key\": \"kept\", \"title\": \"Title of kept — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\", \"Paper / 02 方法 と *data*\"]}], \"uncited\": [{\"key\": \"inTheory\", \"title\": \"Title of inTheory — 題\", \"pinned\": true, \"to\": [\"Paper / Not cited\"]}, {\"key\": \"stale\", \"title\": \"Title of stale — 題\", \"pinned\": true, \"to\": [\"Paper / Not cited\"]}], \"unpinned\": [{\"key\": \"zot_loose\", \"title\": \"Title of loose — 題\"}], \"not_found\": [\"ghost\", \"hofstede1990\", \"loose2\", \"nowhere\", \"onslides\"], \"near\": {\"hofstede1990\": \"hofstede1990a\", \"loose2\": \"zot_loose2\"}, \"create\": [\"Paper / 01 Intro\", \"Paper / 02 方法 と *data*\", \"Paper / Not cited\", \"Paper / 00 Opening\"], \"delete\": [], \"rename\": []}\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--library"
+    ],
+    0,
+    "メインのコレクション: Paper\n関連: Survey, Survey / Appendix\n\n作るコレクション（4件）:\n  + Paper / 01 Intro\n  + Paper / 02 方法 と *data*\n  + Paper / Not cited\n  + Paper / 00 Opening\n\n引用しているがメインに無い — 追加する（3件）:\n  + bydoi                        Title of bydoi — 題  ← Survey / Appendix  （原稿では PRIORWORK:10.1/doi として引用。DOI で見つけた）  → Paper / 01 Intro\n  + nowhere                      Title of nowhere — 題  ← ライブラリ（どのコレクションにも無い）  （関連のコレクションの外で見つけた）  → Paper / 01 Intro\n  + wanted                       Title of wanted — 題  ← Survey  → Paper / 01 Intro\n\n引用している — 引用している節へ仕分ける（2件）:\n  > first                        Title of first — 題  → Paper / 00 Opening\n  > kept                         Title of kept — 題  → Paper / 01 Intro, Paper / 02 方法 と *data*\n\nどこでも引用していない — メインに残したまま「非引用文献」へ移す（2件）:\n  - inTheory                     Title of inTheory — 題  → Paper / Not cited\n  - stale                        Title of stale — 題  → Paper / Not cited\n\n引用していないが、引用キーが固定されていないのでそのままにする（1件）:\n  ? zot_loose                    Title of loose — 題\n\n見つからないキーのうち、Zotero に近いキーのあるもの — 原稿の打ち間違いでは？（2）:\n  ? hofstede1990                 → hofstede1990a\n  ? loose2                       → zot_loose2\n\n引用しているが、Zotero のライブラリのどこにも無い（4件）: ghost, hofstede1990, loose2, onslides\n\n何も変更していない。octavo bib tidy --apply で上のとおり Zotero を書き換える（変えるのは文献がどのコレクションに入っているかと、仕分けのコレクションだけで、文献は消さない）\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--json",
+     "--library"
+    ],
+    0,
+    "{\"ok\": true, \"write\": false, \"main\": \"Paper\", \"linked\": [\"Survey\", \"Survey / Appendix\"], \"add\": [{\"key\": \"bydoi\", \"title\": \"Title of bydoi — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"Survey / Appendix\", \"where\": \"linked\", \"mark\": \"PRIORWORK:10.1/doi\"}, {\"key\": \"nowhere\", \"title\": \"Title of nowhere — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"ライブラリ（どのコレクションにも無い）\", \"where\": \"library\"}, {\"key\": \"wanted\", \"title\": \"Title of wanted — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"Survey\", \"where\": \"linked\"}], \"sort\": [{\"key\": \"first\", \"title\": \"Title of first — 題\", \"pinned\": true, \"to\": [\"Paper / 00 Opening\"]}, {\"key\": \"kept\", \"title\": \"Title of kept — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\", \"Paper / 02 方法 と *data*\"]}], \"uncited\": [{\"key\": \"inTheory\", \"title\": \"Title of inTheory — 題\", \"pinned\": true, \"to\": [\"Paper / Not cited\"]}, {\"key\": \"stale\", \"title\": \"Title of stale — 題\", \"pinned\": true, \"to\": [\"Paper / Not cited\"]}], \"unpinned\": [{\"key\": \"zot_loose\", \"title\": \"Title of loose — 題\"}], \"not_found\": [\"ghost\", \"hofstede1990\", \"loose2\", \"onslides\"], \"near\": {\"hofstede1990\": \"hofstede1990a\", \"loose2\": \"zot_loose2\"}, \"create\": [\"Paper / 01 Intro\", \"Paper / 02 方法 と *data*\", \"Paper / Not cited\", \"Paper / 00 Opening\"], \"delete\": [], \"rename\": []}\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MA/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MT/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/S/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/S2/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items?format=json&include=biblatex&limit=50&itemKey=C%2CG",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?since=7&format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/deleted?since=7",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?since=7&format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/deleted?since=7",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items?format=json&include=biblatex&limit=50&itemKey=C%2CG",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?since=7&format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/deleted?since=7",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "cache/octavo/zotero-42.json": [
+    "0o664",
+    "{\"format\": 2, \"version\": 7, \"read\": [\"M\", \"MA\", \"MT\", \"S\", \"S2\"], \"whole\": true, \"items\": {\"A\": {\"item\": \"A\", \"version\": 7, \"collections\": [\"M\"], \"cite\": \"kept\", \"pinned\": true, \"title\": \"Title of kept — 題\", \"doi\": \"\"}, \"B\": {\"item\": \"B\", \"version\": 7, \"collections\": [\"M\", \"S\"], \"cite\": \"stale\", \"pinned\": true, \"title\": \"Title of stale — 題\", \"doi\": \"\"}, \"C\": {\"item\": \"C\", \"version\": 7, \"collections\": [\"M\"], \"cite\": \"zot_loose\", \"pinned\": false, \"title\": \"Title of loose — 題\", \"doi\": \"\"}, \"J\": {\"item\": \"J\", \"version\": 7, \"collections\": [\"MA\", \"M\"], \"cite\": \"first\", \"pinned\": true, \"title\": \"Title of first — 題\", \"doi\": \"\"}, \"D\": {\"item\": \"D\", \"version\": 7, \"collections\": [\"MT\"], \"cite\": \"inTheory\", \"pinned\": true, \"title\": \"Title of inTheory — 題\", \"doi\": \"10.5/extra\"}, \"E1\": {\"item\": \"E1\", \"version\": 7, \"collections\": [\"S\", \"S2\"], \"cite\": \"wanted\", \"pinned\": true, \"title\": \"Title of wanted — 題\", \"doi\": \"\"}, \"G\": {\"item\": \"G\", \"version\": 7, \"collections\": [\"S\"], \"cite\": \"zot_loose2\", \"pinned\": false, \"title\": \"Title of loose2 — 題\", \"doi\": \"\"}, \"I\": {\"item\": \"I\", \"version\": 7, \"collections\": [\"S\"], \"cite\": \"hofstede1990a\", \"pinned\": true, \"title\": \"Title of hofstede1990a — 題\", \"doi\": \"\"}, \"H\": {\"item\": \"H\", \"version\": 7, \"collections\": [\"S2\"], \"cite\": \"bydoi\", \"pinned\": true, \"title\": \"Title of bydoi — 題\", \"doi\": \"10.1/doi\"}, \"F\": {\"item\": \"F\", \"version\": 7, \"collections\": [], \"cite\": \"nowhere\", \"pinned\": true, \"title\": \"Title of nowhere — 題\", \"doi\": \"\"}}}"
+   ],
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\nzotero_collection = \"Paper\"\nzotero_linked = \"Survey\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "tidy"
+    ],
+    1,
+    "",
+    "先にメインのコレクション（zotero_collection）を決めておく。octavo bib tidy は、そのコレクションを原稿の引用と揃える\n"
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"先にメインのコレクション（zotero_collection）を決めておく。octavo bib tidy は、そのコレクションを原稿の引用と揃える\"}\n",
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "tidy"
+    ],
+    1,
+    "",
+    "'appendix' という名前のコレクションが複数あります。パス（親 / 子）で指定してください: Paper / Appendix, Survey / Appendix\n"
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"'appendix' という名前のコレクションが複数あります。パス（親 / 子）で指定してください: Paper / Appendix, Survey / Appendix\"}\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\nzotero_collection = \"appendix\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "tidy"
+    ],
+    1,
+    "",
+    "octavo bib tidy は Zotero をウェブ API で読む: octavo bib login\n"
+   ],
+   [
+    [
+     "bib",
+     "tidy"
+    ],
+    1,
+    "",
+    "Zotero のウェブ API が失敗しました（HTTP Error 500: Internal Server Error）\n"
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"Zotero のウェブ API に断られました（HTTP Error 403: Forbidden）。API キーとユーザー ID を確かめてください（octavo bib login）\"}\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\nzotero_collection = \"Paper\"\nzotero_linked = \"Survey\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "tidy",
+     "--apply"
+    ],
+    1,
+    "メインのコレクション: Paper\n関連: Survey, Survey / Appendix\n\n作るコレクション（4件）:\n  + Paper / 01 Intro\n  + Paper / 02 方法 と *data*\n  + Paper / Not cited\n  + Paper / 00 Opening\n\n引用しているがメインに無い — 追加する（2件）:\n  + bydoi                        Title of bydoi — 題  ← Survey / Appendix  （原稿では PRIORWORK:10.1/doi として引用。DOI で見つけた）  → Paper / 01 Intro\n  + wanted                       Title of wanted — 題  ← Survey  → Paper / 01 Intro\n\n引用している — 引用している節へ仕分ける（2件）:\n  > first                        Title of first — 題  → Paper / 00 Opening\n  > kept                         Title of kept — 題  → Paper / 01 Intro, Paper / 02 方法 と *data*\n\nどこでも引用していない — メインに残したまま「非引用文献」へ移す（2件）:\n  - inTheory                     Title of inTheory — 題  → Paper / Not cited\n  - stale                        Title of stale — 題  → Paper / Not cited\n\n引用していないが、引用キーが固定されていないのでそのままにする（1件）:\n  ? zot_loose                    Title of loose — 題\n\n見つからないキーのうち、Zotero に近いキーのあるもの — 原稿の打ち間違いでは？（2）:\n  ? hofstede1990                 → hofstede1990a\n  ? loose2                       → zot_loose2\n\n引いているが、メインにも関連のコレクションにもない（5）: ghost, hofstede1990, loose2, nowhere, onslides（octavo bib tidy --library でライブラリ全体を探す）\n",
+    "\nこのプロジェクトでは Octavo に Zotero の書き換えを許していない。許すなら octavo.toml に 'zotero_write': True を書く\n"
+   ],
+   [
+    [
+     "bib",
+     "tidy",
+     "--apply",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"write\": false, \"main\": \"Paper\", \"linked\": [\"Survey\", \"Survey / Appendix\"], \"add\": [{\"key\": \"bydoi\", \"title\": \"Title of bydoi — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"Survey / Appendix\", \"where\": \"linked\", \"mark\": \"PRIORWORK:10.1/doi\"}, {\"key\": \"wanted\", \"title\": \"Title of wanted — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\"], \"from\": \"Survey\", \"where\": \"linked\"}], \"sort\": [{\"key\": \"first\", \"title\": \"Title of first — 題\", \"pinned\": true, \"to\": [\"Paper / 00 Opening\"]}, {\"key\": \"kept\", \"title\": \"Title of kept — 題\", \"pinned\": true, \"to\": [\"Paper / 01 Intro\", \"Paper / 02 方法 と *data*\"]}], \"uncited\": [{\"key\": \"inTheory\", \"title\": \"Title of inTheory — 題\", \"pinned\": true, \"to\": [\"Paper / Not cited\"]}, {\"key\": \"stale\", \"title\": \"Title of stale — 題\", \"pinned\": true, \"to\": [\"Paper / Not cited\"]}], \"unpinned\": [{\"key\": \"zot_loose\", \"title\": \"Title of loose — 題\"}], \"not_found\": [\"ghost\", \"hofstede1990\", \"loose2\", \"nowhere\", \"onslides\"], \"near\": {\"hofstede1990\": \"hofstede1990a\", \"loose2\": \"zot_loose2\"}, \"create\": [\"Paper / 01 Intro\", \"Paper / 02 方法 と *data*\", \"Paper / Not cited\", \"Paper / 00 Opening\"], \"delete\": [], \"rename\": [], \"error\": \"このプロジェクトでは Octavo に Zotero の書き換えを許していない。許すなら octavo.toml に 'zotero_write': True を書く\"}\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MA/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MT/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/S/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/S2/items/top?format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items?format=json&include=biblatex&limit=50&itemKey=C%2CG",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?since=7&format=json&include=data&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/deleted?since=7",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "cache/octavo/zotero-42.json": [
+    "0o664",
+    "{\"format\": 2, \"version\": 7, \"read\": [\"M\", \"MA\", \"MT\", \"S\", \"S2\"], \"whole\": false, \"items\": {\"A\": {\"item\": \"A\", \"version\": 7, \"collections\": [\"M\"], \"cite\": \"kept\", \"pinned\": true, \"title\": \"Title of kept — 題\", \"doi\": \"\"}, \"B\": {\"item\": \"B\", \"version\": 7, \"collections\": [\"M\", \"S\"], \"cite\": \"stale\", \"pinned\": true, \"title\": \"Title of stale — 題\", \"doi\": \"\"}, \"C\": {\"item\": \"C\", \"version\": 7, \"collections\": [\"M\"], \"cite\": \"zot_loose\", \"pinned\": false, \"title\": \"Title of loose — 題\", \"doi\": \"\"}, \"J\": {\"item\": \"J\", \"version\": 7, \"collections\": [\"MA\", \"M\"], \"cite\": \"first\", \"pinned\": true, \"title\": \"Title of first — 題\", \"doi\": \"\"}, \"D\": {\"item\": \"D\", \"version\": 7, \"collections\": [\"MT\"], \"cite\": \"inTheory\", \"pinned\": true, \"title\": \"Title of inTheory — 題\", \"doi\": \"10.5/extra\"}, \"E1\": {\"item\": \"E1\", \"version\": 7, \"collections\": [\"S\", \"S2\"], \"cite\": \"wanted\", \"pinned\": true, \"title\": \"Title of wanted — 題\", \"doi\": \"\"}, \"G\": {\"item\": \"G\", \"version\": 7, \"collections\": [\"S\"], \"cite\": \"zot_loose2\", \"pinned\": false, \"title\": \"Title of loose2 — 題\", \"doi\": \"\"}, \"I\": {\"item\": \"I\", \"version\": 7, \"collections\": [\"S\"], \"cite\": \"hofstede1990a\", \"pinned\": true, \"title\": \"Title of hofstede1990a — 題\", \"doi\": \"\"}, \"H\": {\"item\": \"H\", \"version\": 7, \"collections\": [\"S2\"], \"cite\": \"bydoi\", \"pinned\": true, \"title\": \"Title of bydoi — 題\", \"doi\": \"10.1/doi\"}}}"
+   ],
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\nzotero_collection = \"Paper\"\nzotero_linked = \"Survey\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

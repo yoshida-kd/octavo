@@ -352,7 +352,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        os: [ubuntu-24.04, macos-latest, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -374,10 +374,11 @@ jobs:
         shell: bash
         working-directory: .
         run: |
-          case "$RUNNER_OS" in
-            Linux)   python3 -m pip install --quiet cargo-zigbuild ziglang; targets="linux-x64 linux-arm64"; here=linux-x64 ;;
-            macOS)   targets="darwin-arm64 darwin-x64"; here=darwin-arm64 ;;
-            Windows) targets="win32-x64"; here=win32-x64 ;;
+          case "$RUNNER_OS-$RUNNER_ARCH" in
+            Linux-*) python3 -m pip install --quiet cargo-zigbuild ziglang; targets="linux-x64 linux-arm64"; here=linux-x64 ;;
+            macOS-*) targets="darwin-arm64 darwin-x64"; here=darwin-arm64 ;;
+            Windows-ARM64) targets="win32-arm64"; here=win32-arm64 ;;
+            Windows-*) targets="win32-x64"; here=win32-x64 ;;
           esac
           for t in $targets; do python3 rust/package.py build "$t" --out "rust-bin/$t"; done
           exe=rust-bin/$here/octavo; [ -f "$exe" ] || exe="$exe.exe"

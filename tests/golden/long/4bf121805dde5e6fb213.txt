@@ -1,0 +1,43 @@
+---
+title: t
+---
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+# Moves a colour towards white (p = 0 leaves it, p = 1 is white).
+tint <- function(col, p = 0.6) {
+  m <- grDevices::col2rgb(col) / 255
+  m <- m + (1 - m) * p
+  out <- grDevices::rgb(m[1, ], m[2, ], m[3, ])
+  names(out) <- names(col)
+  out
+}
+z <- oecd_gov_x + .ov_x + my.ov_value
+t <- tint("#000000", .2)
+cat("n_obs:", format(nrow(d)), "\n")
+ov_figure(h(1), "hh")
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.pdf"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.svg"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, dpi = 72)
+```
+
+Text.
+
+```{python}
+#| echo: false
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s.csv", index=False)
+```
+
+Text.
+
+```{python}
+#| echo: false
+if x:
+    ov_value("a", 1)
+```

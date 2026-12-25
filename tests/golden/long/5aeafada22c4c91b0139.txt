@@ -1,0 +1,54 @@
+== 分析 ========================================================
+  [分析][注意] analysis/m.qmd は古いが、手動指定なので自動では実行しない — octavo analysis run analysis/m.qmd
+  [分析] 実行した: analysis/a.qmd(T s)
+== Typst で描いた図 ===============================================
+  [図] figures/dag.typ を組んだ -> .pdf, .png
+== 手で作った表 ====================================================
+  [表] tables/t.csv -> .typ, .tex, .md を作った
+文書 [lec(handout), paper(handout), plain(handout), talk(slides)] / 書誌 literature.bib / CSL chicago-author-date / lang en
+
+== lec -> Typst ==============================================
+  [設定] 原稿の冒頭から: outputs: pdf, sessions: True
+  [図] fig-dag -> ../../assets/figures/dag.pdf
+  [書誌] literature.bib + <the usual style>
+    OK   figures/dag.pdf
+  [日本語] 本文 2 行 / 表 0 ファイル — main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）
+  [書いた] <root>/build/pdf/lec.typ
+  次: cd <root>/build/pdf && typst compile --root ../.. lec.typ
+
+== paper -> Typst ============================================
+  [設定] 原稿の冒頭から: outputs: pdf
+  [値] 1 個を差し込んだ
+  [相互参照] 存在しないラベル: @sec-x（?? と書いた）
+  [書誌] literature.bib + <the usual style>
+  [書いた] <root>/build/pdf/paper.typ
+  次: cd <root>/build/pdf && typst compile --root ../.. paper.typ
+
+== plain -> Typst ============================================
+  [設定] 原稿の冒頭から: outputs: pdf
+  [書誌] literature.bib + <the usual style>
+  [書いた] <root>/build/pdf/plain.typ
+  次: cd <root>/build/pdf && typst compile --root ../.. plain.typ
+
+== talk -> Typst スライド ========================================
+  [設定] 原稿の冒頭から: outputs: slides, script, slides-handout
+  [書誌] literature.bib + <the usual style> （一覧は出さない）
+  [スライド] 1 枚（タイトルスライドと節の区切りを除く）
+  [書いた] <root>/build/slides/talk.typ
+  次: cd <root>/build/slides && typst compile --root ../.. talk.typ
+
+== talk -> Typst 台本 ==========================================
+  [設定] 原稿の冒頭から: outputs: slides, script, slides-handout
+  [書誌] literature.bib + <the usual style> （一覧は出さない）
+  [台本] build/slides/talk.pdf のスライドの下にノート 1 個
+  [書いた] <root>/build/script/talk-notes.typ
+  次: octavo build talk --to typst-notes --compile（先にスライドを組み、その下にノートを置く）
+
+== talk -> Typst スライド（配布用） ===================================
+  [設定] 原稿の冒頭から: outputs: slides, script, slides-handout
+  [書誌] literature.bib + <the usual style> （一覧は出さない）
+  [スライド] 1 枚（タイトルスライドと節の区切りを除く）
+  [書いた] <root>/build/slides-handout/talk-handout.typ
+  次: cd <root>/build/slides-handout && typst compile --root ../.. talk-handout.typ
+
+6 ファイル作った

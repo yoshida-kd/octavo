@@ -1,0 +1,81 @@
+[
+ [
+  [
+   [
+    [
+     "data"
+    ],
+    0,
+    "Nothing recorded yet. Make it with: octavo data hash\n  files under data/ right now: 0\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 0 files in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ],
+   [
+    [
+     "data"
+    ],
+    0,
+    "Nothing recorded yet. Make it with: octavo data hash\n  files under data/ right now: 0\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {}\n}\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data"
+    ],
+    0,
+    "Nothing recorded yet. Make it with: octavo data hash\n  files under data/ right now: 6\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 6 files in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ],
+   [
+    [
+     "data"
+    ],
+    0,
+    "Recorded 2026-01-02T03:04:05: 6 files\nNo drift. This is the same data as when it was recorded\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/.DS_Store": "x",
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"raw/README.md\": {\n   \"sha256\": \"39f80eacbffc6775220144c35f64eafc0a7d3a63b81043ffb84406a5943f0cc5\",\n   \"bytes\": 6\n  },\n  \"raw/a/y.csv\": {\n   \"sha256\": \"4b269f4acfe0d4c1f0d27769cb4c7792272a5dae296259ffc599e0e3eeb77446\",\n   \"bytes\": 1500\n  },\n  \"raw/a-b/x.csv\": {\n   \"sha256\": \"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\",\n   \"bytes\": 1\n  },\n  \"raw/empty.csv\": {\n   \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n   \"bytes\": 0\n  },\n  \"raw/survey.csv\": {\n   \"sha256\": \"492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470\",\n   \"bytes\": 8\n  },\n  \"raw/日本 語.csv\": {\n   \"sha256\": \"189f40034be7a199f1fa9891668ee3ab6049f82d38c68be70f596eab2e1857b7\",\n   \"bytes\": 1\n  }\n }\n}\n",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\ndata_hash_derived = false\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

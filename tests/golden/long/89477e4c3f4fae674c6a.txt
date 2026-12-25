@@ -1,0 +1,56 @@
+Documents
+  lang                           'ja'
+
+Citations
+  reference_section_title        '参考 "文献"'
+  csl                            'chicago-author-date'  (default)
+
+Zotero
+  zotero_collection              'One'
+  zotero_linked                  ['A', 'B / C']
+  zotero_write                   False
+
+AI
+  ai_url                         'http://localhost:1/v1'
+  ai_model                       None  (default)
+
+Writing
+  writing                        None
+  writing_off                    []
+Documents
+  appendix_separate              True  (default)
+  appendix_after_references      True  (default)
+  crossref_numbering             None
+
+Slides
+  slides_bibliography            None  (default)
+  slides_aspect                  '16-9'  (default)
+  slides_accent                  '#0e2f92'  (default)
+  slides_running_header          True  (default)
+  slides_section_slides          False  (default)
+  slides_numbering               None  (default)
+  slide_level                    None
+  slide_deeper_headings          'subheading'  (default)
+
+Citations
+  citations_by_language          True  (default)
+  japanese_citation_form         'period'
+Documents
+  date_format                    '%Y年%-m月%-d日'
+
+PDF (built-in layout)
+  first_section                  0
+  pagebreak                      'session'  (default)
+  font                           None  (default)
+  fontsize                       '10.5pt'
+
+Poster
+  poster_size                    '1189x841mm'
+  poster_orientation             'portrait'  (default)
+  poster_grid                    '3x3'
+
+Submission limits
+  word_limit                     None  (default)
+  char_limit                     None  (default)
+  abstract_word_limit            None  (default)
+  abstract_char_limit            None  (default)

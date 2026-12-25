@@ -1,0 +1,78 @@
+---
+title: t
+---
+
+Body <!-- keep -->
+
+```{r}
+w <- file.path("..", "assets", "figures")
+i <- file.path("..", "inputs", "prep")
+pal <- c(blue = "#0072B2", grey = "#999999")
+if (Sys.info()[["sysname"]] == "Darwin") quartz(file = file.path("..", "assets", "figures", "lam.pdf"), type = "pdf", width = 6, height = 2) else if (capabilities("cairo")) cairo_pdf(file.path("..", "assets", "figures", "lam.pdf"), width = 6, height = 2) else pdf(file.path("..", "assets", "figures", "lam.pdf"), width = 6, height = 2)
+(\() plot(1))()
+invisible(dev.off())
+png(file.path("..", "assets", "figures", "lam.png"), width = 6, height = 2, units = "in", res = 300)
+(\() plot(1))()
+invisible(dev.off())
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+# Moves a colour towards white (p = 0 leaves it, p = 1 is white).
+tint <- function(col, p = 0.6) {
+  m <- grDevices::col2rgb(col) / 255
+  m <- m + (1 - m) * p
+  out <- grDevices::rgb(m[1, ], m[2, ], m[3, ])
+  names(out) <- names(col)
+  out
+}
+```
+
+```{r}
+#| echo: false
+d <- read.csv(file.path("..", "data", "x.csv"))
+ov_figure(mystery, "trend")
+```
+
+Text.
+
+```{r}
+i <- ov_input(n)
+  ov_value("in", 1)
+ov_value("z", 1, fmt = f)
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.pdf"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.svg"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, dpi = 72)
+cat("a:", format("x, y"), "\n")
+cat("b:", format(c(1, 2)), "\n")
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{r}
+w <- ov_dir(kind)
+ov_value("a", 1)
+
+  + 2
+ov_figure(mystery, "trend")
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+ov_value("z", 1, fmt = f)
+x <- "日本 ov_value(1)" # 語
+t <- tint("#000000", .2)
+```
+
+Body <!-- keep -->
+
+```{python}
+from octavo_helper import *
+c = ["#0072B2", "#999999"]
+print("n:", format(len(d), ".2f"))
+```

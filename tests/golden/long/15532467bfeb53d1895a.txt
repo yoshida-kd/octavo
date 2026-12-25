@@ -1,0 +1,16 @@
+1 pack: base
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:8  base/core#clear: the Flag misses the Bad example: it is unclear
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:20  base/core#count-them: Count should read "<pattern> per paragraph > N" (sentence, paragraph or section): nonsense
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:37  base/core#never-read: Stage: lookup needs a Flag: the entry is read only when its Flag matches the text
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:40  base/core#clear-2: Id clear is used twice in this file
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:45  base/core#twice-2: unknown Stage odd (stages: draft, revise, lookup)
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:45  base/core#twice-2: unknown Scope odd (scopes: sentence, paragraph, first-sentence, last-sentence, section, document)
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:45  base/core#twice-2: unknown section nowhere (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part)
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:45  base/core#twice-2: Replaces core#gone, but there is no such entry
+  [note] ../home/.config/octavo/writing/base/rules/core.md:56  base/core#①-仮説-の-節: the Flag matches the Good example: x² here
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:62  base/core#broken: the Flag (unclosed is not a regular expression (missing ), unterminated subpattern at position 0)
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:62  base/core#broken: the Flag [a is not a regular expression (unterminated character set at position 0)
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:62  base/core#broken: the Flag *x is not a regular expression (nothing to repeat at position 0)
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:62  base/core#broken: the Flag (?<=a|bc)d is not a regular expression (look-behind requires fixed-width pattern)
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:62  base/core#broken: the Flag \p{L} is not a regular expression (bad escape \p at position 0)
+  [warning] ../home/.config/octavo/writing/base/rules/core.md:62  base/core#broken: the Count a{3,1} is not a regular expression (min repeat greater than max repeat at position 2)

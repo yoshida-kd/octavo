@@ -1,0 +1,116 @@
+uv venv <root>/.venv
+cwd <root>
+Rscript in <root>
+
+octavo_repos <- function() {
+  repos <- getOption("repos")
+  if (is.null(repos)) repos <- character()
+  cran <- if ("CRAN" %in% names(repos)) unname(repos[["CRAN"]]) else "@CRAN@"
+  if (identical(cran, "@CRAN@")) {
+    ppm <- "https://packagemanager.posit.co/cran/latest"
+    ok <- identical(Sys.info()[["sysname"]], "Linux") && isTRUE(tryCatch(
+      identical(attr(curlGetHeaders(paste0(ppm, "/src/contrib/PACKAGES"), timeout = 10L), "status"), 200L),
+      error = function(e) FALSE))
+    repos[["CRAN"]] <- if (ok) ppm else "https://cloud.r-project.org"
+  }
+  repos
+}
+
+options(repos = octavo_repos())
+octavo_missing <- function(paths) {
+  deps <- tryCatch(unique(renv::dependencies(paths, quiet = TRUE)$Package),
+                   error = function(e) character())
+  deps <- deps[nzchar(deps) & deps != "R"]
+  setdiff(deps, rownames(utils::installed.packages()))
+}
+octavo_install <- function(pkgs) {
+  pkgs <- unique(pkgs)
+  if (!length(pkgs)) return(character())
+  try(renv::install(pkgs, prompt = FALSE), silent = TRUE)
+  for (p in pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]) {
+    try(renv::install(p, prompt = FALSE), silent = TRUE)
+  }
+  ok <- pkgs[vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+  cat("\nOCTAVO-INSTALLED:", ok, "\n")
+  cat("OCTAVO-FAILED:", setdiff(pkgs, ok), "\n")
+  ok
+}
+
+if (!requireNamespace("renv", quietly = TRUE)) {
+  lib <- Sys.getenv("R_LIBS_USER")
+  dir.create(lib, recursive = TRUE, showWarnings = FALSE)
+  .libPaths(c(lib, .libPaths()))
+  install.packages("renv", lib = lib)
+}
+changed <- FALSE
+if (file.exists("renv.lock")) {
+  renv::restore(prompt = FALSE)
+} else if (!file.exists("renv/activate.R")) {
+  renv::init(restart = FALSE)
+  changed <- TRUE
+}
+need <- c("knitr", "rmarkdown")
+miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
+# .qmd などが使っているのに入っていないもの（記録のあとで足した .qmd や、外から持ち込んだ .qmd）
+miss <- unique(c(miss, octavo_missing(".")))
+if (length(miss)) {
+  if (length(octavo_install(miss))) changed <- TRUE
+}
+if (changed || !file.exists("renv.lock")) renv::snapshot(prompt = FALSE)
+Rscript in <root>
+
+octavo_repos <- function() {
+  repos <- getOption("repos")
+  if (is.null(repos)) repos <- character()
+  cran <- if ("CRAN" %in% names(repos)) unname(repos[["CRAN"]]) else "@CRAN@"
+  if (identical(cran, "@CRAN@")) {
+    ppm <- "https://packagemanager.posit.co/cran/latest"
+    ok <- identical(Sys.info()[["sysname"]], "Linux") && isTRUE(tryCatch(
+      identical(attr(curlGetHeaders(paste0(ppm, "/src/contrib/PACKAGES"), timeout = 10L), "status"), 200L),
+      error = function(e) FALSE))
+    repos[["CRAN"]] <- if (ok) ppm else "https://cloud.r-project.org"
+  }
+  repos
+}
+
+options(repos = octavo_repos())
+octavo_missing <- function(paths) {
+  deps <- tryCatch(unique(renv::dependencies(paths, quiet = TRUE)$Package),
+                   error = function(e) character())
+  deps <- deps[nzchar(deps) & deps != "R"]
+  setdiff(deps, rownames(utils::installed.packages()))
+}
+octavo_install <- function(pkgs) {
+  pkgs <- unique(pkgs)
+  if (!length(pkgs)) return(character())
+  try(renv::install(pkgs, prompt = FALSE), silent = TRUE)
+  for (p in pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]) {
+    try(renv::install(p, prompt = FALSE), silent = TRUE)
+  }
+  ok <- pkgs[vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+  cat("\nOCTAVO-INSTALLED:", ok, "\n")
+  cat("OCTAVO-FAILED:", setdiff(pkgs, ok), "\n")
+  ok
+}
+
+if (!requireNamespace("renv", quietly = TRUE)) {
+  lib <- Sys.getenv("R_LIBS_USER")
+  dir.create(lib, recursive = TRUE, showWarnings = FALSE)
+  .libPaths(c(lib, .libPaths()))
+  install.packages("renv", lib = lib)
+}
+changed <- FALSE
+if (file.exists("renv.lock")) {
+  renv::restore(prompt = FALSE)
+} else if (!file.exists("renv/activate.R")) {
+  renv::init(restart = FALSE)
+  changed <- TRUE
+}
+need <- c("knitr", "rmarkdown")
+miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
+# .qmd などが使っているのに入っていないもの（記録のあとで足した .qmd や、外から持ち込んだ .qmd）
+miss <- unique(c(miss, octavo_missing(".")))
+if (length(miss)) {
+  if (length(octavo_install(miss))) changed <- TRUE
+}
+if (changed || !file.exists("renv.lock")) renv::snapshot(prompt = FALSE)

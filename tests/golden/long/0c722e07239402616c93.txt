@@ -1,0 +1,50 @@
+== Analysis ==================================================
+  [analysis][note] analysis/m.qmd is stale but runs only when asked (manual) — octavo analysis run analysis/m.qmd
+  [analysis] the one is up to date (not running it)
+documents [lec(handout), paper(handout), plain(handout), talk(slides)] / bib literature.bib / CSL chicago-author-date / lang en
+
+== lec -> Typst ==============================================
+  [settings] from the manuscript: outputs: pdf, sessions: True
+  [figure] fig-dag -> ../../assets/figures/dag.pdf
+  [bib] literature.bib + <the usual style>
+    OK   figures/dag.pdf
+  [CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)
+  [wrote] <root>/build/pdf/lec.typ
+  next: cd <root>/build/pdf && typst compile --root ../.. lec.typ
+
+== paper -> Typst ============================================
+  [settings] from the manuscript: outputs: pdf
+  [values] substituted 1
+  [crossref] no such label: @sec-x (written as ??)
+  [bib] literature.bib + <the usual style>
+  [wrote] <root>/build/pdf/paper.typ
+  next: cd <root>/build/pdf && typst compile --root ../.. paper.typ
+
+== plain -> Typst ============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] literature.bib + <the usual style>
+  [wrote] <root>/build/pdf/plain.typ
+  next: cd <root>/build/pdf && typst compile --root ../.. plain.typ
+
+== talk -> Typst slides ======================================
+  [settings] from the manuscript: outputs: slides, script, slides-handout
+  [bib] literature.bib + <the usual style> (no bibliography list)
+  [slides] 1 slide (title and section slides not counted)
+  [wrote] <root>/build/slides/talk.typ
+  next: cd <root>/build/slides && typst compile --root ../.. talk.typ
+
+== talk -> Typst speaker script ==============================
+  [settings] from the manuscript: outputs: slides, script, slides-handout
+  [bib] literature.bib + <the usual style> (no bibliography list)
+  [script] 1 note under the slides of build/slides/talk.pdf
+  [wrote] <root>/build/script/talk-notes.typ
+  next: octavo build talk --to typst-notes --compile (it typesets the slides first and lays the notes under them)
+
+== talk -> Typst slides (handout) ============================
+  [settings] from the manuscript: outputs: slides, script, slides-handout
+  [bib] literature.bib + <the usual style> (no bibliography list)
+  [slides] 1 slide (title and section slides not counted)
+  [wrote] <root>/build/slides-handout/talk-handout.typ
+  next: cd <root>/build/slides-handout && typst compile --root ../.. talk-handout.typ
+
+made 6 files

@@ -1,0 +1,104 @@
+  ai/ocr.md
+  ai/proofread.md
+  ai/revise.md
+  ai/suggest-rules.md
+  ai/summarize.md
+  analysis/common/analysis/octavo.R
+  analysis/en/data/raw/README.md
+  analysis/en/requirements.txt
+  analysis/python-requirements.txt
+  analysis/python/analysis/octavo_helper.py
+  citations/citecache.lua
+  citations/citefill.lua
+  citations/citeproc.lua
+  citations/japanese-forms.json
+  citations/japanese.lua
+  claude/en/analysis-python.md
+  claude/en/analysis.md
+  claude/en/common.md
+  claude/en/paper.md
+  claude/en/poster.md
+  claude/en/slides.md
+  claude/en/stub.md
+  example/en/literature.bib
+  example/en/tables/summary.md
+  example/en/tables/summary.tex
+  example/en/tables/summary.typ
+  example/en/values/analysis.json
+  example/ja/literature.bib
+  example/ja/tables/summary.md
+  example/ja/tables/summary.tex
+  example/ja/tables/summary.typ
+  example/ja/values/analysis.json
+  handout/handout-header.tex
+  handout/handout.typ
+  latex/figure-note.lua
+  latex/figure-note.tex
+  manuscripts/en/analysis-python.qmd
+  manuscripts/en/analysis.qmd
+  manuscripts/en/appendix.md
+  manuscripts/en/example/analysis-python.qmd
+  manuscripts/en/example/analysis.qmd
+  manuscripts/en/example/appendix.md
+  manuscripts/en/example/lecture.md
+  manuscripts/en/example/paper.md
+  manuscripts/en/example/poster.md
+  manuscripts/en/example/slides.md
+  manuscripts/en/figure.typ
+  manuscripts/en/lecture.md
+  manuscripts/en/paper.md
+  manuscripts/en/poster.md
+  manuscripts/en/slides.md
+  manuscripts/en/table.csv
+  manuscripts/ja/analysis-python.qmd
+  manuscripts/ja/analysis.qmd
+  manuscripts/ja/appendix.md
+  manuscripts/ja/example/analysis-python.qmd
+  manuscripts/ja/example/analysis.qmd
+  manuscripts/ja/example/appendix.md
+  manuscripts/ja/example/lecture.md
+  manuscripts/ja/example/paper.md
+  manuscripts/ja/example/poster.md
+  manuscripts/ja/example/slides.md
+  manuscripts/ja/figure.typ
+  manuscripts/ja/lecture.md
+  manuscripts/ja/paper.md
+  manuscripts/ja/poster.md
+  manuscripts/ja/slides.md
+  manuscripts/ja/table.csv
+  paper/article.typ
+  paper/csl-preamble.tex
+  paper/en/main.tex
+  paper/en/main.typ
+  paper/ja/main.tex
+  paper/ja/main.typ                           yours
+  paper/pandoc-body.tex
+  poster/typst-poster.typ
+  project/en/README.md
+  project/en/gitignore
+  project/en/literature.bib
+  project/en/octavo.toml.tmpl
+  replication/en/README-standalone.md
+  replication/en/README.md
+  replication/ja/README-standalone.md
+  replication/ja/README.md
+  replication/standalone/format_p.R
+  replication/standalone/format_p.py
+  replication/standalone/setup_fonts.py
+  replication/standalone/tint.R
+  replication/standalone/tint.py
+  slides/beamer-header-en.tex
+  slides/beamer-header-ja.tex
+  slides/typst-notes.typ
+  slides/typst-slides.typ                     this project
+  typst/crossref.typ
+  own/x.md                                    this project
+  own/日本語.md                                  yours
+  z.typ                                       yours
+  word/reference.docx
+
+Looked for in this order (the first one found is used):
+  project  <root>/templates
+  user     <d>/home/.config/octavo/templates
+  bundled  <repo>/templates
+Start your own with octavo template copy <name> [--user].

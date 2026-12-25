@@ -1,0 +1,148 @@
+[
+ [
+  [
+   [
+    [
+     "migrate",
+     "--syntax",
+     "--dry-run"
+    ],
+    0,
+    {
+     "long": "6e1a6714254b7e4ac77f.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--syntax"
+    ],
+    1,
+    {
+     "long": "d46828da46df9ee741a5.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--syntax"
+    ],
+    0,
+    {
+     "long": "e7fa377c41ba31e690ff.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--syntax"
+    ],
+    0,
+    "  docs/lec/lec.md:45  left as it is — a session marker with attributes the one-line form cannot hold\n  docs/lec/lec.md:48  left as it is — a slide marker with contents or other attributes\n  docs/lec/lec.md:54  left as it is — a slide marker with contents or other attributes\n  docs/post/post.md:8  left as it is — .handout-only: this document also makes a poster, where .no-slides shows but .handout-only does not — left as it is\n  docs/talk/talk.md:10  left as it is — .handout-only: this document is not in the handout layout, so .handout-only shows in none of its outputs — left as it is\nnothing to rewrite: the manuscripts already use the current notation\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--syntax",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [], \"notes\": []}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/lec/appendix.md": "# X\n\n::: {.no-slides}\nx\n:::\n",
+   "docs/lec/lec.md": "---\ntitle: 講義\noutputs: [pdf, slides]\n---\n\n\\session{第1回 はじめに} {#week1 date=\"2026-10-02\"}\n\n# 節\n\n## 1枚目\n\n::: {.no-slides}\nプリントだけ\n:::\n\n- [プリントの言い方]{.no-slides}[スライドの言い方]{.slides-only}\n\n\\newslide{区切った1枚}\n\n- 中身\n\n\\newslide{}\n\n- 題なし\n\n\\newslide\n\n- 続き\n\n```markdown\n::: {.handout-only}\n:::\n```\n\n<!-- ::: {.slide}\n::: -->\n\n\\session{中身}\n\n::: {.note}\nx\n:::\n\n\n::: {.session #w3 kind=\"odd\"}\n:::\n\n::: {.slide title=\"a\" .other}\n:::\n\n::: {.slide title=\"{b}\"}\n:::\n\n::: {.slide title=\"filled\"}\ntext\n:::\n\n::: no-slides\nA\n:::\n\n  ::: {.slides-only .big}\n  B\n  :::\n\nhandout-only [a]{.slides-only}[b]{.x}\n\nMore.\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/post/post.md": "---\ntitle: P\noutputs: [pdf, poster]\n---\n\n# A\n\n::: {.handout-only}\nx\n:::\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\n\\newslide{B}\n\n- x [y]{.no-handout}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "---\ntitle: 講義\noutputs: [pdf, slides]\n---\n\n\\session{第1回 はじめに} {#week1 date=\"2026-10-02\"}\n\n# 節\n\n## 1枚目\n\n::: {.no-slides}\nプリントだけ\n:::\n\n- [プリントの言い方]{.no-slides}[スライドの言い方]{.slides-only}\n\n\\newslide{区切った1枚}\n\n- 中身\n\n\\newslide{}\n\n- 題なし\n\n\\newslide\n\n- 続き\n\n```markdown\n::: {.handout-only}\n:::\n```\n\n<!-- ::: {.slide}\n::: -->\n\n\\session{中身}\n\n::: {.note}\nx\n:::\n\n\n::: {.session #w3 kind=\"odd\"}\n:::\n\n::: {.slide title=\"a\" .other}\n:::\n\n::: {.slide title=\"{b}\"}\n:::\n\n::: {.slide title=\"filled\"}\ntext\n:::\n\n::: no-slides\nA\n:::\n\n  ::: {.slides-only .big}\n  B\n  :::\n\nhandout-only [a]{.slides-only}[b]{.x}\n\nMore.\n",
+   "# X\r\n\r\n::: {.no-slides}\r\nx\r\n:::\r\n"
+  ],
+  " M docs/lec/appendix.md\n M docs/lec/lec.md\n M docs/talk/talk.md\n?? build/\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--syntax",
+     "--dry-run"
+    ],
+    0,
+    {
+     "long": "5020b1653607294bc118.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--syntax"
+    ],
+    1,
+    {
+     "long": "97d5806fcb7d02a38795.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--syntax"
+    ],
+    0,
+    {
+     "long": "e3de87b2ecb67f02209f.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--syntax"
+    ],
+    0,
+    "  docs/lec/lec.md:45  そのまま — 1行の書き方では書けない属性のある回の区切り\n  docs/lec/lec.md:48  そのまま — 中身かほかの属性のあるスライドの区切り\n  docs/lec/lec.md:54  そのまま — 中身かほかの属性のあるスライドの区切り\n  docs/post/post.md:8  そのまま — .handout-only: この文書はポスターも作り、そこには .no-slides は出るが .handout-only は出ない — そのままにした\n  docs/talk/talk.md:10  そのまま — .handout-only: この文書はプリントの体裁ではないので、.handout-only はどの出力にも出ない — そのままにした\n書き換えるものはない: 原稿はもう今の書き方\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--syntax",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [], \"notes\": []}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/lec/appendix.md": "# X\n\n::: {.no-slides}\nx\n:::\n",
+   "docs/lec/lec.md": "---\ntitle: 講義\noutputs: [pdf, slides]\n---\n\n\\session{第1回 はじめに} {#week1 date=\"2026-10-02\"}\n\n# 節\n\n## 1枚目\n\n::: {.no-slides}\nプリントだけ\n:::\n\n- [プリントの言い方]{.no-slides}[スライドの言い方]{.slides-only}\n\n\\newslide{区切った1枚}\n\n- 中身\n\n\\newslide{}\n\n- 題なし\n\n\\newslide\n\n- 続き\n\n```markdown\n::: {.handout-only}\n:::\n```\n\n<!-- ::: {.slide}\n::: -->\n\n\\session{中身}\n\n::: {.note}\nx\n:::\n\n\n::: {.session #w3 kind=\"odd\"}\n:::\n\n::: {.slide title=\"a\" .other}\n:::\n\n::: {.slide title=\"{b}\"}\n:::\n\n::: {.slide title=\"filled\"}\ntext\n:::\n\n::: no-slides\nA\n:::\n\n  ::: {.slides-only .big}\n  B\n  :::\n\nhandout-only [a]{.slides-only}[b]{.x}\n\nMore.\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/post/post.md": "---\ntitle: P\noutputs: [pdf, poster]\n---\n\n# A\n\n::: {.handout-only}\nx\n:::\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\n\\newslide{B}\n\n- x [y]{.no-handout}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "---\ntitle: 講義\noutputs: [pdf, slides]\n---\n\n\\session{第1回 はじめに} {#week1 date=\"2026-10-02\"}\n\n# 節\n\n## 1枚目\n\n::: {.no-slides}\nプリントだけ\n:::\n\n- [プリントの言い方]{.no-slides}[スライドの言い方]{.slides-only}\n\n\\newslide{区切った1枚}\n\n- 中身\n\n\\newslide{}\n\n- 題なし\n\n\\newslide\n\n- 続き\n\n```markdown\n::: {.handout-only}\n:::\n```\n\n<!-- ::: {.slide}\n::: -->\n\n\\session{中身}\n\n::: {.note}\nx\n:::\n\n\n::: {.session #w3 kind=\"odd\"}\n:::\n\n::: {.slide title=\"a\" .other}\n:::\n\n::: {.slide title=\"{b}\"}\n:::\n\n::: {.slide title=\"filled\"}\ntext\n:::\n\n::: no-slides\nA\n:::\n\n  ::: {.slides-only .big}\n  B\n  :::\n\nhandout-only [a]{.slides-only}[b]{.x}\n\nMore.\n",
+   "# X\r\n\r\n::: {.no-slides}\r\nx\r\n:::\r\n"
+  ],
+  " M docs/lec/appendix.md\n M docs/lec/lec.md\n M docs/talk/talk.md\n?? build/\n"
+ ]
+]

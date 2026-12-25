@@ -1,0 +1,572 @@
+[
+ [
+  [
+   [
+    [
+     "template",
+     "list"
+    ],
+    0,
+    {
+     "long": "8c51a0135459bf581123.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "template",
+     "list",
+     "--json"
+    ],
+    0,
+    {
+     "long": "255f809bbf858a415f58.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "slides/typst-slides.typ"
+    ],
+    0,
+    "wrote <root>/templates/slides/typst-slides.typ — edit it; it is used instead of the bundled one\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "slides/typst-slides.typ"
+    ],
+    0,
+    "<root>/templates/slides/typst-slides.typ is the same as the bundled one\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "slides/typst-slides.typ"
+    ],
+    0,
+    "--- bundled/slides/typst-slides.typ\n+++ <root>/templates/slides/typst-slides.typ\n@@ -192,3 +192,5 @@\n   v(1fr)\n   pagebreak(weak: true)\n }\n+\n+// mine\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "slides/typst-slides.typ"
+    ],
+    1,
+    "",
+    "<root>/templates/slides/typst-slides.typ is already there (--force overwrites it)\n"
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "./slides//typst-slides.typ",
+     "--force"
+    ],
+    0,
+    "wrote <root>/templates/slides/typst-slides.typ — edit it; it is used instead of the bundled one\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "slides/typst-slides.typ"
+    ],
+    0,
+    "--- bundled/slides/typst-slides.typ\n+++ <root>/templates/slides/typst-slides.typ\n@@ -1,7 +1,7 @@\n // =====================================================================\n //  Octavo の Typst スライドの体裁（パッケージを使わない素の Typst）\n //\n-//  octavo build --to slides   は、このファイルの**前に** `#let octavo = (…)`\n+//  octavo build --to slides   は、このファイルの**前に** `#LET octavo = (…)`\n //  を、**後ろに**本文を書いて、1つの完結した .typ にする。コンパイル時に\n //  パッケージを取りに行かないので、ネットワークがなくても組める。\n //\n@@ -36,12 +36,12 @@\n // =====================================================================\n \n // 差し色。none のときは黒（本文色）をそのまま使う\n-#let accent = if octavo.accent == none { black } else { octavo.accent }\n+#LET accent = if octavo.accent == none { black } else { octavo.accent }\n // **差し色を設定したときだけ体裁を変える。**書かなければ従来どおりの見た目\n // （太字の題、`• ‣ –` の記号、通し番号だけのページ番号）のまま。\n // 箇条書きの字下げだけは、差し色と関係なく常に効かせる（入れ子が読めない\n // のは好みではなく欠陥だったため）。\n-#let styled = octavo.accent != none\n+#LET styled = octavo.accent != none\n \n #set page(\n   paper: \"presentation-\" + octavo.aspect,\n@@ -191,4 +191,4 @@\n   })\n   v(1fr)\n   pagebreak(weak: true)\n-}\n+}",
+    ""
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "paper/ja/main.typ"
+    ],
+    0,
+    {
+     "long": "9db00f38382c73729e54.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "slides/typst-notes.typ"
+    ],
+    0,
+    "slides/typst-notes.typ is not overridden — the bundled one is in use\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "list"
+    ],
+    0,
+    {
+     "long": "0fcce75ecd2020ff78a7.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "template",
+     "list",
+     "--json"
+    ],
+    0,
+    {
+     "long": "132af1317798ad51cf81.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "template",
+     "list",
+     "slides/typst-slides.typ",
+     "-c",
+     "/"
+    ],
+    0,
+    {
+     "long": "10794a6c088d91b807b1.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "--user",
+     "slides/typst-slides.typ"
+    ],
+    0,
+    "wrote <d>/home/.config/octavo/templates/slides/typst-slides.typ — edit it; it is used instead of the bundled one\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "slides/typst-slides.typ",
+     "--user"
+    ],
+    1,
+    "",
+    "<d>/home/.config/octavo/templates/slides/typst-slides.typ is already there (--force overwrites it)\n"
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "slides/typst-slides.typ",
+     "-c",
+     "/"
+    ],
+    0,
+    "<d>/home/.config/octavo/templates/slides/typst-slides.typ is the same as the bundled one\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "slides/typst-slides.typ",
+     "-c",
+     "/"
+    ],
+    1,
+    "",
+    "not inside a project (no octavo.toml here) — add --user to copy it for all your projects\n"
+   ],
+   [
+    [
+     "template",
+     "copy"
+    ],
+    2,
+    "",
+    "which template? (octavo template list shows them)\n"
+   ],
+   [
+    [
+     "template",
+     "diff",
+     ""
+    ],
+    2,
+    "",
+    "which template? (octavo template list shows them)\n"
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "../x"
+    ],
+    2,
+    "",
+    "not a template name: ../x\n"
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "/x"
+    ],
+    2,
+    "",
+    "not a template name: /x\n"
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "nothing.typ"
+    ],
+    1,
+    "",
+    "no bundled template called nothing.typ (octavo template list shows them)\n"
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "word"
+    ],
+    1,
+    "",
+    "no bundled template called word (octavo template list shows them)\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "templates/README.md": "x",
+   "templates/own/x.md": "x",
+   "templates/slides/typst-slides.typ": {
+    "long": "1cc0fa741e654906795c.txt"
+   }
+  }
+ ],
+ [
+  [
+   {
+    "long": "d408b1f09f1f78d1272f.txt"
+   }
+  ],
+  [
+   [
+    "paper/ja/main.typ",
+    "mine\n"
+   ],
+   [
+    "slides/typst-slides.typ",
+    {
+     "long": "d408b1f09f1f78d1272f.txt"
+    }
+   ],
+   [
+    "z.typ",
+    ""
+   ]
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "template",
+     "list"
+    ],
+    0,
+    {
+     "long": "e710f5100f114c3fedf4.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "template",
+     "list",
+     "--json"
+    ],
+    0,
+    {
+     "long": "255f809bbf858a415f58.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "slides/typst-slides.typ"
+    ],
+    0,
+    "<root>/templates/slides/typst-slides.typ にコピーした。これを直せば、同梱のものの代わりにこちらが使われる\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "slides/typst-slides.typ"
+    ],
+    0,
+    "<root>/templates/slides/typst-slides.typ は同梱のものと同じ\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "slides/typst-slides.typ"
+    ],
+    0,
+    "--- bundled/slides/typst-slides.typ\n+++ <root>/templates/slides/typst-slides.typ\n@@ -192,3 +192,5 @@\n   v(1fr)\n   pagebreak(weak: true)\n }\n+\n+// mine\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "slides/typst-slides.typ"
+    ],
+    1,
+    "",
+    "<root>/templates/slides/typst-slides.typ はもうある（--force で上書き）\n"
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "./slides//typst-slides.typ",
+     "--force"
+    ],
+    0,
+    "<root>/templates/slides/typst-slides.typ にコピーした。これを直せば、同梱のものの代わりにこちらが使われる\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "slides/typst-slides.typ"
+    ],
+    0,
+    "--- bundled/slides/typst-slides.typ\n+++ <root>/templates/slides/typst-slides.typ\n@@ -1,7 +1,7 @@\n // =====================================================================\n //  Octavo の Typst スライドの体裁（パッケージを使わない素の Typst）\n //\n-//  octavo build --to slides   は、このファイルの**前に** `#let octavo = (…)`\n+//  octavo build --to slides   は、このファイルの**前に** `#LET octavo = (…)`\n //  を、**後ろに**本文を書いて、1つの完結した .typ にする。コンパイル時に\n //  パッケージを取りに行かないので、ネットワークがなくても組める。\n //\n@@ -36,12 +36,12 @@\n // =====================================================================\n \n // 差し色。none のときは黒（本文色）をそのまま使う\n-#let accent = if octavo.accent == none { black } else { octavo.accent }\n+#LET accent = if octavo.accent == none { black } else { octavo.accent }\n // **差し色を設定したときだけ体裁を変える。**書かなければ従来どおりの見た目\n // （太字の題、`• ‣ –` の記号、通し番号だけのページ番号）のまま。\n // 箇条書きの字下げだけは、差し色と関係なく常に効かせる（入れ子が読めない\n // のは好みではなく欠陥だったため）。\n-#let styled = octavo.accent != none\n+#LET styled = octavo.accent != none\n \n #set page(\n   paper: \"presentation-\" + octavo.aspect,\n@@ -191,4 +191,4 @@\n   })\n   v(1fr)\n   pagebreak(weak: true)\n-}\n+}",
+    ""
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "paper/ja/main.typ"
+    ],
+    0,
+    {
+     "long": "9db00f38382c73729e54.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "slides/typst-notes.typ"
+    ],
+    0,
+    "slides/typst-notes.typ は上書きされていない（同梱のものを使っている）\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "list"
+    ],
+    0,
+    {
+     "long": "5cd7928cfb1edd93bd11.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "template",
+     "list",
+     "--json"
+    ],
+    0,
+    {
+     "long": "132af1317798ad51cf81.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "template",
+     "list",
+     "slides/typst-slides.typ",
+     "-c",
+     "/"
+    ],
+    0,
+    {
+     "long": "4b9a97e8485b516ca147.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "--user",
+     "slides/typst-slides.typ"
+    ],
+    0,
+    "<d>/home/.config/octavo/templates/slides/typst-slides.typ にコピーした。これを直せば、同梱のものの代わりにこちらが使われる\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "slides/typst-slides.typ",
+     "--user"
+    ],
+    1,
+    "",
+    "<d>/home/.config/octavo/templates/slides/typst-slides.typ はもうある（--force で上書き）\n"
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "slides/typst-slides.typ",
+     "-c",
+     "/"
+    ],
+    0,
+    "<d>/home/.config/octavo/templates/slides/typst-slides.typ は同梱のものと同じ\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "slides/typst-slides.typ",
+     "-c",
+     "/"
+    ],
+    1,
+    "",
+    "プロジェクトの中ではない（octavo.toml がない）— 全プロジェクト用にコピーするなら --user を付ける\n"
+   ],
+   [
+    [
+     "template",
+     "copy"
+    ],
+    2,
+    "",
+    "どのテンプレートか（octavo template list で一覧が出る）\n"
+   ],
+   [
+    [
+     "template",
+     "diff",
+     ""
+    ],
+    2,
+    "",
+    "どのテンプレートか（octavo template list で一覧が出る）\n"
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "../x"
+    ],
+    2,
+    "",
+    "テンプレートの名前として読めない: ../x\n"
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "/x"
+    ],
+    2,
+    "",
+    "テンプレートの名前として読めない: /x\n"
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "nothing.typ"
+    ],
+    1,
+    "",
+    "nothing.typ という同梱のテンプレートはない（octavo template list で一覧が出る）\n"
+   ],
+   [
+    [
+     "template",
+     "diff",
+     "word"
+    ],
+    1,
+    "",
+    "word という同梱のテンプレートはない（octavo template list で一覧が出る）\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "templates/README.md": "x",
+   "templates/own/x.md": "x",
+   "templates/slides/typst-slides.typ": {
+    "long": "1cc0fa741e654906795c.txt"
+   }
+  }
+ ],
+ [
+  [
+   {
+    "long": "d408b1f09f1f78d1272f.txt"
+   }
+  ],
+  [
+   [
+    "paper/ja/main.typ",
+    "mine\n"
+   ],
+   [
+    "slides/typst-slides.typ",
+    {
+     "long": "d408b1f09f1f78d1272f.txt"
+    }
+   ],
+   [
+    "z.typ",
+    ""
+   ]
+  ]
+ ]
+]

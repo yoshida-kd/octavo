@@ -1,0 +1,24 @@
+  docs/lec/lec.md:50  そのまま — 1行の書き方では書けない属性のある回の区切り
+  docs/lec/lec.md:53  そのまま — 中身かほかの属性のあるスライドの区切り
+  docs/lec/lec.md:59  そのまま — 中身かほかの属性のあるスライドの区切り
+  docs/post/post.md:8  そのまま — .handout-only: この文書はポスターも作り、そこには .no-slides は出るが .handout-only は出ない — そのままにした
+  docs/talk/talk.md:11  そのまま — .handout-only: この文書はプリントの体裁ではないので、.handout-only はどの出力にも出ない — そのままにした
+(実行はしていない) docs/lec/lec.md:6  ::: {.session #week1 title="第1回 はじめに" date="2026-10-02"}  ->  \session{第1回 はじめに} {#week1 date="2026-10-02"}
+(実行はしていない) docs/lec/lec.md:7  :::  ->  (行を消す)
+(実行はしていない) docs/lec/lec.md:13  ::: {.handout-only}  ->  ::: {.no-slides}
+(実行はしていない) docs/lec/lec.md:17  - [プリントの言い方]{.handout-only}[スライドの言い方]{.slides-only}  ->  - [プリントの言い方]{.no-slides}[スライドの言い方]{.slides-only}
+(実行はしていない) docs/lec/lec.md:19  ::: {.slide title="区切った1枚"}  ->  \newslide{区切った1枚}
+(実行はしていない) docs/lec/lec.md:20  :::  ->  (行を消す)
+(実行はしていない) docs/lec/lec.md:24  ::: {.slide .no-title}  ->  \newslide{}
+(実行はしていない) docs/lec/lec.md:25  :::  ->  (行を消す)
+(実行はしていない) docs/lec/lec.md:29  ::: {.slide}  ->  \newslide
+(実行はしていない) docs/lec/lec.md:30  :::  ->  (行を消す)
+(実行はしていない) docs/lec/lec.md:42  ::: {.session title="中身"}  ->  \session{中身}
+(実行はしていない) docs/lec/lec.md:48  :::  ->  (行を消す)
+(実行はしていない) docs/lec/lec.md:63  ::: only-handout  ->  ::: no-slides
+(実行はしていない) docs/lec/lec.md:67  ::: {.no-handout .big}  ->    ::: {.slides-only .big}
+(実行はしていない) docs/lec/lec.md:71  handout-only [a]{.not-handout}[b]{.x}  ->  handout-only [a]{.slides-only}[b]{.x}
+(実行はしていない) docs/lec/appendix.md:3  ::: {.handout-only}  ->  ::: {.no-slides}
+(実行はしていない) docs/talk/talk.md:8  ::: {.slide title="B"}  ->  \newslide{B}
+(実行はしていない) docs/talk/talk.md:9  :::  ->  (行を消す)
+何も変えていない（書き換えるには --dry-run を外す）

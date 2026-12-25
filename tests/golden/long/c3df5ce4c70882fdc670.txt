@@ -1,0 +1,286 @@
+### 3.1 冒頭（front matter）
+
+```markdown
+---
+title: Title of the Paper
+subtitle: A subtitle
+author: [Author One, Author Two]
+institute: Example University
+email: one@example.org
+date: today
+lang: en
+outputs: [pdf, word]
+abstract_word_limit: 150
+---
+```
+
+- `title` などが、タイトル部分・表紙・タイトルスライドになる。`# Title` の見出しは書かない（`#` の見出しは節）。
+- `date: today` は組んだ日。書式は `date_format`。
+- `lang`（`ja` / `en`）は、プロジェクトと違うときの原稿の言語。
+- その文書だけの設定もここに書ける（[5.2](#52-文書ごとの設定)）。
+- `nocite: ["@key"]` は、引用していないが文献一覧に載せるもの。
+- Octavo は冒頭を自前の小さな読み取りで読む: YAML のコメント（`# …`）は書かない。1行に1つの値、並びは `[a, b]`。
+
+### 4.6 Word と LaTeX
+
+- Word では見出し・キャプション・式に番号を文字で書き入れ、参照はリンクにする。`octavo template copy word` で `templates/word/reference.docx` を書き出し、Word でスタイルを直す（別のものは `docx_reference`）。
+- LaTeX には TeX が要る（Linux では `octavo setup --with-tex`）。論文の横の `main.tex` がその体裁で、Octavo は latexmk を実行しない。Octavo のテストは LaTeX を組んでいない。
+
+---
+
+### 5.1 octavo.toml
+
+TOML: `キー = 値`、まとまりは `[名前]` の下、分析は1つずつ `[[analysis]]` の下に書く。TOML には「値なし」がないので `"none"` と書く。知らないキーは注意が出る。前に作ったプロジェクトは `octavo.config.py`（Python の辞書、`CONFIG = {...}`）で、注意を出しながらそのまま読み、`octavo migrate --toml` で `octavo.toml` に書き換えられる（[2.4](#24-前の版で作ったプロジェクト)）。主なキー:
+
+| キー | 内容 |
+|---|---|
+| `documents` | どのファイルが文書か（`[documents.docs]` に `src = "docs/*/"`） |
+| `analysis` | `.qmd`: `[[analysis]]` に `src = "analysis/*.qmd"`、`manual`、`deps` も |
+| `bib_file` | `.bib` |
+| `csl`、`csl_locale` | 引用のスタイル（zotero.org/styles の ID かパス）とそのロケール |
+| `japanese_citation_form`、`citations_by_language` | 文献一覧の日本語文献（[7.1](#71-bib-とスタイル)） |
+| `hyphenated_initials`、`hyphenated_initials_by_entry` | ハイフンでつないだ名の略し方（[7.1](#71-bib-とスタイル)） |
+| `lang` | 原稿の言語（`ja` / `en`）。原稿の冒頭に書けばそちらが勝つ。`bib tidy` が Zotero に作るコレクションの名前は、最初の文書の言語 |
+| `meta` | `title`、`author`、`affiliation`、`email` の既定 |
+| `crossref_numbering` | `"document"` / `"section"` |
+| `theorem_envs` | 番号付きブロックの種類 |
+| `figure_width`、`figure_ext` | 図 |
+| `values_dir`、`figure_dir`、`table_dir`、`figure_src_dir`、`table_src_dir` | フォルダ |
+| `value_float_format`、`value_thousands_sep` | 数値の見え方 |
+| `word_limit`、`char_limit`、`abstract_word_limit`、`abstract_char_limit` | 投稿の分量の上限 |
+| `anonymous_drop_meta` | `--anonymous` で消す冒頭のキー |
+| `lint_accepted`、`bib_accepted` | 認める検出。前者は文字列の並び。後者は `.bib` の項目の表で、`smith2020 = { "ページも DOI もない" = "理由" }`。その文献の指摘をすべて認めるなら `smith2020 = "理由"` |
+| `slides_*`、`poster_*`、`first_section`、`pagebreak`、`font`、`fontsize`、`toc`、`date_format` | 見た目（[4](#4-出力)） |
+| `appendix_separate`、`appendix_after_references` | 付録 |
+| `docx_reference` | Word のスタイル |
+| `zotero_collection`、`zotero_linked`、`zotero_write` | Zotero（[7.2](#72-zotero)） |
+| `ai_url`、`ai_model`、`ai_timeout`、`ai_allow`、`ai_private` | `octavo ai` の AI（[9.7](#97-ai-に決まった仕事を頼むoctavo-ai)） |
+| `writing`、`writing_off` | 文章のルールのパック（[9](#9-ai-アシスタントのための文章のルール)） |
+| `replication_exclude` | 再現用パッケージから除くもの |
+| `inputs`、`data_hash_derived` | ほかのプロジェクトやフォルダーのデータ、`HASHES.json` に派生データを入れるか（[6.8](#68-データ)） |
+| `out_dirs` | 出力の置き場 |
+
+### 6.2 R の補助（octavo.R）
+
+```r
+source(if (file.exists("octavo.R")) "octavo.R" else file.path("analysis", "octavo.R"))
+
+ov_value("n_obs", nrow(d))              # {{n_obs}}
+ov_value("coef_x", coef(m)[["x"]])      # {{coef_x}}、{{coef_x:.2f}}
+ov_value("p_x", ov_pval(pv))            # ".023"、"< .001"
+ov_figure(p, "trend")                   # ggplot か描く関数 -> trend.pdf、trend.png
+ov_table(tab, "summary")                # データフレーム -> summary.typ、.tex、.md
+```
+
+- この `source()` の行は、Render のとき（作業フォルダは `analysis/`）にも、チャンクだけを実行するとき（Run Cell。プロジェクトの直下）にも `octavo.R` を見つける。よそから持ってきた `.qmd` も同じ行にする。
+- `ov_figure(x, name, width, height)`、`ov_table(x, name, notes, align, groups, indent, size)`: `groups = c(Demand = 1, Hiring = 6)` は1行目と6行目の前に見出しの行を入れ、その下の行を字下げする。`size = 9.5` はポイントでの文字の大きさ。
+- `ov_palette(n)`、`ov_tint(col, 0.6)`、`ov_scale_colour_cud()`、`ov_scale_fill_cud()`: どの色覚でも見分けられる色。
+- Render の外（チャンクだけの実行）では、どの `.qmd` のものか分からないので、`ov_value()` は値を
+  表示するだけで何も記録しない。`options(octavo.values = "<qmd の名前>")` を指定すれば書く。図と表の
+  関数はいつもどおり書く。
+- `ov_root()` はプロジェクトのフォルダ（`file.path(ov_root(), "data", "raw", "x.csv")`）。
+- `octavo.R` に要るのは素の R だけ（ggplot を渡したときだけ ggplot2）。値のファイルの `_session` に R とパッケージの版を残す。
+
+### 6.3 Python の補助（octavo_helper.py）
+
+```python
+ov_value("n_obs", len(d))
+ov_value("coef_x", model.params["x"])
+ov_figure(fig, "trend")
+ov_table(tab, "summary")
+```
+
+名前も書くファイルも R と同じ。`ov_table` の groups は0から数える。`ov_style()`（図を作る前に）は日本語の書体と埋め込める書体を設定する。要るのは標準ライブラリだけ（渡されたときだけ matplotlib・pandas）。`requirements.txt` には `ipykernel`、`nbformat`、`nbclient`、`pyyaml` が入る。
+
+### 8.1 octavo check
+
+```bash
+octavo check                 # 全部。致命的な問題があれば終了コードが 0 でない
+octavo check --strict        # 注意も数える
+octavo check values          # {{…}} と値
+octavo check cites           # 引用キーと .bib、.bib の問題
+octavo check lint            # 本文に手入力した結果、ずれた入れ子の箇条書き
+```
+
+致命的: 図や表のファイルがない、解決しない `{{…}}`、仮の値、古い分析、無い引用キー、無い・二重のラベル、分量の上限を超えた。注意: ひな型の残り、使っていないラベル、`:::` の問題、文章のルールの名前、データのハッシュ値。
+
+## 9. AI アシスタントのための文章のルール
+
+利用者の書き方のルールと、信頼できる言い回しのフレーズバンクは、パックにまとめた Markdown のファイル。**文章を書く・直す前に `octavo writing --file <ファイル> --line <行> --print` を実行し、出てきたものに従う。** パックの用意の仕方と例は [執筆支援](https://yoshida-kd.github.io/octavo/ja/writing/) に。
+
+### 9.1 パックとファイル
+
+- パックはフォルダー `<パック>/` で、`rules/*.md`・`phrases/*.md` と、任意の `pack.md`（`title`、`extends`、`sections`）を入れる。置き場所は `~/.config/octavo/writing/`（すべてのプロジェクト）か `notes/writing/`（そのプロジェクト。前からの `writing/` も読む）。同じパックの同じ名前のファイルはプロジェクトのものが勝つ。`rules/`・`phrases/` に直接置いたファイルはパック `local` で、いつも最後。
+- ファイルの冒頭: `title`、`lang`（`en`/`ja`。なければどの言語でも）、`applies`（`paper`、`slides`、`lecture`、`poster`、`all`。既定 `all`）、`section`（なければいつも読む）。`##` の見出し1つが項目1つで、id は `パック/ファイル#slug`（小文字にし、英数字以外の続きを `-` に。同じ見出しの2つ目は `-2`）。
+- ルールは書いたとおりに出る。ただし、Octavo だけが読む行は渡さない。
+  - `Flag: <正規表現>`（検出）: 1行に Python の `re` の式を1つ、何行でも。大文字小文字を区別する（しないなら頭に `(?i)`）。`` ` `` で囲んでもよい
+  - `Id:`: 見出しを直しても変わらない slug。見出しから作った slug と `Alias:`（別名）の名前でも引ける
+  - `Stage:`（段階）: `draft`（既定。書くときに読み、推敲でも当てる）、`revise`（`octavo revise` だけ）、`lookup`（その `Flag:` が本文に当たったときだけ読む。語法のメモ）
+  - `Section:`（節）: この項目の節。ファイルの `section` に代わる
+  - `Scope:`（範囲）: `sentence`（既定）、`paragraph`、`first-sentence`・`last-sentence`（`Flag:` を段落の最初・最後の文にだけ当てる）、`section`、`document`（`octavo revise` が渡す材料が変わる）
+  - `Replaces: パック/ファイル#id`（置き換え）: この項目を使う間、その項目を使わない
+  - `Count: <正規表現> per sentence|paragraph|section > N`（数える。`>=` も）
+
+  ファイルの冒頭に `stage:`・`scope:` を書くと、そのファイルの項目の既定になる。`Good:` / `Bad:`（良い例 / 悪い例）は何度書いてもよく、例は同じ行か、下の `- ` / `> ` の行に書く。`octavo writing --check` が `Flag:` をそれらに当てる。フレーズでは `When:` / `Note:` / `Source:`（場面 / 注意 / 出典）が JSON の欄になり（`Contains:` と `Repeat: yes`（繰り返し。`repeat` が true: この種類が続いても注を付けない）も）、箇条書きが型になる（`- Open:` / `- Body:` / `- Close:` は段落の中の位置）。〈 〉は埋める所、`〈A / B〉` は選ぶ言葉。ほかの行はそのまま出るだけで、読み取らない。
+- 冒頭に `entries: sentences` と書いたフレーズのファイルは、段落の種類ではなく、1つの段落の中の文を並べたもの。ある節を名指しするフレーズのファイルがどれもそうなら、その節の段落には `no-kind` を付けない。
+
+### 9.2 原稿が読むもの
+
+- パック: 設定か原稿の冒頭の `writing`（冒頭のものが設定に代わる）に、一般的なものから並べる。後ろが勝つ。`extends` はその前に入る。選ばなければすべてのパック（extends を前に、あとは名前順）。`local` は最後。
+- `writing` か `extends` の `名前@版`: パックのフォルダーがある git リポジトリの、タグ `名前@版`（なければタグか commit の `版`）の時点のパック（`~/.cache/octavo/writing/` に書き出す）。`writing` の版が `extends` の版に勝つ。その版のない置き場所（プロジェクトの `notes/writing/<パック>/`）は上に重なる。その版がなければ、そのパックは使わず警告。
+- `writing_off`（設定と冒頭の分を**合わせる**）: `パック/ファイル`、`ファイル`、`パック/ファイル#slug`、`ファイル#slug`。
+- ファイルを除くのは、`applies` が原稿の種類（出力から決まる）に合わないとき、`lang` が原稿と違うとき、外されたとき、使う項目が1つも残らないとき。項目を除くのは、その節（`Section:`、なければファイルの節）が聞かれた節と違うとき、`Stage: revise` のとき、`Stage: lookup` でその `Flag:` が原稿のどこにも当たらないとき（`--line` ならそのファイル。節のある項目はその節の行だけ）、使っているパックの項目がそれを `Replaces:` で置き換えたとき。`--all` はすべての項目を残す。
+- 行の節: すぐ上の見出しから浅い見出しへさかのぼり、節に当たる最初の見出しを使う（パックが足した節が先。1つの見出しの中では先に出る言葉）。組み込みの節は `abstract`、`introduction`、`literature`、`theory`、`design`、`results`、`discussion`、`conclusion`、`appendix`（`{.appendix}` の見出しとその後ろ、付録のファイル）。それぞれの言葉は [執筆支援 3.4](https://yoshida-kd.github.io/octavo/ja/writing/#34-行の節の決まり方) の表に。
+- 見出しは、まずラベルで節に当たる（`{#sec-literature}`、`{#sec-literature-2}`、`{#sec-intro}` のような4文字以上の短い形）。次に見出しの言葉、最後にラベルの言葉（`{#sec-data}` → `design`）。`--line` の行の見出しから節が決まらず、節ごとのファイルがあるときは、警告で知らせる（JSON の `no_section` と、`--print` の頭のコメントにも出る）。
+
+### 9.3 コマンド
+
+```bash
+octavo writing
+octavo writing --for my-paper --section results --print
+octavo writing --file docs/my-paper/my-paper.md --line 120 --print
+octavo writing --for my-paper --kind field/results#the-main-result --print
+octavo writing --for my-paper --section discussion --section-only --print
+octavo writing --for my-paper --flags
+octavo writing --check
+octavo writing --check --pack-dir ~/projects/writing/packs
+octavo writing --stats
+octavo writing --harvest v1-draft --for my-paper
+octavo outline my-paper --paragraphs
+octavo outline my-paper --paragraphs --contains --lines 60-120
+```
+
+- `--for DOC` か `--file F` で原稿を言う。`--line N`（`--file` と）で節と段落の印を見つける。`--section S` は節を指定する。`--all` はすべての節。`--kind K`（何度でも、コンマ区切りでも）は段落の種類。`--print` は重ねた本文。`--json`。
+- `--section-only`（`--section` か `--line` で節が決まっているとき）は、`section:` のないファイルを除く。最初に1回すべてを読み、別の節に移るときに使う。
+- `--flags` は、その原稿が使うルールの `Flag:` に当たった原稿の行（付録も。`--file` ならそのファイルだけ）を、ルールごとに並べる。`section:` のあるファイルのルールは、その節の行にだけ当てる。当てない所: 冒頭、見出し、コード、コメント、別行立ての数式、`{{値}}`、引用、`{…}` の属性、リンクの先。誤りではなく読み直す所なので、`octavo check` は OK の行（「読み直す所」）に件数だけを出し、`--strict` でも止まらない。正規表現になっていない `Flag:` は「文章のルール」の警告になる。
+- `--check` はパックを点検する。知らせるのは次のもの。終わりのコードは、問題があれば 1。
+  - 知らない `Stage` / `Scope` / 節の名前
+  - 形の違う `Count`、正規表現でない `Flag` / `Count`
+  - 二度使った `Id`、どの項目も指さない `Replaces`、`Flag` のない `Stage: lookup`
+  - 悪い例（`Bad:`）に当たらない `Flag`
+
+  良い例（`Good:`）に当たる `Flag` は注意だけ（正しい使い方にもその語は出る）。`--pack-dir DIR`（何度でも。パックの入ったフォルダーか、パック1つ）なら、プロジェクトの外で点検する。`octavo check` は問題の数を「文章のルール」に出す。
+- `--stats` は、`octavo revise` が記録したもの（9.8）をルールごとに合計する（当たった・直した・これでよい）。記録した回で一度も当たっていない、`Flag` か `Count` のあるルールも並べる（`--for DOC` でその原稿だけ）。
+- `--harvest REF` は、git の版 `REF` から書き換わった原稿の行（`--for` でその原稿だけ）を、`Before:` / `After:` の対で並べる。AI にルールの案を作らせる材料で、出力を保存して `octavo ai run suggest-rules` に渡す。`--docx F` を付けると、共著者の変更履歴とコメントも足す。何も書き込まない。
+- 種類があるとき（`--kind` か、`--line` の行の印から）、ルールは変わらず、フレーズはその項目だけになる。その原稿が使うフレーズのファイル（選んだパックの、`applies`・`lang` が合い、外していないもの）から、節を問わず探す。ほかのファイルの種類は警告して除く。
+
+### 9.4 段落の印と著者への問い
+
+- 段落のすぐ上に `<!-- para: <種類> | <主張> -->`。本文は次の行から。印の次が空行なら、まだ書いていない段落。印の前には空行を置く（ないと pandoc が上の段落とつなぐ）。種類は `writing_off` の id と同じに解決する（`ファイル#slug` は後ろのパックのもの）。
+- `<!-- para: <種類> + <種類> | <主張> -->` は、主の種類と従の種類（混ざった段落）。続けて同じ種類かを数えるのは主の種類で、`--line` は両方のフレーズを読み、`--contains` は両方を出す。
+- `<!-- para: + -->`（または `<!-- para: + | <主張> -->`）は、同じ見出しの下の、いちばん近い上の印の続きで、その種類を引き継ぐ（1つの主張を数段落で書いたとき、表のあとに続く段落）。その行での `--line` は、その種類のフレーズを読む。引用（`> …`）や箇条書きの上に印を置くと、その塊を段落に数える。印がなければ数えない。
+- `octavo outline … --paragraphs` の印: `no-kind`、`unknown-kind`（と `near`）、`unused-kind`（この原稿では使わないファイルの種類）、`no-text`、`joined`、`same-kind`（1つの見出しの下で同じ種類の3つ目。注意だけ。`+` の段落は続きの相手と合わせて1つに数え、`Repeat: yes` のある種類には付けない）、`continues-nothing`。繰り返し: 1つの見出しの下の2つの文に当たった型（〈 〉の外の言葉がすべて1つの文の中に同じ順で出る。大文字で始まる型は文の頭、`.` で終わる型は文の終わり。決まった言葉が2語に満たない型は探さない。その見出しの節か、`section:` のないファイルの型で、その原稿が使うものだけ）。
+- `--contains` は、各段落の下に、その種類の `Contains:` を添える（照合はしない）。`--lines A-B`（`A-` なら最後まで）は、その行の範囲の段落・繰り返し・問いだけにする（印は原稿全体で付けてから絞る）。
+- `<!-- ask: … -->`: 一覧に出る。`octavo check` は消すまで「著者への問い」を警告する。コードブロックの中の印は読まない。
+
+### 9.5 JSON
+
+- `octavo writing --json`（原稿を言わないとき）: `rules`、`phrases`（ファイル: `path`、`title`、`lang`、`applies`、`section`、`entries`、`where`、`pack`、`kind`）、`packs`（`name`、`title`、`path`、`where`、`extends`、`sections`、`description`、`files`、`pin`、`commit`、`versions`）、`sections`、`warnings`。
+- `octavo writing --for|--file … --json`: `doc`、`packs`、`versions`（版から読んだパックの `{パック: {pin, commit}}`）、`chosen`、`chosen_here`、`kinds`、`lang`、`section`、`section_only`、`no_section`（知らせの文か null）、`heading`、`sections`、`off`、`off_here`、`paragraph_kinds`（種類がなければ null）、`paragraph`（`line`、`kind`、`claim`、`body_line`、`first_sentence`。`--line` がなければ null）、`warnings`、`text`（`--print` のとき）と `files`: `id`、`pack`、`kind`、`path`、`title`、`lang`、`applies`、`section`、`entry_kind`（`paragraphs` か `sentences`）、`where`、`used`、`skipped`（`applies`、`lang`、`off`、`section`、`kind`、`always`（`--section-only` で除いた）か null）、`items`（`id`、`title`、`slug`、`line`、`off`、`aliases`、`stage`、`scope`、`sections`、`skipped`（`stage`、`lookup`、`section`、`always`、`replaced` か null）。フレーズには `when`、`note`、`source`、`lines` = [`position`、`text`]、`contains`、`repeat`、種類を言ったときは `picked` も）。
+- `octavo writing --for|--file … --flags --json`: `doc`、`count`、`warnings`、`rules`（当たったものだけ: `id`、`title`、`file`、`patterns`、`hits` = [`file`、`line`、`match`、`text`]）。
+- `octavo outline … --paragraphs --json`: 原稿のファイルごとの並び: `doc`、`file`、`appendix`、`paragraphs`（`line`、`body_line`、`kind`、`id`、`title`、`claim`、`first_sentence`、`heading`、`heading_line`、`heading_level`、`problems`、`near`、`continues`、`contains`、`also`、`also_contains`）、`repeats`（`heading`、`heading_line`、`id`、`text`、`lines`、`section`）、`asks`（`line`、`text`）。
+
+### 9.6 何も出ないとき
+
+- ルールがまったく出ない: Octavo 0.6.8 以前にはパックがない。またはフォルダーが `~/.config/octavo/writing/<パック>/` か `notes/writing/<パック>/` にない（リンクが1段ずれていると何も出ない）。
+- ある原稿にファイルが出ない: `applies` / `lang`（`octavo writing --for DOC --all` で除いたものが見える）。ある節が読まれない: 見出しがどの節にも当たらないか、節の名前の打ち間違い（`octavo check`）。
+- 「writing_off に当たる項目がない」: 項目の見出しが変わり、slug が変わった。
+- 「印の前に空行が要る」: 印の上に空行を入れる。
+
+### 9.7 AI に決まった仕事を頼む（octavo ai）
+
+```bash
+octavo ai                                          # 仕事の一覧: proofread、revise、summarize、ocr と自分で足したもの
+octavo ai check                                    # AI が答えるか、この機械にあるか
+octavo ai run proofread docs/my-paper/my-paper.md --section sec-intro
+octavo ai run summarize refs/report.pdf            # refs/report.summary.md
+octavo ai run ocr refs/private/scan.png            # refs/private/scan.md
+octavo ai run proofread notes/draft.md --lines 10-40 --out notes/ai/check.md
+```
+
+- AI は、OpenAI 互換のチャットの口（`<ai_url>/chat/completions`）を持つサーバーなら何でもよい。この機械の Ollama・LM Studio・llama.cpp の server・vLLM でも、クラウドの API でもよい。Octavo はモデルを入れも選びもしない。設定は次のとおり。
+  - `ai_url`（例: `http://localhost:11434/v1`）
+  - `ai_model`
+  - `ai_timeout`（秒。既定 600）
+  - `ai_allow`（この機械と見なすほかのアドレス。研究室の GPU 機など）
+  - `ai_private`（既定 `['refs/private/']`）
+
+  `OCTAVO_AI_URL` と `OCTAVO_AI_MODEL` を設定すると、その機械では最初の2つより優先される。どちらにも無ければ、Priorwork・Refolio と共通の設定ファイルの `AI_URL`・`AI_MODEL`・`AI_TIMEOUT`・`AI_ALLOW` を使う（[9.9](#99-priorworkrefolio-と共通の設定ファイル)）。この機械と見なすアドレスは1か所から取り、足し合わせない。サーバーが鍵を求める場合、鍵は `OCTAVO_AI_KEY` からだけ読み、どのファイルからも読まない。それぞれの設定がどこから来たかは `octavo ai check` が示す。
+- **`ai_private` にあるものは、この機械（`localhost`、ループバックのアドレス、`ai_allow`）にしか送らない。** ほかへ送ろうとすると、`octavo ai run` は断る。ここへは直接つなぎ、ほかのアドレスへは `https_proxy` / `http_proxy` のプロキシがあればそれを通る（`no_proxy` に書いたものは除く）。
+- 仕事はファイル `templates/ai/<名前>.md` で、ほかのひな型と同じに上書きも追加もできる（`octavo template copy ai/proofread.md` で写して名前を変える）。冒頭に書くものは次のとおり。
+  - `title`
+  - `input`: `text`、`pdf`（`pdftotext` で取り出した文字）、`image`、`pdf-pages`（`pdftoppm` でページごとに画像にして送り、`=== page N ===` でつなぐ）
+  - `output`: 答えを書く先。`{dir}` は送ったファイルのフォルダー、`{name}` は拡張子を除いた名前（節を指定すれば `.<節>` が付く）、`{task}` は仕事の名前
+
+  本文が AI への指示になる。
+- 答えはそのファイルに書く。1行目の `<!-- octavo ai: … -->` に、何をどのモデルに送ったかを記録する。原稿・付録と、その1行のないファイルには上書きしない（`--force` を付けない限り）。原稿は書き換えない。答えから何を取り入れるかは自分で決める。
+- オプション:
+  - `--section 鍵`: 原稿の1つの節（ラベル）を送る
+  - `--lines A-B`: その行だけを送る
+  - `--dry-run`: 何を送るかを示すだけ
+  - `--json`: `{ok, error, output}` で答える
+
+  VS Code では、エディターとエクスプローラーの右クリックの「**AI に頼む**」で、そのファイル（選んだ行があればその行）に仕事をさせ、答えを横に開く。
+- 仕事の冒頭に `writing: rules` と書くと、原稿を送るときに、その範囲の文章のルールを添える（`octavo revise --print` と同じもの。回には分けない）。`writing: revise` なら回ごとに1回ずつ頼み、答えを `=== pass … ===` でつなぐ。同梱の `proofread` は前者、`revise` は後者。`suggest-rules` は `octavo writing --harvest` の出力を読む。
+- **スキャンした PDF と Refolio。** `refolio`（Refolio 0.1.6 以降。`pip install refolio`）が PATH にあれば、文字層の無い PDF を文字にするのはそれに任せる（`refolio text`）。ページごとに、PDF 自身の文字、無ければ NDLOCR-Lite、それも無ければ AI で読む。Octavo は自分が選んだ AI を渡し（`--ai-url`・`--ai-model`・`--ai-allow`）、渡すのはこの機械の AI だけ。AI がほかにあるとき、`ai_private` のファイルは NDLOCR-Lite だけで読み、どこにも送らない。使うのは、冒頭に `refolio: text` と書いた仕事（同梱の `ocr`）に PDF を渡したときと、`pdf` を取る仕事（`summarize` など）に文字の無い PDF を渡したとき（送る前に文字にする）。Refolio が無ければ、`ocr` は今までどおりページを AI に送り、文字の無い PDF は断る。
+
+### 9.8 推敲（octavo revise）
+
+```bash
+octavo revise my-paper                             # 読み直す所（* は前の回から新しく出たもの）
+octavo revise my-paper --section results --print   # AI に渡すもの（回ごと）
+octavo revise my-paper --lines 60-120 --print --pass 2
+octavo revise my-paper --fine 3fa9c1               # 直さなくてよい所
+octavo revise my-paper --verdict field/style#hedges 84 fixed --note "doubled hedge"
+octavo revise my-paper --json
+```
+
+- 読み直す所を1つの一覧にする。ほかのコマンドが見つけるものに、ここで数えるものをいくつか足す。判断はせず、本文も書き換えない。
+  - ルールの `Flag`（`Scope` が first-sentence / last-sentence なら、各段落の最初・最後の文だけ）と `Count`
+  - 語が本文にある `Stage: lookup` の項目
+  - `octavo/long-sentence`: `revise_sentence_words`（既定 40）語より長い文。日本語は `revise_sentence_chars`（既定 100）文字。0 なら知らせない。原稿ごとにも書ける
+  - `octavo/repeated-ending`: 同じ文末（日本語）の文が3つ続く
+  - `octavo/repeated-opening`: 段落の中の3つの文、または1つの見出しの下の3つの段落が、同じ語（日本語なら「また、」のような頭）で始まる
+  - `octavo/abbreviation`: 定義（`Full name (ABC)`、`ABC（…）`）より前に使った略語。どこかで定義している略語だけ
+  - `octavo/term-variant`: `notes/writing/terms.csv` の `variants` の列にある表記。ほかの列は `en` / `ja` で、使う語は原稿の言語の列
+  - 段落の計画とのずれ（原稿に印があるとき）、著者への問い、本文に打ち込んだ数値、文の途中の改行
+  - 言語違いの版なら、主の原稿より遅れている節
+- `--section S`、`--lines A-B`、`--file F` は一覧を絞る（記録を欠かさないよう、読むのは原稿全体）。`--all` は「これでよい」とした指摘も出す。
+- **回を記録する。** 記録は `docs/<名前>/revise.json` に、段落の指紋と指摘を残す（`--json` なしの実行と `--print` のたび。`--no-record` なら残さない）。
+- `--print` の各回の頭には、原稿の冒頭に書いた題と要旨が付く（`--section` で序論・要旨のほかの節を選んだときは付かない）。
+- `octavo check` は、ルールとまだ一度も照らしていない原稿と、最後に記録した回のあとに変えた原稿を1行で知らせる（注意の数に入れず、`--strict` でも止めない）。
+  - 記録した最後の回に無かった指摘は新しい（`*`）。
+  - 段落を直して消えた指摘は「直した」と数える。
+  - `--fine キー`（頭だけでよい）は、その文が変わるまで指摘を出さない。
+  - `--verdict ルール 行 fixed|fine [--note 文]` は、AI が挙げた指摘への著者の判断を記録する。
+  - これらを `octavo writing --stats` が合計する。
+- `--print` は AI に要るものを回ごとに出す（`--pass N` でその回だけ）。
+  - 当てるルールは1回に8つまでで、`Scope` で束ねる（文と段落・節・原稿全体）。それぞれに id を付ける（書くときのルール、推敲のルール、語が出てくる lookup）。
+  - 本文は、本文が違った前の回から変わった段落を、行番号付きで出す（`--all` なら全部）。節の回はそういう段落を含む節、原稿全体の回は見出しと、各段落の種類・主張・最初の文。
+  - 最初の回には Octavo が見つけた所を、どの回にも「これでよい」とした指摘を添える。
+- `--json`: `doc`、`base`、`paragraphs`、`changed`、`fine`、`warnings` と `findings`。
+  - `findings` の欄は `key`、`check`、`rule`、`title`、`file`、`line`、`para`、`match`、`text`、`note`、`section`、`state`。
+  - `check` は `rule`、`count`、`lookup`、`octavo`、`outline`、`ask`、`lint`、`translation` のどれか。
+  - `state` は `new`、`seen`、`fine` のどれか。
+
+  `--print` と一緒なら、`doc` と `passes`（`title`、`scope`、`rules`、`text`）。
+
+---
+
+
+### 9.9 Priorwork・Refolio と共通の設定ファイル
+
+機械に1つ、Octavo・Priorwork・Refolio が読むファイル。どの OS でも `~/.config/refolio/env`（Windows も同じ。Linux で `$XDG_CONFIG_HOME` があれば `$XDG_CONFIG_HOME/refolio/env`。`REFOLIO_CONFIG` で別のファイルを指せる）。1行に `KEY=value`、`#` で始まる行はコメント、値は引用符で囲んでもよい。展開はしない。知らないキーは無視する。
+
+```bash
+# ~/.config/refolio/env
+AI_URL=http://localhost:11434/v1
+AI_MODEL=gemma3:12b
+ZOTERO_API_KEY=...
+ZOTERO_USER_ID=1234567
+```
+
+- Octavo が読むのは `AI_URL`・`AI_MODEL`・`AI_TIMEOUT`・`AI_ALLOW`（`OCTAVO_AI_*` と `octavo.toml` の後）と、`ZOTERO_API_KEY`・`ZOTERO_USER_ID`（同じ名前の環境変数の後。前の版が書いた `~/.config/octavo/zotero.env` より先。そちらも読み続ける）。AI の鍵はここから読まない。
+- `octavo bib login` は Zotero の2行だけを書き、ほかの行とコメントはそのまま残す。新しく作るファイルは本人だけが読める（権限 600）。ほかの人も読めるファイルには警告を出す。
+- `octavo doctor` は、ファイルがあるかと、Zotero の設定がどこから来るかを示す（値は出さない）。
+

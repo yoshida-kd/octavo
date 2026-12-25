@@ -1,0 +1,410 @@
+[
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    0,
+    "\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  requirements.txt lists nothing yet: add a package there, then run this again\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  If renv::status() says \"out-of-sync\" only for packages the code does not use (MASS or boot, which come with R, or ones you stopped using), that is harmless: nothing is missing.\n\nThe analysis environment is ready. Commit requirements.txt and renv.lock.\n",
+    ""
+   ],
+   [
+    [
+     "env"
+    ],
+    0,
+    "\n== Python (.venv)\n  .venv is already there\n  requirements.txt lists nothing yet: add a package there, then run this again\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  If renv::status() says \"out-of-sync\" only for packages the code does not use (MASS or boot, which come with R, or ones you stopped using), that is harmless: nothing is missing.\n\nThe analysis environment is ready. Commit requirements.txt and renv.lock.\n",
+    ""
+   ]
+  ],
+  {
+   "long": "ff0e279f60d51242f50e.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# none\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    0,
+    "\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  $ uv pip install -r requirements.txt\nuv at work\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  If renv::status() says \"out-of-sync\" only for packages the code does not use (MASS or boot, which come with R, or ones you stopped using), that is harmless: nothing is missing.\n\nThe analysis environment is ready. Commit requirements.txt and renv.lock.\n",
+    ""
+   ]
+  ],
+  {
+   "long": "80153dc284abd080c8a8.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# a comment\n\npandas==2.3.1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    0,
+    "\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  $ uv pip install -r requirements.txt\nuv at work\n\nThe analysis environment is ready. Commit requirements.txt.\n",
+    ""
+   ]
+  ],
+  "uv venv <root>/.venv\ncwd <root>\nuv pip install -r <root>/requirements.txt\ncwd <root>\nVIRTUAL_ENV=<root>/.venv\n",
+  {
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# a comment\n\npandas==2.3.1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    0,
+    "\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  $ uv pip install -r requirements.txt\nuv at work\n\n== R (renv)\n  R is not installed, so this was skipped. octavo setup installs it\n\nThe analysis environment is ready. Commit requirements.txt and renv.lock.\n",
+    ""
+   ]
+  ],
+  "uv venv <root>/.venv\ncwd <root>\nuv pip install -r <root>/requirements.txt\ncwd <root>\nVIRTUAL_ENV=<root>/.venv\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# a comment\n\npandas==2.3.1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    0,
+    "\n== Python (.venv)\n  uv is not installed, so this was skipped. octavo setup installs it\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  If renv::status() says \"out-of-sync\" only for packages the code does not use (MASS or boot, which come with R, or ones you stopped using), that is harmless: nothing is missing.\n\nThe analysis environment is ready. Commit requirements.txt and renv.lock.\n",
+    ""
+   ]
+  ],
+  {
+   "long": "0ce7f6a492562bfcb9ac.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# a comment\n\npandas==2.3.1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    1,
+    "\n== Python (.venv)\n  uv is not installed, so this was skipped. octavo setup installs it\n\n== R (renv)\n  R is not installed, so this was skipped. octavo setup installs it\n\nNeither uv nor R is installed. Run octavo setup first.\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# a comment\n\npandas==2.3.1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    1,
+    "\n== Python (.venv)\n  uv is not installed, so this was skipped. octavo setup installs it\n\nuv is not installed. Run octavo setup first.\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    1,
+    "\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  If renv::status() says \"out-of-sync\" only for packages the code does not use (MASS or boot, which come with R, or ones you stopped using), that is harmless: nothing is missing.\n\nSomething failed (see above). Fix it and run octavo env again.\n",
+    ""
+   ]
+  ],
+  {
+   "long": "f97cce8925142425a649.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    1,
+    "\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  requirements.txt lists nothing yet: add a package there, then run this again\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n\nSomething failed (see above). Fix it and run octavo env again.\n",
+    ""
+   ]
+  ],
+  {
+   "long": "f97cce8925142425a649.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    0,
+    "There is no analysis in this project, so there is nothing to set up. Add one with: octavo new analysis <name>\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    0,
+    "\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  requirements.txt にはまだ何も書いていない。パッケージを書いたら、もう一度これを実行する\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  renv::status() が「out-of-sync」と言っても、それがコードで使っていないパッケージ（R に付いてくる MASS や boot、使わなくなったもの）だけなら無害。足りないものはない。\n\n分析の環境ができた。requirements.txt と renv.lock を commit する\n",
+    ""
+   ],
+   [
+    [
+     "env"
+    ],
+    0,
+    "\n== Python (.venv)\n  .venv はもうある\n  requirements.txt にはまだ何も書いていない。パッケージを書いたら、もう一度これを実行する\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  renv::status() が「out-of-sync」と言っても、それがコードで使っていないパッケージ（R に付いてくる MASS や boot、使わなくなったもの）だけなら無害。足りないものはない。\n\n分析の環境ができた。requirements.txt と renv.lock を commit する\n",
+    ""
+   ]
+  ],
+  {
+   "long": "ff0e279f60d51242f50e.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# none\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    0,
+    "\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  $ uv pip install -r requirements.txt\nuv at work\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  renv::status() が「out-of-sync」と言っても、それがコードで使っていないパッケージ（R に付いてくる MASS や boot、使わなくなったもの）だけなら無害。足りないものはない。\n\n分析の環境ができた。requirements.txt と renv.lock を commit する\n",
+    ""
+   ]
+  ],
+  {
+   "long": "80153dc284abd080c8a8.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# a comment\n\npandas==2.3.1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    0,
+    "\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  $ uv pip install -r requirements.txt\nuv at work\n\n分析の環境が整った。requirements.txt をコミットしておく。\n",
+    ""
+   ]
+  ],
+  "uv venv <root>/.venv\ncwd <root>\nuv pip install -r <root>/requirements.txt\ncwd <root>\nVIRTUAL_ENV=<root>/.venv\n",
+  {
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# a comment\n\npandas==2.3.1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    0,
+    "\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  $ uv pip install -r requirements.txt\nuv at work\n\n== R (renv)\n  R がないので飛ばした。octavo setup が入れる\n\n分析の環境ができた。requirements.txt と renv.lock を commit する\n",
+    ""
+   ]
+  ],
+  "uv venv <root>/.venv\ncwd <root>\nuv pip install -r <root>/requirements.txt\ncwd <root>\nVIRTUAL_ENV=<root>/.venv\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# a comment\n\npandas==2.3.1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    0,
+    "\n== Python (.venv)\n  uv がないので飛ばした。octavo setup が入れる\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  renv::status() が「out-of-sync」と言っても、それがコードで使っていないパッケージ（R に付いてくる MASS や boot、使わなくなったもの）だけなら無害。足りないものはない。\n\n分析の環境ができた。requirements.txt と renv.lock を commit する\n",
+    ""
+   ]
+  ],
+  {
+   "long": "0ce7f6a492562bfcb9ac.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# a comment\n\npandas==2.3.1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    1,
+    "\n== Python (.venv)\n  uv がないので飛ばした。octavo setup が入れる\n\n== R (renv)\n  R がないので飛ばした。octavo setup が入れる\n\nuv も R もない。先に octavo setup を\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# a comment\n\npandas==2.3.1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    1,
+    "\n== Python (.venv)\n  uv がないので飛ばした。octavo setup が入れる\n\nuv がない。先に octavo setup を\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    1,
+    "\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  renv::status() が「out-of-sync」と言っても、それがコードで使っていないパッケージ（R に付いてくる MASS や boot、使わなくなったもの）だけなら無害。足りないものはない。\n\nうまくいかなかったものがある（上を見る）。直してから octavo env をもう一度\n",
+    ""
+   ]
+  ],
+  {
+   "long": "f97cce8925142425a649.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    1,
+    "\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  requirements.txt にはまだ何も書いていない。パッケージを書いたら、もう一度これを実行する\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n\nうまくいかなかったものがある（上を見る）。直してから octavo env をもう一度\n",
+    ""
+   ]
+  ],
+  {
+   "long": "f97cce8925142425a649.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "env"
+    ],
+    0,
+    "このプロジェクトには分析がないので、用意するものはない。足すなら: octavo new analysis <name>\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

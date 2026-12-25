@@ -1,0 +1,78 @@
+---
+title: t
+---
+
+Value `r ov_pval(p)` here.
+
+```{r}
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+i <- ov_input(n)
+ov_table("text", "t3")
+  ov_value("in", 1)
+cat("a:", format(1), "\n")
+# first
+# the second
+cat("b:", format(g(format_p(2))), "\n")
+w <- ov_dir(kind)
+```
+
+Next
+
+```{python}
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "figures").mkdir(parents=True, exist_ok=True)
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+ov_figure(fig, "half", width=3)
+# n
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s2.csv", index=False)
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{python}
+c = ov_palette(["blue", "red"])
+
+fig, ax = plt.subplots()
+setup_fonts()
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{r}
+#| echo: false
+i <- file.path("..", "inputs", "prep")
+ov_figure(p, "x", formats = fmts)
+z <- oecd_gov_x + .ov_x + my.ov_value
+```
+
+```{r}
+no end
+
+```{python}
+#| echo: false
+c = ov_scale_fill_cud()
+```

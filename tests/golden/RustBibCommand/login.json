@@ -1,0 +1,752 @@
+[
+ [
+  [
+   [
+    [
+     "bib",
+     "login"
+    ],
+    2,
+    "",
+    "usage: octavo bib login --user-id ID (and the API key on stdin)\n"
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id",
+     "42"
+    ],
+    2,
+    "",
+    "usage: octavo bib login --user-id ID (and the API key on stdin)\n"
+   ],
+   [
+    [
+     "bib",
+     "login"
+    ],
+    2,
+    "",
+    "usage: octavo bib login --user-id ID (and the API key on stdin)\n"
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id",
+     " 42 "
+    ],
+    0,
+    "saved the Zotero web API key to <top>/home/env (6 collections found)\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "web"
+    ],
+    0,
+    "  Empty\n  Paper\n    Appendix\n    theory / 理論\n  Survey\n    Appendix\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id",
+     "43",
+     "--api-key",
+     "secret-key-never-shown"
+    ],
+    1,
+    "",
+    "the Zotero web API refused (HTTP Error 403: Forbidden). Check the API key and the user ID (octavo bib login)\n"
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id=42"
+    ],
+    0,
+    "saved the Zotero web API key to <top>/home/env (6 collections found)\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id=42"
+    ],
+    0,
+    "saved the Zotero web API key to <top>/home/env (6 collections found)\n",
+    "<top>/home/env can be read by other users; it should be mode 600 (chmod 600 <top>/home/env)\n"
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source=web"
+    ],
+    0,
+    "  Empty\n  Paper\n    Appendix\n    theory / 理論\n  Survey\n    Appendix\n",
+    "<top>/home/env can be read by other users; it should be mode 600 (chmod 600 <top>/home/env)\n"
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id=42"
+    ],
+    1,
+    "",
+    "<top>/home/env can be read by other users; it should be mode 600 (chmod 600 <top>/home/env)\nthe Zotero web API failed (HTTP Error 500: Internal Server Error)\n"
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id",
+     "7"
+    ],
+    1,
+    "",
+    "<top>/home/env can be read by other users; it should be mode 600 (chmod 600 <top>/home/env)\nthe Zotero web API failed (HTTP Error 500: Internal Server Error)\n"
+   ],
+   [
+    [
+     "priorwork",
+     "--json"
+    ],
+    0,
+    "{\"inbox\": \"<top>/project/literature/priorwork\", \"surveys\": [], \"connection\": {\"main\": [], \"linked\": [], \"zotero_key\": true, \"inbox_exists\": false}}\n",
+    "<top>/home/env can be read by other users; it should be mode 600 (chmod 600 <top>/home/env)\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/43/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/7/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": false,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/7/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": false,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/7/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": false,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/7/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": false,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "home/env": [
+    "0o644",
+    "# mine\nAI_URL=http://x\nZOTERO_API_KEY=wrong\n#ZOTERO_USER_ID=1\nlast=1\nZOTERO_USER_ID=7\n"
+   ],
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "login"
+    ],
+    2,
+    "",
+    "使い方: octavo bib login --user-id ID（API キーは標準入力で）\n"
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id",
+     "42"
+    ],
+    2,
+    "",
+    "使い方: octavo bib login --user-id ID（API キーは標準入力で）\n"
+   ],
+   [
+    [
+     "bib",
+     "login"
+    ],
+    2,
+    "",
+    "使い方: octavo bib login --user-id ID（API キーは標準入力で）\n"
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id",
+     " 42 "
+    ],
+    0,
+    "Zotero のウェブ API のキーを <top>/home/env に保存しました（コレクション 6 個）\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "web"
+    ],
+    0,
+    "  Empty\n  Paper\n    Appendix\n    theory / 理論\n  Survey\n    Appendix\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id",
+     "43",
+     "--api-key",
+     "secret-key-never-shown"
+    ],
+    1,
+    "",
+    "Zotero のウェブ API に断られました（HTTP Error 403: Forbidden）。API キーとユーザー ID を確かめてください（octavo bib login）\n"
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id=42"
+    ],
+    0,
+    "Zotero のウェブ API のキーを <top>/home/env に保存しました（コレクション 6 個）\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id=42"
+    ],
+    0,
+    "Zotero のウェブ API のキーを <top>/home/env に保存しました（コレクション 6 個）\n",
+    "<top>/home/env はほかの利用者にも読める。権限は 600 にする（chmod 600 <top>/home/env）\n"
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source=web"
+    ],
+    0,
+    "  Empty\n  Paper\n    Appendix\n    theory / 理論\n  Survey\n    Appendix\n",
+    "<top>/home/env はほかの利用者にも読める。権限は 600 にする（chmod 600 <top>/home/env）\n"
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id=42"
+    ],
+    1,
+    "",
+    "<top>/home/env はほかの利用者にも読める。権限は 600 にする（chmod 600 <top>/home/env）\nZotero のウェブ API が失敗しました（HTTP Error 500: Internal Server Error）\n"
+   ],
+   [
+    [
+     "bib",
+     "login",
+     "--user-id",
+     "7"
+    ],
+    1,
+    "",
+    "<top>/home/env はほかの利用者にも読める。権限は 600 にする（chmod 600 <top>/home/env）\nZotero のウェブ API が失敗しました（HTTP Error 500: Internal Server Error）\n"
+   ],
+   [
+    [
+     "priorwork",
+     "--json"
+    ],
+    0,
+    "{\"inbox\": \"<top>/project/literature/priorwork\", \"surveys\": [], \"connection\": {\"main\": [], \"linked\": [], \"zotero_key\": true, \"inbox_exists\": false}}\n",
+    "<top>/home/env はほかの利用者にも読める。権限は 600 にする（chmod 600 <top>/home/env）\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/43/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/7/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": false,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/7/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": false,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/7/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": false,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/7/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": false,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "home/env": [
+    "0o644",
+    "# mine\nAI_URL=http://x\nZOTERO_API_KEY=wrong\n#ZOTERO_USER_ID=1\nlast=1\nZOTERO_USER_ID=7\n"
+   ],
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    0,
+    "  Empty\n  Paper\n    Appendix\n    theory / 理論\n  Survey\n    Appendix\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    0,
+    "  Empty\n  Paper\n    Appendix\n    theory / 理論\n  Survey\n    Appendix\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "home/.config/octavo/zotero.env": [
+    "0o664",
+    "ZOTERO_API_KEY='secret-key-never-shown'\nZOTERO_USER_ID=42\n"
+   ],
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "login",
+     "--user-id=42"
+    ],
+    0,
+    "saved the Zotero web API key to <top>/home/env (6 collections found)\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "home/env": [
+    "0o600",
+    "ZOTERO_API_KEY=secret-key-never-shown\nZOTERO_USER_ID=42\n"
+   ],
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

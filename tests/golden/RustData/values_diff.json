@@ -1,0 +1,302 @@
+[
+ [
+  [
+   [
+    [
+     "values",
+     "--diff"
+    ],
+    0,
+    "nothing to compare with. Run octavo analysis run once and the values from just before are kept as the reference\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  running analysis/b.qmd…\n  [analysis] ran analysis/b.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "values",
+     "--diff"
+    ],
+    0,
+    "compared with 2026-01-02T03:04:05\n\n\nadded 2:\n  b_n\n  b_x\n\n  check that the words around them (\"slightly\", \"about\" and the like) still hold\n",
+    ""
+   ],
+   [
+    [
+     "values",
+     "--diff"
+    ],
+    0,
+    "compared with 2026-01-02T03:04:05\n\n2 values changed:\n  a_n                               1,523  ->  1,600\n  fmt                                 0.5  ->  0.6\n\nadded 3:\n  b_n\n  b_x\n  新しい\n\ngone 1:\n  gone\n\n  check that the words around them (\"slightly\", \"about\" and the like) still hold\n",
+    ""
+   ],
+   [
+    [
+     "values",
+     "--diff",
+     "v1"
+    ],
+    0,
+    "compared with git v1\n\n2 values changed:\n  a_n                               1,523  ->  1,600\n  fmt                                 0.5  ->  0.6\n\nadded 1:\n  新しい\n\ngone 1:\n  gone\n\n  check that the words around them (\"slightly\", \"about\" and the like) still hold\n",
+    ""
+   ],
+   [
+    [
+     "values",
+     "--diff=v1",
+     "--unused",
+     "--json"
+    ],
+    0,
+    "compared with git v1\n\n2 values changed:\n  a_n                               1,523  ->  1,600\n  fmt                                 0.5  ->  0.6\n\nadded 1:\n  新しい\n\ngone 1:\n  gone\n\n  check that the words around them (\"slightly\", \"about\" and the like) still hold\n",
+    ""
+   ],
+   [
+    [
+     "values",
+     "--diff",
+     "v9"
+    ],
+    1,
+    "",
+    "cannot compare with git: fatal: Not a valid object name v9\n  to mark a version, tag it: git tag v1-submitted\n"
+   ],
+   [
+    [
+     "values",
+     "--diff",
+     "HEAD"
+    ],
+    0,
+    "compared with git HEAD\n\nnone of the numbers the text prints have changed\n",
+    ""
+   ],
+   [
+    [
+     "values"
+    ],
+    0,
+    "7 values in <root>/assets/values (2 files)\n\n  a_n                               1,523   a.json -> paper\n  b_n                                   1   b.json -> —\n  b_x                               1.500   b.json -> —\n  fmt                                 0.5   a.json -> —\n  gone                                  1   a.json -> —\n  same                               text   a.json -> —\n  x                                 0.342   a.json -> —\n\nvalue files with no matching .qmd:\n  a.json\n  -> if you deleted or renamed the .qmd, delete this too (stale numbers keep reaching the text). If you wrote it by hand, leave it\n\nevery {{…}} in the text resolves\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   ".git": "gitdir: ../gitdir\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/b.qmd\": {\n  \"newest\": T,\n  \"hash\": \"6f5e702fe6e92da80496f79561f5ac169140e728d45081c4de72787c53283d93\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/.values-prev.json": "{\n \"_taken\": T,\n \"values\": {\n  \"a_n\": {\n   \"raw\": 1523,\n   \"text\": \"1,523\",\n   \"source\": \"a.json\"\n  },\n  \"x\": {\n   \"raw\": 0.3419,\n   \"text\": \"0.342\",\n   \"source\": \"a.json\"\n  },\n  \"same\": {\n   \"raw\": \"text\",\n   \"text\": \"text\",\n   \"source\": \"a.json\"\n  },\n  \"fmt\": {\n   \"raw\": 0.5,\n   \"text\": \"0.5\",\n   \"source\": \"a.json\"\n  },\n  \"gone\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"a.json\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1523, \"x\": 0.3419, \"same\": \"text\", \"fmt\": {\"value\": 0.5, \"fmt\": \".1f\"}, \"_session\": {\"r\": 1}, \"gone\": 1}",
+   "assets/values/b.json": "{\"b_n\": 1, \"b_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "values",
+     "--diff",
+     "HEAD"
+    ],
+    1,
+    "",
+    "cannot compare with git: fatal: not a git repository (or any of the parent directories): .git\n  to mark a version, tag it: git tag v1-submitted\n"
+   ]
+  ],
+  "",
+  {
+   "assets/values/a.json": "{\"n\": 1}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "values",
+     "--diff",
+     "HEAD"
+    ],
+    1,
+    "",
+    "cannot compare with git: cannot run git: [Errno 2] No such file or directory: 'git'\n  to mark a version, tag it: git tag v1-submitted\n"
+   ]
+  ],
+  "",
+  {
+   "assets/values/a.json": "{\"n\": 1}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "values",
+     "--diff"
+    ],
+    0,
+    "比べる相手がない。octavo analysis run を1度実行すると、その直前の値が控えとして残る\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  実行中: analysis/b.qmd…\n  [分析] 実行した: analysis/b.qmd(T s)\n",
+    ""
+   ],
+   [
+    [
+     "values",
+     "--diff"
+    ],
+    0,
+    "2026-01-02T03:04:05 の時点との比較\n\n\n追加された値 2 件:\n  b_n\n  b_x\n\n  本文の言い回し（「わずかに」「約」など）も合っているか確かめること\n",
+    ""
+   ],
+   [
+    [
+     "values",
+     "--diff"
+    ],
+    0,
+    "2026-01-02T03:04:05 の時点との比較\n\n変わった値 2 件:\n  a_n                               1,523  ->  1,600\n  fmt                                 0.5  ->  0.6\n\n追加された値 3 件:\n  b_n\n  b_x\n  新しい\n\n存在しない 1 件:\n  gone\n\n  本文の言い回し（「わずかに」「約」など）も合っているか確かめること\n",
+    ""
+   ],
+   [
+    [
+     "values",
+     "--diff",
+     "v1"
+    ],
+    0,
+    "git v1 の時点との比較\n\n変わった値 2 件:\n  a_n                               1,523  ->  1,600\n  fmt                                 0.5  ->  0.6\n\n追加された値 1 件:\n  新しい\n\n存在しない 1 件:\n  gone\n\n  本文の言い回し（「わずかに」「約」など）も合っているか確かめること\n",
+    ""
+   ],
+   [
+    [
+     "values",
+     "--diff=v1",
+     "--unused",
+     "--json"
+    ],
+    0,
+    "git v1 の時点との比較\n\n変わった値 2 件:\n  a_n                               1,523  ->  1,600\n  fmt                                 0.5  ->  0.6\n\n追加された値 1 件:\n  新しい\n\n存在しない 1 件:\n  gone\n\n  本文の言い回し（「わずかに」「約」など）も合っているか確かめること\n",
+    ""
+   ],
+   [
+    [
+     "values",
+     "--diff",
+     "v9"
+    ],
+    1,
+    "",
+    "git と比べられない: fatal: Not a valid object name v9\n  版に目印を付けるには git tag を使う: git tag v1-submitted\n"
+   ],
+   [
+    [
+     "values",
+     "--diff",
+     "HEAD"
+    ],
+    0,
+    "git HEAD の時点との比較\n\n本文に出る数字は変わっていない\n",
+    ""
+   ],
+   [
+    [
+     "values"
+    ],
+    0,
+    "<root>/assets/values の値 7 個（2 ファイル）\n\n  a_n                               1,523   a.json -> paper\n  b_n                                   1   b.json -> —\n  b_x                               1.500   b.json -> —\n  fmt                                 0.5   a.json -> —\n  gone                                  1   a.json -> —\n  same                               text   a.json -> —\n  x                                 0.342   a.json -> —\n\n対応する .qmd がない値のファイル:\n  a.json\n  -> .qmd を消した／名前を変えたなら、このファイルも消す（古い数値が本文に入り続ける）。手で置いたものならそのままでよい\n\n本文の {{…}} はすべて解決できる\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   ".git": "gitdir: ../gitdir\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/b.qmd\": {\n  \"newest\": T,\n  \"hash\": \"6f5e702fe6e92da80496f79561f5ac169140e728d45081c4de72787c53283d93\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/.values-prev.json": "{\n \"_taken\": T,\n \"values\": {\n  \"a_n\": {\n   \"raw\": 1523,\n   \"text\": \"1,523\",\n   \"source\": \"a.json\"\n  },\n  \"x\": {\n   \"raw\": 0.3419,\n   \"text\": \"0.342\",\n   \"source\": \"a.json\"\n  },\n  \"same\": {\n   \"raw\": \"text\",\n   \"text\": \"text\",\n   \"source\": \"a.json\"\n  },\n  \"fmt\": {\n   \"raw\": 0.5,\n   \"text\": \"0.5\",\n   \"source\": \"a.json\"\n  },\n  \"gone\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"a.json\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1523, \"x\": 0.3419, \"same\": \"text\", \"fmt\": {\"value\": 0.5, \"fmt\": \".1f\"}, \"_session\": {\"r\": 1}, \"gone\": 1}",
+   "assets/values/b.json": "{\"b_n\": 1, \"b_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "values",
+     "--diff",
+     "HEAD"
+    ],
+    1,
+    "",
+    "git と比べられない: fatal: not a git repository (or any of the parent directories): .git\n  版に目印を付けるには git tag を使う: git tag v1-submitted\n"
+   ]
+  ],
+  "",
+  {
+   "assets/values/a.json": "{\"n\": 1}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "values",
+     "--diff",
+     "HEAD"
+    ],
+    1,
+    "",
+    "git と比べられない: git を呼べない: [Errno 2] No such file or directory: 'git'\n  版に目印を付けるには git tag を使う: git tag v1-submitted\n"
+   ]
+  ],
+  "",
+  {
+   "assets/values/a.json": "{\"n\": 1}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "values",
+     "--diff",
+     "HEAD"
+    ],
+    1,
+    "",
+    "cannot compare with git: values_dir is outside the repository, so it cannot be compared with git\n  to mark a version, tag it: git tag v1-submitted\n"
+   ]
+  ],
+  "",
+  {
+   ".git": "gitdir: ../gitdir\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nvalues_dir = \"<a folder>\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

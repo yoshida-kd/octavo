@@ -1,0 +1,65 @@
+---
+title: t
+---
+
+```{r}
+#| label: a
+source("octavo.R")
+dir.create(file.path("..", "assets", "tables"), recursive = TRUE, showWarnings = FALSE)
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+```
+
+```{r}
+pal <- c(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999", black = "#000000")["blue"], c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999"))
+ov_value("z", 1, fmt = f)
+v <- format_p(0.03)
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{python}
+os.getcwd()
+print("n:", format(len(d), ".2f"))
+root = os.environ.get("OCTAVO_ROOT")
+import os, sys
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{python}
+ov_figure(fig, "half", width=3)
+os.getcwd()
+sys.path.insert(0, os.path.join(root, "analysis") if root else ".")
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{r}
+w <- file.path("..", "assets", "figures")
+ov_figure(p, "trend", width = 5)
+ov_device("a.pdf", "pdf", 1, 1, 1)
+write.csv(d, file.path("..", "assets", "tables", "long.csv"), row.names = FALSE)
+ov_figure(p, paste0("fig", i))
+```
+
+```{r, echo=FALSE}
+cat("opt:", format(1), "\n")
+``` 
+
+```{r}
+w <- file.path("..", "assets", "figures")
+ov_values(1, b = 2)
+#| label: octavo
+ov_figure(p, "trend", width = 5)
+```

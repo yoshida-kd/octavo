@@ -1,0 +1,73 @@
+---
+title: t
+---
+
+```{r, echo=FALSE}
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+cat("opt:", format(1), "\n")
+``` 
+
+```{r}
+d |>
+  f() |>
+ov_table("t")
+i <- file.path("..", "inputs", "prep")
+ov_style()
+
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+v <- format_p(0.03)
+pal <- c(blue = "#0072B2", orange = "#E69F00", green = "#009E73")
+s <- R'[ov_x]'
+ov_figure(p, "trend", width = 5)
+```
+
+```{r, echo=FALSE}
+cat("opt:", format(1), "\n")
+``` 
+
+```{r}
+w <- file.path("..", "assets", "figures")
+v <- format_p(0.03)
+```
+
+<!-- open octavo
+
+```{python}
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+z = Path("..") / "inputs" / "prep" / "a" / "b.csv"
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s.csv", index=False)
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{python}
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s.csv", index=False)
+c = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73", "vermillion": "#D55E00", "skyblue": "#56B4E9", "purple": "#CC79A7", "yellow": "#F0E442", "grey": "#999999", "black": "#000000"}["blue"]
+import os, sys
+```
+
+<!-- open octavo
+
+```{python}
+#| echo: false
+fig, ax = plt.subplots()
+print("n:", format(len(d), ".2f"))
+import os, sys
+x = """
+ov_value("a", 1)
+"""
+```

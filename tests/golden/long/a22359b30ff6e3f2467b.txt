@@ -1,0 +1,645 @@
+{
+ "paper": {
+  "passes": [
+   {
+    "at": "<now>",
+    "findings": {
+     "0dfba131e4": {
+      "check": "rule",
+      "para": "cae8cb0b2bc3c72a",
+      "rule": "local/r#last"
+     },
+     "14be0839bf": {
+      "check": "rule",
+      "para": "27b06a62e8a80fbf",
+      "rule": "local/r#very"
+     },
+     "1f7e9be36b": {
+      "check": "rule",
+      "para": "734452a0189b58d7",
+      "rule": "local/r#very"
+     },
+     "22f40e940f": {
+      "check": "outline",
+      "para": "09d1c10c82e6d0a6",
+      "rule": "outline/no-kind"
+     },
+     "24d5a89d63": {
+      "check": "outline",
+      "para": "2d06a0519502517a",
+      "rule": "outline/no-text"
+     },
+     "29576aa972": {
+      "check": "octavo",
+      "para": "e0bf7b6644c0ce85",
+      "rule": "octavo/repeated-opening"
+     },
+     "2a3968c264": {
+      "check": "rule",
+      "para": "27b06a62e8a80fbf",
+      "rule": "local/r#first"
+     },
+     "2a4aa10b12": {
+      "check": "octavo",
+      "para": "27b06a62e8a80fbf",
+      "rule": "octavo/term-variant"
+     },
+     "2b6e7cf499": {
+      "check": "outline",
+      "para": "e0bf7b6644c0ce85",
+      "rule": "outline/no-kind"
+     },
+     "31a7be44d5": {
+      "check": "rule",
+      "para": "4d68ca22d527c0bd",
+      "rule": "local/r#very"
+     },
+     "3313de3b8c": {
+      "check": "count",
+      "para": "d9cf728e6e11815f",
+      "rule": "local/r#words"
+     },
+     "37db15c67d": {
+      "check": "outline",
+      "para": "cae8cb0b2bc3c72a",
+      "rule": "outline/no-kind"
+     },
+     "3a849ce838": {
+      "check": "outline",
+      "para": "4d68ca22d527c0bd",
+      "rule": "outline/no-kind"
+     },
+     "3fb8ad1cb7": {
+      "check": "octavo",
+      "para": "495eeab4ab2f4f73",
+      "rule": "octavo/repeated-ending"
+     },
+     "42849796b2": {
+      "check": "outline",
+      "para": "27b06a62e8a80fbf",
+      "rule": "outline/no-kind"
+     },
+     "45dbbf7a3b": {
+      "check": "ask",
+      "para": "f7d67e99c447e5f1",
+      "rule": "ask"
+     },
+     "466506472a": {
+      "check": "rule",
+      "para": "e0bf7b6644c0ce85",
+      "rule": "local/r#last"
+     },
+     "5f4551c293": {
+      "check": "outline",
+      "para": "88361bb256aaaa58",
+      "rule": "outline/no-kind"
+     },
+     "665b87e99d": {
+      "check": "octavo",
+      "para": "495eeab4ab2f4f73",
+      "rule": "octavo/repeated-ending"
+     },
+     "69f7259941": {
+      "check": "lint",
+      "para": "d9cf728e6e11815f",
+      "rule": "lint/percent"
+     },
+     "6eae47ea23": {
+      "check": "rule",
+      "para": "3604b4a9176f9ad3",
+      "rule": "local/r#last"
+     },
+     "72e305cc67": {
+      "check": "rule",
+      "para": "9cc3e24fe9d0a9d8",
+      "rule": "local/r#last"
+     },
+     "7ae53c86ea": {
+      "check": "rule",
+      "para": "60c03855385ab535",
+      "rule": "local/r#first"
+     },
+     "7dee169f6c": {
+      "check": "count",
+      "para": "27b06a62e8a80fbf",
+      "rule": "local/r#words"
+     },
+     "895efb38d6": {
+      "check": "rule",
+      "para": "d99db45e976e6ae3",
+      "rule": "local/r#very"
+     },
+     "8f3d6ad696": {
+      "check": "count",
+      "para": "27b06a62e8a80fbf",
+      "rule": "local/r#words"
+     },
+     "91b96ea70e": {
+      "check": "rule",
+      "para": "495eeab4ab2f4f73",
+      "rule": "local/r#last"
+     },
+     "9fe4f80f9a": {
+      "check": "outline",
+      "para": "2d06a0519502517a",
+      "rule": "outline/unknown-kind"
+     },
+     "a1935124d5": {
+      "check": "rule",
+      "para": "60c03855385ab535",
+      "rule": "local/r#last"
+     },
+     "a91973cbc9": {
+      "check": "outline",
+      "para": "60c03855385ab535",
+      "rule": "outline/no-kind"
+     },
+     "aa008a14da": {
+      "check": "rule",
+      "para": "d99db45e976e6ae3",
+      "rule": "local/r#last"
+     },
+     "b37b1ad168": {
+      "check": "octavo",
+      "para": "88361bb256aaaa58",
+      "rule": "octavo/term-variant"
+     },
+     "b5f5cde1e2": {
+      "check": "rule",
+      "para": "09d1c10c82e6d0a6",
+      "rule": "local/r#last"
+     },
+     "bbbff6d5c8": {
+      "check": "octavo",
+      "para": "60c03855385ab535",
+      "rule": "octavo/long-sentence"
+     },
+     "c0593a7cf2": {
+      "check": "rule",
+      "para": "d9cf728e6e11815f",
+      "rule": "local/r#last"
+     },
+     "de7c7bd01a": {
+      "check": "outline",
+      "para": "495eeab4ab2f4f73",
+      "rule": "outline/no-kind"
+     },
+     "efe947e3a1": {
+      "check": "octavo",
+      "para": "d9cf728e6e11815f",
+      "rule": "octavo/term-variant"
+     },
+     "f36f4c4118": {
+      "check": "rule",
+      "para": "27b06a62e8a80fbf",
+      "rule": "local/r#last"
+     },
+     "f40e8037b5": {
+      "check": "rule",
+      "para": "88361bb256aaaa58",
+      "rule": "local/r#last"
+     },
+     "f5f0581ac0": {
+      "check": "count",
+      "para": "cae8cb0b2bc3c72a",
+      "rule": "local/r#words"
+     },
+     "f63df837dd": {
+      "check": "outline",
+      "para": "d9cf728e6e11815f",
+      "rule": "outline/repeated-frame"
+     },
+     "f9498beb04": {
+      "check": "octavo",
+      "para": "09d1c10c82e6d0a6",
+      "rule": "octavo/repeated-opening"
+     },
+     "fba2f62a93": {
+      "check": "lint",
+      "para": "d9cf728e6e11815f",
+      "rule": "lint/wrapped"
+     },
+     "fcbab49cf1": {
+      "check": "octavo",
+      "para": "d9cf728e6e11815f",
+      "rule": "octavo/abbreviation"
+     },
+     "fe46e0456f": {
+      "check": "lookup",
+      "para": "d9cf728e6e11815f",
+      "rule": "local/r#look"
+     },
+     "fe52cfecf7": {
+      "check": "octavo",
+      "para": "e0bf7b6644c0ce85",
+      "rule": "octavo/long-sentence"
+     }
+    },
+    "paragraphs": [
+     "09d1c10c82e6d0a6",
+     "27b06a62e8a80fbf",
+     "3604b4a9176f9ad3",
+     "495eeab4ab2f4f73",
+     "4d68ca22d527c0bd",
+     "60c03855385ab535",
+     "734452a0189b58d7",
+     "88361bb256aaaa58",
+     "9cc3e24fe9d0a9d8",
+     "cae8cb0b2bc3c72a",
+     "d99db45e976e6ae3",
+     "d9cf728e6e11815f",
+     "e0bf7b6644c0ce85"
+    ]
+   },
+   {
+    "at": "<now>",
+    "findings": {
+     "0dfba131e4": {
+      "check": "rule",
+      "para": "cae8cb0b2bc3c72a",
+      "rule": "local/r#last"
+     },
+     "14be0839bf": {
+      "check": "rule",
+      "para": "27b06a62e8a80fbf",
+      "rule": "local/r#very"
+     },
+     "1f7e9be36b": {
+      "check": "rule",
+      "para": "734452a0189b58d7",
+      "rule": "local/r#very"
+     },
+     "22f40e940f": {
+      "check": "outline",
+      "para": "09d1c10c82e6d0a6",
+      "rule": "outline/no-kind"
+     },
+     "24d5a89d63": {
+      "check": "outline",
+      "para": "2d06a0519502517a",
+      "rule": "outline/no-text"
+     },
+     "29576aa972": {
+      "check": "octavo",
+      "para": "e0bf7b6644c0ce85",
+      "rule": "octavo/repeated-opening"
+     },
+     "2a3968c264": {
+      "check": "rule",
+      "para": "27b06a62e8a80fbf",
+      "rule": "local/r#first"
+     },
+     "2a4aa10b12": {
+      "check": "octavo",
+      "para": "27b06a62e8a80fbf",
+      "rule": "octavo/term-variant"
+     },
+     "2b6e7cf499": {
+      "check": "outline",
+      "para": "e0bf7b6644c0ce85",
+      "rule": "outline/no-kind"
+     },
+     "31a7be44d5": {
+      "check": "rule",
+      "para": "4d68ca22d527c0bd",
+      "rule": "local/r#very"
+     },
+     "3313de3b8c": {
+      "check": "count",
+      "para": "61b6cd255c875655",
+      "rule": "local/r#words"
+     },
+     "37db15c67d": {
+      "check": "outline",
+      "para": "cae8cb0b2bc3c72a",
+      "rule": "outline/no-kind"
+     },
+     "3a849ce838": {
+      "check": "outline",
+      "para": "4d68ca22d527c0bd",
+      "rule": "outline/no-kind"
+     },
+     "3f2186ea57": {
+      "check": "lint",
+      "para": "61b6cd255c875655",
+      "rule": "lint/wrapped"
+     },
+     "3fb8ad1cb7": {
+      "check": "octavo",
+      "para": "495eeab4ab2f4f73",
+      "rule": "octavo/repeated-ending"
+     },
+     "42849796b2": {
+      "check": "outline",
+      "para": "27b06a62e8a80fbf",
+      "rule": "outline/no-kind"
+     },
+     "45dbbf7a3b": {
+      "check": "ask",
+      "para": "f7d67e99c447e5f1",
+      "rule": "ask"
+     },
+     "466506472a": {
+      "check": "rule",
+      "para": "e0bf7b6644c0ce85",
+      "rule": "local/r#last"
+     },
+     "5f4551c293": {
+      "check": "outline",
+      "para": "88361bb256aaaa58",
+      "rule": "outline/no-kind"
+     },
+     "665b87e99d": {
+      "check": "octavo",
+      "para": "495eeab4ab2f4f73",
+      "rule": "octavo/repeated-ending"
+     },
+     "6eae47ea23": {
+      "check": "rule",
+      "para": "3604b4a9176f9ad3",
+      "rule": "local/r#last"
+     },
+     "72e305cc67": {
+      "check": "rule",
+      "para": "9cc3e24fe9d0a9d8",
+      "rule": "local/r#last"
+     },
+     "7ae53c86ea": {
+      "check": "rule",
+      "para": "60c03855385ab535",
+      "rule": "local/r#first"
+     },
+     "7dee169f6c": {
+      "check": "count",
+      "para": "27b06a62e8a80fbf",
+      "rule": "local/r#words"
+     },
+     "895efb38d6": {
+      "check": "rule",
+      "para": "d99db45e976e6ae3",
+      "rule": "local/r#very"
+     },
+     "8f3d6ad696": {
+      "check": "count",
+      "para": "27b06a62e8a80fbf",
+      "rule": "local/r#words"
+     },
+     "91b96ea70e": {
+      "check": "rule",
+      "para": "495eeab4ab2f4f73",
+      "rule": "local/r#last"
+     },
+     "9fe4f80f9a": {
+      "check": "outline",
+      "para": "2d06a0519502517a",
+      "rule": "outline/unknown-kind"
+     },
+     "a1935124d5": {
+      "check": "rule",
+      "para": "60c03855385ab535",
+      "rule": "local/r#last"
+     },
+     "a91973cbc9": {
+      "check": "outline",
+      "para": "60c03855385ab535",
+      "rule": "outline/no-kind"
+     },
+     "aa008a14da": {
+      "check": "rule",
+      "para": "d99db45e976e6ae3",
+      "rule": "local/r#last"
+     },
+     "b37b1ad168": {
+      "check": "octavo",
+      "para": "88361bb256aaaa58",
+      "rule": "octavo/term-variant"
+     },
+     "b5f5cde1e2": {
+      "check": "rule",
+      "para": "09d1c10c82e6d0a6",
+      "rule": "local/r#last"
+     },
+     "bbbff6d5c8": {
+      "check": "octavo",
+      "para": "60c03855385ab535",
+      "rule": "octavo/long-sentence"
+     },
+     "c0593a7cf2": {
+      "check": "rule",
+      "para": "61b6cd255c875655",
+      "rule": "local/r#last"
+     },
+     "de7c7bd01a": {
+      "check": "outline",
+      "para": "495eeab4ab2f4f73",
+      "rule": "outline/no-kind"
+     },
+     "ed69458917": {
+      "check": "lint",
+      "para": "61b6cd255c875655",
+      "rule": "lint/percent"
+     },
+     "efe947e3a1": {
+      "check": "octavo",
+      "para": "61b6cd255c875655",
+      "rule": "octavo/term-variant"
+     },
+     "f36f4c4118": {
+      "check": "rule",
+      "para": "27b06a62e8a80fbf",
+      "rule": "local/r#last"
+     },
+     "f40e8037b5": {
+      "check": "rule",
+      "para": "88361bb256aaaa58",
+      "rule": "local/r#last"
+     },
+     "f5f0581ac0": {
+      "check": "count",
+      "para": "cae8cb0b2bc3c72a",
+      "rule": "local/r#words"
+     },
+     "f63df837dd": {
+      "check": "outline",
+      "para": "61b6cd255c875655",
+      "rule": "outline/repeated-frame"
+     },
+     "f9498beb04": {
+      "check": "octavo",
+      "para": "09d1c10c82e6d0a6",
+      "rule": "octavo/repeated-opening"
+     },
+     "fcbab49cf1": {
+      "check": "octavo",
+      "para": "61b6cd255c875655",
+      "rule": "octavo/abbreviation"
+     },
+     "fe46e0456f": {
+      "check": "lookup",
+      "para": "61b6cd255c875655",
+      "rule": "local/r#look"
+     },
+     "fe52cfecf7": {
+      "check": "octavo",
+      "para": "e0bf7b6644c0ce85",
+      "rule": "octavo/long-sentence"
+     }
+    },
+    "paragraphs": [
+     "09d1c10c82e6d0a6",
+     "27b06a62e8a80fbf",
+     "3604b4a9176f9ad3",
+     "495eeab4ab2f4f73",
+     "4d68ca22d527c0bd",
+     "60c03855385ab535",
+     "61b6cd255c875655",
+     "734452a0189b58d7",
+     "88361bb256aaaa58",
+     "9cc3e24fe9d0a9d8",
+     "cae8cb0b2bc3c72a",
+     "d99db45e976e6ae3",
+     "e0bf7b6644c0ce85"
+    ]
+   }
+  ],
+  "tally": {
+   "ask": {
+    "fine": 0,
+    "fixed": 0,
+    "found": 1
+   },
+   "lint/percent": {
+    "fine": 0,
+    "fixed": 1,
+    "found": 2
+   },
+   "lint/wrapped": {
+    "fine": 0,
+    "fixed": 1,
+    "found": 2
+   },
+   "local/r#first": {
+    "fine": 0,
+    "fixed": 0,
+    "found": 2
+   },
+   "local/r#last": {
+    "fine": 3,
+    "fixed": 0,
+    "found": 11
+   },
+   "local/r#look": {
+    "fine": 0,
+    "fixed": 0,
+    "found": 1
+   },
+   "local/r#r1": {
+    "fine": 2,
+    "fixed": 0,
+    "found": 0
+   },
+   "local/r#very": {
+    "fine": 2,
+    "fixed": 0,
+    "found": 4
+   },
+   "local/r#words": {
+    "fine": 0,
+    "fixed": 0,
+    "found": 4
+   },
+   "octavo/abbreviation": {
+    "fine": 0,
+    "fixed": 0,
+    "found": 1
+   },
+   "octavo/long-sentence": {
+    "fine": 0,
+    "fixed": 0,
+    "found": 2
+   },
+   "octavo/repeated-ending": {
+    "fine": 0,
+    "fixed": 0,
+    "found": 2
+   },
+   "octavo/repeated-opening": {
+    "fine": 0,
+    "fixed": 0,
+    "found": 2
+   },
+   "octavo/term-variant": {
+    "fine": 0,
+    "fixed": 0,
+    "found": 3
+   },
+   "outline/no-kind": {
+    "fine": 0,
+    "fixed": 0,
+    "found": 8
+   },
+   "outline/no-text": {
+    "fine": 0,
+    "fixed": 0,
+    "found": 1
+   },
+   "outline/repeated-frame": {
+    "fine": 0,
+    "fixed": 0,
+    "found": 1
+   },
+   "outline/unknown-kind": {
+    "fine": 0,
+    "fixed": 0,
+    "found": 1
+   },
+   "x": {
+    "fine": 1,
+    "fixed": 1,
+    "found": 0
+   }
+  },
+  "verdicts": {
+   "72e305cc67": {
+    "at": "<now>",
+    "check": "rule",
+    "file": "docs/paper/appendix.md",
+    "line": 5,
+    "note": "",
+    "para": "9cc3e24fe9d0a9d8",
+    "rule": "local/r#last",
+    "verdict": "fine"
+   },
+   "895efb38d6": {
+    "at": "<now>",
+    "check": "rule",
+    "file": "docs/paper/appendix.md",
+    "line": 3,
+    "note": "",
+    "para": "d99db45e976e6ae3",
+    "rule": "local/r#very",
+    "verdict": "fine"
+   },
+   "aa008a14da": {
+    "at": "<now>",
+    "check": "rule",
+    "file": "docs/paper/appendix.md",
+    "line": 3,
+    "note": "",
+    "para": "d99db45e976e6ae3",
+    "rule": "local/r#last",
+    "verdict": "fine"
+   },
+   "ai-428eb7d3": {
+    "at": "<now>",
+    "check": "ai",
+    "file": "docs/paper/appendix.md",
+    "line": 3,
+    "note": "",
+    "para": "d99db45e976e6ae3",
+    "rule": "x",
+    "verdict": "fine"
+   }
+  }
+ }
+}

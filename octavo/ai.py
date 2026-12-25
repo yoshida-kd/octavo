@@ -170,8 +170,12 @@ def _post(ep: Endpoint, path: str, body: dict) -> dict:
 
 
 def _send(req, ep: Endpoint) -> dict:
+    # 非公開のファイルを送ってよい先（この機械・ai_allow）へは、プロキシがあっても直接つなぐ。
+    # 通すと、中身を読む機械が1つ増える
+    direct = ep.local and urllib.request.getproxies()
+    send = urllib.request.build_opener(urllib.request.ProxyHandler({})).open if direct else urllib.request.urlopen
     try:
-        with urllib.request.urlopen(req, timeout=ep.timeout) as r:
+        with send(req, timeout=ep.timeout) as r:
             return json.loads(r.read().decode('utf-8', 'replace'))
     except urllib.error.HTTPError as e:
         detail = e.read().decode('utf-8', 'replace')[:300].strip()

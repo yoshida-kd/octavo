@@ -1,0 +1,106 @@
+[
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1",
+     "--offline"
+    ],
+    1,
+    "tag paper-v1 on b5da2c3, with:\n  paper-v1.pdf  (build/pdf/paper.pdf)\n  paper-v1-appendix.pdf  (build/pdf/paper-appendix.pdf)\n",
+    "gh: no\n\nthe tag paper-v1 is pushed, but the release was not made. Run octavo release again after deleting the tag (git tag -d paper-v1 && git push origin :refs/tags/paper-v1), or attach the files by hand with gh release create\n"
+   ]
+  ],
+  "gh release\ngh create\ngh paper-v1\ngh file paper-v1.pdf %PDF-\ngh file paper-v1-appendix.pdf %PDF-\ngh --title\ngh paper v1\ngh --notes-file\ngh notes\n`paper-v1` — commit `b5da2c3`\n\n- Octavo <version>\n- pandoc ?\n- -\n\n- `paper-v1.pdf`\n- `paper-v1-appendix.pdf`\n",
+  {
+   ".gitignore": "build/\n",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": "refs/tags/paper-v1 tag paper v1\n\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1",
+     "--offline"
+    ],
+    1,
+    "tag paper-v1 on b5da2c3, with:\n  paper-v1.pdf  (build/pdf/paper.pdf)\n  paper-v1-appendix.pdf  (build/pdf/paper-appendix.pdf)\n",
+    "fatal: '../remote.git' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n\nthe tag was created locally but not pushed: git push origin paper-v1\n"
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "build/\n",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": ""
+  }
+ ],
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1",
+     "--offline"
+    ],
+    1,
+    "タグ paper-v1（b5da2c3）に添付するもの:\n  paper-v1.pdf  (build/pdf/paper.pdf)\n  paper-v1-appendix.pdf  (build/pdf/paper-appendix.pdf)\n",
+    "gh: no\n\nタグ paper-v1 は push したが、Release は作れなかった。タグを消してから octavo release をやり直す（git tag -d paper-v1 && git push origin :refs/tags/paper-v1）か、gh release create で手で添付する\n"
+   ]
+  ],
+  "gh release\ngh create\ngh paper-v1\ngh file paper-v1.pdf %PDF-\ngh file paper-v1-appendix.pdf %PDF-\ngh --title\ngh paper v1\ngh --notes-file\ngh notes\n`paper-v1` — commit `b5da2c3`\n\n- Octavo <version>\n- pandoc ?\n- -\n\n- `paper-v1.pdf`\n- `paper-v1-appendix.pdf`\n",
+  {
+   ".gitignore": "build/\n",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": "refs/tags/paper-v1 tag paper v1\n\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1",
+     "--offline"
+    ],
+    1,
+    "タグ paper-v1（b5da2c3）に添付するもの:\n  paper-v1.pdf  (build/pdf/paper.pdf)\n  paper-v1-appendix.pdf  (build/pdf/paper-appendix.pdf)\n",
+    "fatal: '../remote.git' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n\nタグは手元に打ったが push できなかった: git push origin paper-v1\n"
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "build/\n",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": ""
+  }
+ ]
+]

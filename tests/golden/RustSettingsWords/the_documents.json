@@ -1,0 +1,113 @@
+[
+ [
+  [
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "documents['a'] needs at least 'src'\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis"
+    ],
+    1,
+    "",
+    "documents['a'] needs at least 'src'\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "documents['a'] has a bad profile: 'x' (one of paper/handout/slides/poster)\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis"
+    ],
+    1,
+    "",
+    "documents['a'] has a bad profile: 'x' (one of paper/handout/slides/poster)\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "documents['a'] has bad targets: x, y\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis"
+    ],
+    1,
+    "",
+    "documents['a'] has bad targets: x, y\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "documents['a'] needs at least 'src'\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis"
+    ],
+    1,
+    "",
+    "documents['a'] needs at least 'src'\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "two documents share the name paper\n  <root>/docs/paper/paper.md\n  <root>/docs/paper/paper.md\n  rename one of the manuscripts (or its folder)\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis"
+    ],
+    1,
+    "",
+    "two documents share the name paper\n  <root>/docs/paper/paper.md\n  <root>/docs/paper/paper.md\n  rename one of the manuscripts (or its folder)\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    0,
+    "  paper                pdf                    draft.md (no manuscript)\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--no-analysis"
+    ],
+    1,
+    "documents [paper(paper)] / bib literature.bib / CSL chicago-author-date / lang ja\n\n== paper -> Typst ============================================\n  [stopped] no manuscript at <root>/draft.md\n\nmade 0 files / 1 failed\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "\n"
+  }
+ ]
+]

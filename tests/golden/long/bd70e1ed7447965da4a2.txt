@@ -1,0 +1,45 @@
+---
+title: t
+---
+
+Body <!-- keep -->
+
+```{r}
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.pdf"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.svg"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, dpi = 72)
+ov_values()
+if (x) {
+ov_value("a", 1)
+}
+cat("a:", format("x, y"), "\n")
+cat("b:", format(c(1, 2)), "\n")
+g <- function(x) {
+  ggplot(x) + geom_line()
+}
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+```
+
+```{python}
+if x:
+    ov_value("a", 1)
+d2 = Path("..") / "data"
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{python}
+c = ["#0072B2", "#999999"]
+def draw():
+    plt.plot([1])
+from octavo_helper import *
+from pathlib import Path
+ov_figure(fig, "half", width=3)
+c = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73", "vermillion": "#D55E00", "skyblue": "#56B4E9", "purple": "#CC79A7", "yellow": "#F0E442", "grey": "#999999", "black": "#000000"}["blue"]
+```

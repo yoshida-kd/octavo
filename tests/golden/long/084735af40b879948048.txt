@@ -1,0 +1,326 @@
+### 2.3 Adding to a project
+
+```bash
+octavo init study --lang en --with analysis,paper=my-paper   # the frame and some parts
+octavo init study --all --example                           # every kind, filled with examples
+octavo new analysis model                     # analysis/model.qmd (the first also brings octavo.R, data/)
+octavo new analysis model --engine python     # in Python (brings octavo_helper.py)
+octavo new paper my-paper                     # docs/my-paper/my-paper.md and main.typ
+octavo new paper my-paper --appendix          # add appendix.md (to an existing paper too)
+octavo new paper my-paper --tex               # add main.tex
+octavo new paper other --lang ja              # a manuscript in another language than the project
+octavo new slides talk
+octavo new lecture course
+octavo new poster poster
+octavo new figure dag                         # figures/dag.typ
+octavo new table compare                      # tables/compare.csv
+octavo env                                    # the analysis environment (.venv, renv)
+```
+
+`--example` fills a part with a worked example; what it writes is marked (`octavo:example`
+comments, `_placeholder` in values, a crossed box as figure) and `octavo check` counts what is
+left. Placeholder values are fatal in `octavo check`. `--env` sets up the environment in the
+same step. `new` on an existing document adds only the files it lacks. `new --json` says what
+it made and whether the environment is still to be set up (`env_needed`).
+
+### 3.2 Headings, labels and references
+
+```markdown
+# Analysis {#sec-analysis}
+
+@fig-trend shows the trend and @tbl-desc the descriptive statistics.
+We estimate @eq-model (see also [-@eq-model]).
+
+![Trend](../../assets/figures/trend.png){#fig-trend}
+
+| Variable | Mean |
+|----------|------|
+| x        | 1.2  |
+
+: Descriptive statistics {#tbl-desc}
+
+$$
+y_i = \beta_0 + \beta_1 x_i + \varepsilon_i
+$$ {#eq-model}
+```
+
+- `#` is the top section (a paper may start at `##` too). Headings carry no number.
+- Labels: `fig-`, `tbl-`, `eq-`, `sec-` (or a block's kind, [3.3](#33-numbered-blocks))
+  followed by ASCII letters, digits, `-` and `_`. Japanese may follow directly
+  (`@fig-trendに示す`).
+- `@fig-trend` prints "Figure 2.1" (「図2.1」 in Japanese), `@eq-model` "Equation (2.1)",
+  `@sec-analysis` "Section 2"; `[-@eq-model]` the number alone.
+- Numbered: headings (not `{.unnumbered}` / `{-}`), figures and tables with a caption,
+  equations with a label. A figure or table with neither caption nor label is not counted.
+- `crossref_numbering`: `"document"` (1, 2, …; the default for papers) or `"section"` (2.1;
+  the default for lecture notes, slides and posters). In the appendix: A1 or A.1.
+- `{.unlisted}` keeps a heading out of the contents.
+- `octavo check` stops on a label that is missing or used twice; an unused label is a warning.
+
+### 3.8 Content for some outputs only
+
+```markdown
+::: {.no-slides}
+Fill-in-the-blank space and detailed footnotes: handout only.
+:::
+
+::: {.slides-only}
+Figures and short prompts: slides only.
+:::
+```
+
+| Class | Kept in |
+|---|---|
+| `.no-slides` | everything but slides and scripts (the usual "handout only") |
+| `.slides-only` (`.slide-only`) | slides and scripts |
+| `.pdf-only`, `.word-only`, `.tex-only`, `.poster-only` | that output only |
+| `.print-only` | PDF, Word, LaTeX |
+| `.screen-only` / `.no-screen` | the projected deck only / everything but it (with `slides-handout`) |
+| `.no-anonymous` / `.anonymous-only` | dropped / kept under `--anonymous` |
+| `.on-slides` / `.on-poster` | picked for slides / posters when `slides_select` / `poster_select` is `marked` |
+
+- `only-X`, `X-only`, `no-X`, `not-X` work for any output name, backend name or profile.
+- `[words]{.slides-only}` works inside a line. Fences may be indented inside a list item;
+  **an opening `:::` needs a blank line before it** (`octavo check` reports one that pandoc
+  would print as text, and a class that matches no output).
+- `::: notes` is speaker notes: only the script (and Beamer) keeps them. Beside a deck's PDF they
+  are also written as `<name>.pdfpc`, the notes file of the presenter program pdfpc (its JSON format
+  2; the note stays Markdown, with references as numbers and citations as author and year).
+  Octavo does not replace that file once another program, or you, changed it, and says so: delete it and build
+  again. No notes, no file.
+- `[40%]{.no-lint}` or `::: {.no-lint}` keeps a number that is not a result out of
+  `octavo check lint`; `lint_accepted` in the config lists accepted text.
+- The older `.handout-only` still works (in lecture notes, the same as `.no-slides`).
+
+### 4.1 Outputs
+
+| Output | Makes | Lands in |
+|---|---|---|
+| `pdf` | a PDF: a paper's layout if `main.typ` is beside the manuscript, otherwise the built-in A4 handout | `build/pdf/<name>.pdf` (a paper: `build/pdf/<name>/main.pdf` and a copy at `build/pdf/<name>.pdf`) |
+| `slides` | slides (one deck per session) | `build/slides/<name>.pdf`, `<name>-slides-<session>.pdf`; with `::: notes`, a `.pdfpc` beside each |
+| `slides-handout` | the decks without `.screen-only`, with `.no-screen` | `build/slides-handout/` |
+| `script` | each slide shrunk, with its `::: notes` (A4) | `build/script/<name>-notes.pdf`, `<name>-notes-<session>.pdf` |
+| `poster` | a poster | `build/poster/<name>.pdf` |
+| `word` | Word | `build/word/<name>.docx` |
+| `tex` | LaTeX source (`main.tex` beside the manuscript if any); needs TeX to compile | `build/tex/` |
+| `beamer` | LaTeX slides | `build/beamer/` |
+
+```bash
+octavo build                          # every document, every output it names
+octavo build my-paper --to word       # one document, one output
+octavo build --compile                # typeset to PDF as well
+octavo build course-third --to slides # one session's deck
+octavo build --to all --compile
+octavo targets                        # the output names
+```
+
+- Without `outputs:`, a document makes `pdf`. The older names (`typst`, `typst-slides`,
+  `typst-notes`, `docx`, `latex`) and `targets:` are read the same way.
+- `--no-analysis` builds without running the analysis; `--json` reports where each output
+  landed (`compiled`).
+- `octavo watch` rebuilds on every save.
+- `octavo preview-server` is what the VS Code preview runs: it stays running, builds when asked
+  (JSON lines on stdin/stdout) and keeps Typst running, so a save shows in about a second: inside
+  the Rust `octavo` when there is one (it comes inside the extension and the `octavo-kit` wheel for
+  Linux x64 / arm64, macOS arm64 / x64 and Windows x64 / arm64; else it is found beside a development clone,
+  on `PATH`, or named by `OCTAVO_RUST`; `OCTAVO_RUST=off` turns it off), else `typst watch`. The Rust
+  `octavo` also does the text work of Typst builds (`octavo build` too), with the same result. The finished files in `build/` are the same as `octavo build`'s; a handout whose
+  appendix is a PDF of its own is previewed whole (`<name>.preview.pdf`).
+- Citations are processed again only when they change: the result is kept beside the output
+  (`.<name>.octavo-cites.json`) and reused while the citations, the `.bib`, the CSL and the
+  metadata stay the same. Where a slide was split into "(cont.)" slides is kept the same way
+  (`<deck>.octavo-cuts.json`).
+
+### 4.5 Posters
+
+```markdown
+---
+title: Counting how policy is made
+author: [Author One, Author Two]
+institute: Example University
+event: Example Conference 2026
+date: 2026-10-14
+logo: ../../figures/logo.png
+qr: https://example.org/paper
+qr_label: The paper
+outputs: [poster]
+poster_grid: 3x2
+poster_rows: [2, 1]
+---
+
+# Question
+
+# Results {span=2}
+
+# Notes {cell="3,2"}
+```
+
+| Write | Means |
+|---|---|
+| each `#` heading | one cell, filling the grid from the top left |
+| `{span=2}` / `{rows=2}` | two columns wide / two rows high |
+| `{cell="3,2"}` | column 3, row 2 (from 1) |
+| `poster_size` | `a0` (default), `a1`, `a2`, `b0`, `b1` (JIS B), or `1189x841mm` |
+| `poster_orientation` | `portrait` (default), `landscape` |
+| `poster_grid`, `poster_rows` | columns x rows (`2x3`), the rows' height ratios |
+| `logo`, `qr`, `qr_label` | logos on the left of the title band, a QR code on the right |
+| `poster_select: marked` | only `.on-poster` content (a poster from a paper: `outputs: [pdf, poster]`) |
+| `poster_font` | the typeface |
+
+Content that does not fit its cell is reported when building and marked in red. A cell that
+cannot be placed stops the build.
+
+### 5.1 octavo.toml
+
+TOML: `key = value`, a group of keys under `[name]`, each analysis under `[[analysis]]`.
+TOML has no "no value"; write `"none"`. Unknown keys are warned about. A project made
+before has `octavo.config.py` (a Python dict, `CONFIG = {...}`); it is still read, with a note,
+and `octavo migrate --toml` turns it into `octavo.toml` ([2.4](#24-projects-from-earlier-versions)). The main keys:
+
+| Key | What |
+|---|---|
+| `documents` | which files are documents (`[documents.docs]` with `src = "docs/*/"`) |
+| `analysis` | the `.qmd` files: `[[analysis]]` with `src = "analysis/*.qmd"`, `manual`, `deps` |
+| `bib_file` | the `.bib` |
+| `csl`, `csl_locale` | citation style (an ID from zotero.org/styles, or a path), its locale |
+| `japanese_citation_form`, `citations_by_language` | Japanese works in the bibliography ([7.1](#71-the-bib-and-the-style)) |
+| `hyphenated_initials`, `hyphenated_initials_by_entry` | how hyphenated given names are shortened ([7.1](#71-the-bib-and-the-style)) |
+| `lang` | the manuscripts' language (`ja` / `en`); a manuscript's front matter wins. The Zotero collections `bib tidy` makes are named in the first document's language |
+| `meta` | `title`, `author`, `affiliation`, `email` defaults |
+| `crossref_numbering` | `"document"` / `"section"` |
+| `theorem_envs` | numbered block kinds |
+| `figure_width`, `figure_ext` | figures |
+| `values_dir`, `figure_dir`, `table_dir`, `figure_src_dir`, `table_src_dir` | the folders |
+| `value_float_format`, `value_thousands_sep` | how numbers look |
+| `word_limit`, `char_limit`, `abstract_word_limit`, `abstract_char_limit` | submission limits |
+| `anonymous_drop_meta` | front-matter keys `--anonymous` removes |
+| `lint_accepted`, `bib_accepted` | accepted findings: a list of texts; a table of `.bib` entries, `smith2020 = { "no page range or DOI" = "the reason" }`, or `smith2020 = "the reason"` for all of an entry's findings |
+| `slides_*`, `poster_*`, `first_section`, `pagebreak`, `font`, `fontsize`, `toc`, `date_format` | looks ([4](#4-outputs)) |
+| `appendix_separate`, `appendix_after_references` | the appendix |
+| `docx_reference` | Word styles |
+| `zotero_collection`, `zotero_linked`, `zotero_write` | Zotero ([7.2](#72-zotero)) |
+| `ai_url`, `ai_model`, `ai_timeout`, `ai_allow`, `ai_private` | the AI for `octavo ai` ([9.7](#97-set-tasks-for-an-ai-octavo-ai)) |
+| `writing`, `writing_off` | writing-rule packs ([9](#9-writing-rules-for-ai-assistants)) |
+| `replication_exclude` | left out of the replication package |
+| `inputs`, `data_hash_derived` | data in other projects and folders; whether `HASHES.json` records derived data ([6.8](#68-data)) |
+| `out_dirs` | where outputs land |
+
+### 5.2 Settings for one document
+
+These keys can also go in a manuscript's front matter, and then apply to it alone (the same
+names as in the config): `outputs`, `sessions`, `lang`, `csl`, `csl_locale`,
+`reference_section_title`, `japanese_citation_form`, `citations_by_language`,
+`crossref_numbering`, `word_limit`, `char_limit`, `abstract_word_limit`,
+`abstract_char_limit`, `slides_*`, `slide_level`, `slide_deeper_headings`, `poster_*`,
+`first_section`, `pagebreak`, `font`,
+`fontsize`, `toc`, `date_format`, `appendix_separate`, `appendix_after_references`,
+`writing`, `writing_off`. A misspelt key is reported when building. A build prints
+`[settings] from the manuscript: …`.
+
+### 9.1 Packs and files
+
+- A pack is a folder `<pack>/` with `rules/*.md`, `phrases/*.md` and an optional `pack.md` (`title`,
+  `extends`, `sections`), in `~/.config/octavo/writing/` (every project) or `notes/writing/` (the
+  project; the older `writing/` is read too). The same pack and file name: the project's wins. Files
+  directly in `rules/` / `phrases/` are the pack `local`, always last.
+- A file's front matter: `title`, `lang` (`en`/`ja`; none = every language), `applies` (`paper`,
+  `slides`, `lecture`, `poster`, `all`; default `all`), `section` (none = always read). Each `##`
+  heading is one entry; its id is `pack/file#slug` (lower case, non-alphanumeric runs -> `-`, a repeat
+  gets `-2`).
+- Rules are printed as written, less the lines only Octavo reads: `Flag: <regex>` (検出): one Python
+  `re` expression per line, any number of lines, case-sensitive unless it starts with `(?i)`,
+  optionally wrapped in `` ` ``; `Id:` (a slug that stays when the heading changes; the heading's own
+  slug and `Alias:` (別名) names still resolve); `Stage:` (段階) `draft` (the default: read when drafting,
+  checked when revising), `revise` (only by `octavo revise`) or `lookup` (only where its `Flag:` matches
+  the text: a usage note); `Section:` (節: this entry's sections, in place of the file's);
+  `Scope:` (範囲) `sentence` (the default), `paragraph`, `first-sentence`, `last-sentence` (the `Flag:`
+  is tried there only), `section` or `document` (which material `octavo revise` hands over);
+  `Replaces: pack/file#id` (置き換え: that entry is not used while this one is);
+  `Count: <regex> per sentence|paragraph|section > N` (数える; `>=` too). The file's front matter may
+  set `stage:` and `scope:` for its entries. `Good:` / `Bad:` (良い例 / 悪い例) may come any number of
+  times, with the example on the line or as the `- ` / `> ` lines below; `octavo writing --check` tries
+  each `Flag:` on them. In phrases, `When:` / `Note:` / `Source:` (場面 / 注意 / 出典) become
+  JSON fields, as do `Contains:` and `Repeat: yes` (繰り返し; `repeat` true: a run of this kind is not
+  noted); list items are frames (`- Open:` / `- Body:` / `- Close:` give their
+  position), 〈 〉 are slots and `〈A / B〉` a choice; other lines are printed and not read.
+- A phrase file with `entries: sentences` in its front matter holds the sentences of one paragraph, not
+  kinds of paragraph. Where every phrase file naming a section says so, paragraphs of that section get
+  no `no-kind`.
+
+## 10. Templates
+
+```bash
+octavo template list                              # every template and where the one in use comes from
+octavo template copy slides/typst-slides.typ      # into templates/ of this project
+octavo template copy paper/en/main.typ --user     # into ~/.config/octavo/templates/
+octavo template diff slides/typst-slides.typ      # what changed in Octavo's own since the copy
+```
+
+Lookup: the project's `templates/`, then `~/.config/octavo/templates/`, then Octavo's; a
+copy replaces the whole file.
+
+| Template | For |
+|---|---|
+| `slides/typst-slides.typ`, `slides/typst-notes.typ` | decks and scripts |
+| `poster/typst-poster.typ` | posters |
+| `handout/handout.typ` | the A4 handout |
+| `latex/figure-note.lua`, `latex/figure-note.tex` | a figure's note inside the figure in LaTeX |
+| `paper/article.typ`, `paper/<lang>/main.typ` | papers |
+| `manuscripts/<lang>/*.md` | what `octavo new` writes |
+| `typst/crossref.typ` | how numbers and references look |
+| `citations/japanese.lua` | Japanese works in the bibliography |
+| `citations/citecache.lua`, `citations/citeproc.lua`, `citations/citefill.lua` | reusing processed citations |
+| `claude/<lang>/*.md` | the sections of AGENTS.md |
+
+Fonts: papers BIZ UDMincho + Libertinus Serif, handouts and slides BIZ UDGothic + Inter
+(Noto CJK, Hiragino or Yu as fallbacks).
+
+---
+
+## 11. Commands
+
+```
+octavo build [documents...] [--to outputs] [--compile] [--appendix] [--sessions] [--no-analysis] [--anonymous] [--json]
+octavo watch [documents...] [--to outputs]
+octavo preview-server
+octavo extract <lecture> [--session IDS] [--pages 12-19] [--cover]
+octavo documents [--json]
+octavo outline [documents...] [--paragraphs [--contains] [--lines A-B]] [--json]
+octavo targets
+octavo config [--doc NAME] [set KEY VALUE | unset KEY] [--json]
+octavo analysis [--json] | run [QMD...] [--keep-cache] | mark-fresh QMD | prose QMD | missing QMD | install QMD
+octavo env
+octavo check [--strict] [--anonymous] [--json]
+octavo check values [--unused] [--diff [REF]] [--json]
+octavo check cites [--list] [--unused] [--json]
+octavo check lint [--json]
+octavo fmt [name] [--apply]
+octavo lock [name] [--line N [--section] | --document] [--accept|--restore|--unlock ID...] [--check] [--json]
+octavo bib pull|tidy|collections|login
+octavo csl get|list|which [ID]
+octavo priorwork [resolve|link|cards|ask|requests] [--dry-run] [--json]
+octavo ai [list | check | run TASK FILE] [--section KEY] [--lines A-B] [--out FILE] [--force] [--dry-run] [--json]
+octavo translation [name] [--lang ja|en] [--mark [KEY ...]] [--print KEY] [--json]
+octavo writing [--for DOC --section S | --file F --line N] [--kind KIND] [--section-only] [--print] [--flags] [--json]
+octavo writing --check [--pack-dir DIR] | --stats | --harvest REF [--docx FILE] [--for DOC] [--json]
+octavo revise <document> [--section S | --lines A-B | --file F] [--all] [--print [--pass N]] [--fine KEY ...] [--verdict RULE LINE fixed|fine] [--json]
+octavo bundle [name] [--anonymous] [--replication] [--with-raw-data] [--standalone] [--lang en|ja] [--verify]
+octavo review returned.docx [--json]
+octavo release <document> <label>
+octavo data hash|status|track|inputs [NAME] [--json]
+octavo init <dir> [--lang ja|en] [--with PARTS | --all] [--engine r|python] [--example] [--env]
+octavo new paper|slides|lecture|poster|analysis|figure|table <name> [--lang ja|en] [--example] [--appendix] [--tex] [--engine r|python] [--env] [--json]
+octavo template list|copy|diff [name] [--user]
+octavo migrate [--docs|--syntax|--rules|--helper] [--dry-run] [--allow-dirty] [--json]
+octavo setup [--with-pandoc] [--with-tex] [--check] [--r-editor]
+octavo tool-get pandoc|uv|quarto|octavo-kit
+octavo doctor [--json]
+octavo selftest
+octavo docs [section] [--search WORD] [--all] [--lang ja|en]
+```
+
+The older names `octavo values`, `octavo checkbib`, `octavo lint` and `octavo reference-docx`
+still work. Messages follow `OCTAVO_LANG` (`ja` / `en`), else the system's language.
+
+---
+

@@ -1,0 +1,36 @@
+### 2.1 What is in a project
+
+```
+study/
+  octavo.toml        the project's settings (TOML)
+  literature/        literature.bib, and priorwork/ (what Priorwork delivers)
+  AGENTS.md          the project's rules for AI assistants
+  CLAUDE.md          one line, @AGENTS.md
+  README.md
+  docs/<name>/       <name>.md (a manuscript), appendix.md, main.typ (a paper's layout), main.tex
+  analysis/          the .qmd files and octavo.R / octavo_helper.py
+  data/raw/          data as obtained (not in git; README.md records where it came from)
+  data/derived/      data the analysis made (not in git)
+  data/HASHES.json   fingerprints of data/ (in git)
+  figures/           hand-made figures: <name>.typ drawn in Typst, _parts.typ shared parts, photos
+  tables/            hand-made tables: <name>.csv
+  refs/              material from elsewhere (codebooks, guidelines; in git)
+  refs/private/      material that must not be shared (PDFs of papers, manuscripts sent for review; not in git)
+  notes/             your own notes; notes/writing/ holds writing rules and phrases (packs)
+  templates/         the project's own copies of Octavo's templates
+  assets/values/     <qmd>.json: the numbers behind {{…}}
+  assets/figures/    <name>.pdf and .png
+  assets/tables/     <name>.typ, .tex, .md (the table's contents only)
+  build/             the output, a folder per output; can be deleted
+  requirements.txt   the Python packages (in git)
+  renv.lock          the R packages (in git)
+```
+
+The config registers every folder by a pattern (`docs/*/`, `analysis/*.qmd`), so adding a
+document or an analysis never means editing it.
+
+The files the whole project shares (`AGENTS.md`, `README.md`, `.gitignore`, the comments in
+`octavo.toml`, `data/raw/README.md`, `requirements.txt`) are in English whatever the language;
+`lang` (`--lang`) is the manuscripts' language. A project made when these were in Japanese keeps its Japanese
+files; `octavo migrate --rules` replaces the Japanese sections of `AGENTS.md` with the English ones.
+

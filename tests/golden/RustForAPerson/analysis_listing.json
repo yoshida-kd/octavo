@@ -1,0 +1,364 @@
+[
+ [
+  [
+   [
+    [
+     "analysis"
+    ],
+    0,
+    "quarto: 9.9.9\nresults go in: <root>/assets/values\n\n  [stale] analysis/a.qmd\n  [stale] analysis/b.qmd  (3 watched inputs)\n      [warning] data/none.csv: matches no file\n      [warning] prep:a.csv: matches no file\n      [warning] odd:a: no input of that name is declared (inputs in octavo.toml)\n  [stale · manual] analysis/m.qmd\n  [stale · manual] analysis/n.qmd\n\ninputs:\n  prep: <root>/other\n      [note] up.qmd there has changed since it last ran (run it in that project; octavo does not run it from here)\n  gone: <root>/nowhere  [warning] no such folder (set OCTAVO_INPUT_GONE, or fix inputs in octavo.toml)\n  [values][warning] list.json is not a dictionary (ignored)\n\n2 values in 2 files\n\nvalue files with no matching .qmd:\n  list.json\n  old.json\n  -> if you deleted or renamed the .qmd, delete this too (stale numbers keep reaching the text). If you wrote it by hand, leave it\n\n2 are stale. Run them with octavo analysis run (octavo build runs them too)\n2 manual ones are stale. octavo build does not run them: run them with octavo analysis run\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "status"
+    ],
+    0,
+    "quarto: 9.9.9\nresults go in: <root>/assets/values\n\n  [stale] analysis/a.qmd\n  [stale] analysis/b.qmd  (3 watched inputs)\n      [warning] data/none.csv: matches no file\n      [warning] prep:a.csv: matches no file\n      [warning] odd:a: no input of that name is declared (inputs in octavo.toml)\n  [stale · manual] analysis/m.qmd\n  [stale · manual] analysis/n.qmd\n\ninputs:\n  prep: <root>/other\n      [note] up.qmd there has changed since it last ran (run it in that project; octavo does not run it from here)\n  gone: <root>/nowhere  [warning] no such folder (set OCTAVO_INPUT_GONE, or fix inputs in octavo.toml)\n  [values][warning] list.json is not a dictionary (ignored)\n\n2 values in 2 files\n\nvalue files with no matching .qmd:\n  list.json\n  old.json\n  -> if you deleted or renamed the .qmd, delete this too (stale numbers keep reaching the text). If you wrote it by hand, leave it\n\n2 are stale. Run them with octavo analysis run (octavo build runs them too)\n2 manual ones are stale. octavo build does not run them: run them with octavo analysis run\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  running analysis/b.qmd…\n  running analysis/m.qmd…\n  running analysis/n.qmd…\n  [analysis] ran analysis/a.qmd (T s)\n  [analysis] ran analysis/b.qmd (T s)\n  [analysis] ran analysis/m.qmd (T s)\n  [analysis] ran analysis/n.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis"
+    ],
+    0,
+    "quarto: 9.9.9\nresults go in: <root>/assets/values\n\n  [fresh] analysis/a.qmd\n  [fresh] analysis/b.qmd  (3 watched inputs)\n      [warning] data/none.csv: matches no file\n      [warning] prep:a.csv: matches no file\n      [warning] odd:a: no input of that name is declared (inputs in octavo.toml)\n  [fresh · manual] analysis/m.qmd\n  [fresh · manual] analysis/n.qmd\n\ninputs:\n  prep: <root>/other\n      [note] up.qmd there has changed since it last ran (run it in that project; octavo does not run it from here)\n  gone: <root>/nowhere  [warning] no such folder (set OCTAVO_INPUT_GONE, or fix inputs in octavo.toml)\n  [values][warning] list.json is not a dictionary (ignored)\n  [values][warning] a_n is in both a.json and old.json (old.json wins)\n\n9 values in 6 files\n\nvalue files with no matching .qmd:\n  list.json\n  old.json\n  -> if you deleted or renamed the .qmd, delete this too (stale numbers keep reaching the text). If you wrote it by hand, leave it\n",
+    ""
+   ],
+   [
+    [
+     "analysis"
+    ],
+    0,
+    "quarto: 9.9.9\nresults go in: <root>/assets/values\n\n  [fresh] analysis/a.qmd\n  [fresh] analysis/b.qmd  (3 watched inputs)\n      [warning] data/none.csv: matches no file\n      [warning] prep:a.csv: matches no file\n      [warning] odd:a: no input of that name is declared (inputs in octavo.toml)\n  [stale · manual] analysis/m.qmd\n  [fresh · manual] analysis/n.qmd\n\ninputs:\n  prep: <root>/other\n      [note] up.qmd there has changed since it last ran (run it in that project; octavo does not run it from here)\n  gone: <root>/nowhere  [warning] no such folder (set OCTAVO_INPUT_GONE, or fix inputs in octavo.toml)\n  [values][warning] list.json is not a dictionary (ignored)\n  [values][warning] a_n is in both a.json and old.json (old.json wins)\n\n9 values in 6 files\n\nvalue files with no matching .qmd:\n  list.json\n  old.json\n  -> if you deleted or renamed the .qmd, delete this too (stale numbers keep reaching the text). If you wrote it by hand, leave it\n\n1 manual one is stale. octavo build does not run it: run it with octavo analysis run\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "status",
+     "a"
+    ],
+    1,
+    "",
+    "name a .qmd only with run: octavo analysis run a\n"
+   ],
+   [
+    [
+     "analysis",
+     "status",
+     "a",
+     "--json"
+    ],
+    0,
+    "{\"quarto\": \"9.9.9\", \"units\": [{\"key\": \"analysis/a.qmd\", \"src\": \"<root>/analysis/a.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/b.qmd\", \"src\": \"<root>/analysis/b.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 3, \"unmatched\": [{\"dep\": \"data/none.csv\", \"why\": \"nothing\"}, {\"dep\": \"prep:a.csv\", \"why\": \"nothing\"}, {\"dep\": \"odd:a\", \"why\": \"no-input\"}], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/m.qmd\", \"src\": \"<root>/analysis/m.qmd\", \"exists\": true, \"stale\": true, \"manual\": true, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/n.qmd\", \"src\": \"<root>/analysis/n.qmd\", \"exists\": true, \"stale\": false, \"manual\": true, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}], \"stale\": 1}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run",
+     "--json"
+    ],
+    0,
+    "  running analysis/m.qmd…\n  [analysis] ran analysis/m.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "mark-fresh",
+     "a",
+     "--json"
+    ],
+    0,
+    "{\"quarto\": \"9.9.9\", \"units\": [{\"key\": \"analysis/a.qmd\", \"src\": \"<root>/analysis/a.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/b.qmd\", \"src\": \"<root>/analysis/b.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 3, \"unmatched\": [{\"dep\": \"data/none.csv\", \"why\": \"nothing\"}, {\"dep\": \"prep:a.csv\", \"why\": \"nothing\"}, {\"dep\": \"odd:a\", \"why\": \"no-input\"}], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/m.qmd\", \"src\": \"<root>/analysis/m.qmd\", \"exists\": true, \"stale\": false, \"manual\": true, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/n.qmd\", \"src\": \"<root>/analysis/n.qmd\", \"exists\": true, \"stale\": false, \"manual\": true, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}], \"stale\": 0}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "--force"
+    ],
+    0,
+    "quarto: 9.9.9\nresults go in: <root>/assets/values\n\n  [fresh] analysis/a.qmd\n  [fresh] analysis/b.qmd  (3 watched inputs)\n      [warning] data/none.csv: matches no file\n      [warning] prep:a.csv: matches no file\n      [warning] odd:a: no input of that name is declared (inputs in octavo.toml)\n  [fresh · manual] analysis/m.qmd\n  [fresh · manual] analysis/n.qmd\n\ninputs:\n  prep: <root>/other\n      [note] up.qmd there has changed since it last ran (run it in that project; octavo does not run it from here)\n  gone: <root>/nowhere  [warning] no such folder (set OCTAVO_INPUT_GONE, or fix inputs in octavo.toml)\n  [values][warning] list.json is not a dictionary (ignored)\n  [values][warning] a_n is in both a.json and old.json (old.json wins)\n\n9 values in 6 files\n\nvalue files with no matching .qmd:\n  list.json\n  old.json\n  -> if you deleted or renamed the .qmd, delete this too (stale numbers keep reaching the text). If you wrote it by hand, leave it\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_INPUT_GONE=<root>/nowhere\nOCTAVO_INPUT_PREP=<root>/other\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_INPUT_GONE=<root>/nowhere\nOCTAVO_INPUT_PREP=<root>/other\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/m.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_INPUT_GONE=<root>/nowhere\nOCTAVO_INPUT_PREP=<root>/other\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/n.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_INPUT_GONE=<root>/nowhere\nOCTAVO_INPUT_PREP=<root>/other\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/m.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_INPUT_GONE=<root>/nowhere\nOCTAVO_INPUT_PREP=<root>/other\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: b\noctavo:\n  deps: [\"data/x.csv\", \"data/none.csv\", \"prep:a.csv\", \"odd:a\"]\n---\n\nx\n",
+   "analysis/m.qmd": "---\ntitle: m\noctavo:\n  manual: true\n---\n\nx\n\nMore prose.\n",
+   "analysis/n.qmd": "---\noctavo:\n  manual: true\n---\nx\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"28b5e5d276c4e4103f29f756f53206dd663dd3ab123754f13a3e485614e905d1\",\n  \"rendered_at\": T\n },\n \"analysis/b.qmd\": {\n  \"newest\": T,\n  \"hash\": \"12911abcc7fa72332bfe9347c28185ede783394087b6f33893f39325b12e9161\",\n  \"rendered_at\": T\n },\n \"analysis/m.qmd\": {\n  \"newest\": T,\n  \"hash\": \"ec3d223424955a6aafcbbc74f1fb7f50bd7684d3f63eee976c5432329e464ec7\",\n  \"rendered_at\": T\n },\n \"analysis/n.qmd\": {\n  \"newest\": T,\n  \"hash\": \"d471e55ef53cfbcaea6f3d024f3425659d57175b8b19741e54c3df1ec638c91b\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/.values-prev.json": "{\n \"_taken\": T,\n \"values\": {\n  \"a_n\": {\n   \"raw\": 2,\n   \"text\": \"2\",\n   \"source\": \"old.json\"\n  },\n  \"a_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"a.json\"\n  },\n  \"b_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"b.json\"\n  },\n  \"b_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"b.json\"\n  },\n  \"m_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"m.json\"\n  },\n  \"m_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"m.json\"\n  },\n  \"n_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"n.json\"\n  },\n  \"n_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"n.json\"\n  },\n  \"z\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"old.json\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "assets/values/b.json": "{\"b_n\": 1, \"b_x\": 1.5}",
+   "assets/values/list.json": "[1]",
+   "assets/values/m.json": "{\"m_n\": 1, \"m_x\": 1.5}",
+   "assets/values/n.json": "{\"n_n\": 1, \"n_x\": 1.5}",
+   "assets/values/old.json": "{\"a_n\": 2, \"z\": 1}",
+   "data/x.csv": "x\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[inputs]\nprep = \"other\"\ngone = \"nowhere\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/octavo.toml": "analysis = [\"*.qmd\"]\n",
+   "other/up.qmd": "x\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis"
+    ],
+    0,
+    "quarto: not found (see octavo doctor)\nresults go in: <root>/assets/values\n\n  [stale] analysis/a.qmd\n  [stale] analysis/b.qmd  (2 watched inputs)\n      [warning] data/x.csv: matches no file\n      [warning] data/none.csv: matches no file\n      [warning] prep:a.csv: no input of that name is declared (inputs in octavo.toml)\n      [warning] odd:a: no input of that name is declared (inputs in octavo.toml)\n  [stale · manual] analysis/m.qmd\n  [stale · manual] analysis/n.qmd\n\n0 values in 0 files\n\n2 are stale. Run them with octavo analysis run (octavo build runs them too)\n2 manual ones are stale. octavo build does not run them: run them with octavo analysis run\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: b\noctavo:\n  deps: [\"data/x.csv\", \"data/none.csv\", \"prep:a.csv\", \"odd:a\"]\n---\n\nx\n",
+   "analysis/m.qmd": "---\ntitle: m\noctavo:\n  manual: true\n---\n\nx\n",
+   "analysis/n.qmd": "---\noctavo:\n  manual: true\n---\nx\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis"
+    ],
+    0,
+    "no analysis yet. Add one with: octavo new analysis <name>\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis"
+    ],
+    0,
+    "no analysis is registered. Write this in octavo.toml:\n    [[analysis]]\n    src = \"analysis/*.qmd\"\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "no analysis is registered. Write this in octavo.toml:\n    [[analysis]]\n    src = \"analysis/*.qmd\"\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"ja\"\nanalysis = []\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis"
+    ],
+    0,
+    "quarto: 9.9.9\n結果の置き場: <root>/assets/values\n\n  [古い] analysis/a.qmd\n  [古い] analysis/b.qmd  （監視中の入力 3 件）\n      [警告] data/none.csv: どのファイルにも当たりません\n      [警告] prep:a.csv: どのファイルにも当たりません\n      [警告] odd:a: その名前の入力は宣言されていません（octavo.toml の inputs）\n  [古い · 手動] analysis/m.qmd\n  [古い · 手動] analysis/n.qmd\n\n入力:\n  prep: <root>/other\n      [注意] そちらの up.qmd は、最後の実行のあとで変わっています（そのプロジェクトで実行してください。ここからは実行しません）\n  gone: <root>/nowhere  [警告] フォルダーがありません（OCTAVO_INPUT_GONE を設定するか、octavo.toml の inputs を直す）\n  [値][警告] list.json の中身が辞書でない（無視する）\n\n値 2 個 / ファイル 2 個\n\n対応する .qmd がない値のファイル:\n  list.json\n  old.json\n  -> .qmd を消した／名前を変えたなら、このファイルも消す（古い数値が本文に入り続ける）。手で置いたものならそのままでよい\n\n2 本が古い。octavo analysis run で実行する（octavo build でも自動で実行される）\n手動指定の 2 本が古い。octavo build では実行されないので、octavo analysis run で実行する\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "status"
+    ],
+    0,
+    "quarto: 9.9.9\n結果の置き場: <root>/assets/values\n\n  [古い] analysis/a.qmd\n  [古い] analysis/b.qmd  （監視中の入力 3 件）\n      [警告] data/none.csv: どのファイルにも当たりません\n      [警告] prep:a.csv: どのファイルにも当たりません\n      [警告] odd:a: その名前の入力は宣言されていません（octavo.toml の inputs）\n  [古い · 手動] analysis/m.qmd\n  [古い · 手動] analysis/n.qmd\n\n入力:\n  prep: <root>/other\n      [注意] そちらの up.qmd は、最後の実行のあとで変わっています（そのプロジェクトで実行してください。ここからは実行しません）\n  gone: <root>/nowhere  [警告] フォルダーがありません（OCTAVO_INPUT_GONE を設定するか、octavo.toml の inputs を直す）\n  [値][警告] list.json の中身が辞書でない（無視する）\n\n値 2 個 / ファイル 2 個\n\n対応する .qmd がない値のファイル:\n  list.json\n  old.json\n  -> .qmd を消した／名前を変えたなら、このファイルも消す（古い数値が本文に入り続ける）。手で置いたものならそのままでよい\n\n2 本が古い。octavo analysis run で実行する（octavo build でも自動で実行される）\n手動指定の 2 本が古い。octavo build では実行されないので、octavo analysis run で実行する\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  実行中: analysis/a.qmd…\n  実行中: analysis/b.qmd…\n  実行中: analysis/m.qmd…\n  実行中: analysis/n.qmd…\n  [分析] 実行した: analysis/a.qmd(T s)\n  [分析] 実行した: analysis/b.qmd(T s)\n  [分析] 実行した: analysis/m.qmd(T s)\n  [分析] 実行した: analysis/n.qmd(T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis"
+    ],
+    0,
+    "quarto: 9.9.9\n結果の置き場: <root>/assets/values\n\n  [最新] analysis/a.qmd\n  [最新] analysis/b.qmd  （監視中の入力 3 件）\n      [警告] data/none.csv: どのファイルにも当たりません\n      [警告] prep:a.csv: どのファイルにも当たりません\n      [警告] odd:a: その名前の入力は宣言されていません（octavo.toml の inputs）\n  [最新 · 手動] analysis/m.qmd\n  [最新 · 手動] analysis/n.qmd\n\n入力:\n  prep: <root>/other\n      [注意] そちらの up.qmd は、最後の実行のあとで変わっています（そのプロジェクトで実行してください。ここからは実行しません）\n  gone: <root>/nowhere  [警告] フォルダーがありません（OCTAVO_INPUT_GONE を設定するか、octavo.toml の inputs を直す）\n  [値][警告] list.json の中身が辞書でない（無視する）\n  [値][警告] a_n が a.json と old.json の両方にある（old.json を採る）\n\n値 9 個 / ファイル 6 個\n\n対応する .qmd がない値のファイル:\n  list.json\n  old.json\n  -> .qmd を消した／名前を変えたなら、このファイルも消す（古い数値が本文に入り続ける）。手で置いたものならそのままでよい\n",
+    ""
+   ],
+   [
+    [
+     "analysis"
+    ],
+    0,
+    "quarto: 9.9.9\n結果の置き場: <root>/assets/values\n\n  [最新] analysis/a.qmd\n  [最新] analysis/b.qmd  （監視中の入力 3 件）\n      [警告] data/none.csv: どのファイルにも当たりません\n      [警告] prep:a.csv: どのファイルにも当たりません\n      [警告] odd:a: その名前の入力は宣言されていません（octavo.toml の inputs）\n  [古い · 手動] analysis/m.qmd\n  [最新 · 手動] analysis/n.qmd\n\n入力:\n  prep: <root>/other\n      [注意] そちらの up.qmd は、最後の実行のあとで変わっています（そのプロジェクトで実行してください。ここからは実行しません）\n  gone: <root>/nowhere  [警告] フォルダーがありません（OCTAVO_INPUT_GONE を設定するか、octavo.toml の inputs を直す）\n  [値][警告] list.json の中身が辞書でない（無視する）\n  [値][警告] a_n が a.json と old.json の両方にある（old.json を採る）\n\n値 9 個 / ファイル 6 個\n\n対応する .qmd がない値のファイル:\n  list.json\n  old.json\n  -> .qmd を消した／名前を変えたなら、このファイルも消す（古い数値が本文に入り続ける）。手で置いたものならそのままでよい\n\n手動指定の 1 本が古い。octavo build では実行されないので、octavo analysis run で実行する\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "status",
+     "a"
+    ],
+    1,
+    "",
+    ".qmd を指定できるのは run のときだけ: octavo analysis run a\n"
+   ],
+   [
+    [
+     "analysis",
+     "status",
+     "a",
+     "--json"
+    ],
+    0,
+    "{\"quarto\": \"9.9.9\", \"units\": [{\"key\": \"analysis/a.qmd\", \"src\": \"<root>/analysis/a.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/b.qmd\", \"src\": \"<root>/analysis/b.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 3, \"unmatched\": [{\"dep\": \"data/none.csv\", \"why\": \"nothing\"}, {\"dep\": \"prep:a.csv\", \"why\": \"nothing\"}, {\"dep\": \"odd:a\", \"why\": \"no-input\"}], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/m.qmd\", \"src\": \"<root>/analysis/m.qmd\", \"exists\": true, \"stale\": true, \"manual\": true, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/n.qmd\", \"src\": \"<root>/analysis/n.qmd\", \"exists\": true, \"stale\": false, \"manual\": true, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}], \"stale\": 1}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run",
+     "--json"
+    ],
+    0,
+    "  実行中: analysis/m.qmd…\n  [分析] 実行した: analysis/m.qmd(T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "mark-fresh",
+     "a",
+     "--json"
+    ],
+    0,
+    "{\"quarto\": \"9.9.9\", \"units\": [{\"key\": \"analysis/a.qmd\", \"src\": \"<root>/analysis/a.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/b.qmd\", \"src\": \"<root>/analysis/b.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 3, \"unmatched\": [{\"dep\": \"data/none.csv\", \"why\": \"nothing\"}, {\"dep\": \"prep:a.csv\", \"why\": \"nothing\"}, {\"dep\": \"odd:a\", \"why\": \"no-input\"}], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/m.qmd\", \"src\": \"<root>/analysis/m.qmd\", \"exists\": true, \"stale\": false, \"manual\": true, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/n.qmd\", \"src\": \"<root>/analysis/n.qmd\", \"exists\": true, \"stale\": false, \"manual\": true, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}], \"stale\": 0}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "--force"
+    ],
+    0,
+    "quarto: 9.9.9\n結果の置き場: <root>/assets/values\n\n  [最新] analysis/a.qmd\n  [最新] analysis/b.qmd  （監視中の入力 3 件）\n      [警告] data/none.csv: どのファイルにも当たりません\n      [警告] prep:a.csv: どのファイルにも当たりません\n      [警告] odd:a: その名前の入力は宣言されていません（octavo.toml の inputs）\n  [最新 · 手動] analysis/m.qmd\n  [最新 · 手動] analysis/n.qmd\n\n入力:\n  prep: <root>/other\n      [注意] そちらの up.qmd は、最後の実行のあとで変わっています（そのプロジェクトで実行してください。ここからは実行しません）\n  gone: <root>/nowhere  [警告] フォルダーがありません（OCTAVO_INPUT_GONE を設定するか、octavo.toml の inputs を直す）\n  [値][警告] list.json の中身が辞書でない（無視する）\n  [値][警告] a_n が a.json と old.json の両方にある（old.json を採る）\n\n値 9 個 / ファイル 6 個\n\n対応する .qmd がない値のファイル:\n  list.json\n  old.json\n  -> .qmd を消した／名前を変えたなら、このファイルも消す（古い数値が本文に入り続ける）。手で置いたものならそのままでよい\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_INPUT_GONE=<root>/nowhere\nOCTAVO_INPUT_PREP=<root>/other\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_INPUT_GONE=<root>/nowhere\nOCTAVO_INPUT_PREP=<root>/other\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/m.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_INPUT_GONE=<root>/nowhere\nOCTAVO_INPUT_PREP=<root>/other\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/n.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_INPUT_GONE=<root>/nowhere\nOCTAVO_INPUT_PREP=<root>/other\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/m.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_INPUT_GONE=<root>/nowhere\nOCTAVO_INPUT_PREP=<root>/other\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: b\noctavo:\n  deps: [\"data/x.csv\", \"data/none.csv\", \"prep:a.csv\", \"odd:a\"]\n---\n\nx\n",
+   "analysis/m.qmd": "---\ntitle: m\noctavo:\n  manual: true\n---\n\nx\n\nMore prose.\n",
+   "analysis/n.qmd": "---\noctavo:\n  manual: true\n---\nx\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"28b5e5d276c4e4103f29f756f53206dd663dd3ab123754f13a3e485614e905d1\",\n  \"rendered_at\": T\n },\n \"analysis/b.qmd\": {\n  \"newest\": T,\n  \"hash\": \"12911abcc7fa72332bfe9347c28185ede783394087b6f33893f39325b12e9161\",\n  \"rendered_at\": T\n },\n \"analysis/m.qmd\": {\n  \"newest\": T,\n  \"hash\": \"ec3d223424955a6aafcbbc74f1fb7f50bd7684d3f63eee976c5432329e464ec7\",\n  \"rendered_at\": T\n },\n \"analysis/n.qmd\": {\n  \"newest\": T,\n  \"hash\": \"d471e55ef53cfbcaea6f3d024f3425659d57175b8b19741e54c3df1ec638c91b\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/.values-prev.json": "{\n \"_taken\": T,\n \"values\": {\n  \"a_n\": {\n   \"raw\": 2,\n   \"text\": \"2\",\n   \"source\": \"old.json\"\n  },\n  \"a_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"a.json\"\n  },\n  \"b_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"b.json\"\n  },\n  \"b_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"b.json\"\n  },\n  \"m_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"m.json\"\n  },\n  \"m_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"m.json\"\n  },\n  \"n_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"n.json\"\n  },\n  \"n_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"n.json\"\n  },\n  \"z\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"old.json\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "assets/values/b.json": "{\"b_n\": 1, \"b_x\": 1.5}",
+   "assets/values/list.json": "[1]",
+   "assets/values/m.json": "{\"m_n\": 1, \"m_x\": 1.5}",
+   "assets/values/n.json": "{\"n_n\": 1, \"n_x\": 1.5}",
+   "assets/values/old.json": "{\"a_n\": 2, \"z\": 1}",
+   "data/x.csv": "x\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[inputs]\nprep = \"other\"\ngone = \"nowhere\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/octavo.toml": "analysis = [\"*.qmd\"]\n",
+   "other/up.qmd": "x\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis"
+    ],
+    0,
+    "quarto: 見つからない（octavo doctor 参照）\n結果の置き場: <root>/assets/values\n\n  [古い] analysis/a.qmd\n  [古い] analysis/b.qmd  （監視中の入力 2 件）\n      [警告] data/x.csv: どのファイルにも当たりません\n      [警告] data/none.csv: どのファイルにも当たりません\n      [警告] prep:a.csv: その名前の入力は宣言されていません（octavo.toml の inputs）\n      [警告] odd:a: その名前の入力は宣言されていません（octavo.toml の inputs）\n  [古い · 手動] analysis/m.qmd\n  [古い · 手動] analysis/n.qmd\n\n値 0 個 / ファイル 0 個\n\n2 本が古い。octavo analysis run で実行する（octavo build でも自動で実行される）\n手動指定の 2 本が古い。octavo build では実行されないので、octavo analysis run で実行する\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: b\noctavo:\n  deps: [\"data/x.csv\", \"data/none.csv\", \"prep:a.csv\", \"odd:a\"]\n---\n\nx\n",
+   "analysis/m.qmd": "---\ntitle: m\noctavo:\n  manual: true\n---\n\nx\n",
+   "analysis/n.qmd": "---\noctavo:\n  manual: true\n---\nx\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis"
+    ],
+    0,
+    "まだ分析がない。足すなら: octavo new analysis <name>\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis"
+    ],
+    0,
+    "分析は登録されていない。octavo.toml に次を書く:\n    [[analysis]]\n    src = \"analysis/*.qmd\"\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "分析は登録されていない。octavo.toml に次を書く:\n    [[analysis]]\n    src = \"analysis/*.qmd\"\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"ja\"\nanalysis = []\n"
+  }
+ ]
+]

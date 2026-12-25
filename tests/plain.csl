@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small author-date style of the tests' own, so that no style has to be fetched. -->
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-US">
+  <info><title>Plain</title><id>plain</id><updated>2026-12-25T00:00:00+00:00</updated></info>
+  <macro name="who"><names variable="author"><name form="short" and="text"/><substitute><names variable="editor"/><text variable="title"/></substitute></names></macro>
+  <macro name="year"><date variable="issued"><date-part name="year"/></date></macro>
+  <citation et-al-min="4" et-al-use-first="1"><sort><key macro="who"/></sort>
+    <layout prefix="(" suffix=")" delimiter="; "><group delimiter=" "><text macro="who"/><text macro="year"/></group><text variable="locator" prefix=", "/></layout>
+  </citation>
+  <bibliography hanging-indent="true"><sort><key macro="who"/><key macro="year"/></sort>
+    <layout suffix="."><group delimiter=". "><names variable="author"><name name-as-sort-order="first" and="text"/></names><text macro="year"/><text variable="title"/><text variable="container-title" font-style="italic"/></group></layout>
+  </bibliography>
+</style>

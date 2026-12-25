@@ -1,0 +1,22 @@
+### 9.5 JSON
+
+- `octavo writing --json` (no manuscript): `rules`, `phrases` (files: `path`, `title`, `lang`,
+  `applies`, `section`, `entries`, `where`, `pack`, `kind`), `packs` (`name`, `title`, `path`, `where`,
+  `extends`, `sections`, `description`, `files`, `pin`, `commit`, `versions`), `sections`, `warnings`.
+- `octavo writing --for|--file … --json`: `doc`, `packs`, `versions` (`{pack: {pin, commit}}` for the packs read at a version), `chosen`, `chosen_here`, `kinds`, `lang`,
+  `section`, `section_only`, `no_section` (the message, or null), `heading`, `sections`, `off`, `off_here`, `paragraph_kinds` (null without kinds),
+  `paragraph` (`line`, `kind`, `claim`, `body_line`, `first_sentence`; null without `--line`),
+  `warnings`, `text` (with `--print`) and `files`: `id`, `pack`, `kind`, `path`, `title`, `lang`,
+  `applies`, `section`, `entry_kind` (`paragraphs` or `sentences`), `where`, `used`, `skipped`
+  (`applies`, `lang`, `off`, `section`, `kind`, `always` — left out by `--section-only` — or
+  null), `items` (`id`, `title`, `slug`, `line`, `off`, `aliases`, `stage`, `scope`, `sections`,
+  `skipped` (`stage`, `lookup`, `section`, `always`, `replaced` or null); phrases also `when`, `note`, `source`, `lines`
+  = [`position`, `text`], `contains`, `repeat`, and `picked` when kinds are given).
+- `octavo writing --for|--file … --flags --json`: `doc`, `count`, `warnings`, `rules` (only those with
+  a hit: `id`, `title`, `file`, `patterns`, `hits` = [`file`, `line`, `match`, `text`]).
+- `octavo outline … --paragraphs --json`: a list per manuscript file: `doc`, `file`, `appendix`,
+  `paragraphs` (`line`, `body_line`, `kind`, `id`, `title`, `claim`, `first_sentence`, `heading`,
+  `heading_line`, `heading_level`, `problems`, `near`, `continues`, `contains`, `also`,
+  `also_contains`), `repeats` (`heading`, `heading_line`, `id`,
+  `text`, `lines`, `section`), `asks` (`line`, `text`).
+

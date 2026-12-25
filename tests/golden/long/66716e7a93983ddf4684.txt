@@ -1,0 +1,36 @@
+### 7.1 The .bib and the style
+
+- `bib_file` (new projects: `literature/literature.bib`) is exported from the reference
+  manager (Zotero with Better BibTeX's *Keep updated* keeps the keys stable). Octavo never
+  writes it.
+- `csl` sets the style for every output; `octavo csl get <id>` fetches one,
+  `octavo csl list` lists what is cached.
+- When the style shortens given names to initials (for example to tell apart two authors with
+  the same family name), a hyphenated given name gives one initial: Chung-An Chen is
+  "C. Chen", as a romanised Chinese or Korean name joins the syllables of one name.
+  `hyphenated_initials = "style"` follows the style instead (Jean-Paul -> "J.-P."), and
+  `[hyphenated_initials_by_entry]` sets it per citation key (`sartre1943 = "style"`). The
+  reference list keeps the full names. A deck of a document that also makes a handout tells
+  such authors apart as the handout does, so a citation looks the same in both.
+- In a Japanese document, works with `langid = {japanese}` take one Japanese form whatever the
+  style; `japanese_citation_form`: `standard` (山田太郎・田中花子（2020）「題」『誌名』12（3）: 1–20.),
+  `fullwidth` （2020）…12巻3号、1–20頁。, `period` ．2020．…. `citations_by_language: false` sets
+  everything in `csl_locale`. Japanese names in the `.bib` need a comma (`山田, 太郎`).
+- A form is a set of parts (`templates/citations/japanese-forms.json`). `japanese_citation_forms`
+  in `octavo.toml` adds forms, or changes parts of a built-in one; the new names appear in the
+  sidebar with a sample. Only the reference list changes; citations in the text follow the style.
+
+  ```toml
+  japanese_citation_form = "mine"
+
+  [japanese_citation_forms]
+  mine = { base = "fullwidth", head = "{author}［{year}］" }   # fullwidth, other brackets
+  standard = { stop = "" }                                     # only one part changed
+  ```
+
+  Parts (and what each may use): `head` (`{author}`, `{year}`), `article_title` and `book_title`
+  (`{title}`), `container` (`{container}`), `editor` (`{editor}`), `volume` (`{volume}`), `issue`
+  (`{issue}`, after a volume) and `issue_alone` (without one), `pages` (`{pages}`), `pages_sep`
+  (between volume/issue and pages), `chapter_pages` (`{pages}`, a chapter's), `stop` (the end). A
+  part whose value is missing is left out whole, so a work without an issue gets no 号.
+

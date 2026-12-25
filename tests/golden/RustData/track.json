@@ -1,0 +1,841 @@
+[
+ [
+  [
+   [
+    [
+     "data",
+     "track"
+    ],
+    2,
+    "",
+    "usage: octavo data track data/raw/<file> …\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv",
+     "data/raw/a/b/c.csv"
+    ],
+    0,
+    "added to .gitignore:\n  !data/raw/survey.csv\n  !data/raw/a/\n  data/raw/a/*\n  !data/raw/a/b/\n  data/raw/a/b/*\n  !data/raw/a/b/c.csv\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv"
+    ],
+    0,
+    ".gitignore already lets these through\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/derived/clean.csv",
+     "notes.txt",
+     "../x",
+     "data/raw/no"
+    ],
+    1,
+    "added to .gitignore:\n  !data/derived/clean.csv\n",
+    "notes.txt is not under data/raw or data/derived (only those are ignored)\n../x is not inside the project\nno such file: data/raw/no\nfatal: <root>/../x: '<root>/../x' is outside repository at '<root>'\ndata/raw/no is still ignored — check .gitignore\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/日本 語.csv"
+    ],
+    0,
+    "added to .gitignore:\n  !data/raw/日本 語.csv\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".git": "gitdir: ../gitdir\n",
+   ".gitignore": "build/\ndata/raw/*\n!data/raw/README.md\ndata/derived/*\n!data/raw/survey.csv\n!data/raw/a/\ndata/raw/a/*\n!data/raw/a/b/\ndata/raw/a/b/*\n!data/raw/a/b/c.csv\n!data/derived/clean.csv\n!data/raw/日本 語.csv\n\n*.log\n",
+   "data/.DS_Store": "x",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/b/c.csv": "c",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes.txt": "n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "track"
+    ],
+    2,
+    "",
+    "usage: octavo data track data/raw/<file> …\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv",
+     "data/raw/a/b/c.csv"
+    ],
+    0,
+    "added to .gitignore:\n  !data/raw/survey.csv\n  !data/raw/a/\n  data/raw/a/*\n  !data/raw/a/b/\n  data/raw/a/b/*\n  !data/raw/a/b/c.csv\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv"
+    ],
+    0,
+    ".gitignore already lets these through\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/derived/clean.csv",
+     "notes.txt",
+     "../x",
+     "data/raw/no"
+    ],
+    1,
+    "added to .gitignore:\n  !data/derived/clean.csv\n",
+    "notes.txt is not under data/raw or data/derived (only those are ignored)\n../x is not inside the project\nno such file: data/raw/no\nfatal: <root>/../x: '<root>/../x' is outside repository at '<root>'\ndata/raw/no is still ignored — check .gitignore\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/日本 語.csv"
+    ],
+    0,
+    "added to .gitignore:\n  !data/raw/日本 語.csv\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".git": "gitdir: ../gitdir\n",
+   ".gitignore": "build/\ndata/raw/*\n!data/raw/README.md\ndata/derived/*\n!data/raw/survey.csv\n!data/raw/a/\ndata/raw/a/*\n!data/raw/a/b/\ndata/raw/a/b/*\n!data/raw/a/b/c.csv\n!data/derived/clean.csv\n!data/raw/日本 語.csv\n\n*.log\n",
+   "data/.DS_Store": "x",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/b/c.csv": "c",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes.txt": "n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "track"
+    ],
+    2,
+    "",
+    "usage: octavo data track data/raw/<file> …\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv",
+     "data/raw/a/b/c.csv"
+    ],
+    0,
+    "added to .gitignore:\n  !data/raw/survey.csv\n  !data/raw/a/\n  data/raw/a/*\n  !data/raw/a/b/\n  data/raw/a/b/*\n  !data/raw/a/b/c.csv\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv"
+    ],
+    0,
+    ".gitignore already lets these through\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/derived/clean.csv",
+     "notes.txt",
+     "../x",
+     "data/raw/no"
+    ],
+    1,
+    "added to .gitignore:\n  !data/derived/clean.csv\n",
+    "notes.txt is not under data/raw or data/derived (only those are ignored)\n../x is not inside the project\nno such file: data/raw/no\nfatal: <root>/../x: '<root>/../x' is outside repository at '<root>'\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/日本 語.csv"
+    ],
+    0,
+    "added to .gitignore:\n  !data/raw/日本 語.csv\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".git": "gitdir: ../gitdir\n",
+   ".gitignore": "\n!data/raw/survey.csv\n!data/raw/a/\ndata/raw/a/*\n!data/raw/a/b/\ndata/raw/a/b/*\n!data/raw/a/b/c.csv\n!data/derived/clean.csv\n!data/raw/日本 語.csv\n",
+   "data/.DS_Store": "x",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/b/c.csv": "c",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes.txt": "n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "track"
+    ],
+    2,
+    "",
+    "usage: octavo data track data/raw/<file> …\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv",
+     "data/raw/a/b/c.csv"
+    ],
+    0,
+    "added to .gitignore:\n  !data/raw/survey.csv\n  !data/raw/a/\n  data/raw/a/*\n  !data/raw/a/b/\n  data/raw/a/b/*\n  !data/raw/a/b/c.csv\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv"
+    ],
+    0,
+    ".gitignore already lets these through\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/derived/clean.csv",
+     "notes.txt",
+     "../x",
+     "data/raw/no"
+    ],
+    1,
+    "added to .gitignore:\n  !data/derived/clean.csv\n",
+    "notes.txt is not under data/raw or data/derived (only those are ignored)\n../x is not inside the project\nno such file: data/raw/no\nfatal: <root>/../x: '<root>/../x' is outside repository at '<root>'\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/日本 語.csv"
+    ],
+    0,
+    "added to .gitignore:\n  !data/raw/日本 語.csv\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".git": "gitdir: ../gitdir\n",
+   ".gitignore": "*.csv\n\n!data/raw/survey.csv\n!data/raw/a/\ndata/raw/a/*\n!data/raw/a/b/\ndata/raw/a/b/*\n!data/raw/a/b/c.csv\n!data/derived/clean.csv\n!data/raw/日本 語.csv\n",
+   "data/.DS_Store": "x",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/b/c.csv": "c",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes.txt": "n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "track"
+    ],
+    2,
+    "",
+    "usage: octavo data track data/raw/<file> …\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv",
+     "data/raw/a/b/c.csv"
+    ],
+    0,
+    "added to .gitignore:\n  !data/raw/survey.csv\n  !data/raw/a/\n  data/raw/a/*\n  !data/raw/a/b/\n  data/raw/a/b/*\n  !data/raw/a/b/c.csv\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv"
+    ],
+    0,
+    ".gitignore already lets these through\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/derived/clean.csv",
+     "notes.txt",
+     "../x",
+     "data/raw/no"
+    ],
+    1,
+    "added to .gitignore:\n  !data/derived/clean.csv\n",
+    "notes.txt is not under data/raw or data/derived (only those are ignored)\n../x is not inside the project\nno such file: data/raw/no\nfatal: <root>/../x: '<root>/../x' is outside repository at '<root>'\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/日本 語.csv"
+    ],
+    0,
+    "added to .gitignore:\n  !data/raw/日本 語.csv\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".git": "gitdir: ../gitdir\n",
+   ".gitignore": "!data/raw/survey.csv\n!data/raw/a/\ndata/raw/a/*\n!data/raw/a/b/\ndata/raw/a/b/*\n!data/raw/a/b/c.csv\n!data/derived/clean.csv\n!data/raw/日本 語.csv\n",
+   "data/.DS_Store": "x",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/b/c.csv": "c",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes.txt": "n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv"
+    ],
+    0,
+    "added to .gitignore:\n  !data/raw/survey.csv\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "!data/raw/survey.csv\n",
+   "data/.DS_Store": "x",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "track"
+    ],
+    2,
+    "",
+    "使い方: octavo data track data/raw/<ファイル> …\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv",
+     "data/raw/a/b/c.csv"
+    ],
+    0,
+    ".gitignore に足した:\n  !data/raw/survey.csv\n  !data/raw/a/\n  data/raw/a/*\n  !data/raw/a/b/\n  data/raw/a/b/*\n  !data/raw/a/b/c.csv\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv"
+    ],
+    0,
+    ".gitignore はすでにこれらを通している\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/derived/clean.csv",
+     "notes.txt",
+     "../x",
+     "data/raw/no"
+    ],
+    1,
+    ".gitignore に足した:\n  !data/derived/clean.csv\n",
+    "notes.txt は data/raw でも data/derived でもない（除外しているのはそこだけ）\n../x はプロジェクトの外にある\nそのファイルはない: data/raw/no\nfatal: <root>/../x: '<root>/../x' is outside repository at '<root>'\ndata/raw/no はまだ除外されている。.gitignore を確かめる\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/日本 語.csv"
+    ],
+    0,
+    ".gitignore に足した:\n  !data/raw/日本 語.csv\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".git": "gitdir: ../gitdir\n",
+   ".gitignore": "build/\ndata/raw/*\n!data/raw/README.md\ndata/derived/*\n!data/raw/survey.csv\n!data/raw/a/\ndata/raw/a/*\n!data/raw/a/b/\ndata/raw/a/b/*\n!data/raw/a/b/c.csv\n!data/derived/clean.csv\n!data/raw/日本 語.csv\n\n*.log\n",
+   "data/.DS_Store": "x",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/b/c.csv": "c",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes.txt": "n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "track"
+    ],
+    2,
+    "",
+    "使い方: octavo data track data/raw/<ファイル> …\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv",
+     "data/raw/a/b/c.csv"
+    ],
+    0,
+    ".gitignore に足した:\n  !data/raw/survey.csv\n  !data/raw/a/\n  data/raw/a/*\n  !data/raw/a/b/\n  data/raw/a/b/*\n  !data/raw/a/b/c.csv\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv"
+    ],
+    0,
+    ".gitignore はすでにこれらを通している\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/derived/clean.csv",
+     "notes.txt",
+     "../x",
+     "data/raw/no"
+    ],
+    1,
+    ".gitignore に足した:\n  !data/derived/clean.csv\n",
+    "notes.txt は data/raw でも data/derived でもない（除外しているのはそこだけ）\n../x はプロジェクトの外にある\nそのファイルはない: data/raw/no\nfatal: <root>/../x: '<root>/../x' is outside repository at '<root>'\ndata/raw/no はまだ除外されている。.gitignore を確かめる\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/日本 語.csv"
+    ],
+    0,
+    ".gitignore に足した:\n  !data/raw/日本 語.csv\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".git": "gitdir: ../gitdir\n",
+   ".gitignore": "build/\ndata/raw/*\n!data/raw/README.md\ndata/derived/*\n!data/raw/survey.csv\n!data/raw/a/\ndata/raw/a/*\n!data/raw/a/b/\ndata/raw/a/b/*\n!data/raw/a/b/c.csv\n!data/derived/clean.csv\n!data/raw/日本 語.csv\n\n*.log\n",
+   "data/.DS_Store": "x",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/b/c.csv": "c",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes.txt": "n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "track"
+    ],
+    2,
+    "",
+    "使い方: octavo data track data/raw/<ファイル> …\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv",
+     "data/raw/a/b/c.csv"
+    ],
+    0,
+    ".gitignore に足した:\n  !data/raw/survey.csv\n  !data/raw/a/\n  data/raw/a/*\n  !data/raw/a/b/\n  data/raw/a/b/*\n  !data/raw/a/b/c.csv\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv"
+    ],
+    0,
+    ".gitignore はすでにこれらを通している\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/derived/clean.csv",
+     "notes.txt",
+     "../x",
+     "data/raw/no"
+    ],
+    1,
+    ".gitignore に足した:\n  !data/derived/clean.csv\n",
+    "notes.txt は data/raw でも data/derived でもない（除外しているのはそこだけ）\n../x はプロジェクトの外にある\nそのファイルはない: data/raw/no\nfatal: <root>/../x: '<root>/../x' is outside repository at '<root>'\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/日本 語.csv"
+    ],
+    0,
+    ".gitignore に足した:\n  !data/raw/日本 語.csv\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".git": "gitdir: ../gitdir\n",
+   ".gitignore": "\n!data/raw/survey.csv\n!data/raw/a/\ndata/raw/a/*\n!data/raw/a/b/\ndata/raw/a/b/*\n!data/raw/a/b/c.csv\n!data/derived/clean.csv\n!data/raw/日本 語.csv\n",
+   "data/.DS_Store": "x",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/b/c.csv": "c",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes.txt": "n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "track"
+    ],
+    2,
+    "",
+    "使い方: octavo data track data/raw/<ファイル> …\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv",
+     "data/raw/a/b/c.csv"
+    ],
+    0,
+    ".gitignore に足した:\n  !data/raw/survey.csv\n  !data/raw/a/\n  data/raw/a/*\n  !data/raw/a/b/\n  data/raw/a/b/*\n  !data/raw/a/b/c.csv\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv"
+    ],
+    0,
+    ".gitignore はすでにこれらを通している\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/derived/clean.csv",
+     "notes.txt",
+     "../x",
+     "data/raw/no"
+    ],
+    1,
+    ".gitignore に足した:\n  !data/derived/clean.csv\n",
+    "notes.txt は data/raw でも data/derived でもない（除外しているのはそこだけ）\n../x はプロジェクトの外にある\nそのファイルはない: data/raw/no\nfatal: <root>/../x: '<root>/../x' is outside repository at '<root>'\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/日本 語.csv"
+    ],
+    0,
+    ".gitignore に足した:\n  !data/raw/日本 語.csv\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".git": "gitdir: ../gitdir\n",
+   ".gitignore": "*.csv\n\n!data/raw/survey.csv\n!data/raw/a/\ndata/raw/a/*\n!data/raw/a/b/\ndata/raw/a/b/*\n!data/raw/a/b/c.csv\n!data/derived/clean.csv\n!data/raw/日本 語.csv\n",
+   "data/.DS_Store": "x",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/b/c.csv": "c",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes.txt": "n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "track"
+    ],
+    2,
+    "",
+    "使い方: octavo data track data/raw/<ファイル> …\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv",
+     "data/raw/a/b/c.csv"
+    ],
+    0,
+    ".gitignore に足した:\n  !data/raw/survey.csv\n  !data/raw/a/\n  data/raw/a/*\n  !data/raw/a/b/\n  data/raw/a/b/*\n  !data/raw/a/b/c.csv\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv"
+    ],
+    0,
+    ".gitignore はすでにこれらを通している\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/derived/clean.csv",
+     "notes.txt",
+     "../x",
+     "data/raw/no"
+    ],
+    1,
+    ".gitignore に足した:\n  !data/derived/clean.csv\n",
+    "notes.txt は data/raw でも data/derived でもない（除外しているのはそこだけ）\n../x はプロジェクトの外にある\nそのファイルはない: data/raw/no\nfatal: <root>/../x: '<root>/../x' is outside repository at '<root>'\n"
+   ],
+   [
+    [
+     "data",
+     "track",
+     "data/raw/日本 語.csv"
+    ],
+    0,
+    ".gitignore に足した:\n  !data/raw/日本 語.csv\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".git": "gitdir: ../gitdir\n",
+   ".gitignore": "!data/raw/survey.csv\n!data/raw/a/\ndata/raw/a/*\n!data/raw/a/b/\ndata/raw/a/b/*\n!data/raw/a/b/c.csv\n!data/derived/clean.csv\n!data/raw/日本 語.csv\n",
+   "data/.DS_Store": "x",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/b/c.csv": "c",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes.txt": "n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv"
+    ],
+    0,
+    ".gitignore に足した:\n  !data/raw/survey.csv\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "!data/raw/survey.csv\n",
+   "data/.DS_Store": "x",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "track",
+     "data/raw/survey.csv",
+     "-c",
+     "octavo.toml"
+    ],
+    0,
+    "added to .gitignore:\n  !data/raw/survey.csv\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "!data/raw/survey.csv\n",
+   "data/.DS_Store": "x",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/a/y.csv": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "data/raw/empty.csv": "",
+   "data/raw/survey.csv": "a,b\n1,2\n",
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

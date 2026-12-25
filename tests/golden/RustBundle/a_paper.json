@@ -1,0 +1,232 @@
+[
+ [
+  [
+   [
+    [
+     "bundle"
+    ],
+    0,
+    "\npacked 8 files into <root>/submission-paper.zip (9,999 bytes)\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "paper",
+     "--dir"
+    ],
+    0,
+    "\ngathered 8 files into <root>/submission-paper\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--dir",
+     "--out",
+     "x/y"
+    ],
+    0,
+    "\ngathered 8 files into <root>/x/y\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--out=x/z.zip"
+    ],
+    0,
+    "\npacked 8 files into <root>/x/z.zip (9,999 bytes)\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "talk",
+     "--to",
+     "slides"
+    ],
+    0,
+    "\npacked 3 files into <root>/submission-talk.zip (999 bytes)\n  b.pdf\n  literature.bib\n  talk.typ\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "paper",
+     "-t",
+     "word"
+    ],
+    0,
+    "\npacked 2 files into <root>/submission-paper.zip (999 bytes)\n  literature.bib\n  paper.docx\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "talk"
+    ],
+    1,
+    "  [stopped] no talk.typ in <root>/build/pdf (run octavo build talk --to typst first)\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "talk",
+     "--to",
+     "typst",
+     "--dir"
+    ],
+    1,
+    "  [stopped] no talk.typ in <root>/build/pdf (run octavo build talk --to typst first)\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/b.pdf": "PDF: b''",
+   "assets/figures/図 1.pdf": "PDF: b''",
+   "assets/tables/t.typ": "#table()\n",
+   "docs/paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n[@sato2020]\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n",
+   "literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[meta]\nauthor = [\"佐藤 花子\", \"Hanako Sato\"]\ninstitute = \"Univ\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "submission-paper.zip.txt": "[\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"paper.docx\",\n  [\n   2020,\n   9,\n   14,\n   0,\n   30,\n   10\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  4,\n  \"word\"\n ]\n]",
+   "submission-paper/abstract.typ": "An abstract by Hanako Sato.\n",
+   "submission-paper/b.pdf": "PDF: b''",
+   "submission-paper/body.typ": "#image(\"図 1.pdf\")\n  // image(\"no.png\")\n#figure(image(\"b.pdf\"))#include \"t.typ\"\n",
+   "submission-paper/flags.typ": "#let anonymous = false\n",
+   "submission-paper/literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "submission-paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "submission-paper/t.typ": "#table()\n",
+   "submission-paper/図 1.pdf": "PDF: b''",
+   "submission-talk.zip.txt": "[\n [\n  \"b.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   26,\n   40\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  6,\n  \"%PDF 2\"\n ],\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"talk.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  15,\n  \"#image(\\\"b.pdf\\\")\"\n ]\n]",
+   "x/y/abstract.typ": "An abstract by Hanako Sato.\n",
+   "x/y/b.pdf": "PDF: b''",
+   "x/y/body.typ": "#image(\"図 1.pdf\")\n  // image(\"no.png\")\n#figure(image(\"b.pdf\"))#include \"t.typ\"\n",
+   "x/y/flags.typ": "#let anonymous = false\n",
+   "x/y/literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "x/y/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "x/y/t.typ": "#table()\n",
+   "x/y/図 1.pdf": "PDF: b''",
+   "x/z.zip.txt": "[\n [\n  \"abstract.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  28,\n  \"An abstract by Hanako Sato.\\n\"\n ],\n [\n  \"b.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   26,\n   40\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  6,\n  \"%PDF 2\"\n ],\n [\n  \"body.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  81,\n  \"#image(\\\"図 1.pdf\\\")\\n  // image(\\\"no.png\\\")\\n#figure(image(\\\"b.pdf\\\"))#include \\\"t.typ\\\"\\n\"\n ],\n [\n  \"flags.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  23,\n  \"#let anonymous = false\\n\"\n ],\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"main.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  161,\n  \"// 佐藤 花子\\n// #include \\\"none.typ\\\"\\n#include \\\"body.typ\\\"\\n#if anonymous [x] else [佐藤 花子]\\n#include \\\"appendix.typ\\\"\\n#let p = sys.inputs.at(\\\"octavo-part\\\")\\n\"\n ],\n [\n  \"t.typ\",\n  [\n   2020,\n   9,\n   13,\n   22,\n   0,\n   2\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  9,\n  \"#table()\\n\"\n ],\n [\n  \"図 1.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   43,\n   20\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  2048,\n  20,\n  6,\n  \"%PDF 1\"\n ]\n]"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle"
+    ],
+    0,
+    "\n8 ファイルを <root>/submission-paper.zip にまとめた（9,999 bytes）\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "paper",
+     "--dir"
+    ],
+    0,
+    "\n8 ファイルを <root>/submission-paper に集めた\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--dir",
+     "--out",
+     "x/y"
+    ],
+    0,
+    "\n8 ファイルを <root>/x/y に集めた\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--out=x/z.zip"
+    ],
+    0,
+    "\n8 ファイルを <root>/x/z.zip にまとめた（9,999 bytes）\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "talk",
+     "--to",
+     "slides"
+    ],
+    0,
+    "\n3 ファイルを <root>/submission-talk.zip にまとめた（999 bytes）\n  b.pdf\n  literature.bib\n  talk.typ\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "paper",
+     "-t",
+     "word"
+    ],
+    0,
+    "\n2 ファイルを <root>/submission-paper.zip にまとめた（999 bytes）\n  literature.bib\n  paper.docx\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "talk"
+    ],
+    1,
+    "  [中止] <root>/build/pdf に talk.typ がない（先に octavo build talk --to typst）\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "talk",
+     "--to",
+     "typst",
+     "--dir"
+    ],
+    1,
+    "  [中止] <root>/build/pdf に talk.typ がない（先に octavo build talk --to typst）\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/b.pdf": "PDF: b''",
+   "assets/figures/図 1.pdf": "PDF: b''",
+   "assets/tables/t.typ": "#table()\n",
+   "docs/paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n[@sato2020]\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n",
+   "literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[meta]\nauthor = [\"佐藤 花子\", \"Hanako Sato\"]\ninstitute = \"Univ\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "submission-paper.zip.txt": "[\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"paper.docx\",\n  [\n   2020,\n   9,\n   14,\n   0,\n   30,\n   10\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  4,\n  \"word\"\n ]\n]",
+   "submission-paper/abstract.typ": "An abstract by Hanako Sato.\n",
+   "submission-paper/b.pdf": "PDF: b''",
+   "submission-paper/body.typ": "#image(\"図 1.pdf\")\n  // image(\"no.png\")\n#figure(image(\"b.pdf\"))#include \"t.typ\"\n",
+   "submission-paper/flags.typ": "#let anonymous = false\n",
+   "submission-paper/literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "submission-paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "submission-paper/t.typ": "#table()\n",
+   "submission-paper/図 1.pdf": "PDF: b''",
+   "submission-talk.zip.txt": "[\n [\n  \"b.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   26,\n   40\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  6,\n  \"%PDF 2\"\n ],\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"talk.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  15,\n  \"#image(\\\"b.pdf\\\")\"\n ]\n]",
+   "x/y/abstract.typ": "An abstract by Hanako Sato.\n",
+   "x/y/b.pdf": "PDF: b''",
+   "x/y/body.typ": "#image(\"図 1.pdf\")\n  // image(\"no.png\")\n#figure(image(\"b.pdf\"))#include \"t.typ\"\n",
+   "x/y/flags.typ": "#let anonymous = false\n",
+   "x/y/literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "x/y/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "x/y/t.typ": "#table()\n",
+   "x/y/図 1.pdf": "PDF: b''",
+   "x/z.zip.txt": "[\n [\n  \"abstract.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  28,\n  \"An abstract by Hanako Sato.\\n\"\n ],\n [\n  \"b.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   26,\n   40\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  6,\n  \"%PDF 2\"\n ],\n [\n  \"body.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  81,\n  \"#image(\\\"図 1.pdf\\\")\\n  // image(\\\"no.png\\\")\\n#figure(image(\\\"b.pdf\\\"))#include \\\"t.typ\\\"\\n\"\n ],\n [\n  \"flags.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  23,\n  \"#let anonymous = false\\n\"\n ],\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"main.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  161,\n  \"// 佐藤 花子\\n// #include \\\"none.typ\\\"\\n#include \\\"body.typ\\\"\\n#if anonymous [x] else [佐藤 花子]\\n#include \\\"appendix.typ\\\"\\n#let p = sys.inputs.at(\\\"octavo-part\\\")\\n\"\n ],\n [\n  \"t.typ\",\n  [\n   2020,\n   9,\n   13,\n   22,\n   0,\n   2\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  9,\n  \"#table()\\n\"\n ],\n [\n  \"図 1.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   43,\n   20\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  2048,\n  20,\n  6,\n  \"%PDF 1\"\n ]\n]"
+  }
+ ]
+]

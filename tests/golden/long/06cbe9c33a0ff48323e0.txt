@@ -1,0 +1,21 @@
+[  ok  ] manuscript                      docs/paper/paper.md, docs/paper/appendix.md, docs/study/study.md, docs/talk/talk.md
+[ note ] writing rules                   child: extends missing, but there is no pack called missing (packs: base, child, local); <top>/project/notes/writing/child/rules/slides.md: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part, design-2, own part); paper: base: no version v9 (a git tag base@v9 or v9 where the pack is); the pack is not used; paper: no writing pack called nope (packs: base, child, local); study: base: no version v9 (a git tag base@v9 or v9 where the pack is); the pack is not used; study: no writing pack called nope (packs: base, child, local); talk: no writing pack called missing (packs: base, child, local); talk: no writing pack called nothing (packs: base, child, local); talk: child/intro#clearer: Replaces base/core#clear, but there is no such entry; 3 problems in the packs (octavo writing --check)
+[ note ] checked against the rules       paper: never (octavo revise paper); study: never (octavo revise study); talk: never (octavo revise talk)
+[fatal ] {{…}} in the text               1 unresolved
+           {{very}}  paper
+           -> octavo analysis run, or check the spelling of the name
+[fatal ] citation keys                   2 keys are not in the .bib
+           really
+           very
+           -> octavo checkbib / octavo bib pull
+[  ok  ] bib contents                    nothing wrong
+[  ok  ] figure files                    every figure the text uses is there
+[  ok  ] table files                     every table the text uses is there
+[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label
+[  ok  ] unused labels                   every labelled figure, table and equation is referred to
+[  ok  ] placeholder figures and tables  no placeholders left
+[  ok  ] template leftovers              no marks left
+[  ok  ] ::: blocks                      every ::: block is read as a block
+[  ok  ] hand-typed numbers              none found
+
+2 fatal. Typesetting this would be wrong

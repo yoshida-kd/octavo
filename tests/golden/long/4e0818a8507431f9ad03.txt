@@ -1,0 +1,16 @@
+パック 1 個: base
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:8  base/core#clear: Flag が悪い例に当たらない: it is unclear
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:20  base/core#count-them: Count は「<正規表現> per paragraph > N」の形で書く（sentence・paragraph・section）: nonsense
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:37  base/core#never-read: Stage: lookup には Flag が要る（Flag が本文に当たったときだけ読まれるので）
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:40  base/core#clear-2: Id clear がこのファイルで二度使われている
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:45  base/core#twice-2: 知らない Stage odd（使えるもの: draft, revise, lookup）
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:45  base/core#twice-2: 知らない Scope odd（使えるもの: sentence, paragraph, first-sentence, last-sentence, section, document）
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:45  base/core#twice-2: 不明な節 nowhere（節: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part）
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:45  base/core#twice-2: Replaces に core#gone とあるが、そういう項目はない
+  [注意] ../home/.config/octavo/writing/base/rules/core.md:56  base/core#①-仮説-の-節: Flag が良い例に当たる: x² here
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:62  base/core#broken: Flag の (unclosed は正規表現ではない（missing ), unterminated subpattern at position 0）
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:62  base/core#broken: Flag の [a は正規表現ではない（unterminated character set at position 0）
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:62  base/core#broken: Flag の *x は正規表現ではない（nothing to repeat at position 0）
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:62  base/core#broken: Flag の (?<=a|bc)d は正規表現ではない（look-behind requires fixed-width pattern）
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:62  base/core#broken: Flag の \p{L} は正規表現ではない（bad escape \p at position 0）
+  [警告] ../home/.config/octavo/writing/base/rules/core.md:62  base/core#broken: Count の a{3,1} は正規表現ではない（min repeat greater than max repeat at position 2）

@@ -1,0 +1,27 @@
+  docs/lec/lec.md:50  left as it is — a session marker with attributes the one-line form cannot hold
+  docs/lec/lec.md:53  left as it is — a slide marker with contents or other attributes
+  docs/lec/lec.md:59  left as it is — a slide marker with contents or other attributes
+  docs/post/post.md:8  left as it is — .handout-only: this document also makes a poster, where .no-slides shows but .handout-only does not — left as it is
+  docs/talk/talk.md:11  left as it is — .handout-only: this document is not in the handout layout, so .handout-only shows in none of its outputs — left as it is
+docs/lec/lec.md:6  ::: {.session #week1 title="第1回 はじめに" date="2026-10-02"}  ->  \session{第1回 はじめに} {#week1 date="2026-10-02"}
+docs/lec/lec.md:7  :::  ->  (line removed)
+docs/lec/lec.md:13  ::: {.handout-only}  ->  ::: {.no-slides}
+docs/lec/lec.md:17  - [プリントの言い方]{.handout-only}[スライドの言い方]{.slides-only}  ->  - [プリントの言い方]{.no-slides}[スライドの言い方]{.slides-only}
+docs/lec/lec.md:19  ::: {.slide title="区切った1枚"}  ->  \newslide{区切った1枚}
+docs/lec/lec.md:20  :::  ->  (line removed)
+docs/lec/lec.md:24  ::: {.slide .no-title}  ->  \newslide{}
+docs/lec/lec.md:25  :::  ->  (line removed)
+docs/lec/lec.md:29  ::: {.slide}  ->  \newslide
+docs/lec/lec.md:30  :::  ->  (line removed)
+docs/lec/lec.md:42  ::: {.session title="中身"}  ->  \session{中身}
+docs/lec/lec.md:48  :::  ->  (line removed)
+docs/lec/lec.md:63  ::: only-handout  ->  ::: no-slides
+docs/lec/lec.md:67  ::: {.no-handout .big}  ->    ::: {.slides-only .big}
+docs/lec/lec.md:71  handout-only [a]{.not-handout}[b]{.x}  ->  handout-only [a]{.slides-only}[b]{.x}
+docs/lec/appendix.md:3  ::: {.handout-only}  ->  ::: {.no-slides}
+docs/talk/talk.md:8  ::: {.slide title="B"}  ->  \newslide{B}
+docs/talk/talk.md:9  :::  ->  (line removed)
+there are uncommitted changes in the manuscripts — commit them first, so the rewrite is a change of its own
+M docs/lec/lec.md
+
+next: git commit -am "…", then octavo migrate --syntax (or octavo migrate --syntax --allow-dirty to rewrite them as they are)

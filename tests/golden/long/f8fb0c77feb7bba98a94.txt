@@ -1,0 +1,76 @@
+---
+title: t
+---
+
+```{r}
+no end
+
+```{python}
+#| echo: false
+ov_figure(p, "nine")
+```
+
+Value `r ov_pval(p)` here.
+
+```{r}
+pal <- c(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999", black = "#000000")["blue"], c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999"))
+v <- format_p(0.03)
+ov_value(nm, 1)
+```
+
+```{r}
+no end
+
+```{python}
+import octavo_helper
+c = ov_scale_fill_cud()
+ov_dir("tables")
+ov_table(df, "s2", notes="n")
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+```
+
+```{r}
+p <- ggplot(d) +
+  geom_line() +
+  ggplot2::scale_colour_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")))
+ov_value("a", 1)
+
+  + 2
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{python}
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s.csv", index=False)
+setup_fonts()
+```

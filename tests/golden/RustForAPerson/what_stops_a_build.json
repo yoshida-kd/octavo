@@ -1,0 +1,334 @@
+[
+ [
+  [
+   [
+    [
+     "build",
+     "--offline"
+    ],
+    1,
+    "== Analysis ==================================================\n  [analysis] failed: analysis/a.qmd\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nError: broken a\n  [analysis][note] this project has no renv yet: octavo env sets it up and installs the R packages the .qmd files use\n",
+    "\nthe analysis failed. Building around stale numbers would contradict the text, so this stops here.\n  Fix it, then octavo build. To build with assets/values/ as it is: octavo build --no-analysis\n"
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline"
+    ],
+    1,
+    "",
+    "\nthe analysis failed. Building around stale numbers would contradict the text, so this stops here.\n  Fix it, then octavo build. To build with assets/values/ as it is: octavo build --no-analysis\n"
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-ALWAYS\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "plain",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "== Figures drawn in Typst ====================================\n  [figure] could not draw figures/dag.typ\n    error: unknown variable: nothing\n      ┌─ figures/dag.typ:1:1\n      │\n    1 │ #nothing()\n      │  ^^^^^^^\n",
+    "\na figure could not be drawn, so this stops here (the PDF would show the old one). Fix the .typ above, then build again.\n"
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--compile",
+     "--offline",
+     "--json"
+    ],
+    1,
+    "",
+    "[figure] could not draw figures/dag.typ\n  error: unknown variable: nothing\n    ┌─ figures/dag.typ:1:1\n    │\n  1 │ #nothing()\n    │  ^^^^^^^\n\na figure could not be drawn, so this stops here (the PDF would show the old one). Fix the .typ above, then build again.\n"
+   ]
+  ],
+  "",
+  {
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/appendix.md": "# Extra {#sec-x}\n\nMore, see @sec-i.\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-i}\n\nn = {{a_n}}, @sec-x.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script, slides-handout]\n---\n\n# A\n\n## B\n\nx\n\n::: notes\nsay\n:::\n",
+   "figures/dag.typ": "#nothing()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "plain",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "== Figures drawn in Typst ====================================\n  [figure] drew figures/dag.typ -> .pdf, .png\n== Tables made by hand =======================================\n  [table] made tables/t.csv -> .typ, .tex, .md\n\n== plain -> Typst ============================================\n  [settings] from the manuscript: outputs: pdf\n  [bib] literature.bib + <the usual style>\n  [wrote] <root>/build/pdf/plain.typ\n  [typeset] typst compile --root ../.. plain.typ\n  [typeset] made <root>/build/pdf/plain.pdf\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--compile",
+     "--offline",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"plain\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/plain.typ\"], \"compiled\": \"<root>/build/pdf/plain.pdf\", \"report\": [\"[settings] from the manuscript: outputs: pdf\", \"[bib] literature.bib + <the usual style>\", \"[wrote] <root>/build/pdf/plain.typ\", \"[typeset] typst compile --root ../.. plain.typ\", \"[typeset] made <root>/build/pdf/plain.pdf\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a,b |\n|:---|\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{l}\n\\toprule\n\\textbf{a,b} \\\\\n\\midrule\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto,),\n  align: (left,),\n  stroke: none,\n  table.hline(),\n  strong(\"a,b\"),\n  table.hline(stroke: 0.5pt),\n  table.hline(),\n)\n",
+   "build/pdf/plain.pdf": "PDF: P\n\n\f1 One\nText.\n\n1\n\n\f",
+   "build/pdf/plain.typ": {
+    "long": "729108a109a241c1c110.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/appendix.md": "# Extra {#sec-x}\n\nMore, see @sec-i.\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-i}\n\nn = {{a_n}}, @sec-x.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script, slides-handout]\n---\n\n# A\n\n## B\n\nx\n\n::: notes\nsay\n:::\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "\"a,b\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "plain",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "== Figures drawn in Typst ====================================\n  [figure] drew figures/dag.typ -> .pdf, .png\n== Tables made by hand =======================================\n  [table] made tables/t.csv -> .typ, .tex, .md\n\n== plain -> Typst ============================================\n  [bib] literature.bib + <the usual style>\n  [wrote] <root>/build/pdf/plain.typ\n  [typeset] typst compile --root ../.. plain.typ\n  [typeset] failed:\nerror: unknown variable: nothing\n    ┌─ plain.typ:472:1\n    │\n472 │ #nothing()\n    │  ^^^^^^^\n\nmade 1 file / 1 failed\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--compile",
+     "--offline",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"results\": [{\"doc\": \"plain\", \"target\": \"typst\", \"ok\": false, \"outputs\": [\"<root>/build/pdf/plain.typ\"], \"compiled\": null, \"report\": [\"[bib] literature.bib + <the usual style>\", \"[wrote] <root>/build/pdf/plain.typ\", \"[typeset] typst compile --root ../.. plain.typ\", \"[typeset] failed:\\nerror: unknown variable: nothing\\n    ┌─ plain.typ:472:1\\n    │\\n472 │ #nothing()\\n    │  ^^^^^^^\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a | b |\n|---:|---:|\n| 1 | 2 |\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{rr}\n\\toprule\n\\textbf{a} & \\textbf{b} \\\\\n\\midrule\n1 & 2 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (right, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"a\"), strong(\"b\"),\n  table.hline(stroke: 0.5pt),\n  \"1\", \"2\",\n  table.hline(),\n)\n",
+   "build/pdf/plain.typ": {
+    "long": "713707b5271dca335130.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/appendix.md": "# Extra {#sec-x}\n\nMore, see @sec-i.\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-i}\n\nn = {{a_n}}, @sec-x.\n",
+   "docs/plain/plain.md": "# A\n\n```{=typst}\n#nothing()\n```\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script, slides-handout]\n---\n\n# A\n\n## B\n\nx\n\n::: notes\nsay\n:::\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--offline"
+    ],
+    1,
+    "== 分析 ========================================================\n  [分析] 失敗: analysis/a.qmd\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nError: broken a\n  [分析][注意] このプロジェクトにはまだ renv がない。octavo env で用意すると、.qmd が使う R のパッケージも入る\n",
+    "\n分析が失敗した。数値が古いまま変換すると本文と食い違うので止める。\n  直してから octavo build を実行する。いまの assets/values/ のまま変換したいなら octavo build --no-analysis\n"
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline"
+    ],
+    1,
+    "",
+    "\n分析が失敗した。数値が古いまま変換すると本文と食い違うので止める。\n  直してから octavo build を実行する。いまの assets/values/ のまま変換したいなら octavo build --no-analysis\n"
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-ALWAYS\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "plain",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "== Typst で描いた図 ===============================================\n  [図] figures/dag.typ を組めなかった\n    error: unknown variable: nothing\n      ┌─ figures/dag.typ:1:1\n      │\n    1 │ #nothing()\n      │  ^^^^^^^\n",
+    "\n図を組めなかったので、ここで止める（このまま組むと古い図が載る）。上の .typ を直してから、もう一度 build する。\n"
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--compile",
+     "--offline",
+     "--json"
+    ],
+    1,
+    "",
+    "[図] figures/dag.typ を組めなかった\n  error: unknown variable: nothing\n    ┌─ figures/dag.typ:1:1\n    │\n  1 │ #nothing()\n    │  ^^^^^^^\n\n図を組めなかったので、ここで止める（このまま組むと古い図が載る）。上の .typ を直してから、もう一度 build する。\n"
+   ]
+  ],
+  "",
+  {
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/appendix.md": "# Extra {#sec-x}\n\nMore, see @sec-i.\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-i}\n\nn = {{a_n}}, @sec-x.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script, slides-handout]\n---\n\n# A\n\n## B\n\nx\n\n::: notes\nsay\n:::\n",
+   "figures/dag.typ": "#nothing()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "plain",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "== Typst で描いた図 ===============================================\n  [図] figures/dag.typ を組んだ -> .pdf, .png\n== 手で作った表 ====================================================\n  [表] tables/t.csv -> .typ, .tex, .md を作った\n\n== plain -> Typst ============================================\n  [設定] 原稿の冒頭から: outputs: pdf\n  [書誌] literature.bib + <the usual style>\n  [書いた] <root>/build/pdf/plain.typ\n  [組版] typst compile --root ../.. plain.typ\n  [組版] できた: <root>/build/pdf/plain.pdf\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--compile",
+     "--offline",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"plain\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/plain.typ\"], \"compiled\": \"<root>/build/pdf/plain.pdf\", \"report\": [\"[設定] 原稿の冒頭から: outputs: pdf\", \"[書誌] literature.bib + <the usual style>\", \"[書いた] <root>/build/pdf/plain.typ\", \"[組版] typst compile --root ../.. plain.typ\", \"[組版] できた: <root>/build/pdf/plain.pdf\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a,b |\n|:---|\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{l}\n\\toprule\n\\textbf{a,b} \\\\\n\\midrule\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto,),\n  align: (left,),\n  stroke: none,\n  table.hline(),\n  strong(\"a,b\"),\n  table.hline(stroke: 0.5pt),\n  table.hline(),\n)\n",
+   "build/pdf/plain.pdf": "PDF: P\n\n\f1 One\nText.\n\n1\n\n\f",
+   "build/pdf/plain.typ": {
+    "long": "729108a109a241c1c110.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/appendix.md": "# Extra {#sec-x}\n\nMore, see @sec-i.\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-i}\n\nn = {{a_n}}, @sec-x.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script, slides-handout]\n---\n\n# A\n\n## B\n\nx\n\n::: notes\nsay\n:::\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "\"a,b\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "plain",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "== Typst で描いた図 ===============================================\n  [図] figures/dag.typ を組んだ -> .pdf, .png\n== 手で作った表 ====================================================\n  [表] tables/t.csv -> .typ, .tex, .md を作った\n\n== plain -> Typst ============================================\n  [書誌] literature.bib + <the usual style>\n  [書いた] <root>/build/pdf/plain.typ\n  [組版] typst compile --root ../.. plain.typ\n  [組版] 失敗:\nerror: unknown variable: nothing\n    ┌─ plain.typ:472:1\n    │\n472 │ #nothing()\n    │  ^^^^^^^\n\n1 ファイル作った / 失敗 1 件\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--compile",
+     "--offline",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"results\": [{\"doc\": \"plain\", \"target\": \"typst\", \"ok\": false, \"outputs\": [\"<root>/build/pdf/plain.typ\"], \"compiled\": null, \"report\": [\"[書誌] literature.bib + <the usual style>\", \"[書いた] <root>/build/pdf/plain.typ\", \"[組版] typst compile --root ../.. plain.typ\", \"[組版] 失敗:\\nerror: unknown variable: nothing\\n    ┌─ plain.typ:472:1\\n    │\\n472 │ #nothing()\\n    │  ^^^^^^^\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a | b |\n|---:|---:|\n| 1 | 2 |\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{rr}\n\\toprule\n\\textbf{a} & \\textbf{b} \\\\\n\\midrule\n1 & 2 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (right, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"a\"), strong(\"b\"),\n  table.hline(stroke: 0.5pt),\n  \"1\", \"2\",\n  table.hline(),\n)\n",
+   "build/pdf/plain.typ": {
+    "long": "713707b5271dca335130.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/appendix.md": "# Extra {#sec-x}\n\nMore, see @sec-i.\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-i}\n\nn = {{a_n}}, @sec-x.\n",
+   "docs/plain/plain.md": "# A\n\n```{=typst}\n#nothing()\n```\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script, slides-handout]\n---\n\n# A\n\n## B\n\nx\n\n::: notes\nsay\n:::\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ]
+]

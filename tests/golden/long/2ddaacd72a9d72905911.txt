@@ -1,0 +1,46 @@
+Documents
+  lang                           'en'  (default)
+
+Citations
+  reference_section_title        'References'  (default)
+  csl                            'chicago-author-date'  (default)
+
+Writing
+  writing                        ['a', "it's"]  (default)
+  writing_off                    []  (default)
+Documents
+  outputs                        ['pdf']
+  sessions                       False  (default)
+
+Slides
+  slides_select                  'all'  (default)
+Documents
+  appendix_separate              True  (default)
+  appendix_after_references      True  (default)
+  crossref_numbering             None  (default)
+
+Slides
+  slides_bibliography            None  (default)
+  slides_aspect                  '16-9'  (default)
+  slides_accent                  None  (default)
+  slides_running_header          True  (default)
+  slides_section_slides          False  (default)
+  slides_numbering               None  (default)
+  slide_level                    None  (default)
+  slide_deeper_headings          'subheading'  (default)
+
+Citations
+  citations_by_language          True  (default)
+  japanese_citation_form         'standard'  (default)
+Documents
+  date_format                    None  (default)
+
+PDF (built-in layout)
+  first_section                  1  (default)
+  toc                            False  (default)
+  pagebreak                      'session'  (default)
+  font                           None  (default)
+  fontsize                       '11pt'  (default)
+
+Poster
+  poster_select                  'all'  (default)

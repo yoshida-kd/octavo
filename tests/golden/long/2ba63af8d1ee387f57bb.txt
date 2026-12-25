@@ -1,0 +1,27 @@
+### 6.2 The R helper (octavo.R)
+
+```r
+source(if (file.exists("octavo.R")) "octavo.R" else file.path("analysis", "octavo.R"))
+
+ov_value("n_obs", nrow(d))              # {{n_obs}}
+ov_value("coef_x", coef(m)[["x"]])      # {{coef_x}}, {{coef_x:.2f}}
+ov_value("p_x", ov_pval(pv))            # ".023", "< .001"
+ov_figure(p, "trend")                   # a ggplot or a function that draws -> trend.pdf, trend.png
+ov_table(tab, "summary")                # a data frame -> summary.typ, .tex, .md
+```
+
+- The `source()` line finds `octavo.R` both when rendering (working folder `analysis/`) and
+  when a chunk is run on its own (Run Cell: the project folder). A `.qmd` brought in from
+  elsewhere should use the same line.
+- `ov_figure(x, name, width, height)`; `ov_table(x, name, notes, align, groups, indent, size)`:
+  `groups = c(Demand = 1, Hiring = 6)` puts heading rows before rows 1 and 6 and indents
+  the rows under them; `size = 9.5` is the type size in points.
+- `ov_palette(n)`, `ov_tint(col, 0.6)`, `ov_scale_colour_cud()`, `ov_scale_fill_cud()`:
+  colours that stay distinct for every kind of colour vision.
+- Outside a render (a chunk run on its own) `ov_value()` prints the value and records nothing,
+  since it cannot tell which `.qmd` it belongs to; `options(octavo.values = "<qmd name>")` makes
+  it write. The figure and table functions write as usual.
+- `ov_root()` is the project folder (`file.path(ov_root(), "data", "raw", "x.csv")`).
+- `octavo.R` needs base R only (ggplot2 only when given a ggplot). Its `_session` record in
+  the values file keeps R and package versions.
+

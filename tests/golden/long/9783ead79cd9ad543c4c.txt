@@ -1,0 +1,79 @@
+---
+title: t
+---
+
+```{r}
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+dir.create(file.path("..", "assets", "tables"), recursive = TRUE, showWarnings = FALSE)
+no end
+
+```{python}
+#| echo: false
+if x:
+    ov_value("a", 1)
+fig, ax = plt.subplots()
+ov_value("n", len(d), fmt=".2f")
+```
+
+Next
+
+```{r}
+#| echo: false
+y <- 2  # see ov_table and octavo
+# Note: a
+write.csv(d, file.path("..", "assets", "tables", "summary.csv"), row.names = FALSE)
+cat("a:", format("x, y"), "\n")
+cat("b:", format(c(1, 2)), "\n")
+if (Sys.info()[["sysname"]] == "Darwin") quartz(file = file.path("..", "assets", "figures", "lam.pdf"), type = "pdf", width = 6, height = 2) else if (capabilities("cairo")) cairo_pdf(file.path("..", "assets", "figures", "lam.pdf"), width = 6, height = 2) else pdf(file.path("..", "assets", "figures", "lam.pdf"), width = 6, height = 2)
+(\() plot(1))()
+invisible(dev.off())
+png(file.path("..", "assets", "figures", "lam.png"), width = 6, height = 2, units = "in", res = 300)
+(\() plot(1))()
+invisible(dev.off())
+ov_figure(f, "a", formats = "png")
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+#| echo: false
+pal <- ov_palette(99L)
+ov_figure(p, paste0("fig", i))
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{python}
+from octavo_helper import *
+from pathlib import Path
+c = ov_palette(["blue", "red"])
+root = os.environ.get("OCTAVO_ROOT")
+x = """
+ov_value("a", 1)
+"""
+d2 = Path("..") / "data"
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+s <- R'[ov_x]'
+ov_table(list(tex = "x"), "t")
+g <- function(x) {
+  ggplot(x) + geom_line()
+}
+pal <- ov_palette(c("blue", "odd"))
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+ov_value("a", 1) |>
+  print()
+ov_style()
+file.path("..", "assets", "values")
+```

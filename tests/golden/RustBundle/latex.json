@@ -1,0 +1,228 @@
+[
+ [
+  [
+   [
+    [
+     "bundle",
+     "--to",
+     "tex",
+     "--dir"
+    ],
+    1,
+    "  [missing] referenced by main.tex: <root>/build/tex/paper/gone.tex\n\ngathered 8 files into <root>/submission-paper\n  abstract.tex\n  b.pdf\n  body.tex\n  flags.tex\n  literature.bib\n  main.tex\n  t.tex\n  図 1.pdf\n\nsomething is missing, clashing, or not anonymised. Fix what is above before submitting\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--to",
+     "latex",
+     "--anonymous",
+     "--dir"
+    ],
+    1,
+    "  [missing] referenced by main.tex: <root>/build/tex/paper/gone.tex\n  [anonymous] Hanako Sato is still in abstract.tex (guard it with \\ifanonymous, or delete it by hand)\n  [anonymous] 佐藤 花子 is still in main.tex (guard it with \\ifanonymous, or delete it by hand)\n  [anonymous] 1 possible self-citation: sato2020 (whether to mask it depends on the journal)\n\ngathered 8 files into <root>/submission-paper\n  abstract.tex\n  b.pdf\n  body.tex\n  flags.tex\n  literature.bib\n  main.tex\n  t.tex\n  図 1.pdf\n\nsomething is missing, clashing, or not anonymised. Fix what is above before submitting\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--to",
+     "tex",
+     "--anonymous",
+     "--dir",
+     "--out",
+     "a"
+    ],
+    1,
+    "  [missing] referenced by main.tex: <root>/build/tex/paper/gone.tex\n  [anonymous] Hanako Sato is still in abstract.tex (guard it with \\ifanonymous, or delete it by hand)\n  [anonymous] main.tex switches on \\ifanonymous, so it does not reach the typeset output. But **佐藤 花子 is still in the source file** — delete it if the journal wants the .tex itself\n  [anonymous] 1 possible self-citation: sato2020 (whether to mask it depends on the journal)\n\ngathered 8 files into <root>/a\n  abstract.tex\n  b.pdf\n  body.tex\n  flags.tex\n  literature.bib\n  main.tex\n  t.tex\n  図 1.pdf\n\nsomething is missing, clashing, or not anonymised. Fix what is above before submitting\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "talk",
+     "--to",
+     "beamer",
+     "--dir"
+    ],
+    0,
+    "\ngathered 2 files into <root>/submission-talk\n  literature.bib\n  talk.tex\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--to",
+     "pdf,tex"
+    ],
+    1,
+    "",
+    "bundle packs one format at a time (--to typst, say)\n"
+   ],
+   [
+    [
+     "bundle",
+     "--to",
+     "all"
+    ],
+    1,
+    "",
+    "bundle packs one format at a time (--to typst, say)\n"
+   ],
+   [
+    [
+     "bundle",
+     "--to",
+     "x"
+    ],
+    1,
+    "",
+    "unknown output format: x\n  available: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ]
+  ],
+  "",
+  {
+   "a/abstract.tex": "By Hanako Sato.\n",
+   "a/b.pdf": "PDF: b''",
+   "a/body.tex": "\\includegraphics[width=1in]{b.pdf}\n\\inputtable{t}\\includegraphics{図 1.pdf}\n",
+   "a/flags.tex": "\\newif\\ifanonymous\n\\anonymoustrue\n",
+   "a/literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "a/main.tex": "\\newif\\ifanonymous\n\\input{flags}\n% \\input{no} 佐藤 花子\n\\newcommand{\\inputtable}[1]{\\input{#1}}\n\\IfFileExists{x.tex}{\\input{x}}{}\n\\input{body}\\include{gone} 50\\% \\input{abstract}\n\\ifanonymous\\else 佐藤 花子\\fi\n",
+   "a/t.tex": "a & b\n",
+   "a/図 1.pdf": "PDF: b''",
+   "assets/figures/b.pdf": "PDF: b''",
+   "assets/figures/図 1.pdf": "PDF: b''",
+   "assets/tables/t.tex": "a & b\n",
+   "assets/tables/t.typ": "#table()\n",
+   "docs/paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n[@sato2020]\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n",
+   "literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[meta]\nauthor = [\"佐藤 花子\", \"Hanako Sato\"]\ninstitute = \"Univ\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "submission-paper/abstract.tex": "By Hanako Sato.\n",
+   "submission-paper/b.pdf": "PDF: b''",
+   "submission-paper/body.tex": "\\includegraphics[width=1in]{b.pdf}\n\\inputtable{t}\\includegraphics{図 1.pdf}\n",
+   "submission-paper/flags.tex": "\\newif\\ifanonymous\n\\anonymoustrue\n",
+   "submission-paper/literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "submission-paper/main.tex": "\\newif\\ifanonymous\n\\input{flags}\n% \\input{no} 佐藤 花子\n\\newcommand{\\inputtable}[1]{\\input{#1}}\n\\IfFileExists{x.tex}{\\input{x}}{}\n\\input{body}\\include{gone} 50\\% \\input{abstract}\n",
+   "submission-paper/t.tex": "a & b\n",
+   "submission-paper/図 1.pdf": "PDF: b''",
+   "submission-talk/literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "submission-talk/talk.tex": "\\includegraphics{../../assets/figures/b.pdf}\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--to",
+     "tex",
+     "--dir"
+    ],
+    1,
+    "  [欠落] main.tex が参照している: <root>/build/tex/paper/gone.tex\n\n8 ファイルを <root>/submission-paper に集めた\n  abstract.tex\n  b.pdf\n  body.tex\n  flags.tex\n  literature.bib\n  main.tex\n  t.tex\n  図 1.pdf\n\n欠落・衝突・匿名化の漏れがある。上を見て直してから投稿する\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--to",
+     "latex",
+     "--anonymous",
+     "--dir"
+    ],
+    1,
+    "  [欠落] main.tex が参照している: <root>/build/tex/paper/gone.tex\n  [匿名] abstract.tex に「Hanako Sato」が残っている（\\ifanonymous で囲むか、手で消すこと）\n  [匿名] main.tex に「佐藤 花子」が残っている（\\ifanonymous で囲むか、手で消すこと）\n  [匿名] 自己引用の候補 1 件: sato2020（伏せるかどうかは雑誌の規定で判断すること）\n\n8 ファイルを <root>/submission-paper に集めた\n  abstract.tex\n  b.pdf\n  body.tex\n  flags.tex\n  literature.bib\n  main.tex\n  t.tex\n  図 1.pdf\n\n欠落・衝突・匿名化の漏れがある。上を見て直してから投稿する\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--to",
+     "tex",
+     "--anonymous",
+     "--dir",
+     "--out",
+     "a"
+    ],
+    1,
+    "  [欠落] main.tex が参照している: <root>/build/tex/paper/gone.tex\n  [匿名] abstract.tex に「Hanako Sato」が残っている（\\ifanonymous で囲むか、手で消すこと）\n  [匿名] main.tex は \\ifanonymous で切り替えているので組版には出ない。ただし**原稿ファイルの中には「佐藤 花子」が残る** — .tex ごと出す雑誌なら消すこと\n  [匿名] 自己引用の候補 1 件: sato2020（伏せるかどうかは雑誌の規定で判断すること）\n\n8 ファイルを <root>/a に集めた\n  abstract.tex\n  b.pdf\n  body.tex\n  flags.tex\n  literature.bib\n  main.tex\n  t.tex\n  図 1.pdf\n\n欠落・衝突・匿名化の漏れがある。上を見て直してから投稿する\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "talk",
+     "--to",
+     "beamer",
+     "--dir"
+    ],
+    0,
+    "\n2 ファイルを <root>/submission-talk に集めた\n  literature.bib\n  talk.tex\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--to",
+     "pdf,tex"
+    ],
+    1,
+    "",
+    "bundle は1つの形式だけをまとめる（--to typst など）\n"
+   ],
+   [
+    [
+     "bundle",
+     "--to",
+     "all"
+    ],
+    1,
+    "",
+    "bundle は1つの形式だけをまとめる（--to typst など）\n"
+   ],
+   [
+    [
+     "bundle",
+     "--to",
+     "x"
+    ],
+    1,
+    "",
+    "不明な出力形式: x\n  ある: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ]
+  ],
+  "",
+  {
+   "a/abstract.tex": "By Hanako Sato.\n",
+   "a/b.pdf": "PDF: b''",
+   "a/body.tex": "\\includegraphics[width=1in]{b.pdf}\n\\inputtable{t}\\includegraphics{図 1.pdf}\n",
+   "a/flags.tex": "\\newif\\ifanonymous\n\\anonymoustrue\n",
+   "a/literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "a/main.tex": "\\newif\\ifanonymous\n\\input{flags}\n% \\input{no} 佐藤 花子\n\\newcommand{\\inputtable}[1]{\\input{#1}}\n\\IfFileExists{x.tex}{\\input{x}}{}\n\\input{body}\\include{gone} 50\\% \\input{abstract}\n\\ifanonymous\\else 佐藤 花子\\fi\n",
+   "a/t.tex": "a & b\n",
+   "a/図 1.pdf": "PDF: b''",
+   "assets/figures/b.pdf": "PDF: b''",
+   "assets/figures/図 1.pdf": "PDF: b''",
+   "assets/tables/t.tex": "a & b\n",
+   "assets/tables/t.typ": "#table()\n",
+   "docs/paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n[@sato2020]\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n",
+   "literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[meta]\nauthor = [\"佐藤 花子\", \"Hanako Sato\"]\ninstitute = \"Univ\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "submission-paper/abstract.tex": "By Hanako Sato.\n",
+   "submission-paper/b.pdf": "PDF: b''",
+   "submission-paper/body.tex": "\\includegraphics[width=1in]{b.pdf}\n\\inputtable{t}\\includegraphics{図 1.pdf}\n",
+   "submission-paper/flags.tex": "\\newif\\ifanonymous\n\\anonymoustrue\n",
+   "submission-paper/literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "submission-paper/main.tex": "\\newif\\ifanonymous\n\\input{flags}\n% \\input{no} 佐藤 花子\n\\newcommand{\\inputtable}[1]{\\input{#1}}\n\\IfFileExists{x.tex}{\\input{x}}{}\n\\input{body}\\include{gone} 50\\% \\input{abstract}\n",
+   "submission-paper/t.tex": "a & b\n",
+   "submission-paper/図 1.pdf": "PDF: b''",
+   "submission-talk/literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "submission-talk/talk.tex": "\\includegraphics{../../assets/figures/b.pdf}\n"
+  }
+ ]
+]

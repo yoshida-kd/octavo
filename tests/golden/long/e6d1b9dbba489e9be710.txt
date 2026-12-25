@@ -1,0 +1,67 @@
+---
+title: t
+---
+
+<!-- open octavo
+
+```{r}
+i <- file.path("..", "inputs", "prep")
+pal <- c(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999", black = "#000000")["blue"], c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999"))
+# Note: a
+write.csv(d, file.path("..", "assets", "tables", "summary.csv"), row.names = FALSE)
+ov_device("a.pdf", "pdf", 1, 1, 1)
+cat("n_obs:", format(nrow(d)), "\n")
+```
+
+```{r, echo=FALSE}
+cat("opt:", format(1), "\n")
+``` 
+
+```{r}
+# a note
+cat("x:", sprintf("%.2f", mean(d$x)), "\n")
+ov_figure(f, "a", formats = "svg")
+```
+
+Body <!-- keep -->
+
+```{r}
+source(if (file.exists("octavo.R")) "octavo.R" else file.path("analysis", "octavo.R"))
+dir.create(file.path("..", "assets", "tables"), recursive = TRUE, showWarnings = FALSE)
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+ov_values(1, b = 2)
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{r}
+k <- kable(d)
+ov_table(k, "t2")
+write.csv(d, file.path("..", "assets", "tables", "long.csv"), row.names = FALSE)
+pal <- c(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999", black = "#000000")["blue"], c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999"))
+z <- oecd_gov_x + .ov_x + my.ov_value
+x <- "ov_value(1)"
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{r}
+pal <- c(blue = "#0072B2", grey = "#999999")
+x <- ov_value("a", 1)
+ov_figure(h(1), "hh")
+cat("a:", format(1), "\n")
+# first
+# the second
+cat("b:", format(g(format_p(2))), "\n")
+```

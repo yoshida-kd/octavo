@@ -1,0 +1,118 @@
+[
+ [
+  [
+   [
+    [
+     "setup",
+     "--r-editor"
+    ],
+    0,
+    "  $ Rscript <install.packages(c(\"knitr\", \"rmarkdown\", \"languageserver\")) into R_LIBS_USER>\nR at work\nknitr, rmarkdown and languageserver are in your own R library. In VS Code, add that library to the R extension's r.libPaths so renv projects find languageserver too.\n",
+    ""
+   ]
+  ],
+  {
+   "long": "6f1433576428cc3b8ece.txt"
+  },
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "setup",
+     "--r-editor"
+    ],
+    1,
+    "  $ Rscript <install.packages(c(\"knitr\", \"rmarkdown\", \"languageserver\")) into R_LIBS_USER>\nR at work\nCould not install them (see above).\n",
+    ""
+   ]
+  ],
+  {
+   "long": "6f1433576428cc3b8ece.txt"
+  },
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "setup",
+     "--r-editor"
+    ],
+    1,
+    "R is not installed, so this was skipped. octavo setup installs it\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "setup",
+     "--r-editor"
+    ],
+    0,
+    "  $ Rscript <install.packages(c(\"knitr\", \"rmarkdown\", \"languageserver\")) into R_LIBS_USER>\nR at work\nknitr・rmarkdown・languageserver を自分の R のライブラリに入れた。VS Code では、R 拡張機能の r.libPaths にそのライブラリを足すと、renv のプロジェクトでも languageserver が使われる。\n",
+    ""
+   ]
+  ],
+  {
+   "long": "6f1433576428cc3b8ece.txt"
+  },
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "setup",
+     "--r-editor"
+    ],
+    1,
+    "  $ Rscript <install.packages(c(\"knitr\", \"rmarkdown\", \"languageserver\")) into R_LIBS_USER>\nR at work\n入れられなかった（上を参照）。\n",
+    ""
+   ]
+  ],
+  {
+   "long": "6f1433576428cc3b8ece.txt"
+  },
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "setup",
+     "--r-editor"
+    ],
+    1,
+    "R がないので飛ばした。octavo setup が入れる\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

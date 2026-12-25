@@ -1,0 +1,244 @@
+[
+ [
+  [
+   [
+    [
+     "translation"
+    ],
+    0,
+    "no manuscript has a version in another language (docs/<name>/<name>.en.md or .ja.md; octavo new paper <name> --lang en adds one)\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "--json"
+    ],
+    0,
+    "{\"pairs\": []}\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper"
+    ],
+    1,
+    "",
+    "paper has no manuscript in another language (add one with: octavo new slides paper --lang ja)\n"
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[fatal ] {{…}} in the text               1 unresolved\n           {{n}}  paper\n           -> octavo analysis run, or check the spelling of the name\n[fatal ] citation keys                   1 key is not in the .bib\n           other\n           -> octavo checkbib / octavo bib pull\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[fatal ] cross-references                2 references point at no label\n           docs/paper/paper.md:7  @fig-b\n           docs/paper/paper.md:11  @tbl-b\n           -> write the label on the figure, table, equation or heading: {#fig-name}\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\n3 fatal. Typesetting this would be wrong\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: Paper\n---\n\n# Introduction {#sec-intro}\n\nSee @fig-b and [@other]. We have {{n}} rows.\n\n## Sub\n\nText [-@tbl-b].\n\n# Methods\n\nText.\n\n# Extra {#sec-extra}\n\nMore.\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[theorem_envs]\nclaim = \"Claim\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "translation"
+    ],
+    0,
+    "  paper.ja                 1 of 1 section to look at\n  paper.en                 1 of 1 section to look at\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper"
+    ],
+    1,
+    "",
+    "paper has manuscripts in several languages; say which with --lang\n"
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--lang=en"
+    ],
+    0,
+    "paper <-> paper.en\n  h1.1  never matched                   A\n        references: only in the main manuscript: claim-x\n\noctavo translation paper.en --print <key> gives what is needed to bring a section in line; --mark <key> records it as matched\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--lang",
+     "ja",
+     "--mark"
+    ],
+    0,
+    "recorded 0 sections as matched in docs/paper/translation.json\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    "[  ok  ] manuscript                      docs/paper/paper.md, docs/paper/paper.ja.md, docs/paper/paper.en.md\n[  ok  ] {{…}} in the text               all 0 resolve\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[fatal ] cross-references                1 reference points at no label\n           docs/paper/paper.md:3  @claim-x\n           -> write the label on the figure, table, equation or heading: {#fig-name}\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n[ note ] other languages                 2 points\n           paper.ja: h1.1 (A): only in the main manuscript\n           paper.en: h1.1: references: only in the main manuscript: claim-x\n           -> octavo translation <document> shows them section by section\n\n1 fatal. Typesetting this would be wrong\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.en.md": [
+    436,
+    "# B\n"
+   ],
+   "project/docs/paper/paper.ja.md": [
+    436,
+    ""
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "# A\n\n@claim-x\n"
+   ],
+   "project/docs/paper/translation.json": [
+    436,
+    "{\n \"ja\": {}\n}\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[theorem_envs]\nclaim = \"Claim\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "translation"
+    ],
+    0,
+    "別の言語の版がある原稿はない（docs/<名前>/<名前>.en.md か .ja.md。octavo new paper <名前> --lang en で足す）\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "--json"
+    ],
+    0,
+    "{\"pairs\": []}\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper"
+    ],
+    1,
+    "",
+    "paper には別の言語の原稿がない（足すなら: octavo new slides paper --lang ja）\n"
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[致命的 ] 本文の {{…}}   未解決 1 件\n           {{n}}  paper\n           -> octavo analysis run、または名前の綴りを確かめる\n[致命的 ] 引用キー        .bib にないキー 1 件\n           other\n           -> octavo checkbib / octavo bib pull\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[致命的 ] 相互参照        2 か所の参照の先にラベルがない\n           docs/paper/paper.md:7  @fig-b\n           docs/paper/paper.md:11  @tbl-b\n           -> 図・表・式・見出しにラベルを付ける: {#fig-name}\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n致命的 3 件。このままでは組んでも間違う\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: Paper\n---\n\n# Introduction {#sec-intro}\n\nSee @fig-b and [@other]. We have {{n}} rows.\n\n## Sub\n\nText [-@tbl-b].\n\n# Methods\n\nText.\n\n# Extra {#sec-extra}\n\nMore.\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[theorem_envs]\nclaim = \"Claim\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "translation"
+    ],
+    0,
+    "  paper.ja                 1 節のうち 1 節を確認\n  paper.en                 1 節のうち 1 節を確認\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper"
+    ],
+    1,
+    "",
+    "paper には複数の言語の原稿がある。--lang でどれかを指定する\n"
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--lang=en"
+    ],
+    0,
+    "paper <-> paper.en\n  h1.1  まだ合わせていない                       A\n        参照: 主の原稿にだけある: claim-x\n\noctavo translation paper.en --print <鍵> で節を揃えるための材料が出る。--mark <鍵> で「合わせた」と記録する\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--lang",
+     "ja",
+     "--mark"
+    ],
+    0,
+    "0 節を「合わせた」と docs/paper/translation.json に記録した\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    "[  ok  ] 原稿          docs/paper/paper.md, docs/paper/paper.ja.md, docs/paper/paper.en.md\n[  ok  ] 本文の {{…}}   0 個すべて解決できる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[致命的 ] 相互参照        1 か所の参照の先にラベルがない\n           docs/paper/paper.md:3  @claim-x\n           -> 図・表・式・見出しにラベルを付ける: {#fig-name}\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n[ 注意 ] 別の言語の版      2 件\n           paper.ja: h1.1 (A): 主の原稿にだけある\n           paper.en: h1.1: 参照: 主の原稿にだけある: claim-x\n           -> octavo translation <文書> で節ごとに出る\n\n致命的 1 件。このままでは組んでも間違う\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.en.md": [
+    436,
+    "# B\n"
+   ],
+   "project/docs/paper/paper.ja.md": [
+    436,
+    ""
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "# A\n\n@claim-x\n"
+   ],
+   "project/docs/paper/translation.json": [
+    436,
+    "{\n \"ja\": {}\n}\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[theorem_envs]\nclaim = \"Claim\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

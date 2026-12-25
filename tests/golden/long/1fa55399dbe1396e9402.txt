@@ -1,0 +1,73 @@
+---
+title: t
+---
+
+<!-- open octavo
+
+```{r}
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+dir.create(file.path("..", "assets", "tables"), recursive = TRUE, showWarnings = FALSE)
+# Moves a colour towards white (p = 0 leaves it, p = 1 is white).
+tint <- function(col, p = 0.6) {
+  m <- grDevices::col2rgb(col) / 255
+  m <- m + (1 - m) * p
+  out <- grDevices::rgb(m[1, ], m[2, ], m[3, ])
+  names(out) <- names(col)
+  out
+}
+write.csv(d, file.path("..", "assets", "tables", "long.csv"), row.names = FALSE)
+q <- `ov_value`
+t <- tint("#000000", .2)
+ov_values(1, b = 2)
+```
+
+Body <!-- keep -->
+
+```{r}
+w <- ov_dir(kind)
+file.path(ov_root(1))
+write.csv(d, file.path("..", "assets", "tables", "long.csv"), row.names = FALSE)
+pal <- c(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999", black = "#000000")["blue"], c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999"))
+```
+
+Value `r ov_pval(p)` here.
+
+```{r}
+i <- file.path("..", "inputs", "prep", "d", "one.csv")
+ov_value("a", 1); ov_value("b", 2)
+  ov_value("in", 1)
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+#| echo: false
+ov_values(1, b = 2)
+w <- ov_dir(kind)
+ov_value("w", 1, more = 2)
+x <- ov_value("a", 1)
+# a note
+cat("x:", sprintf("%.2f", mean(d$x)), "\n")
+```
+
+Next
+
+```{r}
+i <- ov_input(n)
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.pdf"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.svg"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, dpi = 72)
+cat("a:", format("x, y"), "\n")
+cat("b:", format(c(1, 2)), "\n")
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+#| echo: false
+  ov_value("in", 1)
+z <- oecd_gov_x + .ov_x + my.ov_value
+
+ov_figure(p, "x", formats = fmts)
+```

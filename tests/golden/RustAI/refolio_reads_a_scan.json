@@ -1,0 +1,822 @@
+[
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/scan.pdf"
+    ],
+    1,
+    "reading scan.pdf with refolio text (auto) …\nrefolio: 1 of 2 (ndlocr)\nrefolio: 2 of None ()\n",
+    "refolio could not read scan.pdf: 0\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/scan.pdf"
+    ],
+    1,
+    "reading scan.pdf with refolio text (auto) …\nrefolio: 1 of 2 (ndlocr)\nrefolio: 2 of None ()\n",
+    "refolio could not read scan.pdf: 0\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"refolio could not read scan.pdf: 0\", \"output\": null}\n",
+    "reading scan.pdf with refolio text (auto) …\nrefolio: 1 of 2 (ndlocr)\nrefolio: 2 of None ()\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (summarize) …\nwrote refs/t.summary.md\n",
+    ""
+   ]
+  ],
+  "refolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/private/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\n",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'",
+   "refs/t.summary.md": "<!-- octavo ai: summarize | refs/t.pdf | fake | TIME -->\n\nthe answer 答え\n"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"text of a PDF \\u672c\\u6587\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/scan.pdf"
+    ],
+    0,
+    "reading scan.pdf with refolio text (auto) …\nthis refolio has no text command (Refolio 0.1.6 or later); asking the AI page by page\nasking fake at http://127.0.0.1:PORT/v1 (ocr) …\npage 1 of 3\npage 2 of 3\npage 3 of 3\nwrote refs/scan.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/scan.pdf"
+    ],
+    1,
+    "reading scan.pdf with refolio text (auto) …\n",
+    "scan.pdf has no text layer, and this refolio has no text command (Refolio 0.1.6 or later)\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"error\": null, \"output\": \"<root>/refs/private/scan.md\"}\n",
+    "reading scan.pdf with refolio text (auto) …\nthis refolio has no text command (Refolio 0.1.6 or later); asking the AI page by page\nasking fake at http://127.0.0.1:PORT/v1 (ocr) …\npage 1 of 3\npage 2 of 3\npage 3 of 3\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (summarize) …\nwrote refs/t.summary.md\n",
+    ""
+   ]
+  ],
+  "refolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/private/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\n",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.md": "<!-- octavo ai: ocr | refs/private/scan.pdf | fake | TIME -->\n\n=== page 1 ===\n\nthe answer 答え\n\n=== page 2 ===\n\nthe answer 答え\n\n=== page 3 ===\n\nthe answer 答え\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.md": "<!-- octavo ai: ocr | refs/scan.pdf | fake | TIME -->\n\n=== page 1 ===\n\nthe answer 答え\n\n=== page 2 ===\n\nthe answer 答え\n\n=== page 3 ===\n\nthe answer 答え\n",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'",
+   "refs/t.summary.md": "<!-- octavo ai: summarize | refs/t.pdf | fake | TIME -->\n\nthe answer 答え\n"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDEK\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDkK\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDEwCg==\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDEK\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDkK\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDEwCg==\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"text of a PDF \\u672c\\u6587\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/scan.pdf"
+    ],
+    1,
+    "reading scan.pdf with refolio text (auto) …\n",
+    "refolio could not read scan.pdf: page 2 is broken\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/scan.pdf"
+    ],
+    1,
+    "reading scan.pdf with refolio text (auto) …\n",
+    "refolio could not read scan.pdf: page 2 is broken\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"refolio could not read scan.pdf: page 2 is broken\", \"output\": null}\n",
+    "reading scan.pdf with refolio text (auto) …\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (summarize) …\nwrote refs/t.summary.md\n",
+    ""
+   ]
+  ],
+  "refolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/private/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\n",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'",
+   "refs/t.summary.md": "<!-- octavo ai: summarize | refs/t.pdf | fake | TIME -->\n\nthe answer 答え\n"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"text of a PDF \\u672c\\u6587\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/scan.pdf"
+    ],
+    1,
+    "reading scan.pdf with refolio text (auto) …\n",
+    "refolio could not read scan.pdf: two\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/scan.pdf"
+    ],
+    1,
+    "reading scan.pdf with refolio text (auto) …\n",
+    "refolio could not read scan.pdf: two\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"refolio could not read scan.pdf: two\", \"output\": null}\n",
+    "reading scan.pdf with refolio text (auto) …\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (summarize) …\nwrote refs/t.summary.md\n",
+    ""
+   ]
+  ],
+  "refolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/private/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\n",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'",
+   "refs/t.summary.md": "<!-- octavo ai: summarize | refs/t.pdf | fake | TIME -->\n\nthe answer 答え\n"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"text of a PDF \\u672c\\u6587\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/scan.pdf"
+    ],
+    1,
+    "reading scan.pdf with refolio text (auto) …\nrefolio: 1 of 2 (ndlocr)\nrefolio: 2 of None ()\n",
+    "refolio could not read scan.pdf: 0\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/scan.pdf"
+    ],
+    1,
+    "reading scan.pdf with refolio text (auto) …\nrefolio: 1 of 2 (ndlocr)\nrefolio: 2 of None ()\n",
+    "refolio could not read scan.pdf: 0\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"refolio could not read scan.pdf: 0\", \"output\": null}\n",
+    "reading scan.pdf with refolio text (auto) …\nrefolio: 1 of 2 (ndlocr)\nrefolio: 2 of None ()\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf"
+    ],
+    1,
+    "",
+    "no AI is set: write ai_url (and ai_model) in octavo.toml, or AI_URL (and AI_MODEL) in <a folder>/env, or set OCTAVO_AI_URL (for example http://localhost:11434/v1 for Ollama)\n"
+   ]
+  ],
+  "refolio text <root>/refs/scan.pdf --json --engine auto\nwait \nrefolio text <root>/refs/scan.pdf --json --engine auto\nwait \nrefolio text <root>/refs/private/scan.pdf --json --engine auto\nwait \n",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ [],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/scan.pdf"
+    ],
+    1,
+    "scan.pdf を refolio text（auto）で読んでいる…\nrefolio: 1/2（ndlocr）\nrefolio: 2/None（）\n",
+    "refolio が scan.pdf を読めなかった: 0\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/scan.pdf"
+    ],
+    1,
+    "scan.pdf を refolio text（auto）で読んでいる…\nrefolio: 1/2（ndlocr）\nrefolio: 2/None（）\n",
+    "refolio が scan.pdf を読めなかった: 0\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"refolio が scan.pdf を読めなかった: 0\", \"output\": null}\n",
+    "scan.pdf を refolio text（auto）で読んでいる…\nrefolio: 1/2（ndlocr）\nrefolio: 2/None（）\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（summarize）…\nrefs/t.summary.md に書いた\n",
+    ""
+   ]
+  ],
+  "refolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/private/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\n",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'",
+   "refs/t.summary.md": "<!-- octavo ai: summarize | refs/t.pdf | fake | TIME -->\n\nthe answer 答え\n"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"text of a PDF \\u672c\\u6587\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/scan.pdf"
+    ],
+    0,
+    "scan.pdf を refolio text（auto）で読んでいる…\nこの refolio には text コマンドがない（Refolio 0.1.6 以降）。AI に1ページずつ頼む\nhttp://127.0.0.1:PORT/v1 の fake に頼んでいる（ocr）…\n3 ページ中 1 ページ目\n3 ページ中 2 ページ目\n3 ページ中 3 ページ目\nrefs/scan.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/scan.pdf"
+    ],
+    1,
+    "scan.pdf を refolio text（auto）で読んでいる…\n",
+    "scan.pdf には文字層がなく、この refolio には text コマンドがない（Refolio 0.1.6 以降）\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"error\": null, \"output\": \"<root>/refs/private/scan.md\"}\n",
+    "scan.pdf を refolio text（auto）で読んでいる…\nこの refolio には text コマンドがない（Refolio 0.1.6 以降）。AI に1ページずつ頼む\nhttp://127.0.0.1:PORT/v1 の fake に頼んでいる（ocr）…\n3 ページ中 1 ページ目\n3 ページ中 2 ページ目\n3 ページ中 3 ページ目\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（summarize）…\nrefs/t.summary.md に書いた\n",
+    ""
+   ]
+  ],
+  "refolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/private/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\n",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.md": "<!-- octavo ai: ocr | refs/private/scan.pdf | fake | TIME -->\n\n=== page 1 ===\n\nthe answer 答え\n\n=== page 2 ===\n\nthe answer 答え\n\n=== page 3 ===\n\nthe answer 答え\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.md": "<!-- octavo ai: ocr | refs/scan.pdf | fake | TIME -->\n\n=== page 1 ===\n\nthe answer 答え\n\n=== page 2 ===\n\nthe answer 答え\n\n=== page 3 ===\n\nthe answer 答え\n",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'",
+   "refs/t.summary.md": "<!-- octavo ai: summarize | refs/t.pdf | fake | TIME -->\n\nthe answer 答え\n"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDEK\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDkK\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDEwCg==\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDEK\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDkK\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDEwCg==\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"text of a PDF \\u672c\\u6587\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/scan.pdf"
+    ],
+    1,
+    "scan.pdf を refolio text（auto）で読んでいる…\n",
+    "refolio が scan.pdf を読めなかった: page 2 is broken\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/scan.pdf"
+    ],
+    1,
+    "scan.pdf を refolio text（auto）で読んでいる…\n",
+    "refolio が scan.pdf を読めなかった: page 2 is broken\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"refolio が scan.pdf を読めなかった: page 2 is broken\", \"output\": null}\n",
+    "scan.pdf を refolio text（auto）で読んでいる…\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（summarize）…\nrefs/t.summary.md に書いた\n",
+    ""
+   ]
+  ],
+  "refolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/private/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\n",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'",
+   "refs/t.summary.md": "<!-- octavo ai: summarize | refs/t.pdf | fake | TIME -->\n\nthe answer 答え\n"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"text of a PDF \\u672c\\u6587\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/scan.pdf"
+    ],
+    1,
+    "scan.pdf を refolio text（auto）で読んでいる…\n",
+    "refolio が scan.pdf を読めなかった: two\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/scan.pdf"
+    ],
+    1,
+    "scan.pdf を refolio text（auto）で読んでいる…\n",
+    "refolio が scan.pdf を読めなかった: two\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"refolio が scan.pdf を読めなかった: two\", \"output\": null}\n",
+    "scan.pdf を refolio text（auto）で読んでいる…\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（summarize）…\nrefs/t.summary.md に書いた\n",
+    ""
+   ]
+  ],
+  "refolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\nrefolio text <root>/refs/private/scan.pdf --json --engine auto --ai-url http://127.0.0.1:PORT/v1 --ai-model fake --ai-allow \nwait 600\n",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'",
+   "refs/t.summary.md": "<!-- octavo ai: summarize | refs/t.pdf | fake | TIME -->\n\nthe answer 答え\n"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"text of a PDF \\u672c\\u6587\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/scan.pdf"
+    ],
+    1,
+    "scan.pdf を refolio text（auto）で読んでいる…\nrefolio: 1/2（ndlocr）\nrefolio: 2/None（）\n",
+    "refolio が scan.pdf を読めなかった: 0\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/scan.pdf"
+    ],
+    1,
+    "scan.pdf を refolio text（auto）で読んでいる…\nrefolio: 1/2（ndlocr）\nrefolio: 2/None（）\n",
+    "refolio が scan.pdf を読めなかった: 0\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"refolio が scan.pdf を読めなかった: 0\", \"output\": null}\n",
+    "scan.pdf を refolio text（auto）で読んでいる…\nrefolio: 1/2（ndlocr）\nrefolio: 2/None（）\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf"
+    ],
+    1,
+    "",
+    "AI が設定されていない。octavo.toml に ai_url（と ai_model）を書くか、<a folder>/env に AI_URL（と AI_MODEL）を書くか、OCTAVO_AI_URL を設定する（Ollama なら例えば http://localhost:11434/v1）\n"
+   ]
+  ],
+  "refolio text <root>/refs/scan.pdf --json --engine auto\nwait \nrefolio text <root>/refs/scan.pdf --json --engine auto\nwait \nrefolio text <root>/refs/private/scan.pdf --json --engine auto\nwait \n",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ []
+]

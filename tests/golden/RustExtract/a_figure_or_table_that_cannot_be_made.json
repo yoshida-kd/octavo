@@ -1,0 +1,276 @@
+[
+ [
+  [
+   [
+    [
+     "extract",
+     "lec",
+     "--offline"
+    ],
+    1,
+    "== Figures drawn in Typst ====================================\n  [figure] could not draw figures/dag.typ\n    error: unknown variable: nothing\n      ┌─ figures/dag.typ:1:1\n      │\n    1 │ #nothing()\n      │  ^^^^^^^\n",
+    "\na figure could not be drawn, so this stops here (the PDF would show the old one). Fix the .typ above, then build again.\n"
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "--offline",
+     "--json"
+    ],
+    1,
+    "",
+    "[figure] could not draw figures/dag.typ\n  error: unknown variable: nothing\n    ┌─ figures/dag.typ:1:1\n    │\n  1 │ #nothing()\n    │  ^^^^^^^\n\na figure could not be drawn, so this stops here (the PDF would show the old one). Fix the .typ above, then build again.\n"
+   ]
+  ],
+  "",
+  {
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\nx\n",
+   "figures/dag.typ": "#nothing()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "extract",
+     "lec",
+     "--offline"
+    ],
+    0,
+    "== Figures drawn in Typst ====================================\n  [figure] drew figures/dag.typ -> .pdf, .png\n== Tables made by hand =======================================\n  [table] made tables/t.csv -> .typ, .tex, .md\n== lec -> handouts per session ===============================\n  [settings] from the manuscript: outputs: pdf, sessions: True\n  [figure] fig-dag -> ../../assets/figures/dag.pdf\n  [bib] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)\n  [wrote] <root>/build/pdf/lec.typ\n  [pages] build/pdf/lec.pages.json\n  [handout] w3: nothing in it yet, so no handout\n  [handout] w1: pages 3-5 -> build/handouts/lec-w1.pdf\n  [handout] w2: pages 6 -> build/handouts/lec-w2.pdf\n  [handout] 04: pages 7-8 -> build/handouts/lec-04.pdf\n\nmade 3 files\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "--offline",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"pdf\": \"<root>/build/pdf/lec.pdf\", \"table\": \"<root>/build/pdf/lec.pages.json\", \"made\": [{\"key\": \"w1\", \"pdf\": \"<root>/build/handouts/lec-w1.pdf\"}, {\"key\": \"w2\", \"pdf\": \"<root>/build/handouts/lec-w2.pdf\"}, {\"key\": \"04\", \"pdf\": \"<root>/build/handouts/lec-04.pdf\"}], \"sessions\": [{\"key\": \"w1\", \"title\": \"One\", \"first\": 3, \"last\": 5, \"shown_first\": \"1\", \"shown_last\": \"3\"}, {\"key\": \"w2\", \"title\": \"二回目\", \"first\": 6, \"last\": 6, \"shown_first\": \"4\", \"shown_last\": \"4\"}, {\"key\": \"04\", \"title\": \"Last\", \"first\": 7, \"last\": 8, \"shown_first\": \"5\", \"shown_last\": \"6\"}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a,b |\n|:---|\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{l}\n\\toprule\n\\textbf{a,b} \\\\\n\\midrule\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto,),\n  align: (left,),\n  stroke: none,\n  table.hline(),\n  strong(\"a,b\"),\n  table.hline(stroke: 0.5pt),\n  table.hline(),\n)\n",
+   "build/handouts/lec-04.pdf": {
+    "long": "a5f303e11b106cb62841.txt"
+   },
+   "build/handouts/lec-w1.pdf": {
+    "long": "5d337d41e47adaf88ceb.txt"
+   },
+   "build/handouts/lec-w2.pdf": "PDF: 2 Next\nShort. Figure 1.1\n\n4\n\n\f",
+   "build/pdf/lec.pdf": {
+    "long": "364ef193f51f53e62e9d.txt"
+   },
+   "build/pdf/lec.typ": {
+    "long": "4a7c4d1e9bfd352fb39e.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\nx\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "\"a,b\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "extract",
+     "lec",
+     "--offline"
+    ],
+    1,
+    "== Figures drawn in Typst ====================================\n  [figure] drew figures/dag.typ -> .pdf, .png\n== Tables made by hand =======================================\n  [table] made tables/t.csv -> .typ, .tex, .md\n",
+    "typst failed:\nerror: unknown variable: nothing\n    ┌─ lec.typ:669:1\n    │\n669 │ #nothing()\n    │  ^^^^^^^\n"
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "--offline",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"typst failed:\\nerror: unknown variable: nothing\\n    ┌─ lec.typ:669:1\\n    │\\n669 │ #nothing()\\n    │  ^^^^^^^\"}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a | b |\n|---:|---:|\n| 1 | 2 |\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{rr}\n\\toprule\n\\textbf{a} & \\textbf{b} \\\\\n\\midrule\n1 & 2 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (right, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"a\"), strong(\"b\"),\n  table.hline(stroke: 0.5pt),\n  \"1\", \"2\",\n  table.hline(),\n)\n",
+   "build/pdf/lec.typ": {
+    "long": "54b8deed1dc5d1f80a94.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "11c75a283db8f427ac54.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\nx\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "extract",
+     "lec",
+     "--offline"
+    ],
+    1,
+    "== Typst で描いた図 ===============================================\n  [図] figures/dag.typ を組めなかった\n    error: unknown variable: nothing\n      ┌─ figures/dag.typ:1:1\n      │\n    1 │ #nothing()\n      │  ^^^^^^^\n",
+    "\n図を組めなかったので、ここで止める（このまま組むと古い図が載る）。上の .typ を直してから、もう一度 build する。\n"
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "--offline",
+     "--json"
+    ],
+    1,
+    "",
+    "[図] figures/dag.typ を組めなかった\n  error: unknown variable: nothing\n    ┌─ figures/dag.typ:1:1\n    │\n  1 │ #nothing()\n    │  ^^^^^^^\n\n図を組めなかったので、ここで止める（このまま組むと古い図が載る）。上の .typ を直してから、もう一度 build する。\n"
+   ]
+  ],
+  "",
+  {
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\nx\n",
+   "figures/dag.typ": "#nothing()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "extract",
+     "lec",
+     "--offline"
+    ],
+    0,
+    "== Typst で描いた図 ===============================================\n  [図] figures/dag.typ を組んだ -> .pdf, .png\n== 手で作った表 ====================================================\n  [表] tables/t.csv -> .typ, .tex, .md を作った\n== lec -> 回ごとの配布資料 ===========================================\n  [設定] 原稿の冒頭から: outputs: pdf, sessions: True\n  [図] fig-dag -> ../../assets/figures/dag.pdf\n  [書誌] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [日本語] 本文 2 行 / 表 0 ファイル — main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）\n  [書いた] <root>/build/pdf/lec.typ\n  [ページ] build/pdf/lec.pages.json\n  [配布資料] w3: まだ中身がないので、配布資料は作らない\n  [配布資料] w1: 3-5 ページ -> build/handouts/lec-w1.pdf\n  [配布資料] w2: 6 ページ -> build/handouts/lec-w2.pdf\n  [配布資料] 04: 7-8 ページ -> build/handouts/lec-04.pdf\n\n3 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "--offline",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"pdf\": \"<root>/build/pdf/lec.pdf\", \"table\": \"<root>/build/pdf/lec.pages.json\", \"made\": [{\"key\": \"w1\", \"pdf\": \"<root>/build/handouts/lec-w1.pdf\"}, {\"key\": \"w2\", \"pdf\": \"<root>/build/handouts/lec-w2.pdf\"}, {\"key\": \"04\", \"pdf\": \"<root>/build/handouts/lec-04.pdf\"}], \"sessions\": [{\"key\": \"w1\", \"title\": \"One\", \"first\": 3, \"last\": 5, \"shown_first\": \"1\", \"shown_last\": \"3\"}, {\"key\": \"w2\", \"title\": \"二回目\", \"first\": 6, \"last\": 6, \"shown_first\": \"4\", \"shown_last\": \"4\"}, {\"key\": \"04\", \"title\": \"Last\", \"first\": 7, \"last\": 8, \"shown_first\": \"5\", \"shown_last\": \"6\"}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a,b |\n|:---|\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{l}\n\\toprule\n\\textbf{a,b} \\\\\n\\midrule\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto,),\n  align: (left,),\n  stroke: none,\n  table.hline(),\n  strong(\"a,b\"),\n  table.hline(stroke: 0.5pt),\n  table.hline(),\n)\n",
+   "build/handouts/lec-04.pdf": {
+    "long": "a5f303e11b106cb62841.txt"
+   },
+   "build/handouts/lec-w1.pdf": {
+    "long": "5d337d41e47adaf88ceb.txt"
+   },
+   "build/handouts/lec-w2.pdf": "PDF: 2 Next\nShort. Figure 1.1\n\n4\n\n\f",
+   "build/pdf/lec.pdf": {
+    "long": "364ef193f51f53e62e9d.txt"
+   },
+   "build/pdf/lec.typ": {
+    "long": "4a7c4d1e9bfd352fb39e.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\nx\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "\"a,b\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "extract",
+     "lec",
+     "--offline"
+    ],
+    1,
+    "== Typst で描いた図 ===============================================\n  [図] figures/dag.typ を組んだ -> .pdf, .png\n== 手で作った表 ====================================================\n  [表] tables/t.csv -> .typ, .tex, .md を作った\n",
+    "typst が失敗した:\nerror: unknown variable: nothing\n    ┌─ lec.typ:669:1\n    │\n669 │ #nothing()\n    │  ^^^^^^^\n"
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "--offline",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"typst が失敗した:\\nerror: unknown variable: nothing\\n    ┌─ lec.typ:669:1\\n    │\\n669 │ #nothing()\\n    │  ^^^^^^^\"}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a | b |\n|---:|---:|\n| 1 | 2 |\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{rr}\n\\toprule\n\\textbf{a} & \\textbf{b} \\\\\n\\midrule\n1 & 2 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (right, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"a\"), strong(\"b\"),\n  table.hline(stroke: 0.5pt),\n  \"1\", \"2\",\n  table.hline(),\n)\n",
+   "build/pdf/lec.typ": {
+    "long": "54b8deed1dc5d1f80a94.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "11c75a283db8f427ac54.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\nx\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ]
+]

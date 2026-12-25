@@ -1,0 +1,864 @@
+[
+ [
+  [
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper",
+     "--dry-run"
+    ],
+    0,
+    "analysis/octavo.R: would be put back (an analysis here uses it)\nanalysis/octavo_helper.py: would be put back (an analysis here uses it)\nnothing was changed (drop --dry-run to update it)\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: put back (an analysis here uses it)\nanalysis/octavo_helper.py: put back (an analysis here uses it)\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: already the current version\nanalysis/octavo_helper.py: already the current version\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   {
+    "long": "78c825a433bcab70e98a.txt"
+   }
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper",
+     "--dry-run"
+    ],
+    0,
+    "analysis/octavo.R: left as it is — it matches no version Octavo has shipped, so it has been edited. To take the current version anyway, delete it and run this again (the current one, to compare: <repo>/templates/analysis/common/analysis/octavo.R)\nanalysis/octavo_helper.py: would be put back (an analysis here uses it)\nnothing was changed (drop --dry-run to update it)\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: left as it is — it matches no version Octavo has shipped, so it has been edited. To take the current version anyway, delete it and run this again (the current one, to compare: <repo>/templates/analysis/common/analysis/octavo.R)\nanalysis/octavo_helper.py: put back (an analysis here uses it)\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: left as it is — it matches no version Octavo has shipped, so it has been edited. To take the current version anyway, delete it and run this again (the current one, to compare: <repo>/templates/analysis/common/analysis/octavo.R)\nanalysis/octavo_helper.py: already the current version\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "analysis/octavo.R": "mine <- 1\n",
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "mine <- 1\n",
+   {
+    "long": "78c825a433bcab70e98a.txt"
+   }
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\noctavo.R: an older copy of the analysis helper; to update it: octavo migrate --helper\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper",
+     "--dry-run"
+    ],
+    0,
+    "analysis/octavo.R: would be replaced with the current version\nanalysis/octavo_helper.py: would be put back (an analysis here uses it)\nnothing was changed (drop --dry-run to update it)\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: replaced with the current version\nanalysis/octavo_helper.py: put back (an analysis here uses it)\nThe results on disk were made by the old copy; to make them again: octavo analysis run\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: already the current version\nanalysis/octavo_helper.py: already the current version\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   {
+    "long": "78c825a433bcab70e98a.txt"
+   }
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\noctavo.R: an older copy of the analysis helper; to update it: octavo migrate --helper\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper",
+     "--dry-run"
+    ],
+    0,
+    "analysis/octavo.R: would be replaced with the current version\n  note: the old copy wrote values to results/ and figures and tables to figures/ and tables/; the current one writes where octavo.toml says (assets/ unless set)\nanalysis/octavo_helper.py: would be put back (an analysis here uses it)\nnothing was changed (drop --dry-run to update it)\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: replaced with the current version\n  note: the old copy wrote values to results/ and figures and tables to figures/ and tables/; the current one writes where octavo.toml says (assets/ unless set)\nanalysis/octavo_helper.py: put back (an analysis here uses it)\nThe results on disk were made by the old copy; to make them again: octavo analysis run\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: already the current version\nanalysis/octavo_helper.py: already the current version\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   {
+    "long": "78c825a433bcab70e98a.txt"
+   }
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\noctavo_helper.py: an older copy of the analysis helper; to update it: octavo migrate --helper\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper",
+     "--dry-run"
+    ],
+    0,
+    "analysis/octavo.R: would be put back (an analysis here uses it)\nanalysis/octavo_helper.py: would be replaced with the current version\nnothing was changed (drop --dry-run to update it)\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: put back (an analysis here uses it)\nanalysis/octavo_helper.py: replaced with the current version\nThe results on disk were made by the old copy; to make them again: octavo analysis run\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: already the current version\nanalysis/octavo_helper.py: already the current version\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   {
+    "long": "78c825a433bcab70e98a.txt"
+   }
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\noctavo.R: an older copy of the analysis helper; to update it: octavo migrate --helper\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper",
+     "--dry-run"
+    ],
+    0,
+    "analysis/octavo.R: would be replaced with the current version\nanalysis/octavo_helper.py: would be put back (an analysis here uses it)\nnothing was changed (drop --dry-run to update it)\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: replaced with the current version\nanalysis/octavo_helper.py: put back (an analysis here uses it)\nThe results on disk were made by the old copy; to make them again: octavo analysis run\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: already the current version\nanalysis/octavo_helper.py: already the current version\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "91aa4072a78afb5daadd.txt"
+   },
+   {
+    "long": "78c825a433bcab70e98a.txt"
+   }
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper",
+     "--dry-run"
+    ],
+    0,
+    "analysis/octavo.R: 置き直す（ここの分析が使っている）\nanalysis/octavo_helper.py: 置き直す（ここの分析が使っている）\n何も変えていない（差し替えるには --dry-run を外す）\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: 置き直した（ここの分析が使っている）\nanalysis/octavo_helper.py: 置き直した（ここの分析が使っている）\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: すでに今の版\nanalysis/octavo_helper.py: すでに今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   {
+    "long": "78c825a433bcab70e98a.txt"
+   }
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper",
+     "--dry-run"
+    ],
+    0,
+    "analysis/octavo.R: そのままにした — Octavo が出したどの版とも違うので、手を入れてある。それでも今の版にするなら、消してからもう一度実行する（見比べるための今の版: <repo>/templates/analysis/common/analysis/octavo.R）\nanalysis/octavo_helper.py: 置き直す（ここの分析が使っている）\n何も変えていない（差し替えるには --dry-run を外す）\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: そのままにした — Octavo が出したどの版とも違うので、手を入れてある。それでも今の版にするなら、消してからもう一度実行する（見比べるための今の版: <repo>/templates/analysis/common/analysis/octavo.R）\nanalysis/octavo_helper.py: 置き直した（ここの分析が使っている）\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: そのままにした — Octavo が出したどの版とも違うので、手を入れてある。それでも今の版にするなら、消してからもう一度実行する（見比べるための今の版: <repo>/templates/analysis/common/analysis/octavo.R）\nanalysis/octavo_helper.py: すでに今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "analysis/octavo.R": "mine <- 1\n",
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "mine <- 1\n",
+   {
+    "long": "78c825a433bcab70e98a.txt"
+   }
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\noctavo.R: 分析のヘルパーが前の版。更新するなら: octavo migrate --helper\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper",
+     "--dry-run"
+    ],
+    0,
+    "analysis/octavo.R: 今の版に置き換える\nanalysis/octavo_helper.py: 置き直す（ここの分析が使っている）\n何も変えていない（差し替えるには --dry-run を外す）\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: 今の版に置き換えた\nanalysis/octavo_helper.py: 置き直した（ここの分析が使っている）\nいまある結果は前の版で作ったもの。作り直すなら: octavo analysis run\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: すでに今の版\nanalysis/octavo_helper.py: すでに今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   {
+    "long": "78c825a433bcab70e98a.txt"
+   }
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\noctavo.R: 分析のヘルパーが前の版。更新するなら: octavo migrate --helper\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper",
+     "--dry-run"
+    ],
+    0,
+    "analysis/octavo.R: 今の版に置き換える\n  注意: 前の版は数値を results/ に、図表を figures/・tables/ に書いていた。今の版は octavo.toml の置き場（指定がなければ assets/）に書く\nanalysis/octavo_helper.py: 置き直す（ここの分析が使っている）\n何も変えていない（差し替えるには --dry-run を外す）\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: 今の版に置き換えた\n  注意: 前の版は数値を results/ に、図表を figures/・tables/ に書いていた。今の版は octavo.toml の置き場（指定がなければ assets/）に書く\nanalysis/octavo_helper.py: 置き直した（ここの分析が使っている）\nいまある結果は前の版で作ったもの。作り直すなら: octavo analysis run\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: すでに今の版\nanalysis/octavo_helper.py: すでに今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   {
+    "long": "78c825a433bcab70e98a.txt"
+   }
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\noctavo_helper.py: 分析のヘルパーが前の版。更新するなら: octavo migrate --helper\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper",
+     "--dry-run"
+    ],
+    0,
+    "analysis/octavo.R: 置き直す（ここの分析が使っている）\nanalysis/octavo_helper.py: 今の版に置き換える\n何も変えていない（差し替えるには --dry-run を外す）\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: 置き直した（ここの分析が使っている）\nanalysis/octavo_helper.py: 今の版に置き換えた\nいまある結果は前の版で作ったもの。作り直すなら: octavo analysis run\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: すでに今の版\nanalysis/octavo_helper.py: すでに今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   {
+    "long": "78c825a433bcab70e98a.txt"
+   }
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\noctavo.R: 分析のヘルパーが前の版。更新するなら: octavo migrate --helper\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper",
+     "--dry-run"
+    ],
+    0,
+    "analysis/octavo.R: 今の版に置き換える\nanalysis/octavo_helper.py: 置き直す（ここの分析が使っている）\n何も変えていない（差し替えるには --dry-run を外す）\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: 今の版に置き換えた\nanalysis/octavo_helper.py: 置き直した（ここの分析が使っている）\nいまある結果は前の版で作ったもの。作り直すなら: octavo analysis run\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "analysis/octavo.R: すでに今の版\nanalysis/octavo_helper.py: すでに今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "91aa4072a78afb5daadd.txt"
+   },
+   {
+    "long": "78c825a433bcab70e98a.txt"
+   }
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--helper"
+    ],
+    0,
+    "This project has no analysis, so there is no helper to update.\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

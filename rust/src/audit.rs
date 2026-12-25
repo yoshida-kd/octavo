@@ -51,6 +51,8 @@ struct AuditItem {
     detail: String,
     lines: Vec<String>,
     hint: String,
+    /// Nothing wrong, but to be noticed: marked as a note, not counted, and `--strict` goes on.
+    aside: bool,
 }
 
 fn marks(lang: &str) -> (&'static str, &'static str, &'static str) {
@@ -773,6 +775,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
                 lang,
             )
             .to_string(),
+            aside: false,
         });
     } else {
         items.push(AuditItem {
@@ -786,6 +789,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             .to_string(),
             lines: Vec::new(),
             hint: String::new(),
+            aside: false,
         });
     }
 
@@ -816,6 +820,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             ),
             lines: Vec::new(),
             hint: String::new(),
+            aside: false,
         });
     }
 
@@ -827,7 +832,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             wr.warnings.join("; ")
         } else {
             tr_slots(
-                "{n} {n|pack|packs}: {names}",
+                "{n} {n|pack|packs} can be read: {names}",
                 lang,
                 &slot_map(&[
                     ("n", Value::from(wr.pack_names.len())),
@@ -842,6 +847,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             detail,
             lines: Vec::new(),
             hint: String::new(),
+            aside: false,
         });
         if !wr.reread.is_empty() {
             let detail = wr
@@ -866,6 +872,39 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
                 detail,
                 lines: Vec::new(),
                 hint: String::new(),
+                aside: false,
+            });
+        }
+        // that the rules can be read does not say the text was read against them
+        let mut behind = Vec::new();
+        for d in cfg.documents.iter().filter(|d| d.src.is_file()) {
+            let Some(st) = crate::revise::status(cfg, d, lang).map_err(|why| -> &'static str { why.leak() })? else {
+                continue;
+            };
+            let doc = Value::String(d.name.clone());
+            match st.at {
+                None => behind.push(tr_slots("{doc}: never (octavo revise {doc})", lang, &slot_map(&[("doc", doc)]))),
+                Some(at) if st.changed > 0 => {
+                    let at: String = at.replace('T', " ").chars().take(16).collect();
+                    let slots = [("doc", doc), ("n", st.changed.into()), ("of", st.of.into()), ("at", at.into())];
+                    behind.push(tr_slots(
+                        "{doc}: {n} of {of} {of|paragraph|paragraphs} written or changed since {at} (octavo revise {doc})",
+                        lang,
+                        &slot_map(&slots),
+                    ));
+                }
+                Some(_) => {}
+            }
+        }
+        if !behind.is_empty() {
+            items.push(AuditItem {
+                ok: true,
+                fatal: false,
+                label: tr("checked against the rules", lang).to_string(),
+                detail: behind.join("; "),
+                lines: Vec::new(),
+                hint: String::new(),
+                aside: true,
             });
         }
     }
@@ -922,6 +961,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             detail,
             lines: stale.iter().map(|u| analysis_key(cfg, &u.src)).collect(),
             hint: "octavo analysis run".to_string(),
+            aside: false,
         });
 
         let gone: Vec<(String, &str, &str)> = units
@@ -957,6 +997,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
                     lang,
                 )
                 .to_string(),
+                aside: false,
             });
         }
 
@@ -981,6 +1022,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
                 lang,
             )
             .to_string(),
+            aside: false,
         });
     }
 
@@ -1034,6 +1076,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
         },
         lines: val_lines,
         hint: tr("octavo analysis run, or check the spelling of the name", lang).to_string(),
+        aside: false,
     });
 
     // -- placeholder values & bibliography
@@ -1093,6 +1136,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
                 lang,
             )
             .to_string(),
+            aside: false,
         });
     }
 
@@ -1115,6 +1159,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
         },
         lines: bib_missing,
         hint: "octavo checkbib / octavo bib pull".to_string(),
+        aside: false,
     });
 
     items.push(AuditItem {
@@ -1147,6 +1192,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             lang,
         )
         .to_string(),
+        aside: false,
     });
 
     // -- figures & tables
@@ -1173,6 +1219,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             lang,
         )
         .to_string(),
+        aside: false,
     });
 
     let drawn = diagram_sources(cfg);
@@ -1197,6 +1244,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             },
             lines: old_figs.iter().map(|p| cfg.rel(p)).collect(),
             hint: tr("octavo build draws them", lang).to_string(),
+            aside: false,
         });
     }
 
@@ -1223,6 +1271,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             lang,
         )
         .to_string(),
+        aside: false,
     });
 
     let made = handtable_sources(cfg);
@@ -1259,6 +1308,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             } else {
                 tr("octavo build makes them", lang).to_string()
             },
+            aside: false,
         });
     }
 
@@ -1297,6 +1347,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             lang,
             &slot_map(&[("example", Value::String("{#fig-name}".to_string()))]),
         ),
+        aside: false,
     });
 
     items.push(AuditItem {
@@ -1322,6 +1373,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             .map(|(at, what)| format!("{at}  {what}"))
             .collect(),
         hint: tr("refer to it with @label, or drop the label", lang).to_string(),
+        aside: false,
     });
 
     // -- placeholders, leftovers, asks, ::: blocks, hand-typed numbers
@@ -1346,6 +1398,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             lang,
         )
         .to_string(),
+        aside: false,
     });
 
     let left = lint::leftovers(cfg)?;
@@ -1367,6 +1420,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             .map(|lo| format!("{}:{}  {}", lo.file, lo.line, lo.excerpt))
             .collect(),
         hint: tr("replace them with your own content, comment mark and all", lang).to_string(),
+        aside: false,
     });
 
     let mut asked: Vec<String> = Vec::new();
@@ -1393,6 +1447,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
                 lang,
             )
             .to_string(),
+            aside: false,
         });
     }
 
@@ -1423,6 +1478,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             })
             .collect(),
         hint: tr("octavo lint", lang).to_string(),
+        aside: false,
     });
 
     items.push(AuditItem {
@@ -1455,6 +1511,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             lang,
         )
         .to_string(),
+        aside: false,
     });
 
     // -- length
@@ -1501,6 +1558,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             },
             lines,
             hint: tr("cut it down, or check the journal rules", lang).to_string(),
+            aside: false,
         });
     }
 
@@ -1547,6 +1605,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
                 .map(|d| format!("[{}] {}", d.label(lang), d.path))
                 .collect(),
             hint: tr("octavo data hash to record / status to check", lang).to_string(),
+            aside: false,
         });
     }
 
@@ -1572,6 +1631,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
                 lang,
             )
             .to_string(),
+            aside: false,
         });
     }
 
@@ -1592,6 +1652,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             detail,
             lines: found.into_iter().map(|(doc, line)| format!("{doc}: {line}")).collect(),
             hint: tr("octavo translation <document> shows them section by section", lang).to_string(),
+            aside: false,
         });
     }
 
@@ -1607,6 +1668,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
             detail: text("detail"),
             lines,
             hint: text("hint"),
+            aside: false,
         });
     }
 
@@ -1638,6 +1700,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
                 lang,
             )
             .to_string(),
+            aside: false,
         });
     }
 
@@ -1670,7 +1733,7 @@ pub fn run_text(
     let mut out = String::new();
     for item in &items {
         let mark = if item.ok {
-            ok_m
+            if item.aside { warn_m } else { ok_m }
         } else if item.fatal {
             ng_m
         } else {

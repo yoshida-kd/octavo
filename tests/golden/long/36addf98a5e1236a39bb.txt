@@ -1,0 +1,58 @@
+---
+title: t
+---
+
+Body <!-- keep -->
+
+```{r}
+#| echo: false
+dir.create(file.path("..", "assets", "tables"), recursive = TRUE, showWarnings = FALSE)
+i <- file.path("..", "inputs", "prep", "d", "one.csv")
+# Note: a
+write.csv(d, file.path("..", "assets", "tables", "summary.csv"), row.names = FALSE)
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+i <- ov_input(n)
+i <- file.path("..", "inputs", "prep", "d", "one.csv")
+```
+
+Body <!-- keep -->
+
+```{r}
+#| echo: false
+ov_value("a", 1); ov_value("b", 2)
+pal <- c(blue = "#0072B2", orange = "#E69F00", green = "#009E73")
+  ov_value("in", 1)
+ov_value("open", (1
+```
+
+Body <!-- keep -->
+
+```{python}
+#| echo: false
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+setup_fonts()
+ov_value("a", 1) \
+  + 2
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s.csv", index=False)
+y = 'ov_value(' # ov_x
+ov_figure(fig, "sized", width=3, height=2, dpi=90)
+```

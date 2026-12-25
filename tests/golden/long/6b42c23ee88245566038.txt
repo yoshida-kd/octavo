@@ -1,0 +1,33 @@
+[  ok  ] manuscript                      docs/alone/alone.md, docs/paper/paper.md, docs/paper/appendix.md, docs/paper/paper.en.md, docs/paper/appendix.en.md, docs/talk/talk.md, docs/talk/talk.ja.md
+[fatal ] {{…}} in the text               2 unresolved
+           {{n}}  paper.en
+           {{n_obs}}  paper
+           -> octavo analysis run, or check the spelling of the name
+[fatal ] citation keys                   3 keys are not in the .bib
+           a
+           key2020
+           other
+           -> octavo checkbib / octavo bib pull
+[  ok  ] bib contents                    nothing wrong
+[fatal ] figure files                    1 missing
+           <top>/project/docs/paper/x.png
+           -> octavo analysis run (or octavo build, for a figure drawn in Typst)
+[  ok  ] table files                     every table the text uses is there
+[fatal ] cross-references                3 references point at no label
+           docs/paper/paper.md:15  @tbl-b
+           docs/paper/paper.en.md:7  @fig-b
+           docs/paper/paper.en.md:11  @tbl-b
+           -> write the label on the figure, table, equation or heading: {#fig-name}
+[  ok  ] unused labels                   every labelled figure, table and equation is referred to
+[  ok  ] placeholder figures and tables  no placeholders left
+[  ok  ] template leftovers              no marks left
+[  ok  ] ::: blocks                      every ::: block is read as a block
+[  ok  ] hand-typed numbers              none found
+[ note ] other languages                 8 points
+           paper.en: _preamble (before the first heading): only in the main manuscript
+           paper.en: sec-intro: references: only in the main manuscript: fig-a; only in this language: fig-b; citations: only in the main manuscript: key2020; only in this language: other; values: only in the main manuscript: n_obs; only in this language: n
+           paper.en: sec-intro/h2.2 (小節2): only in the main manuscript
+           …and 5 more (--verbose for all of them)
+           -> octavo translation <document> shows them section by section
+
+4 fatal. Typesetting this would be wrong

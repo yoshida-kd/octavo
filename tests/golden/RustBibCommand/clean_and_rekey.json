@@ -1,0 +1,506 @@
+[
+ [
+  [
+   [
+    [
+     "bib",
+     "clean"
+    ],
+    0,
+    "dropped 4 needless fields and wrote <top>/project/literature/literature.clean.bib (the original is untouched)\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "clean",
+     "--out",
+     "x/../slim.bib"
+    ],
+    0,
+    "dropped 4 needless fields and wrote x/../slim.bib (the original is untouched)\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey"
+    ],
+    2,
+    "",
+    "usage: octavo bib rekey FILE (a record of renamed keys)\n"
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "nosuch.json"
+    ],
+    1,
+    "",
+    "nosuch.json: [Errno 2] No such file or directory: 'nosuch.json'\n"
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "list.json"
+    ],
+    1,
+    "",
+    "list.json: no \"renamed\" list\n"
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "number.json"
+    ],
+    1,
+    "",
+    "number.json: no \"renamed\" list\n"
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "bad.json"
+    ],
+    1,
+    "",
+    "bad.json: Expecting value: line 1 column 14 (char 13)\n"
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "half.json"
+    ],
+    1,
+    "",
+    "half.json: 'utf-8' codec can't decode bytes in position 2-3: unexpected end of data\n"
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "empty.json"
+    ],
+    0,
+    "changed 0 citations (0 renamed keys in the record)\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "r.json",
+     "--dry-run",
+     "--bib"
+    ],
+    0,
+    "  docs/paper/paper.md: 10 citations\n  docs/paper/appendix.md: 10 citations\n  docs/paper/paper.ja.md: 1 citation\n  notes/a/日本.md: 1 citation\n  notes/a-b/x.md: 1 citation\n  notes/n.md: 10 citations\n  literature/literature.bib: 1 entry\n  [skipped] lee2010b: the .bib already has lee2010\nwould change 33 citations (6 renamed keys in the record); nothing written\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "--dry-run",
+     "./r.json"
+    ],
+    0,
+    "  docs/paper/paper.md: 10 citations\n  docs/paper/appendix.md: 10 citations\n  docs/paper/paper.ja.md: 1 citation\n  notes/a/日本.md: 1 citation\n  notes/a-b/x.md: 1 citation\n  notes/n.md: 10 citations\nwould change 33 citations (6 renamed keys in the record); nothing written\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "r.json"
+    ],
+    0,
+    "  docs/paper/paper.md: 10 citations\n  docs/paper/appendix.md: 10 citations\n  docs/paper/paper.ja.md: 1 citation\n  notes/a/日本.md: 1 citation\n  notes/a-b/x.md: 1 citation\n  notes/n.md: 10 citations\nchanged 33 citations (6 renamed keys in the record)\n4 new keys are not in literature/literature.bib yet: octavo bib pull\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "r.json",
+     "--bib"
+    ],
+    0,
+    "  literature/literature.bib: 1 entry\n  [skipped] lee2010b: the .bib already has lee2010\nchanged 0 citations (6 renamed keys in the record)\n3 new keys are not in literature/literature.bib yet: octavo bib pull\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "--bib",
+     "chain.json"
+    ],
+    0,
+    "  docs/paper/paper.md: 6 citations\n  docs/paper/appendix.md: 6 citations\n  docs/paper/paper.ja.md: 1 citation\n  notes/a-b/x.md: 1 citation\n  notes/n.md: 6 citations\n  literature/literature.bib: 1 entry\nchanged 20 citations (2 renamed keys in the record)\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "plain.json",
+     "--bib"
+    ],
+    0,
+    "  docs/paper/paper.md: 1 citation\n  docs/paper/appendix.md: 1 citation\n  notes/a/日本.md: 1 citation\n  notes/n.md: 1 citation\n  literature/literature.bib: 1 entry\nchanged 4 citations (1 renamed key in the record)\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "plain.json"
+    ],
+    0,
+    "changed 0 citations (1 renamed key in the record)\n",
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/bad.json": [
+    "0o664",
+    "{\"renamed\": ["
+   ],
+   "project/chain.json": [
+    "0o664",
+    "{\"renamed\": [{\"key\": \"K\", \"old\": \"smith2009\", \"new\": \"s1\"}, {\"key\": \"K\", \"old\": \"s1\", \"new\": \"s2\"}, {\"key\": \"K\", \"old\": \"\", \"new\": \"q\"}, {\"key\": \"K\", \"old\": \"same\", \"new\": \"same\"}, \"odd\", {\"old\": 1}]}"
+   ],
+   "project/docs/paper/appendix.md": [
+    "0o664",
+    "As @s2 shows [-@s2, p. 3; @other2001;-@lee2011]. End @s2.\r\nBraced @{s2}, \\poscite{s2}, \\poscite{no}, @{smith2009ab}, not @smith2009ab nor @smith2009a.b nor mail@smith2009a nor x-@smith2009a nor `@smith2009a` @@smith2009a 日@smith2009a @smith2009a日 @s2/ @鈴木2002 @x @x @k:1/b.\n\n```\n@smith2009a\n```\n"
+   ],
+   "project/docs/paper/paper.ja.md": [
+    "0o664",
+    "---\nlang: ja\n---\n\n# 節\n\n[@s2]\n"
+   ],
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: P\noutputs: [pdf]\n---\n\nAs @s2 shows [-@s2, p. 3; @other2001;-@lee2011]. End @s2.\r\nBraced @{s2}, \\poscite{s2}, \\poscite{no}, @{smith2009ab}, not @smith2009ab nor @smith2009a.b nor mail@smith2009a nor x-@smith2009a nor `@smith2009a` @@smith2009a 日@smith2009a @smith2009a日 @s2/ @鈴木2002 @x @x @k:1/b.\n\n```\n@smith2009a\n```\n"
+   ],
+   "project/empty.json": [
+    "0o664",
+    "{}"
+   ],
+   "project/half.json": [
+    "0o664",
+    "sha256 b0083c939bfab29b6106a45491e58e1a7fbe529e1bb42d077482afb6c04f420f"
+   ],
+   "project/list.json": [
+    "0o664",
+    "[1]"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{s2,\n  title = {A},\n  file = {a {nested} b},\n\n  Abstract={x\n y},  keywords = {k},\n  shorttitle\n = {s}, copyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n}\n}\n@book{lee2011,\n title={C}}\n"
+   ],
+   "project/literature/literature.clean.bib": [
+    "0o664",
+    "@article{smith2009a,\n  title = {A},\ncopyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n}\n}\n@book{lee2010,\n title={C}}\n"
+   ],
+   "project/notes/a-b/x.md": [
+    "0o664",
+    "@s2"
+   ],
+   "project/notes/a/x.txt": [
+    "0o664",
+    "@smith2009a"
+   ],
+   "project/notes/a/日本.md": [
+    "0o664",
+    "@lee2011\n"
+   ],
+   "project/notes/n.md": [
+    "0o664",
+    "As @s2 shows [-@s2, p. 3; @other2001;-@lee2011]. End @s2.\r\nBraced @{s2}, \\poscite{s2}, \\poscite{no}, @{smith2009ab}, not @smith2009ab nor @smith2009a.b nor mail@smith2009a nor x-@smith2009a nor `@smith2009a` @@smith2009a 日@smith2009a @smith2009a日 @s2/ @鈴木2002 @x @x @k:1/b.\n\n```\n@smith2009a\n```\n"
+   ],
+   "project/number.json": [
+    "0o664",
+    "{\"a\": 1}"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/plain.json": [
+    "0o664",
+    "{\"lee2010\": \"lee2011\"}"
+   ],
+   "project/r.json": [
+    "0o664",
+    "{\"renamed\": [{\"key\": \"K\", \"old\": \"smith2009a\", \"new\": \"smith2009\"}, {\"key\": \"K\", \"old\": \"lee2010b\", \"new\": \"lee2010\"}, {\"key\": \"K\", \"old\": \"鈴木2001\", \"new\": \"鈴木2002\"}, {\"key\": \"K\", \"old\": \"x\", \"new\": \"y\"}, {\"key\": \"K\", \"old\": \"y\", \"new\": \"x\"}, {\"key\": \"K\", \"old\": \"k\", \"new\": \"z\"}, {\"key\": \"K\", \"old\": \"k:1/a\", \"new\": \"k:1/b\"}, \"odd\", {\"old\": 1}]}"
+   ],
+   "project/slim.bib": [
+    "0o664",
+    "@article{smith2009a,\n  title = {A},\ncopyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n}\n}\n@book{lee2010,\n title={C}}\n"
+   ],
+   "project/x/y": [
+    "0o664",
+    ""
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "clean"
+    ],
+    0,
+    "4 個の余計なフィールドを落として <top>/project/literature/literature.clean.bib に書いた（元のファイルは触っていない）\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "clean",
+     "--out",
+     "x/../slim.bib"
+    ],
+    0,
+    "4 個の余計なフィールドを落として x/../slim.bib に書いた（元のファイルは触っていない）\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey"
+    ],
+    2,
+    "",
+    "使い方: octavo bib rekey ファイル（付け替えたキーの記録）\n"
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "nosuch.json"
+    ],
+    1,
+    "",
+    "nosuch.json: [Errno 2] No such file or directory: 'nosuch.json'\n"
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "list.json"
+    ],
+    1,
+    "",
+    "list.json: no \"renamed\" list\n"
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "number.json"
+    ],
+    1,
+    "",
+    "number.json: no \"renamed\" list\n"
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "bad.json"
+    ],
+    1,
+    "",
+    "bad.json: Expecting value: line 1 column 14 (char 13)\n"
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "half.json"
+    ],
+    1,
+    "",
+    "half.json: 'utf-8' codec can't decode bytes in position 2-3: unexpected end of data\n"
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "empty.json"
+    ],
+    0,
+    "引用 0 件を直した（記録の付け替え 0 件）\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "r.json",
+     "--dry-run",
+     "--bib"
+    ],
+    0,
+    "  docs/paper/paper.md: 引用 10 件\n  docs/paper/appendix.md: 引用 10 件\n  docs/paper/paper.ja.md: 引用 1 件\n  notes/a/日本.md: 引用 1 件\n  notes/a-b/x.md: 引用 1 件\n  notes/n.md: 引用 10 件\n  literature/literature.bib: 1 件\n  [飛ばした] lee2010b: .bib にもう lee2010 がある\n引用 33 件を直すことになる（記録の付け替え 6 件）。何も書いていない\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "--dry-run",
+     "./r.json"
+    ],
+    0,
+    "  docs/paper/paper.md: 引用 10 件\n  docs/paper/appendix.md: 引用 10 件\n  docs/paper/paper.ja.md: 引用 1 件\n  notes/a/日本.md: 引用 1 件\n  notes/a-b/x.md: 引用 1 件\n  notes/n.md: 引用 10 件\n引用 33 件を直すことになる（記録の付け替え 6 件）。何も書いていない\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "r.json"
+    ],
+    0,
+    "  docs/paper/paper.md: 引用 10 件\n  docs/paper/appendix.md: 引用 10 件\n  docs/paper/paper.ja.md: 引用 1 件\n  notes/a/日本.md: 引用 1 件\n  notes/a-b/x.md: 引用 1 件\n  notes/n.md: 引用 10 件\n引用 33 件を直した（記録の付け替え 6 件）\n新しいキー 4 件がまだ literature/literature.bib に無い: octavo bib pull\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "r.json",
+     "--bib"
+    ],
+    0,
+    "  literature/literature.bib: 1 件\n  [飛ばした] lee2010b: .bib にもう lee2010 がある\n引用 0 件を直した（記録の付け替え 6 件）\n新しいキー 3 件がまだ literature/literature.bib に無い: octavo bib pull\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "--bib",
+     "chain.json"
+    ],
+    0,
+    "  docs/paper/paper.md: 引用 6 件\n  docs/paper/appendix.md: 引用 6 件\n  docs/paper/paper.ja.md: 引用 1 件\n  notes/a-b/x.md: 引用 1 件\n  notes/n.md: 引用 6 件\n  literature/literature.bib: 1 件\n引用 20 件を直した（記録の付け替え 2 件）\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "plain.json",
+     "--bib"
+    ],
+    0,
+    "  docs/paper/paper.md: 引用 1 件\n  docs/paper/appendix.md: 引用 1 件\n  notes/a/日本.md: 引用 1 件\n  notes/n.md: 引用 1 件\n  literature/literature.bib: 1 件\n引用 4 件を直した（記録の付け替え 1 件）\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "rekey",
+     "plain.json"
+    ],
+    0,
+    "引用 0 件を直した（記録の付け替え 1 件）\n",
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/bad.json": [
+    "0o664",
+    "{\"renamed\": ["
+   ],
+   "project/chain.json": [
+    "0o664",
+    "{\"renamed\": [{\"key\": \"K\", \"old\": \"smith2009\", \"new\": \"s1\"}, {\"key\": \"K\", \"old\": \"s1\", \"new\": \"s2\"}, {\"key\": \"K\", \"old\": \"\", \"new\": \"q\"}, {\"key\": \"K\", \"old\": \"same\", \"new\": \"same\"}, \"odd\", {\"old\": 1}]}"
+   ],
+   "project/docs/paper/appendix.md": [
+    "0o664",
+    "As @s2 shows [-@s2, p. 3; @other2001;-@lee2011]. End @s2.\r\nBraced @{s2}, \\poscite{s2}, \\poscite{no}, @{smith2009ab}, not @smith2009ab nor @smith2009a.b nor mail@smith2009a nor x-@smith2009a nor `@smith2009a` @@smith2009a 日@smith2009a @smith2009a日 @s2/ @鈴木2002 @x @x @k:1/b.\n\n```\n@smith2009a\n```\n"
+   ],
+   "project/docs/paper/paper.ja.md": [
+    "0o664",
+    "---\nlang: ja\n---\n\n# 節\n\n[@s2]\n"
+   ],
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: P\noutputs: [pdf]\n---\n\nAs @s2 shows [-@s2, p. 3; @other2001;-@lee2011]. End @s2.\r\nBraced @{s2}, \\poscite{s2}, \\poscite{no}, @{smith2009ab}, not @smith2009ab nor @smith2009a.b nor mail@smith2009a nor x-@smith2009a nor `@smith2009a` @@smith2009a 日@smith2009a @smith2009a日 @s2/ @鈴木2002 @x @x @k:1/b.\n\n```\n@smith2009a\n```\n"
+   ],
+   "project/empty.json": [
+    "0o664",
+    "{}"
+   ],
+   "project/half.json": [
+    "0o664",
+    "sha256 b0083c939bfab29b6106a45491e58e1a7fbe529e1bb42d077482afb6c04f420f"
+   ],
+   "project/list.json": [
+    "0o664",
+    "[1]"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{s2,\n  title = {A},\n  file = {a {nested} b},\n\n  Abstract={x\n y},  keywords = {k},\n  shorttitle\n = {s}, copyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n}\n}\n@book{lee2011,\n title={C}}\n"
+   ],
+   "project/literature/literature.clean.bib": [
+    "0o664",
+    "@article{smith2009a,\n  title = {A},\ncopyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n}\n}\n@book{lee2010,\n title={C}}\n"
+   ],
+   "project/notes/a-b/x.md": [
+    "0o664",
+    "@s2"
+   ],
+   "project/notes/a/x.txt": [
+    "0o664",
+    "@smith2009a"
+   ],
+   "project/notes/a/日本.md": [
+    "0o664",
+    "@lee2011\n"
+   ],
+   "project/notes/n.md": [
+    "0o664",
+    "As @s2 shows [-@s2, p. 3; @other2001;-@lee2011]. End @s2.\r\nBraced @{s2}, \\poscite{s2}, \\poscite{no}, @{smith2009ab}, not @smith2009ab nor @smith2009a.b nor mail@smith2009a nor x-@smith2009a nor `@smith2009a` @@smith2009a 日@smith2009a @smith2009a日 @s2/ @鈴木2002 @x @x @k:1/b.\n\n```\n@smith2009a\n```\n"
+   ],
+   "project/number.json": [
+    "0o664",
+    "{\"a\": 1}"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/plain.json": [
+    "0o664",
+    "{\"lee2010\": \"lee2011\"}"
+   ],
+   "project/r.json": [
+    "0o664",
+    "{\"renamed\": [{\"key\": \"K\", \"old\": \"smith2009a\", \"new\": \"smith2009\"}, {\"key\": \"K\", \"old\": \"lee2010b\", \"new\": \"lee2010\"}, {\"key\": \"K\", \"old\": \"鈴木2001\", \"new\": \"鈴木2002\"}, {\"key\": \"K\", \"old\": \"x\", \"new\": \"y\"}, {\"key\": \"K\", \"old\": \"y\", \"new\": \"x\"}, {\"key\": \"K\", \"old\": \"k\", \"new\": \"z\"}, {\"key\": \"K\", \"old\": \"k:1/a\", \"new\": \"k:1/b\"}, \"odd\", {\"old\": 1}]}"
+   ],
+   "project/slim.bib": [
+    "0o664",
+    "@article{smith2009a,\n  title = {A},\ncopyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n}\n}\n@book{lee2010,\n title={C}}\n"
+   ],
+   "project/x/y": [
+    "0o664",
+    ""
+   ]
+  }
+ ]
+]

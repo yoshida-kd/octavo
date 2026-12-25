@@ -1,0 +1,99 @@
+[
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    {
+     "long": "4c00a684c89c10b74567.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline",
+     "--to",
+     "poster"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/paper.typ\"], \"compiled\": \"<root>/build/poster/paper.pdf\", \"report\": [\"[settings] from the manuscript: outputs: poster\", \"[figure] fig-dag -> ../../assets/figures/dag.pdf\", \"[table] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[bib] l.bib + <the usual style>\", \"[poster] 5 cells in a 2×3 grid\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[CJK] 1 line of text / 0 table files — the CJK font in poster_font must be installed (check with: octavo doctor)\", \"[wrote] <root>/build/poster/paper.typ\", \"[typeset] typst compile --root ../.. paper.typ\", \"[typeset] made <root>/build/poster/paper.pdf\"]}, {\"doc\": \"two\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/two.typ\"], \"compiled\": \"<root>/build/poster/two.pdf\", \"report\": [\"[settings] from the manuscript: outputs: pdf, slides, poster\", \"[bib] l.bib + <the usual style>\", \"[poster] 2 cells in a 2×3 grid\", \"[wrote] <root>/build/poster/two.typ\", \"[typeset] typst compile --root ../.. two.typ\", \"[typeset] made <root>/build/poster/two.pdf\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline",
+     "--to",
+     "typst-poster",
+     "--anonymous"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/paper.typ\"], \"compiled\": \"<root>/build/poster/paper.pdf\", \"report\": [\"[settings] from the manuscript: outputs: poster\", \"[anonymous] building with anything identifying hidden (::: {.no-anonymous} blocks and the title-block metadata)\", \"[figure] fig-dag -> ../../assets/figures/dag.pdf\", \"[table] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[bib] l.bib + <the usual style>\", \"[poster] 5 cells in a 2×3 grid\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[wrote] <root>/build/poster/paper.typ\", \"[typeset] typst compile --root ../.. paper.typ\", \"[typeset] made <root>/build/poster/paper.pdf\"]}, {\"doc\": \"two\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/two.typ\"], \"compiled\": \"<root>/build/poster/two.pdf\", \"report\": [\"[settings] from the manuscript: outputs: pdf, slides, poster\", \"[anonymous] building with anything identifying hidden (::: {.no-anonymous} blocks and the title-block metadata)\", \"[bib] l.bib + <the usual style>\", \"[poster] 2 cells in a 2×3 grid\", \"[wrote] <root>/build/poster/two.typ\", \"[typeset] typst compile --root ../.. two.typ\", \"[typeset] made <root>/build/poster/two.pdf\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline",
+     "--no-citations"
+    ],
+    0,
+    {
+     "long": "c6ad61c53dea98bf9a5c.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    {
+     "long": "14237f76093c97626d3c.txt"
+    },
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "build/poster/paper-qr.svg": {
+    "long": "95b2f18586f898fa819a.txt"
+   },
+   "build/poster/paper.pdf": "PDF: A Poster [x]\nAnn, 郎\n\nQuestion\n\nData and method\n\nWhy Figure 1 and Table 1, see Section 0 (Abe 2020).\n\n• one\n• two\n𝑦 = 𝑥2\n\nA drawing\n\nFigure 1. A figure\n\nResults\nTable 1. A table\n\nnv\na 1\nTheorem 1 Text.\n# not a cell\nx = 1\n\nReferences\nAbe, Ann. 2020. “A Title.” J.\n\nLast\nBold and code Equation (1).\n(nosuch?) and ??\n\n(1)\n\n\f",
+   "build/poster/paper.typ": {
+    "long": "fc1ed6b927482587810e.txt"
+   },
+   "build/poster/two.pdf": "PDF: Two\nA\na\nx\n\nB\n\n\f",
+   "build/poster/two.typ": {
+    "long": "05282bb7b30cf877a26a.txt"
+   },
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\nqr: https://example.org\n---\n\n# Question {#sec-q}\n\nWhy @fig-dag and @tbl-one, see @sec-r [@a2020].\n\n# Data and method\n\n- one\n- two\n\n$$ y = x^2 $$ {#eq-m}\n\n![A figure](../../assets/figures/dag.png){#fig-dag}\n\n# Results {#sec-r span=2}\n\n: A table {#tbl-one}\n\n::: {.theorem #thm-a}\nText.\n:::\n\n```python\n# not a cell\nx = 1\n```\n\n# Last {cell=\"2,3\"}\n\n**Bold** and `code` @eq-m.\n\n@nosuch and @fig-none\n",
+   "docs/two/two.md": "---\ntitle: Two\noutputs: [pdf, slides, poster]\n---\n\n# A\n\n## a\n\nx\n\n# B\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ]
+]

@@ -1,0 +1,76 @@
+---
+title: t
+---
+
+Text.
+
+```{python}
+print("m:", 1)
+p2 = format_p(0.5)
+ov_figure(p, "nine")
+import octavo_helper
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+# Writes a p-value the usual way: "< .001", ".042".
+def format_p(p, digits=3):
+    p = float(p)
+    if p != p:
+        return "NA"
+    cut = 10.0 ** -digits
+    if p < cut:
+        return "< " + f"{cut:.{digits}f}".lstrip("0")
+    return f"{p:.{digits}f}".lstrip("0")
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s.csv", index=False)
+```
+
+Value `r ov_pval(p)` here.
+
+```{r}
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+ov_device("a.pdf", "pdf", 1, 1, 1)
+i <- file.path("..", "inputs", "prep", "d", "one.csv")
+i <- file.path("..", "inputs", "prep")
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{r}
+#| echo: false
+i <- file.path("..", "inputs", "prep", "d", "one.csv")
+```
+
+<!-- open octavo
+
+```{r}
+ov_values(1, b = 2)
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.pdf"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.svg"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, dpi = 72)
+ggplot2::ggsave(file.path("..", "assets", "figures", "gg.pdf"), plot = g(1), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "gg.png"), plot = g(1), width = 6, height = 4, dpi = 300)
+ov_figure(h(1), "hh")
+ov_value(nm, 1)
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+g <- function(x) {
+  ggplot(x) + geom_line()
+}
+ggplot2::ggsave(file.path("..", "assets", "figures", "gg.pdf"), plot = g(1), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "gg.png"), plot = g(1), width = 6, height = 4, dpi = 300)
+ov_figure(p, paste0("fig", i))
+```
+
+Next
+
+```{python}
+y = 'ov_value(' # ov_x
+fig, ax = plt.subplots()
+c = ov_scale_fill_cud()
+import os, sys
+d2 = Path("..") / "data"
+```

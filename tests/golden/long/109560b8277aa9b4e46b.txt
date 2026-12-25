@@ -1,0 +1,241 @@
+### 2.3 プロジェクトに足す
+
+```bash
+octavo init study --lang en --with analysis,paper=my-paper   # 枠といくつかの部分
+octavo init study --all --example                           # すべての種類を見本入りで
+octavo new analysis model                     # analysis/model.qmd（1本目は octavo.R・data/ も）
+octavo new analysis model --engine python     # Python で（octavo_helper.py も）
+octavo new paper my-paper                     # docs/my-paper/my-paper.md と main.typ
+octavo new paper my-paper --appendix          # appendix.md を足す（あとからでも）
+octavo new paper my-paper --tex               # main.tex を足す
+octavo new paper other --lang ja              # プロジェクトと別の言語の原稿
+octavo new slides talk
+octavo new lecture course
+octavo new poster poster
+octavo new figure dag                         # figures/dag.typ
+octavo new table compare                      # tables/compare.csv
+octavo env                                    # 分析の環境（.venv・renv）
+```
+
+`--example` は部分を見本で埋める。書いたものには印が付き（`octavo:example` のコメント、値の `_placeholder`、×の付いた箱の図）、`octavo check` が残りを数える。仮の値は `octavo check` で致命的。`--env` は同時に環境も用意する。ある文書に `new` すると、足りないファイルだけを足す。`new --json` は作ったものと、環境がまだかどうか（`env_needed`）を返す。
+
+### 3.8 一部の出力にだけ入れる
+
+```markdown
+::: {.no-slides}
+Fill-in-the-blank space and detailed footnotes: handout only.
+:::
+
+::: {.slides-only}
+Figures and short prompts: slides only.
+:::
+```
+
+| クラス | 残るところ |
+|---|---|
+| `.no-slides` | スライドと台本のほかすべて（ふつうの「プリントだけ」） |
+| `.slides-only`（`.slide-only`） | スライドと台本 |
+| `.pdf-only`、`.word-only`、`.tex-only`、`.poster-only` | その出力だけ |
+| `.print-only` | PDF・Word・LaTeX |
+| `.screen-only` / `.no-screen` | 投影するスライドだけ / それ以外すべて（`slides-handout` と使う） |
+| `.no-anonymous` / `.anonymous-only` | `--anonymous` で落とす / そのときだけ残す |
+| `.on-slides` / `.on-poster` | `slides_select` / `poster_select` が `marked` のとき、スライド・ポスターに選ぶ |
+
+- `only-X`、`X-only`、`no-X`、`not-X` は、どの出力名・バックエンド名・プロファイルでも使える。
+- 行の中では `[words]{.slides-only}`。箇条書きの中ではフェンスを字下げしてよい。**開きの `:::` の前には空行が要る**（pandoc が文字として出してしまうものと、どの出力にも当たらないクラスを `octavo check` が知らせる）。
+- `::: notes` は話すことのメモ。台本（と Beamer）だけに残る。スライドの PDF の隣にも、発表用の画面 pdfpc のメモのファイル `<name>.pdfpc`（pdfpc の JSON 形式 2）として書く。メモは Markdown のままで、参照は番号に、引用は著者と年に直す。ほかのプログラムや手で変えられたファイルは置き換えず、そう知らせる（消して組み直せば、また書く）。メモがなければ作らない。
+- 結果でない数字は `[40%]{.no-lint}` か `::: {.no-lint}` で `octavo check lint` から外す。設定の `lint_accepted` に認める文字列を並べてもよい。
+- 前の `.handout-only` もまだ使える（講義ノートでは `.no-slides` と同じ）。
+
+### 4.1 出力
+
+| 出力 | 作るもの | 置き場 |
+|---|---|---|
+| `pdf` | PDF。原稿の横に `main.typ` があれば論文の体裁、なければ組み込みの A4 プリント | `build/pdf/<name>.pdf`（論文は `build/pdf/<name>/main.pdf` とそのコピー `build/pdf/<name>.pdf`） |
+| `slides` | スライド（回ごとに1つ） | `build/slides/<name>.pdf`、`<name>-slides-<session>.pdf`。`::: notes` があれば、それぞれの隣に `.pdfpc` |
+| `slides-handout` | `.screen-only` を除き `.no-screen` を入れたスライド | `build/slides-handout/` |
+| `script` | 縮めたスライドとその `::: notes`（A4） | `build/script/<name>-notes.pdf`、`<name>-notes-<session>.pdf` |
+| `poster` | ポスター | `build/poster/<name>.pdf` |
+| `word` | Word | `build/word/<name>.docx` |
+| `tex` | LaTeX のソース（原稿の横に `main.tex` があればそれ）。組むには TeX が要る | `build/tex/` |
+| `beamer` | LaTeX のスライド | `build/beamer/` |
+
+```bash
+octavo build                          # every document, every output it names
+octavo build my-paper --to word       # one document, one output
+octavo build --compile                # typeset to PDF as well
+octavo build course-third --to slides # one session's deck
+octavo build --to all --compile
+octavo targets                        # the output names
+```
+
+- `outputs:` がなければ `pdf`。前の名前（`typst`、`typst-slides`、`typst-notes`、`docx`、`latex`）と `targets:` も同じように読む。
+- `--no-analysis` は分析を実行せずに組む。`--json` は出力の場所（`compiled`）を返す。
+- `octavo watch` は保存のたびに組み直す。
+- `octavo preview-server` は VS Code のプレビューが動かすもの。動き続け、頼まれたら組み（標準入出力に1行1つの JSON）、Typst を動かしたままにするので、保存してから1秒ほどで映る。Rust 版の `octavo` があればその中で Typst を動かし（拡張と `octavo-kit` の wheel に入っている。Linux x64 / arm64、macOS arm64 / x64、Windows x64 / arm64。ほかは開発用の clone の中、`PATH`、または `OCTAVO_RUST` に書いたもの。`OCTAVO_RUST=off` で使わない）、なければ `typst watch`。Rust 版の `octavo` は Typst で組むビルドの文字の処理も受け持つ（`octavo build` でも。結果は同じ）。`build/` にできるものは `octavo build` と同じ。付録を別の PDF にするプリントは、付録までの1冊（`<名前>.preview.pdf`）を映す。
+- 引用は、変わったときだけ組み直す。結果を出力の隣（`.<名前>.octavo-cites.json`）に置き、引用・`.bib`・CSL・メタデータが同じあいだは使い回す。スライドを「（続き）」に分けた場所も同じように覚えておく（`<デッキ>.octavo-cuts.json`）。
+
+### 4.5 ポスター
+
+```markdown
+---
+title: Counting how policy is made
+author: [Author One, Author Two]
+institute: Example University
+event: Example Conference 2026
+date: 2026-10-14
+logo: ../../figures/logo.png
+qr: https://example.org/paper
+qr_label: The paper
+outputs: [poster]
+poster_grid: 3x2
+poster_rows: [2, 1]
+---
+
+# Question
+
+# Results {span=2}
+
+# Notes {cell="3,2"}
+```
+
+| 書き方 | 意味 |
+|---|---|
+| `#` の見出しごと | 1つのマス。左上から順に埋める |
+| `{span=2}` / `{rows=2}` | 2列分の幅 / 2行分の高さ |
+| `{cell="3,2"}` | 3列目・2行目（1から数える） |
+| `poster_size` | `a0`（既定）、`a1`、`a2`、`b0`、`b1`（JIS の B）、または `1189x841mm` |
+| `poster_orientation` | `portrait`（既定）、`landscape` |
+| `poster_grid`、`poster_rows` | 列 x 行（`2x3`）、行の高さの比 |
+| `logo`、`qr`、`qr_label` | 題の帯の左のロゴ、右の QR コード |
+| `poster_select: marked` | `.on-poster` の部分だけ（論文からポスターも: `outputs: [pdf, poster]`） |
+| `poster_font` | 書体 |
+
+マスに収まらない中身はビルドのときに知らせ、PDF に赤で示す。置けないマスがあればビルドを止める。
+
+### 5.1 octavo.toml
+
+TOML: `キー = 値`、まとまりは `[名前]` の下、分析は1つずつ `[[analysis]]` の下に書く。TOML には「値なし」がないので `"none"` と書く。知らないキーは注意が出る。前に作ったプロジェクトは `octavo.config.py`（Python の辞書、`CONFIG = {...}`）で、注意を出しながらそのまま読み、`octavo migrate --toml` で `octavo.toml` に書き換えられる（[2.4](#24-前の版で作ったプロジェクト)）。主なキー:
+
+| キー | 内容 |
+|---|---|
+| `documents` | どのファイルが文書か（`[documents.docs]` に `src = "docs/*/"`） |
+| `analysis` | `.qmd`: `[[analysis]]` に `src = "analysis/*.qmd"`、`manual`、`deps` も |
+| `bib_file` | `.bib` |
+| `csl`、`csl_locale` | 引用のスタイル（zotero.org/styles の ID かパス）とそのロケール |
+| `japanese_citation_form`、`citations_by_language` | 文献一覧の日本語文献（[7.1](#71-bib-とスタイル)） |
+| `hyphenated_initials`、`hyphenated_initials_by_entry` | ハイフンでつないだ名の略し方（[7.1](#71-bib-とスタイル)） |
+| `lang` | 原稿の言語（`ja` / `en`）。原稿の冒頭に書けばそちらが勝つ。`bib tidy` が Zotero に作るコレクションの名前は、最初の文書の言語 |
+| `meta` | `title`、`author`、`affiliation`、`email` の既定 |
+| `crossref_numbering` | `"document"` / `"section"` |
+| `theorem_envs` | 番号付きブロックの種類 |
+| `figure_width`、`figure_ext` | 図 |
+| `values_dir`、`figure_dir`、`table_dir`、`figure_src_dir`、`table_src_dir` | フォルダ |
+| `value_float_format`、`value_thousands_sep` | 数値の見え方 |
+| `word_limit`、`char_limit`、`abstract_word_limit`、`abstract_char_limit` | 投稿の分量の上限 |
+| `anonymous_drop_meta` | `--anonymous` で消す冒頭のキー |
+| `lint_accepted`、`bib_accepted` | 認める検出。前者は文字列の並び。後者は `.bib` の項目の表で、`smith2020 = { "ページも DOI もない" = "理由" }`。その文献の指摘をすべて認めるなら `smith2020 = "理由"` |
+| `slides_*`、`poster_*`、`first_section`、`pagebreak`、`font`、`fontsize`、`toc`、`date_format` | 見た目（[4](#4-出力)） |
+| `appendix_separate`、`appendix_after_references` | 付録 |
+| `docx_reference` | Word のスタイル |
+| `zotero_collection`、`zotero_linked`、`zotero_write` | Zotero（[7.2](#72-zotero)） |
+| `ai_url`、`ai_model`、`ai_timeout`、`ai_allow`、`ai_private` | `octavo ai` の AI（[9.7](#97-ai-に決まった仕事を頼むoctavo-ai)） |
+| `writing`、`writing_off` | 文章のルールのパック（[9](#9-ai-アシスタントのための文章のルール)） |
+| `replication_exclude` | 再現用パッケージから除くもの |
+| `inputs`、`data_hash_derived` | ほかのプロジェクトやフォルダーのデータ、`HASHES.json` に派生データを入れるか（[6.8](#68-データ)） |
+| `out_dirs` | 出力の置き場 |
+
+### 5.2 文書ごとの設定
+
+次のキーは原稿の冒頭にも書け、そのときはその文書だけに効く（名前は設定と同じ）: `outputs`、`sessions`、`lang`、`csl`、`csl_locale`、`reference_section_title`、`japanese_citation_form`、`citations_by_language`、`crossref_numbering`、`word_limit`、`char_limit`、`abstract_word_limit`、`abstract_char_limit`、`slides_*`、`slide_level`、`slide_deeper_headings`、`poster_*`、`first_section`、`pagebreak`、`font`、`fontsize`、`toc`、`date_format`、`appendix_separate`、`appendix_after_references`、`writing`、`writing_off`。綴りを誤ったキーはビルドのときに知らせる。ビルドは `[settings] 原稿から: …` と表示する。
+
+### 9.1 パックとファイル
+
+- パックはフォルダー `<パック>/` で、`rules/*.md`・`phrases/*.md` と、任意の `pack.md`（`title`、`extends`、`sections`）を入れる。置き場所は `~/.config/octavo/writing/`（すべてのプロジェクト）か `notes/writing/`（そのプロジェクト。前からの `writing/` も読む）。同じパックの同じ名前のファイルはプロジェクトのものが勝つ。`rules/`・`phrases/` に直接置いたファイルはパック `local` で、いつも最後。
+- ファイルの冒頭: `title`、`lang`（`en`/`ja`。なければどの言語でも）、`applies`（`paper`、`slides`、`lecture`、`poster`、`all`。既定 `all`）、`section`（なければいつも読む）。`##` の見出し1つが項目1つで、id は `パック/ファイル#slug`（小文字にし、英数字以外の続きを `-` に。同じ見出しの2つ目は `-2`）。
+- ルールは書いたとおりに出る。ただし、Octavo だけが読む行は渡さない。
+  - `Flag: <正規表現>`（検出）: 1行に Python の `re` の式を1つ、何行でも。大文字小文字を区別する（しないなら頭に `(?i)`）。`` ` `` で囲んでもよい
+  - `Id:`: 見出しを直しても変わらない slug。見出しから作った slug と `Alias:`（別名）の名前でも引ける
+  - `Stage:`（段階）: `draft`（既定。書くときに読み、推敲でも当てる）、`revise`（`octavo revise` だけ）、`lookup`（その `Flag:` が本文に当たったときだけ読む。語法のメモ）
+  - `Section:`（節）: この項目の節。ファイルの `section` に代わる
+  - `Scope:`（範囲）: `sentence`（既定）、`paragraph`、`first-sentence`・`last-sentence`（`Flag:` を段落の最初・最後の文にだけ当てる）、`section`、`document`（`octavo revise` が渡す材料が変わる）
+  - `Replaces: パック/ファイル#id`（置き換え）: この項目を使う間、その項目を使わない
+  - `Count: <正規表現> per sentence|paragraph|section > N`（数える。`>=` も）
+
+  ファイルの冒頭に `stage:`・`scope:` を書くと、そのファイルの項目の既定になる。`Good:` / `Bad:`（良い例 / 悪い例）は何度書いてもよく、例は同じ行か、下の `- ` / `> ` の行に書く。`octavo writing --check` が `Flag:` をそれらに当てる。フレーズでは `When:` / `Note:` / `Source:`（場面 / 注意 / 出典）が JSON の欄になり（`Contains:` と `Repeat: yes`（繰り返し。`repeat` が true: この種類が続いても注を付けない）も）、箇条書きが型になる（`- Open:` / `- Body:` / `- Close:` は段落の中の位置）。〈 〉は埋める所、`〈A / B〉` は選ぶ言葉。ほかの行はそのまま出るだけで、読み取らない。
+- 冒頭に `entries: sentences` と書いたフレーズのファイルは、段落の種類ではなく、1つの段落の中の文を並べたもの。ある節を名指しするフレーズのファイルがどれもそうなら、その節の段落には `no-kind` を付けない。
+
+## 10. テンプレート
+
+```bash
+octavo template list                              # テンプレートと、使っているものの出どころ
+octavo template copy slides/typst-slides.typ      # このプロジェクトの templates/ へ
+octavo template copy paper/en/main.typ --user     # ~/.config/octavo/templates/ へ
+octavo template diff slides/typst-slides.typ      # コピーしてから同梱のものが変わった所
+```
+
+探す順: プロジェクトの `templates/`、`~/.config/octavo/templates/`、同梱のもの。コピーはファイルを丸ごと置き換える。
+
+| テンプレート | 対象 |
+|---|---|
+| `slides/typst-slides.typ`、`slides/typst-notes.typ` | スライドと台本 |
+| `poster/typst-poster.typ` | ポスター |
+| `handout/handout.typ` | A4 のプリント |
+| `latex/figure-note.lua`、`latex/figure-note.tex` | LaTeX で図の出典・注を図の中に入れる |
+| `paper/article.typ`、`paper/<lang>/main.typ` | 論文 |
+| `manuscripts/<lang>/*.md` | `octavo new` が書くもの |
+| `typst/crossref.typ` | 番号と参照の見た目 |
+| `citations/japanese.lua` | 文献一覧の日本語文献 |
+| `citations/citecache.lua`、`citations/citeproc.lua`、`citations/citefill.lua` | 引用の処理の使い回し |
+| `claude/<lang>/*.md` | AGENTS.md の節 |
+
+書体: 論文は BIZ UD明朝 + Libertinus Serif、プリントとスライドは BIZ UDゴシック + Inter（なければ Noto CJK、ヒラギノ、游）。
+
+---
+
+## 11. コマンド
+
+```
+octavo build [documents...] [--to outputs] [--compile] [--appendix] [--sessions] [--no-analysis] [--anonymous] [--json]
+octavo watch [documents...] [--to outputs]
+octavo preview-server
+octavo extract <lecture> [--session IDS] [--pages 12-19] [--cover]
+octavo documents [--json]
+octavo outline [documents...] [--paragraphs [--contains] [--lines A-B]] [--json]
+octavo targets
+octavo config [--doc NAME] [set KEY VALUE | unset KEY] [--json]
+octavo analysis [--json] | run [QMD...] [--keep-cache] | mark-fresh QMD | prose QMD | missing QMD | install QMD
+octavo env
+octavo check [--strict] [--anonymous] [--json]
+octavo check values [--unused] [--diff [REF]] [--json]
+octavo check cites [--list] [--unused] [--json]
+octavo check lint [--json]
+octavo fmt [name] [--apply]
+octavo lock [name] [--line N [--section] | --document] [--accept|--restore|--unlock ID...] [--check] [--json]
+octavo bib pull|tidy|collections|login
+octavo csl get|list|which [ID]
+octavo priorwork [resolve|link|cards|ask|requests] [--dry-run] [--json]
+octavo ai [list | check | run TASK FILE] [--section KEY] [--lines A-B] [--out FILE] [--force] [--dry-run] [--json]
+octavo translation [name] [--lang ja|en] [--mark [KEY ...]] [--print KEY] [--json]
+octavo writing [--for DOC --section S | --file F --line N] [--kind KIND] [--section-only] [--print] [--flags] [--json]
+octavo writing --check [--pack-dir DIR] | --stats | --harvest REF [--docx FILE] [--for DOC] [--json]
+octavo revise <document> [--section S | --lines A-B | --file F] [--all] [--print [--pass N]] [--fine KEY ...] [--verdict RULE LINE fixed|fine] [--json]
+octavo bundle [name] [--anonymous] [--replication] [--with-raw-data] [--standalone] [--lang en|ja] [--verify]
+octavo review returned.docx [--json]
+octavo release <document> <label>
+octavo data hash|status|track|inputs [NAME] [--json]
+octavo init <dir> [--lang ja|en] [--with PARTS | --all] [--engine r|python] [--example] [--env]
+octavo new paper|slides|lecture|poster|analysis|figure|table <name> [--lang ja|en] [--example] [--appendix] [--tex] [--engine r|python] [--env] [--json]
+octavo template list|copy|diff [name] [--user]
+octavo migrate [--docs|--syntax|--rules|--helper] [--dry-run] [--allow-dirty] [--json]
+octavo setup [--with-pandoc] [--with-tex] [--check] [--r-editor]
+octavo tool-get pandoc|uv|quarto|octavo-kit
+octavo doctor [--json]
+octavo selftest
+octavo docs [section] [--search WORD] [--all] [--lang ja|en]
+```
+
+前の名前 `octavo values`、`octavo checkbib`、`octavo lint`、`octavo reference-docx` も使える。表示の言語は `OCTAVO_LANG`（`ja` / `en`）、なければシステムの言語。
+
+---
+

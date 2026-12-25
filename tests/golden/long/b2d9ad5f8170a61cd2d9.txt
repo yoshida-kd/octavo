@@ -1,0 +1,95 @@
+---
+title: t
+---
+
+Text.
+
+```{python}
+#| echo: false
+sys.path.insert(0, os.path.join(root, "analysis") if root else ".")
+from pathlib import Path
+(Path("..") / "assets" / "figures").mkdir(parents=True, exist_ok=True)
+# Writes a p-value the usual way: "< .001", ".042".
+def format_p(p, digits=3):
+    p = float(p)
+    if p != p:
+        return "NA"
+    cut = 10.0 ** -digits
+    if p < cut:
+        return "< " + f"{cut:.{digits}f}".lstrip("0")
+    return f"{p:.{digits}f}".lstrip("0")
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+print("m:", 1)
+from octavo_helper import *
+ov_figure(draw, "drawn")
+```
+
+<!-- open octavo
+
+```{python}
+#| echo: false
+setup_fonts()
+fig.set_size_inches(3, 2)
+fig.savefig(Path("..") / "assets" / "figures" / "sized.pdf", dpi=90, format="pdf")
+fig.savefig(Path("..") / "assets" / "figures" / "sized.png", dpi=90, format="png")
+Path("..") / "assets" / "tables"
+```
+
+Body <!-- keep -->
+
+```{python}
+#| echo: false
+setup_fonts()
+fig.set_size_inches(3, 2)
+fig.savefig(Path("..") / "assets" / "figures" / "sized.pdf", dpi=90, format="pdf")
+fig.savefig(Path("..") / "assets" / "figures" / "sized.png", dpi=90, format="png")
+fig, ax = plt.subplots()
+z = Path("..") / "inputs" / "prep" / "a" / "b.csv"
+p2 = format_p(0.5)
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+```
+
+```{r}
+ov_value(nm, 1)
+ggplot2::ggsave(file.path("..", "assets", "figures", "gg.pdf"), plot = g(1), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "gg.png"), plot = g(1), width = 6, height = 4, dpi = 300)
+g <- function(x) {
+  ggplot(x) + geom_line()
+}
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{r}
+v <- format_p(0.03)
+d <- read.csv(file.path("..", "data", "x.csv"))
+# a note
+cat("x:", sprintf("%.2f", mean(d$x)), "\n")
+y <- 2  # see ov_table and octavo
+```

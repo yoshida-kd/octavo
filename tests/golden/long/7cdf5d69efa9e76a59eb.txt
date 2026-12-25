@@ -1,0 +1,86 @@
+---
+title: t
+---
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{python}
+#| echo: false
+x = f"{ov_pval(1)}"
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{python}
+# n
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s2.csv", index=False)
+d2 = Path("..") / "data"
+p2 = format_p(0.5)
+import os, sys
+```
+
+<!-- open octavo
+
+```{python}
+#| echo: false
+
+s = 'open
+print("after:", 1)
+c = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73", "vermillion": "#D55E00", "skyblue": "#56B4E9", "purple": "#CC79A7", "yellow": "#F0E442", "grey": "#999999", "black": "#000000"}["blue"]
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{r}
+ov_values(1, b = 2)
+source(if (file.exists("octavo.R")) "octavo.R" else file.path("analysis", "octavo.R"))
+it's <- 1
+ov_values()
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{python}
+y = 'ov_value(' # ov_x
+x = """
+ov_value("a", 1)
+"""
+ov_value("a", 1) \
+  + 2
+sys.path.insert(0, os.path.join(root, "analysis") if root else ".")
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+# Writes a p-value the usual way: "< .001", ".042".
+def format_p(p, digits=3):
+    p = float(p)
+    if p != p:
+        return "NA"
+    cut = 10.0 ** -digits
+    if p < cut:
+        return "< " + f"{cut:.{digits}f}".lstrip("0")
+    return f"{p:.{digits}f}".lstrip("0")
+z = Path("..") / "inputs" / "prep" / "a" / "b.csv"
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{python}
+root = os.environ.get("OCTAVO_ROOT")
+x = """
+ov_value("a", 1)
+"""
+```

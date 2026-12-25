@@ -1,0 +1,83 @@
+---
+title: t
+---
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+# Moves a colour towards white (p = 0 leaves it, p = 1 is white).
+tint <- function(col, p = 0.6) {
+  m <- grDevices::col2rgb(col) / 255
+  m <- m + (1 - m) * p
+  out <- grDevices::rgb(m[1, ], m[2, ], m[3, ])
+  names(out) <- names(col)
+  out
+}
+p <- ggplot(d) +
+  geom_line() +
+  ggplot2::scale_colour_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")))
+ov_value("only")
+```
+
+```{r}
+no end
+
+```{r}
+#| echo: false
+
+w <- ov_dir("figures")
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{python}
+#| echo: false
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s.csv", index=False)
+root = os.environ.get("OCTAVO_ROOT")
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+print("m:", 1)
+y = 'ov_value(' # ov_x
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+x <- ov_value("a", 1)
+file.path("..", "assets", "values")
+z <- oecd_gov_x + .ov_x + my.ov_value
+ov_figure(h(1), "hh")
+```
+
+```{r, echo=FALSE}
+cat("opt:", format(1), "\n")
+``` 
+
+```{r}
+#| echo: false
+if (x) {
+ov_value("a", 1)
+}
+ov_table(list(tex = "x"), "t")
+x <- "日本 ov_value(1)" # 語
+file.path(ov_root(1))
+pal <- c(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999", black = "#000000")["blue"], c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999"))
+```
+
+Value `r ov_pval(p)` here.
+
+```{r}
+#| echo: false
+pal <- c(blue = "#0072B2", orange = "#E69F00", green = "#009E73")
+p <- ggplot(d) +
+  geom_line() +
+  ggplot2::scale_colour_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")))
+x <- "ov_value(1)"
+ov_values(1, b = 2)
+t <- tint("#000000", .2)
+```

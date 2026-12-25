@@ -1,0 +1,75 @@
+---
+title: t
+---
+
+````{r}
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+# Moves a colour towards white (p = 0 leaves it, p = 1 is white).
+tint <- function(col, p = 0.6) {
+  m <- grDevices::col2rgb(col) / 255
+  m <- m + (1 - m) * p
+  out <- grDevices::rgb(m[1, ], m[2, ], m[3, ])
+  names(out) <- names(col)
+  out
+}
+cat("four:", format(1), "\n")
+````
+
+```{r}
+ov_figure(p, "x", formats = fmts)
+s <- R'[ov_x]'
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+#| label: octavo
+ov_figure(p, paste0("fig", i))
+t <- tint("#000000", .2)
+w <- ov_dir(kind)
+ov_value("a", 1)
+
+  + 2
+```
+
+Text.
+
+```{python}
+#| echo: false
+ov_figure(draw, "drawn")
+fig, ax = plt.subplots()
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+ov_style()
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.pdf"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.svg"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, dpi = 72)
+# octavo only
+pal <- ov_palette(c("blue", "odd"))
+```
+
+Value `r ov_pval(p)` here.
+
+```{r}
+#| echo: false
+ov_values()
+f <- function() {
+  plot(1)  # )
+}
+x <- "ov_value(1)"
+ov_values(1, b = 2)
+```
+
+<!-- open octavo
+
+```{r}
+#| echo: false
+ov_figure(f, "a", formats = "svg")
+d |>
+  f() |>
+ov_table("t")
+```

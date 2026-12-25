@@ -1,0 +1,644 @@
+--- docs/paper/paper.md
++++ docs/paper/paper.md (fmt)
+@@ -6,372 +6,267 @@
+-- a
+-  b
+-same line.
+-- a
+-  b
+-- a
+-  b
+-- a
+-  b
+-x y z
+-
+-one
+-two.
+-また。次。
+-
+-- a
+-  b
+-one
+-two.
+-
+-one
+-two.
+-same line.
+-また。次。
+-
+-また。次。
+-x y z
+-
+-one
+-two.
+-x y z
+-
+-
+-one
+-two.
+-- a
+-  b
+-
+-また。次。
+-same line.
+-
+-また。次。
+-
+-one
+-two.
+-
+-x y z
+-
+-x y z
+-
+-また。次。
+-
+-
+-one
+-two.
+-one
+-two.
+-
+-
+-
+-
+-same line.
+-same line.
+-
+-x y z
+-
+-- a
+-  b
+-- a
+-  b
+-
+-
+-- a
+-  b
+-
+-また。次。
+-same line.
+-one
+-two.
+-same line.
+-また。次。
+-
+-
+-same line.
+-one
+-two.
+-same line.
+-same line.
+-x y z
+-
+-x y z
+-
+-one
+-two.
+-x y z
+-
+-- a
+-  b
+-- a
+-  b
+-same line.
+-one
+-two.
+-same line.
+-same line.
+-same line.
+-また。次。
+-- a
+-  b
+-same line.
+-
+-また。次。
+-また。次。
+-- a
+-  b
+-
+-one
+-two.
+-same line.
+-one
+-two.
+-- a
+-  b
+-same line.
+-また。次。
+-one
+-two.
+-x y z
+-
+-また。次。
+-same line.
+-また。次。
+-x y z
+-
+-one
+-two.
+-また。次。
+-one
+-two.
+-- a
+-  b
+-
+-x y z
+-
+-
+-one
+-two.
+-
+-また。次。
+-same line.
+-x y z
+-
+-same line.
+-x y z
+-
+-same line.
+-また。次。
+-one
+-two.
+-x y z
+-
+-- a
+-  b
+-same line.
+-same line.
+-one
+-two.
+-また。次。
+-one
+-two.
+-
+-same line.
+-x y z
+-
+-x y z
+-
+-same line.
+-
+-same line.
+-same line.
+-- a
+-  b
+-x y z
+-
+-one
+-two.
+-same line.
+-- a
+-  b
+-same line.
+-same line.
+-
+-one
+-two.
+-- a
+-  b
+-
+-- a
+-  b
+-- a
+-  b
+-same line.
+-また。次。
+-
+-- a
+-  b
+-one
+-two.
+-one
+-two.
+-x y z
+-
+-x y z
+-
+-また。次。
+-one
+-two.
+-
+-- a
+-  b
+-x y z
+-
+-same line.
+-same line.
+-また。次。
+-- a
+-  b
+-また。次。
+-
+-one
+-two.
+-- a
+-  b
+-one
+-two.
+-また。次。
+-same line.
+-
+-
+-- a
+-  b
+-x y z
+-
+-
+-- a
+-  b
+-また。次。
+-one
+-two.
+-
+-また。次。
+-same line.
+-
+-one
+-two.
+-また。次。
+-same line.
+-
+-また。次。
+-x y z
+-
+-
+-x y z
+-
+-また。次。
+-また。次。
+-- a
+-  b
+-- a
+-  b
+-same line.
+-また。次。
+-same line.
+-same line.
+-また。次。
+-また。次。
+-
+-one
+-two.
+-また。次。
+-x y z
+-
+-
+-- a
+-  b
+-また。次。
+-same line.
+-
+-one
+-two.
+-また。次。
+-same line.
+-x y z
+-
+-x y z
+-
+-x y z
+-
+-same line.
+-one
+-two.
+-same line.
+-- a
+-  b
+-x y z
+-
+-- a
+-  b
+-one
+-two.
+-same line.
+-same line.
+-x y z
+-
+-- a
+-  b
+-- a
+-  b
+-same line.
+-また。次。
+-same line.
+-- a
+-  b
+-- a
+-  b
+-same line.
+-same line.
+-- a
+-  b
+-
+-x y z
+-
+-one
+-two.
+-また。次。
+-x y z
+-
+-same line.
+-same line.
+-- a
+-  b
+-same line.
+-また。次。
+-same line.
+-x y z
+-
+-- a
+-  b
+-- a
+-  b
+-same line.
+-same line.
+-same line.
+-- a
+-  b
+-same line.
+-- a
+-  b
+-また。次。
+-same line.
+-
+-- a
+-  b
+-また。次。
+-same line.
+-same line.
+-x y z
+-
+-
+-x y z
+-
+-
++- a b same line.
++- a b
++- a b
++- a b x y z
++
++one two.
++また。次。
++
++- a b one two.
++
++one two.
++same line.
++また。次。
++
++また。次。
++x y z
++
++one two.
++x y z
++
++
++one two.
++- a b
++
++また。次。
++same line.
++
++また。次。
++
++one two.
++
++x y z
++
++x y z
++
++また。次。
++
++
++one two.
++one two.
++
++
++
++
++same line.
++same line.
++
++x y z
++
++- a b
++- a b
++
++
++- a b
++
++また。次。
++same line.
++one two.
++same line.
++また。次。
++
++
++same line.
++one two.
++same line.
++same line.
++x y z
++
++x y z
++
++one two.
++x y z
++
++- a b
++- a b same line.
++one two.
++same line.
++same line.
++same line.
++また。次。
++- a b same line.
++
++また。次。
++また。次。
++- a b
++
++one two.
++same line.
++one two.
++- a b same line.
++また。次。
++one two.
++x y z
++
++また。次。
++same line.
++また。次。
++x y z
++
++one two.
++また。次。
++one two.
++- a b
++
++x y z
++
++
++one two.
++
++また。次。
++same line.
++x y z
++
++same line.
++x y z
++
++same line.
++また。次。
++one two.
++x y z
++
++- a b same line.
++same line.
++one two.
++また。次。
++one two.
++
++same line.
++x y z
++
++x y z
++
++same line.
++
++same line.
++same line.
++- a b x y z
++
++one two.
++same line.
++- a b same line.
++same line.
++
++one two.
++- a b
++
++- a b
++- a b same line.
++また。次。
++
++- a b one two.
++one two.
++x y z
++
++x y z
++
++また。次。
++one two.
++
++- a b x y z
++
++same line.
++same line.
++また。次。
++- a bまた。次。
++
++one two.
++- a b one two.
++また。次。
++same line.
++
++
++- a b x y z
++
++
++- a bまた。次。
++one two.
++
++また。次。
++same line.
++
++one two.
++また。次。
++same line.
++
++また。次。
++x y z
++
++
++x y z
++
++また。次。
++また。次。
++- a b
++- a b same line.
++また。次。
++same line.
++same line.
++また。次。
++また。次。
++
++one two.
++また。次。
++x y z
++
++
++- a bまた。次。
++same line.
++
++one two.
++また。次。
++same line.
++x y z
++
++x y z
++
++x y z
++
++same line.
++one two.
++same line.
++- a b x y z
++
++- a b one two.
++same line.
++same line.
++x y z
++
++- a b
++- a b same line.
++また。次。
++same line.
++- a b
++- a b same line.
++same line.
++- a b
++
++x y z
++
++one two.
++また。次。
++x y z
++
++same line.
++same line.
++- a b same line.
++また。次。
++same line.
++x y z
++
++- a b
++- a b same line.
++same line.
++same line.
++- a b same line.
++- a bまた。次。
++same line.
++
++- a bまた。次。
++same line.
++same line.
++x y z
++
++
++x y z
++
++
+
+nothing was changed (add --apply to rewrite 1 file)

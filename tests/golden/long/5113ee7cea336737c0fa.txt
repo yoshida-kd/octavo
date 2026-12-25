@@ -1,0 +1,101 @@
+---
+title: t
+---
+
+```r
+ov_value("plain", 1)
+```
+
+```{python}
+#| echo: false
+from pathlib import Path
+(Path("..") / "assets" / "figures").mkdir(parents=True, exist_ok=True)
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+x = """
+ov_value("a", 1)
+"""
+d2 = Path("..") / "data"
+print("a:", 1)
+print("b:", {"k": 2})
+x = f"{ov_pval(1)}"
+c = ["#0072B2", "#999999"]
+```
+
+<!-- open octavo
+
+```{r}
+#| echo: false
+v <- format_p(0.03)
+s <- R'[ov_x]'
+y <- 2  # see ov_table and octavo
+file.path("..", "assets", "values")
+```
+
+Next
+
+```{python}
+print("n:", format(len(d), ".2f"))
+y = 'ov_value(' # ov_x
+setup_fonts()
+import matplotlib.pyplot as plt
+drawn = plt.figure(figsize=(6, 4))
+draw()
+drawn.savefig(Path("..") / "assets" / "figures" / "drawn.pdf", dpi=300, format="pdf")
+drawn.savefig(Path("..") / "assets" / "figures" / "drawn.png", dpi=300, format="png")
+plt.close(drawn)
+import os, sys
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{python}
+def draw():
+    plt.plot([1])
+ov_value("a", 1) \
+  + 2
+s = 'open
+print("after:", 1)
+z = Path("..") / "inputs" / "prep" / "a" / "b.csv"
+d2 = Path("..") / "data"
+```
+
+```{r}
+no end
+
+```{r}
+ov_figure(f, "a", formats = "svg")
+pal <- ov_palette(3)
+ov_values(a = "x, y", b = c(1, 2))
+source(if (file.exists("octavo.R")) "octavo.R" else file.path("analysis", "octavo.R"))
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+pal <- ov_palette(99L)
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{r}
+ov_value("w", 1, more = 2)
+ov_value("open", (1
+ov_figure(p, "x", formats = fmts)
+```

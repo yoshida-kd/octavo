@@ -298,7 +298,7 @@ if (-not $Check -and -not (($user -split ';') -contains $BIN)) {
 Update-Path
 
 # ---------------------------------------------------------------------
-# Typst. The octavo-kit wheel for Windows x64 carries the Rust octavo with Typst built in
+# Typst. The octavo-kit wheels for Windows (x64, ARM) carry the Rust octavo with Typst built in
 # (octavo\bin\octavo.exe): when it runs, the Typst command is not needed.
 Say 'Typst' 'Typst'
 $builtIn = $false

@@ -1,0 +1,73 @@
+---
+title: t
+---
+
+```{r, echo=FALSE}
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+# Moves a colour towards white (p = 0 leaves it, p = 1 is white).
+tint <- function(col, p = 0.6) {
+  m <- grDevices::col2rgb(col) / 255
+  m <- m + (1 - m) * p
+  out <- grDevices::rgb(m[1, ], m[2, ], m[3, ])
+  names(out) <- names(col)
+  out
+}
+cat("opt:", format(1), "\n")
+``` 
+
+```{r}
+#| echo: false
+x <- "ov_value(1)"
+i <- file.path("..", "inputs", "prep", "d", "one.csv")
+ov_device("a.pdf", "pdf", 1, 1, 1)
+pal <- c(blue = "#0072B2", orange = "#E69F00", green = "#009E73")
+d <- read.csv(file.path("..", "data", "x.csv"))
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+i <- file.path("..", "inputs", "prep")
+s <- r"---(ov_value("a", 1) )--" )---"
+ov_value("only")
+w <- ov_dir(kind)
+ov_figure(f, "a", formats = "png")
+```
+
+Next
+
+```{r}
+x <- "日本 ov_value(1)" # 語
+ov_root
+v <- format_p(0.03)
+ov_device("a.pdf", "pdf", 1, 1, 1)
+ov_figure(p, "trend", width = 5)
+```
+
+Next
+
+```{python}
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+os.getcwd()
+
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s.csv", index=False)
+```
+
+```{r, echo=FALSE}
+cat("opt:", format(1), "\n")
+``` 
+
+```{r}
+#| echo: false
+t <- tint("#000000", .2)
+```

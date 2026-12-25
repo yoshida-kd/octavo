@@ -1,0 +1,1858 @@
+[
+ [
+  [
+   [
+    [
+     "config",
+     "set",
+     "lang",
+     "ja"
+    ],
+    0,
+    "lang = 'ja'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "lang",
+     "fr",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"lang takes one of ja / en\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "apa"
+    ],
+    0,
+    "csl = 'apa'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"csl cannot be empty\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "reference_section_title",
+     "参考 \"文献\""
+    ],
+    0,
+    "reference_section_title = '参考 \"文献\"'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_collection",
+     "A / B; C",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"zotero_collection\", \"value\": [\"A / B\", \"C\"]}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_collection",
+     "One"
+    ],
+    0,
+    "zotero_collection = 'One'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_collection",
+     " ; ",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"zotero_collection cannot be empty\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_linked",
+     "[\"A\", \"B / C\"]"
+    ],
+    0,
+    "zotero_linked = ['A', 'B / C']  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_linked",
+     "[A, B]",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"zotero_linked takes a name or a list of names\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_linked",
+     "[]"
+    ],
+    1,
+    "",
+    "zotero_linked cannot be empty\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_write",
+     "yes",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"zotero_write\", \"value\": true}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_write",
+     "Off"
+    ],
+    0,
+    "zotero_write = False  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_write",
+     "maybe",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"zotero_write takes true or false\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "ai_url",
+     "http://localhost:1/v1"
+    ],
+    0,
+    "ai_url = 'http://localhost:1/v1'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "ai_url",
+     "localhost",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"ai_url must be an http:// or https:// address, or \\\"none\\\" (got 'localhost')\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "ai_url",
+     "none"
+    ],
+    1,
+    "",
+    "ai_url cannot be empty\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "a; b,c",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"writing\", \"value\": [\"a\", \"b\", \"c\"]}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "[\"a\", 'b']"
+    ],
+    0,
+    "writing = ['a', 'b']  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "[a, \"b]",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"writing\", \"value\": [\"a\", \"b\"]}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "[a, b@v1]"
+    ],
+    0,
+    "writing = ['a', 'b@v1']  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "none",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"writing\", \"value\": null}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing_off",
+     ""
+    ],
+    0,
+    "writing_off = []  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing_off",
+     "[]",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"writing_off\", \"value\": []}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "crossref_numbering",
+     "section"
+    ],
+    0,
+    "crossref_numbering = 'section'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "crossref_numbering",
+     "None",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"crossref_numbering\", \"value\": null}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "crossref_numbering",
+     "x"
+    ],
+    1,
+    "",
+    "crossref_numbering takes one of None / document / section\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "#123abc",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"slides_accent\", \"value\": \"#123abc\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "red"
+    ],
+    1,
+    "",
+    "slides_accent must be a hex colour like \"#0e2f92\", or \"none\" (got 'red')\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "none",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"slides_accent\", \"value\": null}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slide_level",
+     "3"
+    ],
+    0,
+    "slide_level = 3  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slide_level",
+     "7",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"slide_level must be a whole number from 1 to 6, or \\\"none\\\" (got 7)\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slide_level",
+     "0"
+    ],
+    1,
+    "",
+    "slide_level takes a whole number\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slide_level",
+     "none",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"slide_level\", \"value\": null}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "first_section",
+     "0"
+    ],
+    0,
+    "first_section = 0  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "first_section",
+     "-5",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"first_section takes a whole number\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "first_section",
+     "one"
+    ],
+    1,
+    "",
+    "first_section takes a whole number\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "10,000",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"word_limit\", \"value\": 10000}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "-0.5"
+    ],
+    1,
+    "",
+    "word_limit takes a whole number\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "1.5",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"word_limit takes a whole number\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     " 12 "
+    ],
+    0,
+    "word_limit = 12  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "japanese_citation_form",
+     "period",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"japanese_citation_form\", \"value\": \"period\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "japanese_citation_form",
+     "mine"
+    ],
+    1,
+    "",
+    "japanese_citation_form must be 'standard'/'fullwidth'/'period' (got 'mine')\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "poster_size",
+     "1189x841mm",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"poster_size\", \"value\": \"1189x841mm\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "poster_size",
+     "c9"
+    ],
+    1,
+    "",
+    "poster_size must be 'a0'/'a1'/'a2'/'b0'/'b1' or a size like '1189x841mm' (got 'c9')\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "poster_grid",
+     "3x3",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"poster_grid\", \"value\": \"3x3\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "poster_grid",
+     "many"
+    ],
+    1,
+    "",
+    "poster_grid must be columns x rows, like '2x3' (got 'many')\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "fontsize",
+     "10.5pt",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"fontsize\", \"value\": \"10.5pt\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "fontsize",
+     "10"
+    ],
+    1,
+    "",
+    "fontsize takes one of 10pt / 10.5pt / 11pt / 12pt\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "date_format",
+     "%Y年%-m月%-d日",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"date_format\", \"value\": \"%Y年%-m月%-d日\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "typst_slides_accent",
+     "#ffffff"
+    ],
+    0,
+    "typst_slides_accent = '#ffffff'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "handout_font",
+     "BIZ UDGothic",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"handout_font\", \"value\": \"BIZ UDGothic\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "outputs",
+     "pdf"
+    ],
+    1,
+    "",
+    "outputs is set per document — use --doc NAME\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "sessions",
+     "true",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"sessions is set per document — use --doc NAME\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "documents",
+     "x"
+    ],
+    1,
+    "",
+    "documents cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "nothing",
+     "x",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"nothing cannot be changed from here — edit octavo.toml\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"csl\", \"value\": \"chicago-author-date\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = 'chicago-author-date'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "word_limit",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"word_limit\", \"value\": null}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "slides_accent"
+    ],
+    0,
+    "slides_accent = '#0e2f92'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "handout_font",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"handout_font\", \"value\": null}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "nothing"
+    ],
+    1,
+    "",
+    "nothing cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "toc",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"toc is set per document — use --doc NAME\"}\n",
+    ""
+   ],
+   [
+    [
+     "config"
+    ],
+    0,
+    {
+     "long": "89477e4c3f4fae674c6a.txt"
+    },
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslide_level = \"none\"\nfirst_section = 0\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = [\"A / B\", \"C\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = true\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = [\"a\", \"b\", \"c\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = [\"a\", \"b\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = [\"a\", \"b\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = [\"a\", \"b@v1\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"section\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#123abc\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#123abc\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = 3\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = 3\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = 3\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 10000\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 10000\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 10000\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslide_level = \"none\"\nfirst_section = 0\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslide_level = \"none\"\nfirst_section = 0\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslide_level = \"none\"\nfirst_section = 0\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslide_level = \"none\"\nfirst_section = 0\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "set",
+     "lang",
+     "ja"
+    ],
+    0,
+    "lang = 'ja'  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "lang",
+     "fr",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"lang は ja / en のどれか\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "apa"
+    ],
+    0,
+    "csl = 'apa'  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"csl は空にできない\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "reference_section_title",
+     "参考 \"文献\""
+    ],
+    0,
+    "reference_section_title = '参考 \"文献\"'  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_collection",
+     "A / B; C",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"zotero_collection\", \"value\": [\"A / B\", \"C\"]}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_collection",
+     "One"
+    ],
+    0,
+    "zotero_collection = 'One'  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_collection",
+     " ; ",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"zotero_collection は空にできない\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_linked",
+     "[\"A\", \"B / C\"]"
+    ],
+    0,
+    "zotero_linked = ['A', 'B / C']  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_linked",
+     "[A, B]",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"zotero_linked には名前か、名前の並びを書いてください\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_linked",
+     "[]"
+    ],
+    1,
+    "",
+    "zotero_linked は空にできない\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_write",
+     "yes",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"zotero_write\", \"value\": true}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_write",
+     "Off"
+    ],
+    0,
+    "zotero_write = False  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "zotero_write",
+     "maybe",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"zotero_write は true か false\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "ai_url",
+     "http://localhost:1/v1"
+    ],
+    0,
+    "ai_url = 'http://localhost:1/v1'  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "ai_url",
+     "localhost",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"ai_url は http:// か https:// のアドレス、または \\\"none\\\"（いま 'localhost'）\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "ai_url",
+     "none"
+    ],
+    1,
+    "",
+    "ai_url は空にできない\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "a; b,c",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"writing\", \"value\": [\"a\", \"b\", \"c\"]}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "[\"a\", 'b']"
+    ],
+    0,
+    "writing = ['a', 'b']  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "[a, \"b]",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"writing\", \"value\": [\"a\", \"b\"]}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "[a, b@v1]"
+    ],
+    0,
+    "writing = ['a', 'b@v1']  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "none",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"writing\", \"value\": null}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing_off",
+     ""
+    ],
+    0,
+    "writing_off = []  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing_off",
+     "[]",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"writing_off\", \"value\": []}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "crossref_numbering",
+     "section"
+    ],
+    0,
+    "crossref_numbering = 'section'  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "crossref_numbering",
+     "None",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"crossref_numbering\", \"value\": null}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "crossref_numbering",
+     "x"
+    ],
+    1,
+    "",
+    "crossref_numbering は None / document / section のどれか\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "#123abc",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"slides_accent\", \"value\": \"#123abc\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "red"
+    ],
+    1,
+    "",
+    "slides_accent は \"#0e2f92\" のような16進数のカラーコードか \"none\"（いま 'red'）\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "none",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"slides_accent\", \"value\": null}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slide_level",
+     "3"
+    ],
+    0,
+    "slide_level = 3  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slide_level",
+     "7",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"slide_level は 1 から 6 の整数か \\\"none\\\"（いま 7）\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slide_level",
+     "0"
+    ],
+    1,
+    "",
+    "slide_level は正の整数\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slide_level",
+     "none",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"slide_level\", \"value\": null}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "first_section",
+     "0"
+    ],
+    0,
+    "first_section = 0  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "first_section",
+     "-5",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"first_section は正の整数\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "first_section",
+     "one"
+    ],
+    1,
+    "",
+    "first_section は正の整数\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "10,000",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"word_limit\", \"value\": 10000}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "-0.5"
+    ],
+    1,
+    "",
+    "word_limit は正の整数\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "1.5",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"word_limit は正の整数\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     " 12 "
+    ],
+    0,
+    "word_limit = 12  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "japanese_citation_form",
+     "period",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"japanese_citation_form\", \"value\": \"period\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "japanese_citation_form",
+     "mine"
+    ],
+    1,
+    "",
+    "japanese_citation_form は 'standard'/'fullwidth'/'period'（いま 'mine'）\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "poster_size",
+     "1189x841mm",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"poster_size\", \"value\": \"1189x841mm\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "poster_size",
+     "c9"
+    ],
+    1,
+    "",
+    "poster_size は 'a0'/'a1'/'a2'/'b0'/'b1' か、'1189x841mm' のような寸法（いま 'c9'）\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "poster_grid",
+     "3x3",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"poster_grid\", \"value\": \"3x3\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "poster_grid",
+     "many"
+    ],
+    1,
+    "",
+    "poster_grid は 列×行（'2x3' のように）（いま 'many'）\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "fontsize",
+     "10.5pt",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"fontsize\", \"value\": \"10.5pt\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "fontsize",
+     "10"
+    ],
+    1,
+    "",
+    "fontsize は 10pt / 10.5pt / 11pt / 12pt のどれか\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "date_format",
+     "%Y年%-m月%-d日",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"date_format\", \"value\": \"%Y年%-m月%-d日\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "typst_slides_accent",
+     "#ffffff"
+    ],
+    0,
+    "typst_slides_accent = '#ffffff'  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "handout_font",
+     "BIZ UDGothic",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"handout_font\", \"value\": \"BIZ UDGothic\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "outputs",
+     "pdf"
+    ],
+    1,
+    "",
+    "outputs は文書ごとに変える。--doc 名前 を付ける\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "sessions",
+     "true",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"sessions は文書ごとに変える。--doc 名前 を付ける\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "documents",
+     "x"
+    ],
+    1,
+    "",
+    "documents はここからは変えられない。octavo.toml を直すこと\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "nothing",
+     "x",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"nothing はここからは変えられない。octavo.toml を直すこと\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"csl\", \"value\": \"chicago-author-date\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = 'chicago-author-date'  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "word_limit",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"word_limit\", \"value\": null}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "slides_accent"
+    ],
+    0,
+    "slides_accent = '#0e2f92'  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "handout_font",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"handout_font\", \"value\": null}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "nothing"
+    ],
+    1,
+    "",
+    "nothing はここからは変えられない。octavo.toml を直すこと\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "toc",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"toc は文書ごとに変える。--doc 名前 を付ける\"}\n",
+    ""
+   ],
+   [
+    [
+     "config"
+    ],
+    0,
+    {
+     "long": "5b00b162954f14138d6a.txt"
+    },
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslide_level = \"none\"\nfirst_section = 0\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = [\"A / B\", \"C\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = true\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = [\"a\", \"b\", \"c\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = [\"a\", \"b\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = [\"a\", \"b\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = [\"a\", \"b@v1\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"section\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#123abc\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#123abc\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = 3\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = 3\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = 3\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 10000\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 10000\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 10000\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"none\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\ncsl = \"apa\"\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\nword_limit = 12\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslides_accent = \"#ffffff\"\nslide_level = \"none\"\nfirst_section = 0\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslide_level = \"none\"\nfirst_section = 0\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\nfont = \"BIZ UDGothic\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslide_level = \"none\"\nfirst_section = 0\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslide_level = \"none\"\nfirst_section = 0\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nreference_section_title = \"参考 \\\"文献\\\"\"\nzotero_collection = \"One\"\nzotero_linked = [\"A\", \"B / C\"]\nzotero_write = false\nai_url = \"http://localhost:1/v1\"\nwriting = \"none\"\nwriting_off = []\ncrossref_numbering = \"none\"\nslide_level = \"none\"\nfirst_section = 0\njapanese_citation_form = \"period\"\nposter_size = \"1189x841mm\"\nposter_grid = \"3x3\"\nfontsize = \"10.5pt\"\ndate_format = \"%Y年%-m月%-d日\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ]
+ ]
+]

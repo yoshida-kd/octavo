@@ -1,0 +1,54 @@
+[
+ [
+  [
+   [
+    [
+     "migrate",
+     "--syntax"
+    ],
+    1,
+    "docs/fine/fine.md:1  ::: {.slide}  ->  \\newslide\ndocs/fine/fine.md:2  :::  ->  (line removed)\ndocs/lec/lec.md:8  ::: {.example #example-a title=\"Case (handout-only)\"}  ->  ::: {.example #example-a title=\"Case (no-slides)\"}\ndocs/lec/lec.md:12  ::: {.slide title=\"N\"}  ->  \\newslide{N}\ndocs/lec/lec.md:13  :::  ->  (line removed)\nrewrote fine — every output is the same as before (1 file)\nlec: the outputs changed, so it was put back as it was:\n    build/pdf/lec.typ\n    build/slides/lec.typ\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/fine/fine.md": "\\newslide\n\nx\n",
+   "docs/lec/lec.md": "---\ntitle: L\noutputs: [pdf, slides]\n---\n\n## S\n\n::: {.example #example-a title=\"Case (handout-only)\"}\nx\n:::\n\n::: {.slide title=\"N\"}\n:::\n\ny\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "---\ntitle: L\noutputs: [pdf, slides]\n---\n\n## S\n\n::: {.example #example-a title=\"Case (handout-only)\"}\nx\n:::\n\n::: {.slide title=\"N\"}\n:::\n\ny\n"
+  ],
+  " M docs/fine/fine.md\n?? build/\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--syntax"
+    ],
+    1,
+    "docs/fine/fine.md:1  ::: {.slide}  ->  \\newslide\ndocs/fine/fine.md:2  :::  ->  (行を消す)\ndocs/lec/lec.md:8  ::: {.example #example-a title=\"Case (handout-only)\"}  ->  ::: {.example #example-a title=\"Case (no-slides)\"}\ndocs/lec/lec.md:12  ::: {.slide title=\"N\"}  ->  \\newslide{N}\ndocs/lec/lec.md:13  :::  ->  (行を消す)\nfine を書き換えた — 出力は前とすべて同じ（1 ファイル）\nlec: 出力が変わったので、元に戻した:\n    build/pdf/lec.typ\n    build/slides/lec.typ\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/fine/fine.md": "\\newslide\n\nx\n",
+   "docs/lec/lec.md": "---\ntitle: L\noutputs: [pdf, slides]\n---\n\n## S\n\n::: {.example #example-a title=\"Case (handout-only)\"}\nx\n:::\n\n::: {.slide title=\"N\"}\n:::\n\ny\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "---\ntitle: L\noutputs: [pdf, slides]\n---\n\n## S\n\n::: {.example #example-a title=\"Case (handout-only)\"}\nx\n:::\n\n::: {.slide title=\"N\"}\n:::\n\ny\n"
+  ],
+  " M docs/fine/fine.md\n?? build/\n"
+ ]
+]

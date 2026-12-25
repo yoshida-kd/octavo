@@ -36,6 +36,7 @@ TARGETS = {
     'darwin-arm64': ('aarch64-apple-darwin', 'macosx_11_0_arm64'),
     'darwin-x64': ('x86_64-apple-darwin', 'macosx_10_12_x86_64'),
     'win32-x64': ('x86_64-pc-windows-msvc', 'win_amd64'),
+    'win32-arm64': ('aarch64-pc-windows-msvc', 'win_arm64'),
 }
 GLIBC = '2.28'
 NOTICE = 'octavo-THIRD-PARTY.txt'

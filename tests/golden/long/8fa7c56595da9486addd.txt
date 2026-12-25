@@ -1,0 +1,77 @@
+---
+title: t
+---
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+pal <- c(blue = "#0072B2", grey = "#999999")
+i <- file.path("..", "inputs", "prep", "d", "one.csv")
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+#| echo: false
+# a note
+cat("x:", sprintf("%.2f", mean(d$x)), "\n")
+ov_figure(p, "x", formats = fmts)
+  ov_value("in", 1)
+pal <- ov_palette(c("blue", "odd"))
+pal <- c(blue = "#0072B2", grey = "#999999")
+```
+
+```{r}
+no end
+
+```{r}
+pal <- c(ov_cud["blue"], ov_palette())
+y <- 2  # see ov_table and octavo
+ov_figure(mystery, "trend")
+x <- ov_value("a", 1)
+ov_values()
+```
+
+<!-- open octavo
+
+```{r}
+ov_table("text", "t3")
+q <- `ov_value`
+x <- "日本 ov_value(1)" # 語
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+dir.create(file.path("..", "assets", "tables"), recursive = TRUE, showWarnings = FALSE)
+```
+
+```{r}
+#| echo: false
+ov_figure(p, paste0("fig", i))
+if (Sys.info()[["sysname"]] == "Darwin") quartz(file = file.path("..", "assets", "figures", "lam.pdf"), type = "pdf", width = 6, height = 2) else if (capabilities("cairo")) cairo_pdf(file.path("..", "assets", "figures", "lam.pdf"), width = 6, height = 2) else pdf(file.path("..", "assets", "figures", "lam.pdf"), width = 6, height = 2)
+(\() plot(1))()
+invisible(dev.off())
+png(file.path("..", "assets", "figures", "lam.png"), width = 6, height = 2, units = "in", res = 300)
+(\() plot(1))()
+invisible(dev.off())
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+#| echo: false
+ov_root
+ov_value("a", 1)
+
+  + 2
+k <- kable(d)
+ov_table(k, "t2")
+# Note: a
+write.csv(d, file.path("..", "assets", "tables", "summary.csv"), row.names = FALSE)
+```

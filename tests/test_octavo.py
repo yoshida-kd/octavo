@@ -48,6 +48,7 @@ os.environ['OCTAVO_FONTS_FETCH'] = 'off'
 sys.path.insert(0, str(ROOT))
 
 import octavo                                                        # noqa: E402
+import twin                                                          # noqa: E402
 from octavo import (analysis, audit, bib, build, bundle, check, theorems, translate,      # noqa: E402
                       config, crossref, csl, dataset, doctor, envsetup, lint, md,
                       pandocrun, paths, review, scaffold, selftest, syntax, tmpl, values)
@@ -5510,6 +5511,7 @@ echo "R said this"; echo "and that" >&2
 [ -n "$FAKE_R_FAILED" ] || touch pkg-installed
 printf 'progress \rOCTAVO-INSTALLED: %s \nOCTAVO-FAILED: %s\n' "$FAKE_R_INSTALLED" "$FAKE_R_FAILED"
 '''
+    HIDE: tuple = ()        # (text, name): what else differs from run to run, a port say
     UV = r'''#!/bin/sh
 { echo "uv $*"; echo "cwd $(pwd)"; env | grep '^VIRTUAL_ENV=' ; } >> "$FAKE_LOG"
 echo "uv at work"; [ "$1" != venv ] || mkdir -p "$2"; exit ${FAKE_UV_EXIT:-0}
@@ -5557,8 +5559,8 @@ echo "uv at work"; [ "$1" != venv ] || mkdir -p "$2"; exit ${FAKE_UV_EXIT:-0}
         fake = d / 'fake-python-cli'
         fake.write_text('#!/bin/sh\necho "handed to python: $*" >&2\nexit 7\n', encoding='utf-8')
         fake.chmod(0o755)
-        seen = {}
-        for mode in ('python', 'rust'):
+
+        def one(mode: str) -> tuple:
             root = d / mode / 'project'
             self.project(root, **kw)
             (d / 'home').mkdir(exist_ok=True)
@@ -5566,13 +5568,16 @@ echo "uv at work"; [ "$1" != venv ] || mkdir -p "$2"; exit ${FAKE_UV_EXIT:-0}
             log.write_text('', encoding='utf-8')
             e = {k: v for k, v in os.environ.items() if k not in ('QUARTO_PYTHON', 'OCTAVO_RUST_WHY')}
             e.update(PATH=str(bin_), OCTAVO_LANG=lang, FAKE_LOG=str(log), OCTAVO_RUST=str(self.exe),
-                     HOME=str(d / 'home'), OCTAVO_FONTS_FETCH='off', OCTAVO_RUST_WHY='1', **(env or {}))
+                     HOME=str(d / 'home'), OCTAVO_FONTS_FETCH='off', OCTAVO_RUST_WHY='1',
+                     TYPST_IGNORE_SYSTEM_FONTS='1', **(env or {}))        # the same pages on every machine
             if mode == 'python':
                 head = [sys.executable, str(ROOT / 'bin' / 'octavo')]
             else:
                 head = [str(self.exe)]
                 e['OCTAVO_PYTHON_CLI'] = str(fake)        # a hand-off would show
-            mask = lambda s: re.sub(r'\(\d+\.\ds\)|（\d+\.\d 秒）', '(T s)', re.sub(
+            # the size of a package moves by a byte with the time written in it: only its form is compared
+            mask = lambda s: re.sub(r'\d(?=[\d,]* bytes[)）])', '9', _mask(s))
+            _mask = lambda s: re.sub(r'\(\d+\.\ds\)|（\d+\.\d 秒）', '(T s)', re.sub(
                 r'octavo-(missing|check|env|r-editor)-\w+', r'octavo-\1-X', re.sub(
                     r'"rendered_at": \d+\.\d+', '"rendered_at": T', s.replace(str(root), '<root>'))))
             out = []
@@ -5589,19 +5594,16 @@ echo "uv at work"; [ "$1" != venv ] || mkdir -p "$2"; exit ${FAKE_UV_EXIT:-0}
                         rel.startswith(self.SEE) and p.suffix in ('.typ', '.svg', '.pdf'))):
                     continue
                 if p.suffix in ('.pdf', '.png', '.csv'):      # a PDF carries the time it was made
-                    files[rel] = pdf_words(p) if p.suffix == '.pdf' else p.read_bytes()
+                    files[rel] = twin.words(pdf_words(p)) if p.suffix == '.pdf' else p.read_bytes()
                     continue
                 text = p.read_text(encoding='utf-8')
                 if p.name == '.analysis-stamp.json':
                     # the times differ, but must be numbers in the same places
                     text = re.sub(r'(_at|newest)": \d+\.\d+(e\d+)?', r'\1": T', text)
                 files[rel] = re.sub(r'"_taken": "\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d"', '"_taken": T', mask(text))
-            seen[mode] = (out, mask(log.read_text(encoding='utf-8')), files)
-        for a, b in zip(seen['python'][0], seen['rust'][0]):
-            self.assertEqual(b, a)
-        self.assertEqual(seen['rust'][1], seen['python'][1])          # how quarto and R were called
-        self.assertEqual(seen['rust'][2], seen['python'][2])          # what was written
-        self.last = seen['python']
+            return out, mask(log.read_text(encoding='utf-8')), files         # said; how quarto and R were called; written
+
+        self.last = twin.check(self, one('rust'), lambda: one('python'), [(d, '<d>'), *self.HIDE])
 
     @staticmethod
     def edit(name: str, text: str = '\nMore prose.\n', later: float = 5):
@@ -5767,10 +5769,11 @@ class RustAnalysis(RustPlay):
 
 def pdf_words(p: Path) -> str:
     """The words of a PDF; without pdftotext (as on the public CI) only that it is one, or what stands in for one."""
-    tool = shutil.which('pdftotext')
+    tool, data = shutil.which('pdftotext'), p.read_bytes()
+    if not (data.startswith(b'%PDF-') and len(data) > 1000):
+        return repr(data)
     if tool is None:
-        data = p.read_bytes()
-        return 'a PDF' if data.startswith(b'%PDF-') and len(data) > 1000 else repr(data)
+        return twin.NO_WORDS
     return subprocess.run([tool, '-enc', 'UTF-8', str(p), '-'], capture_output=True, text=True, encoding='utf-8').stdout
 
 
@@ -5853,14 +5856,8 @@ class RustZoteroPlay(RustPlay):
                 server.stop()
             return out, server.log if server else [], self.tree(top)
 
-        import concurrent.futures
-        with concurrent.futures.ThreadPoolExecutor(2) as pool:            # each has its own folder and server
-            seen = dict(zip(('python', 'rust'), pool.map(one, ('python', 'rust'))))
-        for a, b in zip(seen['python'][0], seen['rust'][0]):
-            self.assertEqual(b, a)
-        self.assertEqual(seen['rust'][1], seen['python'][1])          # every request to Zotero
-        self.assertEqual(seen['rust'][2], seen['python'][2])          # every file, with its mode
-        self.last = seen['python']
+        # said; every request to Zotero; every file, with its mode
+        self.last = twin.check(self, one('rust'), lambda: one('python'), [(d, '<d>')])
 
     def said(self, *args) -> tuple:
         """(exit code, stdout, stderr) of the last run of these arguments in the last play."""
@@ -7466,8 +7463,8 @@ class RustWriting(RustPlay):
         fake = d / 'fake-python-cli'
         fake.write_text('#!/bin/sh\necho "handed to python: $*" >&2\nexit 7\n', encoding='utf-8')
         fake.chmod(0o755)
-        seen = {}
-        for mode in ('python', 'rust'):
+
+        def one(mode: str) -> tuple:
             top = d / mode
             root, home_ = top / 'project', top / 'home'
             home_.mkdir(parents=True)
@@ -7477,6 +7474,7 @@ class RustWriting(RustPlay):
             e = {'PATH': str(bin_), 'OCTAVO_LANG': lang, 'HOME': str(home_), 'OCTAVO_FONTS_FETCH': 'off',
                  'XDG_CONFIG_HOME': str(home_ / '.config'), 'XDG_CACHE_HOME': str(home_ / '.cache'),
                  'REFOLIO_CONFIG': str(home_ / 'refolio'), 'OCTAVO_RUST_WHY': '1', 'GIT_CONFIG_NOSYSTEM': '1',
+                 'TYPST_IGNORE_SYSTEM_FONTS': '1',
                  **(env or {})}
             head = [str(self.exe)]
             if mode == 'python':
@@ -7484,7 +7482,7 @@ class RustWriting(RustPlay):
                 e['OCTAVO_RUST'] = 'off'
             else:
                 e['OCTAVO_PYTHON_CLI'] = str(fake)        # a hand-off would show
-            today = re.compile(r'20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d')
+            today = re.compile(r'20\d\d-\d\d-\d\d[T ]\d\d:\d\d(:\d\d)?')
             mask = lambda s: today.sub('<now>', s.replace(str(top), '<top>'))
             out = []
             for step in steps:
@@ -7497,16 +7495,15 @@ class RustWriting(RustPlay):
                 out.append((step, r.returncode, mask(r.stdout.decode('utf-8')), mask(r.stderr.decode('utf-8'))))
             wrote = {p.relative_to(top).as_posix(): (p.stat().st_mode & 0o777, mask(p.read_bytes().decode('utf-8', 'replace')))
                      for p in sorted(top.rglob('*')) if p.is_file() and '.git' not in p.relative_to(top).parts}
-            seen[mode] = (out, wrote)
-        for a, b in zip(seen['python'][0], seen['rust'][0]):
-            if handed:
-                self.assertIn('handed to python', b[3])
-            else:
-                self.assertEqual(b, a)
-        if not handed:
-            self.assertEqual(seen['rust'][1], seen['python'][1])
-        self.last = seen['python']
-        return seen['python'][0]
+            return out, wrote
+
+        if handed:
+            self.last = one('rust')
+            for step in self.last[0]:
+                self.assertIn('handed to python', step[3])
+        else:
+            self.last = twin.check(self, one('rust'), lambda: one('python'), [(d, '<d>')])
+        return self.last[0]
 
 
 class RustFmtAndOutline(RustWriting):
@@ -7838,6 +7835,23 @@ class RustRevise(RustWriting):
                 self.assertEqual(out.returncode, 0, out.stderr)
             ends[order] = re.sub(r'T\d\d:\d\d:\d\d', '', (root / 'docs/paper/revise.json').read_text(encoding='utf-8'))
         self.assertEqual(len(set(ends.values())), 1, list(ends))
+
+    def test_the_title_and_the_abstract(self):
+        rules = {'notes/writing/rules/t.md': '---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n'
+                                             '## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n'}
+        body = '---\n\n# Introduction\n\nOne here.\n\n# Results\n\nTwo here.\n'
+        r, w = [*self.R, '--print'], ['writing', '--for', 'paper', '--print', '--line']
+        for front in ('title: Two Posts\nabstract: |\n  First.\n\n  Second: more.\n\noutputs: [pdf]\nsubtitle: "And: one"\n',
+                      'outputs: [pdf]\ntitle: Alone\n', 'outputs: [pdf]\n'):
+            for lang in ('en', 'ja'):
+                self.play([['check'], ['check', '--strict'], [*w, '2'], [*w, '3'], [*w, '5'], r, [*r, '--section', 'abstract'],
+                           [*r, '--section', 'introduction', '--all'], [*r, '--section', 'results', '--all'],
+                           [*r, '--lines', '1-3', '--all'], ['check'], self.swap(self.PAPER, 'Two here.', 'Two there.'),
+                           ['check'], ['check', '--json']], lang, files={**rules, self.PAPER: '---\n' + front + body})
+                self.assertNotIn('Traceback', str(self.last))
+        # nothing at the top, or a top that does not end
+        for text in ('# Introduction\n\nOne.\n', '---\ntitle: x\n\n# Introduction\n\nOne.\n'):
+            self.play([r, [*w, '2']], files={**rules, self.PAPER: text})
 
     def test_other_records_and_settings(self):
         name = 'docs/paper/revise.json'
@@ -11207,7 +11221,8 @@ class RustMoved(RustPlay):
         steps = [tools, *steps]
         kw.setdefault('qmds', {})
         super().play(steps, lang, env=env, **kw)
-        self.assertEqual(self.noted.get('rust'), self.noted.get('python'))
+        if any(self.noted.values()):
+            twin.check(self, self.noted.get('rust'), lambda: self.noted.get('python'))
         self.assertNotIn('Traceback', self.outputs())
 
     def note(self, root: Path, what) -> None:
@@ -11241,6 +11256,14 @@ class RustMoved(RustPlay):
     def outputs(self) -> str:
         """Everything the Python CLI said, for a look at whether the steps reach what they should."""
         return ''.join(out + err for _, _, out, err in self.last[0])
+
+
+class TwinRecords(unittest.TestCase):
+    def test_every_long_text_belongs_to_a_record(self):
+        used = set()
+        for p in twin.GOLDEN.glob('*/*.json'):
+            used |= set(re.findall(r'"long": "([0-9a-f]{20}\.txt)"', p.read_text(encoding='utf-8')))
+        self.assertEqual({p.name for p in (twin.GOLDEN / 'long').iterdir()}, used)
 
 
 class RustSettingsWords(RustMoved):
@@ -11290,7 +11313,7 @@ class RustSettingsWords(RustMoved):
         steps += [[*c.split()] for c in (
             'build', 'build --json', 'documents --json', 'check', 'check --json', 'lint', 'checkbib', 'values',
             'analysis', 'analysis run', 'analysis --json', 'outline', 'writing', 'revise paper', 'bundle', 'data status',
-            'extract paper --session w1', 'fmt paper', 'translation', 'new slides talk', 'env', 'migrate', 'csl list',
+            'extract paper --session w1', 'fmt paper', 'translation', 'new slides talk', 'env', 'migrate',
             'config set lang ja', 'ai list', 'priorwork', 'watch')]
         self.play([*steps, ['build', '-c', 'nowhere'], ['documents', '--config', 'docs']])
 
@@ -11304,7 +11327,8 @@ class RustSettingsWords(RustMoved):
         shipped = (ROOT / 'templates/citations/japanese-forms.json').read_text(encoding='utf-8')
         own = json.dumps({'house': json.loads(shipped)['standard']})
         bib = '@book{sato2010, author={佐藤, 花子}, title={本}, publisher={社}, year={2010}, langid={japanese}}\n'
-        files = {'docs/paper/paper.md': '# A\n\n[@sato2010]\n', 'literature.bib': bib}
+        files = {'docs/paper/paper.md': '# A\n\n[@sato2010]\n', 'literature.bib': bib,
+                 'csl/chicago-author-date.csl': (ROOT / 'tests' / 'plain.csl').read_text(encoding='utf-8')}
         for lang in ('en', 'ja'):
             steps = [self.put('octavo.toml', self.BASE.replace('@@', good)), ['config', 'show'], ['config', '--json'],
                      ['build', '--no-analysis', '--offline', '--to', 'pdf']]
@@ -14391,6 +14415,7 @@ echo '{"event": "result", "engines": {"1": "layer", "2": "ndlocr", "3": "layer"}
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.url = f'http://127.0.0.1:{self.server.server_port}/v1'
+        self.HIDE = tuple((f'{at}:{self.server.server_port}', at + ':PORT') for at in ('127.0.0.1', 'localhost'))
         self.env = {'OCTAVO_AI_URL': self.url, 'OCTAVO_AI_MODEL': 'fake', 'OCTAVO_AI_KEY': '',
                     'REFOLIO_CONFIG': str(self.folder() / 'env')}
 
@@ -14407,9 +14432,9 @@ echo '{"event": "result", "engines": {"1": "layer", "2": "ndlocr", "3": "layer"}
         scripts = {**self.TOOLS, **({'refolio': self.REFOLIO} if refolio else {}), **kw.pop('scripts', {})}
         self.play([lambda root: self.seen.append('start'), *steps, times], lang, {**self.env, **(env or {})}, qmds={},
                   scripts=scripts, **kw)
-        half = self.seen.index('start', 1)
-        self.assertEqual(self.seen[half:], self.seen[:half])
-        self.sent = self.seen[1:half]
+        starts = [i for i, x in enumerate(self.seen) if x == 'start'] + [len(self.seen)]
+        runs = [self.seen[a + 1:b] for a, b in zip(starts, starts[1:])]     # Rust's, then Python's if it ran
+        self.sent = twin.check(self, runs[0], lambda: runs[1], self.HIDE)
 
     @staticmethod
     def run_(task, name, *more):
@@ -14532,14 +14557,83 @@ echo '{"event": "result", "engines": {"1": "layer", "2": "ndlocr", "3": "layer"}
         self.project(d / 'p', {}, files=self.FILES)
         (d / 'py').write_text('#!/bin/sh\necho "handed: $*"\n', encoding='utf-8')
         (d / 'py').chmod(0o755)
-        for more in ({'OCTAVO_AI_URL': 'http://localhost@ai.invalid/v1'}, {'http_proxy': 'http://127.0.0.1:1'},
-                     {'OCTAVO_AI_KEY': 'a b'}):
+        for more in ({'OCTAVO_AI_URL': 'http://localhost@ai.invalid/v1'}, {'OCTAVO_AI_KEY': 'a b'}):
             env = {**os.environ, **self.env, 'OCTAVO_PYTHON_CLI': str(d / 'py'), 'OCTAVO_RUST_WHY': '1', **more}
             r = subprocess.run([str(self.exe), *self.run_('summarize', 'refs/private/s.md')], cwd=d / 'p', env=env,
                                capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(r.stdout, 'handed: ai run summarize refs/private/s.md\n')
             self.assertNotIn('a b', r.stderr)
         self.assertEqual(self.seen, [])
+
+    def test_through_a_proxy(self):
+        import http.client
+        import http.server
+        import socket
+        import threading
+        port, through = self.server.server_port, []
+
+        class P(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_CONNECT(self):                       # the Rust octavo asks for a way through
+                through.append(self.path.split(':')[0])
+                far = socket.create_connection(('127.0.0.1', port))
+                self.send_response(200)
+                self.end_headers()
+                def pump(a, b):
+                    try:
+                        while data := a.recv(65536):
+                            b.sendall(data)
+                        b.shutdown(socket.SHUT_WR)
+                    except OSError:
+                        pass
+                back = threading.Thread(target=pump, args=(far, self.connection), daemon=True)
+                back.start()
+                pump(self.connection, far)
+                back.join(5)
+                far.close()
+                self.close_connection = True
+
+            def do_POST(self):                          # Python hands the request over
+                host, path = re.match(r'http://([^/:]+)[^/]*(/.*)', self.path).groups()
+                through.append(host)
+                body = self.rfile.read(int(self.headers['Content-Length']))
+                far = http.client.HTTPConnection('127.0.0.1', port)
+                far.request('POST', path, body, {k: self.headers[k] for k in ('User-Agent', 'Content-Type')})
+                r = far.getresponse()
+                data = r.read()
+                self.send_response(r.status)
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), P)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        proxy = f'http://127.0.0.1:{server.server_port}'
+        away = {'OCTAVO_AI_URL': 'http://ai.invalid/v1', 'http_proxy': proxy, 'no_proxy': ''}
+        runs = 2 if twin.LIVE else 1
+        self.ask([self.run_('summarize', 'notes/a.md')], env=away)
+        self.assertEqual((len(self.sent), through), (1, ['ai.invalid'] * runs))
+        # an AI on this machine is reached directly, private files or not
+        self.ask([self.run_('summarize', 'refs/private/s.md')], env={'http_proxy': 'http://127.0.0.1:1', 'no_proxy': ''})
+        self.assertEqual((len(self.sent), len(through)), (1, runs))
+        # and private files do not go through a proxy to another
+        self.ask([self.run_('summarize', 'refs/private/s.md')], env=away)
+        self.assertEqual((len(self.sent), len(through)), (0, runs))
+
+    def test_a_proxy_it_cannot_use(self):
+        d = self.folder()
+        self.project(d / 'p', {}, files=self.FILES)
+        env = {**os.environ, **self.env, 'OCTAVO_LANG': 'en', 'OCTAVO_AI_URL': 'http://ai.invalid/v1', 'no_proxy': '',
+               'http_proxy': 'socks5://me:hush@127.0.0.1:1', 'OCTAVO_PYTHON_CLI': str(d / 'none')}
+        r = subprocess.run([str(self.exe), *self.run_('summarize', 'notes/a.md')], cwd=d / 'p', env=env,
+                           capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn('the proxy in http_proxy', r.stdout + r.stderr)
+        self.assertNotIn('hush', r.stdout + r.stderr)
 
     def test_the_key_comes_from_the_environment_and_goes_nowhere_else(self):
         key = 'k-123-secret'
@@ -14606,7 +14700,8 @@ class RustBundle(RustSubmitPlay):
     CONFIG = '[meta]\nauthor = ["佐藤 花子", "Hanako Sato"]\ninstitute = "Univ"\n'
 
     def assertEqual(self, first, second, msg=None):
-        size = lambda x: (tuple(size(y) for y in x) if isinstance(x, tuple) else
+        size = lambda x: (type(x)(size(y) for y in x) if isinstance(x, (tuple, list)) else
+                          {k: size(v) for k, v in x.items()} if isinstance(x, dict) else
                           re.sub(r'(?<=[ (（])[\d,]+(?= (bytes|バイト)[)）])', 'N', x) if isinstance(x, str) else x)
         super().assertEqual(size(first), size(second), msg)
 

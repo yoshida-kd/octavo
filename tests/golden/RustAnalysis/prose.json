@@ -1,0 +1,480 @@
+[
+ [
+  [
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"needs-run\", \"message\": \"analysis/a.qmd has no kept results yet: run the analysis once with this setting on, and saving will update the HTML\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  [analysis] ran analysis/a.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"skipped\", \"message\": \"analysis/a.qmd has not changed\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"needs-run\", \"message\": \"analysis/a.qmd has no kept results yet: run the analysis once with this setting on, and saving will update the HTML\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run",
+     "--keep-cache"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  [analysis] ran analysis/a.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"skipped\", \"message\": \"analysis/a.qmd has not changed\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"rendered\", \"message\": \"analysis/a.qmd: updated the HTML without running the code\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"skipped\", \"message\": \"analysis/a.qmd has not changed\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "--json"
+    ],
+    0,
+    "{\"quarto\": \"9.9.9\", \"units\": [{\"key\": \"analysis/a.qmd\", \"src\": \"<root>/analysis/a.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}], \"stale\": 0}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"needs-run\", \"message\": \"the code or the inputs of analysis/a.qmd changed: run the analysis to update the HTML\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "a"
+    ],
+    0,
+    "the code or the inputs of analysis/a.qmd changed: run the analysis to update the HTML\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose"
+    ],
+    1,
+    "",
+    "name one .qmd: octavo analysis prose <qmd>\n"
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "zzz",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"skipped\", \"message\": \"no registered analysis called zzz\"}\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd --cache-refresh\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd --cache\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # KEEPS\n```\n\nMore prose.\n\nMore prose.\n\nInline `r x` code.\n",
+   "analysis/a_cache/.gitignore": "*\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"78a4d4e4cddab5463e4353094efc1dac9bdefc2bf5791caee414ae4372cd4ced\",\n  \"rendered_at\": T,\n  \"cache\": {\n   \"code\": \"ced6dafea26ba5079188e36258a9104cae5b624ced086cc9dcddf261c9db4b2d\",\n   \"deps\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n  }\n }\n}\n",
+   "assets/values/.values-prev.json": "{\n \"_taken\": T,\n \"values\": {\n  \"a_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"a.json\"\n  },\n  \"a_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"a.json\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run",
+     "--keep-cache"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  [analysis] ran analysis/a.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"rendered\", \"message\": \"analysis/a.qmd: updated the HTML without running the code\"}\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd --cache-refresh\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd --cache\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # KEEPS CHUNK-MOVES\n```\n\nMore prose.\n",
+   "analysis/a_cache/.gitignore": "*\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"13b63292e8dc151fbcba3a51b098654480fcc25b75b039dc5ee9f9a5faf3895c\",\n  \"rendered_at\": T,\n  \"cache\": {\n   \"code\": \"6af1ed6b9212b1ca2dc832600b7d486d05259c84177fa275a51ceaa75626b725\",\n   \"deps\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 2, \"a_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run",
+     "--keep-cache"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  [analysis] ran analysis/a.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"needs-run\", \"message\": \"analysis/a.qmd has a chunk with cache: false, which would run on every save: run the analysis to update the HTML\"}\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd --cache-refresh\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: a\n---\n\n```{r}\n#| cache: false\n1  # KEEPS\n```\n\nMore prose.\n",
+   "analysis/a_cache/.gitignore": "*\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"38fe2ae92604f151fa2f5131925c25f58f368fb4129ccd9a48772675c78fb889\",\n  \"rendered_at\": T,\n  \"cache\": {\n   \"code\": \"30c76881b21ecefea6c133047f53b1bce75794c7fe7d9c8567ad2692c6b7b9bf\",\n   \"deps\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run",
+     "--keep-cache"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  [analysis][note] analysis/a.qmd ran without keeping its results, because jupyter-cache is not installed: add jupyter-cache to requirements.txt and run octavo env\n  [analysis] ran analysis/a.qmd (T s)\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python KEEPS\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"151c0dd36bd59ce8661604cee6fe67f6b17cc2ec7bec32d36a7fb283800e55e2\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"needs-run\", \"message\": \"analysis/a.qmd の実行結果がまだ残っていない。この設定をオンにして分析を1度実行すると、保存で HTML が更新される\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  実行中: analysis/a.qmd…\n  [分析] 実行した: analysis/a.qmd(T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"skipped\", \"message\": \"analysis/a.qmd は変わっていない\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"needs-run\", \"message\": \"analysis/a.qmd の実行結果がまだ残っていない。この設定をオンにして分析を1度実行すると、保存で HTML が更新される\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run",
+     "--keep-cache"
+    ],
+    0,
+    "  実行中: analysis/a.qmd…\n  [分析] 実行した: analysis/a.qmd(T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"skipped\", \"message\": \"analysis/a.qmd は変わっていない\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"rendered\", \"message\": \"analysis/a.qmd: コードを実行せずに HTML を更新した\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"skipped\", \"message\": \"analysis/a.qmd は変わっていない\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "--json"
+    ],
+    0,
+    "{\"quarto\": \"9.9.9\", \"units\": [{\"key\": \"analysis/a.qmd\", \"src\": \"<root>/analysis/a.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}], \"stale\": 0}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"needs-run\", \"message\": \"analysis/a.qmd のコードか入力が変わった。HTML を更新するには分析を実行する\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "a"
+    ],
+    0,
+    "analysis/a.qmd のコードか入力が変わった。HTML を更新するには分析を実行する\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose"
+    ],
+    1,
+    "",
+    ".qmd を1つ指定してください: octavo analysis prose <qmd>\n"
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "zzz",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"skipped\", \"message\": \"zzz という分析は登録されていない\"}\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd --cache-refresh\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd --cache\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # KEEPS\n```\n\nMore prose.\n\nMore prose.\n\nInline `r x` code.\n",
+   "analysis/a_cache/.gitignore": "*\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"78a4d4e4cddab5463e4353094efc1dac9bdefc2bf5791caee414ae4372cd4ced\",\n  \"rendered_at\": T,\n  \"cache\": {\n   \"code\": \"ced6dafea26ba5079188e36258a9104cae5b624ced086cc9dcddf261c9db4b2d\",\n   \"deps\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n  }\n }\n}\n",
+   "assets/values/.values-prev.json": "{\n \"_taken\": T,\n \"values\": {\n  \"a_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"a.json\"\n  },\n  \"a_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"a.json\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run",
+     "--keep-cache"
+    ],
+    0,
+    "  実行中: analysis/a.qmd…\n  [分析] 実行した: analysis/a.qmd(T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"rendered\", \"message\": \"analysis/a.qmd: コードを実行せずに HTML を更新した\"}\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd --cache-refresh\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd --cache\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # KEEPS CHUNK-MOVES\n```\n\nMore prose.\n",
+   "analysis/a_cache/.gitignore": "*\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"13b63292e8dc151fbcba3a51b098654480fcc25b75b039dc5ee9f9a5faf3895c\",\n  \"rendered_at\": T,\n  \"cache\": {\n   \"code\": \"6af1ed6b9212b1ca2dc832600b7d486d05259c84177fa275a51ceaa75626b725\",\n   \"deps\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 2, \"a_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run",
+     "--keep-cache"
+    ],
+    0,
+    "  実行中: analysis/a.qmd…\n  [分析] 実行した: analysis/a.qmd(T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "prose",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"status\": \"needs-run\", \"message\": \"analysis/a.qmd には cache: false のチャンクがあり、保存のたびに動いてしまう。HTML を更新するには分析を実行する\"}\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd --cache-refresh\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: a\n---\n\n```{r}\n#| cache: false\n1  # KEEPS\n```\n\nMore prose.\n",
+   "analysis/a_cache/.gitignore": "*\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"38fe2ae92604f151fa2f5131925c25f58f368fb4129ccd9a48772675c78fb889\",\n  \"rendered_at\": T,\n  \"cache\": {\n   \"code\": \"30c76881b21ecefea6c133047f53b1bce75794c7fe7d9c8567ad2692c6b7b9bf\",\n   \"deps\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run",
+     "--keep-cache"
+    ],
+    0,
+    "  実行中: analysis/a.qmd…\n  [分析][注意] analysis/a.qmd は結果を残さずに実行した（jupyter-cache が入っていない）。requirements.txt に jupyter-cache を足して octavo env を実行する\n  [分析] 実行した: analysis/a.qmd(T s)\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python KEEPS\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"151c0dd36bd59ce8661604cee6fe67f6b17cc2ec7bec32d36a7fb283800e55e2\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

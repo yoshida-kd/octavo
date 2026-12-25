@@ -1,0 +1,89 @@
+paper: 段落 13 のうち、読み直す所が 42 件（前の回（<now>）から変わった段落 1）
+
+  docs/paper/appendix.md
+      3  aa008a  [local/r#last] Last
+               A very late GDP.
+      3  895efb  [local/r#very] Very
+               A very late GDP.
+      5  72e305  [local/r#last] Last
+               Nothing.
+
+  docs/paper/paper.md
+      6  94ec6b  [local/r#first] First
+               This is short.
+      6  f36f4c  [local/r#last] Last
+               The turnout was low; the voter turnout of the MP.
+      6  4acdf5  [local/r#words] Words — 1つの sentence に \bthe\b が 2 回（ルールでは 1 まで）
+               The turnout was low; the voter turnout of the MP.
+      6  96c23e  [local/r#words] Words — 1つの section に (?i)however が 2 回（ルールでは 1 まで）
+               This is short.
+      6  dc603a  [octavo/term-variant] terms.csv の別表記 — terms.csv では legislator
+               The turnout was low; the voter turnout of the MP.
+      6  f4c75e  [outline/no-kind] 種類なし
+               This is short.
+     11  ffa37a  [local/r#words] Words — 1つの sentence に \bthe\b が 2 回（ルールでは 1 まで） *
+               We find that B. However, the legislator said the RDD holds.
+     11  02dd9c  [octavo/abbreviation] 定義より前に使った略語 — RDD の定義はこの後（docs/paper/paper.md:18） *
+               We find that B. However, the legislator said the RDD holds.
+     11  9c1fb7  [outline/repeated-frame] 同じフレーズの行を二度 — 11 行目にも
+               We find that 〈X〉
+     11  69f725  [lint/percent] パーセント
+               We find that A, 12.5% of it. We find that B. However, the
+     11  fba2f6  [lint/wrapped] 文の途中の改行
+               We find that A, 12.5% of it. We find that B. However, the
+     13  c0593a  [local/r#last] Last
+               The data is here.
+     13  fe46e0  [local/r#look] Look
+               The data is here.
+     15  24d5a8  [outline/no-text] 本文がまだない
+     15  9fe4f8  [outline/unknown-kind] 不明な種類
+     16  45dbbf  [ask] 著者への問い
+               which?
+     18  b5f5cd  [local/r#last] Last
+               The end
+     18  b02f5f  [octavo/repeated-opening] 同じ書き出しの連続 — the で始まる文が 3 つ続く
+               The end
+     18  22f40e  [outline/no-kind] 種類なし
+               The regression discontinuity design (RDD) is used.
+     20  7ae53c  [local/r#first] First
+               This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on o…
+     20  a19351  [local/r#last] Last
+               …n and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.
+     20  5aa430  [octavo/long-sentence] 長い文 — 66 語（revise_sentence_words: 40）
+               This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on o…
+     20  a91973  [outline/no-kind] 種類なし
+               This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.
+     22  1f7e9b  [local/r#very] Very
+               The list item, very long another one
+     26  6eae47  [local/r#last] Last
+               End.
+     38  91b96e  [local/r#last] Last
+               これも言える。
+     38  de7c7b  [outline/no-kind] 種類なし
+               そう言える。
+     40  0dfba1  [local/r#last] Last
+               また、一つ、二つ、三つ。
+     40  d5c225  [local/r#words] Words — 1つの paragraph に 、 が 3 回（ルールでは 2 まで）
+               また、一つ、二つ、三つ。
+     40  37db15  [outline/no-kind] 種類なし
+               また、一つ、二つ、三つ。
+     42  f40e80  [local/r#last] Last
+               席が増えた。
+     42  ab1359  [octavo/term-variant] terms.csv の別表記 — terms.csv では 議席
+               席が増えた。
+     42  5f4551  [outline/no-kind] 種類なし
+               また、次。
+     44  a64fa1  [octavo/repeated-opening] 同じ書き出しの連続 — また、 で始まる段落が 3 つ続く
+               また、最後。
+     44  2b6e7c  [outline/no-kind] 種類なし
+               また、最後。
+     45  466506  [local/r#last] Last
+               長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。
+     45  e2142a  [octavo/long-sentence] 長い文 — 102 文字（revise_sentence_chars: 100）
+               長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。
+     47  31a7be  [local/r#very] Very
+               and [very]
+     47  3a849c  [outline/no-kind] 種類なし
+               $x = very$ and [very](very) {.very}
+
+  * は前の回から新しく出たもの。直さなくてよいものは octavo revise paper --fine キー

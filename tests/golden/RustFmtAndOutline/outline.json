@@ -1,0 +1,387 @@
+[
+ [
+  [
+   [
+    [
+     "outline"
+    ],
+    0,
+    "== deck  (docs/deck/deck.md, profile=slides)\n  One\n    Two #\n== paper  (docs/paper/paper.md, profile=handout)\n  Introduction\n    Data\n  Results\n  not a heading\n  Abstract\n  What Is Said {.appendix}\n== paper (appendix)  (docs/paper/appendix.md, profile=handout)\n  More\n",
+    ""
+   ],
+   [
+    [
+     "outline",
+     "deck"
+    ],
+    0,
+    "== deck  (docs/deck/deck.md, profile=slides)\n  One\n    Two #\n",
+    ""
+   ],
+   [
+    [
+     "outline",
+     "nothing"
+    ],
+    0,
+    "",
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--json"
+    ],
+    0,
+    "== deck  (docs/deck/deck.md, profile=slides)\n  One\n    Two #\n== paper  (docs/paper/paper.md, profile=handout)\n  Introduction\n    Data\n  Results\n  not a heading\n  Abstract\n  What Is Said {.appendix}\n== paper (appendix)  (docs/paper/appendix.md, profile=handout)\n  More\n",
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs"
+    ],
+    0,
+    {
+     "long": "142411a4ff7ecd930c9e.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs",
+     "--json"
+    ],
+    0,
+    {
+     "long": "3c6fb4a2b1061f07509f.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs",
+     "paper",
+     "--contains"
+    ],
+    0,
+    {
+     "long": "34ce4989672820212c51.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs",
+     "--lines",
+     "20-40"
+    ],
+    0,
+    "== deck  (docs/deck/deck.md)\n  0 paragraphs\n== paper  (docs/paper/paper.md)\n    ## Data  (21)\n        23  + [continues nothing (no mark above it under this heading)]\n            first: Nothing above.\n        25  phrases#opning [unknown kind] [needs a blank line before the mark (it joins the paragraph above)] (did you mean phrases#opening, phrases#closing?)\n            claim: typo over two lines\n            first: Joined here.\n        29  phrases#opening + local/phrases#closing [unknown kind] (did you mean phrases#main, phrases#calm?)\n            claim: Mixed\n            first: a list - of two\n        33  phrases#old-name\n            first: 一つめ。\n  # Results  (37)\n      39  phrases#main\n          first: A.\n  5 paragraphs: continues nothing (no mark above it under this heading) 1, unknown kind 2, needs a blank line before the mark (it joins the paragraph above) 1\n== paper (appendix)  (docs/paper/appendix.md)\n  0 paragraphs\n",
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs",
+     "--lines",
+     " 30 - ",
+     "--json"
+    ],
+    0,
+    {
+     "long": "8209ca00a2929d57cb73.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs",
+     "--lines=33"
+    ],
+    0,
+    "== deck  (docs/deck/deck.md)\n  0 paragraphs\n== paper  (docs/paper/paper.md)\n    ## Data  (21)\n        33  phrases#old-name\n            first: 一つめ。\n  1 paragraph\n== paper (appendix)  (docs/paper/appendix.md)\n  0 paragraphs\n",
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs",
+     "--lines",
+     "x"
+    ],
+    2,
+    "",
+    "--lines takes a range of lines: 60-120 (or 60- for the rest)\n"
+   ],
+   [
+    [
+     "outline",
+     "--contains"
+    ],
+    2,
+    "",
+    "--contains and --lines go with --paragraphs\n"
+   ],
+   [
+    [
+     "outline",
+     "--lines",
+     "3"
+    ],
+    2,
+    "",
+    "--contains and --lines go with --paragraphs\n"
+   ]
+  ],
+  {
+   "project/docs/deck/deck.md": [
+    436,
+    "---\noutputs: [slides]\n---\n\n# One {#sec-one}\n\n##### deep\n\n## Two #\n\ntext\n\n# References\n"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nWe show that A. We show that B.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf]\n---\n\nBefore any heading we show that it grows.\n\n# Introduction {#sec-intro}\n\n<!-- para: phrases#opening | It opens -->\nWe show that the gap is wide [@a2020]. More of it.\nAnd more.\n\n<!-- PARA: + | goes on -->\n> We show that nothing moved. Not at all.\n\nNo mark here; see Fig. 2. Next.\n\n<!-- para: + -->\n\n## Data\n\n<!-- para: + -->\nNothing above.\n<!-- para: phrases#opning | typo\n over two lines -->\nJoined here.\n\n<!-- para: phrases#opening + phrases#closing + phrases#nosuch | Mixed -->\n- a list\n- of two\n\n<!-- para: phrases#old-name -->\n一つめ。二つめ。\n続き\n\n# Results\n\n<!-- para: phrases#main -->\nA.\n\n<!-- para: phrases#main -->\nB is larger than C, and so on.\n\n<!-- para: phrases#main -->\nD is smaller than E, and so on.\n\n<!-- para: phrases#calm -->\nF.\n\n<!-- para: phrases#calm -->\nG.\n\n<!-- para: phrases#calm -->\nH.\n\n<!-- para: | no kind yet -->\nI.\n\n```\n<!-- para: phrases#main -->\n<!-- ask: not this -->\n```\n\n$$\n# not a heading\n$$ {#eq-x}\n\n$$ a $$\n\n<!-- ask: Which  year? -->\nText <!-- ask: and\nthis --> goes <!-- ask: twice --> on.\n\n![Fig](x.png){#fig-x}\n\n# Abstract\n\nOne sentence. Two.\n\n# What Is Said {.appendix}\n\n<!-- para: slides#slidesy -->\nSaid.\n\n<!-- para: phrases#offed -->\nOff.\n\n<!-- para: unended\n"
+   ],
+   "project/notes/writing/phrases/abstract.md": [
+    436,
+    "---\nsection: abstract\nentries: sentences\n---\n\n## First\n- One sentence\n"
+   ],
+   "project/notes/writing/phrases/phrases.md": [
+    436,
+    "---\ntitle: Phrases\n---\n\n## Opening\n\nWhen: at the start\nContains: the question; the answer\n- Open: We show that 〈X〉.\n- show that 〈X〉\n- 〈A〉 is 〈larger / smaller〉 than 〈B〉\n\n## Closing\n\n場面: 終わり\nContains: the end\n- Close: In sum, 〈X〉 / To conclude, 〈Y〉.\n- 続く〈何か〉ことを示す。\n\n## New name\nAlias: old name\n\n## Main\n\n## Calm\nRepeat: Yes.\n\n## Offed\n- so on\n"
+   ],
+   "project/notes/writing/phrases/slides.md": [
+    436,
+    "---\napplies: slides\n---\n\n## Slidesy\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"phrases#offed\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "outline"
+    ],
+    0,
+    "== deck  (docs/deck/deck.md, profile=slides)\n  One\n    Two #\n== paper  (docs/paper/paper.md, profile=handout)\n  Introduction\n    Data\n  Results\n  not a heading\n  Abstract\n  What Is Said {.appendix}\n== paper (付録)  (docs/paper/appendix.md, profile=handout)\n  More\n",
+    ""
+   ],
+   [
+    [
+     "outline",
+     "deck"
+    ],
+    0,
+    "== deck  (docs/deck/deck.md, profile=slides)\n  One\n    Two #\n",
+    ""
+   ],
+   [
+    [
+     "outline",
+     "nothing"
+    ],
+    0,
+    "",
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--json"
+    ],
+    0,
+    "== deck  (docs/deck/deck.md, profile=slides)\n  One\n    Two #\n== paper  (docs/paper/paper.md, profile=handout)\n  Introduction\n    Data\n  Results\n  not a heading\n  Abstract\n  What Is Said {.appendix}\n== paper (付録)  (docs/paper/appendix.md, profile=handout)\n  More\n",
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs"
+    ],
+    0,
+    {
+     "long": "90889cb11ec0ed6b74a2.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs",
+     "--json"
+    ],
+    0,
+    {
+     "long": "3c6fb4a2b1061f07509f.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs",
+     "paper",
+     "--contains"
+    ],
+    0,
+    {
+     "long": "95a5326d946a8c673aff.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs",
+     "--lines",
+     "20-40"
+    ],
+    0,
+    "== deck  (docs/deck/deck.md)\n  0 段落\n== paper  (docs/paper/paper.md)\n    ## Data  (21)\n        23  + [続きの相手がない（この見出しの下で、前に印がない）]\n            最初の文: Nothing above.\n        25  phrases#opning [不明な種類] [印の前に空行が要る（このままでは前の段落とつながる）] （phrases#opening, phrases#closing のことか）\n            主張: typo over two lines\n            最初の文: Joined here.\n        29  phrases#opening + local/phrases#closing [不明な種類] （phrases#main, phrases#calm のことか）\n            主張: Mixed\n            最初の文: a list - of two\n        33  phrases#old-name\n            最初の文: 一つめ。\n  # Results  (37)\n      39  phrases#main\n          最初の文: A.\n  5 段落: 続きの相手がない（この見出しの下で、前に印がない） 1, 不明な種類 2, 印の前に空行が要る（このままでは前の段落とつながる） 1\n== paper (付録)  (docs/paper/appendix.md)\n  0 段落\n",
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs",
+     "--lines",
+     " 30 - ",
+     "--json"
+    ],
+    0,
+    {
+     "long": "8209ca00a2929d57cb73.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs",
+     "--lines=33"
+    ],
+    0,
+    "== deck  (docs/deck/deck.md)\n  0 段落\n== paper  (docs/paper/paper.md)\n    ## Data  (21)\n        33  phrases#old-name\n            最初の文: 一つめ。\n  1 段落\n== paper (付録)  (docs/paper/appendix.md)\n  0 段落\n",
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs",
+     "--lines",
+     "x"
+    ],
+    2,
+    "",
+    "--lines には行の範囲を書く: 60-120（60- なら最後まで）\n"
+   ],
+   [
+    [
+     "outline",
+     "--contains"
+    ],
+    2,
+    "",
+    "--contains と --lines は --paragraphs と一緒に使う\n"
+   ],
+   [
+    [
+     "outline",
+     "--lines",
+     "3"
+    ],
+    2,
+    "",
+    "--contains と --lines は --paragraphs と一緒に使う\n"
+   ]
+  ],
+  {
+   "project/docs/deck/deck.md": [
+    436,
+    "---\noutputs: [slides]\n---\n\n# One {#sec-one}\n\n##### deep\n\n## Two #\n\ntext\n\n# References\n"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nWe show that A. We show that B.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf]\n---\n\nBefore any heading we show that it grows.\n\n# Introduction {#sec-intro}\n\n<!-- para: phrases#opening | It opens -->\nWe show that the gap is wide [@a2020]. More of it.\nAnd more.\n\n<!-- PARA: + | goes on -->\n> We show that nothing moved. Not at all.\n\nNo mark here; see Fig. 2. Next.\n\n<!-- para: + -->\n\n## Data\n\n<!-- para: + -->\nNothing above.\n<!-- para: phrases#opning | typo\n over two lines -->\nJoined here.\n\n<!-- para: phrases#opening + phrases#closing + phrases#nosuch | Mixed -->\n- a list\n- of two\n\n<!-- para: phrases#old-name -->\n一つめ。二つめ。\n続き\n\n# Results\n\n<!-- para: phrases#main -->\nA.\n\n<!-- para: phrases#main -->\nB is larger than C, and so on.\n\n<!-- para: phrases#main -->\nD is smaller than E, and so on.\n\n<!-- para: phrases#calm -->\nF.\n\n<!-- para: phrases#calm -->\nG.\n\n<!-- para: phrases#calm -->\nH.\n\n<!-- para: | no kind yet -->\nI.\n\n```\n<!-- para: phrases#main -->\n<!-- ask: not this -->\n```\n\n$$\n# not a heading\n$$ {#eq-x}\n\n$$ a $$\n\n<!-- ask: Which  year? -->\nText <!-- ask: and\nthis --> goes <!-- ask: twice --> on.\n\n![Fig](x.png){#fig-x}\n\n# Abstract\n\nOne sentence. Two.\n\n# What Is Said {.appendix}\n\n<!-- para: slides#slidesy -->\nSaid.\n\n<!-- para: phrases#offed -->\nOff.\n\n<!-- para: unended\n"
+   ],
+   "project/notes/writing/phrases/abstract.md": [
+    436,
+    "---\nsection: abstract\nentries: sentences\n---\n\n## First\n- One sentence\n"
+   ],
+   "project/notes/writing/phrases/phrases.md": [
+    436,
+    "---\ntitle: Phrases\n---\n\n## Opening\n\nWhen: at the start\nContains: the question; the answer\n- Open: We show that 〈X〉.\n- show that 〈X〉\n- 〈A〉 is 〈larger / smaller〉 than 〈B〉\n\n## Closing\n\n場面: 終わり\nContains: the end\n- Close: In sum, 〈X〉 / To conclude, 〈Y〉.\n- 続く〈何か〉ことを示す。\n\n## New name\nAlias: old name\n\n## Main\n\n## Calm\nRepeat: Yes.\n\n## Offed\n- so on\n"
+   ],
+   "project/notes/writing/phrases/slides.md": [
+    436,
+    "---\napplies: slides\n---\n\n## Slidesy\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"phrases#offed\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "outline",
+     "--paragraphs"
+    ],
+    0,
+    {
+     "long": "754dfcc3880018f3a05a.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "outline",
+     "--paragraphs",
+     "--json"
+    ],
+    0,
+    {
+     "long": "d5eb9c25ac5c47b39248.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "outline"
+    ],
+    0,
+    "== paper  (docs/paper/paper.md, profile=handout)\n  Introduction\n    Data\n  Results\n  not a heading\n  Abstract\n  What Is Said {.appendix}\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\r\ntitle: P\r\noutputs: [pdf]\r\n---\r\n\r\nBefore any heading we show that it grows.\r\n\r\n# Introduction {#sec-intro}\r\n\r\n<!-- para: phrases#opening | It opens -->\r\nWe show that the gap is wide [@a2020]. More of it.\r\nAnd more.\r\n\r\n<!-- PARA: + | goes on -->\r\n> We show that nothing moved. Not at all.\r\n\r\nNo mark here; see Fig. 2. Next.\r\n\r\n<!-- para: + -->\r\n\r\n## Data\r\n\r\n<!-- para: + -->\r\nNothing above.\r\n<!-- para: phrases#opning | typo\r\n over two lines -->\r\nJoined here.\r\n\r\n<!-- para: phrases#opening + phrases#closing + phrases#nosuch | Mixed -->\r\n- a list\r\n- of two\r\n\r\n<!-- para: phrases#old-name -->\r\n一つめ。二つめ。\r\n続き\r\n\r\n# Results\r\n\r\n<!-- para: phrases#main -->\r\nA.\r\n\r\n<!-- para: phrases#main -->\r\nB is larger than C, and so on.\r\n\r\n<!-- para: phrases#main -->\r\nD is smaller than E, and so on.\r\n\r\n<!-- para: phrases#calm -->\r\nF.\r\n\r\n<!-- para: phrases#calm -->\r\nG.\r\n\r\n<!-- para: phrases#calm -->\r\nH.\r\n\r\n<!-- para: | no kind yet -->\r\nI.\r\n\r\n```\r\n<!-- para: phrases#main -->\r\n<!-- ask: not this -->\r\n```\r\n\r\n$$\r\n# not a heading\r\n$$ {#eq-x}\r\n\r\n$$ a $$\r\n\r\n<!-- ask: Which  year? -->\r\nText <!-- ask: and\r\nthis --> goes <!-- ask: twice --> on.\r\n\r\n![Fig](x.png){#fig-x}\r\n\r\n# Abstract\r\n\r\nOne sentence. Two.\r\n\r\n# What Is Said {.appendix}\r\n\r\n<!-- para: slides#slidesy -->\r\nSaid.\r\n\r\n<!-- para: phrases#offed -->\r\nOff.\r\n\r\n<!-- para: unended\r\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

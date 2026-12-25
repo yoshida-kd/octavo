@@ -1,0 +1,101 @@
+[
+ [
+  [
+   [
+    [
+     "ai"
+    ],
+    0,
+    "  ocr            Transcribe an image (OCR)          image, pdf-pages   -> {dir}/{name}.md\n  proofread      proofread                          image              -> {dir}/{name}-{task}.md\n  revise         Revise against the writing rules   text               -> notes/ai/{name}.revise.md\n  suggest-rules  Suggest writing rules from revisions text               -> notes/ai/{name}.suggest-rules.md\n  summarize      Summarize                          text, pdf          -> {dir}/{name}.summary.md\n  tone           Tone 調子                            pdf, text          -> notes/ai/{name}.{task}.md\n\nadd one: octavo template copy ai/proofread.md, then rename and edit the copy\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "list",
+     "--json"
+    ],
+    0,
+    "{\"tasks\": [{\"name\": \"ocr\", \"title\": \"Transcribe an image (OCR)\", \"inputs\": [\"image\", \"pdf-pages\"], \"output\": \"{dir}/{name}.md\", \"layer\": \"bundled\"}, {\"name\": \"proofread\", \"title\": \"proofread\", \"inputs\": [\"image\"], \"output\": \"{dir}/{name}-{task}.md\", \"layer\": \"project\"}, {\"name\": \"revise\", \"title\": \"Revise against the writing rules\", \"inputs\": [\"text\"], \"output\": \"notes/ai/{name}.revise.md\", \"layer\": \"bundled\"}, {\"name\": \"suggest-rules\", \"title\": \"Suggest writing rules from revisions\", \"inputs\": [\"text\"], \"output\": \"notes/ai/{name}.suggest-rules.md\", \"layer\": \"bundled\"}, {\"name\": \"summarize\", \"title\": \"Summarize\", \"inputs\": [\"text\", \"pdf\"], \"output\": \"{dir}/{name}.summary.md\", \"layer\": \"bundled\"}, {\"name\": \"tone\", \"title\": \"Tone 調子\", \"inputs\": [\"pdf\", \"text\"], \"output\": \"notes/ai/{name}.{task}.md\", \"layer\": \"project\"}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "templates/ai/proofread.md": "---\ninput: image\noutput: \"{dir}/{name}-{task}.md\"\n---\nMine.\n",
+   "templates/ai/sub/x.md": "no",
+   "templates/ai/tone.md": "---\ntitle: Tone 調子\ninput: [pdf, text, odd]\n---\n\nCheck. \n",
+   "templates/ai/x.txt": "no"
+  }
+ ],
+ [],
+ [
+  [
+   [
+    [
+     "ai"
+    ],
+    0,
+    "  ocr            Transcribe an image (OCR)          image, pdf-pages   -> {dir}/{name}.md\n  proofread      proofread                          image              -> {dir}/{name}-{task}.md\n  revise         Revise against the writing rules   text               -> notes/ai/{name}.revise.md\n  suggest-rules  Suggest writing rules from revisions text               -> notes/ai/{name}.suggest-rules.md\n  summarize      Summarize                          text, pdf          -> {dir}/{name}.summary.md\n  tone           Tone 調子                            pdf, text          -> notes/ai/{name}.{task}.md\n\n足すには: octavo template copy ai/proofread.md で写し、名前を変えて直す\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "list",
+     "--json"
+    ],
+    0,
+    "{\"tasks\": [{\"name\": \"ocr\", \"title\": \"Transcribe an image (OCR)\", \"inputs\": [\"image\", \"pdf-pages\"], \"output\": \"{dir}/{name}.md\", \"layer\": \"bundled\"}, {\"name\": \"proofread\", \"title\": \"proofread\", \"inputs\": [\"image\"], \"output\": \"{dir}/{name}-{task}.md\", \"layer\": \"project\"}, {\"name\": \"revise\", \"title\": \"Revise against the writing rules\", \"inputs\": [\"text\"], \"output\": \"notes/ai/{name}.revise.md\", \"layer\": \"bundled\"}, {\"name\": \"suggest-rules\", \"title\": \"Suggest writing rules from revisions\", \"inputs\": [\"text\"], \"output\": \"notes/ai/{name}.suggest-rules.md\", \"layer\": \"bundled\"}, {\"name\": \"summarize\", \"title\": \"Summarize\", \"inputs\": [\"text\", \"pdf\"], \"output\": \"{dir}/{name}.summary.md\", \"layer\": \"bundled\"}, {\"name\": \"tone\", \"title\": \"Tone 調子\", \"inputs\": [\"pdf\", \"text\"], \"output\": \"notes/ai/{name}.{task}.md\", \"layer\": \"project\"}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "templates/ai/proofread.md": "---\ninput: image\noutput: \"{dir}/{name}-{task}.md\"\n---\nMine.\n",
+   "templates/ai/sub/x.md": "no",
+   "templates/ai/tone.md": "---\ntitle: Tone 調子\ninput: [pdf, text, odd]\n---\n\nCheck. \n",
+   "templates/ai/x.txt": "no"
+  }
+ ],
+ [],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "tone",
+     "templates/ai/x.txt"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (tone) …\nwrote notes/ai/x.tone.md\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/ai/x.tone.md": "<!-- octavo ai: tone | templates/ai/x.txt | fake | TIME -->\n\nthe answer 答え\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "templates/ai/proofread.md": "---\ninput: image\noutput: \"{dir}/{name}-{task}.md\"\n---\nMine.\n",
+   "templates/ai/sub/x.md": "no",
+   "templates/ai/tone.md": "---\ntitle: Tone 調子\ninput: [pdf, text, odd]\n---\n\nCheck. \n",
+   "templates/ai/x.txt": "no"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Check.\"}, {\"role\": \"user\", \"content\": \"no\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ]
+]

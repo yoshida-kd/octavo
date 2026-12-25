@@ -47,6 +47,7 @@ class Item:
     detail: str = ''
     lines: list = field(default_factory=list)     # 内訳（数行だけ出す）
     hint: str = ''
+    aside: bool = False         # 誤りではない知らせ（印は注意と同じ。数えず、--strict でも止めない）
 
 
 # ---------------------------------------------------------------- 図・表の実在
@@ -202,8 +203,9 @@ def collect(cfg, anonymous: bool = False) -> list:
             warns.append(t('{n} {n|problem|problems} in the packs (octavo writing --check)', n=len(bad)))
         items.append(Item(
             ok=not warns, fatal=False, label=t('writing rules'),
-            detail='; '.join(warns) if warns else t('{n} {n|pack|packs}: {names}', n=len(wr['packs']),
-                                                    names=', '.join(p['name'] for p in wr['packs']))))
+            detail='; '.join(warns) if warns else t(
+                '{n} {n|pack|packs} can be read: {names}', n=len(wr['packs']),
+                names=', '.join(p['name'] for p in wr['packs']))))
         # ルールの Flag に当たった行は「読み直す所」で、誤りではない（正しい使い方にも当たる）。
         # 件数だけを知らせ、--strict でも止めない。一覧は octavo writing --flags
         if reread:
@@ -212,6 +214,20 @@ def collect(cfg, anonymous: bool = False) -> list:
                 detail='; '.join(t('{doc}: {n} {n|line matches|lines match} a Flag of the writing rules '
                                    '(octavo revise {doc})', doc=name, n=n)
                                  for name, n in reread)))
+        # ルールが読めることと、原稿をルールに照らしたことは別。照らした記録（octavo revise）がなければ言う
+        from . import revise as revmod
+        behind = []
+        for d in cfg.documents.values():
+            st = revmod.status(cfg, d) if d.exists() else None
+            if st and st['at'] is None:
+                behind.append(t('{doc}: never (octavo revise {doc})', doc=d.name))
+            elif st and st['changed']:
+                behind.append(t('{doc}: {n} of {of} {of|paragraph|paragraphs} written or changed since {at} '
+                                '(octavo revise {doc})', doc=d.name, n=st['changed'], of=st['of'],
+                                at=st['at'].replace('T', ' ')[:16]))
+        if behind:
+            items.append(Item(ok=True, fatal=False, aside=True, label=t('checked against the rules'),
+                              detail='; '.join(behind)))
     # -- 分析 ---------------------------------------------------------------
     # 分析のないプロジェクト（スライドだけ、など）には分析の行を出さない
     rows = anamod.status(cfg) if cfg['analysis'] else []
@@ -492,7 +508,7 @@ def report(items: list, verbose: bool = False) -> tuple:
     width = max((len(i.label) for i in items), default=14)
     out = []
     for i in items:
-        mark = OK if i.ok else (NG if i.fatal else WARN)
+        mark = (WARN if i.aside else OK) if i.ok else (NG if i.fatal else WARN)
         out.append(f'[{mark}] {i.label.ljust(width)}  {i.detail}')
         show = i.lines if (verbose or i.fatal) else i.lines[:3]
         for line in show:

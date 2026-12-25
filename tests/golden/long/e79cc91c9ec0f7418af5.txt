@@ -1,0 +1,44 @@
+Wrote a project skeleton in <root>/p:
+  made  README.md
+  made  .gitignore
+  made  literature/literature.bib
+  made  octavo.toml
+  made  AGENTS.md
+  made  CLAUDE.md
+  made  data/raw/README.md
+  made  requirements.txt
+  made  analysis/octavo_helper.py
+  appended  requirements.txt (for Python analyses)
+  made  analysis/analysis.qmd
+  appended  AGENTS.md (analysis section)
+  appended  AGENTS.md (analysis-python section)
+  made  docs/paper/paper.md
+  appended  AGENTS.md (paper section)
+  made  docs/paper/main.typ
+  made  docs/slides/slides.md
+  appended  AGENTS.md (slides section)
+  made  docs/lecture/lecture.md
+  made  docs/poster/poster.md
+  appended  AGENTS.md (poster section)
+
+Next:
+  cd <root>/p
+  octavo doctor                       # see whether the tools are there
+  octavo env                          # the analysis environment (.venv and renv)
+  (put the raw data in data/raw/ and say where it came from in data/raw/README.md)
+  octavo build paper --compile        # typeset it through to PDF
+  octavo build slides --compile       # typeset it through to PDF
+  octavo build lecture --compile      # typeset it through to PDF
+  octavo new paper|slides|lecture <name># add a manuscript (as many as you like)
+  octavo new analysis <name>          # add an analysis (.qmd)
+
+  The working rules are in AGENTS.md; the manual is Octavo's guide.
+
+
+== Python (.venv)
+  $ uv venv .venv
+uv at work
+  $ uv pip install -r requirements.txt
+uv at work
+
+The analysis environment is ready. Commit requirements.txt.

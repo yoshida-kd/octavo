@@ -1,0 +1,25 @@
+[
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  [analysis] ran analysis/a.qmd (T s)\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_INPUT_PREP=<root>/other\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nQUARTO_PYTHON=<root>/.venv/bin/python\n",
+  {
+   ".venv/bin/python": "#!/bin/sh\nexit 1\n",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python one\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"1a24605e48d5667e77bced3524dc56febe668e2f1d2ff0392b72ba2cbbb66dbb\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[inputs]\nprep = \"other\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/x.csv": "1\n"
+  }
+ ]
+]

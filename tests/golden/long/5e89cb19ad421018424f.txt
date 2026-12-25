@@ -1,0 +1,59 @@
+---
+title: t
+---
+
+```{r}
+#| label: a
+source("octavo.R")
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+```
+
+```{python}
+# Writes a p-value the usual way: "< .001", ".042".
+def format_p(p, digits=3):
+    p = float(p)
+    if p != p:
+        return "NA"
+    cut = 10.0 ** -digits
+    if p < cut:
+        return "< " + f"{cut:.{digits}f}".lstrip("0")
+    return f"{p:.{digits}f}".lstrip("0")
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+p2 = format_p(0.5)
+setup_fonts()
+ov_figure(fig, "sized", width=3, height=2, dpi=90)
+x = f"{ov_pval(1)}"
+ov_figure(fig, "half", width=3)
+```
+
+Text.
+
+```{r}
+#| echo: false
+if (Sys.info()[["sysname"]] == "Darwin") quartz(file = file.path("..", "assets", "figures", "lam.pdf"), type = "pdf", width = 6, height = 2) else if (capabilities("cairo")) cairo_pdf(file.path("..", "assets", "figures", "lam.pdf"), width = 6, height = 2) else pdf(file.path("..", "assets", "figures", "lam.pdf"), width = 6, height = 2)
+(\() plot(1))()
+invisible(dev.off())
+png(file.path("..", "assets", "figures", "lam.png"), width = 6, height = 2, units = "in", res = 300)
+(\() plot(1))()
+invisible(dev.off())
+```
+
+Value `r ov_pval(p)` here.
+
+```{r}
+cat("y:", format(1), "\n")
+y <- 2  # see ov_table and octavo
+ov_value("only")
+```

@@ -1,0 +1,200 @@
+<!-- octavo revise: paper — pass 1 of 4: sentences and paragraphs -->
+<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->
+
+# Rules to check
+
+## Very
+<!-- rule: local/r#very -->
+
+## First
+<!-- rule: local/r#first -->
+
+## Last
+<!-- rule: local/r#last -->
+
+## Words
+<!-- rule: local/r#words -->
+
+## Look
+<!-- rule: local/r#look -->
+
+## Rule 0
+<!-- rule: local/r#r0 -->
+Rule: number 0
+
+## Rule 1
+<!-- rule: local/r#r1 -->
+Rule: number 1
+
+## Rule 2
+<!-- rule: local/r#r2 -->
+Rule: number 2
+
+# Text
+
+## The title and the abstract  (docs/paper/paper.md:2)
+
+    2| title: P
+
+##   (docs/paper/paper.md:1)
+
+    6| This is short. However, however. The turnout was low; the voter turnout of the MP.
+
+## 結果  (docs/paper/paper.md:36)
+
+   38| そう言える。また言える。まだ言う。これも言える。
+
+# Places Octavo found (read each; most may be fine)
+
+- docs/paper/appendix.md:3  [local/r#last] Last: A very late GDP.
+- docs/paper/appendix.md:3  [local/r#very] Very: A very late GDP.
+- docs/paper/appendix.md:5  [local/r#last] Last: Nothing.
+- docs/paper/paper.md:6  [local/r#first] First: This is short.
+- docs/paper/paper.md:6  [local/r#last] Last: The turnout was low; the voter turnout of the MP.
+- docs/paper/paper.md:6  [local/r#words] Words — 2 matches of \bthe\b in one sentence; the rule allows 1: The turnout was low; the voter turnout of the MP.
+- docs/paper/paper.md:6  [local/r#words] Words — 2 matches of (?i)however in one section; the rule allows 1: This is short.
+- docs/paper/paper.md:6  [octavo/term-variant] a variant of a term in terms.csv — terms.csv writes legislator: The turnout was low; the voter turnout of the MP.
+- docs/paper/paper.md:6  [outline/no-kind] no kind: This is short.
+- docs/paper/paper.md:11  [local/r#words] Words — 2 matches of \bthe\b in one sentence; the rule allows 1: We find that B. However, the lawmaker said the RDD holds.
+- docs/paper/paper.md:11  [octavo/abbreviation] an abbreviation used before it is defined — RDD is defined later, at docs/paper/paper.md:18: We find that B. However, the lawmaker said the RDD holds.
+- docs/paper/paper.md:11  [octavo/term-variant] a variant of a term in terms.csv — terms.csv writes legislator: We find that B. However, the lawmaker said the RDD holds.
+- docs/paper/paper.md:11  [outline/repeated-frame] the same phrase-bank line twice — also at line 11: We find that 〈X〉
+- docs/paper/paper.md:11  [lint/percent] percentage: We find that A, 12.5% of it. We find that B. However, the
+- docs/paper/paper.md:11  [lint/wrapped] a line broken in the middle of a sentence: We find that A, 12.5% of it. We find that B. However, the
+- docs/paper/paper.md:13  [local/r#last] Last: The data is here.
+- docs/paper/paper.md:13  [local/r#look] Look: The data is here.
+- docs/paper/paper.md:15  [outline/no-text] no text yet
+- docs/paper/paper.md:15  [outline/unknown-kind] unknown kind
+- docs/paper/paper.md:16  [ask] a question for the author: which?
+- docs/paper/paper.md:18  [local/r#last] Last: The end
+- docs/paper/paper.md:18  [octavo/repeated-opening] the same opening again and again — 3 sentences in a row open with the: The end
+- docs/paper/paper.md:18  [outline/no-kind] no kind: The regression discontinuity design (RDD) is used.
+- docs/paper/paper.md:20  [local/r#first] First: This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on o…
+- docs/paper/paper.md:20  [local/r#last] Last: …n and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.
+- docs/paper/paper.md:20  [octavo/long-sentence] a long sentence — 66 words (revise_sentence_words: 40): This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on o…
+- docs/paper/paper.md:20  [outline/no-kind] no kind: This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.
+- docs/paper/paper.md:22  [local/r#very] Very: The list item, very long another one
+- docs/paper/paper.md:26  [local/r#last] Last: End.
+- docs/paper/paper.md:38  [local/r#last] Last: これも言える。
+- docs/paper/paper.md:38  [outline/no-kind] no kind: そう言える。
+- docs/paper/paper.md:40  [local/r#last] Last: また、一つ、二つ、三つ。
+- docs/paper/paper.md:40  [local/r#words] Words — 3 matches of 、 in one paragraph; the rule allows 2: また、一つ、二つ、三つ。
+- docs/paper/paper.md:40  [outline/no-kind] no kind: また、一つ、二つ、三つ。
+- docs/paper/paper.md:42  [local/r#last] Last: 席が増えた。
+- docs/paper/paper.md:42  [octavo/term-variant] a variant of a term in terms.csv — terms.csv writes 議席: 席が増えた。
+- docs/paper/paper.md:42  [outline/no-kind] no kind: また、次。
+- docs/paper/paper.md:44  [octavo/repeated-opening] the same opening again and again — 3 paragraphs in a row open with また、: また、最後。
+- docs/paper/paper.md:44  [outline/no-kind] no kind: また、最後。
+- docs/paper/paper.md:45  [local/r#last] Last: 長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。
+- docs/paper/paper.md:45  [octavo/long-sentence] a long sentence — 102 characters (revise_sentence_chars: 100): 長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。
+- docs/paper/paper.md:47  [local/r#very] Very: and [very]
+- docs/paper/paper.md:47  [outline/no-kind] no kind: $x = very$ and [very](very) {.very}
+
+<!-- octavo revise: paper — pass 2 of 4: sentences and paragraphs -->
+<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->
+
+# Rules to check
+
+## Rule 3
+<!-- rule: local/r#r3 -->
+Rule: number 3
+
+## Rule 4
+<!-- rule: local/r#r4 -->
+Rule: number 4
+
+## Rule 5
+<!-- rule: local/r#r5 -->
+Rule: number 5
+
+## Rule 6
+<!-- rule: local/r#r6 -->
+Rule: number 6
+
+## Rule 7
+<!-- rule: local/r#r7 -->
+Rule: number 7
+
+## Rule 8
+<!-- rule: local/r#r8 -->
+Rule: number 8
+
+## Broken
+<!-- rule: local/r#broken -->
+
+# Text
+
+## The title and the abstract  (docs/paper/paper.md:2)
+
+    2| title: P
+
+##   (docs/paper/paper.md:1)
+
+    6| This is short. However, however. The turnout was low; the voter turnout of the MP.
+
+## 結果  (docs/paper/paper.md:36)
+
+   38| そう言える。また言える。まだ言う。これも言える。
+
+<!-- octavo revise: paper — pass 3 of 4: sections -->
+<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->
+
+# Rules to check
+
+## Section wide
+<!-- rule: local/r#section-wide -->
+
+# Text
+
+## The title and the abstract  (docs/paper/paper.md:2)
+
+    2| title: P
+
+##   (docs/paper/paper.md:1)
+
+    6| This is short. However, however. The turnout was low; the voter turnout of the MP.
+
+## 結果  (docs/paper/paper.md:36)
+
+   38| そう言える。また言える。まだ言う。これも言える。
+
+   40| また、一つ、二つ、三つ。
+
+   42| また、次。席が増えた。
+
+   44| また、最後。GDP（国内総生産）と`very`。
+   45| 長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。
+
+   47| $x = very$ and [very](very) {.very}
+
+<!-- octavo revise: paper — pass 4 of 4: the whole manuscript -->
+<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->
+
+# Rules to check
+
+## All of it
+<!-- rule: local/r#all-of-it -->
+
+# Text
+
+## The title and the abstract  (docs/paper/paper.md:2)
+
+    2| title: P
+
+## (docs/paper/paper.md)
+- 6: This is short.
+## Introduction  (docs/paper/paper.md:8)
+- 11: [p#kind] We say it — We find that A, 12.5% of it.
+- 18: The regression discontinuity design (RDD) is used.
+- 20: This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.
+- 22: The list item, very long - another one
+- 25: The quoted words.
+## 結果  (docs/paper/paper.md:36)
+- 38: そう言える。
+- 40: また、一つ、二つ、三つ。
+- 42: また、次。
+- 44: また、最後。
+- 47: $x = very$ and [very](very) {.very}
+## More  (docs/paper/appendix.md:1)
+- 3: A very late GDP.
+- 5: Nothing.

@@ -1,0 +1,378 @@
+[
+ [
+  [
+   [
+    [
+     "checkbib"
+    ],
+    0,
+    "literature.bib: 2 entries\n  docs/paper/paper.md: 2 citations\ntotal (without duplicates): 2\n\n[bib flaws] 2 — fix them in Zotero and export again\n   doe2001                      no year (shows as [n.d.])  \n   doe2001                      no publisher  \n\n[accepted] 3 — listed in bib_accepted as not worth fixing\n   roe2000                      no year (shows as [n.d.])  … known\n   roe2000                      no page range or DOI  … known\n   roe2000                      no journal title  … known\n\n2 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "checkbib",
+     "--json"
+    ],
+    0,
+    "{\"bib_file\": \"<top>/project/literature/literature.bib\", \"entry_count\": 2, \"entries\": {\"roe2000\": {\"key\": \"roe2000\", \"type\": \"article\", \"authors\": \"Roe\", \"year\": \"n.d.\", \"title\": \"A\"}, \"doe2001\": {\"key\": \"doe2001\", \"type\": \"book\", \"authors\": \"Doe\", \"year\": \"n.d.\", \"title\": \"B\"}}, \"cited\": [\"doe2001\", \"roe2000\"], \"cited_by_doc\": {\"docs/paper/paper.md\": [\"doe2001\", \"roe2000\"]}, \"missing\": [], \"priorwork\": [], \"unchecked\": [], \"suggestions\": {}, \"duplicates\": [], \"problems\": [{\"key\": \"doe2001\", \"issue\": \"no year (shows as [n.d.])\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"doe2001\", \"issue\": \"no publisher\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}], \"accepted\": [{\"key\": \"roe2000\", \"issue\": \"no year (shows as [n.d.])\", \"detail\": \"\", \"accepted\": true, \"reason\": \"known\"}, {\"key\": \"roe2000\", \"issue\": \"no page range or DOI\", \"detail\": \"\", \"accepted\": true, \"reason\": \"known\"}, {\"key\": \"roe2000\", \"issue\": \"no journal title\", \"detail\": \"\", \"accepted\": true, \"reason\": \"known\"}], \"unused\": []}\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "97d7b090e4e737b35892.txt"
+    },
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: P\n---\n\n# A\n\n[@roe2000; @doe2001]\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{roe2000,\n author = {Roe, A.},\n title = {A}\n}\n\n@book{doe2001,\n author = {Doe, B.},\n title = {B}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n[bib_accepted]\nroe2000 = \"known\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "checkbib"
+    ],
+    0,
+    "literature.bib: 2 entries\n  docs/paper/paper.md: 2 citations\ntotal (without duplicates): 2\n\n[bib flaws] 3 — fix them in Zotero and export again\n   doe2001                      no year (shows as [n.d.])  \n   doe2001                      no publisher  \n   roe2000                      no year (shows as [n.d.])  \n\n[accepted] 2 — listed in bib_accepted as not worth fixing\n   roe2000                      no page range or DOI  … \n   roe2000                      no journal title  … known\n\n3 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "checkbib",
+     "--json"
+    ],
+    0,
+    "{\"bib_file\": \"<top>/project/literature/literature.bib\", \"entry_count\": 2, \"entries\": {\"roe2000\": {\"key\": \"roe2000\", \"type\": \"article\", \"authors\": \"Roe\", \"year\": \"n.d.\", \"title\": \"A\"}, \"doe2001\": {\"key\": \"doe2001\", \"type\": \"book\", \"authors\": \"Doe\", \"year\": \"n.d.\", \"title\": \"B\"}}, \"cited\": [\"doe2001\", \"roe2000\"], \"cited_by_doc\": {\"docs/paper/paper.md\": [\"doe2001\", \"roe2000\"]}, \"missing\": [], \"priorwork\": [], \"unchecked\": [], \"suggestions\": {}, \"duplicates\": [], \"problems\": [{\"key\": \"doe2001\", \"issue\": \"no year (shows as [n.d.])\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"doe2001\", \"issue\": \"no publisher\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"no year (shows as [n.d.])\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}], \"accepted\": [{\"key\": \"roe2000\", \"issue\": \"no page range or DOI\", \"detail\": \"\", \"accepted\": true, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"no journal title\", \"detail\": \"\", \"accepted\": true, \"reason\": \"known\"}], \"unused\": []}\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "c250003de9c0a547af17.txt"
+    },
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: P\n---\n\n# A\n\n[@roe2000; @doe2001]\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{roe2000,\n author = {Roe, A.},\n title = {A}\n}\n\n@book{doe2001,\n author = {Doe, B.},\n title = {B}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n[bib_accepted]\nroe2000 = { \"no journal title\" = \"known\", \"ページも DOI もない\" = \"none\" }\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "checkbib"
+    ],
+    0,
+    "literature.bib: 2 entries\n  docs/paper/paper.md: 2 citations\ntotal (without duplicates): 2\n\n[bib flaws] 3 — fix them in Zotero and export again\n   roe2000                      no year (shows as [n.d.])  \n   roe2000                      no page range or DOI  \n   roe2000                      no journal title  \n\n[accepted] 2 — listed in bib_accepted as not worth fixing\n   doe2001                      no year (shows as [n.d.])  … \n   doe2001                      no publisher  … \n\n3 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "checkbib",
+     "--json"
+    ],
+    0,
+    "{\"bib_file\": \"<top>/project/literature/literature.bib\", \"entry_count\": 2, \"entries\": {\"roe2000\": {\"key\": \"roe2000\", \"type\": \"article\", \"authors\": \"Roe\", \"year\": \"n.d.\", \"title\": \"A\"}, \"doe2001\": {\"key\": \"doe2001\", \"type\": \"book\", \"authors\": \"Doe\", \"year\": \"n.d.\", \"title\": \"B\"}}, \"cited\": [\"doe2001\", \"roe2000\"], \"cited_by_doc\": {\"docs/paper/paper.md\": [\"doe2001\", \"roe2000\"]}, \"missing\": [], \"priorwork\": [], \"unchecked\": [], \"suggestions\": {}, \"duplicates\": [], \"problems\": [{\"key\": \"roe2000\", \"issue\": \"no year (shows as [n.d.])\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"no page range or DOI\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"no journal title\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}], \"accepted\": [{\"key\": \"doe2001\", \"issue\": \"no year (shows as [n.d.])\", \"detail\": \"\", \"accepted\": true, \"reason\": \"\"}, {\"key\": \"doe2001\", \"issue\": \"no publisher\", \"detail\": \"\", \"accepted\": true, \"reason\": \"\"}], \"unused\": []}\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "61a79fc0019362f99c4a.txt"
+    },
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: P\n---\n\n# A\n\n[@roe2000; @doe2001]\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{roe2000,\n author = {Roe, A.},\n title = {A}\n}\n\n@book{doe2001,\n author = {Doe, B.},\n title = {B}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n[bib_accepted]\nroe2000 = { \"no such finding\" = \"x\" }\ndoe2001 = \"\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "checkbib"
+    ],
+    0,
+    "literature.bib: 2 entries\n  docs/paper/paper.md: 2 citations\ntotal (without duplicates): 2\n\n[bib flaws] 5 — fix them in Zotero and export again\n   doe2001                      no year (shows as [n.d.])  \n   doe2001                      no publisher  \n   roe2000                      no year (shows as [n.d.])  \n   roe2000                      no page range or DOI  \n   roe2000                      no journal title  \n\n5 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "checkbib",
+     "--json"
+    ],
+    0,
+    "{\"bib_file\": \"<top>/project/literature/literature.bib\", \"entry_count\": 2, \"entries\": {\"roe2000\": {\"key\": \"roe2000\", \"type\": \"article\", \"authors\": \"Roe\", \"year\": \"n.d.\", \"title\": \"A\"}, \"doe2001\": {\"key\": \"doe2001\", \"type\": \"book\", \"authors\": \"Doe\", \"year\": \"n.d.\", \"title\": \"B\"}}, \"cited\": [\"doe2001\", \"roe2000\"], \"cited_by_doc\": {\"docs/paper/paper.md\": [\"doe2001\", \"roe2000\"]}, \"missing\": [], \"priorwork\": [], \"unchecked\": [], \"suggestions\": {}, \"duplicates\": [], \"problems\": [{\"key\": \"doe2001\", \"issue\": \"no year (shows as [n.d.])\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"doe2001\", \"issue\": \"no publisher\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"no year (shows as [n.d.])\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"no page range or DOI\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"no journal title\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}], \"accepted\": [], \"unused\": []}\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "25c24fa2e60d784e272e.txt"
+    },
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: P\n---\n\n# A\n\n[@roe2000; @doe2001]\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{roe2000,\n author = {Roe, A.},\n title = {A}\n}\n\n@book{doe2001,\n author = {Doe, B.},\n title = {B}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n[bib_accepted]\n\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "checkbib"
+    ],
+    0,
+    "literature.bib: 2 件\n  docs/paper/paper.md: 引用 2 件\n合計（重複を除く）: 2 件\n\n[書誌の不備] 2 件 — Zotero 側で直してエクスポートし直す\n   doe2001                      年がない（[n.d.] と出る）  \n   doe2001                      出版社がない  \n\n[許容済み] 3 件 — bib_accepted で直さないと決めたもの\n   roe2000                      年がない（[n.d.] と出る）  … known\n   roe2000                      ページも DOI もない  … known\n   roe2000                      掲載誌名がない  … known\n\n要対応 2 件\n",
+    ""
+   ],
+   [
+    [
+     "checkbib",
+     "--json"
+    ],
+    0,
+    "{\"bib_file\": \"<top>/project/literature/literature.bib\", \"entry_count\": 2, \"entries\": {\"roe2000\": {\"key\": \"roe2000\", \"type\": \"article\", \"authors\": \"Roe\", \"year\": \"n.d.\", \"title\": \"A\"}, \"doe2001\": {\"key\": \"doe2001\", \"type\": \"book\", \"authors\": \"Doe\", \"year\": \"n.d.\", \"title\": \"B\"}}, \"cited\": [\"doe2001\", \"roe2000\"], \"cited_by_doc\": {\"docs/paper/paper.md\": [\"doe2001\", \"roe2000\"]}, \"missing\": [], \"priorwork\": [], \"unchecked\": [], \"suggestions\": {}, \"duplicates\": [], \"problems\": [{\"key\": \"doe2001\", \"issue\": \"年がない（[n.d.] と出る）\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"doe2001\", \"issue\": \"出版社がない\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}], \"accepted\": [{\"key\": \"roe2000\", \"issue\": \"年がない（[n.d.] と出る）\", \"detail\": \"\", \"accepted\": true, \"reason\": \"known\"}, {\"key\": \"roe2000\", \"issue\": \"ページも DOI もない\", \"detail\": \"\", \"accepted\": true, \"reason\": \"known\"}, {\"key\": \"roe2000\", \"issue\": \"掲載誌名がない\", \"detail\": \"\", \"accepted\": true, \"reason\": \"known\"}], \"unused\": []}\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "90de620cb085934f32a1.txt"
+    },
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: P\n---\n\n# A\n\n[@roe2000; @doe2001]\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{roe2000,\n author = {Roe, A.},\n title = {A}\n}\n\n@book{doe2001,\n author = {Doe, B.},\n title = {B}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n[bib_accepted]\nroe2000 = \"known\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "checkbib"
+    ],
+    0,
+    "literature.bib: 2 件\n  docs/paper/paper.md: 引用 2 件\n合計（重複を除く）: 2 件\n\n[書誌の不備] 3 件 — Zotero 側で直してエクスポートし直す\n   doe2001                      年がない（[n.d.] と出る）  \n   doe2001                      出版社がない  \n   roe2000                      年がない（[n.d.] と出る）  \n\n[許容済み] 2 件 — bib_accepted で直さないと決めたもの\n   roe2000                      ページも DOI もない  … \n   roe2000                      掲載誌名がない  … known\n\n要対応 3 件\n",
+    ""
+   ],
+   [
+    [
+     "checkbib",
+     "--json"
+    ],
+    0,
+    "{\"bib_file\": \"<top>/project/literature/literature.bib\", \"entry_count\": 2, \"entries\": {\"roe2000\": {\"key\": \"roe2000\", \"type\": \"article\", \"authors\": \"Roe\", \"year\": \"n.d.\", \"title\": \"A\"}, \"doe2001\": {\"key\": \"doe2001\", \"type\": \"book\", \"authors\": \"Doe\", \"year\": \"n.d.\", \"title\": \"B\"}}, \"cited\": [\"doe2001\", \"roe2000\"], \"cited_by_doc\": {\"docs/paper/paper.md\": [\"doe2001\", \"roe2000\"]}, \"missing\": [], \"priorwork\": [], \"unchecked\": [], \"suggestions\": {}, \"duplicates\": [], \"problems\": [{\"key\": \"doe2001\", \"issue\": \"年がない（[n.d.] と出る）\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"doe2001\", \"issue\": \"出版社がない\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"年がない（[n.d.] と出る）\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}], \"accepted\": [{\"key\": \"roe2000\", \"issue\": \"ページも DOI もない\", \"detail\": \"\", \"accepted\": true, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"掲載誌名がない\", \"detail\": \"\", \"accepted\": true, \"reason\": \"known\"}], \"unused\": []}\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "01f70cfb85b836bbf68d.txt"
+    },
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: P\n---\n\n# A\n\n[@roe2000; @doe2001]\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{roe2000,\n author = {Roe, A.},\n title = {A}\n}\n\n@book{doe2001,\n author = {Doe, B.},\n title = {B}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n[bib_accepted]\nroe2000 = { \"no journal title\" = \"known\", \"ページも DOI もない\" = \"none\" }\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "checkbib"
+    ],
+    0,
+    "literature.bib: 2 件\n  docs/paper/paper.md: 引用 2 件\n合計（重複を除く）: 2 件\n\n[書誌の不備] 3 件 — Zotero 側で直してエクスポートし直す\n   roe2000                      年がない（[n.d.] と出る）  \n   roe2000                      ページも DOI もない  \n   roe2000                      掲載誌名がない  \n\n[許容済み] 2 件 — bib_accepted で直さないと決めたもの\n   doe2001                      年がない（[n.d.] と出る）  … \n   doe2001                      出版社がない  … \n\n要対応 3 件\n",
+    ""
+   ],
+   [
+    [
+     "checkbib",
+     "--json"
+    ],
+    0,
+    "{\"bib_file\": \"<top>/project/literature/literature.bib\", \"entry_count\": 2, \"entries\": {\"roe2000\": {\"key\": \"roe2000\", \"type\": \"article\", \"authors\": \"Roe\", \"year\": \"n.d.\", \"title\": \"A\"}, \"doe2001\": {\"key\": \"doe2001\", \"type\": \"book\", \"authors\": \"Doe\", \"year\": \"n.d.\", \"title\": \"B\"}}, \"cited\": [\"doe2001\", \"roe2000\"], \"cited_by_doc\": {\"docs/paper/paper.md\": [\"doe2001\", \"roe2000\"]}, \"missing\": [], \"priorwork\": [], \"unchecked\": [], \"suggestions\": {}, \"duplicates\": [], \"problems\": [{\"key\": \"roe2000\", \"issue\": \"年がない（[n.d.] と出る）\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"ページも DOI もない\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"掲載誌名がない\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}], \"accepted\": [{\"key\": \"doe2001\", \"issue\": \"年がない（[n.d.] と出る）\", \"detail\": \"\", \"accepted\": true, \"reason\": \"\"}, {\"key\": \"doe2001\", \"issue\": \"出版社がない\", \"detail\": \"\", \"accepted\": true, \"reason\": \"\"}], \"unused\": []}\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "d043df405ed138fe1f05.txt"
+    },
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: P\n---\n\n# A\n\n[@roe2000; @doe2001]\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{roe2000,\n author = {Roe, A.},\n title = {A}\n}\n\n@book{doe2001,\n author = {Doe, B.},\n title = {B}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n[bib_accepted]\nroe2000 = { \"no such finding\" = \"x\" }\ndoe2001 = \"\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "checkbib"
+    ],
+    0,
+    "literature.bib: 2 件\n  docs/paper/paper.md: 引用 2 件\n合計（重複を除く）: 2 件\n\n[書誌の不備] 5 件 — Zotero 側で直してエクスポートし直す\n   doe2001                      年がない（[n.d.] と出る）  \n   doe2001                      出版社がない  \n   roe2000                      年がない（[n.d.] と出る）  \n   roe2000                      ページも DOI もない  \n   roe2000                      掲載誌名がない  \n\n要対応 5 件\n",
+    ""
+   ],
+   [
+    [
+     "checkbib",
+     "--json"
+    ],
+    0,
+    "{\"bib_file\": \"<top>/project/literature/literature.bib\", \"entry_count\": 2, \"entries\": {\"roe2000\": {\"key\": \"roe2000\", \"type\": \"article\", \"authors\": \"Roe\", \"year\": \"n.d.\", \"title\": \"A\"}, \"doe2001\": {\"key\": \"doe2001\", \"type\": \"book\", \"authors\": \"Doe\", \"year\": \"n.d.\", \"title\": \"B\"}}, \"cited\": [\"doe2001\", \"roe2000\"], \"cited_by_doc\": {\"docs/paper/paper.md\": [\"doe2001\", \"roe2000\"]}, \"missing\": [], \"priorwork\": [], \"unchecked\": [], \"suggestions\": {}, \"duplicates\": [], \"problems\": [{\"key\": \"doe2001\", \"issue\": \"年がない（[n.d.] と出る）\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"doe2001\", \"issue\": \"出版社がない\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"年がない（[n.d.] と出る）\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"ページも DOI もない\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}, {\"key\": \"roe2000\", \"issue\": \"掲載誌名がない\", \"detail\": \"\", \"accepted\": false, \"reason\": \"\"}], \"accepted\": [], \"unused\": []}\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "5a17e44d52bb0b37c635.txt"
+    },
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: P\n---\n\n# A\n\n[@roe2000; @doe2001]\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{roe2000,\n author = {Roe, A.},\n title = {A}\n}\n\n@book{doe2001,\n author = {Doe, B.},\n title = {B}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n[bib_accepted]\n\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

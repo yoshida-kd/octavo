@@ -1,0 +1,326 @@
+[
+ [
+  [
+   [
+    [
+     "config",
+     "show"
+    ],
+    0,
+    {
+     "long": "a5799df8343cab604bf1.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    0,
+    {
+     "long": "9d59903fd6018eefff80.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    0,
+    "\n== paper -> Typst ============================================\n  [bib] literature.bib + <the usual style>\n  [CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)\n  [wrote] <root>/build/pdf/paper.typ\n  next: cd <root>/build/pdf && typst compile --root ../.. paper.typ\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: a must be a dictionary\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: a is its own base\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: the base of a (x) is not a form\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: a lacks head, article_title, book_title, container, editor, volume, issue, issue_alone, pages, pages_sep, chapter_pages (give a base, or write them)\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: standard has an unknown part end (the parts: head, article_title, book_title, container, editor, volume, issue, issue_alone, pages, pages_sep, chapter_pages, stop)\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: standard.stop must be a string\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: standard.pages cannot use {page} (it can use: {pages})\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: standard.stop cannot use {x} (it can use: -)\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    0,
+    {
+     "long": "1ed0df22409daf00e2bb.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "japanese_citation_form must be 'house' (got 'standard')\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    0,
+    {
+     "long": "74b6c7c947ea9c80ac00.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    0,
+    "\n== paper -> Typst ============================================\n  [bib] literature.bib + <the usual style>\n  [CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)\n  [wrote] <root>/build/pdf/paper.typ\n  next: cd <root>/build/pdf && typst compile --root ../.. paper.typ\n\nmade 1 file\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "csl/<the usual style>": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!-- A small author-date style of the tests' own, so that no style has to be fetched. -->\n<style xmlns=\"http://purl.org/net/xbiblio/csl\" class=\"in-text\" version=\"1.0\" default-locale=\"en-US\">\n  <info><title>Plain</title><id>plain</id><updated><today>T00:00:00+00:00</updated></info>\n  <macro name=\"who\"><names variable=\"author\"><name form=\"short\" and=\"text\"/><substitute><names variable=\"editor\"/><text variable=\"title\"/></substitute></names></macro>\n  <macro name=\"year\"><date variable=\"issued\"><date-part name=\"year\"/></date></macro>\n  <citation et-al-min=\"4\" et-al-use-first=\"1\"><sort><key macro=\"who\"/></sort>\n    <layout prefix=\"(\" suffix=\")\" delimiter=\"; \"><group delimiter=\" \"><text macro=\"who\"/><text macro=\"year\"/></group><text variable=\"locator\" prefix=\", \"/></layout>\n  </citation>\n  <bibliography hanging-indent=\"true\"><sort><key macro=\"who\"/><key macro=\"year\"/></sort>\n    <layout suffix=\".\"><group delimiter=\". \"><names variable=\"author\"><name name-as-sort-order=\"first\" and=\"text\"/></names><text macro=\"year\"/><text variable=\"title\"/><text variable=\"container-title\" font-style=\"italic\"/></group></layout>\n  </bibliography>\n</style>\n",
+   "docs/paper/paper.md": "# A\n\n[@sato2010]\n",
+   "literature.bib": "@book{sato2010, author={佐藤, 花子}, title={本}, publisher={社}, year={2010}, langid={japanese}}\n",
+   "octavo.toml": "lang = \"en\"\ncsl_locale = \"ja-JP\"\njapanese_citation_form = \"house\"\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "templates/citations/japanese-forms.json": "{\"house\": {\"head\": \"{author}\\uff08{year}\\uff09\", \"article_title\": \"\\u300c{title}\\u300d\", \"book_title\": \"\\u300e{title}\\u300f\", \"container\": \"\\u300e{container}\\u300f\", \"editor\": \"{editor}\\u7de8\", \"volume\": \"{volume}\", \"issue\": \"\\uff08{issue}\\uff09\", \"issue_alone\": \"{issue}\", \"pages\": \"{pages}\", \"pages_sep\": \": \", \"chapter_pages\": \", {pages}\", \"stop\": \".\"}}"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "show"
+    ],
+    0,
+    {
+     "long": "de414c45734b69563a7d.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    0,
+    {
+     "long": "d484911b58af25ad019c.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    0,
+    "\n== paper -> Typst ============================================\n  [書誌] literature.bib + <the usual style>\n  [日本語] 本文 2 行 / 表 0 ファイル — main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）\n  [書いた] <root>/build/pdf/paper.typ\n  次: cd <root>/build/pdf && typst compile --root ../.. paper.typ\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: a は辞書（{…}）で書く\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: a の base をたどると a に戻る\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: a の base（x）という形はない\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: a に head, article_title, book_title, container, editor, volume, issue, issue_alone, pages, pages_sep, chapter_pages がない（base を書くか、その部品を書く）\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: standard の end という部品はない（部品: head, article_title, book_title, container, editor, volume, issue, issue_alone, pages, pages_sep, chapter_pages, stop）\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: standard.stop は文字列で書く\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: standard.pages には {page} を使えない（使えるもの: {pages}）\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    1,
+    "",
+    "japanese_citation_forms: standard.stop には {x} を使えない（使えるもの: -）\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    0,
+    {
+     "long": "19a5c6d50f2457c5a565.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "japanese_citation_form は 'house'（いま 'standard'）\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    0,
+    {
+     "long": "4132aa6ab384b60a46d7.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    0,
+    "\n== paper -> Typst ============================================\n  [書誌] literature.bib + <the usual style>\n  [日本語] 本文 2 行 / 表 0 ファイル — main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）\n  [書いた] <root>/build/pdf/paper.typ\n  次: cd <root>/build/pdf && typst compile --root ../.. paper.typ\n\n1 ファイル作った\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "csl/<the usual style>": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!-- A small author-date style of the tests' own, so that no style has to be fetched. -->\n<style xmlns=\"http://purl.org/net/xbiblio/csl\" class=\"in-text\" version=\"1.0\" default-locale=\"en-US\">\n  <info><title>Plain</title><id>plain</id><updated><today>T00:00:00+00:00</updated></info>\n  <macro name=\"who\"><names variable=\"author\"><name form=\"short\" and=\"text\"/><substitute><names variable=\"editor\"/><text variable=\"title\"/></substitute></names></macro>\n  <macro name=\"year\"><date variable=\"issued\"><date-part name=\"year\"/></date></macro>\n  <citation et-al-min=\"4\" et-al-use-first=\"1\"><sort><key macro=\"who\"/></sort>\n    <layout prefix=\"(\" suffix=\")\" delimiter=\"; \"><group delimiter=\" \"><text macro=\"who\"/><text macro=\"year\"/></group><text variable=\"locator\" prefix=\", \"/></layout>\n  </citation>\n  <bibliography hanging-indent=\"true\"><sort><key macro=\"who\"/><key macro=\"year\"/></sort>\n    <layout suffix=\".\"><group delimiter=\". \"><names variable=\"author\"><name name-as-sort-order=\"first\" and=\"text\"/></names><text macro=\"year\"/><text variable=\"title\"/><text variable=\"container-title\" font-style=\"italic\"/></group></layout>\n  </bibliography>\n</style>\n",
+   "docs/paper/paper.md": "# A\n\n[@sato2010]\n",
+   "literature.bib": "@book{sato2010, author={佐藤, 花子}, title={本}, publisher={社}, year={2010}, langid={japanese}}\n",
+   "octavo.toml": "lang = \"en\"\ncsl_locale = \"ja-JP\"\njapanese_citation_form = \"house\"\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "templates/citations/japanese-forms.json": "{\"house\": {\"head\": \"{author}\\uff08{year}\\uff09\", \"article_title\": \"\\u300c{title}\\u300d\", \"book_title\": \"\\u300e{title}\\u300f\", \"container\": \"\\u300e{container}\\u300f\", \"editor\": \"{editor}\\u7de8\", \"volume\": \"{volume}\", \"issue\": \"\\uff08{issue}\\uff09\", \"issue_alone\": \"{issue}\", \"pages\": \"{pages}\", \"pages_sep\": \": \", \"chapter_pages\": \", {pages}\", \"stop\": \".\"}}"
+  }
+ ]
+]

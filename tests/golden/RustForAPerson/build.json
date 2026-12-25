@@ -1,0 +1,428 @@
+[
+ [
+  [
+   [
+    [
+     "build",
+     "--offline"
+    ],
+    0,
+    {
+     "long": "705d51c2ca4a9d5dbaf9.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "build",
+     "--offline"
+    ],
+    0,
+    {
+     "long": "0c722e07239402616c93.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "build",
+     "--offline",
+     "--compile"
+    ],
+    0,
+    {
+     "long": "33cf7a9dd90f7a8a90d5.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "build",
+     "paper",
+     "--offline"
+    ],
+    0,
+    "== Analysis ==================================================\n  [analysis][note] analysis/m.qmd is stale but runs only when asked (manual) — octavo analysis run analysis/m.qmd\n  [analysis] the one is up to date (not running it)\n\n== paper -> Typst ============================================\n  [settings] from the manuscript: outputs: pdf\n  [values] substituted 1\n  [crossref] no such label: @sec-x (written as ??)\n  [bib] literature.bib + <the usual style>\n  [wrote] <root>/build/pdf/paper.typ\n  next: cd <root>/build/pdf && typst compile --root ../.. paper.typ\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "talk",
+     "--to",
+     "slides",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "== Analysis ==================================================\n  [analysis][note] analysis/m.qmd is stale but runs only when asked (manual) — octavo analysis run analysis/m.qmd\n  [analysis] the one is up to date (not running it)\n\n== talk -> Typst slides ======================================\n  [settings] from the manuscript: outputs: slides, script, slides-handout\n  [bib] literature.bib + <the usual style> (no bibliography list)\n  [slides] 1 slide (title and section slides not counted)\n  [wrote] <root>/build/slides/talk.typ\n  [typeset] typst compile --root ../.. talk.typ\n  [typeset] made <root>/build/slides/talk.pdf\n  [notes] speaker notes for presenter programs: build/slides/talk.pdfpc\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "paper",
+     "-tpdf",
+     "--comp",
+     "--offline"
+    ],
+    0,
+    "== Analysis ==================================================\n  [analysis][note] analysis/m.qmd is stale but runs only when asked (manual) — octavo analysis run analysis/m.qmd\n  [analysis] the one is up to date (not running it)\n\n== paper -> Typst ============================================\n  [settings] from the manuscript: outputs: pdf\n  [values] substituted 1\n  [crossref] no such label: @sec-x (written as ??)\n  [bib] literature.bib + <the usual style>\n  [wrote] <root>/build/pdf/paper.typ\n  [typeset] typst compile --root ../.. paper.typ\n  [typeset] made <root>/build/pdf/paper.pdf\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "nothing",
+     "--offline"
+    ],
+    1,
+    "",
+    "no document called nothing\n  documents: lec, paper, plain, talk\n"
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--to",
+     "pdf,odd",
+     "--offline"
+    ],
+    1,
+    "",
+    "unknown output format: odd\n  available: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--to",
+     "odd",
+     "--json",
+     "--offline"
+    ],
+    1,
+    "",
+    "unknown output format: odd\n  available: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ],
+   [
+    [
+     "build",
+     "nothing",
+     "--json",
+     "--offline"
+    ],
+    1,
+    "",
+    "no document called nothing\n  documents: lec, paper, plain, talk\n"
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--anonymous",
+     "--no-citations",
+     "--offline"
+    ],
+    0,
+    "== Analysis ==================================================\n  [analysis][note] analysis/m.qmd is stale but runs only when asked (manual) — octavo analysis run analysis/m.qmd\n  [analysis] the one is up to date (not running it)\n\n== plain -> Typst ============================================\n  [settings] from the manuscript: outputs: pdf\n  [anonymous] building with anything identifying hidden (::: {.no-anonymous} blocks and the title-block metadata)\n  [bib] --no-citations: leaving citations unresolved (for a draft)\n  [wrote] <root>/build/pdf/plain.typ\n  next: cd <root>/build/pdf && typst compile --root ../.. plain.typ\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--offline"
+    ],
+    0,
+    "== Analysis ==================================================\n  [analysis][note] analysis/m.qmd is stale but runs only when asked (manual) — octavo analysis run analysis/m.qmd\n  [analysis] ran analysis/a.qmd (T s)\n\n== plain -> Typst ============================================\n  [settings] from the manuscript: outputs: pdf\n  [bib] literature.bib + <the usual style>\n  [wrote] <root>/build/pdf/plain.typ\n  next: cd <root>/build/pdf && typst compile --root ../.. plain.typ\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--force-analysis",
+     "--offline"
+    ],
+    0,
+    "== Analysis ==================================================\n  [analysis][note] analysis/m.qmd is stale but runs only when asked (manual) — octavo analysis run analysis/m.qmd\n  [analysis] ran analysis/a.qmd (T s)\n\n== plain -> Typst ============================================\n  [settings] from the manuscript: outputs: pdf\n  [bib] literature.bib + <the usual style>\n  [wrote] <root>/build/pdf/plain.typ\n  next: cd <root>/build/pdf && typst compile --root ../.. plain.typ\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--no-analysis",
+     "--offline"
+    ],
+    0,
+    "\n== plain -> Typst ============================================\n  [settings] from the manuscript: outputs: pdf\n  [bib] literature.bib + <the usual style>\n  [wrote] <root>/build/pdf/plain.typ\n  next: cd <root>/build/pdf && typst compile --root ../.. plain.typ\n\nmade 1 file\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n\nMore prose.\n",
+   "analysis/m.qmd": "---\noctavo:\n  manual: true\n---\nx\n",
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a | b |\n|---:|---:|\n| 1 | 2 |\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{rr}\n\\toprule\n\\textbf{a} & \\textbf{b} \\\\\n\\midrule\n1 & 2 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (right, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"a\"), strong(\"b\"),\n  table.hline(stroke: 0.5pt),\n  \"1\", \"2\",\n  table.hline(),\n)\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"2f600cee907ccbaa119f48afaa5476001f933e7fd3bbc7bf13d62f6dfb7ef477\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/.values-prev.json": "{\n \"_taken\": T,\n \"values\": {\n  \"a_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"a.json\"\n  },\n  \"a_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"a.json\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "build/pdf/lec.pdf": {
+    "long": "364ef193f51f53e62e9d.txt"
+   },
+   "build/pdf/lec.typ": {
+    "long": "4a7c4d1e9bfd352fb39e.txt"
+   },
+   "build/pdf/paper.pdf": "PDF: Paper\n\n\f1 Intro\nn = 1, ??.\n\n1\n\n\f",
+   "build/pdf/paper.typ": {
+    "long": "bf51862a73f985962d30.txt"
+   },
+   "build/pdf/plain.pdf": "PDF: P\n\n\f1 One\nText.\n\n1\n\n\f",
+   "build/pdf/plain.typ": {
+    "long": "729108a109a241c1c110.txt"
+   },
+   "build/script/talk-notes.pdf": "PDF: T — Speaker script — not the projected deck.\n1\n\nT\n\n2\nA\n\nB\nx\n\n2/2\n\nNotes\n\nsay\n\n1/1\n\n\f",
+   "build/script/talk-notes.typ": {
+    "long": "6858d631b3dff488c77e.txt"
+   },
+   "build/slides-handout/talk-handout.pdf": "PDF: T\n\n\fA\n\nB\nx\n\n2/2\n\n\f",
+   "build/slides-handout/talk-handout.typ": {
+    "long": "bf8a9c35c852f3c279de.txt"
+   },
+   "build/slides/talk.pdf": "PDF: T\n\n\fA\n\nB\nx\n\n2/2\n\n\f",
+   "build/slides/talk.typ": {
+    "long": "78d3daa28ef1351461cb.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/appendix.md": "# Extra {#sec-x}\n\nMore, see @sec-i.\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-i}\n\nn = {{a_n}}, @sec-x.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script, slides-handout]\n---\n\n# A\n\n## B\n\nx\n\n::: notes\nsay\n:::\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--offline"
+    ],
+    0,
+    {
+     "long": "5aeafada22c4c91b0139.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "build",
+     "--offline"
+    ],
+    0,
+    {
+     "long": "77844a1f04c7de158147.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "build",
+     "--offline",
+     "--compile"
+    ],
+    0,
+    {
+     "long": "3656c3d759f942398612.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "build",
+     "paper",
+     "--offline"
+    ],
+    0,
+    "== 分析 ========================================================\n  [分析][注意] analysis/m.qmd は古いが、手動指定なので自動では実行しない — octavo analysis run analysis/m.qmd\n  [分析] 1 本とも最新（実行しない）\n\n== paper -> Typst ============================================\n  [設定] 原稿の冒頭から: outputs: pdf\n  [値] 1 個を差し込んだ\n  [相互参照] 存在しないラベル: @sec-x（?? と書いた）\n  [書誌] literature.bib + <the usual style>\n  [書いた] <root>/build/pdf/paper.typ\n  次: cd <root>/build/pdf && typst compile --root ../.. paper.typ\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "talk",
+     "--to",
+     "slides",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "== 分析 ========================================================\n  [分析][注意] analysis/m.qmd は古いが、手動指定なので自動では実行しない — octavo analysis run analysis/m.qmd\n  [分析] 1 本とも最新（実行しない）\n\n== talk -> Typst スライド ========================================\n  [設定] 原稿の冒頭から: outputs: slides, script, slides-handout\n  [書誌] literature.bib + <the usual style> （一覧は出さない）\n  [スライド] 1 枚（タイトルスライドと節の区切りを除く）\n  [書いた] <root>/build/slides/talk.typ\n  [組版] typst compile --root ../.. talk.typ\n  [組版] できた: <root>/build/slides/talk.pdf\n  [メモ] 発表画面のためのメモ: build/slides/talk.pdfpc\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "paper",
+     "-tpdf",
+     "--comp",
+     "--offline"
+    ],
+    0,
+    "== 分析 ========================================================\n  [分析][注意] analysis/m.qmd は古いが、手動指定なので自動では実行しない — octavo analysis run analysis/m.qmd\n  [分析] 1 本とも最新（実行しない）\n\n== paper -> Typst ============================================\n  [設定] 原稿の冒頭から: outputs: pdf\n  [値] 1 個を差し込んだ\n  [相互参照] 存在しないラベル: @sec-x（?? と書いた）\n  [書誌] literature.bib + <the usual style>\n  [書いた] <root>/build/pdf/paper.typ\n  [組版] typst compile --root ../.. paper.typ\n  [組版] できた: <root>/build/pdf/paper.pdf\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "nothing",
+     "--offline"
+    ],
+    1,
+    "",
+    "nothing という文書はない\n  ある文書: lec, paper, plain, talk\n"
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--to",
+     "pdf,odd",
+     "--offline"
+    ],
+    1,
+    "",
+    "不明な出力形式: odd\n  ある: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--to",
+     "odd",
+     "--json",
+     "--offline"
+    ],
+    1,
+    "",
+    "不明な出力形式: odd\n  ある: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ],
+   [
+    [
+     "build",
+     "nothing",
+     "--json",
+     "--offline"
+    ],
+    1,
+    "",
+    "nothing という文書はない\n  ある文書: lec, paper, plain, talk\n"
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--anonymous",
+     "--no-citations",
+     "--offline"
+    ],
+    0,
+    "== 分析 ========================================================\n  [分析][注意] analysis/m.qmd は古いが、手動指定なので自動では実行しない — octavo analysis run analysis/m.qmd\n  [分析] 1 本とも最新（実行しない）\n\n== plain -> Typst ============================================\n  [設定] 原稿の冒頭から: outputs: pdf\n  [匿名] 著者が分かる箇所を伏せて組む（::: {.no-anonymous} で囲んだ部分と、タイトル部分のメタデータ）\n  [書誌] --no-citations: 引用を解決しない（下書き用）\n  [書いた] <root>/build/pdf/plain.typ\n  次: cd <root>/build/pdf && typst compile --root ../.. plain.typ\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--offline"
+    ],
+    0,
+    "== 分析 ========================================================\n  [分析][注意] analysis/m.qmd は古いが、手動指定なので自動では実行しない — octavo analysis run analysis/m.qmd\n  [分析] 実行した: analysis/a.qmd(T s)\n\n== plain -> Typst ============================================\n  [設定] 原稿の冒頭から: outputs: pdf\n  [書誌] literature.bib + <the usual style>\n  [書いた] <root>/build/pdf/plain.typ\n  次: cd <root>/build/pdf && typst compile --root ../.. plain.typ\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--force-analysis",
+     "--offline"
+    ],
+    0,
+    "== 分析 ========================================================\n  [分析][注意] analysis/m.qmd は古いが、手動指定なので自動では実行しない — octavo analysis run analysis/m.qmd\n  [分析] 実行した: analysis/a.qmd(T s)\n\n== plain -> Typst ============================================\n  [設定] 原稿の冒頭から: outputs: pdf\n  [書誌] literature.bib + <the usual style>\n  [書いた] <root>/build/pdf/plain.typ\n  次: cd <root>/build/pdf && typst compile --root ../.. plain.typ\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "plain",
+     "--no-analysis",
+     "--offline"
+    ],
+    0,
+    "\n== plain -> Typst ============================================\n  [設定] 原稿の冒頭から: outputs: pdf\n  [書誌] literature.bib + <the usual style>\n  [書いた] <root>/build/pdf/plain.typ\n  次: cd <root>/build/pdf && typst compile --root ../.. plain.typ\n\n1 ファイル作った\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n\nMore prose.\n",
+   "analysis/m.qmd": "---\noctavo:\n  manual: true\n---\nx\n",
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a | b |\n|---:|---:|\n| 1 | 2 |\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{rr}\n\\toprule\n\\textbf{a} & \\textbf{b} \\\\\n\\midrule\n1 & 2 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (right, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"a\"), strong(\"b\"),\n  table.hline(stroke: 0.5pt),\n  \"1\", \"2\",\n  table.hline(),\n)\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"2f600cee907ccbaa119f48afaa5476001f933e7fd3bbc7bf13d62f6dfb7ef477\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/.values-prev.json": "{\n \"_taken\": T,\n \"values\": {\n  \"a_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"a.json\"\n  },\n  \"a_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"a.json\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "build/pdf/lec.pdf": {
+    "long": "364ef193f51f53e62e9d.txt"
+   },
+   "build/pdf/lec.typ": {
+    "long": "4a7c4d1e9bfd352fb39e.txt"
+   },
+   "build/pdf/paper.pdf": "PDF: Paper\n\n\f1 Intro\nn = 1, ??.\n\n1\n\n\f",
+   "build/pdf/paper.typ": {
+    "long": "bf51862a73f985962d30.txt"
+   },
+   "build/pdf/plain.pdf": "PDF: P\n\n\f1 One\nText.\n\n1\n\n\f",
+   "build/pdf/plain.typ": {
+    "long": "729108a109a241c1c110.txt"
+   },
+   "build/script/talk-notes.pdf": "PDF: T — Speaker script — not the projected deck.\n1\n\nT\n\n2\nA\n\nB\nx\n\n2/2\n\nNotes\n\nsay\n\n1/1\n\n\f",
+   "build/script/talk-notes.typ": {
+    "long": "6858d631b3dff488c77e.txt"
+   },
+   "build/slides-handout/talk-handout.pdf": "PDF: T\n\n\fA\n\nB\nx\n\n2/2\n\n\f",
+   "build/slides-handout/talk-handout.typ": {
+    "long": "bf8a9c35c852f3c279de.txt"
+   },
+   "build/slides/talk.pdf": "PDF: T\n\n\fA\n\nB\nx\n\n2/2\n\n\f",
+   "build/slides/talk.typ": {
+    "long": "78d3daa28ef1351461cb.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/appendix.md": "# Extra {#sec-x}\n\nMore, see @sec-i.\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-i}\n\nn = {{a_n}}, @sec-x.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script, slides-handout]\n---\n\n# A\n\n## B\n\nx\n\n::: notes\nsay\n:::\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ]
+]

@@ -1,0 +1,55 @@
+== paper  (docs/paper/paper.md)
+     6   [no kind]
+        first: Before any heading we show that it grows.
+  # Introduction  (8)
+      10  phrases#opening [unknown kind]
+          claim: It opens
+          first: We show that the gap is wide [@a2020].
+      14  + phrases#opening [unknown kind]
+          claim: goes on
+          first: We show that nothing moved.
+      17   [no kind]
+          first: No mark here; see Fig. 2.
+      19  + phrases#opening [unknown kind] [no text yet]
+    ## Data  (21)
+        23  + [continues nothing (no mark above it under this heading)]
+            first: Nothing above.
+        25  phrases#opning [unknown kind] [needs a blank line before the mark (it joins the paragraph above)]
+            claim: typo over two lines
+            first: Joined here.
+        29  phrases#opening [unknown kind] [unknown kind] [unknown kind]
+            claim: Mixed
+            first: a list - of two
+        33  phrases#old-name [unknown kind]
+            first: 一つめ。
+  # Results  (37)
+      39  phrases#main [unknown kind]
+          first: A.
+      42  phrases#main [unknown kind]
+          first: B is larger than C, and so on.
+      45  phrases#main [unknown kind]
+          first: D is smaller than E, and so on.
+      48  phrases#calm [unknown kind]
+          first: F.
+      51  phrases#calm [unknown kind]
+          first: G.
+      54  phrases#calm [unknown kind]
+          first: H.
+      57   [no kind]
+          claim: no kind yet
+          first: I.
+      72   [no kind]
+          first: Text  goes  on.
+  # Abstract  (77)
+      79   [no kind]
+          first: One sentence.
+  # What Is Said  (81)
+      83  slides#slidesy [unknown kind]
+          first: Said.
+      86  phrases#offed [unknown kind]
+          first: Off.
+      89  unended [unknown kind] [no text yet]
+  [note] question for the author at line 71: Which year?
+  [note] question for the author at line 72: and this
+  [note] question for the author at line 73: twice
+  21 paragraphs: no kind 5, continues nothing (no mark above it under this heading) 1, unknown kind 15, no text yet 2, needs a blank line before the mark (it joins the paragraph above) 1

@@ -1,0 +1,174 @@
+[
+ [
+  [
+   [
+    [
+     "migrate",
+     "--docs",
+     "--dry-run"
+    ],
+    0,
+    "  five: docs/five/ is already there, so it was left alone\n(dry run) papers/four/paper.md -> docs/four/four.md\n(dry run)   front matter: outputs: [pdf]\n(dry run) papers/three/paper.md -> docs/three/three.md\n(dry run)   front matter: outputs: [pdf]\n(dry run) papers/two/paper.md -> docs/two/two.md\n(dry run)   front matter: outputs: [pdf]\n(dry run) papers/研究/paper.md -> docs/研究/研究.md\n(dry run)   papers/研究/appendix.md -> docs/研究/appendix.md\n(dry run)   papers/研究/main.typ -> docs/研究/main.typ\n(dry run)   papers/研究/sub -> docs/研究/sub\n(dry run)   front matter: outputs: [pdf]\n  note  研究: the text before the first heading used to be left out of a paper; it will now be typeset (delete it if it was a note)\n(dry run) slides/talk.md -> docs/talk/talk.md\n(dry run)   front matter: outputs: [slides]\n(dry run) lectures/lec.md -> docs/lec/lec.md\n(dry run)   lectures/more/lec.md -> docs/lec/appendix.md\n(dry run)   front matter: outputs: [pdf], sessions: true\nnothing was changed (drop --dry-run to move them)\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--docs",
+     "--dry-run"
+    ],
+    0,
+    "  five: docs/five/ is already there, so it was left alone\n(dry run) papers/four/paper.md -> docs/four/four.md\n(dry run)   front matter: outputs: [pdf]\n(dry run) papers/three/paper.md -> docs/three/three.md\n(dry run)   front matter: outputs: [pdf]\n(dry run) papers/two/paper.md -> docs/two/two.md\n(dry run)   front matter: outputs: [pdf]\n(dry run) papers/研究/paper.md -> docs/研究/研究.md\n(dry run)   papers/研究/appendix.md -> docs/研究/appendix.md\n(dry run)   papers/研究/main.typ -> docs/研究/main.typ\n(dry run)   papers/研究/sub -> docs/研究/sub\n(dry run)   front matter: outputs: [pdf]\n  note  研究: the text before the first heading used to be left out of a paper; it will now be typeset (delete it if it was a note)\n(dry run) slides/talk.md -> docs/talk/talk.md\n(dry run)   front matter: outputs: [slides]\n(dry run) lectures/lec.md -> docs/lec/lec.md\n(dry run)   lectures/more/lec.md -> docs/lec/appendix.md\n(dry run)   front matter: outputs: [pdf], sessions: true\nnothing was changed (drop --dry-run to move them)\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--docs"
+    ],
+    1,
+    "  five: docs/five/ is already there, so it was left alone\nthere are uncommitted changes in the manuscripts or the config — commit them first, then run this again\nM slides/talk.md\n\nnext: git commit -am \"…\", then octavo migrate --docs (or octavo migrate --docs --allow-dirty to move them as they are)\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--docs",
+     "--allow-dirty"
+    ],
+    0,
+    "  five: docs/five/ is already there, so it was left alone\npapers/four/paper.md -> docs/four/four.md\n  front matter: outputs: [pdf]\npapers/three/paper.md -> docs/three/three.md\n  front matter: outputs: [pdf]\npapers/two/paper.md -> docs/two/two.md\n  front matter: outputs: [pdf]\npapers/研究/paper.md -> docs/研究/研究.md\n  papers/研究/appendix.md -> docs/研究/appendix.md\n  papers/研究/main.typ -> docs/研究/main.typ\n  papers/研究/sub -> docs/研究/sub\n  front matter: outputs: [pdf]\n  note  研究: the text before the first heading used to be left out of a paper; it will now be typeset (delete it if it was a note)\nslides/talk.md -> docs/talk/talk.md\n  front matter: outputs: [slides]\nlectures/lec.md -> docs/lec/lec.md\n  lectures/more/lec.md -> docs/lec/appendix.md\n  front matter: outputs: [pdf], sessions: true\nmoved 6 manuscripts into docs/. The document names are the same, so builds, tags and the preview carry on as before\n",
+    ""
+   ],
+   [
+    [
+     "documents",
+     "--json"
+    ],
+    0,
+    {
+     "long": "0b71f482fae1f2596fa8.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--docs"
+    ],
+    0,
+    "  five: docs/five/ is already there, so it was left alone\nnothing to move: every manuscript is already in docs/\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/five/notes.txt": "taken\n",
+   "docs/four/four.md": "---\ntitle: Plain title\noutputs: [pdf]\n---\n\n\n### A\n\nText.\n",
+   "docs/lec/appendix.md": "# Extra\n\n![a](../../lectures/a.png)\n",
+   "docs/lec/lec.md": "---\noutputs: [pdf]\nsessions: true\n---\n\n# One {#w1}\n\ntext\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\n![a](../../assets/figures/a.png)\n\nMore prose.\n",
+   "docs/three/three.md": "---\noutputs: [pdf]\n---\n\n<!-- only a comment -->\n\n# One\n\n# Two\n\n## A\n\nText.\n",
+   "docs/two/two.md": "---\ntitle: Mine\noutputs: [pdf]\n---\n\n## A\n\nText.\n",
+   "docs/研究/appendix.md": "# More\n\n![a](<../../assets/fig 1.png>)\n",
+   "docs/研究/main.typ": "#let x = 1\n",
+   "docs/研究/sub/deep.txt": "x\n",
+   "docs/研究/研究.md": "---\nauthor: A\ntitle: \"題: `x` その1\"\noutputs: [pdf]\n---\n\nA note.\n\n\n## Intro\n\n![a](../../assets/figures/a.png) `![b](b.png)`\n",
+   "octavo.toml": "lang = \"ja\"\n\n# the documents\n[documents.papers]\nsrc = \"papers/*/paper.md\"\nappendix = \"papers/*/appendix.md\"\nprofile = \"paper\"\ntargets = [\"typst\"]\n\n[documents.slides]\nsrc = \"slides/*.md\"\nprofile = \"slides\"\ntargets = [\"typst-slides\", \"beamer\"]\n\n[documents.lectures]\nsrc = \"lectures/*.md\"\nappendix = \"lectures/more/*.md\"\nprofile = \"handout\"\ntargets = [\"typst\"]\nsplit_slides = true\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "papers/five/paper.md": "x\n",
+   "papers/研究/.hidden": "h\n"
+  }
+ ],
+ [
+  [
+   "lang = \"ja\"\n\n# the documents\n[documents.papers]\nsrc = \"papers/*/paper.md\"\nappendix = \"papers/*/appendix.md\"\nprofile = \"paper\"\ntargets = [\"typst\"]\n\n[documents.slides]\nsrc = \"slides/*.md\"\nprofile = \"slides\"\ntargets = [\"typst-slides\", \"beamer\"]\n\n[documents.lectures]\nsrc = \"lectures/*.md\"\nappendix = \"lectures/more/*.md\"\nprofile = \"handout\"\ntargets = [\"typst\"]\nsplit_slides = true\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  "RM papers/four/paper.md -> docs/four/four.md\nRM lectures/more/lec.md -> docs/lec/appendix.md\nRM lectures/lec.md -> docs/lec/lec.md\nRM slides/talk.md -> docs/talk/talk.md\nRM papers/three/paper.md -> docs/three/three.md\nRM papers/two/paper.md -> docs/two/two.md\nR  \"papers/\\347\\240\\224\\347\\251\\266/appendix.md\" -> \"docs/\\347\\240\\224\\347\\251\\266/appendix.md\"\nR  \"papers/\\347\\240\\224\\347\\251\\266/main.typ\" -> \"docs/\\347\\240\\224\\347\\251\\266/main.typ\"\nR  \"papers/\\347\\240\\224\\347\\251\\266/sub/deep.txt\" -> \"docs/\\347\\240\\224\\347\\251\\266/sub/deep.txt\"\nRM \"papers/\\347\\240\\224\\347\\251\\266/paper.md\" -> \"docs/\\347\\240\\224\\347\\251\\266/\\347\\240\\224\\347\\251\\266.md\"\n M octavo.toml\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--docs",
+     "--dry-run"
+    ],
+    0,
+    "  five: docs/five/ がもうあるので、そのままにした\n(実行はしていない) papers/four/paper.md -> docs/four/four.md\n(実行はしていない)   冒頭に書く: outputs: [pdf]\n(実行はしていない) papers/three/paper.md -> docs/three/three.md\n(実行はしていない)   冒頭に書く: outputs: [pdf]\n(実行はしていない) papers/two/paper.md -> docs/two/two.md\n(実行はしていない)   冒頭に書く: outputs: [pdf]\n(実行はしていない) papers/研究/paper.md -> docs/研究/研究.md\n(実行はしていない)   papers/研究/appendix.md -> docs/研究/appendix.md\n(実行はしていない)   papers/研究/main.typ -> docs/研究/main.typ\n(実行はしていない)   papers/研究/sub -> docs/研究/sub\n(実行はしていない)   冒頭に書く: outputs: [pdf]\n  注意  研究: 最初の見出しより前の文は、論文では組まれていなかった。これからは組まれる（メモなら消す）\n(実行はしていない) slides/talk.md -> docs/talk/talk.md\n(実行はしていない)   冒頭に書く: outputs: [slides]\n(実行はしていない) lectures/lec.md -> docs/lec/lec.md\n(実行はしていない)   lectures/more/lec.md -> docs/lec/appendix.md\n(実行はしていない)   冒頭に書く: outputs: [pdf], sessions: true\n何も変えていない（移すには --dry-run を外す）\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--docs",
+     "--dry-run"
+    ],
+    0,
+    "  five: docs/five/ がもうあるので、そのままにした\n(実行はしていない) papers/four/paper.md -> docs/four/four.md\n(実行はしていない)   冒頭に書く: outputs: [pdf]\n(実行はしていない) papers/three/paper.md -> docs/three/three.md\n(実行はしていない)   冒頭に書く: outputs: [pdf]\n(実行はしていない) papers/two/paper.md -> docs/two/two.md\n(実行はしていない)   冒頭に書く: outputs: [pdf]\n(実行はしていない) papers/研究/paper.md -> docs/研究/研究.md\n(実行はしていない)   papers/研究/appendix.md -> docs/研究/appendix.md\n(実行はしていない)   papers/研究/main.typ -> docs/研究/main.typ\n(実行はしていない)   papers/研究/sub -> docs/研究/sub\n(実行はしていない)   冒頭に書く: outputs: [pdf]\n  注意  研究: 最初の見出しより前の文は、論文では組まれていなかった。これからは組まれる（メモなら消す）\n(実行はしていない) slides/talk.md -> docs/talk/talk.md\n(実行はしていない)   冒頭に書く: outputs: [slides]\n(実行はしていない) lectures/lec.md -> docs/lec/lec.md\n(実行はしていない)   lectures/more/lec.md -> docs/lec/appendix.md\n(実行はしていない)   冒頭に書く: outputs: [pdf], sessions: true\n何も変えていない（移すには --dry-run を外す）\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--docs"
+    ],
+    1,
+    "  five: docs/five/ がもうあるので、そのままにした\n原稿か設定にコミットしていない変更がある。先にコミットしてから、もう一度実行する\nM slides/talk.md\n\n次は git commit -am \"…\" のあと octavo migrate --docs（今のまま移すなら octavo migrate --docs --allow-dirty）\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--docs",
+     "--allow-dirty"
+    ],
+    0,
+    "  five: docs/five/ がもうあるので、そのままにした\npapers/four/paper.md -> docs/four/four.md\n  冒頭に書く: outputs: [pdf]\npapers/three/paper.md -> docs/three/three.md\n  冒頭に書く: outputs: [pdf]\npapers/two/paper.md -> docs/two/two.md\n  冒頭に書く: outputs: [pdf]\npapers/研究/paper.md -> docs/研究/研究.md\n  papers/研究/appendix.md -> docs/研究/appendix.md\n  papers/研究/main.typ -> docs/研究/main.typ\n  papers/研究/sub -> docs/研究/sub\n  冒頭に書く: outputs: [pdf]\n  注意  研究: 最初の見出しより前の文は、論文では組まれていなかった。これからは組まれる（メモなら消す）\nslides/talk.md -> docs/talk/talk.md\n  冒頭に書く: outputs: [slides]\nlectures/lec.md -> docs/lec/lec.md\n  lectures/more/lec.md -> docs/lec/appendix.md\n  冒頭に書く: outputs: [pdf], sessions: true\n原稿 6 本を docs/ に移した。文書の名前は同じなので、組版・タグ・プレビューは今までどおり\n",
+    ""
+   ],
+   [
+    [
+     "documents",
+     "--json"
+    ],
+    0,
+    {
+     "long": "0b71f482fae1f2596fa8.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--docs"
+    ],
+    0,
+    "  five: docs/five/ がもうあるので、そのままにした\n移すものはない（原稿はすべて docs/ にある）\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/five/notes.txt": "taken\n",
+   "docs/four/four.md": "---\ntitle: Plain title\noutputs: [pdf]\n---\n\n\n### A\n\nText.\n",
+   "docs/lec/appendix.md": "# Extra\n\n![a](../../lectures/a.png)\n",
+   "docs/lec/lec.md": "---\noutputs: [pdf]\nsessions: true\n---\n\n# One {#w1}\n\ntext\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\n![a](../../assets/figures/a.png)\n\nMore prose.\n",
+   "docs/three/three.md": "---\noutputs: [pdf]\n---\n\n<!-- only a comment -->\n\n# One\n\n# Two\n\n## A\n\nText.\n",
+   "docs/two/two.md": "---\ntitle: Mine\noutputs: [pdf]\n---\n\n## A\n\nText.\n",
+   "docs/研究/appendix.md": "# More\n\n![a](<../../assets/fig 1.png>)\n",
+   "docs/研究/main.typ": "#let x = 1\n",
+   "docs/研究/sub/deep.txt": "x\n",
+   "docs/研究/研究.md": "---\nauthor: A\ntitle: \"題: `x` その1\"\noutputs: [pdf]\n---\n\nA note.\n\n\n## Intro\n\n![a](../../assets/figures/a.png) `![b](b.png)`\n",
+   "octavo.toml": "lang = \"ja\"\n\n# the documents\n[documents.papers]\nsrc = \"papers/*/paper.md\"\nappendix = \"papers/*/appendix.md\"\nprofile = \"paper\"\ntargets = [\"typst\"]\n\n[documents.slides]\nsrc = \"slides/*.md\"\nprofile = \"slides\"\ntargets = [\"typst-slides\", \"beamer\"]\n\n[documents.lectures]\nsrc = \"lectures/*.md\"\nappendix = \"lectures/more/*.md\"\nprofile = \"handout\"\ntargets = [\"typst\"]\nsplit_slides = true\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "papers/five/paper.md": "x\n",
+   "papers/研究/.hidden": "h\n"
+  }
+ ],
+ [
+  [
+   "lang = \"ja\"\n\n# the documents\n[documents.papers]\nsrc = \"papers/*/paper.md\"\nappendix = \"papers/*/appendix.md\"\nprofile = \"paper\"\ntargets = [\"typst\"]\n\n[documents.slides]\nsrc = \"slides/*.md\"\nprofile = \"slides\"\ntargets = [\"typst-slides\", \"beamer\"]\n\n[documents.lectures]\nsrc = \"lectures/*.md\"\nappendix = \"lectures/more/*.md\"\nprofile = \"handout\"\ntargets = [\"typst\"]\nsplit_slides = true\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  "RM papers/four/paper.md -> docs/four/four.md\nRM lectures/more/lec.md -> docs/lec/appendix.md\nRM lectures/lec.md -> docs/lec/lec.md\nRM slides/talk.md -> docs/talk/talk.md\nRM papers/three/paper.md -> docs/three/three.md\nRM papers/two/paper.md -> docs/two/two.md\nR  \"papers/\\347\\240\\224\\347\\251\\266/appendix.md\" -> \"docs/\\347\\240\\224\\347\\251\\266/appendix.md\"\nR  \"papers/\\347\\240\\224\\347\\251\\266/main.typ\" -> \"docs/\\347\\240\\224\\347\\251\\266/main.typ\"\nR  \"papers/\\347\\240\\224\\347\\251\\266/sub/deep.txt\" -> \"docs/\\347\\240\\224\\347\\251\\266/sub/deep.txt\"\nRM \"papers/\\347\\240\\224\\347\\251\\266/paper.md\" -> \"docs/\\347\\240\\224\\347\\251\\266/\\347\\240\\224\\347\\251\\266.md\"\n M octavo.toml\n"
+ ]
+]

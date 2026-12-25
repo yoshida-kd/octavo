@@ -1,0 +1,1452 @@
+  [再現用] analysis 269
+  [再現用] assets/values 2
+  [再現用] assets/figures 1
+  [再現用] assets/tables 3
+  [再現用] figures 1
+  [再現用] tables 1
+  [再現用] data/derived 2 (2.4 KB)
+  [再現用] data/raw は入れていない（--with-raw-data で入る。再配布の可否を確かめてから）
+  [再現用] 入力 prep のファイルは入れていません（deps にあるのは 1 件。配ってよいか確かめたうえで --with-raw-data を付けると入ります）
+  [再現用] data/HASHES.json がなかったので作った
+  [ヘルパーなし] analysis/a.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/mix0.qmd: 2 件を置き換え、4 件を残した
+    analysis/mix0.qmd:6: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix0.qmd:15: ov_palette(c("blue", "odd")) — 置き換える先がない
+    analysis/mix0.qmd:17: ov_value("in", 1) — 行の頭から始まっていない
+    analysis/mix0.qmd:18: ov_root(1) — 置き換える先がない
+  [ヘルパーなし] analysis/mix1.qmd: 5 件を置き換え、2 件を残した
+    analysis/mix1.qmd:38: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix1.qmd:49: ov_value("a", 1) — 次の行へ続いている
+  [ヘルパーなし] analysis/mix10.qmd: 4 件を置き換え、8 件を残した
+    analysis/mix10.qmd:6: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix10.qmd:13: ov_x — 置き換える先がない
+    analysis/mix10.qmd:22: ov_figure(f, "a", formats = "png") — 図の種類が分からない
+    analysis/mix10.qmd:23: ov_value — 式の一部になっている
+    analysis/mix10.qmd:25: ov_value("a", 1) — 関数かブロックの中にある
+    analysis/mix10.qmd:27: ov_palette(99L) — 置き換える先がない
+    analysis/mix10.qmd:30: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix10.qmd:54: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+  [ヘルパーなし] analysis/mix100.qmd: 4 件を置き換え、2 件を残した
+    analysis/mix100.qmd:29: ov_figure(mystery, "trend") — 図の種類が分からない
+    analysis/mix100.qmd:33: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/mix101.qmd: 2 件を置き換え、3 件を残した
+    analysis/mix101.qmd:16: ov_root — 置き換える先がない
+    analysis/mix101.qmd:18: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix101.qmd:19: ov_values(1, b = 2) — 値に名前が付いていない
+  [ヘルパーなし] analysis/mix102.qmd: 11 件を置き換え、9 件を残した
+    analysis/mix102.qmd:25: ov_figure(mystery, "trend") — 図の種類が分からない
+    analysis/mix102.qmd:31: ov_input(n) — 置き換える先がない
+    analysis/mix102.qmd:32: ov_value("in", 1) — 行の頭から始まっていない
+    analysis/mix102.qmd:33: ov_value("z", 1, fmt = f) — 書式が文字列で書かれていない
+    analysis/mix102.qmd:44: ov_dir(kind) — 置き換える先がない
+    analysis/mix102.qmd:45: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix102.qmd:48: ov_figure(mystery, "trend") — 図の種類が分からない
+    analysis/mix102.qmd:51: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix102.qmd:54: ov_value("z", 1, fmt = f) — 書式が文字列で書かれていない
+  [ヘルパーなし] analysis/mix103.qmd: 6 件を置き換え、13 件を残した
+    analysis/mix103.qmd:6: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix103.qmd:16: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix103.qmd:16: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix103.qmd:21: ov_root — 置き換える先がない
+    analysis/mix103.qmd:22: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+    analysis/mix103.qmd:26: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix103.qmd:26: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix103.qmd:31: ov_value("in", 1) — 行の頭から始まっていない
+    analysis/mix103.qmd:32: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix103.qmd:37: ov_figure(mystery, "trend") — 図の種類が分からない
+    analysis/mix103.qmd:45: ov_input(n) — 置き換える先がない
+    analysis/mix103.qmd:48: ov_table("t") — 前の行から続いている
+    analysis/mix103.qmd:49: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+  [ヘルパーなし] analysis/mix104.qmd: 4 件を置き換え、5 件を残した
+    analysis/mix104.qmd:13: ov_value(nm, 1) — 名前が文字列で書かれていない
+    analysis/mix104.qmd:27: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix104.qmd:33: ov_root — 置き換える先がない
+    analysis/mix104.qmd:34: ov_input(n) — 置き換える先がない
+    analysis/mix104.qmd:44: ov_input(n) — 置き換える先がない
+  [ヘルパーなし] analysis/mix105.qmd: 6 件を置き換え、4 件を残した
+    analysis/mix105.qmd:12: ov_scale_fill_cud() — 置き換える先がない
+    analysis/mix105.qmd:17: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix105.qmd:24: ov_table("t") — 前の行から続いている
+    analysis/mix105.qmd:53: ov_figure(f, "a", formats = "svg") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix106.qmd: 1 件を置き換え、9 件を残した
+    analysis/mix106.qmd:6: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix106.qmd:6: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix106.qmd:13: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix106.qmd:14: ov_value — 式の一部になっている
+    analysis/mix106.qmd:17: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix106.qmd:17: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix106.qmd:20: ov_figure(f, "a", formats = "png") — 図の種類が分からない
+    analysis/mix106.qmd:28: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix106.qmd:35: ov_figure(fig, "sized", width=3, height=2, dpi=90) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix107.qmd: 12 件を置き換え、9 件を残した
+    analysis/mix107.qmd:11: ov_figure(p, "nine") — 図の種類が分からない
+    analysis/mix107.qmd:16: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix107.qmd:19: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+    analysis/mix107.qmd:36: ov_values(1, b = 2) — 値に名前が付いていない
+    analysis/mix107.qmd:39: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix107.qmd:40: ov_value(nm, 1) — 名前が文字列で書かれていない
+    analysis/mix107.qmd:43: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix107.qmd:50: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix107.qmd:61: ov_scale_fill_cud() — 置き換える先がない
+  [ヘルパーなし] analysis/mix108.qmd: 12 件を置き換え、10 件を残した
+    analysis/mix108.qmd:12: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix108.qmd:15: ov_palette(c("blue", "odd")) — 置き換える先がない
+    analysis/mix108.qmd:25: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix108.qmd:28: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix108.qmd:51: ov_table("t") — 前の行から続いている
+    analysis/mix108.qmd:53: ov_value — 式の一部になっている
+    analysis/mix108.qmd:66: ov_figure(fig, "trend", formats=("png",)) — 図の種類が分からない
+    analysis/mix108.qmd:76: ov_value("in", 1) — 行の頭から始まっていない
+    analysis/mix108.qmd:77: ov_figure(f, "a", formats = "svg") — 図の種類が分からない
+    analysis/mix108.qmd:78: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+  [ヘルパーなし] analysis/mix109.qmd: 7 件を置き換え、4 件を残した
+    analysis/mix109.qmd:6: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix109.qmd:35: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix109.qmd:35: ov_value("b", 2) — 行の頭から始まっていない
+    analysis/mix109.qmd:45: ov_root(1) — 置き換える先がない
+  [ヘルパーなし] analysis/mix11.qmd: 0 件を置き換え、3 件を残した
+    analysis/mix11.qmd:9: ov_root(1) — 置き換える先がない
+    analysis/mix11.qmd:10: ov_figure(mystery, "trend") — 図の種類が分からない
+    analysis/mix11.qmd:11: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+  [ヘルパーなし] analysis/mix110.qmd: 2 件を置き換え、2 件を残した
+    analysis/mix110.qmd:9: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix110.qmd:9: ov_value("b", 2) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/mix111.qmd: 0 件を置き換え、3 件を残した
+    analysis/mix111.qmd:6: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix111.qmd:11: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix111.qmd:12: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+  [ヘルパーなし] analysis/mix112.qmd: 5 件を置き換え、6 件を残した
+    analysis/mix112.qmd:12: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix112.qmd:28: ov_scale_fill_cud() — 置き換える先がない
+    analysis/mix112.qmd:31: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix112.qmd:34: ov_figure(p, "nine") — 図の種類が分からない
+    analysis/mix112.qmd:35: ov_figure(fig, "sized", width=3, height=2, dpi=90) — 図の種類が分からない
+    analysis/mix112.qmd:42: ov_value("only") — Octavo の知らない引数がある
+  [ヘルパーなし] analysis/mix113.qmd: 1 件を置き換え、2 件を残した
+    analysis/mix113.qmd:12: ov_figure(g(1), "gg") — 図の種類が分からない
+    analysis/mix113.qmd:24: ov_value("only") — Octavo の知らない引数がある
+  [ヘルパーなし] analysis/mix114.qmd: 1 件を置き換え、3 件を残した
+    analysis/mix114.qmd:6: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix114.qmd:9: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix114.qmd:12: ov_figure(fig, "sized", width=3, height=2, dpi=90) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix115.qmd: 2 件を置き換え、2 件を残した
+    analysis/mix115.qmd:22: ov_table("text", "t3") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix115.qmd:23: ov_value("z", 1, fmt = f) — 書式が文字列で書かれていない
+  [ヘルパーなし] analysis/mix116.qmd: 5 件を置き換え、6 件を残した
+    analysis/mix116.qmd:27: ov_input(n) — 置き換える先がない
+    analysis/mix116.qmd:30: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix116.qmd:34: ov_figure(fig, "half", width=3) — 図の種類が分からない
+    analysis/mix116.qmd:40: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix116.qmd:47: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix116.qmd:47: ov_value("b", 2) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/mix117.qmd: 6 件を置き換え、7 件を残した
+    analysis/mix117.qmd:12: ov_style() — 置き換える先がない
+    analysis/mix117.qmd:14: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix117.qmd:15: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix117.qmd:21: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix117.qmd:21: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix117.qmd:24: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix117.qmd:53: ov_figure(draw, "drawn") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix118.qmd: 3 件を置き換え、7 件を残した
+    analysis/mix118.qmd:17: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix118.qmd:20: ov_figure(fig, "sized", width=3, height=2, dpi=90) — 図の種類が分からない
+    analysis/mix118.qmd:23: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix118.qmd:24: ov_scale_fill_cud() — 置き換える先がない
+    analysis/mix118.qmd:30: ov_table("text", "t3") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix118.qmd:32: ov_values() — 値に名前が付いていない
+    analysis/mix118.qmd:33: ov_value("in", 1) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/mix119.qmd: 3 件を置き換え、16 件を残した
+    analysis/mix119.qmd:12: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix119.qmd:13: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix119.qmd:17: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix119.qmd:22: ov_figure(g(1), "gg") — 図の種類が分からない
+    analysis/mix119.qmd:23: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+    analysis/mix119.qmd:24: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix119.qmd:37: ov_figure(p, "x", formats = fmts) — 図の種類が分からない
+    analysis/mix119.qmd:38: ov_input(n) — 置き換える先がない
+    analysis/mix119.qmd:41: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix119.qmd:44: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix119.qmd:45: ov_palette(c("blue", "odd")) — 置き換える先がない
+    analysis/mix119.qmd:47: ov_value("a", 1) — 関数かブロックの中にある
+    analysis/mix119.qmd:60: ov_value — 式の一部になっている
+    analysis/mix119.qmd:61: ov_value(nm, 1) — 関数かブロックの中にある
+    analysis/mix119.qmd:65: ov_table("t") — 関数かブロックの中にある
+    analysis/mix119.qmd:66: ov_figure(h(1), "hh") — 関数かブロックの中にある
+  [ヘルパーなし] analysis/mix12.qmd: 0 件を置き換え、2 件を残した
+    analysis/mix12.qmd:13: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix12.qmd:16: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+  [ヘルパーなし] analysis/mix120.qmd: 5 件を置き換え、7 件を残した
+    analysis/mix120.qmd:12: ov_input(n) — 置き換える先がない
+    analysis/mix120.qmd:13: ov_figure(p, "x", formats = fmts) — 図の種類が分からない
+    analysis/mix120.qmd:14: ov_root(1) — 置き換える先がない
+    analysis/mix120.qmd:20: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix120.qmd:22: ov_table("text", "t3") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix120.qmd:32: ov_figure(fig, "half", width=3) — 図の種類が分からない
+    analysis/mix120.qmd:36: ov_figure(fig, "sized", width=3, height=2, dpi=90) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix121.qmd: 1 件を置き換え、9 件を残した
+    analysis/mix121.qmd:12: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+    analysis/mix121.qmd:14: ov_value("a", 1) — 関数かブロックの中にある
+    analysis/mix121.qmd:16: ov_root(1) — 置き換える先がない
+    analysis/mix121.qmd:17: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix121.qmd:17: ov_value("b", 2) — 行の頭から始まっていない
+    analysis/mix121.qmd:20: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix121.qmd:25: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix121.qmd:35: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix121.qmd:37: ov_palette(["blue", "red"]) — 置き換える先がない
+  [ヘルパーなし] analysis/mix122.qmd: 2 件を置き換え、2 件を残した
+    analysis/mix122.qmd:14: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix122.qmd:18: ov_figure(fig, "half", width=3) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix123.qmd: 7 件を置き換え、5 件を残した
+    analysis/mix123.qmd:6: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix123.qmd:28: ov_figure(f, "a", formats = "png") — 図の種類が分からない
+    analysis/mix123.qmd:30: ov_palette(c("blue", "odd")) — 置き換える先がない
+    analysis/mix123.qmd:39: ov_palette(["blue", "red"]) — 置き換える先がない
+    analysis/mix123.qmd:42: ov_scale_fill_cud() — 置き換える先がない
+  [ヘルパーなし] analysis/mix124.qmd: 3 件を置き換え、3 件を残した
+    analysis/mix124.qmd:23: ov_palette(c("blue", "odd")) — 置き換える先がない
+    analysis/mix124.qmd:24: ov_table("text", "t3") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix124.qmd:25: ov_figure(mystery, "trend") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix125.qmd: 9 件を置き換え、11 件を残した
+    analysis/mix125.qmd:6: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix125.qmd:16: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix125.qmd:19: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix125.qmd:20: ov_root(1) — 置き換える先がない
+    analysis/mix125.qmd:25: ov_root — 置き換える先がない
+    analysis/mix125.qmd:34: ov_value(nm, 1) — 名前が文字列で書かれていない
+    analysis/mix125.qmd:36: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+    analysis/mix125.qmd:37: ov_value("in", 1) — 行の頭から始まっていない
+    analysis/mix125.qmd:47: ov_table(df, "s2", notes="n") — 前の行から続いている
+    analysis/mix125.qmd:56: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix125.qmd:58: ov_palette(["blue", "red"]) — 置き換える先がない
+  [ヘルパーなし] analysis/mix126.qmd: 7 件を置き換え、5 件を残した
+    analysis/mix126.qmd:19: ov_figure(fig, "half", width=3) — 図の種類が分からない
+    analysis/mix126.qmd:20: ov_figure(fig, "trend", formats=("png",)) — 図の種類が分からない
+    analysis/mix126.qmd:29: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+    analysis/mix126.qmd:32: ov_values(1, b = 2) — 値に名前が付いていない
+    analysis/mix126.qmd:40: ov_figure(h(1), "hh") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix127.qmd: 5 件を置き換え、3 件を残した
+    analysis/mix127.qmd:18: ov_value("only") — Octavo の知らない引数がある
+    analysis/mix127.qmd:21: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix127.qmd:28: ov_input(n) — 置き換える先がない
+  [ヘルパーなし] analysis/mix128.qmd: 8 件を置き換え、9 件を残した
+    analysis/mix128.qmd:15: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix128.qmd:19: ov_scale_fill_cud() — 置き換える先がない
+    analysis/mix128.qmd:20: ov_figure(fig, "half", width=3) — 図の種類が分からない
+    analysis/mix128.qmd:30: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix128.qmd:31: ov_figure(f, "a", formats = "png") — 図の種類が分からない
+    analysis/mix128.qmd:39: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix128.qmd:41: ov_palette(99L) — 置き換える先がない
+    analysis/mix128.qmd:43: ov_value("a", 1) — 関数かブロックの中にある
+    analysis/mix128.qmd:61: ov_palette(c("blue", "odd")) — 置き換える先がない
+  [ヘルパーなし] analysis/mix129.qmd: 0 件を置き換え、1 件を残した
+    analysis/mix129.qmd:9: ov_input(n) — 置き換える先がない
+  [ヘルパーなし] analysis/mix13.qmd: 2 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/mix130.qmd: 8 件を置き換え、9 件を残した
+    analysis/mix130.qmd:13: ov_value("z", 1, fmt = f) — 書式が文字列で書かれていない
+    analysis/mix130.qmd:17: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix130.qmd:28: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix130.qmd:31: ov_figure(fig, "half", width=3) — 図の種類が分からない
+    analysis/mix130.qmd:43: ov_figure(p, "trend", width = 5) — 図の種類が分からない
+    analysis/mix130.qmd:44: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+    analysis/mix130.qmd:48: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix130.qmd:57: ov_values(1, b = 2) — 値に名前が付いていない
+    analysis/mix130.qmd:59: ov_figure(p, "trend", width = 5) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix131.qmd: 5 件を置き換え、5 件を残した
+    analysis/mix131.qmd:27: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix131.qmd:28: ov_palette(99L) — 置き換える先がない
+    analysis/mix131.qmd:38: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix131.qmd:47: ov_style() — 置き換える先がない
+    analysis/mix131.qmd:48: ov_figure(mystery, "trend") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix132.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/mix133.qmd: 6 件を置き換え、10 件を残した
+    analysis/mix133.qmd:12: ov_values(1, b = 2) — 値に名前が付いていない
+    analysis/mix133.qmd:16: ov_table("t") — 前の行から続いている
+    analysis/mix133.qmd:17: ov_value("z", 1, fmt = f) — 書式が文字列で書かれていない
+    analysis/mix133.qmd:28: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix133.qmd:28: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix133.qmd:55: ov_table(df, "s2", notes="n") — 前の行から続いている
+    analysis/mix133.qmd:64: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix133.qmd:66: ov_palette(99L) — 置き換える先がない
+    analysis/mix133.qmd:67: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix133.qmd:69: ov_figure(g(1), "gg") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix134.qmd: 5 件を置き換え、11 件を残した
+    analysis/mix134.qmd:17: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix134.qmd:36: ov_values(1, b = 2) — 値に名前が付いていない
+    analysis/mix134.qmd:37: ov_figure(g(1), "gg") — 図の種類が分からない
+    analysis/mix134.qmd:39: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix134.qmd:40: ov_root — 置き換える先がない
+    analysis/mix134.qmd:52: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix134.qmd:62: ov_figure(f, "a", formats = "svg") — 図の種類が分からない
+    analysis/mix134.qmd:64: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix134.qmd:65: ov_figure(mystery, "trend") — 図の種類が分からない
+    analysis/mix134.qmd:68: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix134.qmd:74: ov_root(1) — 置き換える先がない
+  [ヘルパーなし] analysis/mix135.qmd: 1 件を置き換え、4 件を残した
+    analysis/mix135.qmd:15: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix135.qmd:22: ov_values(1, b = 2) — 値に名前が付いていない
+    analysis/mix135.qmd:25: ov_table("t") — 前の行から続いている
+    analysis/mix135.qmd:26: ov_input(n) — 置き換える先がない
+  [ヘルパーなし] analysis/mix136.qmd: 6 件を置き換え、5 件を残した
+    analysis/mix136.qmd:35: ov_figure(ggplot(d) + ov_scale_fill_cud(name = "k"), "f2"... — 前の行から続いている
+    analysis/mix136.qmd:36: ov_figure(f, "a", formats = "svg") — 図の種類が分からない
+    analysis/mix136.qmd:45: ov_figure(f, "a", formats = "png") — 図の種類が分からない
+    analysis/mix136.qmd:47: ov_value("a", 1) — 関数かブロックの中にある
+    analysis/mix136.qmd:58: ov_figure(p, paste0("fig", i)) — 前の行から続いている
+  [ヘルパーなし] analysis/mix137.qmd: 8 件を置き換え、2 件を残した
+    analysis/mix137.qmd:30: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+    analysis/mix137.qmd:32: ov_values() — 値に名前が付いていない
+  [ヘルパーなし] analysis/mix138.qmd: 6 件を置き換え、9 件を残した
+    analysis/mix138.qmd:15: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix138.qmd:15: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix138.qmd:22: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+    analysis/mix138.qmd:49: ov_figure(fig, "sized", width=3, height=2, dpi=90) — 図の種類が分からない
+    analysis/mix138.qmd:53: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix138.qmd:56: ov_palette(99L) — 置き換える先がない
+    analysis/mix138.qmd:57: ov_input(n) — 置き換える先がない
+    analysis/mix138.qmd:58: ov_value — 式の一部になっている
+    analysis/mix138.qmd:67: ov_value("z", 1, fmt = f) — 書式が文字列で書かれていない
+  [ヘルパーなし] analysis/mix139.qmd: 4 件を置き換え、3 件を残した
+    analysis/mix139.qmd:11: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix139.qmd:21: ov_figure(p, "nine") — 図の種類が分からない
+    analysis/mix139.qmd:34: ov_figure(p, "trend", width = 5) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix14.qmd: 10 件を置き換え、4 件を残した
+    analysis/mix14.qmd:17: ov_table("t") — 前の行から続いている
+    analysis/mix14.qmd:29: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix14.qmd:42: ov_dir(kind) — 置き換える先がない
+    analysis/mix14.qmd:48: ov_table("t") — 前の行から続いている
+  [ヘルパーなし] analysis/mix140.qmd: 2 件を置き換え、4 件を残した
+    analysis/mix140.qmd:12: ov_table("t") — 前の行から続いている
+    analysis/mix140.qmd:13: ov_palette(c("blue", "odd")) — 置き換える先がない
+    analysis/mix140.qmd:14: ov_table("text", "t3") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix140.qmd:24: ov_root(1) — 置き換える先がない
+  [ヘルパーなし] analysis/mix141.qmd: 6 件を置き換え、5 件を残した
+    analysis/mix141.qmd:6: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix141.qmd:18: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix141.qmd:29: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix141.qmd:33: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix141.qmd:37: ov_root — 置き換える先がない
+  [ヘルパーなし] analysis/mix142.qmd: 2 件を置き換え、4 件を残した
+    analysis/mix142.qmd:6: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix142.qmd:15: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix142.qmd:19: ov_palette(c("blue", "odd")) — 置き換える先がない
+    analysis/mix142.qmd:30: ov_value("only") — Octavo の知らない引数がある
+  [ヘルパーなし] analysis/mix143.qmd: 6 件を置き換え、7 件を残した
+    analysis/mix143.qmd:29: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix143.qmd:29: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix143.qmd:35: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix143.qmd:55: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix143.qmd:56: ov_values(1, b = 2) — 値に名前が付いていない
+    analysis/mix143.qmd:57: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix143.qmd:60: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+  [ヘルパーなし] analysis/mix144.qmd: 5 件を置き換え、3 件を残した
+    analysis/mix144.qmd:13: ov_value("a", 1) — 関数かブロックの中にある
+    analysis/mix144.qmd:36: ov_palette(c("blue", "odd")) — 置き換える先がない
+    analysis/mix144.qmd:65: ov_value("only") — Octavo の知らない引数がある
+  [ヘルパーなし] analysis/mix145.qmd: 1 件を置き換え、1 件を残した
+    analysis/mix145.qmd:11: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+  [ヘルパーなし] analysis/mix146.qmd: 7 件を置き換え、7 件を残した
+    analysis/mix146.qmd:20: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix146.qmd:24: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix146.qmd:24: ov_value("b", 2) — 行の頭から始まっていない
+    analysis/mix146.qmd:44: ov_table("t") — 前の行から続いている
+    analysis/mix146.qmd:45: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix146.qmd:52: ov_figure(g(1), "gg") — 図の種類が分からない
+    analysis/mix146.qmd:53: ov_value("in", 1) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/mix147.qmd: 1 件を置き換え、3 件を残した
+    analysis/mix147.qmd:12: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix147.qmd:15: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix147.qmd:27: ov_figure(draw, "drawn") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix148.qmd: 5 件を置き換え、5 件を残した
+    analysis/mix148.qmd:14: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix148.qmd:18: ov_value("only") — Octavo の知らない引数がある
+    analysis/mix148.qmd:19: ov_figure(f, "a", formats = "png") — 図の種類が分からない
+    analysis/mix148.qmd:29: ov_figure(fig, "half", width=3) — 図の種類が分からない
+    analysis/mix148.qmd:58: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+  [ヘルパーなし] analysis/mix149.qmd: 6 件を置き換え、6 件を残した
+    analysis/mix149.qmd:9: ov_figure(g(1), "gg") — 図の種類が分からない
+    analysis/mix149.qmd:10: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix149.qmd:13: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix149.qmd:40: ov_values() — 値に名前が付いていない
+    analysis/mix149.qmd:50: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix149.qmd:60: ov_figure(h(1), "hh") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix15.qmd: 9 件を置き換え、9 件を残した
+    analysis/mix15.qmd:10: ov_value("in", 1) — 行の頭から始まっていない
+    analysis/mix15.qmd:32: ov_table("t") — 前の行から続いている
+    analysis/mix15.qmd:33: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix15.qmd:41: ov_scale_fill_cud() — 置き換える先がない
+    analysis/mix15.qmd:44: ov_figure(fig, "half", width=3) — 図の種類が分からない
+    analysis/mix15.qmd:54: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix15.qmd:54: ov_value("b", 2) — 行の頭から始まっていない
+    analysis/mix15.qmd:56: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix15.qmd:57: ov_value("a", 1) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/mix16.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/mix17.qmd: 1 件を置き換え、4 件を残した
+    analysis/mix17.qmd:12: ov_figure(p, "x", formats = fmts) — 図の種類が分からない
+    analysis/mix17.qmd:14: ov_value("in", 1) — 行の頭から始まっていない
+    analysis/mix17.qmd:15: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix17.qmd:26: ov_value("only") — Octavo の知らない引数がある
+  [ヘルパーなし] analysis/mix18.qmd: 0 件を置き換え、4 件を残した
+    analysis/mix18.qmd:6: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix18.qmd:9: ov_value — 式の一部になっている
+    analysis/mix18.qmd:10: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+    analysis/mix18.qmd:11: ov_values() — 関数かブロックの中にある
+  [ヘルパーなし] analysis/mix19.qmd: 10 件を置き換え、11 件を残した
+    analysis/mix19.qmd:6: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix19.qmd:6: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix19.qmd:11: ov_values() — 値に名前が付いていない
+    analysis/mix19.qmd:20: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix19.qmd:24: ov_values(1, b = 2) — 値に名前が付いていない
+    analysis/mix19.qmd:31: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix19.qmd:32: ov_figure(fig, "half", width=3) — 図の種類が分からない
+    analysis/mix19.qmd:44: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix19.qmd:45: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+    analysis/mix19.qmd:51: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix19.qmd:52: ov_input(n) — 置き換える先がない
+  [ヘルパーなし] analysis/mix2.qmd: 1 件を置き換え、3 件を残した
+    analysis/mix2.qmd:6: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix2.qmd:11: ov_value("in", 1) — 行の頭から始まっていない
+    analysis/mix2.qmd:18: ov_value("a", 1) — 次の行へ続いている
+  [ヘルパーなし] analysis/mix20.qmd: 0 件を置き換え、1 件を残した
+    analysis/mix20.qmd:12: ov_value — 式の一部になっている
+  [ヘルパーなし] analysis/mix21.qmd: 1 件を置き換え、1 件を残した
+    analysis/mix21.qmd:6: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/mix22.qmd: 4 件を置き換え、6 件を残した
+    analysis/mix22.qmd:11: ov_figure(mystery, "trend") — 図の種類が分からない
+    analysis/mix22.qmd:15: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix22.qmd:15: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix22.qmd:21: ov_palette(["blue", "red"]) — 置き換える先がない
+    analysis/mix22.qmd:41: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix22.qmd:61: ov_figure(fig, "trend", formats=("png",)) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix23.qmd: 1 件を置き換え、2 件を残した
+    analysis/mix23.qmd:15: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix23.qmd:20: ov_palette(99L) — 置き換える先がない
+  [ヘルパーなし] analysis/mix24.qmd: 3 件を置き換え、5 件を残した
+    analysis/mix24.qmd:12: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix24.qmd:33: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix24.qmd:36: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix24.qmd:40: ov_figure(p, "trend", width = 5) — 図の種類が分からない
+    analysis/mix24.qmd:42: ov_input(n) — 置き換える先がない
+  [ヘルパーなし] analysis/mix25.qmd: 0 件を置き換え、3 件を残した
+    analysis/mix25.qmd:6: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix25.qmd:11: ov_figure(f, "a", formats = "png") — 図の種類が分からない
+    analysis/mix25.qmd:20: ov_figure(p, "x", formats = fmts) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix26.qmd: 3 件を置き換え、6 件を残した
+    analysis/mix26.qmd:6: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix26.qmd:10: ov_figure(f, "a", formats = "svg") — 図の種類が分からない
+    analysis/mix26.qmd:11: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix26.qmd:13: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix26.qmd:17: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix26.qmd:21: ov_figure(draw, "drawn") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix27.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/mix28.qmd: 10 件を置き換え、6 件を残した
+    analysis/mix28.qmd:6: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix28.qmd:43: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix28.qmd:48: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix28.qmd:73: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+    analysis/mix28.qmd:74: ov_value — 式の一部になっている
+    analysis/mix28.qmd:75: ov_figure(p, "x", formats = fmts) — 関数かブロックの中にある
+  [ヘルパーなし] analysis/mix29.qmd: 10 件を置き換え、10 件を残した
+    analysis/mix29.qmd:6: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix29.qmd:9: ov_values() — 値に名前が付いていない
+    analysis/mix29.qmd:11: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix29.qmd:15: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix29.qmd:15: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix29.qmd:30: ov_figure(p, "trend", width = 5) — 図の種類が分からない
+    analysis/mix29.qmd:31: ov_style() — 置き換える先がない
+    analysis/mix29.qmd:44: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix29.qmd:62: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix29.qmd:65: ov_figure(p, "nine") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix3.qmd: 7 件を置き換え、5 件を残した
+    analysis/mix3.qmd:21: ov_root — 置き換える先がない
+    analysis/mix3.qmd:22: ov_figure(p, "x", formats = fmts) — 図の種類が分からない
+    analysis/mix3.qmd:26: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix3.qmd:35: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix3.qmd:45: ov_scale_fill_cud() — 置き換える先がない
+  [ヘルパーなし] analysis/mix30.qmd: 5 件を置き換え、4 件を残した
+    analysis/mix30.qmd:14: ov_style() — 置き換える先がない
+    analysis/mix30.qmd:29: ov_figure(fig, "half", width=3) — 図の種類が分からない
+    analysis/mix30.qmd:38: ov_figure(g(1), "gg") — 図の種類が分からない
+    analysis/mix30.qmd:40: ov_figure(p, "x", formats = fmts) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix31.qmd: 1 件を置き換え、1 件を残した
+    analysis/mix31.qmd:12: ov_figure(p, "nine") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix32.qmd: 8 件を置き換え、9 件を残した
+    analysis/mix32.qmd:6: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix32.qmd:9: ov_input(n) — 置き換える先がない
+    analysis/mix32.qmd:10: ov_values(1, b = 2) — 値に名前が付いていない
+    analysis/mix32.qmd:16: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix32.qmd:16: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix32.qmd:22: ov_figure(mystery, "trend") — 図の種類が分からない
+    analysis/mix32.qmd:58: ov_input(n) — 置き換える先がない
+    analysis/mix32.qmd:61: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix32.qmd:62: ov_value("a", 1) — 次の行へ続いている
+  [ヘルパーなし] analysis/mix33.qmd: 3 件を置き換え、4 件を残した
+    analysis/mix33.qmd:13: ov_palette(c("blue", "odd")) — 置き換える先がない
+    analysis/mix33.qmd:14: ov_figure(p, "trend", width = 5) — 図の種類が分からない
+    analysis/mix33.qmd:15: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix33.qmd:16: ov_figure(mystery, "trend") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix34.qmd: 5 件を置き換え、10 件を残した
+    analysis/mix34.qmd:17: ov_palette(99L) — 置き換える先がない
+    analysis/mix34.qmd:18: ov_table("text", "t3") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix34.qmd:19: ov_figure(f, "a", formats = "svg") — 図の種類が分からない
+    analysis/mix34.qmd:36: ov_value(nm, 1) — 名前が文字列で書かれていない
+    analysis/mix34.qmd:37: ov_palette(c("blue", "odd")) — 置き換える先がない
+    analysis/mix34.qmd:38: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix34.qmd:39: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix34.qmd:42: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix34.qmd:42: ov_value("b", 2) — 行の頭から始まっていない
+    analysis/mix34.qmd:45: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/mix35.qmd: 1 件を置き換え、1 件を残した
+    analysis/mix35.qmd:6: `r ov_pval(p)` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/mix36.qmd: 5 件を置き換え、8 件を残した
+    analysis/mix36.qmd:12: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix36.qmd:16: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix36.qmd:17: ov_figure(f, "a", formats = "png") — 図の種類が分からない
+    analysis/mix36.qmd:24: ov_figure(p, "x", formats = fmts) — 図の種類が分からない
+    analysis/mix36.qmd:25: ov_value(nm, 1) — 名前が文字列で書かれていない
+    analysis/mix36.qmd:29: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix36.qmd:35: ov_value(nm, 1) — 名前が文字列で書かれていない
+    analysis/mix36.qmd:38: ov_figure(f, "a", formats = "svg") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix37.qmd: 8 件を置き換え、11 件を残した
+    analysis/mix37.qmd:10: ov_values() — 値に名前が付いていない
+    analysis/mix37.qmd:19: ov_value("z", 1, fmt = f) — 書式が文字列で書かれていない
+    analysis/mix37.qmd:25: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+    analysis/mix37.qmd:28: ov_value("in", 1) — 行の頭から始まっていない
+    analysis/mix37.qmd:32: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix37.qmd:37: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix37.qmd:51: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix37.qmd:51: ov_value("b", 2) — 行の頭から始まっていない
+    analysis/mix37.qmd:56: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix37.qmd:59: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix37.qmd:63: ov_palette(c("blue", "odd")) — 置き換える先がない
+  [ヘルパーなし] analysis/mix38.qmd: 7 件を置き換え、8 件を残した
+    analysis/mix38.qmd:14: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix38.qmd:14: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix38.qmd:19: ov_root — 置き換える先がない
+    analysis/mix38.qmd:21: ov_value("a", 1) — 関数かブロックの中にある
+    analysis/mix38.qmd:23: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix38.qmd:39: ov_figure(fig, "sized", width=3, height=2, dpi=90) — 図の種類が分からない
+    analysis/mix38.qmd:42: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix38.qmd:45: ov_value("in", 1) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/mix39.qmd: 1 件を置き換え、1 件を残した
+    analysis/mix39.qmd:13: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+  [ヘルパーなし] analysis/mix4.qmd: 1 件を置き換え、3 件を残した
+    analysis/mix4.qmd:12: ov_figure(fig, "sized", width=3, height=2, dpi=90) — 図の種類が分からない
+    analysis/mix4.qmd:28: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix4.qmd:32: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/mix40.qmd: 7 件を置き換え、11 件を残した
+    analysis/mix40.qmd:6: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix40.qmd:11: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix40.qmd:11: ov_value("b", 2) — 行の頭から始まっていない
+    analysis/mix40.qmd:12: ov_value(nm, 1) — 名前が文字列で書かれていない
+    analysis/mix40.qmd:18: ov_value("z", 1, fmt = f) — 書式が文字列で書かれていない
+    analysis/mix40.qmd:27: ov_figure(p, "x", formats = fmts) — 図の種類が分からない
+    analysis/mix40.qmd:32: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix40.qmd:37: ov_figure(p, "trend", width = 5) — 図の種類が分からない
+    analysis/mix40.qmd:41: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix40.qmd:51: ov_table("t") — 前の行から続いている
+    analysis/mix40.qmd:56: ov_value("z", 1, fmt = f) — 書式が文字列で書かれていない
+  [ヘルパーなし] analysis/mix41.qmd: 4 件を置き換え、10 件を残した
+    analysis/mix41.qmd:13: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix41.qmd:21: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix41.qmd:21: ov_value("b", 2) — 行の頭から始まっていない
+    analysis/mix41.qmd:22: ov_value("only") — Octavo の知らない引数がある
+    analysis/mix41.qmd:35: ov_table("text", "t3") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix41.qmd:37: ov_figure(f, "a", formats = "svg") — 図の種類が分からない
+    analysis/mix41.qmd:38: ov_value — 式の一部になっている
+    analysis/mix41.qmd:47: ov_figure(f, "a", formats = "png") — 図の種類が分からない
+    analysis/mix41.qmd:48: ov_root — 置き換える先がない
+    analysis/mix41.qmd:49: ov_value("only") — Octavo の知らない引数がある
+  [ヘルパーなし] analysis/mix42.qmd: 12 件を置き換え、3 件を残した
+    analysis/mix42.qmd:14: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix42.qmd:21: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix42.qmd:53: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+  [ヘルパーなし] analysis/mix43.qmd: 4 件を置き換え、8 件を残した
+    analysis/mix43.qmd:6: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix43.qmd:9: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix43.qmd:17: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix43.qmd:19: ov_root — 置き換える先がない
+    analysis/mix43.qmd:23: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix43.qmd:27: ov_values(1, b = 2) — 値に名前が付いていない
+    analysis/mix43.qmd:28: ov_dir(kind) — 置き換える先がない
+    analysis/mix43.qmd:38: ov_table("text", "t3") — データフレームではなく、出来合いの表かもしれない
+  [ヘルパーなし] analysis/mix44.qmd: 7 件を置き換え、2 件を残した
+    analysis/mix44.qmd:13: ov_root(1) — 置き換える先がない
+    analysis/mix44.qmd:35: ov_value("a", 1) — 関数かブロックの中にある
+  [ヘルパーなし] analysis/mix45.qmd: 4 件を置き換え、10 件を残した
+    analysis/mix45.qmd:14: ov_value("z", 1, fmt = f) — 前の行から続いている
+    analysis/mix45.qmd:16: ov_value("a", 1) — 関数かブロックの中にある
+    analysis/mix45.qmd:18: ov_dir(kind) — 置き換える先がない
+    analysis/mix45.qmd:26: ov_figure(fig, "half", width=3) — 幅と高さの片方しか指定されていない
+    analysis/mix45.qmd:27: ov_scale_fill_cud() — 置き換える先がない
+    analysis/mix45.qmd:30: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix45.qmd:33: ov_palette(99L) — 置き換える先がない
+    analysis/mix45.qmd:36: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix45.qmd:42: ov_scale_fill_cud() — 置き換える先がない
+    analysis/mix45.qmd:52: ov_figure(p, "trend", width = 5) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix46.qmd: 4 件を置き換え、9 件を残した
+    analysis/mix46.qmd:14: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix46.qmd:15: ov_palette(["blue", "red"]) — 置き換える先がない
+    analysis/mix46.qmd:25: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix46.qmd:26: ov_value(nm, 1) — 名前が文字列で書かれていない
+    analysis/mix46.qmd:27: ov_input(n) — 置き換える先がない
+    analysis/mix46.qmd:30: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix46.qmd:34: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix46.qmd:35: ov_figure(p, "x", formats = fmts) — 図の種類が分からない
+    analysis/mix46.qmd:46: ov_value(nm, 1) — 名前が文字列で書かれていない
+  [ヘルパーなし] analysis/mix47.qmd: 2 件を置き換え、7 件を残した
+    analysis/mix47.qmd:9: ov_root(1) — 置き換える先がない
+    analysis/mix47.qmd:13: ov_value — 式の一部になっている
+    analysis/mix47.qmd:16: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix47.qmd:19: ov_figure(fig, "half", width=3) — 図の種類が分からない
+    analysis/mix47.qmd:21: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix47.qmd:37: ov_value — 式の一部になっている
+    analysis/mix47.qmd:38: ov_root — 置き換える先がない
+  [ヘルパーなし] analysis/mix48.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/mix49.qmd: 3 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/mix5.qmd: 4 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/mix50.qmd: 3 件を置き換え、5 件を残した
+    analysis/mix50.qmd:9: ov_palette(["blue", "red"]) — 置き換える先がない
+    analysis/mix50.qmd:12: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix50.qmd:41: ov_figure(mystery, "trend") — 図の種類が分からない
+    analysis/mix50.qmd:42: ov_value("in", 1) — 行の頭から始まっていない
+    analysis/mix50.qmd:53: ov_value — 式の一部になっている
+  [ヘルパーなし] analysis/mix51.qmd: 4 件を置き換え、7 件を残した
+    analysis/mix51.qmd:13: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+    analysis/mix51.qmd:14: ov_dir(kind) — 置き換える先がない
+    analysis/mix51.qmd:19: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix51.qmd:26: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix51.qmd:33: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix51.qmd:35: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix51.qmd:36: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+  [ヘルパーなし] analysis/mix52.qmd: 1 件を置き換え、1 件を残した
+    analysis/mix52.qmd:6: `r ov_pval(p)` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/mix53.qmd: 1 件を置き換え、5 件を残した
+    analysis/mix53.qmd:9: ov_scale_fill_cud() — 置き換える先がない
+    analysis/mix53.qmd:10: ov_palette(["blue", "red"]) — 置き換える先がない
+    analysis/mix53.qmd:20: ov_input(n) — 置き換える先がない
+    analysis/mix53.qmd:22: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix53.qmd:24: ov_values(1, b = 2) — 値に名前が付いていない
+  [ヘルパーなし] analysis/mix54.qmd: 2 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/mix55.qmd: 6 件を置き換え、2 件を残した
+    analysis/mix55.qmd:13: ov_scale_fill_cud() — 置き換える先がない
+    analysis/mix55.qmd:23: ov_figure(fig, "sized", width=3, height=2, dpi=90) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix56.qmd: 5 件を置き換え、11 件を残した
+    analysis/mix56.qmd:15: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix56.qmd:15: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix56.qmd:18: ov_input(n) — 置き換える先がない
+    analysis/mix56.qmd:19: ov_figure(mystery, "trend") — 図の種類が分からない
+    analysis/mix56.qmd:34: ov_palette(["blue", "red"]) — 置き換える先がない
+    analysis/mix56.qmd:37: ov_scale_fill_cud() — 置き換える先がない
+    analysis/mix56.qmd:40: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix56.qmd:44: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix56.qmd:50: ov_figure(p, "x", formats = fmts) — 図の種類が分からない
+    analysis/mix56.qmd:51: ov_style() — 置き換える先がない
+    analysis/mix56.qmd:52: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+  [ヘルパーなし] analysis/mix57.qmd: 6 件を置き換え、8 件を残した
+    analysis/mix57.qmd:13: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix57.qmd:24: ov_figure(fig, "trend", formats=("png",)) — 図の種類が分からない
+    analysis/mix57.qmd:28: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix57.qmd:32: ov_value("only") — Octavo の知らない引数がある
+    analysis/mix57.qmd:38: ov_table("text", "t3") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix57.qmd:39: ov_values() — 値に名前が付いていない
+    analysis/mix57.qmd:42: ov_value("a", 1) — 関数かブロックの中にある
+    analysis/mix57.qmd:44: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+  [ヘルパーなし] analysis/mix58.qmd: 8 件を置き換え、2 件を残した
+    analysis/mix58.qmd:6: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix58.qmd:35: ov_palette(c("blue", "odd")) — 置き換える先がない
+  [ヘルパーなし] analysis/mix59.qmd: 9 件を置き換え、5 件を残した
+    analysis/mix59.qmd:35: ov_figure(mystery, "trend") — 図の種類が分からない
+    analysis/mix59.qmd:39: ov_style() — 置き換える先がない
+    analysis/mix59.qmd:51: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix59.qmd:71: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix59.qmd:71: ov_value("b", 2) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/mix6.qmd: 5 件を置き換え、3 件を残した
+    analysis/mix6.qmd:6: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix6.qmd:14: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix6.qmd:30: ov_value("a", 1) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/mix60.qmd: 0 件を置き換え、3 件を残した
+    analysis/mix60.qmd:10: ov_palette(99L) — 置き換える先がない
+    analysis/mix60.qmd:12: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix60.qmd:13: ov_style() — 置き換える先がない
+  [ヘルパーなし] analysis/mix61.qmd: 6 件を置き換え、8 件を残した
+    analysis/mix61.qmd:12: ov_figure(p, "nine") — 図の種類が分からない
+    analysis/mix61.qmd:14: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix61.qmd:25: ov_values() — 値に名前が付いていない
+    analysis/mix61.qmd:35: ov_palette(c("blue", "odd")) — 置き換える先がない
+    analysis/mix61.qmd:36: ov_dir(kind) — 置き換える先がない
+    analysis/mix61.qmd:42: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix61.qmd:57: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix61.qmd:62: ov_figure(g(1), "gg") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix62.qmd: 1 件を置き換え、1 件を残した
+    analysis/mix62.qmd:29: ov_value("a", 1) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/mix63.qmd: 4 件を置き換え、3 件を残した
+    analysis/mix63.qmd:13: ov_table("t") — 前の行から続いている
+    analysis/mix63.qmd:16: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix63.qmd:16: `r ov_pval(p)` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/mix64.qmd: 3 件を置き換え、3 件を残した
+    analysis/mix64.qmd:24: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix64.qmd:27: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix64.qmd:28: ov_dir(kind) — 置き換える先がない
+  [ヘルパーなし] analysis/mix65.qmd: 2 件を置き換え、5 件を残した
+    analysis/mix65.qmd:25: ov_figure(p, "x", formats = fmts) — 前の行から続いている
+    analysis/mix65.qmd:26: ov_value("in", 1) — 行の頭から始まっていない
+    analysis/mix65.qmd:27: ov_value("only") — Octavo の知らない引数がある
+    analysis/mix65.qmd:37: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix65.qmd:40: ov_figure(fig, "half", width=3) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix66.qmd: 4 件を置き換え、3 件を残した
+    analysis/mix66.qmd:12: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix66.qmd:19: ov_palette(["blue", "red"]) — 置き換える先がない
+    analysis/mix66.qmd:48: ov_root — 置き換える先がない
+  [ヘルパーなし] analysis/mix67.qmd: 6 件を置き換え、6 件を残した
+    analysis/mix67.qmd:16: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix67.qmd:22: ov_table("t") — 前の行から続いている
+    analysis/mix67.qmd:35: ov_value("only") — Octavo の知らない引数がある
+    analysis/mix67.qmd:38: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix67.qmd:43: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix67.qmd:44: ov_palette(["blue", "red"]) — 置き換える先がない
+  [ヘルパーなし] analysis/mix68.qmd: 6 件を置き換え、7 件を残した
+    analysis/mix68.qmd:12: ov_values(1, b = 2) — 値に名前が付いていない
+    analysis/mix68.qmd:14: ov_value("a", 1) — 関数かブロックの中にある
+    analysis/mix68.qmd:29: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+    analysis/mix68.qmd:32: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix68.qmd:36: ov_table("text", "t3") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix68.qmd:37: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix68.qmd:37: ov_value("b", 2) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/mix69.qmd: 4 件を置き換え、7 件を残した
+    analysis/mix69.qmd:13: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix69.qmd:13: ov_value("b", 2) — 行の頭から始まっていない
+    analysis/mix69.qmd:14: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix69.qmd:25: ov_figure(p, "nine") — 図の種類が分からない
+    analysis/mix69.qmd:26: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix69.qmd:34: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix69.qmd:44: ov_input(n) — 置き換える先がない
+  [ヘルパーなし] analysis/mix7.qmd: 4 件を置き換え、5 件を残した
+    analysis/mix7.qmd:6: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix7.qmd:14: ov_table(x = d, name = "long" # why ) — 前の行から続いている
+    analysis/mix7.qmd:17: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+    analysis/mix7.qmd:18: ov_figure(p, "trend", width = 5) — 図の種類が分からない
+    analysis/mix7.qmd:26: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+  [ヘルパーなし] analysis/mix70.qmd: 1 件を置き換え、4 件を残した
+    analysis/mix70.qmd:9: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix70.qmd:16: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix70.qmd:20: ov_figure(g(1), "gg") — 図の種類が分からない
+    analysis/mix70.qmd:22: ov_root(1) — 置き換える先がない
+  [ヘルパーなし] analysis/mix71.qmd: 5 件を置き換え、3 件を残した
+    analysis/mix71.qmd:6: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix71.qmd:22: ov_input(n) — 置き換える先がない
+    analysis/mix71.qmd:32: ov_value("only") — Octavo の知らない引数がある
+  [ヘルパーなし] analysis/mix72.qmd: 9 件を置き換え、8 件を残した
+    analysis/mix72.qmd:14: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+    analysis/mix72.qmd:19: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix72.qmd:26: ov_value("only") — 前の行から続いている
+    analysis/mix72.qmd:27: ov_dir(kind) — 置き換える先がない
+    analysis/mix72.qmd:28: ov_figure(f, "a", formats = "png") — 図の種類が分からない
+    analysis/mix72.qmd:38: ov_root — 置き換える先がない
+    analysis/mix72.qmd:40: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+    analysis/mix72.qmd:41: ov_figure(p, "trend", width = 5) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix73.qmd: 1 件を置き換え、3 件を残した
+    analysis/mix73.qmd:12: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+    analysis/mix73.qmd:22: ov_value("z", 1, fmt = f) — 書式が文字列で書かれていない
+    analysis/mix73.qmd:25: ov_table("t") — 前の行から続いている
+  [ヘルパーなし] analysis/mix74.qmd: 1 件を置き換え、4 件を残した
+    analysis/mix74.qmd:6: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix74.qmd:9: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix74.qmd:19: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix74.qmd:24: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/mix75.qmd: 16 件を置き換え、6 件を残した
+    analysis/mix75.qmd:6: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix75.qmd:21: ov_figure(f, "a", formats = "svg") — 図の種類が分からない
+    analysis/mix75.qmd:29: ov_figure(mystery, "trend") — 図の種類が分からない
+    analysis/mix75.qmd:30: ov_figure(g(1), "gg") — 図の種類が分からない
+    analysis/mix75.qmd:31: ov_figure(p, "x", formats = fmts) — 図の種類が分からない
+    analysis/mix75.qmd:33: ov_palette(c("blue", "odd")) — 置き換える先がない
+  [ヘルパーなし] analysis/mix76.qmd: 2 件を置き換え、2 件を残した
+    analysis/mix76.qmd:13: ov_table("t") — 前の行から続いている
+    analysis/mix76.qmd:15: ov_figure(g(1), "gg") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix77.qmd: 1 件を置き換え、1 件を残した
+    analysis/mix77.qmd:6: `r ov_pval(p)` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/mix78.qmd: 0 件を置き換え、1 件を残した
+    analysis/mix78.qmd:13: ov_scale_fill_cud() — 置き換える先がない
+  [ヘルパーなし] analysis/mix79.qmd: 7 件を置き換え、4 件を残した
+    analysis/mix79.qmd:12: ov_figure(fig, "half", width=3) — 図の種類が分からない
+    analysis/mix79.qmd:13: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix79.qmd:16: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix79.qmd:33: ov_value("a", 1) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/mix8.qmd: 7 件を置き換え、2 件を残した
+    analysis/mix8.qmd:37: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix8.qmd:40: `{python} ov_pval(p)` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/mix80.qmd: 0 件を置き換え、3 件を残した
+    analysis/mix80.qmd:6: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix80.qmd:9: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+    analysis/mix80.qmd:10: ov_input(n) — 置き換える先がない
+  [ヘルパーなし] analysis/mix81.qmd: 0 件を置き換え、4 件を残した
+    analysis/mix81.qmd:11: ov_value(nm, 1) — 名前が文字列で書かれていない
+    analysis/mix81.qmd:12: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix81.qmd:13: ov_input(n) — 置き換える先がない
+    analysis/mix81.qmd:21: ov_value(nm, 1) — 名前が文字列で書かれていない
+  [ヘルパーなし] analysis/mix82.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/mix83.qmd: 6 件を置き換え、9 件を残した
+    analysis/mix83.qmd:12: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+    analysis/mix83.qmd:20: ov_palette(c("blue", "odd")) — 置き換える先がない
+    analysis/mix83.qmd:21: ov_palette(99L) — 置き換える先がない
+    analysis/mix83.qmd:22: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix83.qmd:26: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix83.qmd:31: ov_table("t") — 前の行から続いている
+    analysis/mix83.qmd:32: ov_figure(mystery, "trend") — 図の種類が分からない
+    analysis/mix83.qmd:64: ov_values() — 値に名前が付いていない
+    analysis/mix83.qmd:65: ov_figure(p, "trend", width = 5) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix84.qmd: 6 件を置き換え、7 件を残した
+    analysis/mix84.qmd:23: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix84.qmd:24: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+    analysis/mix84.qmd:27: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix84.qmd:33: ov_value("a", 1) — 関数かブロックの中にある
+    analysis/mix84.qmd:35: ov_values() — 値に名前が付いていない
+    analysis/mix84.qmd:58: ov_palette(["blue", "red"]) — 置き換える先がない
+    analysis/mix84.qmd:60: ov_figure(fig, "half", width=3) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix85.qmd: 3 件を置き換え、6 件を残した
+    analysis/mix85.qmd:12: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix85.qmd:24: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix85.qmd:27: ov_values(1, b = 2) — 値に名前が付いていない
+    analysis/mix85.qmd:31: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix85.qmd:34: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix85.qmd:40: ov_input(n) — 置き換える先がない
+  [ヘルパーなし] analysis/mix86.qmd: 3 件を置き換え、3 件を残した
+    analysis/mix86.qmd:12: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix86.qmd:15: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix86.qmd:22: `r ov_pval(p)` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/mix87.qmd: 2 件を置き換え、8 件を残した
+    analysis/mix87.qmd:12: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix87.qmd:13: ov_input(n) — 置き換える先がない
+    analysis/mix87.qmd:20: ov_figure(fig, "sized", width=3, height=2, dpi=90) — 図の種類が分からない
+    analysis/mix87.qmd:22: ov_figure(draw, "drawn") — 図の種類が分からない
+    analysis/mix87.qmd:49: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix87.qmd:50: ov_root — 置き換える先がない
+    analysis/mix87.qmd:52: ov_dir(kind) — 置き換える先がない
+    analysis/mix87.qmd:53: ov_value("only") — Octavo の知らない引数がある
+  [ヘルパーなし] analysis/mix88.qmd: 1 件を置き換え、1 件を残した
+    analysis/mix88.qmd:12: ov_figure(fig, "half", width=3) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix89.qmd: 5 件を置き換え、4 件を残した
+    analysis/mix89.qmd:10: ov_root(1) — 置き換える先がない
+    analysis/mix89.qmd:11: ov_dir(kind) — 置き換える先がない
+    analysis/mix89.qmd:20: ov_value("z", 1, fmt = f) — 書式が文字列で書かれていない
+    analysis/mix89.qmd:23: ov_table("t") — 前の行から続いている
+  [ヘルパーなし] analysis/mix9.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/mix90.qmd: 2 件を置き換え、2 件を残した
+    analysis/mix90.qmd:13: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix90.qmd:18: ov_value("a", 1) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/mix91.qmd: 8 件を置き換え、8 件を残した
+    analysis/mix91.qmd:19: ov_scale_fill_cud() — 置き換える先がない
+    analysis/mix91.qmd:23: ov_figure(fig, "sized", width=3, height=2, dpi=90) — 図の種類が分からない
+    analysis/mix91.qmd:33: ov_figure(p, "trend", width = 5) — 図の種類が分からない
+    analysis/mix91.qmd:35: ov_value("z", 1, fmt = f) — 書式が文字列で書かれていない
+    analysis/mix91.qmd:39: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix91.qmd:43: ov_value("a", 1) — 行の頭から始まっていない
+    analysis/mix91.qmd:44: ov_input(n) — 置き換える先がない
+    analysis/mix91.qmd:46: ov_figure(f, "a", formats = "png") — 図の種類が分からない
+  [ヘルパーなし] analysis/mix92.qmd: 0 件を置き換え、2 件を残した
+    analysis/mix92.qmd:16: ov_root(1) — 置き換える先がない
+    analysis/mix92.qmd:17: ov_root — 置き換える先がない
+  [ヘルパーなし] analysis/mix93.qmd: 10 件を置き換え、6 件を残した
+    analysis/mix93.qmd:11: ov_value(nm, 1) — 名前が文字列で書かれていない
+    analysis/mix93.qmd:12: ov_input(n) — 置き換える先がない
+    analysis/mix93.qmd:20: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix93.qmd:40: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix93.qmd:42: ov_style() — 置き換える先がない
+    analysis/mix93.qmd:63: ov_figure(fig, "trend", formats=("png",)) — 図の種類が分からない
+  [ヘルパーなし] analysis/mix94.qmd: 0 件を置き換え、1 件を残した
+    analysis/mix94.qmd:6: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/mix95.qmd: 5 件を置き換え、8 件を残した
+    analysis/mix95.qmd:6: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix95.qmd:9: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix95.qmd:9: ov_value("b", 2) — 行の頭から始まっていない
+    analysis/mix95.qmd:12: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix95.qmd:15: ov_input(n) — 置き換える先がない
+    analysis/mix95.qmd:28: ov_root(1) — 置き換える先がない
+    analysis/mix95.qmd:29: ov_palette(99L) — 置き換える先がない
+    analysis/mix95.qmd:35: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+  [ヘルパーなし] analysis/mix96.qmd: 3 件を置き換え、11 件を残した
+    analysis/mix96.qmd:11: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix96.qmd:17: ov_palette(99L) — 置き換える先がない
+    analysis/mix96.qmd:20: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix96.qmd:20: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix96.qmd:23: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix96.qmd:25: ov_palette(["blue", "red"]) — 置き換える先がない
+    analysis/mix96.qmd:33: ov_root — 置き換える先がない
+    analysis/mix96.qmd:35: ov_values() — 値に名前が付いていない
+    analysis/mix96.qmd:39: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix96.qmd:42: ov_figure(f, "a", formats = "png") — 図の種類が分からない
+    analysis/mix96.qmd:48: ov_values() — 値に名前が付いていない
+  [ヘルパーなし] analysis/mix97.qmd: 5 件を置き換え、11 件を残した
+    analysis/mix97.qmd:11: ov_values() — 値に名前が付いていない
+    analysis/mix97.qmd:15: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix97.qmd:18: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix97.qmd:22: ov_palette(99L) — 置き換える先がない
+    analysis/mix97.qmd:29: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix97.qmd:34: ov_values() — 値に名前が付いていない
+    analysis/mix97.qmd:37: ov_value("a", 1) — 関数かブロックの中にある
+    analysis/mix97.qmd:39: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix97.qmd:50: ov_style() — 置き換える先がない
+    analysis/mix97.qmd:70: ov_value(nm, 1) — 名前が文字列で書かれていない
+    analysis/mix97.qmd:72: ov_dir(kind) — 置き換える先がない
+  [ヘルパーなし] analysis/mix98.qmd: 3 件を置き換え、6 件を残した
+    analysis/mix98.qmd:13: ov_table("text", "t3") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix98.qmd:14: ov_figure(g(1), "gg") — 図の種類が分からない
+    analysis/mix98.qmd:33: ov_figure(g(1), "gg") — 図の種類が分からない
+    analysis/mix98.qmd:34: ov_figure(h(1), "hh") — 図の種類が分からない
+    analysis/mix98.qmd:35: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+    analysis/mix98.qmd:37: ov_palette(99L) — 置き換える先がない
+  [ヘルパーなし] analysis/mix99.qmd: 10 件を置き換え、9 件を残した
+    analysis/mix99.qmd:6: `r ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix99.qmd:26: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+    analysis/mix99.qmd:30: `{python} ov_pval(p)` — 本文の中のインラインコードである
+    analysis/mix99.qmd:37: ov_values(1, b = 2) — 値に名前が付いていない
+    analysis/mix99.qmd:38: ov_value("a", 1) — 次の行へ続いている
+    analysis/mix99.qmd:40: ov_input(n) — 置き換える先がない
+    analysis/mix99.qmd:57: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+    analysis/mix99.qmd:63: ov_root(1) — 置き換える先がない
+    analysis/mix99.qmd:65: ov_value("a", 1) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/one0.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one1.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one10.qmd: 0 件を置き換え、2 件を残した
+    analysis/one10.qmd:9: ov_value("a", 1) — 次の行へ続いている
+    analysis/one10.qmd:9: ov_value("b", 2) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/one100.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one101.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one102.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one11.qmd: 0 件を置き換え、1 件を残した
+    analysis/one11.qmd:9: ov_value("a", 1) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/one12.qmd: 0 件を置き換え、1 件を残した
+    analysis/one12.qmd:9: ov_value("in", 1) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/one13.qmd: 0 件を置き換え、1 件を残した
+    analysis/one13.qmd:10: ov_value("a", 1) — 関数かブロックの中にある
+  [ヘルパーなし] analysis/one14.qmd: 0 件を置き換え、1 件を残した
+    analysis/one14.qmd:11: ov_table("t") — 前の行から続いている
+  [ヘルパーなし] analysis/one15.qmd: 0 件を置き換え、1 件を残した
+    analysis/one15.qmd:9: ov_value("a", 1) — 次の行へ続いている
+  [ヘルパーなし] analysis/one16.qmd: 0 件を置き換え、1 件を残した
+    analysis/one16.qmd:9: ov_value("a", 1) — 次の行へ続いている
+  [ヘルパーなし] analysis/one17.qmd: 2 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one18.qmd: 0 件を置き換え、1 件を残した
+    analysis/one18.qmd:9: ov_values(1, b = 2) — 値に名前が付いていない
+  [ヘルパーなし] analysis/one19.qmd: 0 件を置き換え、1 件を残した
+    analysis/one19.qmd:9: ov_values() — 値に名前が付いていない
+  [ヘルパーなし] analysis/one2.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one20.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one21.qmd: 0 件を置き換え、1 件を残した
+    analysis/one21.qmd:9: ov_figure(p, "trend", width = 5) — 図の種類が分からない
+  [ヘルパーなし] analysis/one22.qmd: 2 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one23.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one24.qmd: 0 件を置き換え、1 件を残した
+    analysis/one24.qmd:9: ov_figure(f, "a", formats = "png") — 図の種類が分からない
+  [ヘルパーなし] analysis/one25.qmd: 0 件を置き換え、1 件を残した
+    analysis/one25.qmd:9: ov_figure(f, "a", formats = "svg") — 図の種類が分からない
+  [ヘルパーなし] analysis/one26.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one27.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one28.qmd: 0 件を置き換え、1 件を残した
+    analysis/one28.qmd:9: ov_figure(g(1), "gg") — 図の種類が分からない
+  [ヘルパーなし] analysis/one29.qmd: 0 件を置き換え、1 件を残した
+    analysis/one29.qmd:9: ov_figure(h(1), "hh") — 図の種類が分からない
+  [ヘルパーなし] analysis/one3.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one30.qmd: 0 件を置き換え、1 件を残した
+    analysis/one30.qmd:9: ov_figure(mystery, "trend") — 図の種類が分からない
+  [ヘルパーなし] analysis/one31.qmd: 0 件を置き換え、1 件を残した
+    analysis/one31.qmd:9: ov_figure(p, "x", formats = fmts) — 図の種類が分からない
+  [ヘルパーなし] analysis/one32.qmd: 0 件を置き換え、1 件を残した
+    analysis/one32.qmd:9: ov_figure(p, paste0("fig", i)) — 名前が文字列で書かれていない
+  [ヘルパーなし] analysis/one33.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one34.qmd: 0 件を置き換え、1 件を残した
+    analysis/one34.qmd:9: ov_table(list(tex = "x"), "t") — データフレームではなく、出来合いの表かもしれない
+  [ヘルパーなし] analysis/one35.qmd: 0 件を置き換え、1 件を残した
+    analysis/one35.qmd:10: ov_table(k, "t2") — データフレームではなく、出来合いの表かもしれない
+  [ヘルパーなし] analysis/one36.qmd: 0 件を置き換え、1 件を残した
+    analysis/one36.qmd:9: ov_table("text", "t3") — データフレームではなく、出来合いの表かもしれない
+  [ヘルパーなし] analysis/one37.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one38.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one39.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one4.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one40.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one41.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one42.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one43.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one44.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one45.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one46.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one47.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one48.qmd: 0 件を置き換え、1 件を残した
+    analysis/one48.qmd:9: ov_palette(c("blue", "odd")) — 置き換える先がない
+  [ヘルパーなし] analysis/one49.qmd: 0 件を置き換え、1 件を残した
+    analysis/one49.qmd:9: ov_palette(99L) — 置き換える先がない
+  [ヘルパーなし] analysis/one5.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one50.qmd: 2 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one51.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one52.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one53.qmd: 0 件を置き換え、1 件を残した
+    analysis/one53.qmd:9: ov_dir(kind) — 置き換える先がない
+  [ヘルパーなし] analysis/one54.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one55.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one56.qmd: 0 件を置き換え、1 件を残した
+    analysis/one56.qmd:9: ov_input(n) — 置き換える先がない
+  [ヘルパーなし] analysis/one57.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one58.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one59.qmd: 0 件を置き換え、1 件を残した
+    analysis/one59.qmd:9: ov_style() — 置き換える先がない
+  [ヘルパーなし] analysis/one6.qmd: 0 件を置き換え、1 件を残した
+    analysis/one6.qmd:9: ov_value("z", 1, fmt = f) — 書式が文字列で書かれていない
+  [ヘルパーなし] analysis/one60.qmd: 0 件を置き換え、1 件を残した
+    analysis/one60.qmd:9: ov_device("a.pdf", "pdf", 1, 1, 1) — 置き換える先がない
+  [ヘルパーなし] analysis/one61.qmd: 0 件を置き換え、1 件を残した
+    analysis/one61.qmd:9: ov_root — 置き換える先がない
+  [ヘルパーなし] analysis/one62.qmd: 0 件を置き換え、1 件を残した
+    analysis/one62.qmd:9: ov_root(1) — 置き換える先がない
+  [ヘルパーなし] analysis/one63.qmd: 0 件を置き換え、1 件を残した
+    analysis/one63.qmd:9: ov_value — 式の一部になっている
+  [ヘルパーなし] analysis/one64.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one65.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one66.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one67.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one68.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one69.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one7.qmd: 0 件を置き換え、1 件を残した
+    analysis/one7.qmd:9: ov_value(nm, 1) — 名前が文字列で書かれていない
+  [ヘルパーなし] analysis/one70.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one71.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one72.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one73.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one74.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one75.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one76.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one77.qmd: 0 件を置き換え、1 件を残した
+    analysis/one77.qmd:9: ov_figure(fig, "trend", formats=("png",)) — 図の種類が分からない
+  [ヘルパーなし] analysis/one78.qmd: 0 件を置き換え、1 件を残した
+    analysis/one78.qmd:9: ov_figure(fig, "sized", width=3, height=2, dpi=90) — 図の種類が分からない
+  [ヘルパーなし] analysis/one79.qmd: 0 件を置き換え、1 件を残した
+    analysis/one79.qmd:9: ov_figure(fig, "half", width=3) — 図の種類が分からない
+  [ヘルパーなし] analysis/one8.qmd: 0 件を置き換え、1 件を残した
+    analysis/one8.qmd:9: ov_value("w", 1, more = 2) — Octavo の知らない引数がある
+  [ヘルパーなし] analysis/one80.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one81.qmd: 0 件を置き換え、1 件を残した
+    analysis/one81.qmd:9: ov_figure(draw, "drawn") — 図の種類が分からない
+  [ヘルパーなし] analysis/one82.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one83.qmd: 0 件を置き換え、1 件を残した
+    analysis/one83.qmd:9: ov_figure(p, "nine") — 図の種類が分からない
+  [ヘルパーなし] analysis/one84.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one85.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one86.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one87.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one88.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one89.qmd: 0 件を置き換え、1 件を残した
+    analysis/one89.qmd:9: ov_palette(["blue", "red"]) — 置き換える先がない
+  [ヘルパーなし] analysis/one9.qmd: 0 件を置き換え、1 件を残した
+    analysis/one9.qmd:9: ov_value("only") — Octavo の知らない引数がある
+  [ヘルパーなし] analysis/one90.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one91.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one92.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one93.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one94.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one95.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/one96.qmd: 0 件を置き換え、1 件を残した
+    analysis/one96.qmd:10: ov_value("a", 1) — 行の頭から始まっていない
+  [ヘルパーなし] analysis/one97.qmd: 0 件を置き換え、1 件を残した
+    analysis/one97.qmd:9: ov_value("a", 1) — 次の行へ続いている
+  [ヘルパーなし] analysis/one98.qmd: 0 件を置き換え、1 件を残した
+    analysis/one98.qmd:9: ov_scale_fill_cud() — 置き換える先がない
+  [ヘルパーなし] analysis/one99.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/prose0.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/prose1.qmd: 0 件を置き換え、1 件を残した
+    analysis/prose1.qmd:4: `r ov_pval(p)` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/prose10.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/prose2.qmd: 0 件を置き換え、1 件を残した
+    analysis/prose2.qmd:4: `{python} ov_pval(p)` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/prose3.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/prose4.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/prose5.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/prose6.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/prose7.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/prose8.qmd: 0 件を置き換え、1 件を残した
+    analysis/prose8.qmd:4: `r
+ov_value("plain", 1)
+` — 本文の中のインラインコードである
+  [ヘルパーなし] analysis/prose9.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] ヘルパーを使う分析が残っているので、ヘルパーはパッケージに残した（そのまま実行できる）
+
+288 ファイルを <root>/replication に集めた
+  README.md
+  _quarto.yml
+  analysis/a.qmd
+  analysis/mix0.qmd
+  analysis/mix1.qmd
+  analysis/mix10.qmd
+  analysis/mix100.qmd
+  analysis/mix101.qmd
+  analysis/mix102.qmd
+  analysis/mix103.qmd
+  analysis/mix104.qmd
+  analysis/mix105.qmd
+  analysis/mix106.qmd
+  analysis/mix107.qmd
+  analysis/mix108.qmd
+  analysis/mix109.qmd
+  analysis/mix11.qmd
+  analysis/mix110.qmd
+  analysis/mix111.qmd
+  analysis/mix112.qmd
+  analysis/mix113.qmd
+  analysis/mix114.qmd
+  analysis/mix115.qmd
+  analysis/mix116.qmd
+  analysis/mix117.qmd
+  analysis/mix118.qmd
+  analysis/mix119.qmd
+  analysis/mix12.qmd
+  analysis/mix120.qmd
+  analysis/mix121.qmd
+  analysis/mix122.qmd
+  analysis/mix123.qmd
+  analysis/mix124.qmd
+  analysis/mix125.qmd
+  analysis/mix126.qmd
+  analysis/mix127.qmd
+  analysis/mix128.qmd
+  analysis/mix129.qmd
+  analysis/mix13.qmd
+  analysis/mix130.qmd
+  analysis/mix131.qmd
+  analysis/mix132.qmd
+  analysis/mix133.qmd
+  analysis/mix134.qmd
+  analysis/mix135.qmd
+  analysis/mix136.qmd
+  analysis/mix137.qmd
+  analysis/mix138.qmd
+  analysis/mix139.qmd
+  analysis/mix14.qmd
+  analysis/mix140.qmd
+  analysis/mix141.qmd
+  analysis/mix142.qmd
+  analysis/mix143.qmd
+  analysis/mix144.qmd
+  analysis/mix145.qmd
+  analysis/mix146.qmd
+  analysis/mix147.qmd
+  analysis/mix148.qmd
+  analysis/mix149.qmd
+  analysis/mix15.qmd
+  analysis/mix16.qmd
+  analysis/mix17.qmd
+  analysis/mix18.qmd
+  analysis/mix19.qmd
+  analysis/mix2.qmd
+  analysis/mix20.qmd
+  analysis/mix21.qmd
+  analysis/mix22.qmd
+  analysis/mix23.qmd
+  analysis/mix24.qmd
+  analysis/mix25.qmd
+  analysis/mix26.qmd
+  analysis/mix27.qmd
+  analysis/mix28.qmd
+  analysis/mix29.qmd
+  analysis/mix3.qmd
+  analysis/mix30.qmd
+  analysis/mix31.qmd
+  analysis/mix32.qmd
+  analysis/mix33.qmd
+  analysis/mix34.qmd
+  analysis/mix35.qmd
+  analysis/mix36.qmd
+  analysis/mix37.qmd
+  analysis/mix38.qmd
+  analysis/mix39.qmd
+  analysis/mix4.qmd
+  analysis/mix40.qmd
+  analysis/mix41.qmd
+  analysis/mix42.qmd
+  analysis/mix43.qmd
+  analysis/mix44.qmd
+  analysis/mix45.qmd
+  analysis/mix46.qmd
+  analysis/mix47.qmd
+  analysis/mix48.qmd
+  analysis/mix49.qmd
+  analysis/mix5.qmd
+  analysis/mix50.qmd
+  analysis/mix51.qmd
+  analysis/mix52.qmd
+  analysis/mix53.qmd
+  analysis/mix54.qmd
+  analysis/mix55.qmd
+  analysis/mix56.qmd
+  analysis/mix57.qmd
+  analysis/mix58.qmd
+  analysis/mix59.qmd
+  analysis/mix6.qmd
+  analysis/mix60.qmd
+  analysis/mix61.qmd
+  analysis/mix62.qmd
+  analysis/mix63.qmd
+  analysis/mix64.qmd
+  analysis/mix65.qmd
+  analysis/mix66.qmd
+  analysis/mix67.qmd
+  analysis/mix68.qmd
+  analysis/mix69.qmd
+  analysis/mix7.qmd
+  analysis/mix70.qmd
+  analysis/mix71.qmd
+  analysis/mix72.qmd
+  analysis/mix73.qmd
+  analysis/mix74.qmd
+  analysis/mix75.qmd
+  analysis/mix76.qmd
+  analysis/mix77.qmd
+  analysis/mix78.qmd
+  analysis/mix79.qmd
+  analysis/mix8.qmd
+  analysis/mix80.qmd
+  analysis/mix81.qmd
+  analysis/mix82.qmd
+  analysis/mix83.qmd
+  analysis/mix84.qmd
+  analysis/mix85.qmd
+  analysis/mix86.qmd
+  analysis/mix87.qmd
+  analysis/mix88.qmd
+  analysis/mix89.qmd
+  analysis/mix9.qmd
+  analysis/mix90.qmd
+  analysis/mix91.qmd
+  analysis/mix92.qmd
+  analysis/mix93.qmd
+  analysis/mix94.qmd
+  analysis/mix95.qmd
+  analysis/mix96.qmd
+  analysis/mix97.qmd
+  analysis/mix98.qmd
+  analysis/mix99.qmd
+  analysis/octavo.R
+  analysis/octavo_helper.py
+  analysis/one0.qmd
+  analysis/one1.qmd
+  analysis/one10.qmd
+  analysis/one100.qmd
+  analysis/one101.qmd
+  analysis/one102.qmd
+  analysis/one11.qmd
+  analysis/one12.qmd
+  analysis/one13.qmd
+  analysis/one14.qmd
+  analysis/one15.qmd
+  analysis/one16.qmd
+  analysis/one17.qmd
+  analysis/one18.qmd
+  analysis/one19.qmd
+  analysis/one2.qmd
+  analysis/one20.qmd
+  analysis/one21.qmd
+  analysis/one22.qmd
+  analysis/one23.qmd
+  analysis/one24.qmd
+  analysis/one25.qmd
+  analysis/one26.qmd
+  analysis/one27.qmd
+  analysis/one28.qmd
+  analysis/one29.qmd
+  analysis/one3.qmd
+  analysis/one30.qmd
+  analysis/one31.qmd
+  analysis/one32.qmd
+  analysis/one33.qmd
+  analysis/one34.qmd
+  analysis/one35.qmd
+  analysis/one36.qmd
+  analysis/one37.qmd
+  analysis/one38.qmd
+  analysis/one39.qmd
+  analysis/one4.qmd
+  analysis/one40.qmd
+  analysis/one41.qmd
+  analysis/one42.qmd
+  analysis/one43.qmd
+  analysis/one44.qmd
+  analysis/one45.qmd
+  analysis/one46.qmd
+  analysis/one47.qmd
+  analysis/one48.qmd
+  analysis/one49.qmd
+  analysis/one5.qmd
+  analysis/one50.qmd
+  analysis/one51.qmd
+  analysis/one52.qmd
+  analysis/one53.qmd
+  analysis/one54.qmd
+  analysis/one55.qmd
+  analysis/one56.qmd
+  analysis/one57.qmd
+  analysis/one58.qmd
+  analysis/one59.qmd
+  analysis/one6.qmd
+  analysis/one60.qmd
+  analysis/one61.qmd
+  analysis/one62.qmd
+  analysis/one63.qmd
+  analysis/one64.qmd
+  analysis/one65.qmd
+  analysis/one66.qmd
+  analysis/one67.qmd
+  analysis/one68.qmd
+  analysis/one69.qmd
+  analysis/one7.qmd
+  analysis/one70.qmd
+  analysis/one71.qmd
+  analysis/one72.qmd
+  analysis/one73.qmd
+  analysis/one74.qmd
+  analysis/one75.qmd
+  analysis/one76.qmd
+  analysis/one77.qmd
+  analysis/one78.qmd
+  analysis/one79.qmd
+  analysis/one8.qmd
+  analysis/one80.qmd
+  analysis/one81.qmd
+  analysis/one82.qmd
+  analysis/one83.qmd
+  analysis/one84.qmd
+  analysis/one85.qmd
+  analysis/one86.qmd
+  analysis/one87.qmd
+  analysis/one88.qmd
+  analysis/one89.qmd
+  analysis/one9.qmd
+  analysis/one90.qmd
+  analysis/one91.qmd
+  analysis/one92.qmd
+  analysis/one93.qmd
+  analysis/one94.qmd
+  analysis/one95.qmd
+  analysis/one96.qmd
+  analysis/one97.qmd
+  analysis/one98.qmd
+  analysis/one99.qmd
+  analysis/other.html
+  analysis/prose0.qmd
+  analysis/prose1.qmd
+  analysis/prose10.qmd
+  analysis/prose2.qmd
+  analysis/prose3.qmd
+  analysis/prose4.qmd
+  analysis/prose5.qmd
+  analysis/prose6.qmd
+  analysis/prose7.qmd
+  analysis/prose8.qmd
+  analysis/prose9.qmd
+  analysis/sub/tools.R
+  assets/figures/a.png
+  assets/tables/hand.md
+  assets/tables/old.typ
+  assets/tables/t.md
+  assets/values/a.json
+  assets/values/b.json
+  data/HASHES.json
+  data/derived/big/e.csv
+  data/derived/d.csv
+  figures/f.typ
+  inputs/prep/analysis/make.qmd
+  inputs/prep/data/HASHES.json
+  literature.bib
+  octavo.toml
+  renv.lock
+  requirements.txt
+  tables/hand.csv

@@ -1,0 +1,59 @@
+---
+title: t
+---
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{python}
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+print("m:", 1)
+x = f"{ov_pval(1)}"
+setup_fonts()
+os.getcwd()
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s.csv", index=False)
+```
+
+Next
+
+```{r}
+p <- ggplot(d) +
+  geom_line() +
+  ggplot2::scale_colour_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")))
+ov_table(list(tex = "x"), "t")
+pal <- ov_palette(99L)
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{r}
+#| echo: false
+ov_value("a", 1) |>
+  print()
+```
+
+Body <!-- keep -->
+
+```{r}
+ov_style()
+ov_figure(mystery, "trend")
+```

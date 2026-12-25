@@ -1,0 +1,608 @@
+[
+ [
+  [
+   [
+    [
+     "writing",
+     "--check"
+    ],
+    1,
+    {
+     "long": "19508a1cb9af9289e73b.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check",
+     "--json"
+    ],
+    1,
+    {
+     "long": "582a2646c6bccb2e4aa3.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--flags",
+     "--for",
+     "paper"
+    ],
+    0,
+    "paper: 6 places to reread (a Flag marks where a word appears, not that it is wrong)\n\nLook up  (base/core#look-up) — 3\n      6  The text is very, very long; the data is here.\n     30  x² とてもTokyo。ですTokyo。\n     38  The data is.\n\n① 仮説 の 節  (base/core#①-仮説-の-節) — 1\n     30  x² とてもTokyo。ですTokyo。\n\nClearer  (child/intro#clearer) — 1\n     11  It is really clear. Not not really. In fact so.\n\nOff here  (child/intro#off-here) — 1\n     16  …n very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on…\n",
+    "[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression ((unclosed: missing ), unterminated subpattern at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression ([a: unterminated character set at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression (*x: nothing to repeat at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression ((?<=a|bc)d: look-behind requires fixed-width pattern)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression (\\p{L}: bad escape \\p at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Count under \"Broken\" is not a regular expression (a{3,1}: min repeat greater than max repeat at position 2)\n"
+   ],
+   [
+    [
+     "writing",
+     "--flags",
+     "--for",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "f4f59e89005826e2be8b.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--flags",
+     "--file",
+     "docs/paper/appendix.md"
+    ],
+    0,
+    "paper: no line matches a Flag of the writing rules\n",
+    "[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression ((unclosed: missing ), unterminated subpattern at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression ([a: unterminated character set at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression (*x: nothing to repeat at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression ((?<=a|bc)d: look-behind requires fixed-width pattern)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression (\\p{L}: bad escape \\p at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Count under \"Broken\" is not a regular expression (a{3,1}: min repeat greater than max repeat at position 2)\n"
+   ],
+   [
+    [
+     "writing",
+     "--flags",
+     "--file",
+     "docs/paper/paper.md",
+     "--json"
+    ],
+    0,
+    {
+     "long": "f4f59e89005826e2be8b.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--flags",
+     "--file",
+     "docs/paper/paper.md",
+     "--for",
+     "talk"
+    ],
+    0,
+    "talk: no line matches a Flag of the writing rules\n",
+    "[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression ((unclosed: missing ), unterminated subpattern at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression ([a: unterminated character set at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression (*x: nothing to repeat at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression ((?<=a|bc)d: look-behind requires fixed-width pattern)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression (\\p{L}: bad escape \\p at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Count under \"Broken\" is not a regular expression (a{3,1}: min repeat greater than max repeat at position 2)\n"
+   ],
+   [
+    [
+     "writing",
+     "--flags",
+     "--for",
+     "talk"
+    ],
+    0,
+    "talk: no line matches a Flag of the writing rules\n",
+    "[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression ((unclosed: missing ), unterminated subpattern at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression ([a: unterminated character set at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression (*x: nothing to repeat at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression ((?<=a|bc)d: look-behind requires fixed-width pattern)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Flag under \"Broken\" is not a regular expression (\\p{L}: bad escape \\p at position 0)\n[warning] <top>/home/.config/octavo/writing/base/rules/core.md: the Count under \"Broken\" is not a regular expression (a{3,1}: min repeat greater than max repeat at position 2)\n"
+   ],
+   [
+    [
+     "writing",
+     "--flags"
+    ],
+    2,
+    "",
+    "say which manuscript: --for DOC or --file FILE\n"
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    {
+     "long": "7ff62bd62348832fa651.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    1,
+    {
+     "long": "71ccbdf35a8b6f69d058.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check",
+     "--pack-dir",
+     "../home/.config/octavo/writing"
+    ],
+    1,
+    {
+     "long": "15532467bfeb53d1895a.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "notes",
+     [
+      "writing",
+      "--check",
+      "--pack-dir",
+      "writing/child/",
+      "--json"
+     ]
+    ],
+    1,
+    {
+     "long": "bcc7cc685173075351dc.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check",
+     "--pack-dir",
+     "none",
+     "--pack-dir=./notes/writing",
+     "--pack-dir",
+     "../home/.config/octavo/writing/base"
+    ],
+    1,
+    {
+     "long": "4c01f9ff9c581c798712.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "notes/writing/child",
+     [
+      "writing",
+      "--check",
+      "--pack-dir",
+      "."
+     ]
+    ],
+    1,
+    "1 pack: child\n  [warning] rules/intro.md:1  child/intro: unknown section own-part (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, design-2, own part)\n  [warning] rules/slides.md:1  child/slides: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, design-2, own part)\n  [warning] rules/intro.md:7  child/intro#clearer: unknown section own-part (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, design-2, own part)\n  [warning] rules/intro.md:7  child/intro#clearer: Replaces base/core#clear, but there is no such entry\n  [note] rules/intro.md:7  child/intro#clearer: the Flag matches the Good example: be clear\n  [warning] rules/intro.md:13  child/intro#off-here: unknown section own-part (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, design-2, own part)\n  [warning] rules/slides.md:6  child/slides#s: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, design-2, own part)\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--pack-dir",
+     "x"
+    ],
+    2,
+    "",
+    "--pack-dir goes with --check\n"
+   ]
+  ],
+  {
+   "home/.config/octavo/writing/.hidden/pack.md": [
+    436,
+    ""
+   ],
+   "home/.config/octavo/writing/base/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.config/octavo/writing/base/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.config/octavo/writing/base/rules/core.md": [
+    436,
+    "---\ntitle: Core\nstage: draft\n---\n\nRead these.\n\n## Be clear\nId: clear\nRule: be clear\nFlag: `(?i)\\bvery\\b`\nFlag: (?<!not )really\n検出: とても(?!も)\nGood: a clear one\nBad: \"a very long one\"\nBad:\n- it is unclear\n> とても長い\n\n## Count them\nCount: \\b[A-Z]\\w+ly\\b per sentence > 1\nCount: `、` per paragraph >= 3\nCount: (?P<w>\\bthe\\b) per section ≥ 2\nCount: nonsense\nScope: paragraph\nStage: both\n\n## Late rule ##\nStage: revise\nRule: later\n\n## Look up\nStage: lookup\nFlag: [ぁ-ん]{2}Tokyo|\\bdata is\\b\nAlias: older, Other Name\n\n## Never read\nStage: lookup\n\n## Twice\nId: clear\n\n## Twice\n\n## Twice\nReplaces: core#gone; core#twice\nStage: odd\nScope: odd\nSection: nowhere\n\n```\n## Not an entry\nFlag: x\n```\n\n## ① 仮説 の 節\nSection: results, theory\nScope: last-sentence\nFlag: \\w+²\nGood: x² here\n\n## Broken\nFlag: (unclosed\nFlag: [a\nFlag: *x\nFlag: (?<=a|bc)d\nFlag: \\p{L}\nCount: a{3,1} per section > 1\n"
+   ],
+   "home/.config/octavo/writing/nopack/x.md": [
+    436,
+    "x"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late appendix, really.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf, slides]\n---\n\nThe text is very, very long; the data is here.\n\n# Introduction\n\n<!-- para: base/frames#opening + second | A claim -->\nIt is really clear. Not not really. In fact so.\n\n<!-- very\nvery --> a very late one\n\nSee `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but padding words padding words padding words padding words padding words padding words padding words padding words padding words then very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on and on and on \n\n```\nvery\n```\n\n$$\nvery\n$$\n\n$$ very $$\n\n# Adding Capacity {#sec-results}\n\nx² とてもTokyo。ですTokyo。\n\n## Odd heading\n\nThe text.\n\n# Design Two {#sec-design-2}\n\nThe data is.\n\n# Ünknown words\n\n<!-- para: nosuch -->\nHere.\n"
+   ],
+   "project/docs/study/study.md": [
+    436,
+    "---\nsessions: true\nlang: ja\nwriting: []\n---\n\n# 一\n\nとても。\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\nwriting: [child, nothing]\nwriting_off: child/intro#off-here\n---\n\n# A\n\nIn fact.\n"
+   ],
+   "project/notes/writing/child/pack.md": [
+    436,
+    "---\nextends: base, missing\nsections: [design-2, own part]\n---\n"
+   ],
+   "project/notes/writing/child/rules/empty.md": [
+    436,
+    "No entries, only text.\n"
+   ],
+   "project/notes/writing/child/rules/intro.md": [
+    436,
+    "---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\nGood: be clear\n\n## Off here\nFlag: \\btext\\b\n"
+   ],
+   "project/notes/writing/child/rules/results.md": [
+    436,
+    "---\nsection: results\n---\nJust text for results.\n"
+   ],
+   "project/notes/writing/child/rules/slides.md": [
+    436,
+    "---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"core#count-them\", \"nothing/here\", \"ja\", \"frames#the-end\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/writing/child/phrases/more.md": [
+    436,
+    "## More\n- and more\n"
+   ],
+   "project/writing/rules/loose.md": [
+    436,
+    "## Loose\n規則: ゆるい\nFlag: \\bin fact\\b\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing",
+     "--check"
+    ],
+    1,
+    {
+     "long": "448272adbdeb2258863d.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check",
+     "--json"
+    ],
+    1,
+    {
+     "long": "83b0456fe38ca67bc60f.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--flags",
+     "--for",
+     "paper"
+    ],
+    0,
+    "paper: 読み直す所が 6 件（Flag は語が出ている所を示すだけで、誤りとは限らない）\n\nLook up  (base/core#look-up) — 3\n      6  The text is very, very long; the data is here.\n     30  x² とてもTokyo。ですTokyo。\n     38  The data is.\n\n① 仮説 の 節  (base/core#①-仮説-の-節) — 1\n     30  x² とてもTokyo。ですTokyo。\n\nClearer  (child/intro#clearer) — 1\n     11  It is really clear. Not not really. In fact so.\n\nOff here  (child/intro#off-here) — 1\n     16  …n very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on…\n",
+    "[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（(unclosed: missing ), unterminated subpattern at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（[a: unterminated character set at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（*x: nothing to repeat at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（(?<=a|bc)d: look-behind requires fixed-width pattern）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（\\p{L}: bad escape \\p at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Count が正規表現ではない（a{3,1}: min repeat greater than max repeat at position 2）\n"
+   ],
+   [
+    [
+     "writing",
+     "--flags",
+     "--for",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "f30649b7842ecfebb577.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--flags",
+     "--file",
+     "docs/paper/appendix.md"
+    ],
+    0,
+    "paper: 文章のルールの Flag に当たる行はない\n",
+    "[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（(unclosed: missing ), unterminated subpattern at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（[a: unterminated character set at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（*x: nothing to repeat at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（(?<=a|bc)d: look-behind requires fixed-width pattern）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（\\p{L}: bad escape \\p at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Count が正規表現ではない（a{3,1}: min repeat greater than max repeat at position 2）\n"
+   ],
+   [
+    [
+     "writing",
+     "--flags",
+     "--file",
+     "docs/paper/paper.md",
+     "--json"
+    ],
+    0,
+    {
+     "long": "f30649b7842ecfebb577.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--flags",
+     "--file",
+     "docs/paper/paper.md",
+     "--for",
+     "talk"
+    ],
+    0,
+    "talk: 文章のルールの Flag に当たる行はない\n",
+    "[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（(unclosed: missing ), unterminated subpattern at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（[a: unterminated character set at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（*x: nothing to repeat at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（(?<=a|bc)d: look-behind requires fixed-width pattern）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（\\p{L}: bad escape \\p at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Count が正規表現ではない（a{3,1}: min repeat greater than max repeat at position 2）\n"
+   ],
+   [
+    [
+     "writing",
+     "--flags",
+     "--for",
+     "talk"
+    ],
+    0,
+    "talk: 文章のルールの Flag に当たる行はない\n",
+    "[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（(unclosed: missing ), unterminated subpattern at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（[a: unterminated character set at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（*x: nothing to repeat at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（(?<=a|bc)d: look-behind requires fixed-width pattern）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Flag が正規表現になっていない（\\p{L}: bad escape \\p at position 0）\n[警告] <top>/home/.config/octavo/writing/base/rules/core.md: 「Broken」の Count が正規表現ではない（a{3,1}: min repeat greater than max repeat at position 2）\n"
+   ],
+   [
+    [
+     "writing",
+     "--flags"
+    ],
+    2,
+    "",
+    "どの原稿か: --for 文書 か --file ファイル\n"
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    {
+     "long": "b677ede237efbcc522a9.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    1,
+    {
+     "long": "26c20660f02b0512befe.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check",
+     "--pack-dir",
+     "../home/.config/octavo/writing"
+    ],
+    1,
+    {
+     "long": "4e0818a8507431f9ad03.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "notes",
+     [
+      "writing",
+      "--check",
+      "--pack-dir",
+      "writing/child/",
+      "--json"
+     ]
+    ],
+    1,
+    {
+     "long": "09bb92b1cd14524dc034.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check",
+     "--pack-dir",
+     "none",
+     "--pack-dir=./notes/writing",
+     "--pack-dir",
+     "../home/.config/octavo/writing/base"
+    ],
+    1,
+    {
+     "long": "d00dd813aad86417908d.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "notes/writing/child",
+     [
+      "writing",
+      "--check",
+      "--pack-dir",
+      "."
+     ]
+    ],
+    1,
+    "パック 1 個: child\n  [警告] rules/intro.md:1  child/intro: 不明な節 own-part（節: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, design-2, own part）\n  [警告] rules/slides.md:1  child/slides: 不明な節 unheard（節: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, design-2, own part）\n  [警告] rules/intro.md:7  child/intro#clearer: 不明な節 own-part（節: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, design-2, own part）\n  [警告] rules/intro.md:7  child/intro#clearer: Replaces に base/core#clear とあるが、そういう項目はない\n  [注意] rules/intro.md:7  child/intro#clearer: Flag が良い例に当たる: be clear\n  [警告] rules/intro.md:13  child/intro#off-here: 不明な節 own-part（節: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, design-2, own part）\n  [警告] rules/slides.md:6  child/slides#s: 不明な節 unheard（節: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, design-2, own part）\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--pack-dir",
+     "x"
+    ],
+    2,
+    "",
+    "--pack-dir は --check と一緒に使う\n"
+   ]
+  ],
+  {
+   "home/.config/octavo/writing/.hidden/pack.md": [
+    436,
+    ""
+   ],
+   "home/.config/octavo/writing/base/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.config/octavo/writing/base/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.config/octavo/writing/base/rules/core.md": [
+    436,
+    "---\ntitle: Core\nstage: draft\n---\n\nRead these.\n\n## Be clear\nId: clear\nRule: be clear\nFlag: `(?i)\\bvery\\b`\nFlag: (?<!not )really\n検出: とても(?!も)\nGood: a clear one\nBad: \"a very long one\"\nBad:\n- it is unclear\n> とても長い\n\n## Count them\nCount: \\b[A-Z]\\w+ly\\b per sentence > 1\nCount: `、` per paragraph >= 3\nCount: (?P<w>\\bthe\\b) per section ≥ 2\nCount: nonsense\nScope: paragraph\nStage: both\n\n## Late rule ##\nStage: revise\nRule: later\n\n## Look up\nStage: lookup\nFlag: [ぁ-ん]{2}Tokyo|\\bdata is\\b\nAlias: older, Other Name\n\n## Never read\nStage: lookup\n\n## Twice\nId: clear\n\n## Twice\n\n## Twice\nReplaces: core#gone; core#twice\nStage: odd\nScope: odd\nSection: nowhere\n\n```\n## Not an entry\nFlag: x\n```\n\n## ① 仮説 の 節\nSection: results, theory\nScope: last-sentence\nFlag: \\w+²\nGood: x² here\n\n## Broken\nFlag: (unclosed\nFlag: [a\nFlag: *x\nFlag: (?<=a|bc)d\nFlag: \\p{L}\nCount: a{3,1} per section > 1\n"
+   ],
+   "home/.config/octavo/writing/nopack/x.md": [
+    436,
+    "x"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late appendix, really.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf, slides]\n---\n\nThe text is very, very long; the data is here.\n\n# Introduction\n\n<!-- para: base/frames#opening + second | A claim -->\nIt is really clear. Not not really. In fact so.\n\n<!-- very\nvery --> a very late one\n\nSee `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but padding words padding words padding words padding words padding words padding words padding words padding words padding words then very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on and on and on \n\n```\nvery\n```\n\n$$\nvery\n$$\n\n$$ very $$\n\n# Adding Capacity {#sec-results}\n\nx² とてもTokyo。ですTokyo。\n\n## Odd heading\n\nThe text.\n\n# Design Two {#sec-design-2}\n\nThe data is.\n\n# Ünknown words\n\n<!-- para: nosuch -->\nHere.\n"
+   ],
+   "project/docs/study/study.md": [
+    436,
+    "---\nsessions: true\nlang: ja\nwriting: []\n---\n\n# 一\n\nとても。\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\nwriting: [child, nothing]\nwriting_off: child/intro#off-here\n---\n\n# A\n\nIn fact.\n"
+   ],
+   "project/notes/writing/child/pack.md": [
+    436,
+    "---\nextends: base, missing\nsections: [design-2, own part]\n---\n"
+   ],
+   "project/notes/writing/child/rules/empty.md": [
+    436,
+    "No entries, only text.\n"
+   ],
+   "project/notes/writing/child/rules/intro.md": [
+    436,
+    "---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\nGood: be clear\n\n## Off here\nFlag: \\btext\\b\n"
+   ],
+   "project/notes/writing/child/rules/results.md": [
+    436,
+    "---\nsection: results\n---\nJust text for results.\n"
+   ],
+   "project/notes/writing/child/rules/slides.md": [
+    436,
+    "---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"core#count-them\", \"nothing/here\", \"ja\", \"frames#the-end\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/writing/child/phrases/more.md": [
+    436,
+    "## More\n- and more\n"
+   ],
+   "project/writing/rules/loose.md": [
+    436,
+    "## Loose\n規則: ゆるい\nFlag: \\bin fact\\b\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing",
+     "--check"
+    ],
+    0,
+    "1 pack: local\n  [note] notes/writing/rules/a.md:1  local/a#one: the Flag matches the Good example: this one\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check",
+     "--json"
+    ],
+    0,
+    "{\"packs\": [\"local\"], \"findings\": [{\"file\": \"<top>/project/notes/writing/rules/a.md\", \"line\": 1, \"id\": \"local/a#one\", \"problem\": \"the Flag matches the Good example: this one\", \"level\": \"note\"}]}\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--flags",
+     "--for",
+     "paper"
+    ],
+    0,
+    "paper: 1 place to reread (a Flag marks where a word appears, not that it is wrong)\n\nOne  (local/a#one) — 1\n      3  This one.\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "# A\r\n\r\nThis one.\r\n"
+   ],
+   "project/notes/writing/rules/a.md": [
+    436,
+    "## One\r\nFlag: one\r\nGood: this one\r\nBad: one\r\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

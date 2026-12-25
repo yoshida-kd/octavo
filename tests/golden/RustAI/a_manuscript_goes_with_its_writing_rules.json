@@ -1,0 +1,716 @@
+[
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "docs/paper/paper.md"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/paper.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "docs/paper/paper.md",
+     "--section",
+     "sec-intro"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/paper.sec-intro.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "docs/paper/paper.md",
+     "--lines",
+     "9-12"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/paper.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "docs/paper/appendix.md"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/appendix.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "revise",
+     "docs/paper/paper.md"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (revise) …\npass 1 of 4\npass 2 of 4\npass 3 of 4\npass 4 of 4\nwrote notes/ai/paper.revise.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "revise",
+     "docs/paper/paper.md",
+     "--section",
+     "sec-intro",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"error\": null, \"output\": \"<root>/notes/ai/paper.sec-intro.revise.md\"}\n",
+    "asking fake at http://127.0.0.1:PORT/v1 (revise) …\npass 1 of 4\npass 2 of 4\npass 3 of 4\npass 4 of 4\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "revise",
+     "docs/paper/appendix.md",
+     "--lines",
+     "1-3"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (revise) …\npass 1 of 3\npass 2 of 3\npass 3 of 3\nwrote notes/ai/appendix.revise.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "revise",
+     "docs/paper/paper.md",
+     "--dry-run"
+    ],
+    0,
+    "would send docs/paper/paper.md (text) to the task revise and write notes/ai/paper.revise.md\n  in 4 passes: pass 1 of 4: sentences and paragraphs; pass 2 of 4: sentences and paragraphs; pass 3 of 4: sections; pass 4 of 4: the whole manuscript\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "docs/bare/bare.md"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/bare.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "revise",
+     "docs/bare/bare.md"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (revise) …\npass 1 of 3\npass 2 of 3\npass 3 of 3\nwrote notes/ai/bare.revise.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "revise",
+     "notes/plain.md"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (revise) …\nwrote notes/ai/plain.revise.md\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/bare/bare.md": "# A\n\nPlain.\n",
+   "docs/empty/empty.md": "",
+   "docs/paper/appendix.md": "# More\n\nA very late GDP.\n\nNothing.\n",
+   "docs/paper/paper.ja.md": "# 序論 {#sec-intro}\n\n文。\n\n# 別\n\n議員。\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\nThis is very short. However, however. The turnout was low; the voter turnout of the MP.\n\n# Introduction {#sec-intro}\n\n<!-- para: p#kind | We say it -->\nWe find that A, 12.5% of it. We find that B. However, the\nlawmaker said the RDD holds.\nThe data is here.\n\n<!-- para: p#nokind -->\n<!-- ask: which? -->\n\nThe regression discontinuity design (RDD) is used. The RDDs too. The end\n\nThis sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.\n\n- The list item, very long\n- another one\n\n> The quoted\n> words. End.\n\n| a | very |\n\n![very](x.png)\n\n```\nvery\n```\n\n# 結果\n\nそう言える。また言える。まだ言える。これも言える。\n\nまた、一つ、二つ、三つ。\n\nまた、次。席が増えた。\n\nまた、最後。GDP（国内総生産）と`very`。\n長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。\n\n$x = very$ and [very](very) {.very}\n",
+   "notes/ai/appendix.proofread.md": "<!-- octavo ai: proofread | docs/paper/appendix.md | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/appendix.revise.md": "<!-- octavo ai: revise | docs/paper/appendix.md lines 1-3 | fake | TIME -->\n\n=== pass 1 of 3: sentences and paragraphs ===\n\nthe answer 答え\n\n=== pass 2 of 3: sentences and paragraphs ===\n\nthe answer 答え\n\n=== pass 3 of 3: the whole manuscript ===\n\nthe answer 答え\n",
+   "notes/ai/bare.proofread.md": "<!-- octavo ai: proofread | docs/bare/bare.md | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/bare.revise.md": "<!-- octavo ai: revise | docs/bare/bare.md | fake | TIME -->\n\n=== pass 1 of 3: sentences and paragraphs ===\n\nthe answer 答え\n\n=== pass 2 of 3: sentences and paragraphs ===\n\nthe answer 答え\n\n=== pass 3 of 3: the whole manuscript ===\n\nthe answer 答え\n",
+   "notes/ai/paper.proofread.md": "<!-- octavo ai: proofread | docs/paper/paper.md lines 9-12 | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/paper.revise.md": "<!-- octavo ai: revise | docs/paper/paper.md | fake | TIME -->\n\n=== pass 1 of 4: sentences and paragraphs ===\n\nthe answer 答え\n\n=== pass 2 of 4: sentences and paragraphs ===\n\nthe answer 答え\n\n=== pass 3 of 4: sections ===\n\nthe answer 答え\n\n=== pass 4 of 4: the whole manuscript ===\n\nthe answer 答え\n",
+   "notes/ai/paper.sec-intro.proofread.md": "<!-- octavo ai: proofread | docs/paper/paper.md sec-intro | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/paper.sec-intro.revise.md": "<!-- octavo ai: revise | docs/paper/paper.md sec-intro | fake | TIME -->\n\n=== pass 1 of 4: sentences and paragraphs ===\n\nthe answer 答え\n\n=== pass 2 of 4: sentences and paragraphs ===\n\nthe answer 答え\n\n=== pass 3 of 4: sections ===\n\nthe answer 答え\n\n=== pass 4 of 4: the whole manuscript ===\n\nthe answer 答え\n",
+   "notes/ai/plain.revise.md": "<!-- octavo ai: revise | notes/plain.md | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/plain.md": "# A\n\nVery.\n",
+   "notes/writing/phrases/p.md": "## Kind\n- We find that 〈X〉\n\n## Other\n",
+   "notes/writing/rules/r.md": "## Very\nFlag: (?i)\\bvery\\b\n\n## First\nScope: first-sentence\nFlag: \\bThis\\b\n\n## Last\nScope: last-sentence\nFlag: [。.]$|\\bend\\b\n\n## Words\nCount: \\bthe\\b per sentence > 1\nCount: 、 per paragraph > 2\nCount: (?i)however per section >= 2\n\n## Look\nStage: lookup\nFlag: \\bdata is\\b\n\n## Section wide\nScope: section\nSection: introduction\nStage: revise\n\n## All of it\nScope: document\n\n## Off\nFlag: a\n\n## Rule 0\nRule: number 0\nId: r0\n\n## Rule 1\nRule: number 1\nId: r1\n\n## Rule 2\nRule: number 2\nId: r2\n\n## Rule 3\nRule: number 3\nId: r3\n\n## Rule 4\nRule: number 4\nId: r4\n\n## Rule 5\nRule: number 5\nId: r5\n\n## Rule 6\nRule: number 6\nId: r6\n\n## Rule 7\nRule: number 7\nId: r7\n\n## Rule 8\nRule: number 8\nId: r8\n\n## Broken\nFlag: (a\n",
+   "notes/writing/terms.csv": "﻿en,ja, Variants \nlegislator,議員,\"lawmaker; MP\"\nturnout,投票率,voter turnout|turn-out\nlast,,,\n議席,議席,席 / 議席数\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"r#off\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "c2f77c235d1f024e91fe.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "c03b4e8fd2331b32f9fc.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "9772804c18378283637b.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "4280bcf6dc67529b6802.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "95674334729824ec883a.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "c7356b910fc0b9414c3f.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "a42ad101b81b9f6b1e4b.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "411e0bd57e3c1083f8a4.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "f4b0df9c0c08f24b87e9.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "48e2f5360002fb4c0a68.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "3c8400eac7a0996787f4.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "83720b558e6b6547cb66.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "813f5f67b8924ec3790f.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "921508753b24e83a5f86.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "e39dd47533d108466cdb.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "3fc5c2369330bb9e64e5.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "7bdde25e646b560e7fd5.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "3617312f97cbf16c9a21.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "b5a63fd83544b0a87716.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are revising part of an academic manuscript against the author's writing rules. The message has the\\nrules to check in this pass (each with its `rule:` id), the text with its line numbers, and possibly\\nplaces a script already found and findings the author has already judged fine.\\n\\nCheck the text against each rule, one rule at a time. For each problem, write one item:\\n\\n    - line <number> \\u00b7 <rule id> \\u00b7 \\\"<the words, quoted exactly>\\\" \\u2014 <what is wrong> \\u2192 <proposed wording>\\n\\n- Only the rules given. A rule may not apply to this text at all; then say nothing about it.\\n- For a place the script found, say whether it is a problem under its rule; most are fine.\\n- Do not raise again a finding listed as already judged fine.\\n- Do not rewrite the text, and never change the claim a sentence makes.\\n- Never ask for new analysis or invent a number or a source. Where one is missing, write\\n  `ask: <what is needed>` as the item.\\n- Leave alone the markup: labels `{#\\u2026}`, references `@fig-\\u2026`, citations `[@key]`, `{{value}}`, `:::` lines,\\n  comments `<!-- \\u2026 -->` and math.\\n- Write in the language of the text. If nothing needs changing under these rules, say so in one line.\"}, {\"role\": \"user\", \"content\": \"# A\\n\\nVery.\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "docs/paper/paper.md"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/paper.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "docs/paper/paper.md",
+     "--section",
+     "sec-intro"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/paper.sec-intro.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "docs/paper/paper.md",
+     "--lines",
+     "9-12"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/paper.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "docs/paper/appendix.md"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/appendix.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "revise",
+     "docs/paper/paper.md"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（revise）…\n4 回のうち 1 回目\n4 回のうち 2 回目\n4 回のうち 3 回目\n4 回のうち 4 回目\nnotes/ai/paper.revise.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "revise",
+     "docs/paper/paper.md",
+     "--section",
+     "sec-intro",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"error\": null, \"output\": \"<root>/notes/ai/paper.sec-intro.revise.md\"}\n",
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（revise）…\n4 回のうち 1 回目\n4 回のうち 2 回目\n4 回のうち 3 回目\n4 回のうち 4 回目\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "revise",
+     "docs/paper/appendix.md",
+     "--lines",
+     "1-3"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（revise）…\n3 回のうち 1 回目\n3 回のうち 2 回目\n3 回のうち 3 回目\nnotes/ai/appendix.revise.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "revise",
+     "docs/paper/paper.md",
+     "--dry-run"
+    ],
+    0,
+    "docs/paper/paper.md（text）を仕事 revise に送り、notes/ai/paper.revise.md に書くところ\n  4 回に分けて: 4 回のうち 1 回目: 文と段落; 4 回のうち 2 回目: 文と段落; 4 回のうち 3 回目: 節; 4 回のうち 4 回目: 原稿全体\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "docs/bare/bare.md"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/bare.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "revise",
+     "docs/bare/bare.md"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（revise）…\n3 回のうち 1 回目\n3 回のうち 2 回目\n3 回のうち 3 回目\nnotes/ai/bare.revise.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "revise",
+     "notes/plain.md"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（revise）…\nnotes/ai/plain.revise.md に書いた\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/bare/bare.md": "# A\n\nPlain.\n",
+   "docs/empty/empty.md": "",
+   "docs/paper/appendix.md": "# More\n\nA very late GDP.\n\nNothing.\n",
+   "docs/paper/paper.ja.md": "# 序論 {#sec-intro}\n\n文。\n\n# 別\n\n議員。\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\nThis is very short. However, however. The turnout was low; the voter turnout of the MP.\n\n# Introduction {#sec-intro}\n\n<!-- para: p#kind | We say it -->\nWe find that A, 12.5% of it. We find that B. However, the\nlawmaker said the RDD holds.\nThe data is here.\n\n<!-- para: p#nokind -->\n<!-- ask: which? -->\n\nThe regression discontinuity design (RDD) is used. The RDDs too. The end\n\nThis sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.\n\n- The list item, very long\n- another one\n\n> The quoted\n> words. End.\n\n| a | very |\n\n![very](x.png)\n\n```\nvery\n```\n\n# 結果\n\nそう言える。また言える。まだ言える。これも言える。\n\nまた、一つ、二つ、三つ。\n\nまた、次。席が増えた。\n\nまた、最後。GDP（国内総生産）と`very`。\n長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。\n\n$x = very$ and [very](very) {.very}\n",
+   "notes/ai/appendix.proofread.md": "<!-- octavo ai: proofread | docs/paper/appendix.md | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/appendix.revise.md": "<!-- octavo ai: revise | docs/paper/appendix.md lines 1-3 | fake | TIME -->\n\n=== 3 回のうち 1 回目: 文と段落 ===\n\nthe answer 答え\n\n=== 3 回のうち 2 回目: 文と段落 ===\n\nthe answer 答え\n\n=== 3 回のうち 3 回目: 原稿全体 ===\n\nthe answer 答え\n",
+   "notes/ai/bare.proofread.md": "<!-- octavo ai: proofread | docs/bare/bare.md | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/bare.revise.md": "<!-- octavo ai: revise | docs/bare/bare.md | fake | TIME -->\n\n=== 3 回のうち 1 回目: 文と段落 ===\n\nthe answer 答え\n\n=== 3 回のうち 2 回目: 文と段落 ===\n\nthe answer 答え\n\n=== 3 回のうち 3 回目: 原稿全体 ===\n\nthe answer 答え\n",
+   "notes/ai/paper.proofread.md": "<!-- octavo ai: proofread | docs/paper/paper.md lines 9-12 | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/paper.revise.md": "<!-- octavo ai: revise | docs/paper/paper.md | fake | TIME -->\n\n=== 4 回のうち 1 回目: 文と段落 ===\n\nthe answer 答え\n\n=== 4 回のうち 2 回目: 文と段落 ===\n\nthe answer 答え\n\n=== 4 回のうち 3 回目: 節 ===\n\nthe answer 答え\n\n=== 4 回のうち 4 回目: 原稿全体 ===\n\nthe answer 答え\n",
+   "notes/ai/paper.sec-intro.proofread.md": "<!-- octavo ai: proofread | docs/paper/paper.md sec-intro | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/paper.sec-intro.revise.md": "<!-- octavo ai: revise | docs/paper/paper.md sec-intro | fake | TIME -->\n\n=== 4 回のうち 1 回目: 文と段落 ===\n\nthe answer 答え\n\n=== 4 回のうち 2 回目: 文と段落 ===\n\nthe answer 答え\n\n=== 4 回のうち 3 回目: 節 ===\n\nthe answer 答え\n\n=== 4 回のうち 4 回目: 原稿全体 ===\n\nthe answer 答え\n",
+   "notes/ai/plain.revise.md": "<!-- octavo ai: revise | notes/plain.md | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/plain.md": "# A\n\nVery.\n",
+   "notes/writing/phrases/p.md": "## Kind\n- We find that 〈X〉\n\n## Other\n",
+   "notes/writing/rules/r.md": "## Very\nFlag: (?i)\\bvery\\b\n\n## First\nScope: first-sentence\nFlag: \\bThis\\b\n\n## Last\nScope: last-sentence\nFlag: [。.]$|\\bend\\b\n\n## Words\nCount: \\bthe\\b per sentence > 1\nCount: 、 per paragraph > 2\nCount: (?i)however per section >= 2\n\n## Look\nStage: lookup\nFlag: \\bdata is\\b\n\n## Section wide\nScope: section\nSection: introduction\nStage: revise\n\n## All of it\nScope: document\n\n## Off\nFlag: a\n\n## Rule 0\nRule: number 0\nId: r0\n\n## Rule 1\nRule: number 1\nId: r1\n\n## Rule 2\nRule: number 2\nId: r2\n\n## Rule 3\nRule: number 3\nId: r3\n\n## Rule 4\nRule: number 4\nId: r4\n\n## Rule 5\nRule: number 5\nId: r5\n\n## Rule 6\nRule: number 6\nId: r6\n\n## Rule 7\nRule: number 7\nId: r7\n\n## Rule 8\nRule: number 8\nId: r8\n\n## Broken\nFlag: (a\n",
+   "notes/writing/terms.csv": "﻿en,ja, Variants \nlegislator,議員,\"lawmaker; MP\"\nturnout,投票率,voter turnout|turn-out\nlast,,,\n議席,議席,席 / 議席数\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"r#off\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "a8a3925a502b3fd0f077.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "f6ff54ec19c7c22caf98.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "e22bcebcd666a446c2c0.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "1202ffb4f7a30a113b25.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "e35a8fb4ea5fb4a07b62.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "93c1e8355dc18852aee0.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "2ba033ff6423b8923be5.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "3787797bd6f1000958f8.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "78f864bcf580aec5467d.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "94724917fec5b15f1f77.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "5eed2853d0a22cec6e44.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "ef7b11738b7955d7e735.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "eed8e8ba4ad89bdc598c.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "445247ec9ec21313747e.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "7a6b1011bc3b317626c6.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "5eb373f4b0bbbb4c71ea.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "c4b2a5c79c6a1297632c.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "5096caa08cd22138975d.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   {
+    "long": "a7421d8662d94950b179.txt"
+   },
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are revising part of an academic manuscript against the author's writing rules. The message has the\\nrules to check in this pass (each with its `rule:` id), the text with its line numbers, and possibly\\nplaces a script already found and findings the author has already judged fine.\\n\\nCheck the text against each rule, one rule at a time. For each problem, write one item:\\n\\n    - line <number> \\u00b7 <rule id> \\u00b7 \\\"<the words, quoted exactly>\\\" \\u2014 <what is wrong> \\u2192 <proposed wording>\\n\\n- Only the rules given. A rule may not apply to this text at all; then say nothing about it.\\n- For a place the script found, say whether it is a problem under its rule; most are fine.\\n- Do not raise again a finding listed as already judged fine.\\n- Do not rewrite the text, and never change the claim a sentence makes.\\n- Never ask for new analysis or invent a number or a source. Where one is missing, write\\n  `ask: <what is needed>` as the item.\\n- Leave alone the markup: labels `{#\\u2026}`, references `@fig-\\u2026`, citations `[@key]`, `{{value}}`, `:::` lines,\\n  comments `<!-- \\u2026 -->` and math.\\n- Write in the language of the text. If nothing needs changing under these rules, say so in one line.\"}, {\"role\": \"user\", \"content\": \"# A\\n\\nVery.\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ]
+]

@@ -1,0 +1,746 @@
+[
+ [
+  [
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"renv\": true, \"missing\": [\"p1\", \"p2\"]}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd"
+    ],
+    0,
+    "not installed: p1, p2\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"installed\": [\"p1\"], \"failed\": [\"p2\"]}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "analysis/b.qmd"
+    ],
+    1,
+    "installed p1 (recorded in renv.lock)\n",
+    "could not install the R package p2. Install it into the project yourself, e.g. renv::install(\"p2\") or renv::install(\"user/repo\") for GitHub, then renv::snapshot()\n"
+   ],
+   [
+    [
+     "analysis",
+     "missing"
+    ],
+    1,
+    "",
+    "name the .qmd: octavo analysis missing <qmd>\n"
+   ],
+   [
+    [
+     "analysis",
+     "install"
+    ],
+    1,
+    "",
+    "name the .qmd: octavo analysis install <qmd>\n"
+   ]
+  ],
+  {
+   "long": "6b1a8cce761e6f1d6f49.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"renv\": true, \"missing\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd"
+    ],
+    0,
+    "every R package it uses is installed\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"installed\": [\"p1\", \"p2\"], \"failed\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "analysis/b.qmd"
+    ],
+    0,
+    "installed p1, p2 (recorded in renv.lock)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing"
+    ],
+    1,
+    "",
+    "name the .qmd: octavo analysis missing <qmd>\n"
+   ],
+   [
+    [
+     "analysis",
+     "install"
+    ],
+    1,
+    "",
+    "name the .qmd: octavo analysis install <qmd>\n"
+   ]
+  ],
+  {
+   "long": "6b1a8cce761e6f1d6f49.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pkg-installed": "",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"renv\": true, \"missing\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd"
+    ],
+    1,
+    "",
+    "could not check (is R installed?)\n"
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"installed\": [], \"failed\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "analysis/b.qmd"
+    ],
+    0,
+    "every R package it uses is installed\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing"
+    ],
+    1,
+    "",
+    "name the .qmd: octavo analysis missing <qmd>\n"
+   ],
+   [
+    [
+     "analysis",
+     "install"
+    ],
+    1,
+    "",
+    "name the .qmd: octavo analysis install <qmd>\n"
+   ]
+  ],
+  {
+   "long": "6b1a8cce761e6f1d6f49.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pkg-installed": "",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"renv\": false, \"missing\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd"
+    ],
+    0,
+    "every R package it uses is installed\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"this project has no renv yet: run octavo env first (it installs what the .qmd use)\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "analysis/b.qmd"
+    ],
+    1,
+    "",
+    "this project has no renv yet: run octavo env first (it installs what the .qmd use)\n"
+   ],
+   [
+    [
+     "analysis",
+     "missing"
+    ],
+    1,
+    "",
+    "name the .qmd: octavo analysis missing <qmd>\n"
+   ],
+   [
+    [
+     "analysis",
+     "install"
+    ],
+    1,
+    "",
+    "name the .qmd: octavo analysis install <qmd>\n"
+   ]
+  ],
+  "Rscript in <root>\n\ndeps <- tryCatch(unique(renv::dependencies(c(\"<root>/analysis/a.qmd\"), quiet = TRUE)$Package),\n                 error = function(e) character())\ndeps <- deps[nzchar(deps) & deps != \"R\"]\ncat(\"\\nOCTAVO-MISSING:\", setdiff(deps, rownames(utils::installed.packages())), \"\\n\")\nRscript in <root>\n\ndeps <- tryCatch(unique(renv::dependencies(c(\"<root>/analysis/a.qmd\"), quiet = TRUE)$Package),\n                 error = function(e) character())\ndeps <- deps[nzchar(deps) & deps != \"R\"]\ncat(\"\\nOCTAVO-MISSING:\", setdiff(deps, rownames(utils::installed.packages())), \"\\n\")\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"renv\": true, \"missing\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd"
+    ],
+    1,
+    "",
+    "could not check (is R installed?)\n"
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"installed\": [], \"failed\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "analysis/b.qmd"
+    ],
+    1,
+    "every R package it uses is installed\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing"
+    ],
+    1,
+    "",
+    "name the .qmd: octavo analysis missing <qmd>\n"
+   ],
+   [
+    [
+     "analysis",
+     "install"
+    ],
+    1,
+    "",
+    "name the .qmd: octavo analysis install <qmd>\n"
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"renv\": true, \"missing\": [\"p1\", \"p2\"]}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd"
+    ],
+    0,
+    "入っていない: p1, p2\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"installed\": [\"p1\"], \"failed\": [\"p2\"]}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "analysis/b.qmd"
+    ],
+    1,
+    "p1 を入れた（renv.lock に記録した）\n",
+    "R のパッケージ p2 を入れられなかった。プロジェクトに自分で入れること（renv::install(\"p2\")、GitHub のものは renv::install(\"user/repo\")）。そのあと renv::snapshot()\n"
+   ],
+   [
+    [
+     "analysis",
+     "missing"
+    ],
+    1,
+    "",
+    ".qmd を名指しする: octavo analysis missing <qmd>\n"
+   ],
+   [
+    [
+     "analysis",
+     "install"
+    ],
+    1,
+    "",
+    ".qmd を名指しする: octavo analysis install <qmd>\n"
+   ]
+  ],
+  {
+   "long": "6b1a8cce761e6f1d6f49.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"renv\": true, \"missing\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd"
+    ],
+    0,
+    "使っている R のパッケージはすべて入っている\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"installed\": [\"p1\", \"p2\"], \"failed\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "analysis/b.qmd"
+    ],
+    0,
+    "p1, p2 を入れた（renv.lock に記録した）\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing"
+    ],
+    1,
+    "",
+    ".qmd を名指しする: octavo analysis missing <qmd>\n"
+   ],
+   [
+    [
+     "analysis",
+     "install"
+    ],
+    1,
+    "",
+    ".qmd を名指しする: octavo analysis install <qmd>\n"
+   ]
+  ],
+  {
+   "long": "6b1a8cce761e6f1d6f49.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pkg-installed": "",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"renv\": true, \"missing\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd"
+    ],
+    1,
+    "",
+    "調べられなかった（R は入っている？）\n"
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"installed\": [], \"failed\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "analysis/b.qmd"
+    ],
+    0,
+    "使っている R のパッケージはすべて入っている\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing"
+    ],
+    1,
+    "",
+    ".qmd を名指しする: octavo analysis missing <qmd>\n"
+   ],
+   [
+    [
+     "analysis",
+     "install"
+    ],
+    1,
+    "",
+    ".qmd を名指しする: octavo analysis install <qmd>\n"
+   ]
+  ],
+  {
+   "long": "6b1a8cce761e6f1d6f49.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pkg-installed": "",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"renv\": false, \"missing\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd"
+    ],
+    0,
+    "使っている R のパッケージはすべて入っている\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"このプロジェクトにはまだ renv がない。先に octavo env を実行する（.qmd が使うものも入る）\"}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "analysis/b.qmd"
+    ],
+    1,
+    "",
+    "このプロジェクトにはまだ renv がない。先に octavo env を実行する（.qmd が使うものも入る）\n"
+   ],
+   [
+    [
+     "analysis",
+     "missing"
+    ],
+    1,
+    "",
+    ".qmd を名指しする: octavo analysis missing <qmd>\n"
+   ],
+   [
+    [
+     "analysis",
+     "install"
+    ],
+    1,
+    "",
+    ".qmd を名指しする: octavo analysis install <qmd>\n"
+   ]
+  ],
+  "Rscript in <root>\n\ndeps <- tryCatch(unique(renv::dependencies(c(\"<root>/analysis/a.qmd\"), quiet = TRUE)$Package),\n                 error = function(e) character())\ndeps <- deps[nzchar(deps) & deps != \"R\"]\ncat(\"\\nOCTAVO-MISSING:\", setdiff(deps, rownames(utils::installed.packages())), \"\\n\")\nRscript in <root>\n\ndeps <- tryCatch(unique(renv::dependencies(c(\"<root>/analysis/a.qmd\"), quiet = TRUE)$Package),\n                 error = function(e) character())\ndeps <- deps[nzchar(deps) & deps != \"R\"]\ncat(\"\\nOCTAVO-MISSING:\", setdiff(deps, rownames(utils::installed.packages())), \"\\n\")\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"renv\": true, \"missing\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing",
+     "analysis/a.qmd"
+    ],
+    1,
+    "",
+    "調べられなかった（R は入っている？）\n"
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"installed\": [], \"failed\": []}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "install",
+     "analysis/a.qmd",
+     "analysis/b.qmd"
+    ],
+    1,
+    "使っている R のパッケージはすべて入っている\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "missing"
+    ],
+    1,
+    "",
+    ".qmd を名指しする: octavo analysis missing <qmd>\n"
+   ],
+   [
+    [
+     "analysis",
+     "install"
+    ],
+    1,
+    "",
+    ".qmd を名指しする: octavo analysis install <qmd>\n"
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # two\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "renv/activate.R": "# renv\n"
+  }
+ ]
+]

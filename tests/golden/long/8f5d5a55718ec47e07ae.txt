@@ -1,0 +1,261 @@
+## 3. 原稿の書き方
+
+### 3.1 冒頭（front matter）
+
+```markdown
+---
+title: Title of the Paper
+subtitle: A subtitle
+author: [Author One, Author Two]
+institute: Example University
+email: one@example.org
+date: today
+lang: en
+outputs: [pdf, word]
+abstract_word_limit: 150
+---
+```
+
+- `title` などが、タイトル部分・表紙・タイトルスライドになる。`# Title` の見出しは書かない（`#` の見出しは節）。
+- `date: today` は組んだ日。書式は `date_format`。
+- `lang`（`ja` / `en`）は、プロジェクトと違うときの原稿の言語。
+- その文書だけの設定もここに書ける（[5.2](#52-文書ごとの設定)）。
+- `nocite: ["@key"]` は、引用していないが文献一覧に載せるもの。
+- Octavo は冒頭を自前の小さな読み取りで読む: YAML のコメント（`# …`）は書かない。1行に1つの値、並びは `[a, b]`。
+
+### 3.2 見出し・ラベル・参照
+
+```markdown
+# Analysis {#sec-analysis}
+
+@fig-trend shows the trend and @tbl-desc the descriptive statistics.
+We estimate @eq-model (see also [-@eq-model]).
+
+![Trend](../../assets/figures/trend.png){#fig-trend}
+
+| Variable | Mean |
+|----------|------|
+| x        | 1.2  |
+
+: Descriptive statistics {#tbl-desc}
+
+$$
+y_i = \beta_0 + \beta_1 x_i + \varepsilon_i
+$$ {#eq-model}
+```
+
+- `#` がいちばん上の節（論文は `##` から始めてもよい）。見出しに番号は書かない。
+- ラベル: `fig-`、`tbl-`、`eq-`、`sec-`（またはブロックの種類。[3.3](#33-番号付きのブロック)）に、ASCII の英数字・`-`・`_` が続く。日本語をすぐ後ろに続けてよい（`@fig-trendに示す`）。
+- `@fig-trend` は「図2.1」（英語では "Figure 2.1"）、`@eq-model` は「式(2.1)」、`@sec-analysis` は「第2節」、`[-@eq-model]` は番号だけ。
+- 番号が付くもの: 見出し（`{.unnumbered}` / `{-}` を除く）、キャプションのある図と表、ラベルのある式。キャプションもラベルもない図表は数えない。
+- `crossref_numbering`: `"document"`（通し番号。論文の既定）か `"section"`（2.1。講義ノート・スライド・ポスターの既定）。付録は A1 か A.1。
+- `{.unlisted}` は見出しを目次に載せない。
+- 無いラベル・二重のラベルで `octavo check` は止まる。使っていないラベルは注意。
+
+### 3.3 番号付きのブロック
+
+```markdown
+::: {.question #question-why title="Why is government the main actor?"}
+Why is government at the centre of public policy?
+:::
+
+::: nb
+Unnumbered blocks need no label.
+:::
+
+::: {.restate #question-why}
+:::
+
+::: {.list-of .question}
+:::
+```
+
+| 種類 | 番号 |
+|---|---|
+| `case`、`question` | 1つの通し（事例1.1、論点1.2） |
+| `theorem`、`lemma`、`proposition`、`corollary`、`definition`、`example` | もう1つの通し |
+| `aside`、`nb`、`memo`、`remark` | なし |
+
+- ラベルは種類から始める（`#question-why`）。`@question-why` は「論点1.2」。
+- `restate` は番号付きでもう一度示す。`list-of` は指定した種類をすべて並べる（`.titles` は番号・題・ページだけ、`.list-of` だけなら番号付きのすべての種類）。
+- 番号は図と同じく `#` の節ごとに戻る。Word では段落スタイル `Theorem`。
+- 設定の `theorem_envs` で名前を変えたり種類を足したりする:
+
+```toml
+[theorem_envs]
+case = "Example case"
+claim = { name = { ja = "主張", en = "Claim" }, counter = "case" }
+hint = { name = "Hint", numbered = false }
+```
+
+### 3.4 数式
+
+```markdown
+The estimate is $\hat\beta = {{coef_x:.3f}}$, with $y_i \sim \mathcal{N}(\mu, \sigma^2)$.
+
+$$
+\begin{aligned}
+y_i &= \beta_0 + \beta_1 x_i + \varepsilon_i \\
+\operatorname{Var}(\varepsilon_i) &= \sigma^2
+\end{aligned}
+$$
+```
+
+- LaTeX の書き方で書く。Typst の数式、Word の数式になり、LaTeX ではそのまま。
+- `$…$` の内側に空白を入れない。ドル記号そのものは `\$`。別行立ての式は前後に空行を置いて単独の行に。`align` ではなく `aligned`。
+- 1行の `\newcommand{\E}{\mathbb{E}}` はどこに書いても（本文でも付録でも）全体で効く。演算子は `\newcommand{\Cov}{\operatorname{Cov}}`（`\DeclareMathOperator` ではなく）。
+- 桁区切りのある値は数式の外に置く（`$N$ = {{n_obs}}`）。
+
+### 3.5 図
+
+```markdown
+![Officials by level of government[^src]](../assets/figures/staff.png){#fig-staff width=70%}
+
+::: {.figure-note}
+Source: National Personnel Authority, *Annual Report 2025*.[^checked]
+:::
+
+[^src]: Full-time staff only.
+[^checked]: Retrieved 1 October 2026.
+```
+
+- パスは原稿からの相対: `docs/<name>/` からは `../../assets/figures/x.png`。`.png` と書く。Typst と LaTeX は隣の `.pdf` を、Word は `.png` を使う（`figure_ext` で変えられる）。
+- `figure_width` が既定の幅。`{width=…}` で個別に（スライドでは無視され、残りの場所いっぱいになる）。
+- 図の直後（表ならキャプションの行の後）の `::: {.figure-note}` に出典や注を書く: 小さな字で同じページに、キャプションには入らない。
+- 写真は `figures/` に置いてそこから貼る。`.jpg` と `.png` はどの出力でも使える。Octavo は縮めない。
+- **Typst で描く図**: `figures/<name>.typ`（`octavo new figure <name>` が `diagram(nodes, edges)` 付きで書く）を、それか `figures/_*.typ` が変わるたびに `octavo build` が `assets/figures/<name>.pdf` と `.png` に描く。Typst の根はプロジェクトなので、`json("/assets/values/analysis.json")` で分析の数値が読める。
+
+```typst
+#diagram(
+  (
+    z: (2, 0, [Background $Z$]),
+    x: (0, 1.6, [Education $X$]),
+    y: (4, 1.6, [Income $Y$]),
+  ),
+  (("z", "x"), ("z", "y"), ("x", "y")),
+)
+```
+
+### 3.6 表
+
+- **原稿の中に**: Markdown の表の下に `: Caption {#tbl-name}`。
+- **分析から**: `ov_table(tab, "summary")` が `assets/tables/summary.{typ,tex,md}`（中身だけ）を書く。原稿はキャプションの行だけで置く: `: Descriptive statistics {#tbl-summary}`。
+- **手で作る**: `tables/<name>.csv` を `octavo build` が同じ3つのファイルにし、同じように置く。1行目が見出し。中身のあるセルの右の空いた1行目のセルはそれと結合し、そのとき2行目も見出しになる。数字だけの列は右寄せ、長い文の列は折り返す。セルは文字としてそのまま。UTF-8（BOM 付きも可）か Shift_JIS を読む。Octavo は BOM を書かない。VS Code では表として編集できる（「表として編集」）。
+- `assets/tables/` に、どちらが作ったのでもないファイル（`octavo build が … から作った` の見出しも `octavo:placeholder` もない）があれば、上書きしないようにビルドを止める。
+
+### 3.7 引用
+
+- `@key`、`[@key, p. 3]`、`[@key; @key2]`、`[-@key]`（年だけ）。所有格は `\poscite{key}`（"Smith and Taylor's (2003)"。日本語では後ろに「の」を書く）。
+- 文献一覧は最後に入る。論文の最後の節の `# References` は場所を示すだけ。別の場所に置くには `::: {#refs}` + `:::`。
+- `@PRIORWORK:<doi>` / `@{PRIORWORK:<doi>}` は、Priorwork が引用したがまだ `.bib` にない論文の印（[7.3](#73-priorwork)）。
+- `@fig-…`、`@tbl-…`、`@eq-…`、`@sec-…` とブロックのラベルは参照で、引用ではない。
+
+### 3.8 一部の出力にだけ入れる
+
+```markdown
+::: {.no-slides}
+Fill-in-the-blank space and detailed footnotes: handout only.
+:::
+
+::: {.slides-only}
+Figures and short prompts: slides only.
+:::
+```
+
+| クラス | 残るところ |
+|---|---|
+| `.no-slides` | スライドと台本のほかすべて（ふつうの「プリントだけ」） |
+| `.slides-only`（`.slide-only`） | スライドと台本 |
+| `.pdf-only`、`.word-only`、`.tex-only`、`.poster-only` | その出力だけ |
+| `.print-only` | PDF・Word・LaTeX |
+| `.screen-only` / `.no-screen` | 投影するスライドだけ / それ以外すべて（`slides-handout` と使う） |
+| `.no-anonymous` / `.anonymous-only` | `--anonymous` で落とす / そのときだけ残す |
+| `.on-slides` / `.on-poster` | `slides_select` / `poster_select` が `marked` のとき、スライド・ポスターに選ぶ |
+
+- `only-X`、`X-only`、`no-X`、`not-X` は、どの出力名・バックエンド名・プロファイルでも使える。
+- 行の中では `[words]{.slides-only}`。箇条書きの中ではフェンスを字下げしてよい。**開きの `:::` の前には空行が要る**（pandoc が文字として出してしまうものと、どの出力にも当たらないクラスを `octavo check` が知らせる）。
+- `::: notes` は話すことのメモ。台本（と Beamer）だけに残る。スライドの PDF の隣にも、発表用の画面 pdfpc のメモのファイル `<name>.pdfpc`（pdfpc の JSON 形式 2）として書く。メモは Markdown のままで、参照は番号に、引用は著者と年に直す。ほかのプログラムや手で変えられたファイルは置き換えず、そう知らせる（消して組み直せば、また書く）。メモがなければ作らない。
+- 結果でない数字は `[40%]{.no-lint}` か `::: {.no-lint}` で `octavo check lint` から外す。設定の `lint_accepted` に認める文字列を並べてもよい。
+- 前の `.handout-only` もまだ使える（講義ノートでは `.no-slides` と同じ）。
+
+### 3.9 改ページ・スライドの区切り・スライドの題
+
+```markdown
+## A long heading for the handout {slide-title="Short title"}
+
+\newslide
+
+### A heading that stays on the same slide {.same-slide}
+
+\newslide{Another title}
+```
+
+- `\newpage`（か `\clearpage`）を単独の行に: PDF・Word・LaTeX で改ページ。
+- `\newslide`: 前のスライドの題に「（続き）」を付けた新しいスライド。`\newslide{Title}` で題を、`\newslide{}` で題なし。スライド以外では無視。前の書き方は `::: {.slide title="…"}` + `:::`。
+- `{.same-slide}`: 見出しを今のスライドに太字で置く。
+- `{slide-title="…"}`: スライドでだけ別の題（回の `#` ならスライドの束の題）。
+- 見出しの `{.no-title}`: 題を出さない新しいスライド（プリントには見出しが残る）。
+- はみ出したスライドは「題（続き）」の新しいスライドに続き、ビルドがそう言う。題のないスライドのはみ出しは知らせるだけ。
+- **スライドの階層**: スライドだけの文書（`outputs: [slides]`）で `#` と `##` があれば `##` が1枚、1階層だけなら見出しごとに1枚。講義ノートではノート全体から1度だけ決める: ふつうは `#` が回、`##` が節、`###` が1枚。
+
+### 3.10 回
+
+```markdown
+\session{Session 3: policy and government} {#third subtitle="Public policy" date="2026-10-14"}
+```
+
+- 冒頭に `sessions: true`: `#` の見出しごとに1回（回ごとにスライドの束と台本が1つ）。見出しの `{#id}` が名前になり（`<name>-<id>`）、なければ `<name>-01`、`-02`、…。
+- **区切り**: `\session{…}` の行（か前の `::: {.session …}`）が1つでもあれば、区切りが回を決め、`#` はふつうの見出しになる。波かっこの中が題（空なら回の最初の見出しが題になる）。`{…}` には `#id`、`subtitle`、`date`、`author`、`institute`。最初の区切りより前はプリントだけ。
+- 区切りの後に何もない回はスライドを作らない。なくなった回のスライドは次のビルドで消える。
+- 回はプリントでも改ページから始まる。スライドの番号はプリントの番号。
+
+### 3.11 脚注・URL・付録
+
+- `[^name]` + `[^name]: text`、または行の中に `^[text]`。講義ノートでは脚注の本文を同じ回に書く（ほかの回に書いた脚注はその回のスライドから見えない）。
+- `<https://…>` は URL が見えるリンク。`[words](https://…)` は印刷すると URL が見えない。
+- `# Title {.appendix}` からが付録（A、B、…）。論文の `appendix.md` も同じ。プリントでは本文・文献・付録の順（別の PDF にすることは [4.2](#42-論文) と [4.3](#43-講義のプリント)）。
+
+### 3.12 1行に1文
+
+```bash
+octavo fmt my-paper            # 文の途中の改行、1行に複数の文がある所を示す
+octavo fmt my-paper --apply    # 書き換える
+```
+
+`fmt` は文の途中の改行をつなぎ、日本語の行をかっこの外の「。」ごとに改行する。コード・数式・コメント・表・見出し・`:::` の行・強制改行には触れず、英語の行は分けない。
+
+### 3.13 2つの言語の原稿
+
+```bash
+octavo new paper my-paper --lang en        # 既にある論文の横に: docs/my-paper/my-paper.en.md
+octavo translation my-paper.en              # 節ごとに: 合っているか、何が違うか
+octavo translation my-paper.en --print sec-intro   # 1つの節を揃えるための材料
+octavo translation my-paper.en --mark sec-intro    # 「合わせた」と記録する
+octavo build my-paper.en --compile          # build/pdf/my-paper.en.pdf
+```
+
+`docs/<name>/<name>.en.md`（か `.ja.md`）は、同じ文書の別の言語の版。`<name>.md` が主の原稿で、言語はどちらでもよい。言語違いの原稿は `<name>.en` という名前の文書になる。付録は `appendix.en.md`、体裁は `main.typ`（`main.en.typ` があればそれ）。分析・図表・書誌・ラベルは主の原稿と共有する。組み方（`outputs`、`sessions`、番号、付録とスライドの設定）は主の原稿の冒頭から受け継ぐ。言語で変わるもの（`lang`、引用の書式と形、字数の上限、フォント、文章のルールのパック）は受け継がない。
+
+- 節は、ラベルがあればラベルで、なければ同じ見出しの下での順番で対応させる。冒頭の title・subtitle・abstract は1つの節（`_front`）として数える。対応する節どうしで、`octavo translation` は参照・ラベル・引用・`{{値}}` を比べる。訳してもこれらは変わらない。
+- `--mark` は両方の中身のハッシュ値を `docs/<name>/translation.json`（git に入れる）に書く。そのあとで変わった節は「主の原稿が変わった」「こちらの言語が変わった」「両方が変わった」と出る。`octavo check` は、それらの節、片方の原稿にしかない節、食い違いを注意として出す。
+- `--print` は `notes/writing/terms.csv`（対訳表。あれば）も添える。Octavo は訳さない。材料はあなたか AI が使う。
+- 図は言語ごとの版を持てる。`ov_figure(p, "trend.en")` が書いた `trend.en.pdf` と `.png` を、英語の原稿は `trend.*` の代わりに使う。原稿には `trend.png` と書いたままでよい。
+- `bib tidy` が Zotero のコレクションを仕分けるのは、主の原稿の節だけ。
+
+### 3.14 ロックした文章
+
+```bash
+octavo lock my-paper --line 42             # 42 行目の段落
+octavo lock my-paper --line 42 --section   # その行のある節
+octavo lock my-paper --document            # 原稿と付録をまるごと（題と要旨も）
+octavo lock                                # すべてのロックと、変わっていないか
+octavo lock --check                        # ロックした文章が変わっていれば終了コード 1
+octavo lock my-paper --restore 3f9a        # ロックしたときの文章に戻す
+octavo lock my-paper --accept 3f9a         # いまの文章を認めて、それをロックする
+octavo lock my-paper --unlock 3f9a         # 印を外す
+```
+
+ロックは、文章の上の印（`<!-- lock: ID -->`、`<!-- lock section: ID -->`、`<!-- lock document: ID -->`）と、原稿の横の `locks.json` に控えた文章からなる。どちらも git に入れる。**ロックした文章は直さず、提案だけする**。`--accept` と `--unlock` は利用者に任せる。改行の位置、コメント、文章の移動、`{{…}}` に入る数値は変更に数えない。`octavo bib rekey` による引用キーの付け替えも同じ。印ごと消された文章も `--restore` で戻る。`octavo check` は変わったものを並べる（注意だけで、致命的とはしない）。`octavo revise` と、推敲をする `octavo ai` は、ロックした文章には何も提案しない。手で書いた印（`<!-- lock -->`）にはまだ控えがない。その文章に `octavo lock my-paper --line N` をすると控えを取る。
+
+---
+

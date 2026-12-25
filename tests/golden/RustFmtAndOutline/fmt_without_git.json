@@ -1,0 +1,24 @@
+[
+ [
+  [
+   [
+    [
+     "fmt"
+    ],
+    0,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -8,4 +8,2 @@\n-A sentence that is\n-broken in two.\n-And one, e.g. this, that\n-  goes on [@key]\n+A sentence that is broken in two.\n+And one, e.g. this, that goes on [@key]\n@@ -13,2 +11,4 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\n-は続く。\n+一つめの文。\n+二つめの文（中。に）。 [@a2020]\n+三つめ。\n+「かぎ。」四つめは続く。\n@@ -16,2 +16 @@\n-- item goes\n-  on here\n+- item goes on here\n@@ -20,2 +19 @@\n-1. one\n-   more\n+1. one more\n@@ -45 +43,2 @@\n-and `code。here`。終わり\n+and `code。here`。\n+終わり\n@@ -48,2 +47 @@\n-inside a\n-block\n+inside a block\n@@ -57,4 +55,2 @@\n-Next… \n-more①\n-②と\n-x\n+Next…\n+more① ②とx\n\nnothing was changed (add --apply to rewrite 1 file)\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-intro}\n\nA sentence that is\nbroken in two.\nAnd one, e.g. this, that\n  goes on [@key]\n\n一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\nは続く。\n\n- item goes\n  on here\n- next。文。\n\n1. one\n   more\n\n> quoted\nlazy\n\n```r\na\nb。c\n```\n\n$$\nx\ny\n$$\n\n<!-- a comment\nthat goes on\n-->\n\n| a | b |\n|---|---|\n\nhard break  \nhere\\\nand `code。here`。終わり\n\n::: {.note}\ninside a\nblock\n:::\n\n: Caption\nafter\n\nEnds (here).\nA “quote.”\nNext… \nmore①\n②と\nx\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

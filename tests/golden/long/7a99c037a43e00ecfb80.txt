@@ -1,0 +1,69 @@
+---
+title: t
+---
+
+Text.
+
+```{r}
+pal <- c(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999", black = "#000000")["blue"], c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999"))
+```
+
+```{r}
+no end
+
+```{r}
+#| echo: false
+source(if (file.exists("octavo.R")) "octavo.R" else file.path("analysis", "octavo.R"))
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+# Moves a colour towards white (p = 0 leaves it, p = 1 is white).
+tint <- function(col, p = 0.6) {
+  m <- grDevices::col2rgb(col) / 255
+  m <- m + (1 - m) * p
+  out <- grDevices::rgb(m[1, ], m[2, ], m[3, ])
+  names(out) <- names(col)
+  out
+}
+ov_table(list(tex = "x"), "t")
+ov_table(x = d,
+  name = "long"  # why
+)
+ov_figure(h(1), "hh")
+ov_values(1, b = 2)
+```
+
+<!-- open octavo
+
+```{r}
+#| echo: false
+t <- tint("#000000", .2)
+z <- oecd_gov_x + .ov_x + my.ov_value
+pal <- ov_palette(99L)
+ov_figure(p, "trend", width = 5)
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+ov_values(1, b = 2)
+v <- format_p(0.03)
+cat("a:", format("x, y"), "\n")
+cat("b:", format(c(1, 2)), "\n")
+# octavo only
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{r}
+s <- R'[ov_x]'
+pal <- ov_palette(99L)
+i <- file.path("..", "inputs", "prep", "d", "one.csv")
+file.path(ov_root(1))
+```

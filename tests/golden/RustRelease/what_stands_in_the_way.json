@@ -1,0 +1,348 @@
+[
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1"
+    ],
+    1,
+    "",
+    "not released:\nthis project is not a git repository (git init, then commit)\n"
+   ],
+   [
+    [
+     "release",
+     "nope",
+     "v1"
+    ],
+    1,
+    "",
+    "not released:\nno document called nope\n  documents: bad, paper, talk, 日本\n"
+   ],
+   [
+    [
+     "release",
+     "bad",
+     "v1",
+     "--offline"
+    ],
+    1,
+    "",
+    "== bad -> typst\n  [settings] from the manuscript: outputs: pdf\n  [bib] literature.bib + <the usual style>\n  [wrote] <root>/build/pdf/bad.typ\n  [typeset] typst compile --root ../.. bad.typ\n  [typeset] failed:\nerror: unknown variable: nosuch\n    ┌─ bad.typ:470:1\n    │\n470 │ #nosuch()\n    │  ^^^^^^\nnot released: the build failed\n"
+   ],
+   [
+    [
+     "release",
+     "paper",
+     "v1"
+    ],
+    1,
+    "",
+    "not released:\n  - there are uncommitted changes — commit them first, so the tag points at what gets typeset:\n     M docs/paper/paper.md\n"
+   ],
+   [
+    [
+     "release",
+     "paper",
+     "a..b",
+     "--dry-run"
+    ],
+    1,
+    "",
+    "not released:\n  - paper-a..b cannot be a git tag name\n  - there are uncommitted changes — commit them first, so the tag points at what gets typeset:\n     M docs/paper/paper.md\n    ?? n00.txt\n    ?? n01.txt\n    ?? n02.txt\n    ?? n03.txt\n    ?? n04.txt\n    ?? n05.txt\n    ?? n06.txt\n    ?? n07.txt\n    ?? n08.txt\n"
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "build/\n",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\nmore\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "n00.txt": "x",
+   "n01.txt": "x",
+   "n02.txt": "x",
+   "n03.txt": "x",
+   "n04.txt": "x",
+   "n05.txt": "x",
+   "n06.txt": "x",
+   "n07.txt": "x",
+   "n08.txt": "x",
+   "n09.txt": "x",
+   "n10.txt": "x",
+   "n11.txt": "x",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": ""
+  }
+ ],
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1"
+    ],
+    1,
+    "",
+    "not released:\n  - the analysis values are still the placeholders octavo wrote — run the analysis first\n  - the analysis is stale (analysis/a.qmd) — run octavo analysis run, commit assets/values/, then release\n  - these figures have not been drawn since their .typ changed (figures/f.typ) — run octavo build, commit assets/figures/, then release\n  - these tables have not been made since their .csv changed (tables/t.csv, tables/u.csv) — run octavo build, commit assets/tables/, then release\n"
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "build/\n",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "assets/tables/u.typ": "mine",
+   "assets/values/a.json": "{\"_placeholder\": \"x\", \"a_n\": 1}",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "figures/_x.typ": "",
+   "figures/f.typ": "#circle()",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": "",
+   "tables/t.csv": "a,b\n1,2\n",
+   "tables/u.csv": "a\n1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1"
+    ],
+    1,
+    "",
+    "not released:\n  - the GitHub CLI (gh) is not installed: https://cli.github.com/ (then gh auth login)\n"
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "build/\n",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": ""
+  }
+ ],
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1"
+    ],
+    1,
+    "",
+    "not released:\n  - gh is not logged in (gh auth login)\n"
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "build/\n",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": ""
+  }
+ ],
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1"
+    ],
+    1,
+    "",
+    "出さなかった:\nこのプロジェクトは git のリポジトリではない（git init してコミットする）\n"
+   ],
+   [
+    [
+     "release",
+     "nope",
+     "v1"
+    ],
+    1,
+    "",
+    "出さなかった:\nnope という文書はない\n  ある文書: bad, paper, talk, 日本\n"
+   ],
+   [
+    [
+     "release",
+     "bad",
+     "v1",
+     "--offline"
+    ],
+    1,
+    "",
+    "== bad -> typst\n  [設定] 原稿の冒頭から: outputs: pdf\n  [書誌] literature.bib + <the usual style>\n  [書いた] <root>/build/pdf/bad.typ\n  [組版] typst compile --root ../.. bad.typ\n  [組版] 失敗:\nerror: unknown variable: nosuch\n    ┌─ bad.typ:470:1\n    │\n470 │ #nosuch()\n    │  ^^^^^^\n出さなかった: 組版に失敗した\n"
+   ],
+   [
+    [
+     "release",
+     "paper",
+     "v1"
+    ],
+    1,
+    "",
+    "出さなかった:\n  - コミットしていない変更がある。先にコミットする（タグが組版したものを指すように）:\n     M docs/paper/paper.md\n"
+   ],
+   [
+    [
+     "release",
+     "paper",
+     "a..b",
+     "--dry-run"
+    ],
+    1,
+    "",
+    "出さなかった:\n  - paper-a..b は git のタグ名にできない\n  - コミットしていない変更がある。先にコミットする（タグが組版したものを指すように）:\n     M docs/paper/paper.md\n    ?? n00.txt\n    ?? n01.txt\n    ?? n02.txt\n    ?? n03.txt\n    ?? n04.txt\n    ?? n05.txt\n    ?? n06.txt\n    ?? n07.txt\n    ?? n08.txt\n"
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "build/\n",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\nmore\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "n00.txt": "x",
+   "n01.txt": "x",
+   "n02.txt": "x",
+   "n03.txt": "x",
+   "n04.txt": "x",
+   "n05.txt": "x",
+   "n06.txt": "x",
+   "n07.txt": "x",
+   "n08.txt": "x",
+   "n09.txt": "x",
+   "n10.txt": "x",
+   "n11.txt": "x",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": ""
+  }
+ ],
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1"
+    ],
+    1,
+    "",
+    "出さなかった:\n  - 分析の値が、octavo が置いた仮の値のまま。先に分析を実行する\n  - 分析が古い（analysis/a.qmd）。octavo analysis run のあと assets/values/ をコミットしてから出す\n  - .typ を直したあと組まれていない図がある（figures/f.typ）。octavo build を実行し、assets/figures/ をコミットしてからリリースする\n  - .csv を直したあと作られていない表がある（tables/t.csv, tables/u.csv）。octavo build を実行し、assets/tables/ をコミットしてからリリースする\n"
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "build/\n",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "assets/tables/u.typ": "mine",
+   "assets/values/a.json": "{\"_placeholder\": \"x\", \"a_n\": 1}",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "figures/_x.typ": "",
+   "figures/f.typ": "#circle()",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": "",
+   "tables/t.csv": "a,b\n1,2\n",
+   "tables/u.csv": "a\n1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1"
+    ],
+    1,
+    "",
+    "出さなかった:\n  - GitHub CLI（gh）が入っていない: https://cli.github.com/（入れたら gh auth login）\n"
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "build/\n",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": ""
+  }
+ ],
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1"
+    ],
+    1,
+    "",
+    "出さなかった:\n  - gh にログインしていない（gh auth login）\n"
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "build/\n",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": ""
+  }
+ ],
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1"
+    ],
+    1,
+    "",
+    "not released:\ngit is not installed\n"
+   ]
+  ],
+  "",
+  {
+   ".gitignore": "build/\n",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

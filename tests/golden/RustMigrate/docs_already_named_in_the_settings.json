@@ -1,0 +1,107 @@
+[
+ [
+  [
+   [
+    [
+     "migrate",
+     "--docs",
+     "--allow-dirty"
+    ],
+    0,
+    "papers/four/paper.md -> docs/four/four.md\n  front matter: outputs: [pdf]\npapers/three/paper.md -> docs/three/three.md\n  front matter: outputs: [pdf]\npapers/two/paper.md -> docs/two/two.md\n  front matter: outputs: [pdf]\npapers/研究/paper.md -> docs/研究/研究.md\n  papers/研究/appendix.md -> docs/研究/appendix.md\n  papers/研究/main.typ -> docs/研究/main.typ\n  papers/研究/sub -> docs/研究/sub\n  front matter: outputs: [pdf]\n  note  研究: the text before the first heading used to be left out of a paper; it will now be typeset (delete it if it was a note)\nslides/talk.md -> docs/talk/talk.md\n  front matter: outputs: [slides]\nlectures/lec.md -> docs/lec/lec.md\n  lectures/more/lec.md -> docs/lec/appendix.md\n  front matter: outputs: [pdf], sessions: true\nmoved 6 manuscripts into docs/. The document names are the same, so builds, tags and the preview carry on as before\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/four/four.md": "---\ntitle: Plain title\noutputs: [pdf]\n---\n\n\n### A\n\nText.\n",
+   "docs/lec/appendix.md": "# Extra\n\n![a](../../lectures/a.png)\n",
+   "docs/lec/lec.md": "---\noutputs: [pdf]\nsessions: true\n---\n\n# One {#w1}\n\ntext\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\n![a](../../assets/figures/a.png)\n",
+   "docs/three/three.md": "---\noutputs: [pdf]\n---\n\n<!-- only a comment -->\n\n# One\n\n# Two\n\n## A\n\nText.\n",
+   "docs/two/two.md": "---\ntitle: Mine\noutputs: [pdf]\n---\n\n## A\n\nText.\n",
+   "docs/研究/appendix.md": "# More\n\n![a](<../../assets/fig 1.png>)\n",
+   "docs/研究/main.typ": "#let x = 1\n",
+   "docs/研究/sub/deep.txt": "x\n",
+   "docs/研究/研究.md": "---\nauthor: A\ntitle: \"題: `x` その1\"\noutputs: [pdf]\n---\n\nA note.\n\n\n## Intro\n\n![a](../../assets/figures/a.png) `![b](b.png)`\n",
+   "octavo.toml": "lang = \"ja\"\n\n# the documents\n[documents.papers]\nsrc = \"papers/*/paper.md\"\nappendix = \"papers/*/appendix.md\"\nprofile = \"paper\"\ntargets = [\"typst\"]\n\n[documents.slides]\nsrc = \"slides/*.md\"\nprofile = \"slides\"\ntargets = [\"typst-slides\", \"beamer\"]\n\n[documents.lectures]\nsrc = \"lectures/*.md\"\nappendix = \"lectures/more/*.md\"\nprofile = \"handout\"\ntargets = [\"typst\"]\nsplit_slides = true\n\n[documents.docs]\nsrc = \"docs/*/\"\n\n\n",
+   "papers/研究/.hidden": "h\n"
+  }
+ ],
+ [
+  [
+   "lang = \"ja\"\n\n# the documents\n[documents.papers]\nsrc = \"papers/*/paper.md\"\nappendix = \"papers/*/appendix.md\"\nprofile = \"paper\"\ntargets = [\"typst\"]\n\n[documents.slides]\nsrc = \"slides/*.md\"\nprofile = \"slides\"\ntargets = [\"typst-slides\", \"beamer\"]\n\n[documents.lectures]\nsrc = \"lectures/*.md\"\nappendix = \"lectures/more/*.md\"\nprofile = \"handout\"\ntargets = [\"typst\"]\nsplit_slides = true\n\n[documents.docs]\nsrc = \"docs/*/\"\n\n\n"
+  ],
+  "RM papers/four/paper.md -> docs/four/four.md\nRM lectures/more/lec.md -> docs/lec/appendix.md\nRM lectures/lec.md -> docs/lec/lec.md\nRM slides/talk.md -> docs/talk/talk.md\nRM papers/three/paper.md -> docs/three/three.md\nRM papers/two/paper.md -> docs/two/two.md\nR  \"papers/\\347\\240\\224\\347\\251\\266/appendix.md\" -> \"docs/\\347\\240\\224\\347\\251\\266/appendix.md\"\nR  \"papers/\\347\\240\\224\\347\\251\\266/main.typ\" -> \"docs/\\347\\240\\224\\347\\251\\266/main.typ\"\nR  \"papers/\\347\\240\\224\\347\\251\\266/sub/deep.txt\" -> \"docs/\\347\\240\\224\\347\\251\\266/sub/deep.txt\"\nRM \"papers/\\347\\240\\224\\347\\251\\266/paper.md\" -> \"docs/\\347\\240\\224\\347\\251\\266/\\347\\240\\224\\347\\251\\266.md\"\n M octavo.toml\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--docs",
+     "--allow-dirty"
+    ],
+    0,
+    "papers/four/paper.md -> docs/four/four.md\n  front matter: outputs: [pdf]\npapers/three/paper.md -> docs/three/three.md\n  front matter: outputs: [pdf]\npapers/two/paper.md -> docs/two/two.md\n  front matter: outputs: [pdf]\npapers/研究/paper.md -> docs/研究/研究.md\n  papers/研究/appendix.md -> docs/研究/appendix.md\n  papers/研究/main.typ -> docs/研究/main.typ\n  papers/研究/sub -> docs/研究/sub\n  front matter: outputs: [pdf]\n  note  研究: the text before the first heading used to be left out of a paper; it will now be typeset (delete it if it was a note)\nslides/talk.md -> docs/talk/talk.md\n  front matter: outputs: [slides]\nlectures/lec.md -> docs/lec/lec.md\n  lectures/more/lec.md -> docs/lec/appendix.md\n  front matter: outputs: [pdf], sessions: true\nadd this to documents in octavo.toml so docs/ is read:\n[documents.docs]\nsrc = \"docs/*/\"\n\nmoved 6 manuscripts into docs/. The document names are the same, so builds, tags and the preview carry on as before\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/four/four.md": "---\ntitle: Plain title\noutputs: [pdf]\n---\n\n\n### A\n\nText.\n",
+   "docs/lec/appendix.md": "# Extra\n\n![a](../../lectures/a.png)\n",
+   "docs/lec/lec.md": "---\noutputs: [pdf]\nsessions: true\n---\n\n# One {#w1}\n\ntext\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\n![a](../../assets/figures/a.png)\n",
+   "docs/three/three.md": "---\noutputs: [pdf]\n---\n\n<!-- only a comment -->\n\n# One\n\n# Two\n\n## A\n\nText.\n",
+   "docs/two/two.md": "---\ntitle: Mine\noutputs: [pdf]\n---\n\n## A\n\nText.\n",
+   "docs/研究/appendix.md": "# More\n\n![a](<../../assets/fig 1.png>)\n",
+   "docs/研究/main.typ": "#let x = 1\n",
+   "docs/研究/sub/deep.txt": "x\n",
+   "docs/研究/研究.md": "---\nauthor: A\ntitle: \"題: `x` その1\"\noutputs: [pdf]\n---\n\nA note.\n\n\n## Intro\n\n![a](../../assets/figures/a.png) `![b](b.png)`\n",
+   "octavo.toml": "lang = \"ja\"\n\n# the documents\n[documents.papers]\nsrc = \"papers/*/paper.md\"\nappendix = \"papers/*/appendix.md\"\nprofile = \"paper\"\ntargets = [\"typst\"]\n\n[documents.slides]\nsrc = \"slides/*.md\"\nprofile = \"slides\"\ntargets = [\"typst-slides\", \"beamer\"]\n\n[documents.lectures]\nsrc = \"lectures/*.md\"\nappendix = \"lectures/more/*.md\"\nprofile = \"handout\"\ntargets = [\"typst\"]\nsplit_slides = true\n\n[documents.docs]\nsrc = \"manuscripts/*/\"\n\n\n",
+   "papers/研究/.hidden": "h\n"
+  }
+ ],
+ [
+  [
+   "lang = \"ja\"\n\n# the documents\n[documents.papers]\nsrc = \"papers/*/paper.md\"\nappendix = \"papers/*/appendix.md\"\nprofile = \"paper\"\ntargets = [\"typst\"]\n\n[documents.slides]\nsrc = \"slides/*.md\"\nprofile = \"slides\"\ntargets = [\"typst-slides\", \"beamer\"]\n\n[documents.lectures]\nsrc = \"lectures/*.md\"\nappendix = \"lectures/more/*.md\"\nprofile = \"handout\"\ntargets = [\"typst\"]\nsplit_slides = true\n\n[documents.docs]\nsrc = \"manuscripts/*/\"\n\n\n"
+  ],
+  "RM papers/four/paper.md -> docs/four/four.md\nRM lectures/more/lec.md -> docs/lec/appendix.md\nRM lectures/lec.md -> docs/lec/lec.md\nRM slides/talk.md -> docs/talk/talk.md\nRM papers/three/paper.md -> docs/three/three.md\nRM papers/two/paper.md -> docs/two/two.md\nR  \"papers/\\347\\240\\224\\347\\251\\266/appendix.md\" -> \"docs/\\347\\240\\224\\347\\251\\266/appendix.md\"\nR  \"papers/\\347\\240\\224\\347\\251\\266/main.typ\" -> \"docs/\\347\\240\\224\\347\\251\\266/main.typ\"\nR  \"papers/\\347\\240\\224\\347\\251\\266/sub/deep.txt\" -> \"docs/\\347\\240\\224\\347\\251\\266/sub/deep.txt\"\nRM \"papers/\\347\\240\\224\\347\\251\\266/paper.md\" -> \"docs/\\347\\240\\224\\347\\251\\266/\\347\\240\\224\\347\\251\\266.md\"\n M octavo.toml\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--docs",
+     "--allow-dirty"
+    ],
+    0,
+    "papers/four/paper.md -> docs/four/four.md\n  front matter: outputs: [pdf]\npapers/three/paper.md -> docs/three/three.md\n  front matter: outputs: [pdf]\npapers/two/paper.md -> docs/two/two.md\n  front matter: outputs: [pdf]\npapers/研究/paper.md -> docs/研究/研究.md\n  papers/研究/appendix.md -> docs/研究/appendix.md\n  papers/研究/main.typ -> docs/研究/main.typ\n  papers/研究/sub -> docs/研究/sub\n  front matter: outputs: [pdf]\n  note  研究: the text before the first heading used to be left out of a paper; it will now be typeset (delete it if it was a note)\nslides/talk.md -> docs/talk/talk.md\n  front matter: outputs: [slides]\nlectures/lec.md -> docs/lec/lec.md\n  lectures/more/lec.md -> docs/lec/appendix.md\n  front matter: outputs: [pdf], sessions: true\nmoved 6 manuscripts into docs/. The document names are the same, so builds, tags and the preview carry on as before\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/four/four.md": "---\ntitle: Plain title\noutputs: [pdf]\n---\n\n\n### A\n\nText.\n",
+   "docs/lec/appendix.md": "# Extra\n\n![a](../../lectures/a.png)\n",
+   "docs/lec/lec.md": "---\noutputs: [pdf]\nsessions: true\n---\n\n# One {#w1}\n\ntext\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\n![a](../../assets/figures/a.png)\n",
+   "docs/three/three.md": "---\noutputs: [pdf]\n---\n\n<!-- only a comment -->\n\n# One\n\n# Two\n\n## A\n\nText.\n",
+   "docs/two/two.md": "---\ntitle: Mine\noutputs: [pdf]\n---\n\n## A\n\nText.\n",
+   "docs/研究/appendix.md": "# More\n\n![a](<../../assets/fig 1.png>)\n",
+   "docs/研究/main.typ": "#let x = 1\n",
+   "docs/研究/sub/deep.txt": "x\n",
+   "docs/研究/研究.md": "---\nauthor: A\ntitle: \"題: `x` その1\"\noutputs: [pdf]\n---\n\nA note.\n\n\n## Intro\n\n![a](../../assets/figures/a.png) `![b](b.png)`\n",
+   "octavo.toml": "lang = \"ja\"\n\n# the documents\n[documents.papers]\nsrc = \"papers/*/paper.md\"\nappendix = \"papers/*/appendix.md\"\nprofile = \"paper\"\ntargets = [\"typst\"]\n\n[documents.slides]\nsrc = \"slides/*.md\"\nprofile = \"slides\"\ntargets = [\"typst-slides\", \"beamer\"]\n\n[documents.lectures]\nsrc = \"lectures/*.md\"\nappendix = \"lectures/more/*.md\"\nprofile = \"handout\"\ntargets = [\"typst\"]\nsplit_slides = true\n\n[documents.others]\nsrc = \"docs/*\"\n\n\n",
+   "papers/研究/.hidden": "h\n"
+  }
+ ],
+ [
+  [
+   "lang = \"ja\"\n\n# the documents\n[documents.papers]\nsrc = \"papers/*/paper.md\"\nappendix = \"papers/*/appendix.md\"\nprofile = \"paper\"\ntargets = [\"typst\"]\n\n[documents.slides]\nsrc = \"slides/*.md\"\nprofile = \"slides\"\ntargets = [\"typst-slides\", \"beamer\"]\n\n[documents.lectures]\nsrc = \"lectures/*.md\"\nappendix = \"lectures/more/*.md\"\nprofile = \"handout\"\ntargets = [\"typst\"]\nsplit_slides = true\n\n[documents.others]\nsrc = \"docs/*\"\n\n\n"
+  ],
+  "RM papers/four/paper.md -> docs/four/four.md\nRM lectures/more/lec.md -> docs/lec/appendix.md\nRM lectures/lec.md -> docs/lec/lec.md\nRM slides/talk.md -> docs/talk/talk.md\nRM papers/three/paper.md -> docs/three/three.md\nRM papers/two/paper.md -> docs/two/two.md\nR  \"papers/\\347\\240\\224\\347\\251\\266/appendix.md\" -> \"docs/\\347\\240\\224\\347\\251\\266/appendix.md\"\nR  \"papers/\\347\\240\\224\\347\\251\\266/main.typ\" -> \"docs/\\347\\240\\224\\347\\251\\266/main.typ\"\nR  \"papers/\\347\\240\\224\\347\\251\\266/sub/deep.txt\" -> \"docs/\\347\\240\\224\\347\\251\\266/sub/deep.txt\"\nRM \"papers/\\347\\240\\224\\347\\251\\266/paper.md\" -> \"docs/\\347\\240\\224\\347\\251\\266/\\347\\240\\224\\347\\251\\266.md\"\n M octavo.toml\n"
+ ]
+]

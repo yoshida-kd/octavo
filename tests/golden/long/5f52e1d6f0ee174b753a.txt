@@ -1,0 +1,318 @@
+# 再現用パッケージ — 論文の題
+
+このパッケージだけで、論文に載っている数値・図・表をもう一度作れる。
+
+## 中身
+
+    analysis/       分析（Quarto の .qmd）とヘルパー（octavo.R か octavo_helper.py）
+    data/           データ（原データは含めていない）
+    inputs/prep/    ほかのプロジェクトやフォルダーから読んだデータ（ファイルは含めていない）。出所の記録として、それを作った分析とハッシュ値
+    data/HASHES.json  使ったデータのハッシュ値（sha256）
+    assets/values/  分析が出した数値（本文に入るもの）と実行環境の記録
+    assets/figures/ assets/tables/  論文の図と表
+    figures/        Typst で手で描いた図（<名前>.typ。あれば）
+    octavo.toml       設定
+    literature.bib    書誌
+    renv.lock requirements.txt  使ったパッケージの版（ある場合）
+
+## 環境を作る
+
+次の版で R のパッケージを入れる（`renv.lock`）。実行すると、このフォルダに `renv/` と `.Rprofile` ができる。
+
+    Rscript -e 'install.packages("renv")'
+    Rscript -e 'renv::activate()'
+    Rscript -e 'renv::restore(prompt = FALSE)'
+
+次の版で Python のパッケージを入れる（`requirements.txt`）。仮想環境の中で実行するとよい。
+
+    pip install -r requirements.txt
+
+## もう一度実行する
+
+このフォルダで:
+
+    quarto render analysis/a.qmd
+    quarto render analysis/mix0.qmd
+    quarto render analysis/mix1.qmd
+    quarto render analysis/mix10.qmd
+    quarto render analysis/mix100.qmd
+    quarto render analysis/mix101.qmd
+    quarto render analysis/mix102.qmd
+    quarto render analysis/mix103.qmd
+    quarto render analysis/mix104.qmd
+    quarto render analysis/mix105.qmd
+    quarto render analysis/mix106.qmd
+    quarto render analysis/mix107.qmd
+    quarto render analysis/mix108.qmd
+    quarto render analysis/mix109.qmd
+    quarto render analysis/mix11.qmd
+    quarto render analysis/mix110.qmd
+    quarto render analysis/mix111.qmd
+    quarto render analysis/mix112.qmd
+    quarto render analysis/mix113.qmd
+    quarto render analysis/mix114.qmd
+    quarto render analysis/mix115.qmd
+    quarto render analysis/mix116.qmd
+    quarto render analysis/mix117.qmd
+    quarto render analysis/mix118.qmd
+    quarto render analysis/mix119.qmd
+    quarto render analysis/mix12.qmd
+    quarto render analysis/mix120.qmd
+    quarto render analysis/mix121.qmd
+    quarto render analysis/mix122.qmd
+    quarto render analysis/mix123.qmd
+    quarto render analysis/mix124.qmd
+    quarto render analysis/mix125.qmd
+    quarto render analysis/mix126.qmd
+    quarto render analysis/mix127.qmd
+    quarto render analysis/mix128.qmd
+    quarto render analysis/mix129.qmd
+    quarto render analysis/mix13.qmd
+    quarto render analysis/mix130.qmd
+    quarto render analysis/mix131.qmd
+    quarto render analysis/mix132.qmd
+    quarto render analysis/mix133.qmd
+    quarto render analysis/mix134.qmd
+    quarto render analysis/mix135.qmd
+    quarto render analysis/mix136.qmd
+    quarto render analysis/mix137.qmd
+    quarto render analysis/mix138.qmd
+    quarto render analysis/mix139.qmd
+    quarto render analysis/mix14.qmd
+    quarto render analysis/mix140.qmd
+    quarto render analysis/mix141.qmd
+    quarto render analysis/mix142.qmd
+    quarto render analysis/mix143.qmd
+    quarto render analysis/mix144.qmd
+    quarto render analysis/mix145.qmd
+    quarto render analysis/mix146.qmd
+    quarto render analysis/mix147.qmd
+    quarto render analysis/mix148.qmd
+    quarto render analysis/mix149.qmd
+    quarto render analysis/mix15.qmd
+    quarto render analysis/mix16.qmd
+    quarto render analysis/mix17.qmd
+    quarto render analysis/mix18.qmd
+    quarto render analysis/mix19.qmd
+    quarto render analysis/mix2.qmd
+    quarto render analysis/mix20.qmd
+    quarto render analysis/mix21.qmd
+    quarto render analysis/mix22.qmd
+    quarto render analysis/mix23.qmd
+    quarto render analysis/mix24.qmd
+    quarto render analysis/mix25.qmd
+    quarto render analysis/mix26.qmd
+    quarto render analysis/mix27.qmd
+    quarto render analysis/mix28.qmd
+    quarto render analysis/mix29.qmd
+    quarto render analysis/mix3.qmd
+    quarto render analysis/mix30.qmd
+    quarto render analysis/mix31.qmd
+    quarto render analysis/mix32.qmd
+    quarto render analysis/mix33.qmd
+    quarto render analysis/mix34.qmd
+    quarto render analysis/mix35.qmd
+    quarto render analysis/mix36.qmd
+    quarto render analysis/mix37.qmd
+    quarto render analysis/mix38.qmd
+    quarto render analysis/mix39.qmd
+    quarto render analysis/mix4.qmd
+    quarto render analysis/mix40.qmd
+    quarto render analysis/mix41.qmd
+    quarto render analysis/mix42.qmd
+    quarto render analysis/mix43.qmd
+    quarto render analysis/mix44.qmd
+    quarto render analysis/mix45.qmd
+    quarto render analysis/mix46.qmd
+    quarto render analysis/mix47.qmd
+    quarto render analysis/mix48.qmd
+    quarto render analysis/mix49.qmd
+    quarto render analysis/mix5.qmd
+    quarto render analysis/mix50.qmd
+    quarto render analysis/mix51.qmd
+    quarto render analysis/mix52.qmd
+    quarto render analysis/mix53.qmd
+    quarto render analysis/mix54.qmd
+    quarto render analysis/mix55.qmd
+    quarto render analysis/mix56.qmd
+    quarto render analysis/mix57.qmd
+    quarto render analysis/mix58.qmd
+    quarto render analysis/mix59.qmd
+    quarto render analysis/mix6.qmd
+    quarto render analysis/mix60.qmd
+    quarto render analysis/mix61.qmd
+    quarto render analysis/mix62.qmd
+    quarto render analysis/mix63.qmd
+    quarto render analysis/mix64.qmd
+    quarto render analysis/mix65.qmd
+    quarto render analysis/mix66.qmd
+    quarto render analysis/mix67.qmd
+    quarto render analysis/mix68.qmd
+    quarto render analysis/mix69.qmd
+    quarto render analysis/mix7.qmd
+    quarto render analysis/mix70.qmd
+    quarto render analysis/mix71.qmd
+    quarto render analysis/mix72.qmd
+    quarto render analysis/mix73.qmd
+    quarto render analysis/mix74.qmd
+    quarto render analysis/mix75.qmd
+    quarto render analysis/mix76.qmd
+    quarto render analysis/mix77.qmd
+    quarto render analysis/mix78.qmd
+    quarto render analysis/mix79.qmd
+    quarto render analysis/mix8.qmd
+    quarto render analysis/mix80.qmd
+    quarto render analysis/mix81.qmd
+    quarto render analysis/mix82.qmd
+    quarto render analysis/mix83.qmd
+    quarto render analysis/mix84.qmd
+    quarto render analysis/mix85.qmd
+    quarto render analysis/mix86.qmd
+    quarto render analysis/mix87.qmd
+    quarto render analysis/mix88.qmd
+    quarto render analysis/mix89.qmd
+    quarto render analysis/mix9.qmd
+    quarto render analysis/mix90.qmd
+    quarto render analysis/mix91.qmd
+    quarto render analysis/mix92.qmd
+    quarto render analysis/mix93.qmd
+    quarto render analysis/mix94.qmd
+    quarto render analysis/mix95.qmd
+    quarto render analysis/mix96.qmd
+    quarto render analysis/mix97.qmd
+    quarto render analysis/mix98.qmd
+    quarto render analysis/mix99.qmd
+    quarto render analysis/prose0.qmd
+    quarto render analysis/prose1.qmd
+    quarto render analysis/prose10.qmd
+    quarto render analysis/prose2.qmd
+    quarto render analysis/prose3.qmd
+    quarto render analysis/prose4.qmd
+    quarto render analysis/prose5.qmd
+    quarto render analysis/prose6.qmd
+    quarto render analysis/prose7.qmd
+    quarto render analysis/prose8.qmd
+    quarto render analysis/prose9.qmd
+
+次の分析は上の手順に入れていない。手で実行する印が付いている（時間がかかる、データを取りに行く など）もので、その結果はこのパッケージに入っている。
+
+- `analysis/one0.qmd`
+- `analysis/one1.qmd`
+- `analysis/one10.qmd`
+- `analysis/one100.qmd`
+- `analysis/one101.qmd`
+- `analysis/one102.qmd`
+- `analysis/one11.qmd`
+- `analysis/one12.qmd`
+- `analysis/one13.qmd`
+- `analysis/one14.qmd`
+- `analysis/one15.qmd`
+- `analysis/one16.qmd`
+- `analysis/one17.qmd`
+- `analysis/one18.qmd`
+- `analysis/one19.qmd`
+- `analysis/one2.qmd`
+- `analysis/one20.qmd`
+- `analysis/one21.qmd`
+- `analysis/one22.qmd`
+- `analysis/one23.qmd`
+- `analysis/one24.qmd`
+- `analysis/one25.qmd`
+- `analysis/one26.qmd`
+- `analysis/one27.qmd`
+- `analysis/one28.qmd`
+- `analysis/one29.qmd`
+- `analysis/one3.qmd`
+- `analysis/one30.qmd`
+- `analysis/one31.qmd`
+- `analysis/one32.qmd`
+- `analysis/one33.qmd`
+- `analysis/one34.qmd`
+- `analysis/one35.qmd`
+- `analysis/one36.qmd`
+- `analysis/one37.qmd`
+- `analysis/one38.qmd`
+- `analysis/one39.qmd`
+- `analysis/one4.qmd`
+- `analysis/one40.qmd`
+- `analysis/one41.qmd`
+- `analysis/one42.qmd`
+- `analysis/one43.qmd`
+- `analysis/one44.qmd`
+- `analysis/one45.qmd`
+- `analysis/one46.qmd`
+- `analysis/one47.qmd`
+- `analysis/one48.qmd`
+- `analysis/one49.qmd`
+- `analysis/one5.qmd`
+- `analysis/one50.qmd`
+- `analysis/one51.qmd`
+- `analysis/one52.qmd`
+- `analysis/one53.qmd`
+- `analysis/one54.qmd`
+- `analysis/one55.qmd`
+- `analysis/one56.qmd`
+- `analysis/one57.qmd`
+- `analysis/one58.qmd`
+- `analysis/one59.qmd`
+- `analysis/one6.qmd`
+- `analysis/one60.qmd`
+- `analysis/one61.qmd`
+- `analysis/one62.qmd`
+- `analysis/one63.qmd`
+- `analysis/one64.qmd`
+- `analysis/one65.qmd`
+- `analysis/one66.qmd`
+- `analysis/one67.qmd`
+- `analysis/one68.qmd`
+- `analysis/one69.qmd`
+- `analysis/one7.qmd`
+- `analysis/one70.qmd`
+- `analysis/one71.qmd`
+- `analysis/one72.qmd`
+- `analysis/one73.qmd`
+- `analysis/one74.qmd`
+- `analysis/one75.qmd`
+- `analysis/one76.qmd`
+- `analysis/one77.qmd`
+- `analysis/one78.qmd`
+- `analysis/one79.qmd`
+- `analysis/one8.qmd`
+- `analysis/one80.qmd`
+- `analysis/one81.qmd`
+- `analysis/one82.qmd`
+- `analysis/one83.qmd`
+- `analysis/one84.qmd`
+- `analysis/one85.qmd`
+- `analysis/one86.qmd`
+- `analysis/one87.qmd`
+- `analysis/one88.qmd`
+- `analysis/one89.qmd`
+- `analysis/one9.qmd`
+- `analysis/one90.qmd`
+- `analysis/one91.qmd`
+- `analysis/one92.qmd`
+- `analysis/one93.qmd`
+- `analysis/one94.qmd`
+- `analysis/one95.qmd`
+- `analysis/one96.qmd`
+- `analysis/one97.qmd`
+- `analysis/one98.qmd`
+- `analysis/one99.qmd`
+
+あるいは [Octavo](https://github.com/yoshida-kd/octavo) があれば
+
+    octavo analysis run --force
+    octavo check values --diff  # 前と同じ数字が出たか
+
+## 実行環境
+
+- `a.json`: R 4.4 / linux（パッケージ 2 件）
+- `b.json`: ?  / 
+
+## データのハッシュ値
+
+`data/HASHES.json` に、そのとき使ったデータの sha256 が入っている。
+手元のデータが同じものか確かめるには:
+
+    octavo data status

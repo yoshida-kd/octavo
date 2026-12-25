@@ -1,0 +1,30 @@
+### 9.1 Packs and files
+
+- A pack is a folder `<pack>/` with `rules/*.md`, `phrases/*.md` and an optional `pack.md` (`title`,
+  `extends`, `sections`), in `~/.config/octavo/writing/` (every project) or `notes/writing/` (the
+  project; the older `writing/` is read too). The same pack and file name: the project's wins. Files
+  directly in `rules/` / `phrases/` are the pack `local`, always last.
+- A file's front matter: `title`, `lang` (`en`/`ja`; none = every language), `applies` (`paper`,
+  `slides`, `lecture`, `poster`, `all`; default `all`), `section` (none = always read). Each `##`
+  heading is one entry; its id is `pack/file#slug` (lower case, non-alphanumeric runs -> `-`, a repeat
+  gets `-2`).
+- Rules are printed as written, less the lines only Octavo reads: `Flag: <regex>` (検出): one Python
+  `re` expression per line, any number of lines, case-sensitive unless it starts with `(?i)`,
+  optionally wrapped in `` ` ``; `Id:` (a slug that stays when the heading changes; the heading's own
+  slug and `Alias:` (別名) names still resolve); `Stage:` (段階) `draft` (the default: read when drafting,
+  checked when revising), `revise` (only by `octavo revise`) or `lookup` (only where its `Flag:` matches
+  the text: a usage note); `Section:` (節: this entry's sections, in place of the file's);
+  `Scope:` (範囲) `sentence` (the default), `paragraph`, `first-sentence`, `last-sentence` (the `Flag:`
+  is tried there only), `section` or `document` (which material `octavo revise` hands over);
+  `Replaces: pack/file#id` (置き換え: that entry is not used while this one is);
+  `Count: <regex> per sentence|paragraph|section > N` (数える; `>=` too). The file's front matter may
+  set `stage:` and `scope:` for its entries. `Good:` / `Bad:` (良い例 / 悪い例) may come any number of
+  times, with the example on the line or as the `- ` / `> ` lines below; `octavo writing --check` tries
+  each `Flag:` on them. In phrases, `When:` / `Note:` / `Source:` (場面 / 注意 / 出典) become
+  JSON fields, as do `Contains:` and `Repeat: yes` (繰り返し; `repeat` true: a run of this kind is not
+  noted); list items are frames (`- Open:` / `- Body:` / `- Close:` give their
+  position), 〈 〉 are slots and `〈A / B〉` a choice; other lines are printed and not read.
+- A phrase file with `entries: sentences` in its front matter holds the sentences of one paragraph, not
+  kinds of paragraph. Where every phrase file naming a section says so, paragraphs of that section get
+  no `no-kind`.
+

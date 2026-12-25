@@ -1,0 +1,87 @@
+[
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  running analysis/b.qmd…\n  running analysis/m.qmd…\n  [analysis] ran analysis/a.qmd (T s)\n  [analysis] ran analysis/b.qmd (T s)\n  [analysis] ran analysis/m.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  running analysis/b.qmd…\n  running analysis/m.qmd…\n  [analysis] ran analysis/a.qmd (T s)\n  [analysis] ran analysis/b.qmd (T s)\n  [analysis] ran analysis/m.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/paper.typ\"], \"compiled\": null, \"report\": [\"[settings] from the manuscript: outputs: pdf\", \"[values] substituted 1\", \"[bib] literature.bib + <the usual style>\", \"[wrote] <root>/build/pdf/paper.typ\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "mark-fresh",
+     "m"
+    ],
+    0,
+    "  [analysis] recorded as up to date (not run): analysis/m.qmd\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "--json"
+    ],
+    0,
+    "{\"quarto\": \"9.9.9\", \"units\": [{\"key\": \"analysis/a.qmd\", \"src\": \"<root>/analysis/a.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 1, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/b.qmd\", \"src\": \"<root>/analysis/b.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 3, \"unmatched\": [{\"dep\": \"data/none.csv\", \"why\": \"nothing\"}], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/m.qmd\", \"src\": \"<root>/analysis/m.qmd\", \"exists\": true, \"stale\": false, \"manual\": true, \"deps\": 1, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}], \"stale\": 0}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "mark-fresh"
+    ],
+    1,
+    "",
+    "name the .qmd to record as up to date: octavo analysis mark-fresh <qmd>\n"
+   ],
+   [
+    [
+     "analysis",
+     "mark-fresh",
+     "zzz"
+    ],
+    1,
+    "",
+    "no registered analysis called zzz\n  registered: analysis/a.qmd, analysis/b.qmd, analysis/m.qmd\n"
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd --to html --quiet -P n:3\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd --to html --quiet -P n:3\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/m.qmd --to html --quiet -P n:3\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd --to html --quiet -P n:3\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd --to html --quiet -P n:3\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/m.qmd --to html --quiet -P n:3\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # WRITES-DERIVED\n```\n",
+   "analysis/b.qmd": "---\ntitle: b\noctavo:\n  deps: [\"data/derived/*\", \"data/none.csv\"]\n---\n\n```{r}\n1\n```\n",
+   "analysis/m.qmd": "---\ntitle: m\noctavo:\n  manual: true\n---\n\n```{r}\n1\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"1bd4ac151613783f37fa5e064a4c1e8235f607b2258cf21ac0337de7df994685\",\n  \"rendered_at\": T\n },\n \"analysis/b.qmd\": {\n  \"newest\": T,\n  \"hash\": \"adfa66690289fd7aa710aa14e2d0f19e6b4b23eff01041561d0eefb545fc57ee\",\n  \"rendered_at\": T\n },\n \"analysis/m.qmd\": {\n  \"newest\": T,\n  \"hash\": \"423d488a60a96666906df2209866fa311445625fe424e0ced772542005c21748\",\n  \"rendered_at\": T,\n  \"marked_at\": T\n }\n}\n",
+   "assets/values/.values-prev.json": "{\n \"_taken\": T,\n \"values\": {\n  \"a_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"a.json\"\n  },\n  \"a_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"a.json\"\n  },\n  \"b_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"b.json\"\n  },\n  \"b_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"b.json\"\n  },\n  \"m_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"m.json\"\n  },\n  \"m_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"m.json\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "assets/values/b.json": "{\"b_n\": 1, \"b_x\": 1.5}",
+   "assets/values/m.json": "{\"m_n\": 1, \"m_x\": 1.5}",
+   "data/derived/x.csv": "derived 2\n",
+   "data/raw/r.csv": "r\nx\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nanalysis_to = \"html\"\nanalysis_args = [\"--quiet\", \"-P\", \"n:3\"]\nanalysis_deps = [\"data/raw/*\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

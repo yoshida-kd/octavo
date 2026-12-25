@@ -416,6 +416,56 @@ def others(cfg, doc, us: list, sel: dict) -> list:
     return out
 
 
+# ---------------------------------------------------------------- 題と要旨（原稿の冒頭）
+FRONT_KEY = re.compile(r'([A-Za-z][\w-]*)[ \t]*:')
+
+
+def front_lines(text: str) -> tuple:
+    """原稿の冒頭（front matter）の title・subtitle・abstract の行 [(行番号, 元の行)] と、要旨があるか。
+    段落ではないので units には入らないが、題や要旨のルールはこれに照らす。"""
+    lines = text.split('\n')
+    if lines[0].rstrip() != '---':
+        return [], False
+    out, take, abstract = [], False, False
+    for n, raw in enumerate(lines[1:], 2):
+        if raw.rstrip() in ('---', '...'):
+            while out and not out[-1][1].strip():
+                out.pop()
+            return out, abstract
+        m = FRONT_KEY.match(raw)
+        if m:
+            take = m.group(1) in ('title', 'subtitle', 'abstract')
+            abstract = abstract or m.group(1) == 'abstract'
+        if take:
+            out.append((n, raw))
+    return [], False                             # 閉じていない冒頭は冒頭ではない
+
+
+def _front(got: dict, file, lines, section) -> tuple:
+    """範囲に入る題と要旨の行。題のルールは序論と要旨の節に置かれることが多いので、その節でも添える。"""
+    rows, abstract = got['front']
+    if not rows or (file is not None and file != got['front_file']) \
+            or section not in (None, 'abstract', 'introduction'):
+        return [], False
+    if lines is not None and (rows[-1][0] < lines[0] or (lines[1] is not None and rows[0][0] > lines[1])):
+        return [], False
+    return rows, abstract or section == 'abstract'
+
+
+def status(cfg, doc) -> dict | None:
+    """最後の回のあとに書かれたか変わった段落の数（octavo check）。{'at': None なら一度もない, 'changed', 'of'}。
+    当てるルールがなければ None。"""
+    sel = writingmod.select(cfg, doc, every=True)
+    if not any(f['kind'] == 'rules' and not f.get('excluded') and f['items'] for f in sel['files']):
+        return None
+    fps = {u.fp for u in units(cfg, doc, writingmod.known_sections(writingmod.packs(Path(cfg.root))))}
+    if not fps:
+        return None
+    last = (load_record(cfg, doc).get('passes') or [None])[-1]
+    return {'at': last['at'] if last else None, 'of': len(fps),
+            'changed': len(fps - set(last['paragraphs'])) if last else len(fps)}
+
+
 # ---------------------------------------------------------------- まとめる
 def record_path(cfg, doc) -> Path:
     return Path(doc.src).parent / RECORD
@@ -487,7 +537,8 @@ def collect(cfg, doc) -> dict:
         f['state'] = 'fine' if f['key'] in fine else \
             ('new' if last is None or f['key'] not in last['findings'] else 'seen')
     changed = {u.fp for u in us if base is None or u.fp not in set(base['paragraphs'])}
-    return {'doc': doc.name, 'sel': sel, 'units': us, 'findings': found, 'warnings': warnings,
+    return {'doc': doc.name, 'front': front_lines(mdlib.read(Path(doc.src))) if doc.exists() else ([], False),
+            'front_file': cfg.rel(doc.src), 'sel': sel, 'units': us, 'findings': found, 'warnings': warnings,
             'record': rec, 'changed': changed, 'base': base['at'] if base else None,
             'sections': known}
 
@@ -574,9 +625,9 @@ def view(got: dict, file=None, lines=None, section=None, every=False) -> dict:
 
 
 # ---------------------------------------------------------------- AI に渡す材料
-def revise_rules(got: dict, us: list, found: list) -> list:
+def revise_rules(got: dict, us: list, found: list, abstract: bool = False) -> list:
     """推敲で当てるルール（書くときのものも）。lookup は範囲に当たったものだけ。[(ファイル, 項目, 本文)]"""
-    secs = {u.section for u in us}
+    secs = {u.section for u in us} | ({'abstract'} if abstract else set())
     triggered = {f['rule'] for f in found if f['check'] == 'lookup'}
     out = []
     for f in got['sel']['files']:
@@ -605,7 +656,8 @@ def passes(got: dict, file=None, lines=None, section=None, every=False) -> list:
     us = [u for u in got['units'] if in_range(u, file, lines, section)]
     fs = [f for f in got['findings'] if in_range(f, file, lines, section)]
     todo = [u for u in us if every or u.fp in got['changed']]
-    rules = revise_rules(got, us, fs)
+    front, abstract = _front(got, file, lines, section)
+    rules = revise_rules(got, us, fs, abstract)
     groups = {'text': [], 'section': [], 'document': []}
     for f, it, block in rules:
         g = 'text' if it['scope'] in TEXT_SCOPES else it['scope']
@@ -633,18 +685,24 @@ def passes(got: dict, file=None, lines=None, section=None, every=False) -> list:
         p['title'] = t('pass {i} of {n}: {what}', i=i, n=n, what={
             'text': t('sentences and paragraphs'), 'section': t('sections'),
             'document': t('the whole manuscript')}[p['scope']])
-        p['text'] = _pass_text(got, p, fs if i == 1 else [], fine, every)
+        p['any'] = bool(us)
+        p['text'] = _pass_text(got, p, fs if i == 1 else [], fine, front)
     return out
 
 
-def _pass_text(got, p, fs, fine, every) -> str:
+def _pass_text(got, p, fs, fine, front) -> str:
     out = [f"<!-- octavo revise: {got['doc']} — {p['title']} -->",
            '<!-- ' + t('List each problem with its line, the rule id, the words quoted and a proposed wording. '
                        'Do not rewrite the text, and do not ask for new analysis.') + ' -->', '']
     if p['body']:
         out += ['# ' + t('Rules to check'), ''] + [b + '\n' for b in p['body']]
     out += ['# ' + t('Text'), '']
-    if not p['units']:
+    if front:
+        out += [f"## {t('The title and the abstract')}  ({got['front_file']}:{front[0][0]})", '']
+        out += [f'{n:>5}| {raw}' for n, raw in front] + ['']
+    if not p['units'] and front and not p['any']:
+        pass                                     # 要旨の節だけを頼まれ、要旨は冒頭にある
+    elif not p['units']:
         out += [t('(no paragraph changed since the last pass; --all for every paragraph)'), '']
     elif p['scope'] == 'document':
         last = object()
@@ -683,7 +741,7 @@ def rules_text(got: dict, file=None, lines=None, section=None) -> str:
     """校正に添えるルール（回に分けない）。"""
     us = [u for u in got['units'] if in_range(u, file, lines, section)]
     fs = [f for f in got['findings'] if in_range(f, file, lines, section)]
-    rs = revise_rules(got, us, fs)
+    rs = revise_rules(got, us, fs, _front(got, file, lines, section)[1])
     if not rs:
         return ''
     return '\n'.join(['# ' + t('Rules to check'), ''] + [writingmod.entry_text(b, it['id']) + '\n'

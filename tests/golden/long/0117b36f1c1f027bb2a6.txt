@@ -1,0 +1,32 @@
+main collection: Paper
+linked: Survey, Survey / Appendix
+
+collections to make (4):
+  + Paper / 01 Intro
+  + Paper / 02 方法 と *data*
+  + Paper / Not cited
+  + Paper / 00 Opening
+
+cited but not in the main collection — to add (3):
+  + bydoi                        Title of bydoi — 題  ← Survey / Appendix  (cited as PRIORWORK:10.1/doi, found by its DOI)  → Paper / 01 Intro
+  + nowhere                      Title of nowhere — 題  ← the library (in no collection)  (found outside the linked collections)  → Paper / 01 Intro
+  + wanted                       Title of wanted — 題  ← Survey  → Paper / 01 Intro
+
+cited — to sort into the sections they are cited in (2):
+  > first                        Title of first — 題  → Paper / 00 Opening
+  > kept                         Title of kept — 題  → Paper / 01 Intro, Paper / 02 方法 と *data*
+
+cited nowhere — to move into the uncited collection, still in the main one (2):
+  - inTheory                     Title of inTheory — 題  → Paper / Not cited
+  - stale                        Title of stale — 題  → Paper / Not cited
+
+not cited, but the citation key is not pinned, so left alone (1):
+  ? zot_loose                    Title of loose — 題
+
+cited keys not found, with a key in Zotero that looks close — a typo in the manuscript? (2):
+  ? hofstede1990                 → hofstede1990a
+  ? loose2                       → zot_loose2
+
+cited but nowhere in the Zotero library (4): ghost, hofstede1990, loose2, onslides
+
+nothing was changed. octavo bib tidy --apply changes Zotero as above (only which collection the entries are in, and the collections for sorting them; no entry is deleted)

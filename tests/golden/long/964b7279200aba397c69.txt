@@ -1,0 +1,65 @@
+---
+title: t
+---
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{r}
+ov_figure(h(1), "hh")
+pal <- c(blue = "#0072B2", orange = "#E69F00", green = "#009E73")
+```
+
+Text.
+
+```{python}
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+c = ov_palette(["blue", "red"])
+```
+
+```{r}
+no end
+
+```{r}
+#| echo: false
+ov_figure(ggplot(d) + ov_scale_fill_cud(name = "k"), "f2", dpi = 72, formats = c("pdf", "svg"))
+ov_values(1, b = 2)
+ov_table("text", "t3")
+ov_device("a.pdf", "pdf", 1, 1, 1)
+ov_value(name = 'y', x = 1, fmt = NULL)
+```
+
+<!-- open octavo
+
+```{python}
+#| echo: false
+os.getcwd()
+setup_fonts()
+x = f"{ov_pval(1)}"
+d2 = Path("..") / "data"
+# n
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s2.csv", index=False)
+```
+
+Text.
+
+```{r}
+ov_root
+```

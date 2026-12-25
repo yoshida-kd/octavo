@@ -642,6 +642,62 @@ fn others(cfg: &Config, doc: &Document, us: &[Unit], sel: &Selection, lang: &str
 
 // ---------------------------------------------------------------- all together
 
+/// The lines of `title`, `subtitle` and `abstract` at the top of the manuscript, and whether an abstract is
+/// among them. They are no paragraphs, but the rules on titles and abstracts are checked against them.
+pub(crate) fn front_lines(text: &str) -> (Vec<(usize, String)>, bool) {
+    static KEY: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\A([A-Za-z][\w-]*)[ \t]*:").unwrap());
+    let mut lines = text.split('\n');
+    if lines.next().is_none_or(|l| l.trim_end_matches(is_py_ws) != "---") {
+        return (Vec::new(), false);
+    }
+    let (mut out, mut take, mut has_abstract): (Vec<(usize, String)>, _, _) = (Vec::new(), false, false);
+    for (n, raw) in (2..).zip(lines) {
+        if matches!(raw.trim_end_matches(is_py_ws), "---" | "...") {
+            while out.last().is_some_and(|(_, l)| py_strip(l).is_empty()) {
+                out.pop();
+            }
+            return (out, has_abstract);
+        }
+        if let Some(m) = KEY.captures(raw) {
+            take = matches!(&m[1], "title" | "subtitle" | "abstract");
+            has_abstract |= &m[1] == "abstract";
+        }
+        if take {
+            out.push((n, raw.to_string()));
+        }
+    }
+    (Vec::new(), false)
+}
+
+/// For `octavo check`: when the manuscript was last read against the rules, and how much of it was written or
+/// changed since. None: no rule applies, or there is nothing written.
+pub(crate) struct Status {
+    pub at: Option<String>,
+    pub changed: usize,
+    pub of: usize,
+}
+
+pub(crate) fn status(cfg: &Config, doc: &Document, lang: &str) -> Res<Option<Status>> {
+    let sel = writing::select_every(cfg, doc, lang)?;
+    if !sel.files.iter().any(|f| f.kind == "rules" && f.excluded.is_none() && !f.items.is_empty()) {
+        return Ok(None);
+    }
+    let known = writing::packs(Some(&cfg.root), None, &Vec::new(), lang)?.sections();
+    let us = units(cfg, doc, &known)?;
+    let now: BTreeSet<&str> = us.iter().map(|u| u.fp.as_str()).collect();
+    if now.is_empty() {
+        return Ok(None);
+    }
+    let (_, record) = load_record(doc)?;
+    let last = record.get("passes").and_then(Value::as_array).and_then(|p| p.last());
+    let before = last.map(paragraphs_of).unwrap_or_default();
+    Ok(Some(Status {
+        at: last.and_then(|p| p["at"].as_str()).map(str::to_string),
+        changed: now.difference(&before).count(),
+        of: now.len(),
+    }))
+}
+
 fn record_path(doc: &Document) -> PathBuf {
     doc.src.with_file_name("revise.json")
 }
@@ -689,6 +745,9 @@ fn paragraphs_of(pass: &Value) -> BTreeSet<&str> {
 
 struct Got {
     doc: Document,
+    front: (Vec<(usize, String)>, bool),
+    /// The manuscript as shown, with its title at the top.
+    file: String,
     sel: Selection,
     units: Vec<Unit>,
     findings: Vec<Finding>,
@@ -760,7 +819,9 @@ fn collect(cfg: &Config, doc: Document, lang: &str) -> Res<Got> {
     let before = base.map(paragraphs_of).unwrap_or_default();
     let changed = now.iter().filter(|fp| !before.contains(*fp)).map(|fp| fp.to_string()).collect();
     let base = base.and_then(|p| p["at"].as_str()).map(str::to_string);
-    Ok(Got { doc, sel, units: us, findings: found, warnings, every, record, changed, base })
+    let front = if doc.src.is_file() { front_lines(&read_text_universal(&doc.src)?) } else { Default::default() };
+    let file = cfg.rel(&doc.src);
+    Ok(Got { doc, front, file, sel, units: us, findings: found, warnings, every, record, changed, base })
 }
 
 fn now() -> String {
@@ -884,12 +945,24 @@ struct Pass {
     text: String,
 }
 
+/// The title and the abstract, where the range takes them in, and whether the rules on abstracts apply. The rules
+/// on titles stand with the introduction and the abstract, so those sections bring them too.
+fn front<'a>(got: &'a Got, range: &Range<'_>) -> (&'a [(usize, String)], bool) {
+    let (rows, has_abstract) = &got.front;
+    let (Some(first), Some(last)) = (rows.first(), rows.last()) else { return (&[], false) };
+    let section = matches!(range.section, None | Some("abstract" | "introduction"));
+    if !section || !range.file.is_none_or(|f| f == got.file) || !range.lines.is_none_or(|(a, b)| last.0 >= a && b.is_none_or(|b| first.0 <= b)) {
+        return (&[], false);
+    }
+    (rows, *has_abstract || range.section == Some("abstract"))
+}
+
 /// The rules to check the text against, those for writing too; a lookup rule only where its word stands.
-fn revise_rules<'a>(got: &'a Got, us: &[&Unit], found: &[&Finding]) -> Vec<&'a Item> {
+fn revise_rules<'a>(got: &'a Got, us: &[&Unit], found: &[&Finding], abstract_too: bool) -> Vec<&'a Item> {
     let triggered: HashSet<&str> =
         found.iter().filter(|f| f.check == "lookup").map(|f| f.rule.as_str()).collect();
     let covers = |it: &Item| {
-        it.sections.iter().any(|s| s == "all" || us.iter().any(|u| u.section.as_deref() == Some(s)))
+        it.sections.iter().any(|s| s == "all" || (abstract_too && s == "abstract") || us.iter().any(|u| u.section.as_deref() == Some(s)))
     };
     got.sel
         .files
@@ -906,7 +979,8 @@ fn passes(got: &Got, range: &Range<'_>, every: bool, lang: &str) -> Vec<Pass> {
     let us: Vec<&Unit> = got.units.iter().filter(|u| range.unit(u)).collect();
     let fs: Vec<&Finding> = got.findings.iter().filter(|f| range.finding(f)).collect();
     let todo: Vec<&Unit> = us.iter().copied().filter(|u| !u.locked && (every || got.changed.contains(&u.fp))).collect();
-    let rules = revise_rules(got, &us, &fs);
+    let (front, abstract_too) = front(got, range);
+    let rules = revise_rules(got, &us, &fs, abstract_too);
     let mut groups: Vec<(&'static str, Vec<&Item>)> = Vec::new();
     for scope in ["text", "section", "document"] {
         let of = |it: &&&Item| match it.scope.as_str() {
@@ -943,7 +1017,7 @@ fn passes(got: &Got, range: &Range<'_>, every: bool, lang: &str) -> Vec<Pass> {
         );
         let places: &[&Finding] = if i == 0 { &fs } else { &[] };
         out.push(Pass {
-            text: pass_text(got, &title, scope, &items, &units, places, &us, lang),
+            text: pass_text(got, &title, scope, &items, front, &units, places, &us, lang),
             title,
             scope,
             rules: items.iter().map(|it| it.id.clone()).collect(),
@@ -975,7 +1049,7 @@ pub(crate) fn for_ai(
     }
     let us: Vec<&Unit> = got.units.iter().filter(|u| range.unit(u)).collect();
     let fs: Vec<&Finding> = got.findings.iter().filter(|f| range.finding(f)).collect();
-    let rules = revise_rules(&got, &us, &fs);
+    let rules = revise_rules(&got, &us, &fs, front(&got, &range).1);
     if rules.is_empty() {
         return Ok(ForAi::Rules(String::new()));
     }
@@ -990,6 +1064,7 @@ fn pass_text(
     title: &str,
     scope: &str,
     items: &[&Item],
+    front: &[(usize, String)],
     units: &[&Unit],
     places: &[&Finding],
     us: &[&Unit],
@@ -1012,7 +1087,14 @@ fn pass_text(
     }
     out.push(format!("# {}\n", tr("Text", lang)));
     let some = |x: &Option<String>| x.clone().unwrap_or_default();
-    if units.is_empty() {
+    if let Some((line, _)) = front.first() {
+        out.push(format!("## {}  ({}:{line})\n", tr("The title and the abstract", lang), got.file));
+        out.extend(front.iter().map(|(n, raw)| format!("{n:>5}| {raw}")));
+        out.push(String::new());
+    }
+    if units.is_empty() && us.is_empty() && !front.is_empty() {
+        // only the abstract was asked for, and it stands at the top
+    } else if units.is_empty() {
         let none = "(no paragraph changed since the last pass; --all for every paragraph)";
         out.push(format!("{}\n", tr(none, lang)));
     } else if scope == "document" {

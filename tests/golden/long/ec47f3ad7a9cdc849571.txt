@@ -1,0 +1,39 @@
+paper: 18 places to reread in 3 paragraphs (3 changed)
+
+  docs/paper/paper.md
+     11  3313de  [local/r#words] Words — 2 matches of \bthe\b in one sentence; the rule allows 1
+               We find that B. However, the lawmaker said the RDD holds.
+     11  fcbab4  [octavo/abbreviation] an abbreviation used before it is defined — RDD is defined later, at docs/paper/paper.md:18
+               We find that B. However, the lawmaker said the RDD holds.
+     11  efe947  [octavo/term-variant] a variant of a term in terms.csv — terms.csv writes legislator
+               We find that B. However, the lawmaker said the RDD holds.
+     11  f63df8  [outline/repeated-frame] the same phrase-bank line twice — also at line 11
+               We find that 〈X〉
+     11  69f725  [lint/percent] percentage
+               We find that A, 12.5% of it. We find that B. However, the
+     11  fba2f6  [lint/wrapped] a line broken in the middle of a sentence
+               We find that A, 12.5% of it. We find that B. However, the
+     13  c0593a  [local/r#last] Last
+               The data is here.
+     13  fe46e0  [local/r#look] Look
+               The data is here.
+     15  24d5a8  [outline/no-text] no text yet
+     15  9fe4f8  [outline/unknown-kind] unknown kind
+     16  45dbbf  [ask] a question for the author
+               which?
+     18  b5f5cd  [local/r#last] Last
+               The end
+     18  f9498b  [octavo/repeated-opening] the same opening again and again — 3 sentences in a row open with the
+               The end
+     18  22f40e  [outline/no-kind] no kind
+               The regression discontinuity design (RDD) is used.
+     20  7ae53c  [local/r#first] First
+               This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on o…
+     20  a19351  [local/r#last] Last
+               …n and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.
+     20  bbbff6  [octavo/long-sentence] a long sentence — 66 words (revise_sentence_words: 40)
+               This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on o…
+     20  a91973  [outline/no-kind] no kind
+               This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.
+
+  * new since the last pass. Mark one that needs no change with octavo revise paper --fine KEY

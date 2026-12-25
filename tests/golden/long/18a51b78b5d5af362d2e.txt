@@ -1,0 +1,87 @@
+---
+title: t
+---
+
+````{r}
+# Moves a colour towards white (p = 0 leaves it, p = 1 is white).
+tint <- function(col, p = 0.6) {
+  m <- grDevices::col2rgb(col) / 255
+  m <- m + (1 - m) * p
+  out <- grDevices::rgb(m[1, ], m[2, ], m[3, ])
+  names(out) <- names(col)
+  out
+}
+cat("four:", format(1), "\n")
+````
+
+```{r}
+#| echo: false
+ov_values(1, b = 2)
+s <- R'[ov_x]'
+d |>
+  f() |>
+ov_table("t")
+ov_value("z", 1, fmt = f)
+```
+
+```{r}
+no end
+
+```{python}
+ov_figure(fig, "sized", width=3, height=2, dpi=90)
+
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+q <- `ov_value`
+pal <- c(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999", black = "#000000")["blue"], c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999"))
+```
+
+Text.
+
+```{python}
+s = 'open
+print("after:", 1)
+import octavo_helper
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+from octavo_helper import *
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{python}
+#| echo: false
+setup_fonts()
+import os, sys
+from octavo_helper import *
+ov_table(df, "s2", notes="n")
+```
+
+Next
+
+```{r}
+ov_figure(p, paste0("fig", i))
+t <- tint("#000000", .2)
+pal <- ov_palette(99L)
+ov_value("a", 1) |>
+  print()
+ov_figure(g(1), "gg")
+```

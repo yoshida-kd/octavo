@@ -1,0 +1,39 @@
+paper: 段落 3 のうち、読み直す所が 18 件（変わった段落 3）
+
+  docs/paper/paper.md
+     11  0e1a6c  [local/r#words] Words — 1つの sentence に \bthe\b が 2 回（ルールでは 1 まで）
+               We find that B. However, the lawmaker said the RDD holds.
+     11  c743c6  [octavo/abbreviation] 定義より前に使った略語 — RDD の定義はこの後（docs/paper/paper.md:18）
+               We find that B. However, the lawmaker said the RDD holds.
+     11  c7acf5  [octavo/term-variant] terms.csv の別表記 — terms.csv では legislator
+               We find that B. However, the lawmaker said the RDD holds.
+     11  9c1fb7  [outline/repeated-frame] 同じフレーズの行を二度 — 11 行目にも
+               We find that 〈X〉
+     11  69f725  [lint/percent] パーセント
+               We find that A, 12.5% of it. We find that B. However, the
+     11  fba2f6  [lint/wrapped] 文の途中の改行
+               We find that A, 12.5% of it. We find that B. However, the
+     13  c0593a  [local/r#last] Last
+               The data is here.
+     13  fe46e0  [local/r#look] Look
+               The data is here.
+     15  24d5a8  [outline/no-text] 本文がまだない
+     15  9fe4f8  [outline/unknown-kind] 不明な種類
+     16  45dbbf  [ask] 著者への問い
+               which?
+     18  b5f5cd  [local/r#last] Last
+               The end
+     18  b02f5f  [octavo/repeated-opening] 同じ書き出しの連続 — the で始まる文が 3 つ続く
+               The end
+     18  22f40e  [outline/no-kind] 種類なし
+               The regression discontinuity design (RDD) is used.
+     20  7ae53c  [local/r#first] First
+               This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on o…
+     20  a19351  [local/r#last] Last
+               …n and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.
+     20  5aa430  [octavo/long-sentence] 長い文 — 66 語（revise_sentence_words: 40）
+               This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on o…
+     20  a91973  [outline/no-kind] 種類なし
+               This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.
+
+  * は前の回から新しく出たもの。直さなくてよいものは octavo revise paper --fine キー

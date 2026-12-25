@@ -1,0 +1,187 @@
+162 件を <top>/project/literature/literature.bib に書いた（Zotero のウェブ API / ライブラリ全体 — 77 件の文献に固定した引用キーがありません（キーが変わらないよう、Better BibTeX でキーを固定してください））
+literature.bib: 161 件
+  docs/paper/paper.md: 引用 9 件
+合計（重複を除く）: 9 件
+
+[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve
+   10.1/doi
+
+[致命的] .bib にないキー 4 件 — 組版で ?? になる
+   ghost
+   hofstede1990   もしかして: hofstede1990a
+   loose2   もしかして: zot_loose2
+   onslides
+
+[要注意] 同じ文献が二重に入っていそう 160 組
+   kept  /  stale
+   kept  /  zot_loose
+   kept  /  inTheory
+   kept  /  wanted
+   kept  /  nowhere
+   kept  /  zot_loose2
+   kept  /  bydoi
+   kept  /  hofstede1990a
+   kept  /  first
+   kept  /  comma
+   kept  /  many0
+   kept  /  zot_many1
+   kept  /  many2
+   kept  /  zot_many3
+   kept  /  many4
+   kept  /  zot_many5
+   kept  /  many6
+   kept  /  zot_many7
+   kept  /  many8
+   kept  /  zot_many9
+   kept  /  many10
+   kept  /  zot_many11
+   kept  /  many12
+   kept  /  zot_many13
+   kept  /  many14
+   kept  /  zot_many15
+   kept  /  many16
+   kept  /  zot_many17
+   kept  /  many18
+   kept  /  zot_many19
+   kept  /  many20
+   kept  /  zot_many21
+   kept  /  many22
+   kept  /  zot_many23
+   kept  /  many24
+   kept  /  zot_many25
+   kept  /  many26
+   kept  /  zot_many27
+   kept  /  many28
+   kept  /  zot_many29
+   kept  /  many30
+   kept  /  zot_many31
+   kept  /  many32
+   kept  /  zot_many33
+   kept  /  many34
+   kept  /  zot_many35
+   kept  /  many36
+   kept  /  zot_many37
+   kept  /  many38
+   kept  /  zot_many39
+   kept  /  many40
+   kept  /  zot_many41
+   kept  /  many42
+   kept  /  zot_many43
+   kept  /  many44
+   kept  /  zot_many45
+   kept  /  many46
+   kept  /  zot_many47
+   kept  /  many48
+   kept  /  zot_many49
+   kept  /  many50
+   kept  /  zot_many51
+   kept  /  many52
+   kept  /  zot_many53
+   kept  /  many54
+   kept  /  zot_many55
+   kept  /  many56
+   kept  /  zot_many57
+   kept  /  many58
+   kept  /  zot_many59
+   kept  /  many60
+   kept  /  zot_many61
+   kept  /  many62
+   kept  /  zot_many63
+   kept  /  many64
+   kept  /  zot_many65
+   kept  /  many66
+   kept  /  zot_many67
+   kept  /  many68
+   kept  /  zot_many69
+   kept  /  many70
+   kept  /  zot_many71
+   kept  /  many72
+   kept  /  zot_many73
+   kept  /  many74
+   kept  /  zot_many75
+   kept  /  many76
+   kept  /  zot_many77
+   kept  /  many78
+   kept  /  zot_many79
+   kept  /  many80
+   kept  /  zot_many81
+   kept  /  many82
+   kept  /  zot_many83
+   kept  /  many84
+   kept  /  zot_many85
+   kept  /  many86
+   kept  /  zot_many87
+   kept  /  many88
+   kept  /  zot_many89
+   kept  /  many90
+   kept  /  zot_many91
+   kept  /  many92
+   kept  /  zot_many93
+   kept  /  many94
+   kept  /  zot_many95
+   kept  /  many96
+   kept  /  zot_many97
+   kept  /  many98
+   kept  /  zot_many99
+   kept  /  many100
+   kept  /  zot_many101
+   kept  /  many102
+   kept  /  zot_many103
+   kept  /  many104
+   kept  /  zot_many105
+   kept  /  many106
+   kept  /  zot_many107
+   kept  /  many108
+   kept  /  zot_many109
+   kept  /  many110
+   kept  /  zot_many111
+   kept  /  many112
+   kept  /  zot_many113
+   kept  /  many114
+   kept  /  zot_many115
+   kept  /  many116
+   kept  /  zot_many117
+   kept  /  many118
+   kept  /  zot_many119
+   kept  /  many120
+   kept  /  zot_many121
+   kept  /  many122
+   kept  /  zot_many123
+   kept  /  many124
+   kept  /  zot_many125
+   kept  /  many126
+   kept  /  zot_many127
+   kept  /  many128
+   kept  /  zot_many129
+   kept  /  many130
+   kept  /  zot_many131
+   kept  /  many132
+   kept  /  zot_many133
+   kept  /  many134
+   kept  /  zot_many135
+   kept  /  many136
+   kept  /  zot_many137
+   kept  /  many138
+   kept  /  zot_many139
+   kept  /  many140
+   kept  /  zot_many141
+   kept  /  many142
+   kept  /  zot_many143
+   kept  /  many144
+   kept  /  zot_many145
+   kept  /  many146
+   kept  /  zot_many147
+   kept  /  many148
+   kept  /  zot_many149
+
+[書誌の不備] 8 件 — Zotero 側で直してエクスポートし直す
+   first                        ページも DOI もない  
+   first                        掲載誌名がない  
+   kept                         ページも DOI もない  
+   kept                         掲載誌名がない  
+   nowhere                      ページも DOI もない  
+   nowhere                      掲載誌名がない  
+   wanted                       ページも DOI もない  
+   wanted                       掲載誌名がない  
+
+要対応 13 件

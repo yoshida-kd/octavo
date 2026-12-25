@@ -1,0 +1,63 @@
+---
+title: t
+---
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{python}
+p = (ggplot(d) + geom_line())
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s.csv", index=False)
+root = os.environ.get("OCTAVO_ROOT")
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+import octavo_helper
+y = 'ov_value(' # ov_x
+```
+
+Value `r ov_pval(p)` here.
+
+```{r}
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+ov_figure(p, paste0("fig", i))
+file.path(ov_root(1))
+d <- read.csv(file.path("..", "data", "x.csv"))
+p <- ggplot(d) +
+  geom_line() +
+  ggplot2::scale_colour_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")))
+ov_root
+```
+
+```{r, echo=FALSE}
+cat("opt:", format(1), "\n")
+``` 
+
+```{r}
+#| echo: false
+ov_value(nm, 1)
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.pdf"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.svg"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, dpi = 72)
+ov_value("w", 1, more = 2)
+  ov_value("in", 1)
+```
+
+```{r, echo=FALSE}
+cat("opt:", format(1), "\n")
+``` 
+
+```{python}
+root = os.environ.get("OCTAVO_ROOT")
+from octavo_helper import *
+ov_table(df, "s2", notes="n")
+s = 'open
+print("after:", 1)
+```
+
+<!-- open octavo
+
+```{python}
+if x:
+    ov_value("a", 1)
+print("n:", format(len(d), ".2f"))
+c = ov_palette(["blue", "red"])
+```

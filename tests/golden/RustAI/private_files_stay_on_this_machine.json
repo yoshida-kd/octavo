@@ -1,0 +1,559 @@
+[
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/private/s.md"
+    ],
+    1,
+    "",
+    "s.md is in refs/private/, which is sent only to an AI on this machine (localhost, or ai_allow); http://ai.invalid:9/v1 is not\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/p.png"
+    ],
+    1,
+    "",
+    "p.png is in refs/private/, which is sent only to an AI on this machine (localhost, or ai_allow); http://ai.invalid:9/v1 is not\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf"
+    ],
+    1,
+    "",
+    "scan.pdf is in refs/private/, which is sent only to an AI on this machine (localhost, or ai_allow); http://ai.invalid:9/v1 is not\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "docs/../refs/private/s.md"
+    ],
+    1,
+    "",
+    "s.md is in refs/private/, which is sent only to an AI on this machine (localhost, or ai_allow); http://ai.invalid:9/v1 is not\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "link.md",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"link.md is in refs/private/, which is sent only to an AI on this machine (localhost, or ai_allow); http://ai.invalid:9/v1 is not\", \"output\": null}\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/private/s.md",
+     "--lines",
+     "1-1"
+    ],
+    1,
+    "",
+    "s.md is in refs/private/, which is sent only to an AI on this machine (localhost, or ai_allow); http://ai.invalid:9/v1 is not\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "link.md": "secret text\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ [],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/private/s.md"
+    ],
+    1,
+    "",
+    "s.md は refs/private/ にあり、この機械の AI（localhost か ai_allow）にしか送らない。http://ai.invalid:9/v1 はそうではない\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/p.png"
+    ],
+    1,
+    "",
+    "p.png は refs/private/ にあり、この機械の AI（localhost か ai_allow）にしか送らない。http://ai.invalid:9/v1 はそうではない\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf"
+    ],
+    1,
+    "",
+    "scan.pdf は refs/private/ にあり、この機械の AI（localhost か ai_allow）にしか送らない。http://ai.invalid:9/v1 はそうではない\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "docs/../refs/private/s.md"
+    ],
+    1,
+    "",
+    "s.md は refs/private/ にあり、この機械の AI（localhost か ai_allow）にしか送らない。http://ai.invalid:9/v1 はそうではない\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "link.md",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"link.md は refs/private/ にあり、この機械の AI（localhost か ai_allow）にしか送らない。http://ai.invalid:9/v1 はそうではない\", \"output\": null}\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/private/s.md",
+     "--lines",
+     "1-1"
+    ],
+    1,
+    "",
+    "s.md は refs/private/ にあり、この機械の AI（localhost か ai_allow）にしか送らない。http://ai.invalid:9/v1 はそうではない\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "link.md": "secret text\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ [],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf"
+    ],
+    1,
+    "reading scan.pdf with refolio text (ndlocr) …\nrefolio: 1 of 2 (ndlocr)\nrefolio: 2 of None ()\n",
+    "refolio could not read scan.pdf: 0\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/private/scan.pdf"
+    ],
+    1,
+    "reading scan.pdf with refolio text (ndlocr) …\nrefolio: 1 of 2 (ndlocr)\nrefolio: 2 of None ()\n",
+    "refolio could not read scan.pdf: 0\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/scan.pdf"
+    ],
+    1,
+    "reading scan.pdf with refolio text (ndlocr) …\nrefolio: 1 of 2 (ndlocr)\nrefolio: 2 of None ()\n",
+    "refolio could not read scan.pdf: 0\n"
+   ]
+  ],
+  "refolio text <root>/refs/private/scan.pdf --json --engine ndlocr\nwait \nrefolio text <root>/refs/private/scan.pdf --json --engine ndlocr\nwait \nrefolio text <root>/refs/scan.pdf --json --engine ndlocr\nwait \n",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ [],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/private/s.md"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (summarize) …\nwrote refs/private/s.summary.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/p.png"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (ocr) …\nwrote refs/private/p.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (ocr) …\npage 1 of 3\npage 2 of 3\npage 3 of 3\nwrote refs/private/scan.md\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "link.md": "secret text\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.md": "<!-- octavo ai: ocr | refs/private/p.png | fake | TIME -->\n\nthe answer 答え\n",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/s.summary.md": "<!-- octavo ai: summarize | refs/private/s.md | fake | TIME -->\n\nthe answer 答え\n",
+   "refs/private/scan.md": "<!-- octavo ai: ocr | refs/private/scan.pdf | fake | TIME -->\n\n=== page 1 ===\n\nthe answer 答え\n\n=== page 2 ===\n\nthe answer 答え\n\n=== page 3 ===\n\nthe answer 答え\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"secret text\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,iVBORyBwcml2YXRl\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDEK\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDkK\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDEwCg==\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/private/s.md"
+    ],
+    0,
+    "asking fake at http://localhost:PORT/v1 (summarize) …\nwrote refs/private/s.summary.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/p.png"
+    ],
+    0,
+    "asking fake at http://localhost:PORT/v1 (ocr) …\nwrote refs/private/p.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/private/scan.pdf"
+    ],
+    0,
+    "asking fake at http://localhost:PORT/v1 (ocr) …\npage 1 of 3\npage 2 of 3\npage 3 of 3\nwrote refs/private/scan.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "docs/../refs/private/s.md"
+    ],
+    0,
+    "asking fake at http://localhost:PORT/v1 (summarize) …\nwrote refs/private/s.summary.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "link.md",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"error\": null, \"output\": \"<root>/refs/private/link.summary.md\"}\n",
+    "asking fake at http://localhost:PORT/v1 (summarize) …\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/private/s.md",
+     "--lines",
+     "1-1"
+    ],
+    0,
+    "asking fake at http://localhost:PORT/v1 (summarize) …\nwrote refs/private/s.summary.md\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "link.md": "secret text\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/link.summary.md": "<!-- octavo ai: summarize | link.md | fake | TIME -->\n\nthe answer 答え\n",
+   "refs/private/p.md": "<!-- octavo ai: ocr | refs/private/p.png | fake | TIME -->\n\nthe answer 答え\n",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/s.summary.md": "<!-- octavo ai: summarize | refs/private/s.md lines 1-1 | fake | TIME -->\n\nthe answer 答え\n",
+   "refs/private/scan.md": "<!-- octavo ai: ocr | refs/private/scan.pdf | fake | TIME -->\n\n=== page 1 ===\n\nthe answer 答え\n\n=== page 2 ===\n\nthe answer 答え\n\n=== page 3 ===\n\nthe answer 答え\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"secret text\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,iVBORyBwcml2YXRl\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDEK\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDkK\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,cG5nIDEwCg==\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"secret text\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"secret text\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"secret text\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/private/s.md"
+    ],
+    1,
+    "asking fake at http://ai.invalid:9/v1 (summarize) …\n",
+    "could not reach the AI at http://ai.invalid:9/v1 ([Errno -2] Name or service not known) — is the server running?\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nai_allow = [\"ai.invalid\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ [],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf"
+    ],
+    1,
+    "asking fake at http://ai.invalid:9/v1 (summarize) …\n",
+    "could not reach the AI at http://ai.invalid:9/v1 ([Errno -2] Name or service not known) — is the server running?\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "mine/a/x.txt"
+    ],
+    1,
+    "",
+    "x.txt is in /mine\\a/, which is sent only to an AI on this machine (localhost, or ai_allow); http://ai.invalid:9/v1 is not\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "mine/a/x.txt": "x",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nai_private = [\"/mine\\\\a/\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ []
+]

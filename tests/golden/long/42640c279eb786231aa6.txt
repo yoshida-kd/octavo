@@ -1,0 +1,92 @@
+---
+title: t
+---
+
+Body <!-- keep -->
+
+```{r}
+ov_figure(p, "x", formats = fmts)
+if (x) {
+ov_value("a", 1)
+}
+pal <- c(blue = "#0072B2", orange = "#E69F00", green = "#009E73")
+file.path(ov_root(1))
+f <- function() {
+  plot(1)  # )
+}
+```
+
+Body <!-- keep -->
+
+```{r}
+ov_value("a", 1); ov_value("b", 2)
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{python}
+p2 = format_p(0.5)
+
+d2 = Path("..") / "data"
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+ov_device("a.pdf", "pdf", 1, 1, 1)
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{python}
+#| echo: false
+c = ["#0072B2", "#999999"]
+p2 = format_p(0.5)
+print("a:", 1)
+print("b:", {"k": 2})
+fig, ax = plt.subplots()
+
+```
+
+```{r, echo=FALSE}
+cat("opt:", format(1), "\n")
+``` 
+
+```{python}
+print("m:", 1)
+import octavo_helper
+from pathlib import Path
+(Path("..") / "assets" / "figures").mkdir(parents=True, exist_ok=True)
+# Writes a p-value the usual way: "< .001", ".042".
+def format_p(p, digits=3):
+    p = float(p)
+    if p != p:
+        return "NA"
+    cut = 10.0 ** -digits
+    if p < cut:
+        return "< " + f"{cut:.{digits}f}".lstrip("0")
+    return f"{p:.{digits}f}".lstrip("0")
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+ov_value("a", 1) \
+  + 2
+setup_fonts()
+setup_fonts()
+fig.savefig(Path("..") / "assets" / "figures" / "trend.png", dpi=300, format="png")
+```

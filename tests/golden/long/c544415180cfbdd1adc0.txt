@@ -1,0 +1,80 @@
+---
+title: t
+---
+
+```{r, echo=FALSE}
+cat("opt:", format(1), "\n")
+``` 
+
+```{python}
+from pathlib import Path
+# Writes a p-value the usual way: "< .001", ".042".
+def format_p(p, digits=3):
+    p = float(p)
+    if p != p:
+        return "NA"
+    cut = 10.0 ** -digits
+    if p < cut:
+        return "< " + f"{cut:.{digits}f}".lstrip("0")
+    return f"{p:.{digits}f}".lstrip("0")
+c = ["#0072B2", "#999999"]
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+#| echo: false
+source(if (file.exists("octavo.R")) "octavo.R" else file.path("analysis", "octavo.R"))
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+ov_value("a", 1) |>
+  print()
+x <- "ov_value(1)"
+```
+
+```{r, echo=FALSE}
+cat("opt:", format(1), "\n")
+``` 
+
+```{python}
+p2 = format_p(0.5)
+s = 'open
+print("after:", 1)
+z = Path("..") / "inputs" / "prep" / "a" / "b.csv"
+
+d2 = Path("..") / "data"
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{r}
+#| echo: false
+cat("a:", format(1), "\n")
+# first
+# the second
+cat("b:", format(g(format_p(2))), "\n")
+p <- ggplot(d) +
+  geom_line() +
+  ggplot2::scale_colour_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")))
+ov_figure(p, paste0("fig", i))
+root <- Sys.getenv("OCTAVO_ROOT", ".")  # x
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{python}
+x = """
+ov_value("a", 1)
+"""
+```

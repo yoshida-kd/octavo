@@ -1,0 +1,1088 @@
+[
+ [
+  [
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[  ok  ] writing rules                   1 pack can be read: local\n[ note ] checked against the rules       paper: never (octavo revise paper)\n[  ok  ] {{…}} in the text               all 0 resolve\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\nAll clear. Ready to submit\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--strict"
+    ],
+    0,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[  ok  ] writing rules                   1 pack can be read: local\n[ note ] checked against the rules       paper: never (octavo revise paper)\n[  ok  ] {{…}} in the text               all 0 resolve\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\nAll clear. Ready to submit\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "2"
+    ],
+    0,
+    "<!-- octavo writing: paper, section: abstract -->\n<!-- packs, general first: local. Where two disagree, the later one wins. -->\n\n# Writing rules (follow them)\n\n# local: t\n<!-- local/t -->\n\n## A title\nRule: says what it is\n\n## Whole\nRule: one claim\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "3"
+    ],
+    0,
+    "<!-- octavo writing: paper, section: abstract -->\n<!-- packs, general first: local. Where two disagree, the later one wins. -->\n\n# Writing rules (follow them)\n\n# local: t\n<!-- local/t -->\n\n## A title\nRule: says what it is\n\n## Whole\nRule: one claim\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "5"
+    ],
+    0,
+    "<!-- octavo writing: paper, section: abstract -->\n<!-- packs, general first: local. Where two disagree, the later one wins. -->\n\n# Writing rules (follow them)\n\n# local: t\n<!-- local/t -->\n\n## A title\nRule: says what it is\n\n## Whole\nRule: one claim\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 2: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n## Only results\n<!-- rule: local/t#only-results -->\nRule: x\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n\n## Introduction  (docs/paper/paper.md:12)\n\n   14| One here.\n\n## Results  (docs/paper/paper.md:16)\n\n   18| Two here.\n\n<!-- octavo revise: paper — pass 2 of 2: the whole manuscript -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n\n## Introduction  (docs/paper/paper.md:12)\n- 14: One here.\n## Results  (docs/paper/paper.md:16)\n- 18: Two here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "abstract"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 2: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n\n<!-- octavo revise: paper — pass 2 of 2: the whole manuscript -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "introduction",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 2: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n\n## Introduction  (docs/paper/paper.md:12)\n\n   14| One here.\n\n<!-- octavo revise: paper — pass 2 of 2: the whole manuscript -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n\n## Introduction  (docs/paper/paper.md:12)\n- 14: One here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "results",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 1: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Only results\n<!-- rule: local/t#only-results -->\nRule: x\n\n# Text\n\n## Results  (docs/paper/paper.md:16)\n\n   18| Two here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--lines",
+     "1-3",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 2: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n\n<!-- octavo revise: paper — pass 2 of 2: the whole manuscript -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[  ok  ] writing rules                   1 pack can be read: local\n[  ok  ] {{…}} in the text               all 0 resolve\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\nAll clear. Ready to submit\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[  ok  ] writing rules                   1 pack can be read: local\n[ note ] checked against the rules       paper: 1 of 2 paragraphs written or changed since <now> (octavo revise paper)\n[  ok  ] {{…}} in the text               all 0 resolve\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\nAll clear. Ready to submit\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "81a37f97176a596347ef.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: Two Posts\nabstract: |\n  First.\n\n  Second: more.\n\noutputs: [pdf]\nsubtitle: \"And: one\"\n---\n\n# Introduction\n\nOne here.\n\n# Results\n\nTwo there.\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"39adf54eafc0930c\",\n     \"477e56e9953bcf1f\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
+   ],
+   "project/notes/writing/rules/t.md": [
+    436,
+    "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[  ok  ] 文章のルール      パック 1 個を読める: local\n[ 注意 ] ルールとの照合     paper: まだ一度もない（octavo revise paper）\n[  ok  ] 本文の {{…}}   0 個すべて解決できる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n問題なし。投稿できる\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--strict"
+    ],
+    0,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[  ok  ] 文章のルール      パック 1 個を読める: local\n[ 注意 ] ルールとの照合     paper: まだ一度もない（octavo revise paper）\n[  ok  ] 本文の {{…}}   0 個すべて解決できる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n問題なし。投稿できる\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "2"
+    ],
+    0,
+    "<!-- octavo writing: paper, section: abstract -->\n<!-- パック（一般的なものから順に）: local。2つがぶつかったら後ろが勝つ。 -->\n\n# 文章のルール（従う）\n\n# local: t\n<!-- local/t -->\n\n## A title\nRule: says what it is\n\n## Whole\nRule: one claim\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "3"
+    ],
+    0,
+    "<!-- octavo writing: paper, section: abstract -->\n<!-- パック（一般的なものから順に）: local。2つがぶつかったら後ろが勝つ。 -->\n\n# 文章のルール（従う）\n\n# local: t\n<!-- local/t -->\n\n## A title\nRule: says what it is\n\n## Whole\nRule: one claim\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "5"
+    ],
+    0,
+    "<!-- octavo writing: paper, section: abstract -->\n<!-- パック（一般的なものから順に）: local。2つがぶつかったら後ろが勝つ。 -->\n\n# 文章のルール（従う）\n\n# local: t\n<!-- local/t -->\n\n## A title\nRule: says what it is\n\n## Whole\nRule: one claim\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo revise: paper — 2 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n## Only results\n<!-- rule: local/t#only-results -->\nRule: x\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n\n## Introduction  (docs/paper/paper.md:12)\n\n   14| One here.\n\n## Results  (docs/paper/paper.md:16)\n\n   18| Two here.\n\n<!-- octavo revise: paper — 2 回のうち 2 回目: 原稿全体 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n\n## Introduction  (docs/paper/paper.md:12)\n- 14: One here.\n## Results  (docs/paper/paper.md:16)\n- 18: Two here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "abstract"
+    ],
+    0,
+    "<!-- octavo revise: paper — 2 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n\n<!-- octavo revise: paper — 2 回のうち 2 回目: 原稿全体 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "introduction",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — 2 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n\n## Introduction  (docs/paper/paper.md:12)\n\n   14| One here.\n\n<!-- octavo revise: paper — 2 回のうち 2 回目: 原稿全体 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n\n## Introduction  (docs/paper/paper.md:12)\n- 14: One here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "results",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — 1 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## Only results\n<!-- rule: local/t#only-results -->\nRule: x\n\n# 本文\n\n## Results  (docs/paper/paper.md:16)\n\n   18| Two here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--lines",
+     "1-3",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — 2 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n\n<!-- octavo revise: paper — 2 回のうち 2 回目: 原稿全体 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:2)\n\n    2| title: Two Posts\n    3| abstract: |\n    4|   First.\n    5| \n    6|   Second: more.\n    7| \n    9| subtitle: \"And: one\"\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[  ok  ] 文章のルール      パック 1 個を読める: local\n[  ok  ] 本文の {{…}}   0 個すべて解決できる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n問題なし。投稿できる\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[  ok  ] 文章のルール      パック 1 個を読める: local\n[ 注意 ] ルールとの照合     paper: <now> のあとに書いたか変えた段落が 2 のうち 1（octavo revise paper）\n[  ok  ] 本文の {{…}}   0 個すべて解決できる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n問題なし。投稿できる\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "c013f5f89e4195e6ecc2.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: Two Posts\nabstract: |\n  First.\n\n  Second: more.\n\noutputs: [pdf]\nsubtitle: \"And: one\"\n---\n\n# Introduction\n\nOne here.\n\n# Results\n\nTwo there.\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"39adf54eafc0930c\",\n     \"477e56e9953bcf1f\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
+   ],
+   "project/notes/writing/rules/t.md": [
+    436,
+    "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[  ok  ] writing rules                   1 pack can be read: local\n[ note ] checked against the rules       paper: never (octavo revise paper)\n[  ok  ] {{…}} in the text               all 0 resolve\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\nAll clear. Ready to submit\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--strict"
+    ],
+    0,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[  ok  ] writing rules                   1 pack can be read: local\n[ note ] checked against the rules       paper: never (octavo revise paper)\n[  ok  ] {{…}} in the text               all 0 resolve\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\nAll clear. Ready to submit\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "2"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- packs, general first: local. Where two disagree, the later one wins. -->\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "3"
+    ],
+    0,
+    "<!-- octavo writing: paper, section: abstract -->\n<!-- packs, general first: local. Where two disagree, the later one wins. -->\n\n# Writing rules (follow them)\n\n# local: t\n<!-- local/t -->\n\n## A title\nRule: says what it is\n\n## Whole\nRule: one claim\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "5"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- packs, general first: local. Where two disagree, the later one wins. -->\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 2: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n## Only results\n<!-- rule: local/t#only-results -->\nRule: x\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:3)\n\n    3| title: Alone\n\n## Introduction  (docs/paper/paper.md:6)\n\n    8| One here.\n\n## Results  (docs/paper/paper.md:10)\n\n   12| Two here.\n\n<!-- octavo revise: paper — pass 2 of 2: the whole manuscript -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:3)\n\n    3| title: Alone\n\n## Introduction  (docs/paper/paper.md:6)\n- 8: One here.\n## Results  (docs/paper/paper.md:10)\n- 12: Two here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "abstract"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 2: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:3)\n\n    3| title: Alone\n\n<!-- octavo revise: paper — pass 2 of 2: the whole manuscript -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:3)\n\n    3| title: Alone\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "introduction",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 2: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:3)\n\n    3| title: Alone\n\n## Introduction  (docs/paper/paper.md:6)\n\n    8| One here.\n\n<!-- octavo revise: paper — pass 2 of 2: the whole manuscript -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:3)\n\n    3| title: Alone\n\n## Introduction  (docs/paper/paper.md:6)\n- 8: One here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "results",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 1: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Only results\n<!-- rule: local/t#only-results -->\nRule: x\n\n# Text\n\n## Results  (docs/paper/paper.md:10)\n\n   12| Two here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--lines",
+     "1-3",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 1: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Text\n\n## The title and the abstract  (docs/paper/paper.md:3)\n\n    3| title: Alone\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[  ok  ] writing rules                   1 pack can be read: local\n[  ok  ] {{…}} in the text               all 0 resolve\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\nAll clear. Ready to submit\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[  ok  ] writing rules                   1 pack can be read: local\n[ note ] checked against the rules       paper: 1 of 2 paragraphs written or changed since <now> (octavo revise paper)\n[  ok  ] {{…}} in the text               all 0 resolve\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\nAll clear. Ready to submit\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "81a37f97176a596347ef.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\noutputs: [pdf]\ntitle: Alone\n---\n\n# Introduction\n\nOne here.\n\n# Results\n\nTwo there.\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"39adf54eafc0930c\",\n     \"477e56e9953bcf1f\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
+   ],
+   "project/notes/writing/rules/t.md": [
+    436,
+    "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[  ok  ] 文章のルール      パック 1 個を読める: local\n[ 注意 ] ルールとの照合     paper: まだ一度もない（octavo revise paper）\n[  ok  ] 本文の {{…}}   0 個すべて解決できる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n問題なし。投稿できる\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--strict"
+    ],
+    0,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[  ok  ] 文章のルール      パック 1 個を読める: local\n[ 注意 ] ルールとの照合     paper: まだ一度もない（octavo revise paper）\n[  ok  ] 本文の {{…}}   0 個すべて解決できる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n問題なし。投稿できる\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "2"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- パック（一般的なものから順に）: local。2つがぶつかったら後ろが勝つ。 -->\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "3"
+    ],
+    0,
+    "<!-- octavo writing: paper, section: abstract -->\n<!-- パック（一般的なものから順に）: local。2つがぶつかったら後ろが勝つ。 -->\n\n# 文章のルール（従う）\n\n# local: t\n<!-- local/t -->\n\n## A title\nRule: says what it is\n\n## Whole\nRule: one claim\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "5"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- パック（一般的なものから順に）: local。2つがぶつかったら後ろが勝つ。 -->\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo revise: paper — 2 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n## Only results\n<!-- rule: local/t#only-results -->\nRule: x\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:3)\n\n    3| title: Alone\n\n## Introduction  (docs/paper/paper.md:6)\n\n    8| One here.\n\n## Results  (docs/paper/paper.md:10)\n\n   12| Two here.\n\n<!-- octavo revise: paper — 2 回のうち 2 回目: 原稿全体 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:3)\n\n    3| title: Alone\n\n## Introduction  (docs/paper/paper.md:6)\n- 8: One here.\n## Results  (docs/paper/paper.md:10)\n- 12: Two here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "abstract"
+    ],
+    0,
+    "<!-- octavo revise: paper — 2 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:3)\n\n    3| title: Alone\n\n<!-- octavo revise: paper — 2 回のうち 2 回目: 原稿全体 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:3)\n\n    3| title: Alone\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "introduction",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — 2 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:3)\n\n    3| title: Alone\n\n## Introduction  (docs/paper/paper.md:6)\n\n    8| One here.\n\n<!-- octavo revise: paper — 2 回のうち 2 回目: 原稿全体 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:3)\n\n    3| title: Alone\n\n## Introduction  (docs/paper/paper.md:6)\n- 8: One here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "results",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — 1 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## Only results\n<!-- rule: local/t#only-results -->\nRule: x\n\n# 本文\n\n## Results  (docs/paper/paper.md:10)\n\n   12| Two here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--lines",
+     "1-3",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — 1 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 本文\n\n## 題と要旨  (docs/paper/paper.md:3)\n\n    3| title: Alone\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[  ok  ] 文章のルール      パック 1 個を読める: local\n[  ok  ] 本文の {{…}}   0 個すべて解決できる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n問題なし。投稿できる\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[  ok  ] 文章のルール      パック 1 個を読める: local\n[ 注意 ] ルールとの照合     paper: <now> のあとに書いたか変えた段落が 2 のうち 1（octavo revise paper）\n[  ok  ] 本文の {{…}}   0 個すべて解決できる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n問題なし。投稿できる\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "c013f5f89e4195e6ecc2.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\noutputs: [pdf]\ntitle: Alone\n---\n\n# Introduction\n\nOne here.\n\n# Results\n\nTwo there.\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"39adf54eafc0930c\",\n     \"477e56e9953bcf1f\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
+   ],
+   "project/notes/writing/rules/t.md": [
+    436,
+    "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[  ok  ] writing rules                   1 pack can be read: local\n[ note ] checked against the rules       paper: never (octavo revise paper)\n[  ok  ] {{…}} in the text               all 0 resolve\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\nAll clear. Ready to submit\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--strict"
+    ],
+    0,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[  ok  ] writing rules                   1 pack can be read: local\n[ note ] checked against the rules       paper: never (octavo revise paper)\n[  ok  ] {{…}} in the text               all 0 resolve\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\nAll clear. Ready to submit\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "2"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- packs, general first: local. Where two disagree, the later one wins. -->\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "3"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- packs, general first: local. Where two disagree, the later one wins. -->\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "5"
+    ],
+    0,
+    "<!-- octavo writing: paper, section: introduction (heading \"Introduction\") -->\n<!-- packs, general first: local. Where two disagree, the later one wins. -->\n\n# Writing rules (follow them)\n\n# local: t\n<!-- local/t -->\n\n## A title\nRule: says what it is\n\n## Whole\nRule: one claim\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 2: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n## Only results\n<!-- rule: local/t#only-results -->\nRule: x\n\n# Text\n\n## Introduction  (docs/paper/paper.md:5)\n\n    7| One here.\n\n## Results  (docs/paper/paper.md:9)\n\n   11| Two here.\n\n<!-- octavo revise: paper — pass 2 of 2: the whole manuscript -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# Text\n\n## Introduction  (docs/paper/paper.md:5)\n- 7: One here.\n## Results  (docs/paper/paper.md:9)\n- 11: Two here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "abstract"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 1: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Text\n\n(no paragraph changed since the last pass; --all for every paragraph)\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "introduction",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 2: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# Text\n\n## Introduction  (docs/paper/paper.md:5)\n\n    7| One here.\n\n<!-- octavo revise: paper — pass 2 of 2: the whole manuscript -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# Text\n\n## Introduction  (docs/paper/paper.md:5)\n- 7: One here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "results",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 1: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Only results\n<!-- rule: local/t#only-results -->\nRule: x\n\n# Text\n\n## Results  (docs/paper/paper.md:9)\n\n   11| Two here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--lines",
+     "1-3",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 1: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Text\n\n(no paragraph changed since the last pass; --all for every paragraph)\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[  ok  ] writing rules                   1 pack can be read: local\n[  ok  ] {{…}} in the text               all 0 resolve\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\nAll clear. Ready to submit\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[  ok  ] writing rules                   1 pack can be read: local\n[ note ] checked against the rules       paper: 1 of 2 paragraphs written or changed since <now> (octavo revise paper)\n[  ok  ] {{…}} in the text               all 0 resolve\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\nAll clear. Ready to submit\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "81a37f97176a596347ef.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\noutputs: [pdf]\n---\n\n# Introduction\n\nOne here.\n\n# Results\n\nTwo there.\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"39adf54eafc0930c\",\n     \"477e56e9953bcf1f\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
+   ],
+   "project/notes/writing/rules/t.md": [
+    436,
+    "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[  ok  ] 文章のルール      パック 1 個を読める: local\n[ 注意 ] ルールとの照合     paper: まだ一度もない（octavo revise paper）\n[  ok  ] 本文の {{…}}   0 個すべて解決できる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n問題なし。投稿できる\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--strict"
+    ],
+    0,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[  ok  ] 文章のルール      パック 1 個を読める: local\n[ 注意 ] ルールとの照合     paper: まだ一度もない（octavo revise paper）\n[  ok  ] 本文の {{…}}   0 個すべて解決できる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n問題なし。投稿できる\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "2"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- パック（一般的なものから順に）: local。2つがぶつかったら後ろが勝つ。 -->\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "3"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- パック（一般的なものから順に）: local。2つがぶつかったら後ろが勝つ。 -->\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "5"
+    ],
+    0,
+    "<!-- octavo writing: paper, section: introduction (heading \"Introduction\") -->\n<!-- パック（一般的なものから順に）: local。2つがぶつかったら後ろが勝つ。 -->\n\n# 文章のルール（従う）\n\n# local: t\n<!-- local/t -->\n\n## A title\nRule: says what it is\n\n## Whole\nRule: one claim\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo revise: paper — 2 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n## Only results\n<!-- rule: local/t#only-results -->\nRule: x\n\n# 本文\n\n## Introduction  (docs/paper/paper.md:5)\n\n    7| One here.\n\n## Results  (docs/paper/paper.md:9)\n\n   11| Two here.\n\n<!-- octavo revise: paper — 2 回のうち 2 回目: 原稿全体 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# 本文\n\n## Introduction  (docs/paper/paper.md:5)\n- 7: One here.\n## Results  (docs/paper/paper.md:9)\n- 11: Two here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "abstract"
+    ],
+    0,
+    "<!-- octavo revise: paper — 1 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 本文\n\n（前の回から変わった段落はない。--all ですべての段落）\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "introduction",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — 2 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# 本文\n\n## Introduction  (docs/paper/paper.md:5)\n\n    7| One here.\n\n<!-- octavo revise: paper — 2 回のうち 2 回目: 原稿全体 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# 本文\n\n## Introduction  (docs/paper/paper.md:5)\n- 7: One here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--section",
+     "results",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — 1 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 当てるルール\n\n## Only results\n<!-- rule: local/t#only-results -->\nRule: x\n\n# 本文\n\n## Results  (docs/paper/paper.md:9)\n\n   11| Two here.\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print",
+     "--lines",
+     "1-3",
+     "--all"
+    ],
+    0,
+    "<!-- octavo revise: paper — 1 回のうち 1 回目: 文と段落 -->\n<!-- 問題ごとに、行・ルールの id・その言葉の引用・直す案を挙げる。本文を書き直さない。新しい分析を求めない。 -->\n\n# 本文\n\n（前の回から変わった段落はない。--all ですべての段落）\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[  ok  ] 文章のルール      パック 1 個を読める: local\n[  ok  ] 本文の {{…}}   0 個すべて解決できる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n問題なし。投稿できる\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    0,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[  ok  ] 文章のルール      パック 1 個を読める: local\n[ 注意 ] ルールとの照合     paper: <now> のあとに書いたか変えた段落が 2 のうち 1（octavo revise paper）\n[  ok  ] 本文の {{…}}   0 個すべて解決できる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n問題なし。投稿できる\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    0,
+    {
+     "long": "c013f5f89e4195e6ecc2.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\noutputs: [pdf]\n---\n\n# Introduction\n\nOne here.\n\n# Results\n\nTwo there.\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"39adf54eafc0930c\",\n     \"477e56e9953bcf1f\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
+   ],
+   "project/notes/writing/rules/t.md": [
+    436,
+    "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "revise",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 2: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# Text\n\n## Introduction  (docs/paper/paper.md:1)\n\n    3| One.\n\n<!-- octavo revise: paper — pass 2 of 2: the whole manuscript -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# Text\n\n## Introduction  (docs/paper/paper.md:1)\n- 3: One.\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "2"
+    ],
+    0,
+    "<!-- octavo writing: paper, section: introduction (heading \"Introduction\") -->\n<!-- packs, general first: local. Where two disagree, the later one wins. -->\n\n# Writing rules (follow them)\n\n# local: t\n<!-- local/t -->\n\n## A title\nRule: says what it is\n\n## Whole\nRule: one claim\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "# Introduction\n\nOne.\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"70277bfc409b5021\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
+   ],
+   "project/notes/writing/rules/t.md": [
+    436,
+    "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "revise",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo revise: paper — pass 1 of 2: sentences and paragraphs -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## A title\n<!-- rule: local/t#a-title -->\nRule: says what it is\n\n# Text\n\n##   (docs/paper/paper.md:1)\n\n    1| ---\n    2| title: x\n\n## Introduction  (docs/paper/paper.md:4)\n\n    6| One.\n\n<!-- octavo revise: paper — pass 2 of 2: the whole manuscript -->\n<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->\n\n# Rules to check\n\n## Whole\n<!-- rule: local/t#whole -->\nRule: one claim\n\n# Text\n\n## (docs/paper/paper.md)\n- 1: --- title: x\n## Introduction  (docs/paper/paper.md:4)\n- 6: One.\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print",
+     "--line",
+     "2"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- packs, general first: local. Where two disagree, the later one wins. -->\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: x\n\n# Introduction\n\nOne.\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"4ce025aeb85295e0\",\n     \"70277bfc409b5021\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
+   ],
+   "project/notes/writing/rules/t.md": [
+    436,
+    "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

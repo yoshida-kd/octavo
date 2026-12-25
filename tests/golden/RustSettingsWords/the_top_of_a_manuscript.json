@@ -1,0 +1,340 @@
+[
+ [
+  [
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: outputs has unknown outputs: x\n  available: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: outputs has unknown outputs: x\n  available: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    0,
+    "  paper                pdf                    docs/paper/paper.md\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    0,
+    "\n== paper -> Typst ============================================\n  [bib] literature.bib + <the usual style>\n  [wrote] <root>/build/pdf/paper.typ\n  next: cd <root>/build/pdf && typst compile --root ../.. paper.typ\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: targets has unknown outputs: nothing\n  available: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: targets has unknown outputs: nothing\n  available: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: word_limit must be a whole number (got 'many')\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: word_limit must be a whole number (got 'many')\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: toc must be true or false (got 'maybe')\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: toc must be true or false (got 'maybe')\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    0,
+    "  paper                pdf                    docs/paper/paper.md\n",
+    "docs/paper/paper.md: both outputs and targets are written; outputs is used\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    0,
+    "\n== paper -> Typst ============================================\n  [settings] from the manuscript: outputs: pdf, targets: pdf\n  [bib] literature.bib + <the usual style>\n  [wrote] <root>/build/pdf/paper.typ\n  next: cd <root>/build/pdf && typst compile --root ../.. paper.typ\n\nmade 1 file\n",
+    "docs/paper/paper.md: both outputs and targets are written; outputs is used\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "docs/paper/paper.md: slides_accent must be a hex colour like \"#0e2f92\", or \"none\" (got 'red')\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    1,
+    "",
+    "docs/paper/paper.md: slides_accent must be a hex colour like \"#0e2f92\", or \"none\" (got 'red')\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "docs/paper/paper.md: poster_grid must be columns x rows, like '2x3' (got '0x1')\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    1,
+    "",
+    "docs/paper/paper.md: poster_grid must be columns x rows, like '2x3' (got '0x1')\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\nposter_grid: 0x1\n---\n\n# A\n\nText.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: outputs に不明な出力がある: x\n  ある: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: outputs に不明な出力がある: x\n  ある: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    0,
+    "  paper                pdf                    docs/paper/paper.md\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    0,
+    "\n== paper -> Typst ============================================\n  [書誌] literature.bib + <the usual style>\n  [書いた] <root>/build/pdf/paper.typ\n  次: cd <root>/build/pdf && typst compile --root ../.. paper.typ\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: targets に不明な出力がある: nothing\n  ある: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: targets に不明な出力がある: nothing\n  ある: pdf, word, tex, slides, slides-handout, beamer, script, poster\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: word_limit は整数（いまは 'many'）\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: word_limit は整数（いまは 'many'）\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: toc は true か false（いまは 'maybe'）\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    1,
+    "",
+    "<root>/docs/paper/paper.md: toc は true か false（いまは 'maybe'）\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    0,
+    "  paper                pdf                    docs/paper/paper.md\n",
+    "docs/paper/paper.md: outputs と targets の両方が書いてある。outputs を使う\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    0,
+    "\n== paper -> Typst ============================================\n  [設定] 原稿の冒頭から: outputs: pdf, targets: pdf\n  [書誌] literature.bib + <the usual style>\n  [書いた] <root>/build/pdf/paper.typ\n  次: cd <root>/build/pdf && typst compile --root ../.. paper.typ\n\n1 ファイル作った\n",
+    "docs/paper/paper.md: outputs と targets の両方が書いてある。outputs を使う\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "docs/paper/paper.md: slides_accent は \"#0e2f92\" のような16進数のカラーコードか \"none\"（いま 'red'）\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    1,
+    "",
+    "docs/paper/paper.md: slides_accent は \"#0e2f92\" のような16進数のカラーコードか \"none\"（いま 'red'）\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    1,
+    "",
+    "docs/paper/paper.md: poster_grid は 列×行（'2x3' のように）（いま '0x1'）\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    1,
+    "",
+    "docs/paper/paper.md: poster_grid は 列×行（'2x3' のように）（いま '0x1'）\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\nposter_grid: 0x1\n---\n\n# A\n\nText.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

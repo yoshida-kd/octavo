@@ -1,0 +1,920 @@
+[
+ [
+  [
+   [
+    [
+     "review",
+     "back 返.docx"
+    ],
+    0,
+    "back 返.docx: 5 changes in 2 paragraphs\n  B: 2, (unknown): 2, 田中: 1\n\n  paragraph 2: 係数は 0.342 & （有意） two\n    [comment] B  2026-09-05 10:20\n      See Sato (2021)\n    [inserted] 田中  2026-09-05 10:11\n      （有意）\n two\n    [deleted] (unknown)\n      。以上。\n\n  paragraph 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [comment] (unknown)\n      \n    [inserted] B  x\n      long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \n\n  This list is **for reading**. Do not copy the docx back into the manuscript.\n  In the returned docx, {{n_obs}} is already the literal text \"1,523\";\n  writing it back pins the number into the manuscript (and breaks what this tool is for).\n  Make the edits in the .md, and change numbers in the .qmd.\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "back 返.docx",
+     "--comments"
+    ],
+    0,
+    "back 返.docx: 2 changes in 2 paragraphs\n  B: 1, (unknown): 1\n\n  paragraph 2: 係数は 0.342 & （有意） two\n    [comment] B  2026-09-05 10:20\n      See Sato (2021)\n\n  paragraph 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [comment] (unknown)\n      \n\n  This list is **for reading**. Do not copy the docx back into the manuscript.\n  In the returned docx, {{n_obs}} is already the literal text \"1,523\";\n  writing it back pins the number into the manuscript (and breaks what this tool is for).\n  Make the edits in the .md, and change numbers in the .qmd.\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "back 返.docx",
+     "--insertions"
+    ],
+    0,
+    "back 返.docx: 2 changes in 2 paragraphs\n  田中: 1, B: 1\n\n  paragraph 2: 係数は 0.342 & （有意） two\n    [inserted] 田中  2026-09-05 10:11\n      （有意）\n two\n\n  paragraph 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [inserted] B  x\n      long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \n\n  This list is **for reading**. Do not copy the docx back into the manuscript.\n  In the returned docx, {{n_obs}} is already the literal text \"1,523\";\n  writing it back pins the number into the manuscript (and breaks what this tool is for).\n  Make the edits in the .md, and change numbers in the .qmd.\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "back 返.docx",
+     "--json"
+    ],
+    0,
+    "[{\"index\": 2, \"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"comment\", \"author\": \"B\", \"date\": \"2026-09-05 10:20\", \"text\": \"See Sato (2021)\"}, {\"kind\": \"ins\", \"author\": \"田中\", \"date\": \"2026-09-05 10:11\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(unknown)\", \"date\": \"\", \"text\": \"。以上。\"}]}, {\"index\": 3, \"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"comment\", \"author\": \"(unknown)\", \"date\": \"\", \"text\": \"\"}, {\"kind\": \"ins\", \"author\": \"B\", \"date\": \"x\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "back 返.docx",
+     "--json",
+     "--comments"
+    ],
+    0,
+    "[{\"index\": 2, \"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"comment\", \"author\": \"B\", \"date\": \"2026-09-05 10:20\", \"text\": \"See Sato (2021)\"}, {\"kind\": \"ins\", \"author\": \"田中\", \"date\": \"2026-09-05 10:11\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(unknown)\", \"date\": \"\", \"text\": \"。以上。\"}]}, {\"index\": 3, \"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"comment\", \"author\": \"(unknown)\", \"date\": \"\", \"text\": \"\"}, {\"kind\": \"ins\", \"author\": \"B\", \"date\": \"x\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "sub/b.docx"
+    ],
+    0,
+    "b.docx: 3 changes in 2 paragraphs\n  田中: 1, (unknown): 1, B: 1\n\n  paragraph 2: 係数は 0.342 & （有意） two\n    [inserted] 田中  2026-09-05 10:11\n      （有意）\n two\n    [deleted] (unknown)\n      。以上。\n\n  paragraph 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [inserted] B  x\n      long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \n\n  This list is **for reading**. Do not copy the docx back into the manuscript.\n  In the returned docx, {{n_obs}} is already the literal text \"1,523\";\n  writing it back pins the number into the manuscript (and breaks what this tool is for).\n  Make the edits in the .md, and change numbers in the .qmd.\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "sub/b.docx",
+     "--comments"
+    ],
+    0,
+    "b.docx: no tracked changes and no comments\n  without Word's Track Changes on, edits leave no trace\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "sub/b.docx",
+     "--insertions"
+    ],
+    0,
+    "b.docx: 2 changes in 2 paragraphs\n  田中: 1, B: 1\n\n  paragraph 2: 係数は 0.342 & （有意） two\n    [inserted] 田中  2026-09-05 10:11\n      （有意）\n two\n\n  paragraph 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [inserted] B  x\n      long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \n\n  This list is **for reading**. Do not copy the docx back into the manuscript.\n  In the returned docx, {{n_obs}} is already the literal text \"1,523\";\n  writing it back pins the number into the manuscript (and breaks what this tool is for).\n  Make the edits in the .md, and change numbers in the .qmd.\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "sub/b.docx",
+     "--json"
+    ],
+    0,
+    "[{\"index\": 2, \"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"ins\", \"author\": \"田中\", \"date\": \"2026-09-05 10:11\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(unknown)\", \"date\": \"\", \"text\": \"。以上。\"}]}, {\"index\": 3, \"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"ins\", \"author\": \"B\", \"date\": \"x\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "sub/b.docx",
+     "--json",
+     "--comments"
+    ],
+    0,
+    "[{\"index\": 2, \"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"ins\", \"author\": \"田中\", \"date\": \"2026-09-05 10:11\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(unknown)\", \"date\": \"\", \"text\": \"。以上。\"}]}, {\"index\": 3, \"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"ins\", \"author\": \"B\", \"date\": \"x\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "none.docx"
+    ],
+    0,
+    "none.docx: no tracked changes and no comments\n  without Word's Track Changes on, edits leave no trace\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "none.docx",
+     "--comments"
+    ],
+    0,
+    "none.docx: no tracked changes and no comments\n  without Word's Track Changes on, edits leave no trace\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "none.docx",
+     "--insertions"
+    ],
+    0,
+    "none.docx: no tracked changes and no comments\n  without Word's Track Changes on, edits leave no trace\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "none.docx",
+     "--json"
+    ],
+    0,
+    "[]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "none.docx",
+     "--json",
+     "--comments"
+    ],
+    0,
+    "[]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "bad.docx"
+    ],
+    1,
+    "cannot read bad.docx as a .docx (File is not a zip file)\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "bad.docx",
+     "--comments"
+    ],
+    1,
+    "cannot read bad.docx as a .docx (File is not a zip file)\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "bad.docx",
+     "--insertions"
+    ],
+    1,
+    "cannot read bad.docx as a .docx (File is not a zip file)\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "bad.docx",
+     "--json"
+    ],
+    1,
+    "",
+    "cannot read bad.docx as a .docx (File is not a zip file)\n"
+   ],
+   [
+    [
+     "review",
+     "bad.docx",
+     "--json",
+     "--comments"
+    ],
+    1,
+    "",
+    "cannot read bad.docx as a .docx (File is not a zip file)\n"
+   ],
+   [
+    [
+     "review",
+     "empty.docx"
+    ],
+    1,
+    "cannot read empty.docx as a .docx (File is not a zip file)\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "empty.docx",
+     "--comments"
+    ],
+    1,
+    "cannot read empty.docx as a .docx (File is not a zip file)\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "empty.docx",
+     "--insertions"
+    ],
+    1,
+    "cannot read empty.docx as a .docx (File is not a zip file)\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "empty.docx",
+     "--json"
+    ],
+    1,
+    "",
+    "cannot read empty.docx as a .docx (File is not a zip file)\n"
+   ],
+   [
+    [
+     "review",
+     "empty.docx",
+     "--json",
+     "--comments"
+    ],
+    1,
+    "",
+    "cannot read empty.docx as a .docx (File is not a zip file)\n"
+   ],
+   [
+    [
+     "review",
+     "other.docx"
+    ],
+    1,
+    "cannot read other.docx as a .docx (\"There is no item named 'word/document.xml' in the archive\")\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "other.docx",
+     "--comments"
+    ],
+    1,
+    "cannot read other.docx as a .docx (\"There is no item named 'word/document.xml' in the archive\")\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "other.docx",
+     "--insertions"
+    ],
+    1,
+    "cannot read other.docx as a .docx (\"There is no item named 'word/document.xml' in the archive\")\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "other.docx",
+     "--json"
+    ],
+    1,
+    "",
+    "cannot read other.docx as a .docx (\"There is no item named 'word/document.xml' in the archive\")\n"
+   ],
+   [
+    [
+     "review",
+     "other.docx",
+     "--json",
+     "--comments"
+    ],
+    1,
+    "",
+    "cannot read other.docx as a .docx (\"There is no item named 'word/document.xml' in the archive\")\n"
+   ],
+   [
+    [
+     "review",
+     ".//sub/../sub//b.docx"
+    ],
+    0,
+    "b.docx: 3 changes in 2 paragraphs\n  田中: 1, (unknown): 1, B: 1\n\n  paragraph 2: 係数は 0.342 & （有意） two\n    [inserted] 田中  2026-09-05 10:11\n      （有意）\n two\n    [deleted] (unknown)\n      。以上。\n\n  paragraph 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [inserted] B  x\n      long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \n\n  This list is **for reading**. Do not copy the docx back into the manuscript.\n  In the returned docx, {{n_obs}} is already the literal text \"1,523\";\n  writing it back pins the number into the manuscript (and breaks what this tool is for).\n  Make the edits in the .md, and change numbers in the .qmd.\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     ".//sub/../sub//b.docx",
+     "--comments"
+    ],
+    0,
+    "b.docx: no tracked changes and no comments\n  without Word's Track Changes on, edits leave no trace\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     ".//sub/../sub//b.docx",
+     "--insertions"
+    ],
+    0,
+    "b.docx: 2 changes in 2 paragraphs\n  田中: 1, B: 1\n\n  paragraph 2: 係数は 0.342 & （有意） two\n    [inserted] 田中  2026-09-05 10:11\n      （有意）\n two\n\n  paragraph 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [inserted] B  x\n      long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \n\n  This list is **for reading**. Do not copy the docx back into the manuscript.\n  In the returned docx, {{n_obs}} is already the literal text \"1,523\";\n  writing it back pins the number into the manuscript (and breaks what this tool is for).\n  Make the edits in the .md, and change numbers in the .qmd.\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     ".//sub/../sub//b.docx",
+     "--json"
+    ],
+    0,
+    "[{\"index\": 2, \"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"ins\", \"author\": \"田中\", \"date\": \"2026-09-05 10:11\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(unknown)\", \"date\": \"\", \"text\": \"。以上。\"}]}, {\"index\": 3, \"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"ins\", \"author\": \"B\", \"date\": \"x\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     ".//sub/../sub//b.docx",
+     "--json",
+     "--comments"
+    ],
+    0,
+    "[{\"index\": 2, \"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"ins\", \"author\": \"田中\", \"date\": \"2026-09-05 10:11\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(unknown)\", \"date\": \"\", \"text\": \"。以上。\"}]}, {\"index\": 3, \"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"ins\", \"author\": \"B\", \"date\": \"x\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "missing.docx"
+    ],
+    1,
+    "no such file: missing.docx\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "missing.docx",
+     "--comments"
+    ],
+    1,
+    "no such file: missing.docx\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "missing.docx",
+     "--insertions"
+    ],
+    1,
+    "no such file: missing.docx\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "missing.docx",
+     "--json"
+    ],
+    1,
+    "",
+    "no such file: missing.docx\n"
+   ],
+   [
+    [
+     "review",
+     "missing.docx",
+     "--json",
+     "--comments"
+    ],
+    1,
+    "",
+    "no such file: missing.docx\n"
+   ],
+   [
+    [
+     "review",
+     "docs"
+    ],
+    1,
+    "no such file: docs\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "docs",
+     "--comments"
+    ],
+    1,
+    "no such file: docs\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "docs",
+     "--insertions"
+    ],
+    1,
+    "no such file: docs\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "docs",
+     "--json"
+    ],
+    1,
+    "",
+    "no such file: docs\n"
+   ],
+   [
+    [
+     "review",
+     "docs",
+     "--json",
+     "--comments"
+    ],
+    1,
+    "",
+    "no such file: docs\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "review",
+     "back 返.docx"
+    ],
+    0,
+    "back 返.docx: 5 件（2 段落）\n  B: 2 件、(不明): 2 件、田中: 1 件\n\n  段落 2: 係数は 0.342 & （有意） two\n    [コメント] B  2026-09-05 10:20\n      See Sato (2021)\n    [挿入] 田中  2026-09-05 10:11\n      （有意）\n two\n    [削除] (不明)\n      。以上。\n\n  段落 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [コメント] (不明)\n      \n    [挿入] B  x\n      long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \n\n  この一覧は**読むためのもの**。docx をそのまま原稿に戻さないこと。\n  戻ってきた docx では {{n_obs}} が既に「1,523」という文字になっていて、\n  書き戻すと数値の出所が原稿に固定される（このツールの前提が壊れる）。\n  直すのは .md 側、数値を変えるなら .qmd 側。\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "back 返.docx",
+     "--comments"
+    ],
+    0,
+    "back 返.docx: 2 件（2 段落）\n  B: 1 件、(不明): 1 件\n\n  段落 2: 係数は 0.342 & （有意） two\n    [コメント] B  2026-09-05 10:20\n      See Sato (2021)\n\n  段落 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [コメント] (不明)\n      \n\n  この一覧は**読むためのもの**。docx をそのまま原稿に戻さないこと。\n  戻ってきた docx では {{n_obs}} が既に「1,523」という文字になっていて、\n  書き戻すと数値の出所が原稿に固定される（このツールの前提が壊れる）。\n  直すのは .md 側、数値を変えるなら .qmd 側。\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "back 返.docx",
+     "--insertions"
+    ],
+    0,
+    "back 返.docx: 2 件（2 段落）\n  田中: 1 件、B: 1 件\n\n  段落 2: 係数は 0.342 & （有意） two\n    [挿入] 田中  2026-09-05 10:11\n      （有意）\n two\n\n  段落 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [挿入] B  x\n      long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \n\n  この一覧は**読むためのもの**。docx をそのまま原稿に戻さないこと。\n  戻ってきた docx では {{n_obs}} が既に「1,523」という文字になっていて、\n  書き戻すと数値の出所が原稿に固定される（このツールの前提が壊れる）。\n  直すのは .md 側、数値を変えるなら .qmd 側。\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "back 返.docx",
+     "--json"
+    ],
+    0,
+    "[{\"index\": 2, \"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"comment\", \"author\": \"B\", \"date\": \"2026-09-05 10:20\", \"text\": \"See Sato (2021)\"}, {\"kind\": \"ins\", \"author\": \"田中\", \"date\": \"2026-09-05 10:11\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(不明)\", \"date\": \"\", \"text\": \"。以上。\"}]}, {\"index\": 3, \"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"comment\", \"author\": \"(不明)\", \"date\": \"\", \"text\": \"\"}, {\"kind\": \"ins\", \"author\": \"B\", \"date\": \"x\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "back 返.docx",
+     "--json",
+     "--comments"
+    ],
+    0,
+    "[{\"index\": 2, \"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"comment\", \"author\": \"B\", \"date\": \"2026-09-05 10:20\", \"text\": \"See Sato (2021)\"}, {\"kind\": \"ins\", \"author\": \"田中\", \"date\": \"2026-09-05 10:11\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(不明)\", \"date\": \"\", \"text\": \"。以上。\"}]}, {\"index\": 3, \"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"comment\", \"author\": \"(不明)\", \"date\": \"\", \"text\": \"\"}, {\"kind\": \"ins\", \"author\": \"B\", \"date\": \"x\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "sub/b.docx"
+    ],
+    0,
+    "b.docx: 3 件（2 段落）\n  田中: 1 件、(不明): 1 件、B: 1 件\n\n  段落 2: 係数は 0.342 & （有意） two\n    [挿入] 田中  2026-09-05 10:11\n      （有意）\n two\n    [削除] (不明)\n      。以上。\n\n  段落 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [挿入] B  x\n      long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \n\n  この一覧は**読むためのもの**。docx をそのまま原稿に戻さないこと。\n  戻ってきた docx では {{n_obs}} が既に「1,523」という文字になっていて、\n  書き戻すと数値の出所が原稿に固定される（このツールの前提が壊れる）。\n  直すのは .md 側、数値を変えるなら .qmd 側。\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "sub/b.docx",
+     "--comments"
+    ],
+    0,
+    "b.docx: 変更履歴もコメントも見つからなかった\n  Word の「変更履歴の記録」が入っていないと、直した跡は残らない\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "sub/b.docx",
+     "--insertions"
+    ],
+    0,
+    "b.docx: 2 件（2 段落）\n  田中: 1 件、B: 1 件\n\n  段落 2: 係数は 0.342 & （有意） two\n    [挿入] 田中  2026-09-05 10:11\n      （有意）\n two\n\n  段落 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [挿入] B  x\n      long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \n\n  この一覧は**読むためのもの**。docx をそのまま原稿に戻さないこと。\n  戻ってきた docx では {{n_obs}} が既に「1,523」という文字になっていて、\n  書き戻すと数値の出所が原稿に固定される（このツールの前提が壊れる）。\n  直すのは .md 側、数値を変えるなら .qmd 側。\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "sub/b.docx",
+     "--json"
+    ],
+    0,
+    "[{\"index\": 2, \"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"ins\", \"author\": \"田中\", \"date\": \"2026-09-05 10:11\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(不明)\", \"date\": \"\", \"text\": \"。以上。\"}]}, {\"index\": 3, \"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"ins\", \"author\": \"B\", \"date\": \"x\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "sub/b.docx",
+     "--json",
+     "--comments"
+    ],
+    0,
+    "[{\"index\": 2, \"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"ins\", \"author\": \"田中\", \"date\": \"2026-09-05 10:11\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(不明)\", \"date\": \"\", \"text\": \"。以上。\"}]}, {\"index\": 3, \"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"ins\", \"author\": \"B\", \"date\": \"x\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "none.docx"
+    ],
+    0,
+    "none.docx: 変更履歴もコメントも見つからなかった\n  Word の「変更履歴の記録」が入っていないと、直した跡は残らない\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "none.docx",
+     "--comments"
+    ],
+    0,
+    "none.docx: 変更履歴もコメントも見つからなかった\n  Word の「変更履歴の記録」が入っていないと、直した跡は残らない\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "none.docx",
+     "--insertions"
+    ],
+    0,
+    "none.docx: 変更履歴もコメントも見つからなかった\n  Word の「変更履歴の記録」が入っていないと、直した跡は残らない\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "none.docx",
+     "--json"
+    ],
+    0,
+    "[]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "none.docx",
+     "--json",
+     "--comments"
+    ],
+    0,
+    "[]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "bad.docx"
+    ],
+    1,
+    ".docx として読めない: bad.docx（File is not a zip file）\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "bad.docx",
+     "--comments"
+    ],
+    1,
+    ".docx として読めない: bad.docx（File is not a zip file）\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "bad.docx",
+     "--insertions"
+    ],
+    1,
+    ".docx として読めない: bad.docx（File is not a zip file）\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "bad.docx",
+     "--json"
+    ],
+    1,
+    "",
+    ".docx として読めない: bad.docx（File is not a zip file）\n"
+   ],
+   [
+    [
+     "review",
+     "bad.docx",
+     "--json",
+     "--comments"
+    ],
+    1,
+    "",
+    ".docx として読めない: bad.docx（File is not a zip file）\n"
+   ],
+   [
+    [
+     "review",
+     "empty.docx"
+    ],
+    1,
+    ".docx として読めない: empty.docx（File is not a zip file）\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "empty.docx",
+     "--comments"
+    ],
+    1,
+    ".docx として読めない: empty.docx（File is not a zip file）\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "empty.docx",
+     "--insertions"
+    ],
+    1,
+    ".docx として読めない: empty.docx（File is not a zip file）\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "empty.docx",
+     "--json"
+    ],
+    1,
+    "",
+    ".docx として読めない: empty.docx（File is not a zip file）\n"
+   ],
+   [
+    [
+     "review",
+     "empty.docx",
+     "--json",
+     "--comments"
+    ],
+    1,
+    "",
+    ".docx として読めない: empty.docx（File is not a zip file）\n"
+   ],
+   [
+    [
+     "review",
+     "other.docx"
+    ],
+    1,
+    ".docx として読めない: other.docx（\"There is no item named 'word/document.xml' in the archive\"）\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "other.docx",
+     "--comments"
+    ],
+    1,
+    ".docx として読めない: other.docx（\"There is no item named 'word/document.xml' in the archive\"）\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "other.docx",
+     "--insertions"
+    ],
+    1,
+    ".docx として読めない: other.docx（\"There is no item named 'word/document.xml' in the archive\"）\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "other.docx",
+     "--json"
+    ],
+    1,
+    "",
+    ".docx として読めない: other.docx（\"There is no item named 'word/document.xml' in the archive\"）\n"
+   ],
+   [
+    [
+     "review",
+     "other.docx",
+     "--json",
+     "--comments"
+    ],
+    1,
+    "",
+    ".docx として読めない: other.docx（\"There is no item named 'word/document.xml' in the archive\"）\n"
+   ],
+   [
+    [
+     "review",
+     ".//sub/../sub//b.docx"
+    ],
+    0,
+    "b.docx: 3 件（2 段落）\n  田中: 1 件、(不明): 1 件、B: 1 件\n\n  段落 2: 係数は 0.342 & （有意） two\n    [挿入] 田中  2026-09-05 10:11\n      （有意）\n two\n    [削除] (不明)\n      。以上。\n\n  段落 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [挿入] B  x\n      long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \n\n  この一覧は**読むためのもの**。docx をそのまま原稿に戻さないこと。\n  戻ってきた docx では {{n_obs}} が既に「1,523」という文字になっていて、\n  書き戻すと数値の出所が原稿に固定される（このツールの前提が壊れる）。\n  直すのは .md 側、数値を変えるなら .qmd 側。\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     ".//sub/../sub//b.docx",
+     "--comments"
+    ],
+    0,
+    "b.docx: 変更履歴もコメントも見つからなかった\n  Word の「変更履歴の記録」が入っていないと、直した跡は残らない\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     ".//sub/../sub//b.docx",
+     "--insertions"
+    ],
+    0,
+    "b.docx: 2 件（2 段落）\n  田中: 1 件、B: 1 件\n\n  段落 2: 係数は 0.342 & （有意） two\n    [挿入] 田中  2026-09-05 10:11\n      （有意）\n two\n\n  段落 3: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long\n    [挿入] B  x\n      long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \n\n  この一覧は**読むためのもの**。docx をそのまま原稿に戻さないこと。\n  戻ってきた docx では {{n_obs}} が既に「1,523」という文字になっていて、\n  書き戻すと数値の出所が原稿に固定される（このツールの前提が壊れる）。\n  直すのは .md 側、数値を変えるなら .qmd 側。\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     ".//sub/../sub//b.docx",
+     "--json"
+    ],
+    0,
+    "[{\"index\": 2, \"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"ins\", \"author\": \"田中\", \"date\": \"2026-09-05 10:11\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(不明)\", \"date\": \"\", \"text\": \"。以上。\"}]}, {\"index\": 3, \"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"ins\", \"author\": \"B\", \"date\": \"x\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     ".//sub/../sub//b.docx",
+     "--json",
+     "--comments"
+    ],
+    0,
+    "[{\"index\": 2, \"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"ins\", \"author\": \"田中\", \"date\": \"2026-09-05 10:11\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(不明)\", \"date\": \"\", \"text\": \"。以上。\"}]}, {\"index\": 3, \"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"ins\", \"author\": \"B\", \"date\": \"x\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "missing.docx"
+    ],
+    1,
+    "そのファイルはない: missing.docx\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "missing.docx",
+     "--comments"
+    ],
+    1,
+    "そのファイルはない: missing.docx\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "missing.docx",
+     "--insertions"
+    ],
+    1,
+    "そのファイルはない: missing.docx\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "missing.docx",
+     "--json"
+    ],
+    1,
+    "",
+    "そのファイルはない: missing.docx\n"
+   ],
+   [
+    [
+     "review",
+     "missing.docx",
+     "--json",
+     "--comments"
+    ],
+    1,
+    "",
+    "そのファイルはない: missing.docx\n"
+   ],
+   [
+    [
+     "review",
+     "docs"
+    ],
+    1,
+    "そのファイルはない: docs\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "docs",
+     "--comments"
+    ],
+    1,
+    "そのファイルはない: docs\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "docs",
+     "--insertions"
+    ],
+    1,
+    "そのファイルはない: docs\n",
+    ""
+   ],
+   [
+    [
+     "review",
+     "docs",
+     "--json"
+    ],
+    1,
+    "",
+    "そのファイルはない: docs\n"
+   ],
+   [
+    [
+     "review",
+     "docs",
+     "--json",
+     "--comments"
+    ],
+    1,
+    "",
+    "そのファイルはない: docs\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

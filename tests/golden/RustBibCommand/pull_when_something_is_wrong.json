@@ -1,0 +1,5058 @@
+[
+ [
+  [
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "wrote 10 entries to <top>/project/literature/literature.bib (from Better BibTeX (the whole library))\nliterature.bib: 10 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 8 keys are not in the .bib — they typeset as ??\n   first\n   ghost\n   hofstede1990   did you mean: zot_hofstede1990a\n   kept\n   loose2   did you mean: zot_loose2\n   nowhere   did you mean: zot_nowhere\n   onslides\n   wanted   did you mean: zot_wanted\n\n[careful] 9 pairs look like the same reference twice\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_inTheory\n   zot_kept  /  zot_wanted\n   zot_kept  /  zot_nowhere\n   zot_kept  /  zot_loose2\n   zot_kept  /  zot_bydoi\n   zot_kept  /  zot_hofstede1990a\n   zot_kept  /  zot_first\n\n9 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "wrote 10 entries to <top>/project/literature/literature.bib (from Zotero local API / the whole library)\nliterature.bib: 10 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 4 keys are not in the .bib — they typeset as ??\n   ghost\n   hofstede1990   did you mean: hofstede1990a\n   loose2   did you mean: zot_loose2\n   onslides\n\n[careful] 9 pairs look like the same reference twice\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  inTheory\n   kept  /  wanted\n   kept  /  nowhere\n   kept  /  zot_loose2\n   kept  /  bydoi\n   kept  /  hofstede1990a\n   kept  /  first\n\n[bib flaws] 8 — fix them in Zotero and export again\n   first                        no page range or DOI  \n   first                        no journal title  \n   kept                         no page range or DOI  \n   kept                         no journal title  \n   nowhere                      no page range or DOI  \n   nowhere                      no journal title  \n   wanted                       no page range or DOI  \n   wanted                       no journal title  \n\n13 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "wrote 5 entries to <top>/project/literature/literature.bib (from Zotero local API / collection Paper)\nliterature.bib: 5 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 6 keys are not in the .bib — they typeset as ??\n   ghost\n   hofstede1990\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[careful] 4 pairs look like the same reference twice\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  first\n   kept  /  inTheory\n\n[bib flaws] 4 — fix them in Zotero and export again\n   first                        no page range or DOI  \n   first                        no journal title  \n   kept                         no page range or DOI  \n   kept                         no journal title  \n\n11 to deal with\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MA/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MT/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "Better BibTeX did not export the references (<zotero>/local/better-bibtex/export/collection?/0/M.biblatex: HTTP Error 503: Service Unavailable).\n  Octavo does not switch to another way of reading Zotero here, because the citation keys could change. Try again (a large collection can take a while the first time), or use --source web.\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "Better BibTeX did not export the references (<zotero>/local/better-bibtex/export/library?/0/library.biblatex: HTTP Error 503: Service Unavailable).\n  Octavo does not switch to another way of reading Zotero here, because the citation keys could change. Try again (a large collection can take a while the first time), or use --source web.\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/0/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/0/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/M.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/M.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/M.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/M.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/0/M.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/0/M.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/0/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/0/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "wrote 5 entries to <top>/project/literature/literature.bib (from Better BibTeX (Paper and 2 subcollections))\nliterature.bib: 5 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 8 keys are not in the .bib — they typeset as ??\n   first\n   ghost\n   hofstede1990\n   kept\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[careful] 4 pairs look like the same reference twice\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_first\n   zot_kept  /  zot_inTheory\n\n9 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "wrote 10 entries to <top>/project/literature/literature.bib (from Better BibTeX (the whole library))\nliterature.bib: 10 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 8 keys are not in the .bib — they typeset as ??\n   first\n   ghost\n   hofstede1990   did you mean: zot_hofstede1990a\n   kept\n   loose2   did you mean: zot_loose2\n   nowhere   did you mean: zot_nowhere\n   onslides\n   wanted   did you mean: zot_wanted\n\n[careful] 9 pairs look like the same reference twice\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_inTheory\n   zot_kept  /  zot_wanted\n   zot_kept  /  zot_nowhere\n   zot_kept  /  zot_loose2\n   zot_kept  /  zot_bydoi\n   zot_kept  /  zot_hofstede1990a\n   zot_kept  /  zot_first\n\n9 to deal with\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper/Appendix.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper/theory/%E7%90%86%E8%AB%96.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/Paper/theory/%E7%90%86%E8%AB%96.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/0/Paper/theory/%E7%90%86%E8%AB%96.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/MT.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "Better BibTeX answered with something that is not BibTeX: <html>ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "wrote 10 entries to <top>/project/literature/literature.bib (from Better BibTeX (the whole library))\nliterature.bib: 10 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 8 keys are not in the .bib — they typeset as ??\n   first\n   ghost\n   hofstede1990   did you mean: zot_hofstede1990a\n   kept\n   loose2   did you mean: zot_loose2\n   nowhere   did you mean: zot_nowhere\n   onslides\n   wanted   did you mean: zot_wanted\n\n[careful] 9 pairs look like the same reference twice\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_inTheory\n   zot_kept  /  zot_wanted\n   zot_kept  /  zot_nowhere\n   zot_kept  /  zot_loose2\n   zot_kept  /  zot_bydoi\n   zot_kept  /  zot_hofstede1990a\n   zot_kept  /  zot_first\n\n9 to deal with\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper/Appendix.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper/theory/%E7%90%86%E8%AB%96.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/Paper/theory/%E7%90%86%E8%AB%96.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/0/Paper/theory/%E7%90%86%E8%AB%96.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/MT.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{old,\n title={O}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "wrote 4 entries to <top>/project/literature/literature.bib (from Better BibTeX (Paper))\nliterature.bib: 4 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 8 keys are not in the .bib — they typeset as ??\n   first\n   ghost\n   hofstede1990\n   kept\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[careful] 3 pairs look like the same reference twice\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_first\n\n9 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "wrote 10 entries to <top>/project/literature/literature.bib (from Better BibTeX (the whole library))\nliterature.bib: 10 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 8 keys are not in the .bib — they typeset as ??\n   first\n   ghost\n   hofstede1990   did you mean: zot_hofstede1990a\n   kept\n   loose2   did you mean: zot_loose2\n   nowhere   did you mean: zot_nowhere\n   onslides\n   wanted   did you mean: zot_wanted\n\n[careful] 9 pairs look like the same reference twice\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_inTheory\n   zot_kept  /  zot_wanted\n   zot_kept  /  zot_nowhere\n   zot_kept  /  zot_loose2\n   zot_kept  /  zot_bydoi\n   zot_kept  /  zot_hofstede1990a\n   zot_kept  /  zot_first\n\n9 to deal with\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "wrote 4 entries to <top>/project/literature/literature.bib (from Better BibTeX (Paper))\nliterature.bib: 4 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 8 keys are not in the .bib — they typeset as ??\n   first\n   ghost\n   hofstede1990\n   kept\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[careful] 3 pairs look like the same reference twice\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_first\n\n9 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "wrote 10 entries to <top>/project/literature/literature.bib (from Better BibTeX (the whole library))\nliterature.bib: 10 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 8 keys are not in the .bib — they typeset as ??\n   first\n   ghost\n   hofstede1990   did you mean: zot_hofstede1990a\n   kept\n   loose2   did you mean: zot_loose2\n   nowhere   did you mean: zot_nowhere\n   onslides\n   wanted   did you mean: zot_wanted\n\n[careful] 9 pairs look like the same reference twice\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_inTheory\n   zot_kept  /  zot_wanted\n   zot_kept  /  zot_nowhere\n   zot_kept  /  zot_loose2\n   zot_kept  /  zot_bydoi\n   zot_kept  /  zot_hofstede1990a\n   zot_kept  /  zot_first\n\n9 to deal with\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "the Zotero local API is unavailable (HTTP Error 500: Internal Server Error).\n  it needs Zotero 7 or newer, with Settings -> Advanced -> \"Allow other applications\" turned on\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "the Zotero local API is unavailable (HTTP Error 500: Internal Server Error).\n  it needs Zotero 7 or newer, with Settings -> Advanced -> \"Allow other applications\" turned on\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "the Zotero local API is unavailable (HTTP Error 404: Not Found).\n  it needs Zotero 7 or newer, with Settings -> Advanced -> \"Allow other applications\" turned on\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "the Zotero local API is unavailable (HTTP Error 404: Not Found).\n  it needs Zotero 7 or newer, with Settings -> Advanced -> \"Allow other applications\" turned on\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "the Zotero local API is unavailable (HTTP Error 403: Forbidden).\n  it needs Zotero 7 or newer, with Settings -> Advanced -> \"Allow other applications\" turned on\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "wrote 10 entries to <top>/project/literature/literature.bib (from Zotero local API / the whole library)\nliterature.bib: 10 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 4 keys are not in the .bib — they typeset as ??\n   ghost\n   hofstede1990   did you mean: hofstede1990a\n   loose2   did you mean: zot_loose2\n   onslides\n\n[careful] 9 pairs look like the same reference twice\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  inTheory\n   kept  /  wanted\n   kept  /  nowhere\n   kept  /  zot_loose2\n   kept  /  bydoi\n   kept  /  hofstede1990a\n   kept  /  first\n\n[bib flaws] 8 — fix them in Zotero and export again\n   first                        no page range or DOI  \n   first                        no journal title  \n   kept                         no page range or DOI  \n   kept                         no journal title  \n   nowhere                      no page range or DOI  \n   nowhere                      no journal title  \n   wanted                       no page range or DOI  \n   wanted                       no journal title  \n\n13 to deal with\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{old,\n title={O}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "wrote 5 entries to <top>/project/literature/literature.bib (from Zotero local API / collection Paper)\nliterature.bib: 5 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 8 keys are not in the .bib — they typeset as ??\n   first\n   ghost\n   hofstede1990\n   kept\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[careful] 4 pairs look like the same reference twice\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_first\n   zot_kept  /  zot_inTheory\n\n9 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "wrote 10 entries to <top>/project/literature/literature.bib (from Zotero local API / the whole library)\nliterature.bib: 10 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 8 keys are not in the .bib — they typeset as ??\n   first\n   ghost\n   hofstede1990   did you mean: zot_hofstede1990a\n   kept\n   loose2   did you mean: zot_loose2\n   nowhere   did you mean: zot_nowhere\n   onslides\n   wanted   did you mean: zot_wanted\n\n[careful] 9 pairs look like the same reference twice\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_inTheory\n   zot_kept  /  zot_wanted\n   zot_kept  /  zot_nowhere\n   zot_kept  /  zot_loose2\n   zot_kept  /  zot_bydoi\n   zot_kept  /  zot_hofstede1990a\n   zot_kept  /  zot_first\n\n9 to deal with\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MA/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MA/items/top?format=biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MT/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MT/items/top?format=biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "Zotero gave no references (Zotero local API / collection Paper), so <top>/project/literature/literature.bib was left as it is. If the collection really is empty now, delete the file and pull again.\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "Zotero gave no references (Zotero local API / the whole library), so <top>/project/literature/literature.bib was left as it is. If the collection really is empty now, delete the file and pull again.\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MA/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MT/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "wrote 5 entries to <top>/project/literature/literature.bib (from Zotero web API / Paper — 1 entry has no pinned citation key (pin keys in Better BibTeX to keep them stable))\nliterature.bib: 5 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 6 keys are not in the .bib — they typeset as ??\n   ghost\n   hofstede1990\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[careful] 4 pairs look like the same reference twice\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  first\n   kept  /  inTheory\n\n[bib flaws] 4 — fix them in Zotero and export again\n   first                        no page range or DOI  \n   first                        no journal title  \n   kept                         no page range or DOI  \n   kept                         no journal title  \n\n11 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "wrote 10 entries to <top>/project/literature/literature.bib (from Zotero web API / the whole library — 2 entries have no pinned citation key (pin keys in Better BibTeX to keep them stable))\nliterature.bib: 10 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 4 keys are not in the .bib — they typeset as ??\n   ghost\n   hofstede1990   did you mean: hofstede1990a\n   loose2   did you mean: zot_loose2\n   onslides\n\n[careful] 9 pairs look like the same reference twice\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  inTheory\n   kept  /  wanted\n   kept  /  nowhere\n   kept  /  zot_loose2\n   kept  /  bydoi\n   kept  /  hofstede1990a\n   kept  /  first\n\n[bib flaws] 8 — fix them in Zotero and export again\n   first                        no page range or DOI  \n   first                        no journal title  \n   kept                         no page range or DOI  \n   kept                         no journal title  \n   nowhere                      no page range or DOI  \n   nowhere                      no journal title  \n   wanted                       no page range or DOI  \n   wanted                       no journal title  \n\n13 to deal with\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MA/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MT/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "the Zotero web API failed (HTTP Error 503: Service Unavailable)\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "wrote 10 entries to <top>/project/literature/literature.bib (from Zotero web API / the whole library — 2 entries have no pinned citation key (pin keys in Better BibTeX to keep them stable))\nliterature.bib: 10 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 4 keys are not in the .bib — they typeset as ??\n   ghost\n   hofstede1990   did you mean: hofstede1990a\n   loose2   did you mean: zot_loose2\n   onslides\n\n[careful] 9 pairs look like the same reference twice\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  inTheory\n   kept  /  wanted\n   kept  /  nowhere\n   kept  /  zot_loose2\n   kept  /  bydoi\n   kept  /  hofstede1990a\n   kept  /  first\n\n[bib flaws] 8 — fix them in Zotero and export again\n   first                        no page range or DOI  \n   first                        no journal title  \n   kept                         no page range or DOI  \n   kept                         no journal title  \n   nowhere                      no page range or DOI  \n   nowhere                      no journal title  \n   wanted                       no page range or DOI  \n   wanted                       no journal title  \n\n13 to deal with\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{old,\n title={O}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "the Zotero web API refused (HTTP Error 403: Forbidden). Check the API key and the user ID (octavo bib login)\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "the Zotero web API refused (HTTP Error 403: Forbidden). Check the API key and the user ID (octavo bib login)\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "the Zotero web API refused (HTTP Error 404: Not Found). Check the API key and the user ID (octavo bib login)\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "the Zotero web API failed (HTTP Error 400: Bad Request)\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "wrote 5 entries to <top>/project/literature/literature.bib (from Zotero web API / Paper — 1 entry has no pinned citation key (pin keys in Better BibTeX to keep them stable))\nliterature.bib: 5 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 6 keys are not in the .bib — they typeset as ??\n   ghost\n   hofstede1990\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[careful] 4 pairs look like the same reference twice\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  first\n   kept  /  inTheory\n\n[bib flaws] 4 — fix them in Zotero and export again\n   first                        no page range or DOI  \n   first                        no journal title  \n   kept                         no page range or DOI  \n   kept                         no journal title  \n\n11 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "wrote 10 entries to <top>/project/literature/literature.bib (from Zotero web API / the whole library — 2 entries have no pinned citation key (pin keys in Better BibTeX to keep them stable))\nliterature.bib: 10 entries\n  docs/paper/paper.md: 9 citations\ntotal (without duplicates): 9\n\n[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/doi\n\n[fatal] 4 keys are not in the .bib — they typeset as ??\n   ghost\n   hofstede1990   did you mean: hofstede1990a\n   loose2   did you mean: zot_loose2\n   onslides\n\n[careful] 9 pairs look like the same reference twice\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  inTheory\n   kept  /  wanted\n   kept  /  nowhere\n   kept  /  zot_loose2\n   kept  /  bydoi\n   kept  /  hofstede1990a\n   kept  /  first\n\n[bib flaws] 8 — fix them in Zotero and export again\n   first                        no page range or DOI  \n   first                        no journal title  \n   kept                         no page range or DOI  \n   kept                         no journal title  \n   nowhere                      no page range or DOI  \n   nowhere                      no journal title  \n   wanted                       no page range or DOI  \n   wanted                       no journal title  \n\n13 to deal with\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MA/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MT/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "the Zotero web API refused (HTTP Error 404: Not Found). Check the API key and the user ID (octavo bib login)\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "the Zotero web API refused (HTTP Error 404: Not Found). Check the API key and the user ID (octavo bib login)\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "10 件を <top>/project/literature/literature.bib に書いた（Better BibTeX (ライブラリ全体)）\nliterature.bib: 10 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 8 件 — 組版で ?? になる\n   first\n   ghost\n   hofstede1990   もしかして: zot_hofstede1990a\n   kept\n   loose2   もしかして: zot_loose2\n   nowhere   もしかして: zot_nowhere\n   onslides\n   wanted   もしかして: zot_wanted\n\n[要注意] 同じ文献が二重に入っていそう 9 組\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_inTheory\n   zot_kept  /  zot_wanted\n   zot_kept  /  zot_nowhere\n   zot_kept  /  zot_loose2\n   zot_kept  /  zot_bydoi\n   zot_kept  /  zot_hofstede1990a\n   zot_kept  /  zot_first\n\n要対応 9 件\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "10 件を <top>/project/literature/literature.bib に書いた（Zotero ローカル API / ライブラリ全体）\nliterature.bib: 10 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 4 件 — 組版で ?? になる\n   ghost\n   hofstede1990   もしかして: hofstede1990a\n   loose2   もしかして: zot_loose2\n   onslides\n\n[要注意] 同じ文献が二重に入っていそう 9 組\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  inTheory\n   kept  /  wanted\n   kept  /  nowhere\n   kept  /  zot_loose2\n   kept  /  bydoi\n   kept  /  hofstede1990a\n   kept  /  first\n\n[書誌の不備] 8 件 — Zotero 側で直してエクスポートし直す\n   first                        ページも DOI もない  \n   first                        掲載誌名がない  \n   kept                         ページも DOI もない  \n   kept                         掲載誌名がない  \n   nowhere                      ページも DOI もない  \n   nowhere                      掲載誌名がない  \n   wanted                       ページも DOI もない  \n   wanted                       掲載誌名がない  \n\n要対応 13 件\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "5 件を <top>/project/literature/literature.bib に書いた（Zotero ローカル API / コレクション Paper）\nliterature.bib: 5 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 6 件 — 組版で ?? になる\n   ghost\n   hofstede1990\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[要注意] 同じ文献が二重に入っていそう 4 組\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  first\n   kept  /  inTheory\n\n[書誌の不備] 4 件 — Zotero 側で直してエクスポートし直す\n   first                        ページも DOI もない  \n   first                        掲載誌名がない  \n   kept                         ページも DOI もない  \n   kept                         掲載誌名がない  \n\n要対応 11 件\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MA/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MT/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "Better BibTeX が文献を書き出しませんでした（<zotero>/local/better-bibtex/export/collection?/0/M.biblatex: HTTP Error 503: Service Unavailable）。\n  ここでほかの読み方に切り替えると引用キーが変わることがあるので、切り替えない。やり直すか（大きなコレクションは、初めての書き出しに時間がかかる）、--source web を使う。\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "Better BibTeX が文献を書き出しませんでした（<zotero>/local/better-bibtex/export/library?/0/library.biblatex: HTTP Error 503: Service Unavailable）。\n  ここでほかの読み方に切り替えると引用キーが変わることがあるので、切り替えない。やり直すか（大きなコレクションは、初めての書き出しに時間がかかる）、--source web を使う。\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/0/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/0/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/M.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/M.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/M.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/M.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/0/M.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/0/M.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/0/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/0/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "5 件を <top>/project/literature/literature.bib に書いた（Better BibTeX (Paper とその下の 2 個のコレクション)）\nliterature.bib: 5 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 8 件 — 組版で ?? になる\n   first\n   ghost\n   hofstede1990\n   kept\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[要注意] 同じ文献が二重に入っていそう 4 組\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_first\n   zot_kept  /  zot_inTheory\n\n要対応 9 件\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "10 件を <top>/project/literature/literature.bib に書いた（Better BibTeX (ライブラリ全体)）\nliterature.bib: 10 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 8 件 — 組版で ?? になる\n   first\n   ghost\n   hofstede1990   もしかして: zot_hofstede1990a\n   kept\n   loose2   もしかして: zot_loose2\n   nowhere   もしかして: zot_nowhere\n   onslides\n   wanted   もしかして: zot_wanted\n\n[要注意] 同じ文献が二重に入っていそう 9 組\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_inTheory\n   zot_kept  /  zot_wanted\n   zot_kept  /  zot_nowhere\n   zot_kept  /  zot_loose2\n   zot_kept  /  zot_bydoi\n   zot_kept  /  zot_hofstede1990a\n   zot_kept  /  zot_first\n\n要対応 9 件\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper/Appendix.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper/theory/%E7%90%86%E8%AB%96.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/Paper/theory/%E7%90%86%E8%AB%96.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/0/Paper/theory/%E7%90%86%E8%AB%96.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/MT.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "Better BibTeX が BibTeX でないものを返した: <html>ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "10 件を <top>/project/literature/literature.bib に書いた（Better BibTeX (ライブラリ全体)）\nliterature.bib: 10 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 8 件 — 組版で ?? になる\n   first\n   ghost\n   hofstede1990   もしかして: zot_hofstede1990a\n   kept\n   loose2   もしかして: zot_loose2\n   nowhere   もしかして: zot_nowhere\n   onslides\n   wanted   もしかして: zot_wanted\n\n[要注意] 同じ文献が二重に入っていそう 9 組\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_inTheory\n   zot_kept  /  zot_wanted\n   zot_kept  /  zot_nowhere\n   zot_kept  /  zot_loose2\n   zot_kept  /  zot_bydoi\n   zot_kept  /  zot_hofstede1990a\n   zot_kept  /  zot_first\n\n要対応 9 件\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper/Appendix.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper/theory/%E7%90%86%E8%AB%96.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/collection?/1/Paper/theory/%E7%90%86%E8%AB%96.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/0/Paper/theory/%E7%90%86%E8%AB%96.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/MT.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{old,\n title={O}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "4 件を <top>/project/literature/literature.bib に書いた（Better BibTeX (Paper)）\nliterature.bib: 4 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 8 件 — 組版で ?? になる\n   first\n   ghost\n   hofstede1990\n   kept\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[要注意] 同じ文献が二重に入っていそう 3 組\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_first\n\n要対応 9 件\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "10 件を <top>/project/literature/literature.bib に書いた（Better BibTeX (ライブラリ全体)）\nliterature.bib: 10 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 8 件 — 組版で ?? になる\n   first\n   ghost\n   hofstede1990   もしかして: zot_hofstede1990a\n   kept\n   loose2   もしかして: zot_loose2\n   nowhere   もしかして: zot_nowhere\n   onslides\n   wanted   もしかして: zot_wanted\n\n[要注意] 同じ文献が二重に入っていそう 9 組\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_inTheory\n   zot_kept  /  zot_wanted\n   zot_kept  /  zot_nowhere\n   zot_kept  /  zot_loose2\n   zot_kept  /  zot_bydoi\n   zot_kept  /  zot_hofstede1990a\n   zot_kept  /  zot_first\n\n要対応 9 件\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "4 件を <top>/project/literature/literature.bib に書いた（Better BibTeX (Paper)）\nliterature.bib: 4 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 8 件 — 組版で ?? になる\n   first\n   ghost\n   hofstede1990\n   kept\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[要注意] 同じ文献が二重に入っていそう 3 組\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_first\n\n要対応 9 件\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "10 件を <top>/project/literature/literature.bib に書いた（Better BibTeX (ライブラリ全体)）\nliterature.bib: 10 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 8 件 — 組版で ?? になる\n   first\n   ghost\n   hofstede1990   もしかして: zot_hofstede1990a\n   kept\n   loose2   もしかして: zot_loose2\n   nowhere   もしかして: zot_nowhere\n   onslides\n   wanted   もしかして: zot_wanted\n\n[要注意] 同じ文献が二重に入っていそう 9 組\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_inTheory\n   zot_kept  /  zot_wanted\n   zot_kept  /  zot_nowhere\n   zot_kept  /  zot_loose2\n   zot_kept  /  zot_bydoi\n   zot_kept  /  zot_hofstede1990a\n   zot_kept  /  zot_first\n\n要対応 9 件\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/collection?/1/Paper.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/export/library?/1/library.biblatex",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "Zotero のローカル API が使えない（HTTP Error 500: Internal Server Error）。\n  Zotero 7 以降で、設定 → 詳細 →「他のアプリケーションとの通信を許可」が要る\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "Zotero のローカル API が使えない（HTTP Error 500: Internal Server Error）。\n  Zotero 7 以降で、設定 → 詳細 →「他のアプリケーションとの通信を許可」が要る\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "Zotero のローカル API が使えない（HTTP Error 404: Not Found）。\n  Zotero 7 以降で、設定 → 詳細 →「他のアプリケーションとの通信を許可」が要る\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "Zotero のローカル API が使えない（HTTP Error 404: Not Found）。\n  Zotero 7 以降で、設定 → 詳細 →「他のアプリケーションとの通信を許可」が要る\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "Zotero のローカル API が使えない（HTTP Error 403: Forbidden）。\n  Zotero 7 以降で、設定 → 詳細 →「他のアプリケーションとの通信を許可」が要る\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "10 件を <top>/project/literature/literature.bib に書いた（Zotero ローカル API / ライブラリ全体）\nliterature.bib: 10 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 4 件 — 組版で ?? になる\n   ghost\n   hofstede1990   もしかして: hofstede1990a\n   loose2   もしかして: zot_loose2\n   onslides\n\n[要注意] 同じ文献が二重に入っていそう 9 組\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  inTheory\n   kept  /  wanted\n   kept  /  nowhere\n   kept  /  zot_loose2\n   kept  /  bydoi\n   kept  /  hofstede1990a\n   kept  /  first\n\n[書誌の不備] 8 件 — Zotero 側で直してエクスポートし直す\n   first                        ページも DOI もない  \n   first                        掲載誌名がない  \n   kept                         ページも DOI もない  \n   kept                         掲載誌名がない  \n   nowhere                      ページも DOI もない  \n   nowhere                      掲載誌名がない  \n   wanted                       ページも DOI もない  \n   wanted                       掲載誌名がない  \n\n要対応 13 件\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{old,\n title={O}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "5 件を <top>/project/literature/literature.bib に書いた（Zotero ローカル API / コレクション Paper）\nliterature.bib: 5 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 8 件 — 組版で ?? になる\n   first\n   ghost\n   hofstede1990\n   kept\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[要注意] 同じ文献が二重に入っていそう 4 組\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_first\n   zot_kept  /  zot_inTheory\n\n要対応 9 件\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "10 件を <top>/project/literature/literature.bib に書いた（Zotero ローカル API / ライブラリ全体）\nliterature.bib: 10 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 8 件 — 組版で ?? になる\n   first\n   ghost\n   hofstede1990   もしかして: zot_hofstede1990a\n   kept\n   loose2   もしかして: zot_loose2\n   nowhere   もしかして: zot_nowhere\n   onslides\n   wanted   もしかして: zot_wanted\n\n[要注意] 同じ文献が二重に入っていそう 9 組\n   zot_kept  /  zot_stale\n   zot_kept  /  zot_loose\n   zot_kept  /  zot_inTheory\n   zot_kept  /  zot_wanted\n   zot_kept  /  zot_nowhere\n   zot_kept  /  zot_loose2\n   zot_kept  /  zot_bydoi\n   zot_kept  /  zot_hofstede1990a\n   zot_kept  /  zot_first\n\n要対応 9 件\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MA/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MA/items/top?format=biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MT/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MT/items/top?format=biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "Zotero から文献が1つも来なかった（Zotero ローカル API / コレクション Paper）ので、<top>/project/literature/literature.bib はそのままにした。コレクションが本当に空なら、ファイルを消してからもう一度取ってくる。\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "Zotero から文献が1つも来なかった（Zotero ローカル API / ライブラリ全体）ので、<top>/project/literature/literature.bib はそのままにした。コレクションが本当に空なら、ファイルを消してからもう一度取ってくる。\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/M/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MA/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections/MT/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/better-bibtex/cayw?probe=probe",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/items/top?format=json&include=data,biblatex&limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "5 件を <top>/project/literature/literature.bib に書いた（Zotero のウェブ API / Paper — 1 件の文献に固定した引用キーがありません（キーが変わらないよう、Better BibTeX でキーを固定してください））\nliterature.bib: 5 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 6 件 — 組版で ?? になる\n   ghost\n   hofstede1990\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[要注意] 同じ文献が二重に入っていそう 4 組\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  first\n   kept  /  inTheory\n\n[書誌の不備] 4 件 — Zotero 側で直してエクスポートし直す\n   first                        ページも DOI もない  \n   first                        掲載誌名がない  \n   kept                         ページも DOI もない  \n   kept                         掲載誌名がない  \n\n要対応 11 件\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "10 件を <top>/project/literature/literature.bib に書いた（Zotero のウェブ API / ライブラリ全体 — 2 件の文献に固定した引用キーがありません（キーが変わらないよう、Better BibTeX でキーを固定してください））\nliterature.bib: 10 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 4 件 — 組版で ?? になる\n   ghost\n   hofstede1990   もしかして: hofstede1990a\n   loose2   もしかして: zot_loose2\n   onslides\n\n[要注意] 同じ文献が二重に入っていそう 9 組\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  inTheory\n   kept  /  wanted\n   kept  /  nowhere\n   kept  /  zot_loose2\n   kept  /  bydoi\n   kept  /  hofstede1990a\n   kept  /  first\n\n[書誌の不備] 8 件 — Zotero 側で直してエクスポートし直す\n   first                        ページも DOI もない  \n   first                        掲載誌名がない  \n   kept                         ページも DOI もない  \n   kept                         掲載誌名がない  \n   nowhere                      ページも DOI もない  \n   nowhere                      掲載誌名がない  \n   wanted                       ページも DOI もない  \n   wanted                       掲載誌名がない  \n\n要対応 13 件\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MA/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MT/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "Zotero のウェブ API が失敗しました（HTTP Error 503: Service Unavailable）\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "10 件を <top>/project/literature/literature.bib に書いた（Zotero のウェブ API / ライブラリ全体 — 2 件の文献に固定した引用キーがありません（キーが変わらないよう、Better BibTeX でキーを固定してください））\nliterature.bib: 10 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 4 件 — 組版で ?? になる\n   ghost\n   hofstede1990   もしかして: hofstede1990a\n   loose2   もしかして: zot_loose2\n   onslides\n\n[要注意] 同じ文献が二重に入っていそう 9 組\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  inTheory\n   kept  /  wanted\n   kept  /  nowhere\n   kept  /  zot_loose2\n   kept  /  bydoi\n   kept  /  hofstede1990a\n   kept  /  first\n\n[書誌の不備] 8 件 — Zotero 側で直してエクスポートし直す\n   first                        ページも DOI もない  \n   first                        掲載誌名がない  \n   kept                         ページも DOI もない  \n   kept                         掲載誌名がない  \n   nowhere                      ページも DOI もない  \n   nowhere                      掲載誌名がない  \n   wanted                       ページも DOI もない  \n   wanted                       掲載誌名がない  \n\n要対応 13 件\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{old,\n title={O}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "Zotero のウェブ API に断られました（HTTP Error 403: Forbidden）。API キーとユーザー ID を確かめてください（octavo bib login）\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "Zotero のウェブ API に断られました（HTTP Error 403: Forbidden）。API キーとユーザー ID を確かめてください（octavo bib login）\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "Zotero のウェブ API に断られました（HTTP Error 404: Not Found）。API キーとユーザー ID を確かめてください（octavo bib login）\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "Zotero のウェブ API が失敗しました（HTTP Error 400: Bad Request）\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "5 件を <top>/project/literature/literature.bib に書いた（Zotero のウェブ API / Paper — 1 件の文献に固定した引用キーがありません（キーが変わらないよう、Better BibTeX でキーを固定してください））\nliterature.bib: 5 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 6 件 — 組版で ?? になる\n   ghost\n   hofstede1990\n   loose2\n   nowhere\n   onslides\n   wanted\n\n[要注意] 同じ文献が二重に入っていそう 4 組\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  first\n   kept  /  inTheory\n\n[書誌の不備] 4 件 — Zotero 側で直してエクスポートし直す\n   first                        ページも DOI もない  \n   first                        掲載誌名がない  \n   kept                         ページも DOI もない  \n   kept                         掲載誌名がない  \n\n要対応 11 件\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "10 件を <top>/project/literature/literature.bib に書いた（Zotero のウェブ API / ライブラリ全体 — 2 件の文献に固定した引用キーがありません（キーが変わらないよう、Better BibTeX でキーを固定してください））\nliterature.bib: 10 件\n  docs/paper/paper.md: 引用 9 件\n合計（重複を除く）: 9 件\n\n[Priorwork] .bib にまだ無い論文が 1 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/doi\n\n[致命的] .bib にないキー 4 件 — 組版で ?? になる\n   ghost\n   hofstede1990   もしかして: hofstede1990a\n   loose2   もしかして: zot_loose2\n   onslides\n\n[要注意] 同じ文献が二重に入っていそう 9 組\n   kept  /  stale\n   kept  /  zot_loose\n   kept  /  inTheory\n   kept  /  wanted\n   kept  /  nowhere\n   kept  /  zot_loose2\n   kept  /  bydoi\n   kept  /  hofstede1990a\n   kept  /  first\n\n[書誌の不備] 8 件 — Zotero 側で直してエクスポートし直す\n   first                        ページも DOI もない  \n   first                        掲載誌名がない  \n   kept                         ページも DOI もない  \n   kept                         掲載誌名がない  \n   nowhere                      ページも DOI もない  \n   nowhere                      掲載誌名がない  \n   wanted                       ページも DOI もない  \n   wanted                       掲載誌名がない  \n\n要対応 13 件\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/M/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MA/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections/MT/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/literature/literature.bib.bak": [
+    "0o664",
+    "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "pull",
+     "--collection",
+     "Paper"
+    ],
+    1,
+    "",
+    "Zotero のウェブ API に断られました（HTTP Error 404: Not Found）。API キーとユーザー ID を確かめてください（octavo bib login）\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "Zotero のウェブ API に断られました（HTTP Error 404: Not Found）。API キーとユーザー ID を確かめてください（octavo bib login）\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/items/top?format=json&include=data%2Cbiblatex&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{old,\r\n title={O}\r\n}\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

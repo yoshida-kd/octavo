@@ -1,0 +1,34 @@
+[
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "{\"ok\": false, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": false, \"outputs\": [\"<root>/build/poster/paper.typ\"], \"compiled\": null, \"report\": [\"[settings] from the manuscript: outputs: poster\", \"[bib] l.bib + <the usual style>\", \"[poster] 1 cell in a 2×3 grid\", \"[CJK] 1 line of text / 0 table files — the CJK font in poster_font must be installed (check with: octavo doctor)\", \"[wrote] <root>/build/poster/paper.typ\", \"[typeset] typst compile --root ../.. paper.typ\", \"[typeset] failed:\\nerror: unknown variable: nonesuch\\n    ┌─ paper.typ:416:1\\n    │\\n416 │ #nonesuch\\n    │  ^^^^^^^^\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "build/poster/paper.typ": {
+    "long": "e0492157b36b72dea84b.txt"
+   },
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\n---\n\n# A\n\n```{=typst}\n#nonesuch\n```\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ]
+]

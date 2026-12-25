@@ -1,0 +1,22 @@
+[
+ [
+  [
+   [
+    [
+     "migrate",
+     "--syntax",
+     "--allow-dirty"
+    ],
+    0,
+    "  docs/lec/lec.md:50  left as it is — a session marker with attributes the one-line form cannot hold\n  docs/lec/lec.md:53  left as it is — a slide marker with contents or other attributes\n  docs/lec/lec.md:59  left as it is — a slide marker with contents or other attributes\ndocs/lec/lec.md:6  ::: {.session #week1 title=\"第1回 はじめに\" date=\"2026-10-02\"}  ->  \\session{第1回 はじめに} {#week1 date=\"2026-10-02\"}\ndocs/lec/lec.md:7  :::  ->  (line removed)\ndocs/lec/lec.md:13  ::: {.handout-only}  ->  ::: {.no-slides}\ndocs/lec/lec.md:17  - [プリントの言い方]{.handout-only}[スライドの言い方]{.slides-only}  ->  - [プリントの言い方]{.no-slides}[スライドの言い方]{.slides-only}\ndocs/lec/lec.md:19  ::: {.slide title=\"区切った1枚\"}  ->  \\newslide{区切った1枚}\ndocs/lec/lec.md:20  :::  ->  (line removed)\ndocs/lec/lec.md:24  ::: {.slide .no-title}  ->  \\newslide{}\ndocs/lec/lec.md:25  :::  ->  (line removed)\ndocs/lec/lec.md:29  ::: {.slide}  ->  \\newslide\ndocs/lec/lec.md:30  :::  ->  (line removed)\ndocs/lec/lec.md:42  ::: {.session title=\"中身\"}  ->  \\session{中身}\ndocs/lec/lec.md:48  :::  ->  (line removed)\ndocs/lec/lec.md:63  ::: only-handout  ->  ::: no-slides\ndocs/lec/lec.md:67  ::: {.no-handout .big}  ->    ::: {.slides-only .big}\ndocs/lec/lec.md:71  handout-only [a]{.not-handout}[b]{.x}  ->  handout-only [a]{.slides-only}[b]{.x}\npandoc is not found, so the outputs could not be compared before and after\nrewrote lec\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/lec/lec.md": "---\ntitle: 講義\noutputs: [pdf, slides]\n---\n\n\\session{第1回 はじめに} {#week1 date=\"2026-10-02\"}\n\n# 節\n\n## 1枚目\n\n::: {.no-slides}\nプリントだけ\n:::\n\n- [プリントの言い方]{.no-slides}[スライドの言い方]{.slides-only}\n\n\\newslide{区切った1枚}\n\n- 中身\n\n\\newslide{}\n\n- 題なし\n\n\\newslide\n\n- 続き\n\n```markdown\n::: {.handout-only}\n:::\n```\n\n<!-- ::: {.slide}\n::: -->\n\n\\session{中身}\n\n::: {.note}\nx\n:::\n\n\n::: {.session #w3 kind=\"odd\"}\n:::\n\n::: {.slide title=\"a\" .other}\n:::\n\n::: {.slide title=\"{b}\"}\n:::\n\n::: {.slide title=\"filled\"}\ntext\n:::\n\n::: no-slides\nA\n:::\n\n  ::: {.slides-only .big}\n  B\n  :::\n\nhandout-only [a]{.slides-only}[b]{.x}\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

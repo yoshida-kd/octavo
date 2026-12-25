@@ -1,0 +1,38 @@
+20261028_mw  Minimum wages and employment  (draft, <time>)
+   literature/priorwork/20261028_mw.md
+   3 papers are not in the .bib yet (2 can be replaced now: octavo priorwork resolve)
+   Zotero: Minimum wages / Survey — a linked collection
+b  Minimum wages and employment  (draft, <time>)
+   literature/priorwork/b.md
+   Zotero: Linked — a linked collection
+   [note] the text b.md is missing
+  literature/priorwork/bad1.json: unreadable: Expecting ':' delimiter: line 2 column 6 (char 14)
+  literature/priorwork/bad10.json: unreadable: Extra data: line 1 column 4 (char 3)
+  literature/priorwork/bad11.json: unreadable: Expecting ',' delimiter: line 1 column 8 (char 7)
+  literature/priorwork/bad12.json: unreadable: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+  literature/priorwork/bad13.json: unreadable: Invalid \uXXXX escape: line 1 column 3 (char 2)
+  literature/priorwork/bad14.json: unreadable: Expecting value: line 1 column 7 (char 6)
+  literature/priorwork/bad2.json: unreadable: Expecting value: line 1 column 1 (char 0)
+  literature/priorwork/bad3.json: unreadable: Invalid control character at: line 1 column 9 (char 8)
+  literature/priorwork/bad4.json: unreadable: Expecting ',' delimiter: line 1 column 4 (char 3)
+  literature/priorwork/bad5.json: unreadable: Invalid \escape: line 1 column 8 (char 7)
+  literature/priorwork/bad6.json: unreadable: Unterminated string starting at: line 1 column 8 (char 7)
+  literature/priorwork/bad7.json: unreadable: 'utf-8' codec can't decode byte 0x82 in position 7: invalid start byte
+  literature/priorwork/bad8.json: unreadable: 'utf-8' codec can't decode bytes in position 7-8: unexpected end of data
+  literature/priorwork/bad9.json: unreadable: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)
+  literature/priorwork/folder.json: unreadable: [Errno 21] Is a directory: '<top>/project/literature/priorwork/folder.json'
+newer  Minimum wages and employment  (draft, <time>)
+   literature/priorwork/newer.md
+   edited by hand since Priorwork wrote it
+   Zotero: "Q" \ 調査 # x — a linked collection
+   [note] a newer format (version 2): read only what this Octavo knows; update Octavo
+odd  ['a', 1, None]  (draft, <time>)
+   literature/priorwork/20261028_mw.md
+   edited by hand since Priorwork wrote it
+   3 papers are not in the .bib yet (2 can be replaced now: octavo priorwork resolve)
+   [note] a newer format (version x): read only what this Octavo knows; update Octavo
+調査  最低賃金  (draft, <time>)
+   literature/priorwork/調査.md
+   edited by hand since Priorwork wrote it
+   1 paper is not in the .bib yet (0 can be replaced now: octavo priorwork resolve)
+   Zotero:  main  — the main collection

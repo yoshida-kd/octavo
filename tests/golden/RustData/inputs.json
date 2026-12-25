@@ -1,0 +1,312 @@
+[
+ [
+  [
+   [
+    [
+     "data",
+     "inputs"
+    ],
+    1,
+    "prep: <root>/other  (folder)\nlist: <d>/home/none  (folder)\n    [warning] no such folder (set OCTAVO_INPUT_LIST, or fix inputs in octavo.toml)\npacked: <root>/inputs/packed  (folder)\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "--json"
+    ],
+    0,
+    "{\"inputs\": [{\"name\": \"prep\", \"declared\": \"other\", \"path\": \"<root>/other\", \"exists\": true, \"from_env\": false, \"env\": \"OCTAVO_INPUT_PREP\", \"project\": false, \"stale\": []}, {\"name\": \"list\", \"declared\": \"~/none\", \"path\": \"<d>/home/none\", \"exists\": false, \"from_env\": false, \"env\": \"OCTAVO_INPUT_LIST\", \"project\": false}, {\"name\": \"packed\", \"declared\": \"../nowhere\", \"path\": \"<root>/inputs/packed\", \"exists\": true, \"from_env\": false, \"env\": \"OCTAVO_INPUT_PACKED\", \"project\": false, \"stale\": []}]}\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "prep"
+    ],
+    0,
+    "<root>/other\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "zzz"
+    ],
+    1,
+    "",
+    "no input named zzz (inputs in octavo.toml)\n"
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 3 files in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status"
+    ],
+    0,
+    "Recorded 2026-01-02T03:04:05: 3 files\n  input list: 0 files\n  input packed: 0 files\n  input prep: 2 files\nNo drift. This is the same data as when it was recorded\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status"
+    ],
+    1,
+    "Recorded 2026-01-02T03:04:05: 3 files\n  input list: 0 files\n  input packed: 0 files\n  input prep: 2 files\n\n2 differences:\n  [contents differ] prep:d/one.csv   1 -> 1 bytes\n  [not recorded] prep:d/three.csv\n\n  If you replaced the data on purpose: octavo analysis run --force, then octavo data hash to record it again\n  If you did not, something went wrong — the raw data has been overwritten\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: a\noctavo:\n  deps: [\"prep:d/*.csv\", \"list:q.csv\"]\n---\n",
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"raw/r.csv\": {\n   \"sha256\": \"454349e422f05297191ead13e21d3db520e5abef52055e4964b82fb213f593a1\",\n   \"bytes\": 1\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {\n    \"d/one.csv\": {\n     \"sha256\": \"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b\",\n     \"bytes\": 1\n    },\n    \"d/two.csv\": {\n     \"sha256\": \"785f3ec7eb32f30b90cd0fcf3657d388b5ff4297f2f9716ff66e9b69c05ddd09\",\n     \"bytes\": 2\n    }\n   }\n  },\n  \"list\": {\n   \"path\": \"~/none\",\n   \"files\": {}\n  },\n  \"packed\": {\n   \"path\": \"../nowhere\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/raw/r.csv": "r",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "inputs/packed/x": "x",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[inputs]\nprep = \"other\"\nlist = \"~/none\"\npacked = \"../nowhere\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/d/one.csv": "3",
+   "other/d/three.csv": "3",
+   "other/d/two.csv": "22",
+   "other/unused.csv": "u"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "inputs"
+    ],
+    1,
+    "prep: <root>/elsewhere  (folder)\n    from OCTAVO_INPUT_PREP (octavo.toml says other)\n    [warning] no such folder (set OCTAVO_INPUT_PREP, or fix inputs in octavo.toml)\nlist: <d>/home/none  (folder)\n    [warning] no such folder (set OCTAVO_INPUT_LIST, or fix inputs in octavo.toml)\npacked: <root>/inputs/packed  (folder)\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "--json"
+    ],
+    0,
+    "{\"inputs\": [{\"name\": \"prep\", \"declared\": \"other\", \"path\": \"<root>/elsewhere\", \"exists\": false, \"from_env\": true, \"env\": \"OCTAVO_INPUT_PREP\", \"project\": false}, {\"name\": \"list\", \"declared\": \"~/none\", \"path\": \"<d>/home/none\", \"exists\": false, \"from_env\": false, \"env\": \"OCTAVO_INPUT_LIST\", \"project\": false}, {\"name\": \"packed\", \"declared\": \"../nowhere\", \"path\": \"<root>/inputs/packed\", \"exists\": true, \"from_env\": false, \"env\": \"OCTAVO_INPUT_PACKED\", \"project\": false, \"stale\": []}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: a\noctavo:\n  deps: [\"prep:d/*.csv\", \"list:q.csv\"]\n---\n",
+   "data/raw/r.csv": "r",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "inputs/packed/x": "x",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[inputs]\nprep = \"other\"\nlist = \"~/none\"\npacked = \"../nowhere\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "22",
+   "other/unused.csv": "u"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "inputs"
+    ],
+    0,
+    "no inputs are declared. To use data from another project or folder, write this in octavo.toml:\n    [inputs]\n    prep = \"../survey-prep\"\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "--json"
+    ],
+    0,
+    "{\"inputs\": []}\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "prep"
+    ],
+    1,
+    "",
+    "no input named prep (inputs in octavo.toml)\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "inputs"
+    ],
+    1,
+    "prep: <root>/other  (フォルダー)\nlist: <d>/home/none  (フォルダー)\n    [警告] フォルダーがありません（OCTAVO_INPUT_LIST を設定するか、octavo.toml の inputs を直す）\npacked: <root>/inputs/packed  (フォルダー)\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "--json"
+    ],
+    0,
+    "{\"inputs\": [{\"name\": \"prep\", \"declared\": \"other\", \"path\": \"<root>/other\", \"exists\": true, \"from_env\": false, \"env\": \"OCTAVO_INPUT_PREP\", \"project\": false, \"stale\": []}, {\"name\": \"list\", \"declared\": \"~/none\", \"path\": \"<d>/home/none\", \"exists\": false, \"from_env\": false, \"env\": \"OCTAVO_INPUT_LIST\", \"project\": false}, {\"name\": \"packed\", \"declared\": \"../nowhere\", \"path\": \"<root>/inputs/packed\", \"exists\": true, \"from_env\": false, \"env\": \"OCTAVO_INPUT_PACKED\", \"project\": false, \"stale\": []}]}\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "prep"
+    ],
+    0,
+    "<root>/other\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "zzz"
+    ],
+    1,
+    "",
+    "zzz という入力はありません（octavo.toml の inputs）\n"
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "3 ファイルのハッシュ値を <root>/data/HASHES.json に記録した\n  このファイルは git で管理する（data/ 自体は git に入らないので、これが唯一の記録になる）\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status"
+    ],
+    0,
+    "2026-01-02T03:04:05 の記録: 3 ファイル\n  入力 list: 0 件\n  入力 packed: 0 件\n  入力 prep: 2 件\n食い違いなし。記録したときと同じデータを使っている\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status"
+    ],
+    1,
+    "2026-01-02T03:04:05 の記録: 3 ファイル\n  入力 list: 0 件\n  入力 packed: 0 件\n  入力 prep: 2 件\n\n食い違い 2 件:\n  [内容が異なる] prep:d/one.csv   1 -> 1 bytes\n  [記録にない] prep:d/three.csv\n\n  データを差し替えたなら octavo analysis run --force のうえ octavo data hash で記録し直す\n  差し替えた覚えがないなら、原データが書き換えられている\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: a\noctavo:\n  deps: [\"prep:d/*.csv\", \"list:q.csv\"]\n---\n",
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"raw/r.csv\": {\n   \"sha256\": \"454349e422f05297191ead13e21d3db520e5abef52055e4964b82fb213f593a1\",\n   \"bytes\": 1\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {\n    \"d/one.csv\": {\n     \"sha256\": \"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b\",\n     \"bytes\": 1\n    },\n    \"d/two.csv\": {\n     \"sha256\": \"785f3ec7eb32f30b90cd0fcf3657d388b5ff4297f2f9716ff66e9b69c05ddd09\",\n     \"bytes\": 2\n    }\n   }\n  },\n  \"list\": {\n   \"path\": \"~/none\",\n   \"files\": {}\n  },\n  \"packed\": {\n   \"path\": \"../nowhere\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/raw/r.csv": "r",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "inputs/packed/x": "x",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[inputs]\nprep = \"other\"\nlist = \"~/none\"\npacked = \"../nowhere\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/d/one.csv": "3",
+   "other/d/three.csv": "3",
+   "other/d/two.csv": "22",
+   "other/unused.csv": "u"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "inputs"
+    ],
+    1,
+    "prep: <root>/elsewhere  (フォルダー)\n    OCTAVO_INPUT_PREP から（octavo.toml では other）\n    [警告] フォルダーがありません（OCTAVO_INPUT_PREP を設定するか、octavo.toml の inputs を直す）\nlist: <d>/home/none  (フォルダー)\n    [警告] フォルダーがありません（OCTAVO_INPUT_LIST を設定するか、octavo.toml の inputs を直す）\npacked: <root>/inputs/packed  (フォルダー)\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "--json"
+    ],
+    0,
+    "{\"inputs\": [{\"name\": \"prep\", \"declared\": \"other\", \"path\": \"<root>/elsewhere\", \"exists\": false, \"from_env\": true, \"env\": \"OCTAVO_INPUT_PREP\", \"project\": false}, {\"name\": \"list\", \"declared\": \"~/none\", \"path\": \"<d>/home/none\", \"exists\": false, \"from_env\": false, \"env\": \"OCTAVO_INPUT_LIST\", \"project\": false}, {\"name\": \"packed\", \"declared\": \"../nowhere\", \"path\": \"<root>/inputs/packed\", \"exists\": true, \"from_env\": false, \"env\": \"OCTAVO_INPUT_PACKED\", \"project\": false, \"stale\": []}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: a\noctavo:\n  deps: [\"prep:d/*.csv\", \"list:q.csv\"]\n---\n",
+   "data/raw/r.csv": "r",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "inputs/packed/x": "x",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[inputs]\nprep = \"other\"\nlist = \"~/none\"\npacked = \"../nowhere\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "22",
+   "other/unused.csv": "u"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "inputs"
+    ],
+    0,
+    "入力は宣言されていません。ほかのプロジェクトやフォルダーのデータを使うには、octavo.toml にこう書きます:\n    [inputs]\n    prep = \"../survey-prep\"\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "--json"
+    ],
+    0,
+    "{\"inputs\": []}\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "prep"
+    ],
+    1,
+    "",
+    "prep という入力はありません（octavo.toml の inputs）\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

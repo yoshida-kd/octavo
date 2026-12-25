@@ -1,0 +1,204 @@
+[
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  running analysis/b.qmd…\n  [analysis] ran analysis/a.qmd (T s)\n  [analysis] ran analysis/b.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  [analysis] all 2 are up to date (not running them)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "--json"
+    ],
+    0,
+    "{\"quarto\": \"9.9.9\", \"units\": [{\"key\": \"analysis/a.qmd\", \"src\": \"<root>/analysis/a.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/b.qmd\", \"src\": \"<root>/analysis/b.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 0, \"unmatched\": [], \"engine\": \"python\", \"rendered_at\": T}], \"stale\": 0}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  [analysis] all 2 are up to date (not running them)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  [analysis] ran analysis/a.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run",
+     "--force"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  running analysis/b.qmd…\n  [analysis] ran analysis/a.qmd (T s)\n  [analysis] ran analysis/b.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run",
+     "b"
+    ],
+    0,
+    "  running analysis/b.qmd…\n  [analysis] ran analysis/b.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run",
+     "analysis/a.qmd",
+     "b.qmd"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  running analysis/b.qmd…\n  [analysis] ran analysis/a.qmd (T s)\n  [analysis] ran analysis/b.qmd (T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run",
+     "nothing"
+    ],
+    1,
+    "",
+    "no registered analysis called nothing\n  registered: analysis/a.qmd, analysis/b.qmd\n"
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n\nMore prose.\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"2f600cee907ccbaa119f48afaa5476001f933e7fd3bbc7bf13d62f6dfb7ef477\",\n  \"rendered_at\": T\n },\n \"analysis/b.qmd\": {\n  \"newest\": T,\n  \"hash\": \"9d5c85f9b9565553eb96982aaccff680e5d630fd029a08fc9f20e03eddb88819\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/.values-prev.json": "{\n \"_taken\": T,\n \"values\": {\n  \"a_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"a.json\"\n  },\n  \"a_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"a.json\"\n  },\n  \"b_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"b.json\"\n  },\n  \"b_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"b.json\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "assets/values/b.json": "{\"b_n\": 1, \"b_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  実行中: analysis/a.qmd…\n  実行中: analysis/b.qmd…\n  [分析] 実行した: analysis/a.qmd(T s)\n  [分析] 実行した: analysis/b.qmd(T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  [分析] 2 本とも最新（実行しない）\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "--json"
+    ],
+    0,
+    "{\"quarto\": \"9.9.9\", \"units\": [{\"key\": \"analysis/a.qmd\", \"src\": \"<root>/analysis/a.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 0, \"unmatched\": [], \"engine\": \"r\", \"rendered_at\": T}, {\"key\": \"analysis/b.qmd\", \"src\": \"<root>/analysis/b.qmd\", \"exists\": true, \"stale\": false, \"manual\": false, \"deps\": 0, \"unmatched\": [], \"engine\": \"python\", \"rendered_at\": T}], \"stale\": 0}\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  [分析] 2 本とも最新（実行しない）\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  実行中: analysis/a.qmd…\n  [分析] 実行した: analysis/a.qmd(T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run",
+     "--force"
+    ],
+    0,
+    "  実行中: analysis/a.qmd…\n  実行中: analysis/b.qmd…\n  [分析] 実行した: analysis/a.qmd(T s)\n  [分析] 実行した: analysis/b.qmd(T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run",
+     "b"
+    ],
+    0,
+    "  実行中: analysis/b.qmd…\n  [分析] 実行した: analysis/b.qmd(T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run",
+     "analysis/a.qmd",
+     "b.qmd"
+    ],
+    0,
+    "  実行中: analysis/a.qmd…\n  実行中: analysis/b.qmd…\n  [分析] 実行した: analysis/a.qmd(T s)\n  [分析] 実行した: analysis/b.qmd(T s)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run",
+     "nothing"
+    ],
+    1,
+    "",
+    "nothing という分析は登録されていない\n  登録されているもの: analysis/a.qmd, analysis/b.qmd\n"
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n\nMore prose.\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python two\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"2f600cee907ccbaa119f48afaa5476001f933e7fd3bbc7bf13d62f6dfb7ef477\",\n  \"rendered_at\": T\n },\n \"analysis/b.qmd\": {\n  \"newest\": T,\n  \"hash\": \"9d5c85f9b9565553eb96982aaccff680e5d630fd029a08fc9f20e03eddb88819\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/.values-prev.json": "{\n \"_taken\": T,\n \"values\": {\n  \"a_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"a.json\"\n  },\n  \"a_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"a.json\"\n  },\n  \"b_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"b.json\"\n  },\n  \"b_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"b.json\"\n  }\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "assets/values/b.json": "{\"b_n\": 1, \"b_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

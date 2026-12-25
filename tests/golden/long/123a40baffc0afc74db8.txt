@@ -1,0 +1,18 @@
+### 7.1 .bib とスタイル
+
+- `bib_file`（新しいプロジェクトは `literature/literature.bib`）は文献管理ソフトからエクスポートする（Zotero なら Better BibTeX の「自動更新」でキーが変わらない）。Octavo は書かない。
+- `csl` がすべての出力のスタイル。`octavo csl get <id>` で取得し、`octavo csl list` で手元にあるものを示す。
+- スタイルが名をイニシャルにするとき（同じ姓の別人を区別するときなど）、ハイフンでつないだ名は1文字にする。Chung-An Chen は「C. Chen」になる。中国語・韓国語のローマ字の名は、1つの名の音節をハイフンでつなぐため。`hyphenated_initials = "style"` でスタイルのとおりにし（Jean-Paul は「J.-P.」）、`[hyphenated_initials_by_entry]` で引用キーごとに変えられる（`sartre1943 = "style"`）。文献一覧の名は略さない。プリントも作る文書のスライドは、プリントと同じ相手との区別で組むので、同じ引用が同じ形になる。
+- 日本語の文書では、`langid = {japanese}` の文献はスタイルによらず1つの日本語の形になる。`japanese_citation_form`: `standard`（山田太郎・田中花子（2020）「題」『誌名』12（3）: 1–20.）、`fullwidth`（（2020）…12巻3号、1–20頁。）、`period`（．2020．…）。`citations_by_language: false` で全体を `csl_locale` で組む。`.bib` の日本語の名前にはカンマが要る（`山田, 太郎`）。
+- 形は部品の組（`templates/citations/japanese-forms.json`）。`octavo.toml` の `japanese_citation_forms` で形を足したり、組み込みの形の部品を変えたりできる。足した名前は、見本と一緒にサイドバーに出る。変わるのは文献一覧だけで、本文中の引用はスタイルのまま。
+
+  ```toml
+  japanese_citation_form = "mine"
+
+  [japanese_citation_forms]
+  mine = { base = "fullwidth", head = "{author}［{year}］" }   # fullwidth の括弧だけ変える
+  standard = { stop = "" }                                     # 部品を1つだけ変える
+  ```
+
+  部品（と使える差し込み口）: `head`（`{author}`・`{year}`）、`article_title` と `book_title`（`{title}`）、`container`（`{container}`）、`editor`（`{editor}`）、`volume`（`{volume}`）、`issue`（`{issue}`、巻のあと）と `issue_alone`（巻がないとき）、`pages`（`{pages}`）、`pages_sep`（巻・号と頁のあいだ）、`chapter_pages`（`{pages}`、章の頁）、`stop`（終わり）。値のない部品はまるごと出ないので、号のない論文に「号」は残らない。
+

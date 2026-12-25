@@ -236,7 +236,15 @@ section that you have already read (they still apply). If it says a heading name
 the section's rules and phrases are missing from what it printed: run it again with
 `--section <section>`, and propose labelling the heading `{#sec-<section>}`.
 
+- Read all it prints. Do not cut it (`head`, a byte limit) nor join several sections into one output
+  that gets cut; when it is too long, take one section at a time with `--section-only`
 - Follow each rule's Rule. When a sentence does not, propose a fix and name the rule
+- **Printing the rules is not checking the text.** Before you show the author a draft, read what you
+  wrote against each rule you were given, the title and the abstract included, and fix what does not
+  hold. If you have not done so, say so when you show it
+- The title and the abstract stand at the top of the manuscript (`title:`, `abstract:`). To write or
+  change them, take the rules with `--section abstract --print`; do not change a title the author has
+  decided unless asked
 - Where two items disagree, the later one in the output wins (it is the more specific pack)
 - The phrase bank holds frames to draw on where they fit, filling in the parts in 〈 〉 to suit the
   context; most sentences need none. Do not add a sentence only because a kind of paragraph has
@@ -285,13 +293,14 @@ pass shows only what is new. Before revising, run
 
     octavo revise <document> --section <section> --print
 
-(`--lines <from>-<to>` or `--file <file>` instead of `--section`). It prints, pass by pass, the rules
-to check, each with its id (the drafting rules, the rules marked for revising, and the usage notes whose
-word appears); the paragraphs changed since the last pass, with their line numbers; the places Octavo
-found (a rule's Flag or Count, long sentences, the same ending or opening again and again, an
-abbreviation used before it is defined, a variant spelling from `notes/writing/terms.csv`, the
-paragraph plan, questions for the author, numbers typed into the prose, lines broken mid-sentence, a
-translation that is behind); and the findings already judged fine.
+(`--lines <from>-<to>` or `--file <file>` instead of `--section`). `octavo check` says which manuscripts
+were never read against the rules, or changed since. It prints, pass by pass, the rules to check, each
+with its id (the drafting rules, the rules marked for revising, and the usage notes whose word appears);
+the title and the abstract from the top of the manuscript; the paragraphs changed since the last pass,
+with their line numbers; the places Octavo found (a rule's Flag or Count, long sentences, the same ending
+or opening again and again, an abbreviation used before it is defined, a variant spelling from
+`notes/writing/terms.csv`, the paragraph plan, questions for the author, numbers typed into the prose,
+lines broken mid-sentence, a translation that is behind); and the findings already judged fine.
 
 - Check the text one pass at a time, against the rules of that pass only. Give each finding with its
   line, the rule id, the words quoted, what is wrong and the proposed wording. **Do not rewrite the text

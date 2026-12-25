@@ -1,0 +1,84 @@
+[
+ [
+  [
+   [
+    [
+     "extract",
+     "lec-w2",
+     "--offline"
+    ],
+    0,
+    "== Figures drawn in Typst ====================================\n  [figure] drew figures/dag.typ -> .pdf, .png\n== Tables made by hand =======================================\n  [table] made tables/t.csv -> .typ, .tex, .md\n== lec-w2 -> handouts per session ============================\n  [settings] from the manuscript: outputs: pdf, sessions: True\n  [figure] fig-dag -> ../../assets/figures/dag.pdf\n  [bib] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)\n  [wrote] <root>/build/pdf/lec.typ\n  [pages] build/pdf/lec.pages.json\n  [handout] w3: nothing in it yet, so no handout\n  [handout] w2: pages 6 -> build/handouts/lec-w2.pdf\n\nmade 1 file\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a | b |\n|---:|---:|\n| 1 | 2 |\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{rr}\n\\toprule\n\\textbf{a} & \\textbf{b} \\\\\n\\midrule\n1 & 2 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (right, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"a\"), strong(\"b\"),\n  table.hline(stroke: 0.5pt),\n  \"1\", \"2\",\n  table.hline(),\n)\n",
+   "build/handouts/lec-w2.pdf": "PDF: 2 Next\nShort. Figure 1.1\n\n4\n\n\f",
+   "build/pdf/lec.pdf": {
+    "long": "364ef193f51f53e62e9d.txt"
+   },
+   "build/pdf/lec.typ": {
+    "long": "4a7c4d1e9bfd352fb39e.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\nx\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "lec-w2",
+     "--to",
+     "pdf",
+     "--sessions",
+     "--offline"
+    ],
+    0,
+    "== Figures drawn in Typst ====================================\n  [figure] drew figures/dag.typ -> .pdf, .png\n== Tables made by hand =======================================\n  [table] made tables/t.csv -> .typ, .tex, .md\n\n== lec-w2 -> Typst ===========================================\n  [settings] from the manuscript: outputs: pdf, sessions: True\n  [split] building only session w2 of lec.md\n  [bib] literature.bib + <the usual style>\n  [CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)\n  [wrote] <root>/build/pdf/lec-w2.typ\n  next: cd <root>/build/pdf && typst compile --root ../.. lec-w2.typ\n\nmade 1 file\n== lec-w2 -> handouts per session ============================\n  [settings] from the manuscript: outputs: pdf, sessions: True\n  [figure] fig-dag -> ../../assets/figures/dag.pdf\n  [bib] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)\n  [wrote] <root>/build/pdf/lec.typ\n  [pages] build/pdf/lec.pages.json\n  [handout] w3: nothing in it yet, so no handout\n  [handout] w2: pages 6 -> build/handouts/lec-w2.pdf\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a | b |\n|---:|---:|\n| 1 | 2 |\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{rr}\n\\toprule\n\\textbf{a} & \\textbf{b} \\\\\n\\midrule\n1 & 2 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (right, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"a\"), strong(\"b\"),\n  table.hline(stroke: 0.5pt),\n  \"1\", \"2\",\n  table.hline(),\n)\n",
+   "build/handouts/lec-w2.pdf": "PDF: 2 Next\nShort. Figure 1.1\n\n4\n\n\f",
+   "build/pdf/lec-w2.typ": {
+    "long": "4837f27d355dbe49db81.txt"
+   },
+   "build/pdf/lec.pdf": {
+    "long": "364ef193f51f53e62e9d.txt"
+   },
+   "build/pdf/lec.typ": {
+    "long": "4a7c4d1e9bfd352fb39e.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\nx\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ]
+]

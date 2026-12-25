@@ -1,0 +1,116 @@
+[
+ [
+  [
+   [
+    [
+     "data",
+     "inputs"
+    ],
+    0,
+    "prep: <a folder>/p  (Octavo project)\n    commit 74bf82e52ace\n    [note] analysis/b.qmd there has changed since it last ran (run it in that project; octavo does not run it from here)\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "--json"
+    ],
+    0,
+    "{\"inputs\": [{\"name\": \"prep\", \"declared\": \"<a folder>/p\", \"path\": \"<a folder>/p\", \"exists\": true, \"from_env\": false, \"env\": \"OCTAVO_INPUT_PREP\", \"project\": true, \"commit\": \"74bf82e52ace308be8cc8c942541cedfcd124165\", \"stale\": [\"analysis/b.qmd\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs"
+    ],
+    0,
+    "prep: <a folder>/p  (Octavo project)\n    commit 74bf82e52ace  (with uncommitted changes)\n    [note] analysis/b.qmd there has changed since it last ran (run it in that project; octavo does not run it from here)\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 1 file in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status"
+    ],
+    0,
+    "Recorded 2026-01-02T03:04:05: 1 file\n  input prep: 1 file · commit 74bf82e52ace  (with uncommitted changes)\nNo drift. This is the same data as when it was recorded\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: a\noctavo:\n  deps: [\"prep:analysis/b.qmd\"]\n---\n",
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {},\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"<a folder>/p\",\n   \"commit\": \"74bf82e52ace308be8cc8c942541cedfcd124165\",\n   \"modified\": true,\n   \"files\": {\n    \"analysis/b.qmd\": {\n     \"sha256\": \"3233bdd5c73835d7b60df8ded3dae6b9a7252ffedc8142fa0054dfe612f61747\",\n     \"bytes\": 53\n    }\n   }\n  }\n }\n}\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[inputs]\nprep = \"<a folder>/p\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "inputs"
+    ],
+    0,
+    "prep: <a folder>/p  (Octavo のプロジェクト)\n    コミット 74bf82e52ace\n    [注意] そちらの analysis/b.qmd は、最後の実行のあとで変わっています（そのプロジェクトで実行してください。ここからは実行しません）\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs",
+     "--json"
+    ],
+    0,
+    "{\"inputs\": [{\"name\": \"prep\", \"declared\": \"<a folder>/p\", \"path\": \"<a folder>/p\", \"exists\": true, \"from_env\": false, \"env\": \"OCTAVO_INPUT_PREP\", \"project\": true, \"commit\": \"74bf82e52ace308be8cc8c942541cedfcd124165\", \"stale\": [\"analysis/b.qmd\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "inputs"
+    ],
+    0,
+    "prep: <a folder>/p  (Octavo のプロジェクト)\n    コミット 74bf82e52ace  （コミットしていない変更あり）\n    [注意] そちらの analysis/b.qmd は、最後の実行のあとで変わっています（そのプロジェクトで実行してください。ここからは実行しません）\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "1 ファイルのハッシュ値を <root>/data/HASHES.json に記録した\n  このファイルは git で管理する（data/ 自体は git に入らないので、これが唯一の記録になる）\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status"
+    ],
+    0,
+    "2026-01-02T03:04:05 の記録: 1 ファイル\n  入力 prep: 1 件 · コミット 74bf82e52ace  （コミットしていない変更あり）\n食い違いなし。記録したときと同じデータを使っている\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/a.qmd": "---\ntitle: a\noctavo:\n  deps: [\"prep:analysis/b.qmd\"]\n---\n",
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {},\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"<a folder>/p\",\n   \"commit\": \"74bf82e52ace308be8cc8c942541cedfcd124165\",\n   \"modified\": true,\n   \"files\": {\n    \"analysis/b.qmd\": {\n     \"sha256\": \"3233bdd5c73835d7b60df8ded3dae6b9a7252ffedc8142fa0054dfe612f61747\",\n     \"bytes\": 53\n    }\n   }\n  }\n }\n}\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[inputs]\nprep = \"<a folder>/p\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

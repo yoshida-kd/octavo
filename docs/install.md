@@ -3,7 +3,7 @@
 > This is the source of the install guide. Read it at **<https://yoshida-kd.github.io/octavo/install/>**. <!-- pages:skip -->
 
 Octavo needs a few tools besides itself: **Typst** (typesetting to PDF — on Linux x64 / arm64,
-macOS and Windows x64 it comes built into `octavo`, so setup leaves the Typst command out),
+macOS and Windows it comes built into `octavo`, so setup leaves the Typst command out),
 **Quarto**, **R** and **Python** (the analysis), the **fonts**, and **uv** (which installs the
 `octavo` command). **pandoc** is needed only for Word and LaTeX: setup leaves it out where
 `octavo` sets PDFs itself (`octavo setup --with-pandoc` adds it; the VS Code extension fetches

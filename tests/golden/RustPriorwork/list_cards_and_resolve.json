@@ -1,0 +1,578 @@
+[
+ [
+  [
+   [
+    [
+     "priorwork"
+    ],
+    0,
+    {
+     "long": "d9eee65ede10c609b87d.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "list",
+     "--json"
+    ],
+    0,
+    {
+     "long": "098a6a15bcbfa7a03e93.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "--json",
+     "-c",
+     "octavo.toml",
+     "list"
+    ],
+    0,
+    {
+     "long": "098a6a15bcbfa7a03e93.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "--json"
+    ],
+    0,
+    {
+     "long": "ddfff5a95214bab3cf73.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "cards"
+    ],
+    0,
+    "{\"cards\": {\"neumark2007\": [{\"survey\": \"20261028_mw\", \"label\": \"調査\", \"title\": \"\", \"year\": null, \"evidence\": \"unchecked\", \"fields\": {}, \"doi\": \"\"}, {\"survey\": \"20261028_mw\", \"label\": \"Neumark & Wascher (2007)\", \"title\": \"Minimum Wages and Employment\", \"year\": 2007, \"evidence\": \"abstract\", \"fields\": {}, \"doi\": \"10.1/neum\"}], \"card1994\": [{\"survey\": \"20261028_mw\", \"label\": \"Card & Krueger (1994)\", \"title\": \"Minimum Wages and Employment\", \"year\": 1994, \"evidence\": \"fulltext\", \"fields\": {\"rq\": \"Does a minimum wage rise cut jobs in fast food?\", \"findings\": \"No fall in employment (p. 792)\"}, \"doi\": \"10.1/card\"}, {\"survey\": \"z\", \"label\": \"\", \"title\": \"\", \"year\": null, \"evidence\": \"unchecked\", \"fields\": {}, \"doi\": \"\"}], \"PRIORWORK:10.1/neum\": [{\"survey\": \"20261028_mw\", \"label\": \"Neumark & Wascher (2007)\", \"title\": \"Minimum Wages and Employment\", \"year\": 2007, \"evidence\": \"abstract\", \"fields\": {}, \"doi\": \"10.1/neum\"}]}}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "resolve",
+     "--dry-run"
+    ],
+    0,
+    "  docs/paper/paper.md: 1 mark\n  docs/paper/appendix.md: 2 marks\n  literature/priorwork/20261028_mw.md: 2 marks\n(dry run — nothing changed) replaced 5 Priorwork marks with the .bib keys\nnot in the .bib yet (3): add them to Zotero and octavo bib pull: 10.1002/(sici)1099, 10.9/x, roe1999\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "resolve",
+     "--dry-run",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"replaced\": 5, \"dry_run\": true, \"files\": [{\"path\": \"<top>/project/docs/paper/paper.md\", \"replaced\": 1}, {\"path\": \"<top>/project/docs/paper/appendix.md\", \"replaced\": 2}, {\"path\": \"<top>/project/literature/priorwork/20261028_mw.md\", \"replaced\": 2}], \"left\": [\"10.1002/(sici)1099\", \"10.9/x\", \"roe1999\"]}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "resolve"
+    ],
+    0,
+    "  docs/paper/paper.md: 1 mark\n  docs/paper/appendix.md: 2 marks\n  literature/priorwork/20261028_mw.md: 2 marks\nreplaced 5 Priorwork marks with the .bib keys\nnot in the .bib yet (3): add them to Zotero and octavo bib pull: 10.1002/(sici)1099, 10.9/x, roe1999\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "resolve",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"replaced\": 0, \"dry_run\": false, \"files\": [], \"left\": [\"10.1002/(sici)1099\", \"10.9/x\", \"roe1999\"]}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "resolve"
+    ],
+    0,
+    "replaced 0 Priorwork marks with the .bib keys\nnot in the .bib yet (3): add them to Zotero and octavo bib pull: 10.1002/(sici)1099, 10.9/x, roe1999\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "--config=."
+    ],
+    0,
+    {
+     "long": "8df26dfecf127c4b8bba.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "list",
+     "--json"
+    ],
+    0,
+    {
+     "long": "49030add8a16d2bcb6da.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "checkbib"
+    ],
+    1,
+    "literature.bib: 2 entries\n  docs/paper/paper.md: 2 citations\n  docs/paper/appendix.md: 2 citations\ntotal (without duplicates): 3\n\n[note] 2 cited papers were checked by Priorwork only against the abstract or not at all — read them before leaning on them:\n   PRIORWORK:10.1/neum          abstract  (20261028_mw)\n   neumark2007                  abstract  (20261028_mw)\n\n[Priorwork] 2 papers are not in the .bib yet: add them to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/neum\n   roe1999\n\n[bib flaws] 2 — fix them in Zotero and export again\n   neumark2007                  no author  \n   neumark2007                  no journal title  \n\n4 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "checkbib",
+     "--list",
+     "--unused"
+    ],
+    1,
+    "literature.bib: 2 entries\n  docs/paper/paper.md: 2 citations\n  docs/paper/appendix.md: 2 citations\ntotal (without duplicates): 3\n\n[note] 2 cited papers were checked by Priorwork only against the abstract or not at all — read them before leaning on them:\n   PRIORWORK:10.1/neum          abstract  (20261028_mw)\n   neumark2007                  abstract  (20261028_mw)\n\n[Priorwork] 2 papers are not in the .bib yet: add them to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/neum\n   roe1999\n\n[bib flaws] 2 — fix them in Zotero and export again\n   neumark2007                  no author  \n   neumark2007                  no journal title  \n\n[unused] 1 is in the .bib but never cited (it does not reach the output)\n   card1994                     ? 1994\n\nReferences cited:\n   PRIORWORK:10.1/neum          ?\n   PRIORWORK:roe1999            ?\n   neumark2007                  ?                          2007  MW\n\n4 to deal with\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "cites",
+     "-c",
+     "."
+    ],
+    1,
+    "literature.bib: 2 entries\n  docs/paper/paper.md: 2 citations\n  docs/paper/appendix.md: 2 citations\ntotal (without duplicates): 3\n\n[note] 2 cited papers were checked by Priorwork only against the abstract or not at all — read them before leaning on them:\n   PRIORWORK:10.1/neum          abstract  (20261028_mw)\n   neumark2007                  abstract  (20261028_mw)\n\n[Priorwork] 2 papers are not in the .bib yet: add them to Zotero, octavo bib pull, then octavo priorwork resolve\n   10.1/neum\n   roe1999\n\n[bib flaws] 2 — fix them in Zotero and export again\n   neumark2007                  no author  \n   neumark2007                  no journal title  \n\n4 to deal with\n",
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/appendix.md": [
+    "0o664",
+    "# Extra\n\nNot x@PRIORWORK:10.1/neum, but -@PRIORWORK:10.1/neum, @neumark2007. `@neumark2007`\n"
+   ],
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nAs [@neumark2007; @PRIORWORK:roe1999] shows.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{card1994,\n title={Minimum Wages}, doi={10.1/card}, year={1994}}\n@article{neumark2007,\n title={MW}, doi={https://doi.org/10.1/NEUM}, year={2007}}\n"
+   ],
+   "project/literature/priorwork/20261028_mw.cards.json": [
+    "0o664",
+    "{\"format\": \"priorwork-cards\", \"version\": 1, \"survey\": \"20261028_mw\", \"lang\": \"en\", \"papers\": [{\"key\": \"neumark2007\", \"label\": \"\\u8abf\\u67fb\"}, {\"key\": \"card1994\", \"in_bib\": true, \"doi\": \"10.1/card\", \"label\": \"Card & Krueger (1994)\", \"title\": \"Minimum Wages and Employment\", \"year\": 1994, \"evidence\": \"fulltext\", \"fields\": {\"rq\": \"Does a minimum wage rise cut jobs in fast food?\", \"findings\": \"No fall in employment (p. 792)\"}}, {\"key\": \"PRIORWORK:10.1/neum\", \"in_bib\": false, \"doi\": \"10.1/neum\", \"label\": \"Neumark & Wascher (2007)\", \"title\": \"Minimum Wages and Employment\", \"year\": 2007, \"evidence\": \"abstract\", \"fields\": {}}, \"x\", {\"label\": \"no key\"}]}"
+   ],
+   "project/literature/priorwork/20261028_mw.json": [
+    "0o664",
+    "{\"format\": \"priorwork-handoff\", \"version\": 1, \"survey\": \"20261028_mw\", \"topic\": \"Minimum wages and employment\", \"lang\": \"en\", \"kind\": \"draft\", \"text\": \"20261028_mw.md\", \"cards\": \"20261028_mw.cards.json\", \"sha256\": \"fab79f1a3307e029d79eae91cdb55301331ac4dd0fe7c7409f620b9822e55741\", \"written_at\": \"<time>\", \"priorwork\": \"0.1.9\", \"report\": \"/home/user/priorwork/reports/20261028_mw.md\", \"zotero_collection\": {\"key\": \"ABCD1234\", \"name\": \"Minimum wages / Survey\"}, \"citations\": [{\"key\": \"card1994\", \"in_bib\": true, \"doi\": \"10.1/card\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Card\", \"Alan B. Krueger\"], \"year\": 1994}, {\"key\": \"PRIORWORK:10.1/neum\", \"in_bib\": false, \"doi\": \"10.1/neum\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Neumark\", \"William Wascher\"], \"year\": 2007}]}"
+   ],
+   "project/literature/priorwork/20261028_mw.md": [
+    "0o664",
+    "# Previous research\n\n@card1994 found no fall, unlike @neumark2007 [p. 5] and [@{PRIORWORK:10.1002/(sici)1099}].\nAgain @neumark2007.\n\n```\n@PRIORWORK:10.1/neum\n```\n"
+   ],
+   "project/literature/priorwork/b.json": [
+    "0o664",
+    "{\"format\": \"priorwork-handoff\", \"version\": 1, \"survey\": \"b\", \"topic\": \"Minimum wages and employment\", \"lang\": \"en\", \"kind\": \"draft\", \"text\": \"b.md\", \"cards\": null, \"sha256\": \"5f3c0d6c1e1a4b2f0e6b8c1d2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d\", \"written_at\": \"<time>\", \"priorwork\": \"0.1.9\", \"report\": \"/home/user/priorwork/reports/20261028_mw.md\", \"zotero_collection\": {\"key\": \"ABCD1234\", \"name\": \"Linked\"}, \"citations\": [{\"key\": \"card1994\", \"in_bib\": true, \"doi\": \"10.1/card\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Card\", \"Alan B. Krueger\"], \"year\": 1994}, {\"key\": \"PRIORWORK:10.1/neum\", \"in_bib\": false, \"doi\": \"10.1/neum\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Neumark\", \"William Wascher\"], \"year\": 2007}]}"
+   ],
+   "project/literature/priorwork/bad1.json": [
+    "0o664",
+    "{\"a\": 1,\r\n \"b\" 2}"
+   ],
+   "project/literature/priorwork/bad10.json": [
+    "0o664",
+    "{} x"
+   ],
+   "project/literature/priorwork/bad11.json": [
+    "0o664",
+    "{\"a\": 01}"
+   ],
+   "project/literature/priorwork/bad12.json": [
+    "0o664",
+    "{1: 2}"
+   ],
+   "project/literature/priorwork/bad13.json": [
+    "0o664",
+    "\"\\u12\""
+   ],
+   "project/literature/priorwork/bad14.json": [
+    "0o664",
+    "{\"a\": tru}"
+   ],
+   "project/literature/priorwork/bad2.json": [
+    "0o664",
+    ""
+   ],
+   "project/literature/priorwork/bad3.json": [
+    "0o664",
+    "{\"a\": \"x\ny\"}"
+   ],
+   "project/literature/priorwork/bad4.json": [
+    "0o664",
+    "[1 2]"
+   ],
+   "project/literature/priorwork/bad5.json": [
+    "0o664",
+    "{\"a\": \"\\q\"}"
+   ],
+   "project/literature/priorwork/bad6.json": [
+    "0o664",
+    "{\"日本\": \"x"
+   ],
+   "project/literature/priorwork/bad7.json": [
+    "0o664",
+    "sha256 f679a488709a29dd5e78a99030373c29aab51661ce2efacf6f42ee2d7e974cd0"
+   ],
+   "project/literature/priorwork/bad8.json": [
+    "0o664",
+    "sha256 2d608583e626d0dbd75e2c3613f0bdb4e42325a55d3dbbae8ded88618192da23"
+   ],
+   "project/literature/priorwork/bad9.json": [
+    "0o664",
+    "﻿{}"
+   ],
+   "project/literature/priorwork/folder.json/x": [
+    "0o664",
+    ""
+   ],
+   "project/literature/priorwork/list.json": [
+    "0o664",
+    "[1, 2]"
+   ],
+   "project/literature/priorwork/newer.json": [
+    "0o664",
+    "{\"format\": \"priorwork-handoff\", \"version\": 2, \"survey\": null, \"topic\": \"Minimum wages and employment\", \"lang\": \"en\", \"kind\": \"draft\", \"text\": \"\", \"cards\": \"20261028_mw.cards.json\", \"sha256\": \"5f3c0d6c1e1a4b2f0e6b8c1d2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d\", \"written_at\": \"<time>\", \"priorwork\": \"0.1.9\", \"report\": \"/home/user/priorwork/reports/20261028_mw.md\", \"zotero_collection\": {\"key\": \"ABCD1234\", \"name\": \"\\\"Q\\\" \\\\ 調査 # x\"}, \"citations\": [{\"key\": \"card1994\", \"in_bib\": true, \"doi\": \"10.1/card\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Card\", \"Alan B. Krueger\"], \"year\": 1994}, {\"key\": \"PRIORWORK:10.1/neum\", \"in_bib\": false, \"doi\": \"10.1/neum\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Neumark\", \"William Wascher\"], \"year\": 2007}]}"
+   ],
+   "project/literature/priorwork/newer.md": [
+    "0o664",
+    ""
+   ],
+   "project/literature/priorwork/odd.json": [
+    "0o664",
+    "{\"format\": \"priorwork-handoff\", \"version\": \"x\", \"survey\": \"odd\", \"topic\": [\"a\", 1, null], \"lang\": \"en\", \"kind\": \"draft\", \"text\": \"20261028_mw.md\", \"cards\": \"20261028_mw.cards.json\", \"sha256\": \"5f3c0d6c1e1a4b2f0e6b8c1d2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d\", \"written_at\": \"<time>\", \"priorwork\": \"0.1.9\", \"report\": \"/home/user/priorwork/reports/20261028_mw.md\", \"zotero_collection\": \"Not an object\", \"citations\": [{\"key\": \"card1994\", \"in_bib\": true, \"doi\": \"10.1/card\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Card\", \"Alan B. Krueger\"], \"year\": 1994}, {\"key\": \"PRIORWORK:10.1/neum\", \"in_bib\": false, \"doi\": \"10.1/neum\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Neumark\", \"William Wascher\"], \"year\": 2007}]}"
+   ],
+   "project/literature/priorwork/other.json": [
+    "0o664",
+    "{\"format\": \"something else\"}"
+   ],
+   "project/literature/priorwork/z.cards.json": [
+    "0o664",
+    "{\"format\": \"priorwork-cards\", \"papers\": [{\"key\": \"card1994\"}]}"
+   ],
+   "project/literature/priorwork/調査.json": [
+    "0o664",
+    "{\"format\": \"priorwork-handoff\", \"version\": 1, \"survey\": \"調査\", \"topic\": \"最低賃金\", \"lang\": \"en\", \"kind\": \"draft\", \"text\": \"調査.md\", \"cards\": \"20261028_mw.cards.json\", \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"written_at\": \"<time>\", \"priorwork\": \"0.1.9\", \"report\": \"/home/user/priorwork/reports/20261028_mw.md\", \"zotero_collection\": {\"key\": \"ABCD1234\", \"name\": \" main \"}, \"citations\": [{\"key\": \"card1994\", \"in_bib\": true, \"doi\": \"10.1/card\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Card\", \"Alan B. Krueger\"], \"year\": 1994}, {\"key\": \"PRIORWORK:10.1/neum\", \"in_bib\": false, \"doi\": \"10.1/neum\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Neumark\", \"William Wascher\"], \"year\": 2007}]}"
+   ],
+   "project/literature/priorwork/調査.md": [
+    "0o664",
+    "手で直した @PRIORWORK:10.9/x\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\nzotero_collection = \"Main\"\nzotero_linked = [\"linked\", \"Other\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "priorwork"
+    ],
+    0,
+    {
+     "long": "48d5dc9e9175553687c1.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "list",
+     "--json"
+    ],
+    0,
+    {
+     "long": "300165f95dcfbbfd0087.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "--json",
+     "-c",
+     "octavo.toml",
+     "list"
+    ],
+    0,
+    {
+     "long": "300165f95dcfbbfd0087.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "--json"
+    ],
+    0,
+    {
+     "long": "234ec77795dec2af4a69.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "cards"
+    ],
+    0,
+    "{\"cards\": {\"neumark2007\": [{\"survey\": \"20261028_mw\", \"label\": \"調査\", \"title\": \"\", \"year\": null, \"evidence\": \"unchecked\", \"fields\": {}, \"doi\": \"\"}, {\"survey\": \"20261028_mw\", \"label\": \"Neumark & Wascher (2007)\", \"title\": \"Minimum Wages and Employment\", \"year\": 2007, \"evidence\": \"abstract\", \"fields\": {}, \"doi\": \"10.1/neum\"}], \"card1994\": [{\"survey\": \"20261028_mw\", \"label\": \"Card & Krueger (1994)\", \"title\": \"Minimum Wages and Employment\", \"year\": 1994, \"evidence\": \"fulltext\", \"fields\": {\"rq\": \"Does a minimum wage rise cut jobs in fast food?\", \"findings\": \"No fall in employment (p. 792)\"}, \"doi\": \"10.1/card\"}, {\"survey\": \"z\", \"label\": \"\", \"title\": \"\", \"year\": null, \"evidence\": \"unchecked\", \"fields\": {}, \"doi\": \"\"}], \"PRIORWORK:10.1/neum\": [{\"survey\": \"20261028_mw\", \"label\": \"Neumark & Wascher (2007)\", \"title\": \"Minimum Wages and Employment\", \"year\": 2007, \"evidence\": \"abstract\", \"fields\": {}, \"doi\": \"10.1/neum\"}]}}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "resolve",
+     "--dry-run"
+    ],
+    0,
+    "  docs/paper/paper.md: 1 件\n  docs/paper/appendix.md: 2 件\n  literature/priorwork/20261028_mw.md: 2 件\n（試しただけで、何も変えていない） Priorwork の印 5 件を .bib のキーに置き換えた\n.bib にまだ無いもの（3 件）: Zotero に入れて octavo bib pull する: 10.1002/(sici)1099, 10.9/x, roe1999\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "resolve",
+     "--dry-run",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"replaced\": 5, \"dry_run\": true, \"files\": [{\"path\": \"<top>/project/docs/paper/paper.md\", \"replaced\": 1}, {\"path\": \"<top>/project/docs/paper/appendix.md\", \"replaced\": 2}, {\"path\": \"<top>/project/literature/priorwork/20261028_mw.md\", \"replaced\": 2}], \"left\": [\"10.1002/(sici)1099\", \"10.9/x\", \"roe1999\"]}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "resolve"
+    ],
+    0,
+    "  docs/paper/paper.md: 1 件\n  docs/paper/appendix.md: 2 件\n  literature/priorwork/20261028_mw.md: 2 件\nPriorwork の印 5 件を .bib のキーに置き換えた\n.bib にまだ無いもの（3 件）: Zotero に入れて octavo bib pull する: 10.1002/(sici)1099, 10.9/x, roe1999\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "resolve",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"replaced\": 0, \"dry_run\": false, \"files\": [], \"left\": [\"10.1002/(sici)1099\", \"10.9/x\", \"roe1999\"]}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "resolve"
+    ],
+    0,
+    "Priorwork の印 0 件を .bib のキーに置き換えた\n.bib にまだ無いもの（3 件）: Zotero に入れて octavo bib pull する: 10.1002/(sici)1099, 10.9/x, roe1999\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "--config=."
+    ],
+    0,
+    {
+     "long": "a9d5f5b30963606b185d.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "list",
+     "--json"
+    ],
+    0,
+    {
+     "long": "31539a8f4194e680d6f0.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "checkbib"
+    ],
+    1,
+    "literature.bib: 2 件\n  docs/paper/paper.md: 引用 2 件\n  docs/paper/appendix.md: 引用 2 件\n合計（重複を除く）: 3 件\n\n[注意] 引いている論文のうち 2 件は、Priorwork が要旨でしか（または、まったく）確かめていない — 強く頼る前に読む:\n   PRIORWORK:10.1/neum          abstract  (20261028_mw)\n   neumark2007                  abstract  (20261028_mw)\n\n[Priorwork] .bib にまだ無い論文が 2 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/neum\n   roe1999\n\n[書誌の不備] 2 件 — Zotero 側で直してエクスポートし直す\n   neumark2007                  著者がない  \n   neumark2007                  掲載誌名がない  \n\n要対応 4 件\n",
+    ""
+   ],
+   [
+    [
+     "checkbib",
+     "--list",
+     "--unused"
+    ],
+    1,
+    "literature.bib: 2 件\n  docs/paper/paper.md: 引用 2 件\n  docs/paper/appendix.md: 引用 2 件\n合計（重複を除く）: 3 件\n\n[注意] 引いている論文のうち 2 件は、Priorwork が要旨でしか（または、まったく）確かめていない — 強く頼る前に読む:\n   PRIORWORK:10.1/neum          abstract  (20261028_mw)\n   neumark2007                  abstract  (20261028_mw)\n\n[Priorwork] .bib にまだ無い論文が 2 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/neum\n   roe1999\n\n[書誌の不備] 2 件 — Zotero 側で直してエクスポートし直す\n   neumark2007                  著者がない  \n   neumark2007                  掲載誌名がない  \n\n[未使用] .bib にあって引いていないもの 1 件（残っていても組版には出ない）\n   card1994                     ? 1994\n\n引用している文献:\n   PRIORWORK:10.1/neum          ?\n   PRIORWORK:roe1999            ?\n   neumark2007                  ?                          2007  MW\n\n要対応 4 件\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "cites",
+     "-c",
+     "."
+    ],
+    1,
+    "literature.bib: 2 件\n  docs/paper/paper.md: 引用 2 件\n  docs/paper/appendix.md: 引用 2 件\n合計（重複を除く）: 3 件\n\n[注意] 引いている論文のうち 2 件は、Priorwork が要旨でしか（または、まったく）確かめていない — 強く頼る前に読む:\n   PRIORWORK:10.1/neum          abstract  (20261028_mw)\n   neumark2007                  abstract  (20261028_mw)\n\n[Priorwork] .bib にまだ無い論文が 2 件: Zotero に入れ、octavo bib pull のあと octavo priorwork resolve\n   10.1/neum\n   roe1999\n\n[書誌の不備] 2 件 — Zotero 側で直してエクスポートし直す\n   neumark2007                  著者がない  \n   neumark2007                  掲載誌名がない  \n\n要対応 4 件\n",
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/appendix.md": [
+    "0o664",
+    "# Extra\n\nNot x@PRIORWORK:10.1/neum, but -@PRIORWORK:10.1/neum, @neumark2007. `@neumark2007`\n"
+   ],
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nAs [@neumark2007; @PRIORWORK:roe1999] shows.\n"
+   ],
+   "project/literature/literature.bib": [
+    "0o664",
+    "@article{card1994,\n title={Minimum Wages}, doi={10.1/card}, year={1994}}\n@article{neumark2007,\n title={MW}, doi={https://doi.org/10.1/NEUM}, year={2007}}\n"
+   ],
+   "project/literature/priorwork/20261028_mw.cards.json": [
+    "0o664",
+    "{\"format\": \"priorwork-cards\", \"version\": 1, \"survey\": \"20261028_mw\", \"lang\": \"en\", \"papers\": [{\"key\": \"neumark2007\", \"label\": \"\\u8abf\\u67fb\"}, {\"key\": \"card1994\", \"in_bib\": true, \"doi\": \"10.1/card\", \"label\": \"Card & Krueger (1994)\", \"title\": \"Minimum Wages and Employment\", \"year\": 1994, \"evidence\": \"fulltext\", \"fields\": {\"rq\": \"Does a minimum wage rise cut jobs in fast food?\", \"findings\": \"No fall in employment (p. 792)\"}}, {\"key\": \"PRIORWORK:10.1/neum\", \"in_bib\": false, \"doi\": \"10.1/neum\", \"label\": \"Neumark & Wascher (2007)\", \"title\": \"Minimum Wages and Employment\", \"year\": 2007, \"evidence\": \"abstract\", \"fields\": {}}, \"x\", {\"label\": \"no key\"}]}"
+   ],
+   "project/literature/priorwork/20261028_mw.json": [
+    "0o664",
+    "{\"format\": \"priorwork-handoff\", \"version\": 1, \"survey\": \"20261028_mw\", \"topic\": \"Minimum wages and employment\", \"lang\": \"en\", \"kind\": \"draft\", \"text\": \"20261028_mw.md\", \"cards\": \"20261028_mw.cards.json\", \"sha256\": \"fab79f1a3307e029d79eae91cdb55301331ac4dd0fe7c7409f620b9822e55741\", \"written_at\": \"<time>\", \"priorwork\": \"0.1.9\", \"report\": \"/home/user/priorwork/reports/20261028_mw.md\", \"zotero_collection\": {\"key\": \"ABCD1234\", \"name\": \"Minimum wages / Survey\"}, \"citations\": [{\"key\": \"card1994\", \"in_bib\": true, \"doi\": \"10.1/card\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Card\", \"Alan B. Krueger\"], \"year\": 1994}, {\"key\": \"PRIORWORK:10.1/neum\", \"in_bib\": false, \"doi\": \"10.1/neum\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Neumark\", \"William Wascher\"], \"year\": 2007}]}"
+   ],
+   "project/literature/priorwork/20261028_mw.md": [
+    "0o664",
+    "# Previous research\n\n@card1994 found no fall, unlike @neumark2007 [p. 5] and [@{PRIORWORK:10.1002/(sici)1099}].\nAgain @neumark2007.\n\n```\n@PRIORWORK:10.1/neum\n```\n"
+   ],
+   "project/literature/priorwork/b.json": [
+    "0o664",
+    "{\"format\": \"priorwork-handoff\", \"version\": 1, \"survey\": \"b\", \"topic\": \"Minimum wages and employment\", \"lang\": \"en\", \"kind\": \"draft\", \"text\": \"b.md\", \"cards\": null, \"sha256\": \"5f3c0d6c1e1a4b2f0e6b8c1d2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d\", \"written_at\": \"<time>\", \"priorwork\": \"0.1.9\", \"report\": \"/home/user/priorwork/reports/20261028_mw.md\", \"zotero_collection\": {\"key\": \"ABCD1234\", \"name\": \"Linked\"}, \"citations\": [{\"key\": \"card1994\", \"in_bib\": true, \"doi\": \"10.1/card\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Card\", \"Alan B. Krueger\"], \"year\": 1994}, {\"key\": \"PRIORWORK:10.1/neum\", \"in_bib\": false, \"doi\": \"10.1/neum\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Neumark\", \"William Wascher\"], \"year\": 2007}]}"
+   ],
+   "project/literature/priorwork/bad1.json": [
+    "0o664",
+    "{\"a\": 1,\r\n \"b\" 2}"
+   ],
+   "project/literature/priorwork/bad10.json": [
+    "0o664",
+    "{} x"
+   ],
+   "project/literature/priorwork/bad11.json": [
+    "0o664",
+    "{\"a\": 01}"
+   ],
+   "project/literature/priorwork/bad12.json": [
+    "0o664",
+    "{1: 2}"
+   ],
+   "project/literature/priorwork/bad13.json": [
+    "0o664",
+    "\"\\u12\""
+   ],
+   "project/literature/priorwork/bad14.json": [
+    "0o664",
+    "{\"a\": tru}"
+   ],
+   "project/literature/priorwork/bad2.json": [
+    "0o664",
+    ""
+   ],
+   "project/literature/priorwork/bad3.json": [
+    "0o664",
+    "{\"a\": \"x\ny\"}"
+   ],
+   "project/literature/priorwork/bad4.json": [
+    "0o664",
+    "[1 2]"
+   ],
+   "project/literature/priorwork/bad5.json": [
+    "0o664",
+    "{\"a\": \"\\q\"}"
+   ],
+   "project/literature/priorwork/bad6.json": [
+    "0o664",
+    "{\"日本\": \"x"
+   ],
+   "project/literature/priorwork/bad7.json": [
+    "0o664",
+    "sha256 f679a488709a29dd5e78a99030373c29aab51661ce2efacf6f42ee2d7e974cd0"
+   ],
+   "project/literature/priorwork/bad8.json": [
+    "0o664",
+    "sha256 2d608583e626d0dbd75e2c3613f0bdb4e42325a55d3dbbae8ded88618192da23"
+   ],
+   "project/literature/priorwork/bad9.json": [
+    "0o664",
+    "﻿{}"
+   ],
+   "project/literature/priorwork/folder.json/x": [
+    "0o664",
+    ""
+   ],
+   "project/literature/priorwork/list.json": [
+    "0o664",
+    "[1, 2]"
+   ],
+   "project/literature/priorwork/newer.json": [
+    "0o664",
+    "{\"format\": \"priorwork-handoff\", \"version\": 2, \"survey\": null, \"topic\": \"Minimum wages and employment\", \"lang\": \"en\", \"kind\": \"draft\", \"text\": \"\", \"cards\": \"20261028_mw.cards.json\", \"sha256\": \"5f3c0d6c1e1a4b2f0e6b8c1d2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d\", \"written_at\": \"<time>\", \"priorwork\": \"0.1.9\", \"report\": \"/home/user/priorwork/reports/20261028_mw.md\", \"zotero_collection\": {\"key\": \"ABCD1234\", \"name\": \"\\\"Q\\\" \\\\ 調査 # x\"}, \"citations\": [{\"key\": \"card1994\", \"in_bib\": true, \"doi\": \"10.1/card\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Card\", \"Alan B. Krueger\"], \"year\": 1994}, {\"key\": \"PRIORWORK:10.1/neum\", \"in_bib\": false, \"doi\": \"10.1/neum\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Neumark\", \"William Wascher\"], \"year\": 2007}]}"
+   ],
+   "project/literature/priorwork/newer.md": [
+    "0o664",
+    ""
+   ],
+   "project/literature/priorwork/odd.json": [
+    "0o664",
+    "{\"format\": \"priorwork-handoff\", \"version\": \"x\", \"survey\": \"odd\", \"topic\": [\"a\", 1, null], \"lang\": \"en\", \"kind\": \"draft\", \"text\": \"20261028_mw.md\", \"cards\": \"20261028_mw.cards.json\", \"sha256\": \"5f3c0d6c1e1a4b2f0e6b8c1d2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d\", \"written_at\": \"<time>\", \"priorwork\": \"0.1.9\", \"report\": \"/home/user/priorwork/reports/20261028_mw.md\", \"zotero_collection\": \"Not an object\", \"citations\": [{\"key\": \"card1994\", \"in_bib\": true, \"doi\": \"10.1/card\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Card\", \"Alan B. Krueger\"], \"year\": 1994}, {\"key\": \"PRIORWORK:10.1/neum\", \"in_bib\": false, \"doi\": \"10.1/neum\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Neumark\", \"William Wascher\"], \"year\": 2007}]}"
+   ],
+   "project/literature/priorwork/other.json": [
+    "0o664",
+    "{\"format\": \"something else\"}"
+   ],
+   "project/literature/priorwork/z.cards.json": [
+    "0o664",
+    "{\"format\": \"priorwork-cards\", \"papers\": [{\"key\": \"card1994\"}]}"
+   ],
+   "project/literature/priorwork/調査.json": [
+    "0o664",
+    "{\"format\": \"priorwork-handoff\", \"version\": 1, \"survey\": \"調査\", \"topic\": \"最低賃金\", \"lang\": \"en\", \"kind\": \"draft\", \"text\": \"調査.md\", \"cards\": \"20261028_mw.cards.json\", \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"written_at\": \"<time>\", \"priorwork\": \"0.1.9\", \"report\": \"/home/user/priorwork/reports/20261028_mw.md\", \"zotero_collection\": {\"key\": \"ABCD1234\", \"name\": \" main \"}, \"citations\": [{\"key\": \"card1994\", \"in_bib\": true, \"doi\": \"10.1/card\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Card\", \"Alan B. Krueger\"], \"year\": 1994}, {\"key\": \"PRIORWORK:10.1/neum\", \"in_bib\": false, \"doi\": \"10.1/neum\", \"title\": \"Minimum Wages and Employment\", \"authors\": [\"David Neumark\", \"William Wascher\"], \"year\": 2007}]}"
+   ],
+   "project/literature/priorwork/調査.md": [
+    "0o664",
+    "手で直した @PRIORWORK:10.9/x\r\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\nzotero_collection = \"Main\"\nzotero_linked = [\"linked\", \"Other\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

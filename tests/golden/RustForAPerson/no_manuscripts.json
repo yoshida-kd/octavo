@@ -1,0 +1,116 @@
+[
+ [
+  [
+   [
+    [
+     "build",
+     "--offline"
+    ],
+    0,
+    "== Analysis ==================================================\n  [analysis] ran analysis/a.qmd (T s)\nno manuscripts to typeset — each .qmd's output is beside it\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline"
+    ],
+    0,
+    "{\"ok\": true, \"results\": []}\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"28b5e5d276c4e4103f29f756f53206dd663dd3ab123754f13a3e485614e905d1\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--offline"
+    ],
+    1,
+    "documents [] / bib literature.bib / CSL chicago-author-date / lang en\n",
+    "no documents to build. Add a manuscript with octavo new paper|slides|lecture <name>, or write it into documents in octavo.toml\n"
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline"
+    ],
+    1,
+    "",
+    "no documents to build. Add a manuscript with octavo new paper|slides|lecture <name>, or write it into documents in octavo.toml\n"
+   ]
+  ],
+  "",
+  {
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--offline"
+    ],
+    0,
+    "== 分析 ========================================================\n  [分析] 実行した: analysis/a.qmd(T s)\n組む原稿はない。.qmd の出力はそれぞれの隣にある\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline"
+    ],
+    0,
+    "{\"ok\": true, \"results\": []}\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # one\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"28b5e5d276c4e4103f29f756f53206dd663dd3ab123754f13a3e485614e905d1\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--offline"
+    ],
+    1,
+    "文書 [] / 書誌 literature.bib / CSL chicago-author-date / lang en\n",
+    "作る文書がない。octavo new paper|slides|lecture <名前> で原稿を足すか、octavo.toml の documents に書くこと\n"
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline"
+    ],
+    1,
+    "",
+    "作る文書がない。octavo new paper|slides|lecture <名前> で原稿を足すか、octavo.toml の documents に書くこと\n"
+   ]
+  ],
+  "",
+  {
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

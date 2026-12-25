@@ -1,0 +1,224 @@
+[
+ [
+  [
+   [
+    [
+     "config",
+     "set"
+    ],
+    2,
+    "",
+    "usage: octavo config set KEY VALUE / octavo config unset KEY\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl"
+    ],
+    2,
+    "",
+    "usage: octavo config set KEY VALUE / octavo config unset KEY\n"
+   ],
+   [
+    [
+     "config",
+     "unset"
+    ],
+    2,
+    "",
+    "usage: octavo config set KEY VALUE / octavo config unset KEY\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "",
+     "x"
+    ],
+    2,
+    "",
+    "usage: octavo config set KEY VALUE / octavo config unset KEY\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl",
+     "ignored"
+    ],
+    0,
+    "csl = 'chicago-author-date'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--json",
+     "set",
+     "csl"
+    ],
+    2,
+    "",
+    "usage: octavo config set KEY VALUE / octavo config unset KEY\n"
+   ],
+   [
+    [
+     "config",
+     "--json",
+     "--doc",
+     "paper",
+     "set",
+     "csl",
+     "apa"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"csl\", \"value\": \"apa\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "--json",
+     "csl",
+     "--doc",
+     "paper",
+     "ieee"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"csl\", \"value\": \"ieee\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "apa",
+     "--doc",
+     "none"
+    ],
+    1,
+    "",
+    "no document called none\n  documents: paper\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\ncsl: ieee\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "set"
+    ],
+    2,
+    "",
+    "使い方: octavo config set キー 値 / octavo config unset キー\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl"
+    ],
+    2,
+    "",
+    "使い方: octavo config set キー 値 / octavo config unset キー\n"
+   ],
+   [
+    [
+     "config",
+     "unset"
+    ],
+    2,
+    "",
+    "使い方: octavo config set キー 値 / octavo config unset キー\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "",
+     "x"
+    ],
+    2,
+    "",
+    "使い方: octavo config set キー 値 / octavo config unset キー\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl",
+     "ignored"
+    ],
+    0,
+    "csl = 'chicago-author-date'  （octavo.toml）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--json",
+     "set",
+     "csl"
+    ],
+    2,
+    "",
+    "使い方: octavo config set キー 値 / octavo config unset キー\n"
+   ],
+   [
+    [
+     "config",
+     "--json",
+     "--doc",
+     "paper",
+     "set",
+     "csl",
+     "apa"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"csl\", \"value\": \"apa\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "--json",
+     "csl",
+     "--doc",
+     "paper",
+     "ieee"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"csl\", \"value\": \"ieee\"}\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "apa",
+     "--doc",
+     "none"
+    ],
+    1,
+    "",
+    "none という文書はない\n  ある文書: paper\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\ncsl: ieee\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

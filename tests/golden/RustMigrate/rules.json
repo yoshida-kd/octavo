@@ -1,0 +1,849 @@
+[
+ [
+  [
+   [
+    [
+     "migrate",
+     "--rules",
+     "--dry-run"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules",
+     "--allow-dirty"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "AGENTS.md": {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "6229f94d5809336a568d.txt"
+   },
+   null
+  ],
+  [
+   {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   }
+  ],
+  " M AGENTS.md\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--rules",
+     "--dry-run"
+    ],
+    0,
+    "CLAUDE.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "CLAUDE.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "CLAUDE.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "CLAUDE.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "CLAUDE.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules",
+     "--allow-dirty"
+    ],
+    0,
+    "CLAUDE.md: every Octavo section is already current\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "CLAUDE.md": {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   },
+   null
+  ],
+  [
+   {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   }
+  ],
+  ""
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--rules",
+     "--dry-run"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules",
+     "--allow-dirty"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "AGENTS.md": {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "ee1ec2c9c875ab8a8ae0.txt"
+   },
+   null
+  ],
+  [
+   {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   }
+  ],
+  " M AGENTS.md\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--rules",
+     "--dry-run"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules",
+     "--allow-dirty"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "AGENTS.md": {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "No sections.\n",
+   null
+  ],
+  [
+   {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   }
+  ],
+  " M AGENTS.md\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--rules",
+     "--dry-run"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules",
+     "--allow-dirty"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "AGENTS.md": {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "",
+   null
+  ],
+  [
+   {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   }
+  ],
+  " M AGENTS.md\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--rules",
+     "--dry-run"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules",
+     "--allow-dirty"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "AGENTS.md": {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "6229f94d5809336a568d.txt"
+   },
+   null
+  ],
+  [
+   {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   }
+  ],
+  " M AGENTS.md\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--rules",
+     "--dry-run"
+    ],
+    0,
+    "CLAUDE.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "CLAUDE.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "CLAUDE.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "CLAUDE.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "CLAUDE.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules",
+     "--allow-dirty"
+    ],
+    0,
+    "CLAUDE.md: Octavo の節はどれも今の版\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "CLAUDE.md": {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   },
+   null
+  ],
+  [
+   {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   }
+  ],
+  ""
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--rules",
+     "--dry-run"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules",
+     "--allow-dirty"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "AGENTS.md": {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   {
+    "long": "ee1ec2c9c875ab8a8ae0.txt"
+   },
+   null
+  ],
+  [
+   {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   }
+  ],
+  " M AGENTS.md\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--rules",
+     "--dry-run"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules",
+     "--allow-dirty"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "AGENTS.md": {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "No sections.\n",
+   null
+  ],
+  [
+   {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   }
+  ],
+  " M AGENTS.md\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--rules",
+     "--dry-run"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules",
+     "--allow-dirty"
+    ],
+    0,
+    "AGENTS.md: Octavo の節はどれも今の版\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "AGENTS.md": {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "",
+   null
+  ],
+  [
+   {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   }
+  ],
+  " M AGENTS.md\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "There is no AGENTS.md (or CLAUDE.md with rules), so there is nothing to update.\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--rules"
+    ],
+    0,
+    "AGENTS.md: every Octavo section is already current\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "AGENTS.md": {
+    "long": "165e24517bfe5ab5fd9c.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   null
+  ]
+ ]
+]

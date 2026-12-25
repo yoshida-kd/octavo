@@ -28,5 +28,6 @@
 "`octavo {command}` could not be done: {why}": "`octavo {command}` はできませんでした: {why}",
 "Octavo does not read it: {why}": "Octavo では読めません: {why}",
 "{path} is the old settings file, and it computes its values (or imports them), which this octavo does not do: write the values out, then octavo migrate --toml turns it into octavo.toml": "{path} は前の形の設定ファイルで、値を計算（または import）しています。この octavo はそれを実行しません。値をそのまま書いてから octavo migrate --toml を実行すると、octavo.toml に書き換えられます",
-"{path} is the old settings file, which this octavo reads but does not change: octavo migrate --toml turns it into octavo.toml; then try again": "{path} は前の形の設定ファイルで、この octavo は読めますが書き換えられません。octavo migrate --toml で octavo.toml にしてから、もう一度実行してください"
+"{path} is the old settings file, which this octavo reads but does not change: octavo migrate --toml turns it into octavo.toml; then try again": "{path} は前の形の設定ファイルで、この octavo は読めますが書き換えられません。octavo migrate --toml で octavo.toml にしてから、もう一度実行してください",
+"the proxy in {name} is not one Octavo can go through (http://host:port); no_proxy leaves an address out": "{name} のプロキシは、Octavo では通れない形です（http://ホスト:ポート）。no_proxy に書いたアドレスへは直接つなぎます"
 }

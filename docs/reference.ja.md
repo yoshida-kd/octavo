@@ -410,7 +410,7 @@ octavo targets                        # the output names
 - `outputs:` がなければ `pdf`。前の名前（`typst`、`typst-slides`、`typst-notes`、`docx`、`latex`）と `targets:` も同じように読む。
 - `--no-analysis` は分析を実行せずに組む。`--json` は出力の場所（`compiled`）を返す。
 - `octavo watch` は保存のたびに組み直す。
-- `octavo preview-server` は VS Code のプレビューが動かすもの。動き続け、頼まれたら組み（標準入出力に1行1つの JSON）、Typst を動かしたままにするので、保存してから1秒ほどで映る。Rust 版の `octavo` があればその中で Typst を動かし（拡張と `octavo-kit` の wheel に入っている。Linux x64 / arm64、macOS arm64 / x64、Windows x64。ほかは開発用の clone の中、`PATH`、または `OCTAVO_RUST` に書いたもの。`OCTAVO_RUST=off` で使わない）、なければ `typst watch`。Rust 版の `octavo` は Typst で組むビルドの文字の処理も受け持つ（`octavo build` でも。結果は同じ）。`build/` にできるものは `octavo build` と同じ。付録を別の PDF にするプリントは、付録までの1冊（`<名前>.preview.pdf`）を映す。
+- `octavo preview-server` は VS Code のプレビューが動かすもの。動き続け、頼まれたら組み（標準入出力に1行1つの JSON）、Typst を動かしたままにするので、保存してから1秒ほどで映る。Rust 版の `octavo` があればその中で Typst を動かし（拡張と `octavo-kit` の wheel に入っている。Linux x64 / arm64、macOS arm64 / x64、Windows x64 / arm64。ほかは開発用の clone の中、`PATH`、または `OCTAVO_RUST` に書いたもの。`OCTAVO_RUST=off` で使わない）、なければ `typst watch`。Rust 版の `octavo` は Typst で組むビルドの文字の処理も受け持つ（`octavo build` でも。結果は同じ）。`build/` にできるものは `octavo build` と同じ。付録を別の PDF にするプリントは、付録までの1冊（`<名前>.preview.pdf`）を映す。
 - 引用は、変わったときだけ組み直す。結果を出力の隣（`.<名前>.octavo-cites.json`）に置き、引用・`.bib`・CSL・メタデータが同じあいだは使い回す。スライドを「（続き）」に分けた場所も同じように覚えておく（`<デッキ>.octavo-cuts.json`）。
 
 ### 4.2 論文
@@ -993,7 +993,7 @@ octavo ai run proofread notes/draft.md --lines 10-40 --out notes/ai/check.md
   - `ai_private`（既定 `['refs/private/']`）
 
   `OCTAVO_AI_URL` と `OCTAVO_AI_MODEL` を設定すると、その機械では最初の2つより優先される。どちらにも無ければ、Priorwork・Refolio と共通の設定ファイルの `AI_URL`・`AI_MODEL`・`AI_TIMEOUT`・`AI_ALLOW` を使う（[9.9](#99-priorworkrefolio-と共通の設定ファイル)）。この機械と見なすアドレスは1か所から取り、足し合わせない。サーバーが鍵を求める場合、鍵は `OCTAVO_AI_KEY` からだけ読み、どのファイルからも読まない。それぞれの設定がどこから来たかは `octavo ai check` が示す。
-- **`ai_private` にあるものは、この機械（`localhost`、ループバックのアドレス、`ai_allow`）にしか送らない。** ほかへ送ろうとすると、`octavo ai run` は断る。
+- **`ai_private` にあるものは、この機械（`localhost`、ループバックのアドレス、`ai_allow`）にしか送らない。** ほかへ送ろうとすると、`octavo ai run` は断る。ここへは直接つなぎ、ほかのアドレスへは `https_proxy` / `http_proxy` のプロキシがあればそれを通る（`no_proxy` に書いたものは除く）。
 - 仕事はファイル `templates/ai/<名前>.md` で、ほかのひな型と同じに上書きも追加もできる（`octavo template copy ai/proofread.md` で写して名前を変える）。冒頭に書くものは次のとおり。
   - `title`
   - `input`: `text`、`pdf`（`pdftotext` で取り出した文字）、`image`、`pdf-pages`（`pdftoppm` でページごとに画像にして送り、`=== page N ===` でつなぐ）
@@ -1034,6 +1034,8 @@ octavo revise my-paper --json
   - 言語違いの版なら、主の原稿より遅れている節
 - `--section S`、`--lines A-B`、`--file F` は一覧を絞る（記録を欠かさないよう、読むのは原稿全体）。`--all` は「これでよい」とした指摘も出す。
 - **回を記録する。** 記録は `docs/<名前>/revise.json` に、段落の指紋と指摘を残す（`--json` なしの実行と `--print` のたび。`--no-record` なら残さない）。
+- `--print` の各回の頭には、原稿の冒頭に書いた題と要旨が付く（`--section` で序論・要旨のほかの節を選んだときは付かない）。
+- `octavo check` は、ルールとまだ一度も照らしていない原稿と、最後に記録した回のあとに変えた原稿を1行で知らせる（注意の数に入れず、`--strict` でも止めない）。
   - 記録した最後の回に無かった指摘は新しい（`*`）。
   - 段落を直して消えた指摘は「直した」と数える。
   - `--fine キー`（頭だけでよい）は、その文が変わるまで指摘を出さない。

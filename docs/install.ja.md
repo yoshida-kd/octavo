@@ -3,7 +3,7 @@
 > これはインストールの手引きの原稿。読むなら **<https://yoshida-kd.github.io/octavo/ja/install/>** で。 <!-- pages:skip -->
 
 Octavo 本体のほかに、いくつかのツールを使う: **Typst**（PDF に組む。
-Linux x64 / arm64・macOS・Windows x64 では `octavo` に組み込まれているので、セットアップは Typst のコマンドを入れない）、
+Linux x64 / arm64・macOS・Windows では `octavo` に組み込まれているので、セットアップは Typst のコマンドを入れない）、
 **Quarto**・**R**・**Python**（分析）、**書体**、**uv**（`octavo` コマンドを入れる）。
 **pandoc** は Word と LaTeX にだけ要る。`octavo` が PDF を自分で組める環境では、セットアップは入れない（`octavo setup --with-pandoc` で入る。VS Code の拡張機能は、ビルドに要るときに取ってくる）。
 **VS Code の拡張機能が、ボタン1つでこれを全部入れる。**使っている環境を選ぶ:

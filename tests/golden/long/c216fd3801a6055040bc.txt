@@ -1,0 +1,36 @@
+## 1. What to keep to
+
+### 1.1 The rules
+
+- **Never type a result into a manuscript.** Numbers come from the analysis as `{{name}}`,
+  figures and tables as files in `assets/`. A number in the prose that is a result is a bug
+  (`octavo check lint` finds them).
+- **Never type a number for a figure, table, equation, section or block.** Label it
+  (`{#fig-trend}`) and refer to it (`@fig-trend`).
+- **Never edit what is generated**: `build/` and `assets/` (values, figures, tables). Change the
+  `.qmd`, the `figures/*.typ`, the `tables/*.csv` or the manuscript instead.
+- **Never write to `data/raw/`**; the analysis writes `data/derived/`.
+- **Never edit the `.bib`** (`bib_file`, usually `literature/literature.bib`): it is exported
+  from the user's reference manager. Never edit `literature/priorwork/`: it is Priorwork's inbox.
+- Write a manuscript **one sentence to a line** (`octavo fmt` shows where it is not).
+- Ask before running anything slow or outward-facing: `octavo analysis run` on a `manual`
+  analysis, `octavo release`, `octavo bib tidy --apply`.
+- After a change, run `octavo check` (the exit code is non-zero on a fatal problem).
+
+### 1.2 Finding out about a project
+
+Prefer these to reading the files by hand; each has `--json`.
+
+```bash
+octavo documents --json       # every document: its file, outputs, sessions and their lines
+octavo config --json          # the settings that can be changed, their values and choices
+octavo config --doc my-paper --json   # the same for one document (front matter over project)
+octavo analysis --json        # each .qmd: up to date, out of date, manual
+octavo check values --json    # {{…}} in the text against the values the analysis wrote
+octavo check cites --json     # citation keys against the .bib
+octavo check --json           # everything before submitting
+octavo doctor --json          # what is installed
+```
+
+---
+

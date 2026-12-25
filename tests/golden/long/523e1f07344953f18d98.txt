@@ -1,0 +1,69 @@
+---
+title: t
+---
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+k <- kable(d)
+ov_table(k, "t2")
+ov_figure(h(1), "hh")
+w <- ov_dir(kind)
+cat("a:", format(1), "\n")
+# first
+# the second
+cat("b:", format(g(format_p(2))), "\n")
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+```
+
+```{python}
+#| echo: false
+def draw():
+    plt.plot([1])
+setup_fonts()
+import matplotlib.pyplot as plt
+drawn = plt.figure(figsize=(6, 4))
+draw()
+drawn.savefig(Path("..") / "assets" / "figures" / "drawn.pdf", dpi=300, format="pdf")
+drawn.savefig(Path("..") / "assets" / "figures" / "drawn.png", dpi=300, format="png")
+plt.close(drawn)
+os.getcwd()
+from pathlib import Path
+(Path("..") / "assets" / "figures").mkdir(parents=True, exist_ok=True)
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+print("m:", 1)
+```
+
+Text.
+
+```{r}
+ov_value("z", 1, fmt = f)
+ov_figure(g(1), "gg")
+ov_values(1, b = 2)
+# octavo only
+```

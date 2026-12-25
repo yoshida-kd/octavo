@@ -1,0 +1,876 @@
+[
+ [
+  [
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "csl",
+     "apa"
+    ],
+    0,
+    "csl = 'apa'  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = None  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "reference_section_title",
+     "#1: \"文献\""
+    ],
+    0,
+    "reference_section_title = '#1: \"文献\"'  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "lang",
+     "ja"
+    ],
+    0,
+    "lang = 'ja'  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "word_limit",
+     "8,000"
+    ],
+    1,
+    "",
+    "word_limit cannot be set per document for this kind of manuscript\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "word_limit",
+     "none"
+    ],
+    1,
+    "",
+    "word_limit cannot be set per document for this kind of manuscript\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "zotero_write",
+     "true"
+    ],
+    1,
+    "",
+    "zotero_write cannot be set per document for this kind of manuscript\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "bad",
+     "1"
+    ],
+    1,
+    "",
+    "bad cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "slides_aspect",
+     "4-3"
+    ],
+    0,
+    "slides_aspect = '4-3'  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "targets",
+     "docx,typst,pdf"
+    ],
+    0,
+    "targets = ['word', 'pdf']  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "outputs",
+     "web"
+    ],
+    1,
+    "",
+    "outputs takes one or more of pdf / word / tex / slides / slides-handout / beamer / script / poster\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "unset",
+     "outputs"
+    ],
+    0,
+    "outputs = None  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "slide_level",
+     "9"
+    ],
+    1,
+    "",
+    "slide_level must be a whole number from 1 to 6, or \"none\" (got 9)\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "slide_level",
+     "3"
+    ],
+    0,
+    "slide_level = 3  (docs/講義/講義.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "typst_slides_accent",
+     "none"
+    ],
+    0,
+    "typst_slides_accent = None  (docs/講義/講義.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "sessions",
+     "no"
+    ],
+    0,
+    "sessions = False  (docs/講義/講義.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "toc",
+     "on"
+    ],
+    0,
+    "toc = True  (docs/講義/講義.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "writing",
+     "a;b"
+    ],
+    0,
+    "writing = ['a', 'b']  (docs/講義/講義.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "writing",
+     "none"
+    ],
+    0,
+    "writing = None  (docs/講義/講義.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義-w1",
+     "set",
+     "pagebreak",
+     "None"
+    ],
+    1,
+    "",
+    "no document called 講義-w1\n  documents: paper, plain, poster, 講義\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "title",
+     "x"
+    ],
+    1,
+    "",
+    "title cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "poster",
+     "set",
+     "poster_grid",
+     "2x2"
+    ],
+    1,
+    "",
+    "poster_rows must be one positive number per row of poster_grid, like [1, 2, 1] (got ['1', '2', '1'])\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "poster",
+     "set",
+     "poster_size",
+     "a3000"
+    ],
+    1,
+    "",
+    "poster_size must be 'a0'/'a1'/'a2'/'b0'/'b1' or a size like '1189x841mm' (got 'a3000')\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "plain",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = None  (docs/plain/plain.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "plain",
+     "set",
+     "csl",
+     "apa"
+    ],
+    0,
+    "csl = 'apa'  (docs/plain/plain.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義"
+    ],
+    0,
+    "Documents\n  lang                           'en'  (default)\n\nCitations\n  reference_section_title        'References'  (default)\n  csl                            'chicago-author-date'  (default)\n\nWriting\n  writing                        None\n  writing_off                    []  (default)\nDocuments\n  outputs                        ['pdf', 'slides']\n  sessions                       False\n\nSlides\n  slides_select                  'all'  (default)\nDocuments\n  appendix_separate              True  (default)\n  appendix_after_references      True  (default)\n  crossref_numbering             None  (default)\n\nSlides\n  slides_bibliography            None  (default)\n  slides_aspect                  '16-9'  (default)\n  slides_accent                  None\n  slides_running_header          True  (default)\n  slides_section_slides          False  (default)\n  slides_numbering               None  (default)\n  slide_level                    3\n  slide_deeper_headings          'subheading'  (default)\n\nCitations\n  citations_by_language          True  (default)\n  japanese_citation_form         'standard'  (default)\nDocuments\n  date_format                    None  (default)\n\nPDF (built-in layout)\n  first_section                  1  (default)\n  toc                            True\n  pagebreak                      'session'  (default)\n  font                           None  (default)\n  fontsize                       '11pt'  (default)\n\nPoster\n  poster_select                  'all'  (default)\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\nslides_aspect: 4-3\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "---\ncsl: apa\n---\n\n# No front matter\n\nText.\n",
+   "docs/poster/poster.md": "---\ntitle: P\noutputs: [poster]\nposter_rows: [1, 2, 1]\nposter_grid: 2x3\n---\n\n# A\n",
+   "docs/講義/講義.md": "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\ntoc: true\nwriting: none\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\ncsl: apa\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\ncsl: nature\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\nslides_aspect: 4-3\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [word, pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\nslides_aspect: 4-3\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [word, pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\nslides_aspect: 4-3\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\nslides_aspect: 4-3\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: true\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: true\nslide_level: 3\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: true\nslide_level: 3\nslides_accent: none\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\ntoc: true\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\ntoc: true\nwriting: [a, b]\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\ntoc: true\nwriting: none\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\ntoc: true\nwriting: none\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\ntoc: true\nwriting: none\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: P\noutputs: [poster]\nposter_rows: [1, 2, 1]\nposter_grid: 2x3\n---\n\n# A\n"
+  ],
+  [
+   "---\ntitle: P\noutputs: [poster]\nposter_rows: [1, 2, 1]\nposter_grid: 2x3\n---\n\n# A\n"
+  ],
+  [
+   "# No front matter\n\nText.\n"
+  ],
+  [
+   "---\ncsl: apa\n---\n\n# No front matter\n\nText.\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "csl",
+     "apa"
+    ],
+    0,
+    "csl = 'apa'  （docs/paper/paper.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  （docs/paper/paper.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = None  （docs/paper/paper.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "reference_section_title",
+     "#1: \"文献\""
+    ],
+    0,
+    "reference_section_title = '#1: \"文献\"'  （docs/paper/paper.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "lang",
+     "ja"
+    ],
+    0,
+    "lang = 'ja'  （docs/paper/paper.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "word_limit",
+     "8,000"
+    ],
+    1,
+    "",
+    "word_limit はこの種類の原稿では文書ごとに変えられない\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "word_limit",
+     "none"
+    ],
+    1,
+    "",
+    "word_limit はこの種類の原稿では文書ごとに変えられない\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "zotero_write",
+     "true"
+    ],
+    1,
+    "",
+    "zotero_write はこの種類の原稿では文書ごとに変えられない\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "bad",
+     "1"
+    ],
+    1,
+    "",
+    "bad はここからは変えられない。octavo.toml を直すこと\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "slides_aspect",
+     "4-3"
+    ],
+    0,
+    "slides_aspect = '4-3'  （docs/paper/paper.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "targets",
+     "docx,typst,pdf"
+    ],
+    0,
+    "targets = ['word', 'pdf']  （docs/paper/paper.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "outputs",
+     "web"
+    ],
+    1,
+    "",
+    "outputs には pdf / word / tex / slides / slides-handout / beamer / script / poster から1つ以上を書く\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "unset",
+     "outputs"
+    ],
+    0,
+    "outputs = None  （docs/paper/paper.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "slide_level",
+     "9"
+    ],
+    1,
+    "",
+    "slide_level は 1 から 6 の整数か \"none\"（いま 9）\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "slide_level",
+     "3"
+    ],
+    0,
+    "slide_level = 3  （docs/講義/講義.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "typst_slides_accent",
+     "none"
+    ],
+    0,
+    "typst_slides_accent = None  （docs/講義/講義.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "sessions",
+     "no"
+    ],
+    0,
+    "sessions = False  （docs/講義/講義.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "toc",
+     "on"
+    ],
+    0,
+    "toc = True  （docs/講義/講義.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "writing",
+     "a;b"
+    ],
+    0,
+    "writing = ['a', 'b']  （docs/講義/講義.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "writing",
+     "none"
+    ],
+    0,
+    "writing = None  （docs/講義/講義.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義-w1",
+     "set",
+     "pagebreak",
+     "None"
+    ],
+    1,
+    "",
+    "講義-w1 という文書はない\n  ある文書: paper, plain, poster, 講義\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義",
+     "set",
+     "title",
+     "x"
+    ],
+    1,
+    "",
+    "title はここからは変えられない。octavo.toml を直すこと\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "poster",
+     "set",
+     "poster_grid",
+     "2x2"
+    ],
+    1,
+    "",
+    "poster_rows は poster_grid の行の数だけの正の数（[1, 2, 1] のように）（いま ['1', '2', '1']）\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "poster",
+     "set",
+     "poster_size",
+     "a3000"
+    ],
+    1,
+    "",
+    "poster_size は 'a0'/'a1'/'a2'/'b0'/'b1' か、'1189x841mm' のような寸法（いま 'a3000'）\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "plain",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = None  （docs/plain/plain.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "plain",
+     "set",
+     "csl",
+     "apa"
+    ],
+    0,
+    "csl = 'apa'  （docs/plain/plain.md）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義"
+    ],
+    0,
+    "原稿全般\n  lang                           'en'  （既定）\n\n引用\n  reference_section_title        'References'  （既定）\n  csl                            'chicago-author-date'  （既定）\n\n書き方\n  writing                        None\n  writing_off                    []  （既定）\n原稿全般\n  outputs                        ['pdf', 'slides']\n  sessions                       False\n\nスライド\n  slides_select                  'all'  （既定）\n原稿全般\n  appendix_separate              True  （既定）\n  appendix_after_references      True  （既定）\n  crossref_numbering             None  （既定）\n\nスライド\n  slides_bibliography            None  （既定）\n  slides_aspect                  '16-9'  （既定）\n  slides_accent                  None\n  slides_running_header          True  （既定）\n  slides_section_slides          False  （既定）\n  slides_numbering               None  （既定）\n  slide_level                    3\n  slide_deeper_headings          'subheading'  （既定）\n\n引用\n  citations_by_language          True  （既定）\n  japanese_citation_form         'standard'  （既定）\n原稿全般\n  date_format                    None  （既定）\n\nPDF（組み込みの体裁）\n  first_section                  1  （既定）\n  toc                            True\n  pagebreak                      'session'  （既定）\n  font                           None  （既定）\n  fontsize                       '11pt'  （既定）\n\nポスター\n  poster_select                  'all'  （既定）\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\nslides_aspect: 4-3\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "---\ncsl: apa\n---\n\n# No front matter\n\nText.\n",
+   "docs/poster/poster.md": "---\ntitle: P\noutputs: [poster]\nposter_rows: [1, 2, 1]\nposter_grid: 2x3\n---\n\n# A\n",
+   "docs/講義/講義.md": "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\ntoc: true\nwriting: none\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\ncsl: apa\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\ncsl: nature\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\nslides_aspect: 4-3\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [word, pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\nslides_aspect: 4-3\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\noutputs: [word, pdf]\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\nslides_aspect: 4-3\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: Paper\nreference_section_title: \"#1: \\\"文献\\\"\"\nlang: ja\nslides_aspect: 4-3\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: true\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: true\nslide_level: 3\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: true\nslide_level: 3\nslides_accent: none\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\ntoc: true\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\ntoc: true\nwriting: [a, b]\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\ntoc: true\nwriting: none\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\ntoc: true\nwriting: none\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: false\nslide_level: 3\nslides_accent: none\ntoc: true\nwriting: none\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n"
+  ],
+  [
+   "---\ntitle: P\noutputs: [poster]\nposter_rows: [1, 2, 1]\nposter_grid: 2x3\n---\n\n# A\n"
+  ],
+  [
+   "---\ntitle: P\noutputs: [poster]\nposter_rows: [1, 2, 1]\nposter_grid: 2x3\n---\n\n# A\n"
+  ],
+  [
+   "# No front matter\n\nText.\n"
+  ],
+  [
+   "---\ncsl: apa\n---\n\n# No front matter\n\nText.\n"
+  ]
+ ]
+]

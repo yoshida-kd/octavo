@@ -1,0 +1,1115 @@
+[
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify"
+    ],
+    0,
+    {
+     "long": "9c6d850cbca32b0ada10.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--standalone",
+     "--verify",
+     "--dir"
+    ],
+    0,
+    {
+     "long": "0199770b35cf6a24c0fc.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "long": "3923634a9fc2bae5f2f7.txt"
+  },
+  {
+   ".Rprofile": "x",
+   "_quarto.yml": "project: {}\n",
+   "analysis/.hidden": "x",
+   "analysis/__pycache__/x.py": "x",
+   "analysis/a.html": "made",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\nov_value(\"n\", 1) # RECORDS\n```\n\n```\n",
+   "analysis/a_cache/x": "x",
+   "analysis/a_files/x.js": "x",
+   "analysis/m.qmd": "---\noctavo:\n  manual: true\n---\nDRAWS\n",
+   "analysis/n.qmd": "---\ntitle: \"n\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\n# NEEDS-RAW\n```\n\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "analysis/other.html": "kept",
+   "analysis/q.qmd": "---\ntitle: \"q\"\n---\n\nProse.\n\n```{r}\nx <- 1  # QUIET\n```\n",
+   "analysis/replication/package.en.json": "{\n \"prose\": {\n  \"論文の題\": \"\"\n },\n \"comments\": {},\n \"code\": {\n  \"title = \\\"論文の題\\\"\": \"\"\n }\n}\n",
+   "analysis/replication/sub/tools.R.en.json": "{\n \"prose\": {},\n \"comments\": {\n  \"# 準備\": \"\"\n },\n \"code\": {\n  \"x <- \\\"本\\\"\": \"\"\n }\n}\n",
+   "analysis/sub/.q/x": "x",
+   "analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "assets/figures/a.png": "png",
+   "assets/tables/hand.md": "<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n",
+   "assets/tables/old.typ": "// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n",
+   "assets/tables/t.md": "| 都道府県 |\n",
+   "assets/values/a.json": "{\"n\": 1, \"m\": 2}",
+   "assets/values/b.json": "{\"b\": 1}",
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/derived/big/e.csv": "e",
+   "data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "data/raw/r.csv": "raw",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "figures/f.typ": "= f\n",
+   "literature.bib": "@a{b}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nanalysis_to = \"html\"\nanalysis_args = [\"--quiet\"]\n# 日本語の説明\nslides_accent = \"#ffffff\"  # 色\nbib_file = \"literature.bib\"\n\n[meta]\ntitle = \"論文の題\"\n\n[inputs]\nprep = \"other\"  # 調査\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/analysis/m_files/x": "x",
+   "other/analysis/make.pdf": "PDF: b'made'",
+   "other/analysis/make.qmd": "x",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "2",
+   "other/data/HASHES.json": "{}\n",
+   "other/octavo.toml": "lang = \"en\"\n",
+   "renv.lock": "{}\n",
+   "renv/activate.R": "x",
+   "replication.zip.txt": {
+    "long": "ce44392fa7d64a390263.txt"
+   },
+   "replication/README.md": {
+    "long": "906d39b660bd448ef588.txt"
+   },
+   "replication/_quarto.yml": "project: {}\n",
+   "replication/analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\ncat(\"n:\", format(1), \"\\n\") # RECORDS\n```\n\n```\n",
+   "replication/analysis/m.qmd": "---\n---\nDRAWS\n",
+   "replication/analysis/n.qmd": "---\ntitle: \"n\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\n# NEEDS-RAW\n```\n\n```\n",
+   "replication/analysis/other.html": "kept",
+   "replication/analysis/q.qmd": "---\ntitle: \"q\"\n---\n\nProse.\n\n```{r}\nx <- 1  # QUIET\n```\n",
+   "replication/analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "replication/assets/figures/a.png": "png",
+   "replication/assets/tables/hand.md": "<!-- Written by octavo from hand.csv. Do not edit by hand (edit hand.csv). -->\n",
+   "replication/assets/tables/old.typ": "// Written by ov_table() in octavo.R. Do not edit by hand.\n#table()\n",
+   "replication/assets/tables/t.md": "| 都道府県 |\n",
+   "replication/assets/values/a.json": "{\"n\": 1, \"m\": 2}",
+   "replication/assets/values/b.json": "{\"b\": 1}",
+   "replication/data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "replication/data/derived/big/e.csv": "e",
+   "replication/data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "replication/figures/f.typ": "= f\n",
+   "replication/inputs/prep/analysis/make.qmd": "x",
+   "replication/inputs/prep/data/HASHES.json": "{}\n",
+   "replication/literature.bib": "@a{b}\n",
+   "replication/renv.lock": "{}\n",
+   "replication/requirements.txt": "pandas==2.0\n",
+   "replication/tables/hand.csv": "a\n",
+   "requirements.txt": "# 説明\npandas==2.0  # 表\n",
+   "tables/hand.csv": "a\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify"
+    ],
+    1,
+    "  [replication] analysis 8\n  [replication] assets/values 2\n  [replication] assets/figures 1\n  [replication] assets/tables 3\n  [replication] figures 1\n  [replication] tables 1\n  [replication] data/derived 2 (2.4 KB)\n  [replication] data/raw is not included (--with-raw-data adds it, once you have checked it may be shared)\n  [replication] the files of input prep are not included (0 named in deps; --with-raw-data adds them, once you have checked they may be shared)\n  [replication] there was no data/HASHES.json, so it was written\n  [translation] analysis/sub/tools.R: 0 of 2 Japanese lines translated; to do: 0 prose, 1 comments, 1 in code (analysis/replication/sub/tools.R.en.json)\n  [translation] octavo.toml: 1 setting has Japanese values; to do in analysis/replication/package.en.json\n  [verify] analysis/a.qmd: 3 of 3 values differ: k, m, n\n  [verify] analysis/m.qmd: not run (manual)\n  [verify][note] analysis/n.qmd needs data/raw, which is not in the package. Readers must get it themselves (--with-raw-data adds it, once you have checked it may be shared)\n  [verify] analysis/n.qmd: ran; it records no values\n  [verify] analysis/q.qmd: ran; it records no values\n  [verify] checked 3 of 4 analyses; 1 not run (manual)\n  [translation][note] Japanese remains in these files, which Octavo does not translate (they come from the analysis or the settings): assets/tables/t.md (1)\n\nthe package did not pass --verify, so no zip was made. Fix what is above and run it again\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--standalone",
+     "--verify",
+     "--dir"
+    ],
+    1,
+    {
+     "long": "0a1725680dd56a209570.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--standalone",
+     "--verify"
+    ],
+    1,
+    {
+     "long": "2500ae72081a6bbdcb63.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "long": "7d8cb87923e6a0828bfc.txt"
+  },
+  {
+   ".Rprofile": "x",
+   "_quarto.yml": "project: {}\n",
+   "analysis/.hidden": "x",
+   "analysis/__pycache__/x.py": "x",
+   "analysis/a.html": "made",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\nov_value(\"n\", 1) # RECORDS\n```\n\n```\n",
+   "analysis/a_cache/x": "x",
+   "analysis/a_files/x.js": "x",
+   "analysis/m.qmd": "---\noctavo:\n  manual: true\n---\nDRAWS\n",
+   "analysis/n.qmd": "---\ntitle: \"n\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\n# NEEDS-RAW\n```\n\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "analysis/other.html": "kept",
+   "analysis/q.qmd": "---\ntitle: \"q\"\n---\n\nProse.\n\n```{r}\nx <- 1  # QUIET\n```\n",
+   "analysis/replication/package.en.json": "{\n \"prose\": {\n  \"論文の題\": \"\"\n },\n \"comments\": {},\n \"code\": {\n  \"title = \\\"論文の題\\\"\": \"\"\n }\n}\n",
+   "analysis/replication/sub/tools.R.en.json": "{\n \"prose\": {},\n \"comments\": {\n  \"# 準備\": \"\"\n },\n \"code\": {\n  \"x <- \\\"本\\\"\": \"\"\n }\n}\n",
+   "analysis/sub/.q/x": "x",
+   "analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "assets/figures/a.png": "png",
+   "assets/tables/hand.md": "<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n",
+   "assets/tables/old.typ": "// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n",
+   "assets/tables/t.md": "| 都道府県 |\n",
+   "assets/values/a.json": "{\"k\": 3, \"m\": 5}",
+   "assets/values/b.json": "{\"b\": 1}",
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/derived/big/e.csv": "e",
+   "data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "data/raw/r.csv": "raw",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "figures/f.typ": "= f\n",
+   "literature.bib": "@a{b}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n# 日本語の説明\nslides_accent = \"#ffffff\"  # 色\nbib_file = \"literature.bib\"\n\n[meta]\ntitle = \"論文の題\"\n\n[inputs]\nprep = \"other\"  # 調査\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/analysis/m_files/x": "x",
+   "other/analysis/make.pdf": "PDF: b'made'",
+   "other/analysis/make.qmd": "x",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "2",
+   "other/data/HASHES.json": "{}\n",
+   "other/octavo.toml": "lang = \"en\"\n",
+   "renv.lock": "{}\n",
+   "renv/activate.R": "x",
+   "replication/README.md": {
+    "long": "906d39b660bd448ef588.txt"
+   },
+   "replication/_quarto.yml": "project: {}\n",
+   "replication/analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\ncat(\"n:\", format(1), \"\\n\") # RECORDS\n```\n\n```\n",
+   "replication/analysis/m.qmd": "---\n---\nDRAWS\n",
+   "replication/analysis/n.qmd": "---\ntitle: \"n\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\n# NEEDS-RAW\n```\n\n```\n",
+   "replication/analysis/other.html": "kept",
+   "replication/analysis/q.qmd": "---\ntitle: \"q\"\n---\n\nProse.\n\n```{r}\nx <- 1  # QUIET\n```\n",
+   "replication/analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "replication/assets/figures/a.png": "png",
+   "replication/assets/tables/hand.md": "<!-- Written by octavo from hand.csv. Do not edit by hand (edit hand.csv). -->\n",
+   "replication/assets/tables/old.typ": "// Written by ov_table() in octavo.R. Do not edit by hand.\n#table()\n",
+   "replication/assets/tables/t.md": "| 都道府県 |\n",
+   "replication/assets/values/a.json": "{\"k\": 3, \"m\": 5}",
+   "replication/assets/values/b.json": "{\"b\": 1}",
+   "replication/data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "replication/data/derived/big/e.csv": "e",
+   "replication/data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "replication/figures/f.typ": "= f\n",
+   "replication/inputs/prep/analysis/make.qmd": "x",
+   "replication/inputs/prep/data/HASHES.json": "{}\n",
+   "replication/literature.bib": "@a{b}\n",
+   "replication/renv.lock": "{}\n",
+   "replication/requirements.txt": "pandas==2.0\n",
+   "replication/tables/hand.csv": "a\n",
+   "requirements.txt": "# 説明\npandas==2.0  # 表\n",
+   "tables/hand.csv": "a\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify"
+    ],
+    1,
+    "  [replication] analysis 9\n  [replication] assets/values 2\n  [replication] assets/figures 1\n  [replication] assets/tables 3\n  [replication] figures 1\n  [replication] tables 1\n  [replication] data/derived 2 (2.4 KB)\n  [replication] data/raw is not included (--with-raw-data adds it, once you have checked it may be shared)\n  [replication] the files of input prep are not included (0 named in deps; --with-raw-data adds them, once you have checked they may be shared)\n  [replication] there was no data/HASHES.json, so it was written\n  [translation] analysis/sub/tools.R: 0 of 2 Japanese lines translated; to do: 0 prose, 1 comments, 1 in code (analysis/replication/sub/tools.R.en.json)\n  [translation] octavo.toml: 1 setting has Japanese values; to do in analysis/replication/package.en.json\n  [verify] analysis/a.qmd: all 2 values match\n  [verify] failed: analysis/b.qmd\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nbroken 壊\n  [verify] analysis/m.qmd: not run (manual)\n  [verify] analysis/n.qmd: ran; it records no values\n  [verify] analysis/q.qmd: ran; it records no values\n  [verify] checked 3 of 5 analyses; 1 not run (manual)\n  [translation][note] Japanese remains in these files, which Octavo does not translate (they come from the analysis or the settings): assets/tables/t.md (1)\n\nthe package did not pass --verify, so no zip was made. Fix what is above and run it again\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify",
+     "--with-raw-data"
+    ],
+    1,
+    "  [replication] analysis 9\n  [replication] assets/values 2\n  [replication] assets/figures 1\n  [replication] assets/tables 3\n  [replication] figures 1\n  [replication] tables 1\n  [replication] data/derived 2 (2.4 KB)\n  [replication] data/raw 1 (make sure this data may be redistributed)\n  [replication] inputs/prep 0 (make sure this data may be redistributed)\n  [translation] analysis/sub/tools.R: 0 of 2 Japanese lines translated; to do: 0 prose, 1 comments, 1 in code (analysis/replication/sub/tools.R.en.json)\n  [translation] octavo.toml: 1 setting has Japanese values; to do in analysis/replication/package.en.json\n  [verify] analysis/a.qmd: all 2 values match\n  [verify] failed: analysis/b.qmd\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nbroken 壊\n  [verify] analysis/m.qmd: not run (manual)\n  [verify] analysis/n.qmd: ran; it records no values\n  [verify] analysis/q.qmd: ran; it records no values\n  [verify] checked 3 of 5 analyses; 1 not run (manual)\n  [translation][note] Japanese remains in these files, which Octavo does not translate (they come from the analysis or the settings): assets/tables/t.md (1)\n\nthe package did not pass --verify, so no zip was made. Fix what is above and run it again\n",
+    ""
+   ]
+  ],
+  {
+   "long": "4b1de164db5eb3f6d354.txt"
+  },
+  {
+   ".Rprofile": "x",
+   "_quarto.yml": "project: {}\n",
+   "analysis/.hidden": "x",
+   "analysis/__pycache__/x.py": "x",
+   "analysis/a.html": "made",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\nov_value(\"n\", 1) # RECORDS\n```\n\n```\n",
+   "analysis/a_cache/x": "x",
+   "analysis/a_files/x.js": "x",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-ALWAYS\n```\n",
+   "analysis/m.qmd": "---\noctavo:\n  manual: true\n---\nDRAWS\n",
+   "analysis/n.qmd": "---\ntitle: \"n\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\n# NEEDS-RAW\n```\n\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "analysis/other.html": "kept",
+   "analysis/q.qmd": "---\ntitle: \"q\"\n---\n\nProse.\n\n```{r}\nx <- 1  # QUIET\n```\n",
+   "analysis/replication/package.en.json": "{\n \"prose\": {\n  \"論文の題\": \"\"\n },\n \"comments\": {},\n \"code\": {\n  \"title = \\\"論文の題\\\"\": \"\"\n }\n}\n",
+   "analysis/replication/sub/tools.R.en.json": "{\n \"prose\": {},\n \"comments\": {\n  \"# 準備\": \"\"\n },\n \"code\": {\n  \"x <- \\\"本\\\"\": \"\"\n }\n}\n",
+   "analysis/sub/.q/x": "x",
+   "analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "assets/figures/a.png": "png",
+   "assets/tables/hand.md": "<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n",
+   "assets/tables/old.typ": "// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n",
+   "assets/tables/t.md": "| 都道府県 |\n",
+   "assets/values/a.json": "{\"n\": 1, \"m\": 2}",
+   "assets/values/b.json": "{\"b\": 1}",
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/derived/big/e.csv": "e",
+   "data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "data/raw/r.csv": "raw",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "figures/f.typ": "= f\n",
+   "literature.bib": "@a{b}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n# 日本語の説明\nslides_accent = \"#ffffff\"  # 色\nbib_file = \"literature.bib\"\n\n[meta]\ntitle = \"論文の題\"\n\n[inputs]\nprep = \"other\"  # 調査\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/analysis/m_files/x": "x",
+   "other/analysis/make.pdf": "PDF: b'made'",
+   "other/analysis/make.qmd": "x",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "2",
+   "other/data/HASHES.json": "{}\n",
+   "other/octavo.toml": "lang = \"en\"\n",
+   "renv.lock": "{}\n",
+   "renv/activate.R": "x",
+   "requirements.txt": "# 説明\npandas==2.0  # 表\n",
+   "tables/hand.csv": "a\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication",
+     "--standalone",
+     "--verify"
+    ],
+    0,
+    {
+     "long": "46b8bc1bf3a388e7cb02.txt"
+    },
+    ""
+   ]
+  ],
+  "quarto render analysis/a.qmd   \nOCTAVO_ROOT \nOCTAVO_VALUES_DIR /assets/values\nOCTAVO_FIGURE_DIR /assets/figures\nOCTAVO_TABLE_DIR /assets/tables\nOCTAVO_INPUT_PREP /inputs/prep\nsees .Rprofile\nsees renv\nsees data/derived/d.csv\nquarto render analysis/a.qmd   \nOCTAVO_ROOT none\nOCTAVO_VALUES_DIR none\nOCTAVO_FIGURE_DIR none\nOCTAVO_TABLE_DIR none\nOCTAVO_INPUT_PREP /inputs/prep\nsees .Rprofile\nsees renv\nsees data/derived/d.csv\n",
+  {
+   ".Rprofile": "x",
+   "_quarto.yml": "project: {}\n",
+   "analysis/.hidden": "x",
+   "analysis/__pycache__/x.py": "x",
+   "analysis/a.html": "made",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # DRAWS RECORDS\n```\n",
+   "analysis/a_cache/x": "x",
+   "analysis/a_files/x.js": "x",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "analysis/other.html": "kept",
+   "analysis/replication/package.en.json": "{\n \"prose\": {\n  \"論文の題\": \"\"\n },\n \"comments\": {},\n \"code\": {}\n}\n",
+   "analysis/replication/sub/tools.R.en.json": "{\n \"prose\": {},\n \"comments\": {\n  \"# 準備\": \"\"\n },\n \"code\": {\n  \"x <- \\\"本\\\"\": \"\"\n }\n}\n",
+   "analysis/sub/.q/x": "x",
+   "analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "assets/figures/a.png": "png",
+   "assets/figures/left.png": "x",
+   "assets/tables/hand.md": "<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n",
+   "assets/tables/old.typ": "// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n",
+   "assets/tables/t.md": "| 都道府県 |\n",
+   "assets/values/a.json": "{\"n\": 1, \"m\": 2}",
+   "assets/values/b.json": "{\"b\": 1}",
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/derived/big/e.csv": "e",
+   "data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "data/raw/r.csv": "raw",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "figures/f.typ": "= f\n",
+   "literature.bib": "@a{b}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n# 日本語の説明\nslides_accent = \"#ffffff\"  # 色\nbib_file = \"literature.bib\"\n\n[meta]\ntitle = \"論文の題\"\n\n[inputs]\nprep = \"other\"  # 調査\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/analysis/m_files/x": "x",
+   "other/analysis/make.pdf": "PDF: b'made'",
+   "other/analysis/make.qmd": "x",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "2",
+   "other/data/HASHES.json": "{}\n",
+   "other/octavo.toml": "lang = \"en\"\n",
+   "renv.lock": "{}\n",
+   "renv/activate.R": "x",
+   "replication.zip.txt": {
+    "long": "d78cd9b968f5ce2e90f8.txt"
+   },
+   "requirements.txt": "# 説明\npandas==2.0  # 表\n",
+   "tables/hand.csv": "a\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication",
+     "--standalone",
+     "--verify"
+    ],
+    1,
+    "  [replication] analysis 5\n  [replication] assets/values 2\n  [replication] assets/figures 1\n  [replication] assets/tables 3\n  [replication] figures 1\n  [replication] tables 1\n  [replication] data/derived 2 (2.4 KB)\n  [replication] data/raw is not included (--with-raw-data adds it, once you have checked it may be shared)\n  [replication] the files of input prep are not included (0 named in deps; --with-raw-data adds them, once you have checked they may be shared)\n  [replication] there was no data/HASHES.json, so it was written\n  [translation] analysis/sub/tools.R: 0 of 2 Japanese lines translated; to do: 0 prose, 1 comments, 1 in code (analysis/replication/sub/tools.R.en.json)\n  [verify] no quarto, so nothing was checked\n  [standalone] analysis/a.qmd: replaced 0 calls, left 0\n  [translation][note] Japanese remains in these files, which Octavo does not translate (they come from the analysis or the settings): assets/tables/t.md (1)\n\nthe package did not pass --verify, so no zip was made. Fix what is above and run it again\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify"
+    ],
+    1,
+    "  [replication] analysis 5\n  [replication] assets/values 2\n  [replication] assets/figures 1\n  [replication] assets/tables 3\n  [replication] figures 1\n  [replication] tables 1\n  [replication] data/derived 2 (2.4 KB)\n  [replication] data/raw is not included (--with-raw-data adds it, once you have checked it may be shared)\n  [replication] the files of input prep are not included (0 named in deps; --with-raw-data adds them, once you have checked they may be shared)\n  [translation] analysis/sub/tools.R: 0 of 2 Japanese lines translated; to do: 0 prose, 1 comments, 1 in code (analysis/replication/sub/tools.R.en.json)\n  [translation] octavo.toml: 1 setting has Japanese values; to do in analysis/replication/package.en.json\n  [verify] no quarto, so nothing was checked\n  [translation][note] Japanese remains in these files, which Octavo does not translate (they come from the analysis or the settings): assets/tables/t.md (1)\n\nthe package did not pass --verify, so no zip was made. Fix what is above and run it again\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".Rprofile": "x",
+   "_quarto.yml": "project: {}\n",
+   "analysis/.hidden": "x",
+   "analysis/__pycache__/x.py": "x",
+   "analysis/a.html": "made",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # RECORDS\n```\n",
+   "analysis/a_cache/x": "x",
+   "analysis/a_files/x.js": "x",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "analysis/other.html": "kept",
+   "analysis/replication/package.en.json": "{\n \"prose\": {\n  \"論文の題\": \"\"\n },\n \"comments\": {},\n \"code\": {\n  \"title = \\\"論文の題\\\"\": \"\"\n }\n}\n",
+   "analysis/replication/sub/tools.R.en.json": "{\n \"prose\": {},\n \"comments\": {\n  \"# 準備\": \"\"\n },\n \"code\": {\n  \"x <- \\\"本\\\"\": \"\"\n }\n}\n",
+   "analysis/sub/.q/x": "x",
+   "analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "assets/figures/a.png": "png",
+   "assets/tables/hand.md": "<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n",
+   "assets/tables/old.typ": "// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n",
+   "assets/tables/t.md": "| 都道府県 |\n",
+   "assets/values/a.json": "{\"n\": 1, \"m\": 2}",
+   "assets/values/b.json": "{\"b\": 1}",
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/derived/big/e.csv": "e",
+   "data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "data/raw/r.csv": "raw",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "figures/f.typ": "= f\n",
+   "literature.bib": "@a{b}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n# 日本語の説明\nslides_accent = \"#ffffff\"  # 色\nbib_file = \"literature.bib\"\n\n[meta]\ntitle = \"論文の題\"\n\n[inputs]\nprep = \"other\"  # 調査\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/analysis/m_files/x": "x",
+   "other/analysis/make.pdf": "PDF: b'made'",
+   "other/analysis/make.qmd": "x",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "2",
+   "other/data/HASHES.json": "{}\n",
+   "other/octavo.toml": "lang = \"en\"\n",
+   "renv.lock": "{}\n",
+   "renv/activate.R": "x",
+   "requirements.txt": "# 説明\npandas==2.0  # 表\n",
+   "tables/hand.csv": "a\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify"
+    ],
+    1,
+    "  [replication] analysis 5\n  [replication] assets/values 2\n  [replication] assets/figures 1\n  [replication] assets/tables 3\n  [replication] figures 1\n  [replication] tables 1\n  [replication] data/derived 2 (2.4 KB)\n  [replication] data/raw is not included (--with-raw-data adds it, once you have checked it may be shared)\n  [replication] the files of input prep are not included (0 named in deps; --with-raw-data adds them, once you have checked they may be shared)\n  [replication] there was no data/HASHES.json, so it was written\n  [translation] analysis/sub/tools.R: 0 of 2 Japanese lines translated; to do: 0 prose, 1 comments, 1 in code (analysis/replication/sub/tools.R.en.json)\n  [translation] octavo.toml: 1 setting has Japanese values; to do in analysis/replication/package.en.json\n  [verify] analysis/a.qmd: not run (manual)\n  [verify] checked 0 of 1 analyses; 1 not run (manual)\n  [verify] nothing was checked, so this says nothing about the package\n  [translation][note] Japanese remains in these files, which Octavo does not translate (they come from the analysis or the settings): assets/tables/t.md (1)\n\nthe package did not pass --verify, so no zip was made. Fix what is above and run it again\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".Rprofile": "x",
+   "_quarto.yml": "project: {}\n",
+   "analysis/.hidden": "x",
+   "analysis/__pycache__/x.py": "x",
+   "analysis/a.html": "made",
+   "analysis/a.qmd": "---\noctavo:\n  manual: true\n---\n",
+   "analysis/a_cache/x": "x",
+   "analysis/a_files/x.js": "x",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "analysis/other.html": "kept",
+   "analysis/replication/package.en.json": "{\n \"prose\": {\n  \"論文の題\": \"\"\n },\n \"comments\": {},\n \"code\": {\n  \"title = \\\"論文の題\\\"\": \"\"\n }\n}\n",
+   "analysis/replication/sub/tools.R.en.json": "{\n \"prose\": {},\n \"comments\": {\n  \"# 準備\": \"\"\n },\n \"code\": {\n  \"x <- \\\"本\\\"\": \"\"\n }\n}\n",
+   "analysis/sub/.q/x": "x",
+   "analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "assets/figures/a.png": "png",
+   "assets/tables/hand.md": "<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n",
+   "assets/tables/old.typ": "// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n",
+   "assets/tables/t.md": "| 都道府県 |\n",
+   "assets/values/a.json": "{\"n\": 1, \"m\": 2}",
+   "assets/values/b.json": "{\"b\": 1}",
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/derived/big/e.csv": "e",
+   "data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "data/raw/r.csv": "raw",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "figures/f.typ": "= f\n",
+   "literature.bib": "@a{b}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n# 日本語の説明\nslides_accent = \"#ffffff\"  # 色\nbib_file = \"literature.bib\"\n\n[meta]\ntitle = \"論文の題\"\n\n[inputs]\nprep = \"other\"  # 調査\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/analysis/m_files/x": "x",
+   "other/analysis/make.pdf": "PDF: b'made'",
+   "other/analysis/make.qmd": "x",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "2",
+   "other/data/HASHES.json": "{}\n",
+   "other/octavo.toml": "lang = \"en\"\n",
+   "renv.lock": "{}\n",
+   "renv/activate.R": "x",
+   "requirements.txt": "# 説明\npandas==2.0  # 表\n",
+   "tables/hand.csv": "a\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify"
+    ],
+    0,
+    {
+     "long": "18db576f83a5ec3bcaaf.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--standalone",
+     "--verify",
+     "--dir"
+    ],
+    0,
+    {
+     "long": "e956de2f858a209c86e8.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "long": "3923634a9fc2bae5f2f7.txt"
+  },
+  {
+   ".Rprofile": "x",
+   "_quarto.yml": "project: {}\n",
+   "analysis/.hidden": "x",
+   "analysis/__pycache__/x.py": "x",
+   "analysis/a.html": "made",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\nov_value(\"n\", 1) # RECORDS\n```\n\n```\n",
+   "analysis/a_cache/x": "x",
+   "analysis/a_files/x.js": "x",
+   "analysis/m.qmd": "---\noctavo:\n  manual: true\n---\nDRAWS\n",
+   "analysis/n.qmd": "---\ntitle: \"n\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\n# NEEDS-RAW\n```\n\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "analysis/other.html": "kept",
+   "analysis/q.qmd": "---\ntitle: \"q\"\n---\n\nProse.\n\n```{r}\nx <- 1  # QUIET\n```\n",
+   "analysis/replication/package.en.json": "{\n \"prose\": {\n  \"論文の題\": \"\"\n },\n \"comments\": {},\n \"code\": {\n  \"title = \\\"論文の題\\\"\": \"\"\n }\n}\n",
+   "analysis/replication/sub/tools.R.en.json": "{\n \"prose\": {},\n \"comments\": {\n  \"# 準備\": \"\"\n },\n \"code\": {\n  \"x <- \\\"本\\\"\": \"\"\n }\n}\n",
+   "analysis/sub/.q/x": "x",
+   "analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "assets/figures/a.png": "png",
+   "assets/tables/hand.md": "<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n",
+   "assets/tables/old.typ": "// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n",
+   "assets/tables/t.md": "| 都道府県 |\n",
+   "assets/values/a.json": "{\"n\": 1, \"m\": 2}",
+   "assets/values/b.json": "{\"b\": 1}",
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/derived/big/e.csv": "e",
+   "data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "data/raw/r.csv": "raw",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "figures/f.typ": "= f\n",
+   "literature.bib": "@a{b}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nanalysis_to = \"html\"\nanalysis_args = [\"--quiet\"]\n# 日本語の説明\nslides_accent = \"#ffffff\"  # 色\nbib_file = \"literature.bib\"\n\n[meta]\ntitle = \"論文の題\"\n\n[inputs]\nprep = \"other\"  # 調査\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/analysis/m_files/x": "x",
+   "other/analysis/make.pdf": "PDF: b'made'",
+   "other/analysis/make.qmd": "x",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "2",
+   "other/data/HASHES.json": "{}\n",
+   "other/octavo.toml": "lang = \"en\"\n",
+   "renv.lock": "{}\n",
+   "renv/activate.R": "x",
+   "replication.zip.txt": {
+    "long": "ce44392fa7d64a390263.txt"
+   },
+   "replication/README.md": {
+    "long": "906d39b660bd448ef588.txt"
+   },
+   "replication/_quarto.yml": "project: {}\n",
+   "replication/analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\ncat(\"n:\", format(1), \"\\n\") # RECORDS\n```\n\n```\n",
+   "replication/analysis/m.qmd": "---\n---\nDRAWS\n",
+   "replication/analysis/n.qmd": "---\ntitle: \"n\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\n# NEEDS-RAW\n```\n\n```\n",
+   "replication/analysis/other.html": "kept",
+   "replication/analysis/q.qmd": "---\ntitle: \"q\"\n---\n\nProse.\n\n```{r}\nx <- 1  # QUIET\n```\n",
+   "replication/analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "replication/assets/figures/a.png": "png",
+   "replication/assets/tables/hand.md": "<!-- Written by octavo from hand.csv. Do not edit by hand (edit hand.csv). -->\n",
+   "replication/assets/tables/old.typ": "// Written by ov_table() in octavo.R. Do not edit by hand.\n#table()\n",
+   "replication/assets/tables/t.md": "| 都道府県 |\n",
+   "replication/assets/values/a.json": "{\"n\": 1, \"m\": 2}",
+   "replication/assets/values/b.json": "{\"b\": 1}",
+   "replication/data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "replication/data/derived/big/e.csv": "e",
+   "replication/data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "replication/figures/f.typ": "= f\n",
+   "replication/inputs/prep/analysis/make.qmd": "x",
+   "replication/inputs/prep/data/HASHES.json": "{}\n",
+   "replication/literature.bib": "@a{b}\n",
+   "replication/renv.lock": "{}\n",
+   "replication/requirements.txt": "pandas==2.0\n",
+   "replication/tables/hand.csv": "a\n",
+   "requirements.txt": "# 説明\npandas==2.0  # 表\n",
+   "tables/hand.csv": "a\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify"
+    ],
+    1,
+    "  [再現用] analysis 8\n  [再現用] assets/values 2\n  [再現用] assets/figures 1\n  [再現用] assets/tables 3\n  [再現用] figures 1\n  [再現用] tables 1\n  [再現用] data/derived 2 (2.4 KB)\n  [再現用] data/raw は入れていない（--with-raw-data で入る。再配布の可否を確かめてから）\n  [再現用] 入力 prep のファイルは入れていません（deps にあるのは 0 件。配ってよいか確かめたうえで --with-raw-data を付けると入ります）\n  [再現用] data/HASHES.json がなかったので作った\n  [翻訳] analysis/sub/tools.R: 日本語の 2 行のうち 0 行を訳した。残りは地の文 0、コメント 1、コード内 1（analysis/replication/sub/tools.R.en.json）\n  [翻訳] octavo.toml: 日本語の値が 1 件ある。analysis/replication/package.en.json で訳す\n  [照合] analysis/a.qmd: 3 個のうち 3 個の数値が違う: k, m, n\n  [照合] analysis/m.qmd: 実行していない（手動）\n  [照合][注意] analysis/n.qmd には data/raw が要るが、パッケージに入っていない。読む人が自分で用意することになる（再配布してよいと確かめたら --with-raw-data で入る）\n  [照合] analysis/n.qmd: 実行した（記録する数値はない）\n  [照合] analysis/q.qmd: 実行した（記録する数値はない）\n  [照合] 4 本のうち 3 本を確かめた。1 本は実行していない（手動）\n  [翻訳][注意] 次のファイルに日本語が残っている（分析や設定から来たもので、Octavo は訳さない）: assets/tables/t.md (1)\n\nパッケージが --verify を通らなかったので、zip は作っていない。上の内容を直して、もう一度実行する\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--standalone",
+     "--verify",
+     "--dir"
+    ],
+    1,
+    {
+     "long": "2112aa25454065090131.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--standalone",
+     "--verify"
+    ],
+    1,
+    "  [再現用] analysis 8\n  [再現用] assets/values 2\n  [再現用] assets/figures 1\n  [再現用] assets/tables 3\n  [再現用] figures 1\n  [再現用] tables 1\n  [再現用] data/derived 2 (2.4 KB)\n  [再現用] data/raw は入れていない（--with-raw-data で入る。再配布の可否を確かめてから）\n  [再現用] 入力 prep のファイルは入れていません（deps にあるのは 0 件。配ってよいか確かめたうえで --with-raw-data を付けると入ります）\n  [翻訳] analysis/sub/tools.R: 日本語の 2 行のうち 0 行を訳した。残りは地の文 0、コメント 1、コード内 1（analysis/replication/sub/tools.R.en.json）\n  [照合] analysis/a.qmd: 3 個のうち 3 個の数値が違う: k, m, n\n  [照合] analysis/m.qmd: 実行していない（手動）\n  [照合][注意] analysis/n.qmd には data/raw が要るが、パッケージに入っていない。読む人が自分で用意することになる（再配布してよいと確かめたら --with-raw-data で入る）\n  [照合] analysis/n.qmd: 実行した（記録する数値はない）\n  [照合] analysis/q.qmd: 実行した（記録する数値はない）\n  [照合] 4 本のうち 3 本を確かめた。1 本は実行していない（手動）\n  [ヘルパーなし] analysis/a.qmd: 1 件を置き換え、0 件を残した\n  [ヘルパーなし] analysis/m.qmd: 0 件を置き換え、0 件を残した\n  [ヘルパーなし] analysis/n.qmd: 0 件を置き換え、0 件を残した\n  [ヘルパーなし] analysis/q.qmd: 0 件を置き換え、0 件を残した\n  [翻訳][注意] 次のファイルに日本語が残っている（分析や設定から来たもので、Octavo は訳さない）: assets/tables/t.md (1)\n\nパッケージが --verify を通らなかったので、zip は作っていない。上の内容を直して、もう一度実行する\n",
+    ""
+   ]
+  ],
+  {
+   "long": "7d8cb87923e6a0828bfc.txt"
+  },
+  {
+   ".Rprofile": "x",
+   "_quarto.yml": "project: {}\n",
+   "analysis/.hidden": "x",
+   "analysis/__pycache__/x.py": "x",
+   "analysis/a.html": "made",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\nov_value(\"n\", 1) # RECORDS\n```\n\n```\n",
+   "analysis/a_cache/x": "x",
+   "analysis/a_files/x.js": "x",
+   "analysis/m.qmd": "---\noctavo:\n  manual: true\n---\nDRAWS\n",
+   "analysis/n.qmd": "---\ntitle: \"n\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\n# NEEDS-RAW\n```\n\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "analysis/other.html": "kept",
+   "analysis/q.qmd": "---\ntitle: \"q\"\n---\n\nProse.\n\n```{r}\nx <- 1  # QUIET\n```\n",
+   "analysis/replication/package.en.json": "{\n \"prose\": {\n  \"論文の題\": \"\"\n },\n \"comments\": {},\n \"code\": {\n  \"title = \\\"論文の題\\\"\": \"\"\n }\n}\n",
+   "analysis/replication/sub/tools.R.en.json": "{\n \"prose\": {},\n \"comments\": {\n  \"# 準備\": \"\"\n },\n \"code\": {\n  \"x <- \\\"本\\\"\": \"\"\n }\n}\n",
+   "analysis/sub/.q/x": "x",
+   "analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "assets/figures/a.png": "png",
+   "assets/tables/hand.md": "<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n",
+   "assets/tables/old.typ": "// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n",
+   "assets/tables/t.md": "| 都道府県 |\n",
+   "assets/values/a.json": "{\"k\": 3, \"m\": 5}",
+   "assets/values/b.json": "{\"b\": 1}",
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/derived/big/e.csv": "e",
+   "data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "data/raw/r.csv": "raw",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "figures/f.typ": "= f\n",
+   "literature.bib": "@a{b}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n# 日本語の説明\nslides_accent = \"#ffffff\"  # 色\nbib_file = \"literature.bib\"\n\n[meta]\ntitle = \"論文の題\"\n\n[inputs]\nprep = \"other\"  # 調査\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/analysis/m_files/x": "x",
+   "other/analysis/make.pdf": "PDF: b'made'",
+   "other/analysis/make.qmd": "x",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "2",
+   "other/data/HASHES.json": "{}\n",
+   "other/octavo.toml": "lang = \"en\"\n",
+   "renv.lock": "{}\n",
+   "renv/activate.R": "x",
+   "replication/README.md": {
+    "long": "906d39b660bd448ef588.txt"
+   },
+   "replication/_quarto.yml": "project: {}\n",
+   "replication/analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\ncat(\"n:\", format(1), \"\\n\") # RECORDS\n```\n\n```\n",
+   "replication/analysis/m.qmd": "---\n---\nDRAWS\n",
+   "replication/analysis/n.qmd": "---\ntitle: \"n\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\n# NEEDS-RAW\n```\n\n```\n",
+   "replication/analysis/other.html": "kept",
+   "replication/analysis/q.qmd": "---\ntitle: \"q\"\n---\n\nProse.\n\n```{r}\nx <- 1  # QUIET\n```\n",
+   "replication/analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "replication/assets/figures/a.png": "png",
+   "replication/assets/tables/hand.md": "<!-- Written by octavo from hand.csv. Do not edit by hand (edit hand.csv). -->\n",
+   "replication/assets/tables/old.typ": "// Written by ov_table() in octavo.R. Do not edit by hand.\n#table()\n",
+   "replication/assets/tables/t.md": "| 都道府県 |\n",
+   "replication/assets/values/a.json": "{\"k\": 3, \"m\": 5}",
+   "replication/assets/values/b.json": "{\"b\": 1}",
+   "replication/data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "replication/data/derived/big/e.csv": "e",
+   "replication/data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "replication/figures/f.typ": "= f\n",
+   "replication/inputs/prep/analysis/make.qmd": "x",
+   "replication/inputs/prep/data/HASHES.json": "{}\n",
+   "replication/literature.bib": "@a{b}\n",
+   "replication/renv.lock": "{}\n",
+   "replication/requirements.txt": "pandas==2.0\n",
+   "replication/tables/hand.csv": "a\n",
+   "requirements.txt": "# 説明\npandas==2.0  # 表\n",
+   "tables/hand.csv": "a\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify"
+    ],
+    1,
+    "  [再現用] analysis 9\n  [再現用] assets/values 2\n  [再現用] assets/figures 1\n  [再現用] assets/tables 3\n  [再現用] figures 1\n  [再現用] tables 1\n  [再現用] data/derived 2 (2.4 KB)\n  [再現用] data/raw は入れていない（--with-raw-data で入る。再配布の可否を確かめてから）\n  [再現用] 入力 prep のファイルは入れていません（deps にあるのは 0 件。配ってよいか確かめたうえで --with-raw-data を付けると入ります）\n  [再現用] data/HASHES.json がなかったので作った\n  [翻訳] analysis/sub/tools.R: 日本語の 2 行のうち 0 行を訳した。残りは地の文 0、コメント 1、コード内 1（analysis/replication/sub/tools.R.en.json）\n  [翻訳] octavo.toml: 日本語の値が 1 件ある。analysis/replication/package.en.json で訳す\n  [照合] analysis/a.qmd: 2 個の数値がすべて一致\n  [照合] 失敗: analysis/b.qmd\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nbroken 壊\n  [照合] analysis/m.qmd: 実行していない（手動）\n  [照合] analysis/n.qmd: 実行した（記録する数値はない）\n  [照合] analysis/q.qmd: 実行した（記録する数値はない）\n  [照合] 5 本のうち 3 本を確かめた。1 本は実行していない（手動）\n  [翻訳][注意] 次のファイルに日本語が残っている（分析や設定から来たもので、Octavo は訳さない）: assets/tables/t.md (1)\n\nパッケージが --verify を通らなかったので、zip は作っていない。上の内容を直して、もう一度実行する\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify",
+     "--with-raw-data"
+    ],
+    1,
+    "  [再現用] analysis 9\n  [再現用] assets/values 2\n  [再現用] assets/figures 1\n  [再現用] assets/tables 3\n  [再現用] figures 1\n  [再現用] tables 1\n  [再現用] data/derived 2 (2.4 KB)\n  [再現用] data/raw 1 （再配布してよいデータか、必ず確かめること）\n  [再現用] inputs/prep 0 （再配布してよいデータか、必ず確かめること）\n  [翻訳] analysis/sub/tools.R: 日本語の 2 行のうち 0 行を訳した。残りは地の文 0、コメント 1、コード内 1（analysis/replication/sub/tools.R.en.json）\n  [翻訳] octavo.toml: 日本語の値が 1 件ある。analysis/replication/package.en.json で訳す\n  [照合] analysis/a.qmd: 2 個の数値がすべて一致\n  [照合] 失敗: analysis/b.qmd\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nbroken 壊\n  [照合] analysis/m.qmd: 実行していない（手動）\n  [照合] analysis/n.qmd: 実行した（記録する数値はない）\n  [照合] analysis/q.qmd: 実行した（記録する数値はない）\n  [照合] 5 本のうち 3 本を確かめた。1 本は実行していない（手動）\n  [翻訳][注意] 次のファイルに日本語が残っている（分析や設定から来たもので、Octavo は訳さない）: assets/tables/t.md (1)\n\nパッケージが --verify を通らなかったので、zip は作っていない。上の内容を直して、もう一度実行する\n",
+    ""
+   ]
+  ],
+  {
+   "long": "4b1de164db5eb3f6d354.txt"
+  },
+  {
+   ".Rprofile": "x",
+   "_quarto.yml": "project: {}\n",
+   "analysis/.hidden": "x",
+   "analysis/__pycache__/x.py": "x",
+   "analysis/a.html": "made",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\nov_value(\"n\", 1) # RECORDS\n```\n\n```\n",
+   "analysis/a_cache/x": "x",
+   "analysis/a_files/x.js": "x",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-ALWAYS\n```\n",
+   "analysis/m.qmd": "---\noctavo:\n  manual: true\n---\nDRAWS\n",
+   "analysis/n.qmd": "---\ntitle: \"n\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\n# NEEDS-RAW\n```\n\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "analysis/other.html": "kept",
+   "analysis/q.qmd": "---\ntitle: \"q\"\n---\n\nProse.\n\n```{r}\nx <- 1  # QUIET\n```\n",
+   "analysis/replication/package.en.json": "{\n \"prose\": {\n  \"論文の題\": \"\"\n },\n \"comments\": {},\n \"code\": {\n  \"title = \\\"論文の題\\\"\": \"\"\n }\n}\n",
+   "analysis/replication/sub/tools.R.en.json": "{\n \"prose\": {},\n \"comments\": {\n  \"# 準備\": \"\"\n },\n \"code\": {\n  \"x <- \\\"本\\\"\": \"\"\n }\n}\n",
+   "analysis/sub/.q/x": "x",
+   "analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "assets/figures/a.png": "png",
+   "assets/tables/hand.md": "<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n",
+   "assets/tables/old.typ": "// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n",
+   "assets/tables/t.md": "| 都道府県 |\n",
+   "assets/values/a.json": "{\"n\": 1, \"m\": 2}",
+   "assets/values/b.json": "{\"b\": 1}",
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/derived/big/e.csv": "e",
+   "data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "data/raw/r.csv": "raw",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "figures/f.typ": "= f\n",
+   "literature.bib": "@a{b}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n# 日本語の説明\nslides_accent = \"#ffffff\"  # 色\nbib_file = \"literature.bib\"\n\n[meta]\ntitle = \"論文の題\"\n\n[inputs]\nprep = \"other\"  # 調査\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/analysis/m_files/x": "x",
+   "other/analysis/make.pdf": "PDF: b'made'",
+   "other/analysis/make.qmd": "x",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "2",
+   "other/data/HASHES.json": "{}\n",
+   "other/octavo.toml": "lang = \"en\"\n",
+   "renv.lock": "{}\n",
+   "renv/activate.R": "x",
+   "requirements.txt": "# 説明\npandas==2.0  # 表\n",
+   "tables/hand.csv": "a\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication",
+     "--standalone",
+     "--verify"
+    ],
+    0,
+    "  [再現用] analysis 5\n  [再現用] assets/values 2\n  [再現用] assets/figures 2\n  [再現用] assets/tables 3\n  [再現用] figures 1\n  [再現用] tables 1\n  [再現用] data/derived 2 (2.4 KB)\n  [再現用] data/raw は入れていない（--with-raw-data で入る。再配布の可否を確かめてから）\n  [再現用] 入力 prep のファイルは入れていません（deps にあるのは 0 件。配ってよいか確かめたうえで --with-raw-data を付けると入ります）\n  [再現用] data/HASHES.json がなかったので作った\n  [翻訳] analysis/sub/tools.R: 日本語の 2 行のうち 0 行を訳した。残りは地の文 0、コメント 1、コード内 1（analysis/replication/sub/tools.R.en.json）\n  [照合] analysis/a.qmd: 2 個の数値がすべて一致\n  [照合] 1 本のうち 1 本を確かめた。0 本は実行していない（手動）\n  [ヘルパーなし] analysis/a.qmd: 0 件を置き換え、0 件を残した\n  [照合] analysis/a.qmd: 書き換えた .qmd は実行できる\n  [照合][注意] 書き換えた分析では作られなかった: hand, left, old, t（古い実行の残りか、動いていない部分）\n  [翻訳][注意] 次のファイルに日本語が残っている（分析や設定から来たもので、Octavo は訳さない）: assets/tables/t.md (1)\n\n22 ファイルを <root>/replication.zip にまとめた（9,999 bytes）\n  README.md\n  _quarto.yml\n  analysis/a.qmd\n  analysis/other.html\n  analysis/sub/tools.R\n  assets/figures/a.png\n  assets/figures/left.png\n  assets/tables/hand.md\n  assets/tables/old.typ\n  assets/tables/t.md\n  assets/values/a.json\n  assets/values/b.json\n  data/HASHES.json\n  data/derived/big/e.csv\n  data/derived/d.csv\n  figures/f.typ\n  inputs/prep/analysis/make.qmd\n  inputs/prep/data/HASHES.json\n  literature.bib\n  renv.lock\n  requirements.txt\n  tables/hand.csv\n",
+    ""
+   ]
+  ],
+  "quarto render analysis/a.qmd   \nOCTAVO_ROOT \nOCTAVO_VALUES_DIR /assets/values\nOCTAVO_FIGURE_DIR /assets/figures\nOCTAVO_TABLE_DIR /assets/tables\nOCTAVO_INPUT_PREP /inputs/prep\nsees .Rprofile\nsees renv\nsees data/derived/d.csv\nquarto render analysis/a.qmd   \nOCTAVO_ROOT none\nOCTAVO_VALUES_DIR none\nOCTAVO_FIGURE_DIR none\nOCTAVO_TABLE_DIR none\nOCTAVO_INPUT_PREP /inputs/prep\nsees .Rprofile\nsees renv\nsees data/derived/d.csv\n",
+  {
+   ".Rprofile": "x",
+   "_quarto.yml": "project: {}\n",
+   "analysis/.hidden": "x",
+   "analysis/__pycache__/x.py": "x",
+   "analysis/a.html": "made",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # DRAWS RECORDS\n```\n",
+   "analysis/a_cache/x": "x",
+   "analysis/a_files/x.js": "x",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "analysis/other.html": "kept",
+   "analysis/replication/package.en.json": "{\n \"prose\": {\n  \"論文の題\": \"\"\n },\n \"comments\": {},\n \"code\": {}\n}\n",
+   "analysis/replication/sub/tools.R.en.json": "{\n \"prose\": {},\n \"comments\": {\n  \"# 準備\": \"\"\n },\n \"code\": {\n  \"x <- \\\"本\\\"\": \"\"\n }\n}\n",
+   "analysis/sub/.q/x": "x",
+   "analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "assets/figures/a.png": "png",
+   "assets/figures/left.png": "x",
+   "assets/tables/hand.md": "<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n",
+   "assets/tables/old.typ": "// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n",
+   "assets/tables/t.md": "| 都道府県 |\n",
+   "assets/values/a.json": "{\"n\": 1, \"m\": 2}",
+   "assets/values/b.json": "{\"b\": 1}",
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/derived/big/e.csv": "e",
+   "data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "data/raw/r.csv": "raw",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "figures/f.typ": "= f\n",
+   "literature.bib": "@a{b}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n# 日本語の説明\nslides_accent = \"#ffffff\"  # 色\nbib_file = \"literature.bib\"\n\n[meta]\ntitle = \"論文の題\"\n\n[inputs]\nprep = \"other\"  # 調査\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/analysis/m_files/x": "x",
+   "other/analysis/make.pdf": "PDF: b'made'",
+   "other/analysis/make.qmd": "x",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "2",
+   "other/data/HASHES.json": "{}\n",
+   "other/octavo.toml": "lang = \"en\"\n",
+   "renv.lock": "{}\n",
+   "renv/activate.R": "x",
+   "replication.zip.txt": {
+    "long": "d78cd9b968f5ce2e90f8.txt"
+   },
+   "requirements.txt": "# 説明\npandas==2.0  # 表\n",
+   "tables/hand.csv": "a\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication",
+     "--standalone",
+     "--verify"
+    ],
+    1,
+    "  [再現用] analysis 5\n  [再現用] assets/values 2\n  [再現用] assets/figures 1\n  [再現用] assets/tables 3\n  [再現用] figures 1\n  [再現用] tables 1\n  [再現用] data/derived 2 (2.4 KB)\n  [再現用] data/raw は入れていない（--with-raw-data で入る。再配布の可否を確かめてから）\n  [再現用] 入力 prep のファイルは入れていません（deps にあるのは 0 件。配ってよいか確かめたうえで --with-raw-data を付けると入ります）\n  [再現用] data/HASHES.json がなかったので作った\n  [翻訳] analysis/sub/tools.R: 日本語の 2 行のうち 0 行を訳した。残りは地の文 0、コメント 1、コード内 1（analysis/replication/sub/tools.R.en.json）\n  [照合] Quarto がないので照合していない\n  [ヘルパーなし] analysis/a.qmd: 0 件を置き換え、0 件を残した\n  [翻訳][注意] 次のファイルに日本語が残っている（分析や設定から来たもので、Octavo は訳さない）: assets/tables/t.md (1)\n\nパッケージが --verify を通らなかったので、zip は作っていない。上の内容を直して、もう一度実行する\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify"
+    ],
+    1,
+    "  [再現用] analysis 5\n  [再現用] assets/values 2\n  [再現用] assets/figures 1\n  [再現用] assets/tables 3\n  [再現用] figures 1\n  [再現用] tables 1\n  [再現用] data/derived 2 (2.4 KB)\n  [再現用] data/raw は入れていない（--with-raw-data で入る。再配布の可否を確かめてから）\n  [再現用] 入力 prep のファイルは入れていません（deps にあるのは 0 件。配ってよいか確かめたうえで --with-raw-data を付けると入ります）\n  [翻訳] analysis/sub/tools.R: 日本語の 2 行のうち 0 行を訳した。残りは地の文 0、コメント 1、コード内 1（analysis/replication/sub/tools.R.en.json）\n  [翻訳] octavo.toml: 日本語の値が 1 件ある。analysis/replication/package.en.json で訳す\n  [照合] Quarto がないので照合していない\n  [翻訳][注意] 次のファイルに日本語が残っている（分析や設定から来たもので、Octavo は訳さない）: assets/tables/t.md (1)\n\nパッケージが --verify を通らなかったので、zip は作っていない。上の内容を直して、もう一度実行する\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".Rprofile": "x",
+   "_quarto.yml": "project: {}\n",
+   "analysis/.hidden": "x",
+   "analysis/__pycache__/x.py": "x",
+   "analysis/a.html": "made",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # RECORDS\n```\n",
+   "analysis/a_cache/x": "x",
+   "analysis/a_files/x.js": "x",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "analysis/other.html": "kept",
+   "analysis/replication/package.en.json": "{\n \"prose\": {\n  \"論文の題\": \"\"\n },\n \"comments\": {},\n \"code\": {\n  \"title = \\\"論文の題\\\"\": \"\"\n }\n}\n",
+   "analysis/replication/sub/tools.R.en.json": "{\n \"prose\": {},\n \"comments\": {\n  \"# 準備\": \"\"\n },\n \"code\": {\n  \"x <- \\\"本\\\"\": \"\"\n }\n}\n",
+   "analysis/sub/.q/x": "x",
+   "analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "assets/figures/a.png": "png",
+   "assets/tables/hand.md": "<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n",
+   "assets/tables/old.typ": "// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n",
+   "assets/tables/t.md": "| 都道府県 |\n",
+   "assets/values/a.json": "{\"n\": 1, \"m\": 2}",
+   "assets/values/b.json": "{\"b\": 1}",
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/derived/big/e.csv": "e",
+   "data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "data/raw/r.csv": "raw",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "figures/f.typ": "= f\n",
+   "literature.bib": "@a{b}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n# 日本語の説明\nslides_accent = \"#ffffff\"  # 色\nbib_file = \"literature.bib\"\n\n[meta]\ntitle = \"論文の題\"\n\n[inputs]\nprep = \"other\"  # 調査\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/analysis/m_files/x": "x",
+   "other/analysis/make.pdf": "PDF: b'made'",
+   "other/analysis/make.qmd": "x",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "2",
+   "other/data/HASHES.json": "{}\n",
+   "other/octavo.toml": "lang = \"en\"\n",
+   "renv.lock": "{}\n",
+   "renv/activate.R": "x",
+   "requirements.txt": "# 説明\npandas==2.0  # 表\n",
+   "tables/hand.csv": "a\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify"
+    ],
+    1,
+    "  [再現用] analysis 5\n  [再現用] assets/values 2\n  [再現用] assets/figures 1\n  [再現用] assets/tables 3\n  [再現用] figures 1\n  [再現用] tables 1\n  [再現用] data/derived 2 (2.4 KB)\n  [再現用] data/raw は入れていない（--with-raw-data で入る。再配布の可否を確かめてから）\n  [再現用] 入力 prep のファイルは入れていません（deps にあるのは 0 件。配ってよいか確かめたうえで --with-raw-data を付けると入ります）\n  [再現用] data/HASHES.json がなかったので作った\n  [翻訳] analysis/sub/tools.R: 日本語の 2 行のうち 0 行を訳した。残りは地の文 0、コメント 1、コード内 1（analysis/replication/sub/tools.R.en.json）\n  [翻訳] octavo.toml: 日本語の値が 1 件ある。analysis/replication/package.en.json で訳す\n  [照合] analysis/a.qmd: 実行していない（手動）\n  [照合] 1 本のうち 0 本を確かめた。1 本は実行していない（手動）\n  [照合] 1本も確かめていないので、パッケージについては何も分からない\n  [翻訳][注意] 次のファイルに日本語が残っている（分析や設定から来たもので、Octavo は訳さない）: assets/tables/t.md (1)\n\nパッケージが --verify を通らなかったので、zip は作っていない。上の内容を直して、もう一度実行する\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".Rprofile": "x",
+   "_quarto.yml": "project: {}\n",
+   "analysis/.hidden": "x",
+   "analysis/__pycache__/x.py": "x",
+   "analysis/a.html": "made",
+   "analysis/a.qmd": "---\noctavo:\n  manual: true\n---\n",
+   "analysis/a_cache/x": "x",
+   "analysis/a_files/x.js": "x",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "analysis/other.html": "kept",
+   "analysis/replication/package.en.json": "{\n \"prose\": {\n  \"論文の題\": \"\"\n },\n \"comments\": {},\n \"code\": {\n  \"title = \\\"論文の題\\\"\": \"\"\n }\n}\n",
+   "analysis/replication/sub/tools.R.en.json": "{\n \"prose\": {},\n \"comments\": {\n  \"# 準備\": \"\"\n },\n \"code\": {\n  \"x <- \\\"本\\\"\": \"\"\n }\n}\n",
+   "analysis/sub/.q/x": "x",
+   "analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "assets/figures/a.png": "png",
+   "assets/tables/hand.md": "<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n",
+   "assets/tables/old.typ": "// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n",
+   "assets/tables/t.md": "| 都道府県 |\n",
+   "assets/values/a.json": "{\"n\": 1, \"m\": 2}",
+   "assets/values/b.json": "{\"b\": 1}",
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/derived/big/e.csv": "e",
+   "data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "data/raw/r.csv": "raw",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "figures/f.typ": "= f\n",
+   "literature.bib": "@a{b}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n# 日本語の説明\nslides_accent = \"#ffffff\"  # 色\nbib_file = \"literature.bib\"\n\n[meta]\ntitle = \"論文の題\"\n\n[inputs]\nprep = \"other\"  # 調査\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/analysis/m_files/x": "x",
+   "other/analysis/make.pdf": "PDF: b'made'",
+   "other/analysis/make.qmd": "x",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "2",
+   "other/data/HASHES.json": "{}\n",
+   "other/octavo.toml": "lang = \"en\"\n",
+   "renv.lock": "{}\n",
+   "renv/activate.R": "x",
+   "requirements.txt": "# 説明\npandas==2.0  # 表\n",
+   "tables/hand.csv": "a\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify"
+    ],
+    1,
+    "  [replication] analysis 8\n  [replication] assets/values 2\n  [replication] assets/figures 1\n  [replication] assets/tables 3\n  [replication] figures 1\n  [replication] tables 1\n  [replication] data/derived 2 (2.4 KB)\n  [replication] data/raw is not included (--with-raw-data adds it, once you have checked it may be shared)\n  [replication] the files of input prep are not included (0 named in deps; --with-raw-data adds them, once you have checked they may be shared)\n  [replication] there was no data/HASHES.json, so it was written\n  [translation] analysis/sub/tools.R: 0 of 2 Japanese lines translated; to do: 0 prose, 1 comments, 1 in code (analysis/replication/sub/tools.R.en.json)\n  [translation] octavo.toml: 1 setting has Japanese values; to do in analysis/replication/package.en.json\n  [verify] elsewhere/z.qmd is not in the package: only analysis/ goes in\n  [verify] checked 0 of 1 analyses; 0 not run (manual)\n  [verify] nothing was checked, so this says nothing about the package\n  [translation][note] Japanese remains in these files, which Octavo does not translate (they come from the analysis or the settings): assets/tables/t.md (1)\n\nthe package did not pass --verify, so no zip was made. Fix what is above and run it again\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   ".Rprofile": "x",
+   "_quarto.yml": "project: {}\n",
+   "analysis/.hidden": "x",
+   "analysis/__pycache__/x.py": "x",
+   "analysis/a.html": "made",
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\nov_value(\"n\", 1) # RECORDS\n```\n\n```\n",
+   "analysis/a_cache/x": "x",
+   "analysis/a_files/x.js": "x",
+   "analysis/m.qmd": "---\noctavo:\n  manual: true\n---\nDRAWS\n",
+   "analysis/n.qmd": "---\ntitle: \"n\"\n---\n\nProse.\n\n```{r}\nx <- 1  # ```{r}\n# NEEDS-RAW\n```\n\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "analysis/other.html": "kept",
+   "analysis/q.qmd": "---\ntitle: \"q\"\n---\n\nProse.\n\n```{r}\nx <- 1  # QUIET\n```\n",
+   "analysis/replication/package.en.json": "{\n \"prose\": {\n  \"論文の題\": \"\"\n },\n \"comments\": {},\n \"code\": {\n  \"title = \\\"論文の題\\\"\": \"\"\n }\n}\n",
+   "analysis/replication/sub/tools.R.en.json": "{\n \"prose\": {},\n \"comments\": {\n  \"# 準備\": \"\"\n },\n \"code\": {\n  \"x <- \\\"本\\\"\": \"\"\n }\n}\n",
+   "analysis/sub/.q/x": "x",
+   "analysis/sub/tools.R": "# 準備\nx <- \"本\"\n",
+   "assets/figures/a.png": "png",
+   "assets/tables/hand.md": "<!-- octavo が hand.csv から作ったファイル。手で直さない（hand.csv を直す）。 -->\n",
+   "assets/tables/old.typ": "// octavo.R の ov_table() が作ったファイル。手で直さない。\n#table()\n",
+   "assets/tables/t.md": "| 都道府県 |\n",
+   "assets/values/a.json": "{\"n\": 1, \"m\": 2}",
+   "assets/values/b.json": "{\"b\": 1}",
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {}\n  }\n }\n}\n",
+   "data/derived/big/e.csv": "e",
+   "data/derived/d.csv": {
+    "long": "d757b6ce45e1d411d11d.txt"
+   },
+   "data/raw/r.csv": "raw",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "elsewhere/z.qmd": "x",
+   "figures/f.typ": "= f\n",
+   "literature.bib": "@a{b}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"elsewhere/*.qmd\"]\n# 日本語の説明\nslides_accent = \"#ffffff\"  # 色\nbib_file = \"literature.bib\"\n\n[meta]\ntitle = \"論文の題\"\n\n[inputs]\nprep = \"other\"  # 調査\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "other/analysis/m_files/x": "x",
+   "other/analysis/make.pdf": "PDF: b'made'",
+   "other/analysis/make.qmd": "x",
+   "other/d/one.csv": "1",
+   "other/d/two.csv": "2",
+   "other/data/HASHES.json": "{}\n",
+   "other/octavo.toml": "lang = \"en\"\n",
+   "renv.lock": "{}\n",
+   "renv/activate.R": "x",
+   "requirements.txt": "# 説明\npandas==2.0  # 表\n",
+   "tables/hand.csv": "a\n"
+  }
+ ]
+]

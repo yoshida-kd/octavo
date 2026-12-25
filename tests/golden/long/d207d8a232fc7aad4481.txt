@@ -1,0 +1,62 @@
+---
+title: t
+---
+
+Next
+
+```{python}
+#| echo: false
+from pathlib import Path
+(Path("..") / "assets" / "figures").mkdir(parents=True, exist_ok=True)
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+c = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73", "vermillion": "#D55E00", "skyblue": "#56B4E9", "purple": "#CC79A7", "yellow": "#F0E442", "grey": "#999999", "black": "#000000"}["blue"]
+if x:
+    ov_value("a", 1)
+setup_fonts()
+fig.savefig(Path("..") / "assets" / "figures" / "trend.png", dpi=300, format="png")
+Path("..") / "assets" / "tables"
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{r}
+ov_figure(g(1), "gg")
+cat("y:", format(1), "\n")
+pal <- c(blue = "#0072B2", orange = "#E69F00", green = "#009E73")
+it's <- 1
+ov_table(d, "summary", digits = 2, notes = "Note: a")
+```
+
+Value `r ov_pval(p)` here.
+
+```{python}
+fig, ax = plt.subplots()
+d2 = Path("..") / "data"
+print("m:", 1)
+x = f"{ov_pval(1)}"
+setup_fonts()
+fig.savefig(Path("..") / "assets" / "figures" / "trend.png", dpi=300, format="png")
+```
+
+```{r, echo=FALSE}
+cat("opt:", format(1), "\n")
+``` 
+
+```{r}
+#| echo: false
+file.path(ov_root(1))
+```

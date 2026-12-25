@@ -3,6 +3,18 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.8.9
+
+- **Writing rules**: `octavo revise` gives the AI the title and the abstract from the top of the manuscript, which it
+  never saw before, so that rules on them can be checked. `octavo check` says which manuscripts were never read
+  against the rules, or how many paragraphs were written or changed since. The rules for AI assistants
+  (`AGENTS.md`) say that showing the rules is not checking the text: update them from the sidebar
+  (**Update the project**) or with `octavo migrate --rules`.
+- `octavo ai`: an AI on this machine (or in `ai_allow`) is always reached directly. With `http_proxy` set, what was
+  sent to it, private files too, used to go through the proxy. An AI elsewhere is reached through the proxy without
+  the Python part.
+- Windows on ARM has its own build. (pandoc and Quarto have none, so their Intel builds are used there.)
+
 ## 0.8.8
 
 - Word, LaTeX and Beamer are built without the Python part too (pandoc still converts them), and so are

@@ -1,0 +1,331 @@
+## 3. Writing manuscripts
+
+### 3.1 Front matter
+
+```markdown
+---
+title: Title of the Paper
+subtitle: A subtitle
+author: [Author One, Author Two]
+institute: Example University
+email: one@example.org
+date: today
+lang: en
+outputs: [pdf, word]
+abstract_word_limit: 150
+---
+```
+
+- `title` and the rest make the title block, the cover or the title slide. Do not write a
+  `# Title` heading: a `#` heading is a section.
+- `date: today` is the day of the build; `date_format` sets the form.
+- `lang` (`ja` / `en`) is the manuscript's language when it differs from the project's.
+- Settings for this document only can go here too ([5.2](#52-settings-for-one-document)).
+- `nocite: ["@key"]` lists works that are not cited but go in the bibliography.
+- Octavo reads the front matter with a small reader of its own: no YAML comments (`# …`) in it,
+  one value per line, lists as `[a, b]`.
+
+### 3.2 Headings, labels and references
+
+```markdown
+# Analysis {#sec-analysis}
+
+@fig-trend shows the trend and @tbl-desc the descriptive statistics.
+We estimate @eq-model (see also [-@eq-model]).
+
+![Trend](../../assets/figures/trend.png){#fig-trend}
+
+| Variable | Mean |
+|----------|------|
+| x        | 1.2  |
+
+: Descriptive statistics {#tbl-desc}
+
+$$
+y_i = \beta_0 + \beta_1 x_i + \varepsilon_i
+$$ {#eq-model}
+```
+
+- `#` is the top section (a paper may start at `##` too). Headings carry no number.
+- Labels: `fig-`, `tbl-`, `eq-`, `sec-` (or a block's kind, [3.3](#33-numbered-blocks))
+  followed by ASCII letters, digits, `-` and `_`. Japanese may follow directly
+  (`@fig-trendに示す`).
+- `@fig-trend` prints "Figure 2.1" (「図2.1」 in Japanese), `@eq-model` "Equation (2.1)",
+  `@sec-analysis` "Section 2"; `[-@eq-model]` the number alone.
+- Numbered: headings (not `{.unnumbered}` / `{-}`), figures and tables with a caption,
+  equations with a label. A figure or table with neither caption nor label is not counted.
+- `crossref_numbering`: `"document"` (1, 2, …; the default for papers) or `"section"` (2.1;
+  the default for lecture notes, slides and posters). In the appendix: A1 or A.1.
+- `{.unlisted}` keeps a heading out of the contents.
+- `octavo check` stops on a label that is missing or used twice; an unused label is a warning.
+
+### 3.3 Numbered blocks
+
+```markdown
+::: {.question #question-why title="Why is government the main actor?"}
+Why is government at the centre of public policy?
+:::
+
+::: nb
+Unnumbered blocks need no label.
+:::
+
+::: {.restate #question-why}
+:::
+
+::: {.list-of .question}
+:::
+```
+
+| Kinds | Numbering |
+|---|---|
+| `case`, `question` | one sequence (Case 1.1, Question 1.2) |
+| `theorem`, `lemma`, `proposition`, `corollary`, `definition`, `example` | another sequence |
+| `aside`, `nb`, `memo`, `remark` | none |
+
+- The label starts with the kind (`#question-why`); `@question-why` prints "Question 1.2".
+- `restate` repeats a block with its number; `list-of` lists every block of the kinds given
+  (`.titles`: number, title and page only; `.list-of` alone: every numbered kind).
+- Numbers reset per `#` section, like figures. Word: paragraph style `Theorem`.
+- `theorem_envs` in the config renames or adds kinds:
+
+```toml
+[theorem_envs]
+case = "Example case"
+claim = { name = { ja = "主張", en = "Claim" }, counter = "case" }
+hint = { name = "Hint", numbered = false }
+```
+
+### 3.4 Math
+
+```markdown
+The estimate is $\hat\beta = {{coef_x:.3f}}$, with $y_i \sim \mathcal{N}(\mu, \sigma^2)$.
+
+$$
+\begin{aligned}
+y_i &= \beta_0 + \beta_1 x_i + \varepsilon_i \\
+\operatorname{Var}(\varepsilon_i) &= \sigma^2
+\end{aligned}
+$$
+```
+
+- LaTeX notation; it becomes Typst math, Word equations, or stays LaTeX.
+- No space inside `$…$`; a literal dollar is `\$`. Display math on its own lines with blank
+  lines around. `aligned`, not `align`.
+- A one-line `\newcommand{\E}{\mathbb{E}}` anywhere (body or appendix) works everywhere; for
+  an operator `\newcommand{\Cov}{\operatorname{Cov}}` (not `\DeclareMathOperator`).
+- Keep a value with a thousands separator out of math (`$N$ = {{n_obs}}`).
+
+### 3.5 Figures
+
+```markdown
+![Officials by level of government[^src]](../assets/figures/staff.png){#fig-staff width=70%}
+
+::: {.figure-note}
+Source: National Personnel Authority, *Annual Report 2025*.[^checked]
+:::
+
+[^src]: Full-time staff only.
+[^checked]: Retrieved 1 October 2026.
+```
+
+- Paths are relative to the manuscript: `../../assets/figures/x.png` from `docs/<name>/`.
+  Write `.png`: Typst and LaTeX outputs take the `.pdf` beside it, Word the `.png`
+  (`figure_ext` changes this).
+- `figure_width` is the default width; `{width=…}` sets one (ignored on slides, where a figure
+  fills the room left).
+- `::: {.figure-note}` right after a figure (after a table's caption line) holds its source or
+  note: small type, same page, not in the caption.
+- Photos go in `figures/` and are placed from there; `.jpg` and `.png` work everywhere.
+  Octavo does not resize them.
+- **Figures drawn in Typst**: `figures/<name>.typ` (`octavo new figure <name>` writes one with
+  a `diagram(nodes, edges)` helper) is drawn by `octavo build` into
+  `assets/figures/<name>.pdf` and `.png` whenever it or `figures/_*.typ` changes. Typst's root
+  is the project: `json("/assets/values/analysis.json")` reads the analysis's numbers.
+
+```typst
+#diagram(
+  (
+    z: (2, 0, [Background $Z$]),
+    x: (0, 1.6, [Education $X$]),
+    y: (4, 1.6, [Income $Y$]),
+  ),
+  (("z", "x"), ("z", "y"), ("x", "y")),
+)
+```
+
+### 3.6 Tables
+
+- **In the manuscript**: a Markdown table, then `: Caption {#tbl-name}` below it.
+- **From the analysis**: `ov_table(tab, "summary")` writes `assets/tables/summary.{typ,tex,md}`
+  (contents only); the manuscript places it with a caption line alone,
+  `: Descriptive statistics {#tbl-summary}`.
+- **Made by hand**: `tables/<name>.csv`, drawn by `octavo build` into the same three files and
+  placed the same way. Row 1 is the heading; an empty row-1 cell right of a filled one is merged
+  into it, and then row 2 is a heading too; number-only columns are right-aligned; a column
+  with long text wraps. Cells are plain text. UTF-8 (a BOM is accepted) or Shift_JIS; Octavo
+  never writes a BOM. In VS Code the user edits it as a grid (*Edit as a Table*).
+- An output file in `assets/tables/` made by neither (no `octavo build が … から作った` header,
+  no `octavo:placeholder`) stops the build: it would be overwritten.
+
+### 3.7 Citations
+
+- `@key`, `[@key, p. 3]`, `[@key; @key2]`, `[-@key]` (year only); possessive
+  `\poscite{key}` ("Smith and Taylor's (2003)"; in Japanese the の is written after it).
+- The bibliography goes at the end. A paper's last section `# References` only marks the
+  place; `::: {#refs}` + `:::` puts it elsewhere.
+- `@PRIORWORK:<doi>` / `@{PRIORWORK:<doi>}` marks a paper Priorwork cited that is not in the
+  `.bib` yet ([7.3](#73-priorwork)).
+- `@fig-…`, `@tbl-…`, `@eq-…`, `@sec-…` and block labels are references, not citations.
+
+### 3.8 Content for some outputs only
+
+```markdown
+::: {.no-slides}
+Fill-in-the-blank space and detailed footnotes: handout only.
+:::
+
+::: {.slides-only}
+Figures and short prompts: slides only.
+:::
+```
+
+| Class | Kept in |
+|---|---|
+| `.no-slides` | everything but slides and scripts (the usual "handout only") |
+| `.slides-only` (`.slide-only`) | slides and scripts |
+| `.pdf-only`, `.word-only`, `.tex-only`, `.poster-only` | that output only |
+| `.print-only` | PDF, Word, LaTeX |
+| `.screen-only` / `.no-screen` | the projected deck only / everything but it (with `slides-handout`) |
+| `.no-anonymous` / `.anonymous-only` | dropped / kept under `--anonymous` |
+| `.on-slides` / `.on-poster` | picked for slides / posters when `slides_select` / `poster_select` is `marked` |
+
+- `only-X`, `X-only`, `no-X`, `not-X` work for any output name, backend name or profile.
+- `[words]{.slides-only}` works inside a line. Fences may be indented inside a list item;
+  **an opening `:::` needs a blank line before it** (`octavo check` reports one that pandoc
+  would print as text, and a class that matches no output).
+- `::: notes` is speaker notes: only the script (and Beamer) keeps them. Beside a deck's PDF they
+  are also written as `<name>.pdfpc`, the notes file of the presenter program pdfpc (its JSON format
+  2; the note stays Markdown, with references as numbers and citations as author and year).
+  Octavo does not replace that file once another program, or you, changed it, and says so: delete it and build
+  again. No notes, no file.
+- `[40%]{.no-lint}` or `::: {.no-lint}` keeps a number that is not a result out of
+  `octavo check lint`; `lint_accepted` in the config lists accepted text.
+- The older `.handout-only` still works (in lecture notes, the same as `.no-slides`).
+
+### 3.9 Page breaks, slide breaks and slide titles
+
+```markdown
+## A long heading for the handout {slide-title="Short title"}
+
+\newslide
+
+### A heading that stays on the same slide {.same-slide}
+
+\newslide{Another title}
+```
+
+- `\newpage` (or `\clearpage`) on a line of its own: a new page in PDF, Word and LaTeX.
+- `\newslide`: a new slide titled like the last one plus " (cont.)"; `\newslide{Title}`;
+  `\newslide{}` untitled. Ignored outside slides. Older form: `::: {.slide title="…"}` + `:::`.
+- `{.same-slide}`: the heading stays on the current slide, in bold.
+- `{slide-title="…"}`: another title on the slide (for a session's `#`, the deck's title).
+- `{.no-title}` on a heading: a new slide without its title (the handout keeps the heading).
+- A slide that overflows continues on a new "Title (cont.)" slide and the build says so; an
+  untitled slide that overflows is only reported.
+- **The slide level**: in a deck (`outputs: [slides]` alone) with `#` and `##`, `##` is a slide;
+  with one level, every heading. In lecture notes it is decided once from the whole notes:
+  normally `#` session, `##` section, `###` slide.
+
+### 3.10 Sessions
+
+```markdown
+\session{Session 3: policy and government} {#third subtitle="Public policy" date="2026-10-14"}
+```
+
+- `sessions: true` in the front matter: each `#` heading is a session (one deck and one script
+  each). A `{#id}` on the heading names it (`<name>-<id>`); otherwise `<name>-01`, `-02`, ….
+- **Markers**: once there is a `\session{…}` line (or an older `::: {.session …}` div), the
+  markers decide the sessions and `#` is an ordinary heading. The braces hold the title (empty:
+  the session's first heading becomes the title); `{…}` takes `#id`, `subtitle`, `date`,
+  `author`, `institute`. Text before the first marker is in the handout only.
+- A session with nothing after its marker gets no deck; decks of sessions that no longer exist
+  are deleted at the next build.
+- Each session starts on a new page of the handout. Numbers in a deck are the handout's.
+
+### 3.11 Footnotes, URLs, appendix
+
+- `[^name]` + `[^name]: text`, or `^[text]` inline. In lecture notes, keep a footnote's text
+  in the same session (a deck cannot see one written elsewhere).
+- `<https://…>` is a link that shows the URL; `[words](https://…)` does not show it in print.
+- `# Title {.appendix}` starts the appendix (A, B, …) within the file; a paper's `appendix.md`
+  is the same. In a handout the order is text, references, appendix (see [4.2](#42-papers) and
+  [4.3](#43-lecture-handouts) for separate PDFs).
+
+### 3.12 One sentence to a line
+
+```bash
+octavo fmt my-paper            # shows where lines break mid-sentence or hold several sentences
+octavo fmt my-paper --apply    # rewrites them
+```
+
+`fmt` joins lines broken inside a sentence and breaks a Japanese line after each 。 outside
+brackets. It leaves code, math, comments, tables, headings, `:::` lines and hard breaks alone,
+and never splits English lines.
+
+### 3.13 A manuscript in two languages
+
+```bash
+octavo new paper my-paper --lang en        # beside an existing paper: docs/my-paper/my-paper.en.md
+octavo translation my-paper.en              # section by section: matched or not, and what differs
+octavo translation my-paper.en --print sec-intro   # what is needed to bring one section in line
+octavo translation my-paper.en --mark sec-intro    # record it as matched
+octavo build my-paper.en --compile          # build/pdf/my-paper.en.pdf
+```
+
+`docs/<name>/<name>.en.md` (or `.ja.md`) is the same document in the other language; `<name>.md` is the
+main one, in either language. It is a document of its own named `<name>.en`. Its appendix is
+`appendix.en.md`, and its layout is `main.typ`, or `main.en.typ` when there is one. It shares the
+analysis, figures, tables, bibliography and labels with the main manuscript. It takes how the
+document is made (`outputs`, `sessions`, numbering, appendix and slide settings) from the main
+manuscript's front matter. What depends on the language is not inherited: `lang`, the citation
+style and form, length limits, fonts and writing packs.
+
+- Sections are matched by label, or by order under the same heading when they have none; the title,
+  subtitle and abstract of the front matter count as one section (`_front`). For each pair, `octavo
+  translation` compares the references, labels, citations and `{{values}}`, which a translation
+  keeps as they are.
+- `--mark` writes both sides' fingerprints to `docs/<name>/translation.json` (keep it in git). A
+  section changed afterwards shows as *the main manuscript changed*, *this language changed* or
+  *both changed*. `octavo check` lists those, sections in one manuscript only, and what differs, as
+  notes.
+- `--print` adds `notes/writing/terms.csv` (a table of terms, if there is one). Octavo never
+  translates: the text is for you or an AI.
+- A figure can have a version per language: `ov_figure(p, "trend.en")` writes `trend.en.pdf` and
+  `.png`, which the English manuscript uses instead of `trend.*`. The manuscript still writes
+  `trend.png`.
+- `bib tidy` sorts the Zotero collection by the main manuscript's sections only.
+
+### 3.14 Locked text
+
+```bash
+octavo lock my-paper --line 42             # the paragraph on line 42
+octavo lock my-paper --line 42 --section   # the section it is in
+octavo lock my-paper --document            # the manuscript and its appendix, with title and abstract
+octavo lock                                # every lock, and what became of it
+octavo lock --check                        # exit code 1 if any locked text was changed
+octavo lock my-paper --restore 3f9a        # the locked text again
+octavo lock my-paper --accept 3f9a         # keep it as it is now, and lock that
+octavo lock my-paper --unlock 3f9a         # remove the mark
+```
+
+A lock is a mark above the text (`<!-- lock: ID -->`, `<!-- lock section: ID -->`, `<!-- lock document: ID -->`)
+and a copy of the text in `locks.json` beside the manuscript; keep both in git. **Do not change locked text;
+propose the change instead**, and leave `--accept` and `--unlock` to the user. Line breaks, comments, moving the
+text and the numbers behind `{{…}}` are no change; renaming citation keys with `octavo bib rekey` is not either.
+`--restore` also puts back text that was removed with its mark. `octavo check` lists what changed (a note, never
+fatal); `octavo revise` and the `octavo ai` tasks that revise propose nothing for locked text. A mark written by hand
+(`<!-- lock -->`) has no copy yet: `octavo lock my-paper --line N` on that text records it.
+
+---
+

@@ -1,0 +1,292 @@
+[
+ [
+  [
+   [
+    [
+     "template",
+     "copy",
+     "word"
+    ],
+    0,
+    "wrote <root>/templates/word/reference.docx — open it in Word and set up the styles (Heading 1, Body Text, Table Caption and so on); Word output uses it from now on\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "word/reference.docx"
+    ],
+    1,
+    "",
+    "<root>/templates/word/reference.docx is already there (--force overwrites it)\n"
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "word",
+     "--force"
+    ],
+    0,
+    "wrote <root>/templates/word/reference.docx — open it in Word and set up the styles (Heading 1, Body Text, Table Caption and so on); Word output uses it from now on\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "word",
+     "-c",
+     "/"
+    ],
+    1,
+    "",
+    "not inside a project (no octavo.toml here) — add --user to copy it for all your projects\n"
+   ],
+   [
+    [
+     "template",
+     "list"
+    ],
+    0,
+    {
+     "long": "37ee7dd50f945a697e90.txt"
+    },
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    "[Content_Types].xml",
+    {
+     "long": "bcbee0a6e95ded430515.txt"
+    }
+   ],
+   [
+    "_rels/.rels",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\" /><Relationship Id=\"rId4\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties\" Target=\"docProps/app.xml\" /><Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\" /><Relationship Id=\"rId5\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties\" Target=\"docProps/custom.xml\"/>\n</Relationships>\n"
+   ],
+   [
+    "docProps/app.xml",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\">\n  <Words>83</Words>\n  <SharedDoc>false</SharedDoc>\n  <HyperlinksChanged>false</HyperlinksChanged>\n  <Lines>12</Lines>\n  <AppVersion>12.0000</AppVersion>\n  <LinksUpToDate>false</LinksUpToDate>\n  <Application>Microsoft Word 12.0.0</Application>\n  <CharactersWithSpaces>583</CharactersWithSpaces>\n  <Template>Normal.dotm</Template>\n  <DocSecurity>0</DocSecurity>\n  <TotalTime>6</TotalTime>\n  <ScaleCrop>false</ScaleCrop>\n  <Characters>475</Characters>\n  <Paragraphs>8</Paragraphs>\n  <Pages>1</Pages>\n</Properties>"
+   ],
+   [
+    "docProps/core.xml",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:dcmitype=\"http://purl.org/dc/dcmitype/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><dc:title>Title</dc:title><dc:creator>Author</dc:creator><cp:keywords></cp:keywords><dcterms:created xsi:type=\"dcterms:W3CDTF\">2017-12-27T05:22:50Z</dcterms:created><dcterms:modified xsi:type=\"dcterms:W3CDTF\">2017-12-27T05:22:50Z</dcterms:modified></cp:coreProperties>"
+   ],
+   [
+    "docProps/custom.xml",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/custom-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\"></Properties>\n"
+   ],
+   [
+    "word/document.xml",
+    {
+     "long": "2acd4e44b28f96f902cb.txt"
+    }
+   ],
+   [
+    "word/fontTable.xml",
+    {
+     "long": "855d35ae8c32c3d32406.txt"
+    }
+   ],
+   [
+    "word/footnotes.xml",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<w:footnotes xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\">\n  <w:footnote w:type=\"continuationSeparator\" w:id=\"0\"><w:p><w:r><w:continuationSeparator /></w:r></w:p></w:footnote>\n  <w:footnote w:type=\"separator\" w:id=\"-1\"><w:p><w:r><w:separator /></w:r></w:p></w:footnote>\n  <w:footnote w:id=\"31\">\n    <w:p>\n      <w:pPr><w:pStyle w:val=\"FootnoteText\" /></w:pPr>\n      <w:r>\n        <w:rPr>\n          <w:rStyle w:val=\"FootnoteReference\" />\n        </w:rPr>\n      <w:footnoteRef />\n      </w:r>\n      <w:r><w:t>Footnote Text.</w:t></w:r>\n    </w:p>\n    <w:p>\n      <w:pPr><w:pStyle w:val=\"FootnoteBlockText\"/></w:pPr>\n      <w:r><w:t>Footnote Block Text</w:t></w:r>\n    </w:p>\n  </w:footnote>\n</w:footnotes>"
+   ],
+   [
+    "word/comments.xml",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<w:comments xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" />"
+   ],
+   [
+    "word/numbering.xml",
+    {
+     "long": "3fd9066af55ff48467ab.txt"
+    }
+   ],
+   [
+    "word/settings.xml",
+    {
+     "long": "2167571b138bb8402148.txt"
+    }
+   ],
+   [
+    "word/webSettings.xml",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ns0:webSettings xmlns:ns0=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n  <ns0:allowPNG />\n  <ns0:doNotSaveAsSingleFile />\n</ns0:webSettings>"
+   ],
+   [
+    "word/styles.xml",
+    {
+     "long": "d5e6469c2cab914b9dd1.txt"
+    }
+   ],
+   [
+    "word/_rels/document.xml.rels",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering\" Id=\"rId1\" Target=\"numbering.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Id=\"rId2\" Target=\"styles.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings\" Id=\"rId3\" Target=\"settings.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/webSettings\" Id=\"rId4\" Target=\"webSettings.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable\" Id=\"rId5\" Target=\"fontTable.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Id=\"rId6\" Target=\"theme/theme1.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes\" Id=\"rId7\" Target=\"footnotes.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments\" Id=\"rId8\" Target=\"comments.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink\" Id=\"rId30\" Target=\"http://example.com\" TargetMode=\"External\" /></Relationships>\n"
+   ],
+   [
+    "word/_rels/footnotes.xml.rels",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink\" Id=\"rId30\" Target=\"http://example.com\" TargetMode=\"External\" /></Relationships>"
+   ],
+   [
+    "word/theme/theme1.xml",
+    {
+     "long": "287e41f62eb4a943f333.txt"
+    }
+   ]
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "template",
+     "copy",
+     "word"
+    ],
+    0,
+    "<root>/templates/word/reference.docx を書いた。Word で開いてスタイル（見出し 1・本文・表のキャプションなど）を整える。以後の Word の出力はこれを使う\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "word/reference.docx"
+    ],
+    1,
+    "",
+    "<root>/templates/word/reference.docx はもうある（--force で上書き）\n"
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "word",
+     "--force"
+    ],
+    0,
+    "<root>/templates/word/reference.docx を書いた。Word で開いてスタイル（見出し 1・本文・表のキャプションなど）を整える。以後の Word の出力はこれを使う\n",
+    ""
+   ],
+   [
+    [
+     "template",
+     "copy",
+     "word",
+     "-c",
+     "/"
+    ],
+    1,
+    "",
+    "プロジェクトの中ではない（octavo.toml がない）— 全プロジェクト用にコピーするなら --user を付ける\n"
+   ],
+   [
+    [
+     "template",
+     "list"
+    ],
+    0,
+    {
+     "long": "b9e1e76256e2332ceb57.txt"
+    },
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    "[Content_Types].xml",
+    {
+     "long": "bcbee0a6e95ded430515.txt"
+    }
+   ],
+   [
+    "_rels/.rels",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\" /><Relationship Id=\"rId4\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties\" Target=\"docProps/app.xml\" /><Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\" /><Relationship Id=\"rId5\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties\" Target=\"docProps/custom.xml\"/>\n</Relationships>\n"
+   ],
+   [
+    "docProps/app.xml",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\">\n  <Words>83</Words>\n  <SharedDoc>false</SharedDoc>\n  <HyperlinksChanged>false</HyperlinksChanged>\n  <Lines>12</Lines>\n  <AppVersion>12.0000</AppVersion>\n  <LinksUpToDate>false</LinksUpToDate>\n  <Application>Microsoft Word 12.0.0</Application>\n  <CharactersWithSpaces>583</CharactersWithSpaces>\n  <Template>Normal.dotm</Template>\n  <DocSecurity>0</DocSecurity>\n  <TotalTime>6</TotalTime>\n  <ScaleCrop>false</ScaleCrop>\n  <Characters>475</Characters>\n  <Paragraphs>8</Paragraphs>\n  <Pages>1</Pages>\n</Properties>"
+   ],
+   [
+    "docProps/core.xml",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:dcmitype=\"http://purl.org/dc/dcmitype/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><dc:title>Title</dc:title><dc:creator>Author</dc:creator><cp:keywords></cp:keywords><dcterms:created xsi:type=\"dcterms:W3CDTF\">2017-12-27T05:22:50Z</dcterms:created><dcterms:modified xsi:type=\"dcterms:W3CDTF\">2017-12-27T05:22:50Z</dcterms:modified></cp:coreProperties>"
+   ],
+   [
+    "docProps/custom.xml",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/custom-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\"></Properties>\n"
+   ],
+   [
+    "word/document.xml",
+    {
+     "long": "2acd4e44b28f96f902cb.txt"
+    }
+   ],
+   [
+    "word/fontTable.xml",
+    {
+     "long": "855d35ae8c32c3d32406.txt"
+    }
+   ],
+   [
+    "word/footnotes.xml",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<w:footnotes xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\">\n  <w:footnote w:type=\"continuationSeparator\" w:id=\"0\"><w:p><w:r><w:continuationSeparator /></w:r></w:p></w:footnote>\n  <w:footnote w:type=\"separator\" w:id=\"-1\"><w:p><w:r><w:separator /></w:r></w:p></w:footnote>\n  <w:footnote w:id=\"31\">\n    <w:p>\n      <w:pPr><w:pStyle w:val=\"FootnoteText\" /></w:pPr>\n      <w:r>\n        <w:rPr>\n          <w:rStyle w:val=\"FootnoteReference\" />\n        </w:rPr>\n      <w:footnoteRef />\n      </w:r>\n      <w:r><w:t>Footnote Text.</w:t></w:r>\n    </w:p>\n    <w:p>\n      <w:pPr><w:pStyle w:val=\"FootnoteBlockText\"/></w:pPr>\n      <w:r><w:t>Footnote Block Text</w:t></w:r>\n    </w:p>\n  </w:footnote>\n</w:footnotes>"
+   ],
+   [
+    "word/comments.xml",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<w:comments xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" />"
+   ],
+   [
+    "word/numbering.xml",
+    {
+     "long": "3fd9066af55ff48467ab.txt"
+    }
+   ],
+   [
+    "word/settings.xml",
+    {
+     "long": "2167571b138bb8402148.txt"
+    }
+   ],
+   [
+    "word/webSettings.xml",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ns0:webSettings xmlns:ns0=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n  <ns0:allowPNG />\n  <ns0:doNotSaveAsSingleFile />\n</ns0:webSettings>"
+   ],
+   [
+    "word/styles.xml",
+    {
+     "long": "d5e6469c2cab914b9dd1.txt"
+    }
+   ],
+   [
+    "word/_rels/document.xml.rels",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering\" Id=\"rId1\" Target=\"numbering.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Id=\"rId2\" Target=\"styles.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings\" Id=\"rId3\" Target=\"settings.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/webSettings\" Id=\"rId4\" Target=\"webSettings.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable\" Id=\"rId5\" Target=\"fontTable.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Id=\"rId6\" Target=\"theme/theme1.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes\" Id=\"rId7\" Target=\"footnotes.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments\" Id=\"rId8\" Target=\"comments.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink\" Id=\"rId30\" Target=\"http://example.com\" TargetMode=\"External\" /></Relationships>\n"
+   ],
+   [
+    "word/_rels/footnotes.xml.rels",
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink\" Id=\"rId30\" Target=\"http://example.com\" TargetMode=\"External\" /></Relationships>"
+   ],
+   [
+    "word/theme/theme1.xml",
+    {
+     "long": "287e41f62eb4a943f333.txt"
+    }
+   ]
+  ]
+ ]
+]

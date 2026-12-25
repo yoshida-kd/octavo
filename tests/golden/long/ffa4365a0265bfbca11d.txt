@@ -1,0 +1,187 @@
+wrote 162 entries to <top>/project/literature/literature.bib (from Zotero web API / the whole library — 77 entries have no pinned citation key (pin keys in Better BibTeX to keep them stable))
+literature.bib: 161 entries
+  docs/paper/paper.md: 9 citations
+total (without duplicates): 9
+
+[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve
+   10.1/doi
+
+[fatal] 4 keys are not in the .bib — they typeset as ??
+   ghost
+   hofstede1990   did you mean: hofstede1990a
+   loose2   did you mean: zot_loose2
+   onslides
+
+[careful] 160 pairs look like the same reference twice
+   kept  /  stale
+   kept  /  zot_loose
+   kept  /  inTheory
+   kept  /  wanted
+   kept  /  nowhere
+   kept  /  zot_loose2
+   kept  /  bydoi
+   kept  /  hofstede1990a
+   kept  /  first
+   kept  /  comma
+   kept  /  many0
+   kept  /  zot_many1
+   kept  /  many2
+   kept  /  zot_many3
+   kept  /  many4
+   kept  /  zot_many5
+   kept  /  many6
+   kept  /  zot_many7
+   kept  /  many8
+   kept  /  zot_many9
+   kept  /  many10
+   kept  /  zot_many11
+   kept  /  many12
+   kept  /  zot_many13
+   kept  /  many14
+   kept  /  zot_many15
+   kept  /  many16
+   kept  /  zot_many17
+   kept  /  many18
+   kept  /  zot_many19
+   kept  /  many20
+   kept  /  zot_many21
+   kept  /  many22
+   kept  /  zot_many23
+   kept  /  many24
+   kept  /  zot_many25
+   kept  /  many26
+   kept  /  zot_many27
+   kept  /  many28
+   kept  /  zot_many29
+   kept  /  many30
+   kept  /  zot_many31
+   kept  /  many32
+   kept  /  zot_many33
+   kept  /  many34
+   kept  /  zot_many35
+   kept  /  many36
+   kept  /  zot_many37
+   kept  /  many38
+   kept  /  zot_many39
+   kept  /  many40
+   kept  /  zot_many41
+   kept  /  many42
+   kept  /  zot_many43
+   kept  /  many44
+   kept  /  zot_many45
+   kept  /  many46
+   kept  /  zot_many47
+   kept  /  many48
+   kept  /  zot_many49
+   kept  /  many50
+   kept  /  zot_many51
+   kept  /  many52
+   kept  /  zot_many53
+   kept  /  many54
+   kept  /  zot_many55
+   kept  /  many56
+   kept  /  zot_many57
+   kept  /  many58
+   kept  /  zot_many59
+   kept  /  many60
+   kept  /  zot_many61
+   kept  /  many62
+   kept  /  zot_many63
+   kept  /  many64
+   kept  /  zot_many65
+   kept  /  many66
+   kept  /  zot_many67
+   kept  /  many68
+   kept  /  zot_many69
+   kept  /  many70
+   kept  /  zot_many71
+   kept  /  many72
+   kept  /  zot_many73
+   kept  /  many74
+   kept  /  zot_many75
+   kept  /  many76
+   kept  /  zot_many77
+   kept  /  many78
+   kept  /  zot_many79
+   kept  /  many80
+   kept  /  zot_many81
+   kept  /  many82
+   kept  /  zot_many83
+   kept  /  many84
+   kept  /  zot_many85
+   kept  /  many86
+   kept  /  zot_many87
+   kept  /  many88
+   kept  /  zot_many89
+   kept  /  many90
+   kept  /  zot_many91
+   kept  /  many92
+   kept  /  zot_many93
+   kept  /  many94
+   kept  /  zot_many95
+   kept  /  many96
+   kept  /  zot_many97
+   kept  /  many98
+   kept  /  zot_many99
+   kept  /  many100
+   kept  /  zot_many101
+   kept  /  many102
+   kept  /  zot_many103
+   kept  /  many104
+   kept  /  zot_many105
+   kept  /  many106
+   kept  /  zot_many107
+   kept  /  many108
+   kept  /  zot_many109
+   kept  /  many110
+   kept  /  zot_many111
+   kept  /  many112
+   kept  /  zot_many113
+   kept  /  many114
+   kept  /  zot_many115
+   kept  /  many116
+   kept  /  zot_many117
+   kept  /  many118
+   kept  /  zot_many119
+   kept  /  many120
+   kept  /  zot_many121
+   kept  /  many122
+   kept  /  zot_many123
+   kept  /  many124
+   kept  /  zot_many125
+   kept  /  many126
+   kept  /  zot_many127
+   kept  /  many128
+   kept  /  zot_many129
+   kept  /  many130
+   kept  /  zot_many131
+   kept  /  many132
+   kept  /  zot_many133
+   kept  /  many134
+   kept  /  zot_many135
+   kept  /  many136
+   kept  /  zot_many137
+   kept  /  many138
+   kept  /  zot_many139
+   kept  /  many140
+   kept  /  zot_many141
+   kept  /  many142
+   kept  /  zot_many143
+   kept  /  many144
+   kept  /  zot_many145
+   kept  /  many146
+   kept  /  zot_many147
+   kept  /  many148
+   kept  /  zot_many149
+
+[bib flaws] 8 — fix them in Zotero and export again
+   first                        no page range or DOI  
+   first                        no journal title  
+   kept                         no page range or DOI  
+   kept                         no journal title  
+   nowhere                      no page range or DOI  
+   nowhere                      no journal title  
+   wanted                       no page range or DOI  
+   wanted                       no journal title  
+
+13 to deal with

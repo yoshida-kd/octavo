@@ -268,6 +268,47 @@ fn roots() -> Option<ureq::tls::RootCerts> {
     (!certs.is_empty()).then(|| ureq::tls::RootCerts::new_with_certs(&certs))
 }
 
+/// The variable naming the proxy for this address, and its value, as Python's urllib finds them (small
+/// letters first), with `all_proxy` for either kind.
+fn proxy_setting(https: bool, get: impl Fn(&str) -> Option<String>) -> Option<(String, String)> {
+    let own = if https { "https_proxy" } else { "http_proxy" };
+    [own, "all_proxy"]
+        .iter()
+        .flat_map(|n| [n.to_string(), n.to_uppercase()])
+        .find_map(|n| get(&n).filter(|v| !v.trim().is_empty()).map(|v| (n, v)))
+}
+
+/// Whether `no_proxy` leaves this host out: `*`, the host, or a domain it is in.
+fn past_proxy(host: &str, no_proxy: &str) -> bool {
+    no_proxy.split(',').map(|n| n.trim().to_lowercase()).filter(|n| !n.is_empty()).any(|n| {
+        let n = n.rsplit_once(':').filter(|(h, p)| !h.contains(':') && p.parse::<u16>().is_ok()).map_or(n.as_str(), |(h, _)| h);
+        let n = n.trim_start_matches("*.").trim_start_matches('.');
+        n == "*" || n == host || host.strip_suffix(n).is_some_and(|rest| rest.ends_with('.'))
+    })
+}
+
+/// The proxy to go through. An AI that may be sent private files (this machine, or a host in `ai_allow`)
+/// is reached directly: a proxy is one more machine that would read them.
+fn proxy(ep: &Endpoint, lang: &str) -> Result<Option<ureq::Proxy>, AiError> {
+    let get = |n: &str| env::var(n).ok();
+    if ep.local() {
+        return Ok(None);
+    }
+    let Some((name, value)) = proxy_setting(ep.url.to_lowercase().starts_with("https"), get) else { return Ok(None) };
+    if get("no_proxy").or_else(|| get("NO_PROXY")).is_some_and(|n| past_proxy(&ep.host, &n)) {
+        return Ok(None);
+    }
+    match ureq::Proxy::new(value.trim()) {
+        Ok(p) if matches!(p.protocol(), ureq::ProxyProtocol::Http | ureq::ProxyProtocol::Https) => Ok(Some(p)),
+        // its value may hold a password, so it is not shown
+        _ => Err(AiError(tr_pairs(
+            "the proxy in {name} is not one Octavo can go through (http://host:port); no_proxy leaves an address out",
+            lang,
+            &[("name", &name)],
+        ))),
+    }
+}
+
 /// The number of "no such host" (EAI_NONAME), which differs between systems.
 pub(crate) const NO_HOST: i32 = if cfg!(target_os = "macos") { 8 } else { -2 };
 
@@ -305,7 +346,7 @@ fn send(ep: &Endpoint, path: &str, body: Option<&Value>, lang: &str) -> Result<V
         .max_redirects(0)
         .max_redirects_will_error(false)
         .http_status_as_error(false)
-        .proxy(None);
+        .proxy(proxy(ep, lang)?);
     if let Some(certs) = Some(()).filter(|()| ep.url.to_lowercase().starts_with("https")).and_then(|()| roots()) {
         agent = agent.tls_config(ureq::tls::TlsConfig::builder().root_certs(certs).build());
     }
@@ -922,12 +963,6 @@ fn run_task(cfg: &Config, found: &[Task], a: &Given, lang: &str) -> Result<ExitC
 pub fn run(args: &[String]) -> Result<ExitCode, String> {
     let a = argparse::given(args)?;
     let action = a.positional.first().map_or("list", String::as_str);
-    // urllib sends through a proxy named in the environment, even to this machine
-    for name in ["http_proxy", "https_proxy", "all_proxy"] {
-        if action != "list" && [name.to_string(), name.to_uppercase()].iter().any(|n| env::var_os(n).is_some_and(|v| !v.is_empty())) {
-            return Err(format!("{name} is set"));
-        }
-    }
     let cfg = load_config(a.config(), None)?;
     let lang = i18n::language();
     let found = tasks(&cfg.root)?;
@@ -942,6 +977,27 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_proxy_of_an_address() {
+        let env = |pairs: &'static [(&str, &str)]| {
+            move |n: &str| pairs.iter().find(|(k, _)| *k == n).map(|(_, v)| v.to_string())
+        };
+        let found = |https, pairs| proxy_setting(https, env(pairs)).map(|(n, _)| n);
+        assert_eq!(found(true, &[("HTTPS_PROXY", "a"), ("https_proxy", "b"), ("all_proxy", "c")]).as_deref(), Some("https_proxy"));
+        assert_eq!(found(true, &[("http_proxy", "a")]), None);
+        assert_eq!(found(false, &[("http_proxy", " "), ("ALL_PROXY", "c")]).as_deref(), Some("ALL_PROXY"));
+        for (host, list, past) in [
+            ("ai.example.org", "example.org", true),
+            ("ai.example.org", "localhost, .example.org:443", true),
+            ("ai.example.org", "*", true),
+            ("ai.example.org", "*.example.org", true),
+            ("badexample.org", "example.org", false),
+            ("ai.example.org", "", false),
+        ] {
+            assert_eq!(past_proxy(host, list), past, "{host} {list}");
+        }
+    }
 
     fn at(url: &str, allow: &[&str]) -> Result<bool, String> {
         Endpoint::new(url, "m".into(), 1, None, allow.iter().map(|s| s.to_string()).collect()).map(|ep| ep.local())

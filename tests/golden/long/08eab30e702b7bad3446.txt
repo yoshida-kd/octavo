@@ -1,0 +1,39 @@
+### 4.1 Outputs
+
+| Output | Makes | Lands in |
+|---|---|---|
+| `pdf` | a PDF: a paper's layout if `main.typ` is beside the manuscript, otherwise the built-in A4 handout | `build/pdf/<name>.pdf` (a paper: `build/pdf/<name>/main.pdf` and a copy at `build/pdf/<name>.pdf`) |
+| `slides` | slides (one deck per session) | `build/slides/<name>.pdf`, `<name>-slides-<session>.pdf`; with `::: notes`, a `.pdfpc` beside each |
+| `slides-handout` | the decks without `.screen-only`, with `.no-screen` | `build/slides-handout/` |
+| `script` | each slide shrunk, with its `::: notes` (A4) | `build/script/<name>-notes.pdf`, `<name>-notes-<session>.pdf` |
+| `poster` | a poster | `build/poster/<name>.pdf` |
+| `word` | Word | `build/word/<name>.docx` |
+| `tex` | LaTeX source (`main.tex` beside the manuscript if any); needs TeX to compile | `build/tex/` |
+| `beamer` | LaTeX slides | `build/beamer/` |
+
+```bash
+octavo build                          # every document, every output it names
+octavo build my-paper --to word       # one document, one output
+octavo build --compile                # typeset to PDF as well
+octavo build course-third --to slides # one session's deck
+octavo build --to all --compile
+octavo targets                        # the output names
+```
+
+- Without `outputs:`, a document makes `pdf`. The older names (`typst`, `typst-slides`,
+  `typst-notes`, `docx`, `latex`) and `targets:` are read the same way.
+- `--no-analysis` builds without running the analysis; `--json` reports where each output
+  landed (`compiled`).
+- `octavo watch` rebuilds on every save.
+- `octavo preview-server` is what the VS Code preview runs: it stays running, builds when asked
+  (JSON lines on stdin/stdout) and keeps Typst running, so a save shows in about a second: inside
+  the Rust `octavo` when there is one (it comes inside the extension and the `octavo-kit` wheel for
+  Linux x64 / arm64, macOS arm64 / x64 and Windows x64 / arm64; else it is found beside a development clone,
+  on `PATH`, or named by `OCTAVO_RUST`; `OCTAVO_RUST=off` turns it off), else `typst watch`. The Rust
+  `octavo` also does the text work of Typst builds (`octavo build` too), with the same result. The finished files in `build/` are the same as `octavo build`'s; a handout whose
+  appendix is a PDF of its own is previewed whole (`<name>.preview.pdf`).
+- Citations are processed again only when they change: the result is kept beside the output
+  (`.<name>.octavo-cites.json`) and reused while the citations, the `.bib`, the CSL and the
+  metadata stay the same. Where a slide was split into "(cont.)" slides is kept the same way
+  (`<deck>.octavo-cuts.json`).
+

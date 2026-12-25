@@ -1,0 +1,39 @@
+[
+ [
+  [
+   [
+    [
+     "fmt"
+    ],
+    0,
+    {
+     "long": "f8e22bbafa09271a4c51.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "--no-split"
+    ],
+    0,
+    {
+     "long": "0d3d21610c388f0d5b51.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    {
+     "long": "23288e6bf7fe0f37ef5f.txt"
+    }
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

@@ -1,0 +1,380 @@
+[
+ [
+  [
+   [
+    [
+     "priorwork",
+     "ask",
+     "--text",
+     "x"
+    ],
+    1,
+    "",
+    "no Priorwork workspace: give --workspace (a folder with .priorwork/ in it) or set OCTAVO_PRIORWORK_WORKSPACE\n"
+   ],
+   [
+    [
+     "priorwork",
+     "requests",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"no Priorwork workspace: give --workspace (a folder with .priorwork/ in it) or set OCTAVO_PRIORWORK_WORKSPACE\"}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "requests",
+     "--workspace",
+     "docs"
+    ],
+    1,
+    "",
+    "no Priorwork workspace: give --workspace (a folder with .priorwork/ in it) or set OCTAVO_PRIORWORK_WORKSPACE\n"
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/",
+     "--text",
+     "  Read \"it\" — 読んで\n",
+     "--kind",
+     "start",
+     "--manuscript",
+     "docs/../docs/paper/paper.md"
+    ],
+    0,
+    "sent the request to Priorwork: pw/.priorwork/requests/<time>-project.json\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"id\": \"<time>-project\", \"path\": \"pw/.priorwork/requests/<time>-project.json\"}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/",
+     "--text=-x",
+     "--kind=use-surveys"
+    ],
+    0,
+    "sent the request to Priorwork: pw/.priorwork/requests/<time>-project.json\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/",
+     "--text",
+     "- a list"
+    ],
+    0,
+    "sent the request to Priorwork: pw/.priorwork/requests/<time>-project.json\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/"
+    ],
+    1,
+    "",
+    "the request has no text (--text, or on stdin)\n"
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/",
+     "--text",
+     ""
+    ],
+    1,
+    "",
+    "the request has no text (--text, or on stdin)\n"
+   ],
+   [
+    [
+     "priorwork",
+     "requests",
+     "--workspace=pw"
+    ],
+    0,
+    "  <time>-project  other  received\n  <time>-project  use-surveys  received\n  <time>-project  other  received\n  <time>-project  start  received\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "requests"
+    ],
+    0,
+    "  <time>-project  other  None\n  <time>-project  use-surveys  half\n  <time>-project  other  declined (範囲の外)\n  <time>-project  start  done (mw)\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "requests",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"requests\": [{\"id\": \"<time>-project\", \"kind\": \"other\", \"manuscript\": null, \"created_at\": \"<time>\", \"status\": null, \"survey\": null, \"done_at\": null, \"note\": \"\", \"path\": \"pw/.priorwork/requests/<time>-project.json\"}, {\"id\": \"<time>-project\", \"kind\": \"use-surveys\", \"manuscript\": null, \"created_at\": \"<time>\", \"status\": \"half\", \"survey\": null, \"done_at\": null, \"note\": \"\", \"path\": \"pw/.priorwork/requests/<time>-project.json\"}, {\"id\": \"<time>-project\", \"kind\": \"other\", \"manuscript\": null, \"created_at\": \"<time>\", \"status\": \"declined\", \"survey\": null, \"done_at\": null, \"note\": \"範囲の外\", \"path\": \"pw/.priorwork/requests/<time>-project.json\"}, {\"id\": \"<time>-project\", \"kind\": \"start\", \"manuscript\": \"<top>/project/docs/paper/paper.md\", \"created_at\": \"<time>\", \"status\": \"done\", \"survey\": \"mw\", \"done_at\": null, \"note\": \"\", \"path\": \"pw/.priorwork/requests/<time>-project.json\"}]}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/",
+     "--json",
+     "--text",
+     "again"
+    ],
+    0,
+    "{\"ok\": true, \"id\": \"<time>-project-2\", \"path\": \"pw/.priorwork/requests/<time>-project-2.json\"}\n",
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/pw/.priorwork/requests/<time>-project-2.json": [
+    "0o664",
+    "{\n  \"format\": \"priorwork-request\",\n  \"version\": 1,\n  \"id\": \"<time>-project-2\",\n  \"from\": \"octavo\",\n  \"project\": \"<top>/project\",\n  \"manuscript\": null,\n  \"kind\": \"other\",\n  \"text\": \"again\",\n  \"created_at\": \"<time>\",\n  \"status\": \"open\",\n  \"survey\": null,\n  \"done_at\": null,\n  \"note\": \"\"\n}\n"
+   ],
+   "project/pw/.priorwork/requests/<time>-project.json": [
+    "0o664",
+    "{"
+   ],
+   "project/pw/.priorwork/requests/x.json": [
+    "0o664",
+    "{\"format\": \"priorwork-request\", \"version\": 1, \"id\": \"<time>-make_or_buy\", \"from\": \"octavo\", \"project\": \"/elsewhere\", \"manuscript\": \"/home/user/make_or_buy/docs/paper/paper.md\", \"kind\": \"start\", \"text\": \"My manuscript is in docs/paper/paper.md, in an Octavo project. Read it, propose what to make from it and wait for my answer.\", \"created_at\": \"<time>\", \"status\": \"open\", \"survey\": null, \"done_at\": null, \"note\": \"\"}"
+   ],
+   "project/pw/.priorwork/requests/y.json": [
+    "0o664",
+    "{"
+   ],
+   "project/pw/.priorwork/x": [
+    "0o664",
+    ""
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "priorwork",
+     "ask",
+     "--text",
+     "x"
+    ],
+    1,
+    "",
+    "Priorwork のワークスペースが無い: --workspace（.priorwork/ のあるフォルダ）を渡すか、OCTAVO_PRIORWORK_WORKSPACE を設定する\n"
+   ],
+   [
+    [
+     "priorwork",
+     "requests",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"Priorwork のワークスペースが無い: --workspace（.priorwork/ のあるフォルダ）を渡すか、OCTAVO_PRIORWORK_WORKSPACE を設定する\"}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "requests",
+     "--workspace",
+     "docs"
+    ],
+    1,
+    "",
+    "Priorwork のワークスペースが無い: --workspace（.priorwork/ のあるフォルダ）を渡すか、OCTAVO_PRIORWORK_WORKSPACE を設定する\n"
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/",
+     "--text",
+     "  Read \"it\" — 読んで\n",
+     "--kind",
+     "start",
+     "--manuscript",
+     "docs/../docs/paper/paper.md"
+    ],
+    0,
+    "Priorwork に依頼を送った: pw/.priorwork/requests/<time>-project.json\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"id\": \"<time>-project\", \"path\": \"pw/.priorwork/requests/<time>-project.json\"}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/",
+     "--text=-x",
+     "--kind=use-surveys"
+    ],
+    0,
+    "Priorwork に依頼を送った: pw/.priorwork/requests/<time>-project.json\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/",
+     "--text",
+     "- a list"
+    ],
+    0,
+    "Priorwork に依頼を送った: pw/.priorwork/requests/<time>-project.json\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/"
+    ],
+    1,
+    "",
+    "依頼の文が無い（--text か、標準入力で）\n"
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/",
+     "--text",
+     ""
+    ],
+    1,
+    "",
+    "依頼の文が無い（--text か、標準入力で）\n"
+   ],
+   [
+    [
+     "priorwork",
+     "requests",
+     "--workspace=pw"
+    ],
+    0,
+    "  <time>-project  other  受け付け済み\n  <time>-project  use-surveys  受け付け済み\n  <time>-project  other  受け付け済み\n  <time>-project  start  受け付け済み\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "requests"
+    ],
+    0,
+    "  <time>-project  other  None\n  <time>-project  use-surveys  half\n  <time>-project  other  断られた（範囲の外）\n  <time>-project  start  済み（mw）\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "requests",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"requests\": [{\"id\": \"<time>-project\", \"kind\": \"other\", \"manuscript\": null, \"created_at\": \"<time>\", \"status\": null, \"survey\": null, \"done_at\": null, \"note\": \"\", \"path\": \"pw/.priorwork/requests/<time>-project.json\"}, {\"id\": \"<time>-project\", \"kind\": \"use-surveys\", \"manuscript\": null, \"created_at\": \"<time>\", \"status\": \"half\", \"survey\": null, \"done_at\": null, \"note\": \"\", \"path\": \"pw/.priorwork/requests/<time>-project.json\"}, {\"id\": \"<time>-project\", \"kind\": \"other\", \"manuscript\": null, \"created_at\": \"<time>\", \"status\": \"declined\", \"survey\": null, \"done_at\": null, \"note\": \"範囲の外\", \"path\": \"pw/.priorwork/requests/<time>-project.json\"}, {\"id\": \"<time>-project\", \"kind\": \"start\", \"manuscript\": \"<top>/project/docs/paper/paper.md\", \"created_at\": \"<time>\", \"status\": \"done\", \"survey\": \"mw\", \"done_at\": null, \"note\": \"\", \"path\": \"pw/.priorwork/requests/<time>-project.json\"}]}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "ask",
+     "--workspace",
+     "./pw/",
+     "--json",
+     "--text",
+     "again"
+    ],
+    0,
+    "{\"ok\": true, \"id\": \"<time>-project-2\", \"path\": \"pw/.priorwork/requests/<time>-project-2.json\"}\n",
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/pw/.priorwork/requests/<time>-project-2.json": [
+    "0o664",
+    "{\n  \"format\": \"priorwork-request\",\n  \"version\": 1,\n  \"id\": \"<time>-project-2\",\n  \"from\": \"octavo\",\n  \"project\": \"<top>/project\",\n  \"manuscript\": null,\n  \"kind\": \"other\",\n  \"text\": \"again\",\n  \"created_at\": \"<time>\",\n  \"status\": \"open\",\n  \"survey\": null,\n  \"done_at\": null,\n  \"note\": \"\"\n}\n"
+   ],
+   "project/pw/.priorwork/requests/<time>-project.json": [
+    "0o664",
+    "{"
+   ],
+   "project/pw/.priorwork/requests/x.json": [
+    "0o664",
+    "{\"format\": \"priorwork-request\", \"version\": 1, \"id\": \"<time>-make_or_buy\", \"from\": \"octavo\", \"project\": \"/elsewhere\", \"manuscript\": \"/home/user/make_or_buy/docs/paper/paper.md\", \"kind\": \"start\", \"text\": \"My manuscript is in docs/paper/paper.md, in an Octavo project. Read it, propose what to make from it and wait for my answer.\", \"created_at\": \"<time>\", \"status\": \"open\", \"survey\": null, \"done_at\": null, \"note\": \"\"}"
+   ],
+   "project/pw/.priorwork/requests/y.json": [
+    "0o664",
+    "{"
+   ],
+   "project/pw/.priorwork/x": [
+    "0o664",
+    ""
+   ]
+  }
+ ]
+]

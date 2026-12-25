@@ -1,0 +1,96 @@
+[
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/paper.typ\"], \"compiled\": \"<root>/build/poster/paper.pdf\", \"report\": [\"[settings] from the manuscript: outputs: poster, poster_rows: ['1', '2', '1']\", \"[figure] fig-dag -> ../../assets/figures/dag.pdf\", \"[table] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[bib] l.bib + <the usual style>\", \"[poster] 5 cells in a 2×3 grid\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[CJK] 1 line of text / 0 table files — the CJK font in poster_font must be installed (check with: octavo doctor)\", \"[wrote] <root>/build/poster/paper.typ\", \"[typeset] typst compile --root ../.. paper.typ\", \"[typeset] made <root>/build/poster/paper.pdf\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/paper.typ\"], \"compiled\": \"<root>/build/poster/paper.pdf\", \"report\": [\"[settings] from the manuscript: outputs: poster, poster_rows: ['1', '2', '1']\", \"[figure] fig-dag -> ../../assets/figures/dag.pdf\", \"[table] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[bib] l.bib + <the usual style>\", \"[poster] 5 cells in a 2×3 grid\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[CJK] 1 line of text / 0 table files — the CJK font in poster_font must be installed (check with: octavo doctor)\", \"[wrote] <root>/build/poster/paper.typ\", \"[typeset] typst compile --root ../.. paper.typ\", \"[typeset] made <root>/build/poster/paper.pdf\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "build/poster/paper-qr.svg": {
+    "long": "ad3b25b7f3645c5394be.txt"
+   },
+   "build/poster/paper.pdf": "PDF: A Poster [x]\nS\n\nAnn, 郎\nU\n\nMore\n\nE · October 2, 2026\n\nQuestion\n\nData and method\n\nWhy Figure 1 and Table 1, see Section 0 (Abe 2020).\n\n• one\n• two\n𝑦 = 𝑥2\nA drawing\n\nFigure 1. A figure\n\nResults\nTable 1. A table\n\nnv\na 1\nTheorem 1 Text.\n# not a cell\nx = 1\n\nReferences\nAbe, Ann. 2020. “A Title.” J.\n\nLast\nBold and code Equation (1).\n\n(1)\n\n\f",
+   "build/poster/paper.typ": {
+    "long": "4ccc3c2ea55125fee683.txt"
+   },
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\nsubtitle: S\naffiliation: U\nevent: E\ndate: 2026-10-02\nlogo: logo.svg\nqr: https://example.org/a?b=c&d=日本\nqr_label: More\nposter_rows: [1, 2, 1]\n---\n\n# Question {#sec-q}\n\nWhy @fig-dag and @tbl-one, see @sec-r [@a2020].\n\n# Data and method\n\n- one\n- two\n\n$$ y = x^2 $$ {#eq-m}\n\n![A figure](../../assets/figures/dag.png){#fig-dag}\n\n# Results {#sec-r span=2}\n\n: A table {#tbl-one}\n\n::: {.theorem #thm-a}\nText.\n:::\n\n```python\n# not a cell\nx = 1\n```\n\n# Last {cell=\"2,3\"}\n\n**Bold** and `code` @eq-m.\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/paper.typ\"], \"compiled\": \"<root>/build/poster/paper.pdf\", \"report\": [\"[設定] 原稿の冒頭から: outputs: poster, poster_rows: ['1', '2', '1']\", \"[図] fig-dag -> ../../assets/figures/dag.pdf\", \"[表] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[書誌] l.bib + <the usual style>\", \"[ポスター] 2×3 の格子に 5 マス\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[日本語] 本文 1 行 / 表 0 ファイル — poster_font の日本語フォントが入っていること（octavo doctor で確認）\", \"[書いた] <root>/build/poster/paper.typ\", \"[組版] typst compile --root ../.. paper.typ\", \"[組版] できた: <root>/build/poster/paper.pdf\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/paper.typ\"], \"compiled\": \"<root>/build/poster/paper.pdf\", \"report\": [\"[設定] 原稿の冒頭から: outputs: poster, poster_rows: ['1', '2', '1']\", \"[図] fig-dag -> ../../assets/figures/dag.pdf\", \"[表] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[書誌] l.bib + <the usual style>\", \"[ポスター] 2×3 の格子に 5 マス\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[日本語] 本文 1 行 / 表 0 ファイル — poster_font の日本語フォントが入っていること（octavo doctor で確認）\", \"[書いた] <root>/build/poster/paper.typ\", \"[組版] typst compile --root ../.. paper.typ\", \"[組版] できた: <root>/build/poster/paper.pdf\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "build/poster/paper-qr.svg": {
+    "long": "ad3b25b7f3645c5394be.txt"
+   },
+   "build/poster/paper.pdf": "PDF: A Poster [x]\nS\n\nAnn, 郎\nU\n\nMore\n\nE · October 2, 2026\n\nQuestion\n\nData and method\n\nWhy Figure 1 and Table 1, see Section 0 (Abe 2020).\n\n• one\n• two\n𝑦 = 𝑥2\nA drawing\n\nFigure 1. A figure\n\nResults\nTable 1. A table\n\nnv\na 1\nTheorem 1 Text.\n# not a cell\nx = 1\n\nReferences\nAbe, Ann. 2020. “A Title.” J.\n\nLast\nBold and code Equation (1).\n\n(1)\n\n\f",
+   "build/poster/paper.typ": {
+    "long": "4ccc3c2ea55125fee683.txt"
+   },
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\nsubtitle: S\naffiliation: U\nevent: E\ndate: 2026-10-02\nlogo: logo.svg\nqr: https://example.org/a?b=c&d=日本\nqr_label: More\nposter_rows: [1, 2, 1]\n---\n\n# Question {#sec-q}\n\nWhy @fig-dag and @tbl-one, see @sec-r [@a2020].\n\n# Data and method\n\n- one\n- two\n\n$$ y = x^2 $$ {#eq-m}\n\n![A figure](../../assets/figures/dag.png){#fig-dag}\n\n# Results {#sec-r span=2}\n\n: A table {#tbl-one}\n\n::: {.theorem #thm-a}\nText.\n:::\n\n```python\n# not a cell\nx = 1\n```\n\n# Last {cell=\"2,3\"}\n\n**Bold** and `code` @eq-m.\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ]
+]

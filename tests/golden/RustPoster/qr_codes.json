@@ -1,0 +1,218 @@
+[
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/paper.typ\"], \"compiled\": \"<root>/build/poster/paper.pdf\", \"report\": [\"[settings] from the manuscript: outputs: poster\", \"[bib] l.bib + <the usual style>\", \"[poster] 1 cell in a 2×3 grid\", \"[CJK] 1 line of text / 0 table files — the CJK font in poster_font must be installed (check with: octavo doctor)\", \"[wrote] <root>/build/poster/paper.typ\", \"[typeset] typst compile --root ../.. paper.typ\", \"[typeset] made <root>/build/poster/paper.pdf\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "build/poster/paper-qr.svg": {
+    "long": "4d7cef7a5c38d8a2dbbe.txt"
+   },
+   "build/poster/paper.pdf": "PDF: A Poster [x]\nAnn, 郎\n\nA\n\n\f",
+   "build/poster/paper.typ": {
+    "long": "3f6649b15d8f0091a149.txt"
+   },
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\nqr: \"a\"\n---\n\n# A\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/paper.typ\"], \"compiled\": \"<root>/build/poster/paper.pdf\", \"report\": [\"[settings] from the manuscript: outputs: poster\", \"[bib] l.bib + <the usual style>\", \"[poster] 1 cell in a 2×3 grid\", \"[CJK] 1 line of text / 0 table files — the CJK font in poster_font must be installed (check with: octavo doctor)\", \"[wrote] <root>/build/poster/paper.typ\", \"[typeset] typst compile --root ../.. paper.typ\", \"[typeset] made <root>/build/poster/paper.pdf\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "build/poster/paper-qr.svg": {
+    "long": "c98188017a94bf640b92.txt"
+   },
+   "build/poster/paper.pdf": "PDF: A Poster [x]\nAnn, 郎\n\nA\n\n\f",
+   "build/poster/paper.typ": {
+    "long": "3f6649b15d8f0091a149.txt"
+   },
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\nqr: \"HTTPS://EXAMPLE.ORG\"\n---\n\n# A\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/paper.typ\"], \"compiled\": \"<root>/build/poster/paper.pdf\", \"report\": [\"[settings] from the manuscript: outputs: poster\", \"[bib] l.bib + <the usual style>\", \"[poster] 1 cell in a 2×3 grid\", \"[CJK] 1 line of text / 0 table files — the CJK font in poster_font must be installed (check with: octavo doctor)\", \"[wrote] <root>/build/poster/paper.typ\", \"[typeset] typst compile --root ../.. paper.typ\", \"[typeset] made <root>/build/poster/paper.pdf\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "build/poster/paper-qr.svg": {
+    "long": "9396fd0d030d6fe12add.txt"
+   },
+   "build/poster/paper.pdf": "PDF: A Poster [x]\nAnn, 郎\n\nA\n\n\f",
+   "build/poster/paper.typ": {
+    "long": "3f6649b15d8f0091a149.txt"
+   },
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\nqr: \"https://example.org/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n---\n\n# A\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/paper.typ\"], \"compiled\": \"<root>/build/poster/paper.pdf\", \"report\": [\"[settings] from the manuscript: outputs: poster\", \"[bib] l.bib + <the usual style>\", \"[poster] 1 cell in a 2×3 grid\", \"[CJK] 1 line of text / 0 table files — the CJK font in poster_font must be installed (check with: octavo doctor)\", \"[wrote] <root>/build/poster/paper.typ\", \"[typeset] typst compile --root ../.. paper.typ\", \"[typeset] made <root>/build/poster/paper.pdf\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "build/poster/paper-qr.svg": {
+    "long": "a8f65cf55366609acee4.txt"
+   },
+   "build/poster/paper.pdf": "PDF: A Poster [x]\nAnn, 郎\n\nA\n\n\f",
+   "build/poster/paper.typ": {
+    "long": "3f6649b15d8f0091a149.txt"
+   },
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\nqr: \"https://例え.jp/長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長\"\n---\n\n# A\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/paper.typ\"], \"compiled\": \"<root>/build/poster/paper.pdf\", \"report\": [\"[settings] from the manuscript: outputs: poster\", \"[bib] l.bib + <the usual style>\", \"[poster] 1 cell in a 2×3 grid\", \"[CJK] 1 line of text / 0 table files — the CJK font in poster_font must be installed (check with: octavo doctor)\", \"[wrote] <root>/build/poster/paper.typ\", \"[typeset] typst compile --root ../.. paper.typ\", \"[typeset] made <root>/build/poster/paper.pdf\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "build/poster/paper-qr.svg": {
+    "long": "81758fb8bae5d09a2cbb.txt"
+   },
+   "build/poster/paper.pdf": "PDF: A Poster [x]\nAnn, 郎\n\nA\n\n\f",
+   "build/poster/paper.typ": {
+    "long": "3f6649b15d8f0091a149.txt"
+   },
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\nqr: \"12345678901234567890\"\n---\n\n# A\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": true, \"outputs\": [\"<root>/build/poster/paper.typ\"], \"compiled\": \"<root>/build/poster/paper.pdf\", \"report\": [\"[settings] from the manuscript: outputs: poster\", \"[bib] l.bib + <the usual style>\", \"[poster] 1 cell in a 2×3 grid\", \"[CJK] 1 line of text / 0 table files — the CJK font in poster_font must be installed (check with: octavo doctor)\", \"[wrote] <root>/build/poster/paper.typ\", \"[typeset] typst compile --root ../.. paper.typ\", \"[typeset] made <root>/build/poster/paper.pdf\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "build/poster/paper-qr.svg": {
+    "long": "027eabb1d22d2554d29a.txt"
+   },
+   "build/poster/paper.pdf": "PDF: A Poster [x]\nAnn, 郎\n\nA\n\n\f",
+   "build/poster/paper.typ": {
+    "long": "3f6649b15d8f0091a149.txt"
+   },
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\nqr: \"https://example.org/?q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&q=1&\"\n---\n\n# A\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ]
+]

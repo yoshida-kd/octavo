@@ -518,7 +518,7 @@ octavo targets                        # the output names
 - `octavo preview-server` is what the VS Code preview runs: it stays running, builds when asked
   (JSON lines on stdin/stdout) and keeps Typst running, so a save shows in about a second: inside
   the Rust `octavo` when there is one (it comes inside the extension and the `octavo-kit` wheel for
-  Linux x64 / arm64, macOS arm64 / x64 and Windows x64; else it is found beside a development clone,
+  Linux x64 / arm64, macOS arm64 / x64 and Windows x64 / arm64; else it is found beside a development clone,
   on `PATH`, or named by `OCTAVO_RUST`; `OCTAVO_RUST=off` turns it off), else `typst watch`. The Rust
   `octavo` also does the text work of Typst builds (`octavo build` too), with the same result. The finished files in `build/` are the same as `octavo build`'s; a handout whose
   appendix is a PDF of its own is previewed whole (`<name>.preview.pdf`).
@@ -1310,7 +1310,9 @@ octavo ai run proofread notes/draft.md --lines 10-40 --out notes/ai/check.md
   machine come from one place, never added together. A key, if the server needs one, is read only
   from `OCTAVO_AI_KEY`, never from a file. `octavo ai check` says where each setting came from.
 - **What is in `ai_private` goes only to this machine** (`localhost`, a loopback address, or
-  `ai_allow`); `octavo ai run` refuses to send it elsewhere.
+  `ai_allow`); `octavo ai run` refuses to send it elsewhere. These are
+  reached directly; other addresses go through the proxy in `https_proxy` / `http_proxy` if there is one
+  (`no_proxy` leaves addresses out).
 - A task is a file, `templates/ai/<name>.md`, overridable and extendable like any template
   (`octavo template copy ai/proofread.md`, then rename the copy). Its front matter gives `title`,
   `input` (`text`, `pdf` (its text, via `pdftotext`), `image`, `pdf-pages` (page by page as images,
@@ -1376,8 +1378,11 @@ octavo revise my-paper --json
   with its id (drafting and revising rules, and the lookups whose word appears); the paragraphs changed
   since the last pass whose text differed (all with `--all`), line-numbered; for sections, the
   sections holding them; for the whole manuscript, the headings and each paragraph's kind, claim and
-  first sentence. The first pass also lists the places Octavo found; every pass lists the findings
-  judged fine.
+  first sentence. Every pass begins with the title and the abstract written at the top of the manuscript
+  (left out with `--section` for any section but the introduction or the abstract). The first pass also
+  lists the places Octavo found; every pass lists the findings judged fine.
+- `octavo check` has a line for the manuscripts that were never read against the rules, or were changed
+  since the last recorded pass (a note: it is not counted, and `--strict` goes on).
 - `--json`: `doc`, `base`, `findings` (`key`, `check` (`rule`, `count`, `lookup`, `octavo`, `outline`,
   `ask`, `lint`, `translation`), `rule`, `title`, `file`, `line`, `para`, `match`, `text`, `note`,
   `section`, `state` (`new`, `seen`, `fine`)), `paragraphs`, `changed`, `fine`, `warnings`. With

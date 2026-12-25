@@ -1,0 +1,264 @@
+[
+ [
+  [
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--docx",
+     "back 返.docx"
+    ],
+    0,
+    "<!-- octavo writing --harvest HEAD -->\n\n# Sentences the author revised since HEAD\n\n## H1 — docs/paper/paper.md:11\n\n- Before: It is really clear. Not not really. In fact so.\n- After: It is clear. Not not really. In fact so.\n\n# A coauthor's changes and comments in back 返.docx\n\n## D1\n\n- Context: 係数は 0.342 & （有意） two\n- comment (B): See Sato (2021)\n- ins (田中): （有意）\n two\n- del ((unknown)): 。以上。\n\n## D2\n\n- Context: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\n- comment ((unknown)): \n- ins (B): long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--docx",
+     "./back 返.docx",
+     "--json"
+    ],
+    0,
+    "{\"ref\": \"HEAD\", \"pairs\": [{\"doc\": \"paper\", \"file\": \"docs/paper/paper.md\", \"line\": 11, \"before\": \"It is really clear. Not not really. In fact so.\", \"after\": \"It is clear. Not not really. In fact so.\"}], \"docx\": [{\"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"comment\", \"author\": \"B\", \"text\": \"See Sato (2021)\"}, {\"kind\": \"ins\", \"author\": \"田中\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(unknown)\", \"text\": \"。以上。\"}]}, {\"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"comment\", \"author\": \"(unknown)\", \"text\": \"\"}, {\"kind\": \"ins\", \"author\": \"B\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]}\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--docx",
+     "bad.docx"
+    ],
+    2,
+    "",
+    "cannot read bad.docx as a .docx (File is not a zip file)\n"
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--docx",
+     "none.docx"
+    ],
+    2,
+    "",
+    "no such file: none.docx\n"
+   ]
+  ],
+  {
+   "home/.config/octavo/writing/.hidden/pack.md": [
+    436,
+    ""
+   ],
+   "home/.config/octavo/writing/base/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.config/octavo/writing/base/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.config/octavo/writing/base/rules/core.md": [
+    436,
+    "---\ntitle: Core\nstage: draft\n---\n\nRead these.\n\n## Be clear\nId: clear\nRule: be clear\nFlag: `(?i)\\bvery\\b`\nFlag: (?<!not )really\n検出: とても(?!も)\nGood: a clear one\nBad: \"a very long one\"\nBad:\n- it is unclear\n> とても長い\n\n## Count them\nCount: \\b[A-Z]\\w+ly\\b per sentence > 1\nCount: `、` per paragraph >= 3\nCount: (?P<w>\\bthe\\b) per section ≥ 2\nCount: nonsense\nScope: paragraph\nStage: both\n\n## Late rule ##\nStage: revise\nRule: later\n\n## Look up\nStage: lookup\nFlag: [ぁ-ん]{2}Tokyo|\\bdata is\\b\nAlias: older, Other Name\n\n## Never read\nStage: lookup\n\n## Twice\nId: clear\n\n## Twice\n\n## Twice\nReplaces: core#gone; core#twice\nStage: odd\nScope: odd\nSection: nowhere\n\n```\n## Not an entry\nFlag: x\n```\n\n## ① 仮説 の 節\nSection: results, theory\nScope: last-sentence\nFlag: \\w+²\nGood: x² here\n\n## Broken\nFlag: (unclosed\nFlag: [a\nFlag: *x\nFlag: (?<=a|bc)d\nFlag: \\p{L}\nCount: a{3,1} per section > 1\n"
+   ],
+   "home/.config/octavo/writing/nopack/x.md": [
+    436,
+    "x"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late appendix, really.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf, slides]\n---\n\nThe text is very, very long; the data is here.\n\n# Introduction\n\n<!-- para: base/frames#opening + second | A claim -->\nIt is clear. Not not really. In fact so.\n\n<!-- very\nvery --> a very late one\n\nSee `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but padding words padding words padding words padding words padding words padding words padding words padding words padding words then very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on and on and on \n\n```\nvery\n```\n\n$$\nvery\n$$\n\n$$ very $$\n\n# Adding Capacity {#sec-results}\n\nx² とてもTokyo。ですTokyo。\n\n## Odd heading\n\nThe text.\n\n# Design Two {#sec-design-2}\n\nThe data is.\n\n# Ünknown words\n\n<!-- para: nosuch -->\nHere.\n"
+   ],
+   "project/docs/study/study.md": [
+    436,
+    "---\nsessions: true\nlang: ja\nwriting: []\n---\n\n# 一\n\nとても。\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\nwriting: [child, nothing]\nwriting_off: child/intro#off-here\n---\n\n# A\n\nIn fact.\n"
+   ],
+   "project/notes/writing/child/pack.md": [
+    436,
+    "---\nextends: base, missing\nsections: [design-2, own part]\n---\n"
+   ],
+   "project/notes/writing/child/rules/empty.md": [
+    436,
+    "No entries, only text.\n"
+   ],
+   "project/notes/writing/child/rules/intro.md": [
+    436,
+    "---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\nGood: be clear\n\n## Off here\nFlag: \\btext\\b\n"
+   ],
+   "project/notes/writing/child/rules/results.md": [
+    436,
+    "---\nsection: results\n---\nJust text for results.\n"
+   ],
+   "project/notes/writing/child/rules/slides.md": [
+    436,
+    "---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/writing/child/phrases/more.md": [
+    436,
+    "## More\n- and more\n"
+   ],
+   "project/writing/rules/loose.md": [
+    436,
+    "## Loose\n規則: ゆるい\nFlag: \\bin fact\\b\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--docx",
+     "back 返.docx"
+    ],
+    0,
+    "<!-- octavo writing --harvest HEAD -->\n\n# HEAD から著者が直した文\n\n## H1 — docs/paper/paper.md:11\n\n- Before: It is really clear. Not not really. In fact so.\n- After: It is clear. Not not really. In fact so.\n\n# back 返.docx の共著者の変更とコメント\n\n## D1\n\n- Context: 係数は 0.342 & （有意） two\n- comment (B): See Sato (2021)\n- ins (田中): （有意）\n two\n- del ((不明)): 。以上。\n\n## D2\n\n- Context: long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\n- comment ((不明)): \n- ins (B): long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--docx",
+     "./back 返.docx",
+     "--json"
+    ],
+    0,
+    "{\"ref\": \"HEAD\", \"pairs\": [{\"doc\": \"paper\", \"file\": \"docs/paper/paper.md\", \"line\": 11, \"before\": \"It is really clear. Not not really. In fact so.\", \"after\": \"It is clear. Not not really. In fact so.\"}], \"docx\": [{\"context\": \"係数は 0.342 & （有意） two\", \"changes\": [{\"kind\": \"comment\", \"author\": \"B\", \"text\": \"See Sato (2021)\"}, {\"kind\": \"ins\", \"author\": \"田中\", \"text\": \"（有意）\\n two\"}, {\"kind\": \"del\", \"author\": \"(不明)\", \"text\": \"。以上。\"}]}, {\"context\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い なが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが いなが い\", \"changes\": [{\"kind\": \"comment\", \"author\": \"(不明)\", \"text\": \"\"}, {\"kind\": \"ins\", \"author\": \"B\", \"text\": \"long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い long 長い \"}]}]}\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--docx",
+     "bad.docx"
+    ],
+    2,
+    "",
+    ".docx として読めない: bad.docx（File is not a zip file）\n"
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--docx",
+     "none.docx"
+    ],
+    2,
+    "",
+    "そのファイルはない: none.docx\n"
+   ]
+  ],
+  {
+   "home/.config/octavo/writing/.hidden/pack.md": [
+    436,
+    ""
+   ],
+   "home/.config/octavo/writing/base/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.config/octavo/writing/base/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.config/octavo/writing/base/rules/core.md": [
+    436,
+    "---\ntitle: Core\nstage: draft\n---\n\nRead these.\n\n## Be clear\nId: clear\nRule: be clear\nFlag: `(?i)\\bvery\\b`\nFlag: (?<!not )really\n検出: とても(?!も)\nGood: a clear one\nBad: \"a very long one\"\nBad:\n- it is unclear\n> とても長い\n\n## Count them\nCount: \\b[A-Z]\\w+ly\\b per sentence > 1\nCount: `、` per paragraph >= 3\nCount: (?P<w>\\bthe\\b) per section ≥ 2\nCount: nonsense\nScope: paragraph\nStage: both\n\n## Late rule ##\nStage: revise\nRule: later\n\n## Look up\nStage: lookup\nFlag: [ぁ-ん]{2}Tokyo|\\bdata is\\b\nAlias: older, Other Name\n\n## Never read\nStage: lookup\n\n## Twice\nId: clear\n\n## Twice\n\n## Twice\nReplaces: core#gone; core#twice\nStage: odd\nScope: odd\nSection: nowhere\n\n```\n## Not an entry\nFlag: x\n```\n\n## ① 仮説 の 節\nSection: results, theory\nScope: last-sentence\nFlag: \\w+²\nGood: x² here\n\n## Broken\nFlag: (unclosed\nFlag: [a\nFlag: *x\nFlag: (?<=a|bc)d\nFlag: \\p{L}\nCount: a{3,1} per section > 1\n"
+   ],
+   "home/.config/octavo/writing/nopack/x.md": [
+    436,
+    "x"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late appendix, really.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf, slides]\n---\n\nThe text is very, very long; the data is here.\n\n# Introduction\n\n<!-- para: base/frames#opening + second | A claim -->\nIt is clear. Not not really. In fact so.\n\n<!-- very\nvery --> a very late one\n\nSee `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but padding words padding words padding words padding words padding words padding words padding words padding words padding words then very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on and on and on \n\n```\nvery\n```\n\n$$\nvery\n$$\n\n$$ very $$\n\n# Adding Capacity {#sec-results}\n\nx² とてもTokyo。ですTokyo。\n\n## Odd heading\n\nThe text.\n\n# Design Two {#sec-design-2}\n\nThe data is.\n\n# Ünknown words\n\n<!-- para: nosuch -->\nHere.\n"
+   ],
+   "project/docs/study/study.md": [
+    436,
+    "---\nsessions: true\nlang: ja\nwriting: []\n---\n\n# 一\n\nとても。\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\nwriting: [child, nothing]\nwriting_off: child/intro#off-here\n---\n\n# A\n\nIn fact.\n"
+   ],
+   "project/notes/writing/child/pack.md": [
+    436,
+    "---\nextends: base, missing\nsections: [design-2, own part]\n---\n"
+   ],
+   "project/notes/writing/child/rules/empty.md": [
+    436,
+    "No entries, only text.\n"
+   ],
+   "project/notes/writing/child/rules/intro.md": [
+    436,
+    "---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\nGood: be clear\n\n## Off here\nFlag: \\btext\\b\n"
+   ],
+   "project/notes/writing/child/rules/results.md": [
+    436,
+    "---\nsection: results\n---\nJust text for results.\n"
+   ],
+   "project/notes/writing/child/rules/slides.md": [
+    436,
+    "---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/writing/child/phrases/more.md": [
+    436,
+    "## More\n- and more\n"
+   ],
+   "project/writing/rules/loose.md": [
+    436,
+    "## Loose\n規則: ゆるい\nFlag: \\bin fact\\b\n"
+   ]
+  }
+ ]
+]

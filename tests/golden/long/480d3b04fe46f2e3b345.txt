@@ -1,0 +1,181 @@
+wrote 161 entries to <top>/project/literature/literature.bib (from Better BibTeX (the whole library))
+literature.bib: 161 entries
+  docs/paper/paper.md: 9 citations
+total (without duplicates): 9
+
+[Priorwork] 1 paper is not in the .bib yet: add it to Zotero, octavo bib pull, then octavo priorwork resolve
+   10.1/doi
+
+[fatal] 8 keys are not in the .bib — they typeset as ??
+   first
+   ghost
+   hofstede1990   did you mean: zot_hofstede1990a
+   kept
+   loose2   did you mean: zot_loose2
+   nowhere   did you mean: zot_nowhere
+   onslides
+   wanted   did you mean: zot_wanted
+
+[careful] 160 pairs look like the same reference twice
+   zot_kept  /  zot_stale
+   zot_kept  /  zot_loose
+   zot_kept  /  zot_inTheory
+   zot_kept  /  zot_wanted
+   zot_kept  /  zot_nowhere
+   zot_kept  /  zot_loose2
+   zot_kept  /  zot_bydoi
+   zot_kept  /  zot_hofstede1990a
+   zot_kept  /  zot_first
+   zot_kept  /  zot_comma
+   zot_kept  /  zot_many0
+   zot_kept  /  zot_many1
+   zot_kept  /  zot_many2
+   zot_kept  /  zot_many3
+   zot_kept  /  zot_many4
+   zot_kept  /  zot_many5
+   zot_kept  /  zot_many6
+   zot_kept  /  zot_many7
+   zot_kept  /  zot_many8
+   zot_kept  /  zot_many9
+   zot_kept  /  zot_many10
+   zot_kept  /  zot_many11
+   zot_kept  /  zot_many12
+   zot_kept  /  zot_many13
+   zot_kept  /  zot_many14
+   zot_kept  /  zot_many15
+   zot_kept  /  zot_many16
+   zot_kept  /  zot_many17
+   zot_kept  /  zot_many18
+   zot_kept  /  zot_many19
+   zot_kept  /  zot_many20
+   zot_kept  /  zot_many21
+   zot_kept  /  zot_many22
+   zot_kept  /  zot_many23
+   zot_kept  /  zot_many24
+   zot_kept  /  zot_many25
+   zot_kept  /  zot_many26
+   zot_kept  /  zot_many27
+   zot_kept  /  zot_many28
+   zot_kept  /  zot_many29
+   zot_kept  /  zot_many30
+   zot_kept  /  zot_many31
+   zot_kept  /  zot_many32
+   zot_kept  /  zot_many33
+   zot_kept  /  zot_many34
+   zot_kept  /  zot_many35
+   zot_kept  /  zot_many36
+   zot_kept  /  zot_many37
+   zot_kept  /  zot_many38
+   zot_kept  /  zot_many39
+   zot_kept  /  zot_many40
+   zot_kept  /  zot_many41
+   zot_kept  /  zot_many42
+   zot_kept  /  zot_many43
+   zot_kept  /  zot_many44
+   zot_kept  /  zot_many45
+   zot_kept  /  zot_many46
+   zot_kept  /  zot_many47
+   zot_kept  /  zot_many48
+   zot_kept  /  zot_many49
+   zot_kept  /  zot_many50
+   zot_kept  /  zot_many51
+   zot_kept  /  zot_many52
+   zot_kept  /  zot_many53
+   zot_kept  /  zot_many54
+   zot_kept  /  zot_many55
+   zot_kept  /  zot_many56
+   zot_kept  /  zot_many57
+   zot_kept  /  zot_many58
+   zot_kept  /  zot_many59
+   zot_kept  /  zot_many60
+   zot_kept  /  zot_many61
+   zot_kept  /  zot_many62
+   zot_kept  /  zot_many63
+   zot_kept  /  zot_many64
+   zot_kept  /  zot_many65
+   zot_kept  /  zot_many66
+   zot_kept  /  zot_many67
+   zot_kept  /  zot_many68
+   zot_kept  /  zot_many69
+   zot_kept  /  zot_many70
+   zot_kept  /  zot_many71
+   zot_kept  /  zot_many72
+   zot_kept  /  zot_many73
+   zot_kept  /  zot_many74
+   zot_kept  /  zot_many75
+   zot_kept  /  zot_many76
+   zot_kept  /  zot_many77
+   zot_kept  /  zot_many78
+   zot_kept  /  zot_many79
+   zot_kept  /  zot_many80
+   zot_kept  /  zot_many81
+   zot_kept  /  zot_many82
+   zot_kept  /  zot_many83
+   zot_kept  /  zot_many84
+   zot_kept  /  zot_many85
+   zot_kept  /  zot_many86
+   zot_kept  /  zot_many87
+   zot_kept  /  zot_many88
+   zot_kept  /  zot_many89
+   zot_kept  /  zot_many90
+   zot_kept  /  zot_many91
+   zot_kept  /  zot_many92
+   zot_kept  /  zot_many93
+   zot_kept  /  zot_many94
+   zot_kept  /  zot_many95
+   zot_kept  /  zot_many96
+   zot_kept  /  zot_many97
+   zot_kept  /  zot_many98
+   zot_kept  /  zot_many99
+   zot_kept  /  zot_many100
+   zot_kept  /  zot_many101
+   zot_kept  /  zot_many102
+   zot_kept  /  zot_many103
+   zot_kept  /  zot_many104
+   zot_kept  /  zot_many105
+   zot_kept  /  zot_many106
+   zot_kept  /  zot_many107
+   zot_kept  /  zot_many108
+   zot_kept  /  zot_many109
+   zot_kept  /  zot_many110
+   zot_kept  /  zot_many111
+   zot_kept  /  zot_many112
+   zot_kept  /  zot_many113
+   zot_kept  /  zot_many114
+   zot_kept  /  zot_many115
+   zot_kept  /  zot_many116
+   zot_kept  /  zot_many117
+   zot_kept  /  zot_many118
+   zot_kept  /  zot_many119
+   zot_kept  /  zot_many120
+   zot_kept  /  zot_many121
+   zot_kept  /  zot_many122
+   zot_kept  /  zot_many123
+   zot_kept  /  zot_many124
+   zot_kept  /  zot_many125
+   zot_kept  /  zot_many126
+   zot_kept  /  zot_many127
+   zot_kept  /  zot_many128
+   zot_kept  /  zot_many129
+   zot_kept  /  zot_many130
+   zot_kept  /  zot_many131
+   zot_kept  /  zot_many132
+   zot_kept  /  zot_many133
+   zot_kept  /  zot_many134
+   zot_kept  /  zot_many135
+   zot_kept  /  zot_many136
+   zot_kept  /  zot_many137
+   zot_kept  /  zot_many138
+   zot_kept  /  zot_many139
+   zot_kept  /  zot_many140
+   zot_kept  /  zot_many141
+   zot_kept  /  zot_many142
+   zot_kept  /  zot_many143
+   zot_kept  /  zot_many144
+   zot_kept  /  zot_many145
+   zot_kept  /  zot_many146
+   zot_kept  /  zot_many147
+   zot_kept  /  zot_many148
+   zot_kept  /  zot_many149
+
+9 to deal with

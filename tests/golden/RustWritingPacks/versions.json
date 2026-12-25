@@ -1,0 +1,1584 @@
+[
+ [
+  [
+   [
+    [
+     "writing"
+    ],
+    0,
+    "Packs:\n  base@v1  (0a4d9a1bf0)  versions: v1, v2, v10\n  child\n  local\nWriting rules (follow them):\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md  Core (base, all) — 10 entries\n  notes/writing/child/rules/empty.md  empty (child, all) — 0 entries\n  notes/writing/child/rules/intro.md  子 (child, en, all, introduction/own-part) — 2 entries\n  notes/writing/child/rules/results.md  results (child, all, results) — 0 entries\n  notes/writing/child/rules/slides.md  slides (child, slides/poster, unheard) — 1 entry\n  writing/rules/loose.md  loose (local, all) — 1 entry\nPhrase bank (frames to draw on where they fit):\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/frames.md  Frames (base, all, introduction) — 3 entries\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/ja.md  ja (base, ja, all) — 1 entry\n  writing/child/phrases/more.md  more (child, all) — 1 entry\n",
+    "[warning] child: extends missing, but there is no pack called missing (packs: base, child, local)\n[warning] <top>/project/notes/writing/child/rules/slides.md: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part, design-2, own part)\n"
+   ],
+   [
+    [
+     "writing",
+     "--json"
+    ],
+    0,
+    {
+     "long": "5e83bca5a3ca2fca9f07.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper"
+    ],
+    0,
+    "paper: packs base@v1 → child → local\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md  Core — 10 entries\n  notes/writing/child/rules/empty.md  empty — 0 entries\n  writing/child/phrases/more.md  more — 1 entry\n  writing/rules/loose.md  loose — 1 entry\n",
+    "[warning] no writing pack called missing (packs: base, child, local)\n[warning] base/core#twice-2: Replaces core#gone, but there is no such entry\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "1e574afce3c717a0fdd1.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- packs, general first: base@v1 → child → local. Where two disagree, the later one wins. -->\n\n# Writing rules (follow them)\n\n# base: Core\n<!-- base/core -->\n\nRead these.\n\n## Count them\n\n## Look up\n\n## Twice\n\n## Broken\n\n# child: empty\n<!-- child/empty -->\n\nNo entries, only text.\n\n# local: loose\n<!-- local/loose -->\n\n## Loose\n規則: ゆるい\n\n# Phrase bank (frames to draw on where they fit; most sentences need none)\n\n# child: more\n<!-- child/more -->\n\n## More\n- and more\n",
+    "[warning] no writing pack called missing (packs: base, child, local)\n[warning] base/core#twice-2: Replaces core#gone, but there is no such entry\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--flags"
+    ],
+    0,
+    "paper: 6 places to reread (a Flag marks where a word appears, not that it is wrong)\n\nLook up  (base/core#look-up) — 3\n      6  The text is very, very long; the data is here.\n     30  x² とてもTokyo。ですTokyo。\n     38  The data is.\n\n① 仮説 の 節  (base/core#①-仮説-の-節) — 1\n     30  x² とてもTokyo。ですTokyo。\n\nClearer  (child/intro#clearer) — 1\n     11  It is really clear. Not not really. In fact so.\n\nOff here  (child/intro#off-here) — 1\n     16  …n very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on…\n",
+    "[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression ((unclosed: missing ), unterminated subpattern at position 0)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression ([a: unterminated character set at position 0)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression (*x: nothing to repeat at position 0)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression ((?<=a|bc)d: look-behind requires fixed-width pattern)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression (\\p{L}: bad escape \\p at position 0)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Count under \"Broken\" is not a regular expression (a{3,1}: min repeat greater than max repeat at position 2)\n"
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "ea9027933094a24ce8f1.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    {
+     "long": "f82ccc29dd5483aa787f.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check"
+    ],
+    1,
+    "3 packs: base, child, local\n  [warning] notes/writing/child/rules/slides.md:1  child/slides: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part, design-2, own part)\n  [warning] notes/writing/child/rules/intro.md:7  child/intro#clearer: Replaces base/core#clear, but there is no such entry\n  [note] notes/writing/child/rules/intro.md:7  child/intro#clearer: the Flag matches the Good example: be clear\n  [warning] notes/writing/child/rules/slides.md:6  child/slides#s: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part, design-2, own part)\n",
+    ""
+   ]
+  ],
+  {
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/.complete": [
+    436,
+    "base@v1 0a4d9a1bf0c1595865bc4574b410809b9892b918\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md": [
+    436,
+    "---\ntitle: Core\nstage: draft\n---\n\nRead these.\n\n## Be clear\nId: clear\nRule: be clear\nFlag: `(?i)\\bvery\\b`\nFlag: (?<!not )really\n検出: とても(?!も)\nGood: a clear one\nBad: \"a very long one\"\nBad:\n- it is unclear\n> とても長い\n\n## Count them\nCount: \\b[A-Z]\\w+ly\\b per sentence > 1\nCount: `、` per paragraph >= 3\nCount: (?P<w>\\bthe\\b) per section ≥ 2\nCount: nonsense\nScope: paragraph\nStage: both\n\n## Late rule ##\nStage: revise\nRule: later\n\n## Look up\nStage: lookup\nFlag: [ぁ-ん]{2}Tokyo|\\bdata is\\b\nAlias: older, Other Name\n\n## Never read\nStage: lookup\n\n## Twice\nId: clear\n\n## Twice\n\n## Twice\nReplaces: core#gone; core#twice\nStage: odd\nScope: odd\nSection: nowhere\n\n```\n## Not an entry\nFlag: x\n```\n\n## ① 仮説 の 節\nSection: results, theory\nScope: last-sentence\nFlag: \\w+²\nGood: x² here\n\n## Broken\nFlag: (unclosed\nFlag: [a\nFlag: *x\nFlag: (?<=a|bc)d\nFlag: \\p{L}\nCount: a{3,1} per section > 1\n"
+   ],
+   "home/.config/octavo/writing/.hidden/pack.md": [
+    436,
+    ""
+   ],
+   "home/.config/octavo/writing/base/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.config/octavo/writing/base/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.config/octavo/writing/base/rules/core.md": [
+    436,
+    "## Now\nFlag: now\n"
+   ],
+   "home/.config/octavo/writing/base/rules/deep/x.md": [
+    436,
+    "no part"
+   ],
+   "home/.config/octavo/writing/nopack/x.md": [
+    436,
+    "x"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late appendix, really.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf, slides]\n---\n\nThe text is very, very long; the data is here.\n\n# Introduction\n\n<!-- para: base/frames#opening + second | A claim -->\nIt is really clear. Not not really. In fact so.\n\n<!-- very\nvery --> a very late one\n\nSee `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but padding words padding words padding words padding words padding words padding words padding words padding words padding words then very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on and on and on \n\n```\nvery\n```\n\n$$\nvery\n$$\n\n$$ very $$\n\n# Adding Capacity {#sec-results}\n\nx² とてもTokyo。ですTokyo。\n\n## Odd heading\n\nThe text.\n\n# Design Two {#sec-design-2}\n\nThe data is.\n\n# Ünknown words\n\n<!-- para: nosuch -->\nHere.\n"
+   ],
+   "project/docs/study/study.md": [
+    436,
+    "---\nsessions: true\nlang: ja\nwriting: []\n---\n\n# 一\n\nとても。\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\nwriting: [child, nothing]\nwriting_off: child/intro#off-here\n---\n\n# A\n\nIn fact.\n"
+   ],
+   "project/notes/writing/child/pack.md": [
+    436,
+    "---\nextends: base, missing\nsections: [design-2, own part]\n---\n"
+   ],
+   "project/notes/writing/child/rules/empty.md": [
+    436,
+    "No entries, only text.\n"
+   ],
+   "project/notes/writing/child/rules/intro.md": [
+    436,
+    "---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\nGood: be clear\n\n## Off here\nFlag: \\btext\\b\n"
+   ],
+   "project/notes/writing/child/rules/results.md": [
+    436,
+    "---\nsection: results\n---\nJust text for results.\n"
+   ],
+   "project/notes/writing/child/rules/slides.md": [
+    436,
+    "---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting = [\"base@v1\", \"child\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/writing/child/phrases/more.md": [
+    436,
+    "## More\n- and more\n"
+   ],
+   "project/writing/rules/loose.md": [
+    436,
+    "## Loose\n規則: ゆるい\nFlag: \\bin fact\\b\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing"
+    ],
+    0,
+    "パック:\n  base@v0  (0a4d9a1bf0)  版: v1, v2, v10\n  child\n  local\n文章のルール（従う）:\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md  Core (base, all) — 10 件\n  notes/writing/child/rules/empty.md  empty (child, all) — 0 件\n  notes/writing/child/rules/intro.md  子 (child, en, all, introduction/own-part) — 2 件\n  notes/writing/child/rules/results.md  results (child, all, results) — 0 件\n  notes/writing/child/rules/slides.md  slides (child, slides/poster, unheard) — 1 件\n  writing/rules/loose.md  loose (local, all) — 1 件\nフレーズバンク（合う所でだけ使う型）:\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/frames.md  Frames (base, all, introduction) — 3 件\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/ja.md  ja (base, ja, all) — 1 件\n  writing/child/phrases/more.md  more (child, all) — 1 件\n",
+    "[警告] child: extends に missing とあるが、そのパックがない（パック: base, child, local）\n[警告] <top>/project/notes/writing/child/rules/slides.md: 不明な節 unheard（節: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part, design-2, own part）\n"
+   ],
+   [
+    [
+     "writing",
+     "--json"
+    ],
+    0,
+    {
+     "long": "64b5e67727fa40ec5b54.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper"
+    ],
+    0,
+    "paper: パック base@v0 → child → local\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md  Core — 10 件\n  notes/writing/child/rules/empty.md  empty — 0 件\n  writing/child/phrases/more.md  more — 1 件\n  writing/rules/loose.md  loose — 1 件\n",
+    "[警告] 文章のルールのパック missing がない（パック: base, child, local）\n[警告] base/core#twice-2: Replaces に core#gone とあるが、そういう項目はない\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "29d2311e36ab74bcb1ca.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- パック（一般的なものから順に）: base@v0 → child → local。2つがぶつかったら後ろが勝つ。 -->\n\n# 文章のルール（従う）\n\n# base: Core\n<!-- base/core -->\n\nRead these.\n\n## Count them\n\n## Look up\n\n## Twice\n\n## Broken\n\n# child: empty\n<!-- child/empty -->\n\nNo entries, only text.\n\n# local: loose\n<!-- local/loose -->\n\n## Loose\n規則: ゆるい\n\n# フレーズバンク（合う所でだけ使う型。たいていの文には要らない）\n\n# child: more\n<!-- child/more -->\n\n## More\n- and more\n",
+    "[警告] 文章のルールのパック missing がない（パック: base, child, local）\n[警告] base/core#twice-2: Replaces に core#gone とあるが、そういう項目はない\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--flags"
+    ],
+    0,
+    "paper: 読み直す所が 6 件（Flag は語が出ている所を示すだけで、誤りとは限らない）\n\nLook up  (base/core#look-up) — 3\n      6  The text is very, very long; the data is here.\n     30  x² とてもTokyo。ですTokyo。\n     38  The data is.\n\n① 仮説 の 節  (base/core#①-仮説-の-節) — 1\n     30  x² とてもTokyo。ですTokyo。\n\nClearer  (child/intro#clearer) — 1\n     11  It is really clear. Not not really. In fact so.\n\nOff here  (child/intro#off-here) — 1\n     16  …n very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on…\n",
+    "[警告] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: 「Broken」の Flag が正規表現になっていない（(unclosed: missing ), unterminated subpattern at position 0）\n[警告] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: 「Broken」の Flag が正規表現になっていない（[a: unterminated character set at position 0）\n[警告] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: 「Broken」の Flag が正規表現になっていない（*x: nothing to repeat at position 0）\n[警告] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: 「Broken」の Flag が正規表現になっていない（(?<=a|bc)d: look-behind requires fixed-width pattern）\n[警告] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: 「Broken」の Flag が正規表現になっていない（\\p{L}: bad escape \\p at position 0）\n[警告] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: 「Broken」の Count が正規表現ではない（a{3,1}: min repeat greater than max repeat at position 2）\n"
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "1f0c44e3567fbf0af56c.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    {
+     "long": "9ef2e1c000751555accc.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check"
+    ],
+    1,
+    "パック 3 個: base, child, local\n  [警告] notes/writing/child/rules/slides.md:1  child/slides: 不明な節 unheard（節: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part, design-2, own part）\n  [警告] notes/writing/child/rules/intro.md:7  child/intro#clearer: Replaces に base/core#clear とあるが、そういう項目はない\n  [注意] notes/writing/child/rules/intro.md:7  child/intro#clearer: Flag が良い例に当たる: be clear\n  [警告] notes/writing/child/rules/slides.md:6  child/slides#s: 不明な節 unheard（節: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part, design-2, own part）\n",
+    ""
+   ]
+  ],
+  {
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/.complete": [
+    436,
+    "base@v0 0a4d9a1bf0c1595865bc4574b410809b9892b918\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md": [
+    436,
+    "---\ntitle: Core\nstage: draft\n---\n\nRead these.\n\n## Be clear\nId: clear\nRule: be clear\nFlag: `(?i)\\bvery\\b`\nFlag: (?<!not )really\n検出: とても(?!も)\nGood: a clear one\nBad: \"a very long one\"\nBad:\n- it is unclear\n> とても長い\n\n## Count them\nCount: \\b[A-Z]\\w+ly\\b per sentence > 1\nCount: `、` per paragraph >= 3\nCount: (?P<w>\\bthe\\b) per section ≥ 2\nCount: nonsense\nScope: paragraph\nStage: both\n\n## Late rule ##\nStage: revise\nRule: later\n\n## Look up\nStage: lookup\nFlag: [ぁ-ん]{2}Tokyo|\\bdata is\\b\nAlias: older, Other Name\n\n## Never read\nStage: lookup\n\n## Twice\nId: clear\n\n## Twice\n\n## Twice\nReplaces: core#gone; core#twice\nStage: odd\nScope: odd\nSection: nowhere\n\n```\n## Not an entry\nFlag: x\n```\n\n## ① 仮説 の 節\nSection: results, theory\nScope: last-sentence\nFlag: \\w+²\nGood: x² here\n\n## Broken\nFlag: (unclosed\nFlag: [a\nFlag: *x\nFlag: (?<=a|bc)d\nFlag: \\p{L}\nCount: a{3,1} per section > 1\n"
+   ],
+   "home/.config/octavo/writing/.hidden/pack.md": [
+    436,
+    ""
+   ],
+   "home/.config/octavo/writing/base/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.config/octavo/writing/base/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.config/octavo/writing/base/rules/core.md": [
+    436,
+    "## Now\nFlag: now\n"
+   ],
+   "home/.config/octavo/writing/base/rules/deep/x.md": [
+    436,
+    "no part"
+   ],
+   "home/.config/octavo/writing/nopack/x.md": [
+    436,
+    "x"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late appendix, really.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf, slides]\n---\n\nThe text is very, very long; the data is here.\n\n# Introduction\n\n<!-- para: base/frames#opening + second | A claim -->\nIt is really clear. Not not really. In fact so.\n\n<!-- very\nvery --> a very late one\n\nSee `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but padding words padding words padding words padding words padding words padding words padding words padding words padding words then very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on and on and on \n\n```\nvery\n```\n\n$$\nvery\n$$\n\n$$ very $$\n\n# Adding Capacity {#sec-results}\n\nx² とてもTokyo。ですTokyo。\n\n## Odd heading\n\nThe text.\n\n# Design Two {#sec-design-2}\n\nThe data is.\n\n# Ünknown words\n\n<!-- para: nosuch -->\nHere.\n"
+   ],
+   "project/docs/study/study.md": [
+    436,
+    "---\nsessions: true\nlang: ja\nwriting: []\n---\n\n# 一\n\nとても。\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\nwriting: [child, nothing]\nwriting_off: child/intro#off-here\n---\n\n# A\n\nIn fact.\n"
+   ],
+   "project/notes/writing/child/pack.md": [
+    436,
+    "---\nextends: base, missing\nsections: [design-2, own part]\n---\n"
+   ],
+   "project/notes/writing/child/rules/empty.md": [
+    436,
+    "No entries, only text.\n"
+   ],
+   "project/notes/writing/child/rules/intro.md": [
+    436,
+    "---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\nGood: be clear\n\n## Off here\nFlag: \\btext\\b\n"
+   ],
+   "project/notes/writing/child/rules/results.md": [
+    436,
+    "---\nsection: results\n---\nJust text for results.\n"
+   ],
+   "project/notes/writing/child/rules/slides.md": [
+    436,
+    "---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting = [\"child\", \"base@v0\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/writing/child/phrases/more.md": [
+    436,
+    "## More\n- and more\n"
+   ],
+   "project/writing/rules/loose.md": [
+    436,
+    "## Loose\n規則: ゆるい\nFlag: \\bin fact\\b\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing"
+    ],
+    0,
+    "Packs:\n  base@v9  versions: v1, v2, v10\n  child\n  local\nWriting rules (follow them):\n  notes/writing/child/rules/empty.md  empty (child, all) — 0 entries\n  notes/writing/child/rules/intro.md  子 (child, en, all, introduction/own-part) — 2 entries\n  notes/writing/child/rules/results.md  results (child, all, results) — 0 entries\n  notes/writing/child/rules/slides.md  slides (child, slides/poster, unheard) — 1 entry\n  writing/rules/loose.md  loose (local, all) — 1 entry\nPhrase bank (frames to draw on where they fit):\n  writing/child/phrases/more.md  more (child, all) — 1 entry\n",
+    "[warning] child: extends missing, but there is no pack called missing (packs: base, child, local)\n[warning] base: no version v9 (a git tag base@v9 or v9 where the pack is); the pack is not used\n[warning] <top>/project/notes/writing/child/rules/slides.md: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part, design-2, own part)\n"
+   ],
+   [
+    [
+     "writing",
+     "--json"
+    ],
+    0,
+    {
+     "long": "1a6171c76834b04692ca.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper"
+    ],
+    0,
+    "paper: packs base@v9 → local\n  writing/rules/loose.md  loose — 1 entry\n",
+    "[warning] base: no version v9 (a git tag base@v9 or v9 where the pack is); the pack is not used\n[warning] no writing pack called nope (packs: base, child, local)\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--json"
+    ],
+    0,
+    "{\"doc\": \"paper\", \"packs\": [\"base\", \"local\"], \"versions\": {\"base\": {\"pin\": \"v9\", \"commit\": null}}, \"chosen\": true, \"paragraph_kinds\": null, \"paragraph\": null, \"chosen_here\": false, \"kinds\": [\"paper\", \"slides\"], \"lang\": \"en\", \"section\": null, \"section_only\": false, \"sections\": [\"abstract\", \"introduction\", \"literature\", \"theory\", \"design\", \"results\", \"discussion\", \"conclusion\", \"appendix\", \"own-part\", \"design-2\", \"own part\"], \"off\": [], \"off_here\": [], \"files\": [{\"path\": \"<top>/project/writing/rules/loose.md\", \"title\": \"loose\", \"lang\": \"\", \"applies\": [\"all\"], \"section\": [\"all\"], \"entry_kind\": \"paragraphs\", \"entries\": 1, \"items\": [{\"title\": \"Loose\", \"slug\": \"loose\", \"line\": 1, \"aliases\": [], \"stage\": \"draft\", \"scope\": \"sentence\", \"sections\": [\"all\"], \"replaces\": [], \"flags\": [\"\\\\bin fact\\\\b\"], \"counts\": [], \"good\": [], \"bad\": [], \"problems\": [], \"id\": \"local/loose#loose\", \"off\": false, \"skipped\": null}], \"pack\": \"local\", \"kind\": \"rules\", \"where\": \"project\", \"id\": \"local/loose\", \"used\": true, \"skipped\": null, \"excluded\": null}], \"warnings\": [\"base: no version v9 (a git tag base@v9 or v9 where the pack is); the pack is not used\", \"no writing pack called nope (packs: base, child, local)\"], \"heading\": null, \"no_section\": null}\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- packs, general first: base@v9 → local. Where two disagree, the later one wins. -->\n\n# Writing rules (follow them)\n\n# local: loose\n<!-- local/loose -->\n\n## Loose\n規則: ゆるい\n",
+    "[warning] base: no version v9 (a git tag base@v9 or v9 where the pack is); the pack is not used\n[warning] no writing pack called nope (packs: base, child, local)\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--flags"
+    ],
+    0,
+    "paper: no line matches a Flag of the writing rules\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "3037e802e200db5d7a15.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    {
+     "long": "06cbe9c33a0ff48323e0.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check"
+    ],
+    1,
+    "3 packs: base, child, local\n  [warning] notes/writing/child/rules/slides.md:1  child/slides: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part, design-2, own part)\n  [warning] notes/writing/child/rules/intro.md:7  child/intro#clearer: Replaces base/core#clear, but there is no such entry\n  [note] notes/writing/child/rules/intro.md:7  child/intro#clearer: the Flag matches the Good example: be clear\n  [warning] notes/writing/child/rules/slides.md:6  child/slides#s: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part, design-2, own part)\n",
+    ""
+   ]
+  ],
+  {
+   "home/.config/octavo/writing/.hidden/pack.md": [
+    436,
+    ""
+   ],
+   "home/.config/octavo/writing/base/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.config/octavo/writing/base/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.config/octavo/writing/base/rules/core.md": [
+    436,
+    "## Now\nFlag: now\n"
+   ],
+   "home/.config/octavo/writing/base/rules/deep/x.md": [
+    436,
+    "no part"
+   ],
+   "home/.config/octavo/writing/nopack/x.md": [
+    436,
+    "x"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late appendix, really.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf, slides]\n---\n\nThe text is very, very long; the data is here.\n\n# Introduction\n\n<!-- para: base/frames#opening + second | A claim -->\nIt is really clear. Not not really. In fact so.\n\n<!-- very\nvery --> a very late one\n\nSee `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but padding words padding words padding words padding words padding words padding words padding words padding words padding words then very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on and on and on \n\n```\nvery\n```\n\n$$\nvery\n$$\n\n$$ very $$\n\n# Adding Capacity {#sec-results}\n\nx² とてもTokyo。ですTokyo。\n\n## Odd heading\n\nThe text.\n\n# Design Two {#sec-design-2}\n\nThe data is.\n\n# Ünknown words\n\n<!-- para: nosuch -->\nHere.\n"
+   ],
+   "project/docs/study/study.md": [
+    436,
+    "---\nsessions: true\nlang: ja\nwriting: []\n---\n\n# 一\n\nとても。\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\nwriting: [child, nothing]\nwriting_off: child/intro#off-here\n---\n\n# A\n\nIn fact.\n"
+   ],
+   "project/notes/writing/child/pack.md": [
+    436,
+    "---\nextends: base, missing\nsections: [design-2, own part]\n---\n"
+   ],
+   "project/notes/writing/child/rules/empty.md": [
+    436,
+    "No entries, only text.\n"
+   ],
+   "project/notes/writing/child/rules/intro.md": [
+    436,
+    "---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\nGood: be clear\n\n## Off here\nFlag: \\btext\\b\n"
+   ],
+   "project/notes/writing/child/rules/results.md": [
+    436,
+    "---\nsection: results\n---\nJust text for results.\n"
+   ],
+   "project/notes/writing/child/rules/slides.md": [
+    436,
+    "---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting = [\"base@v9\", \"nope@v1\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/writing/child/phrases/more.md": [
+    436,
+    "## More\n- and more\n"
+   ],
+   "project/writing/rules/loose.md": [
+    436,
+    "## Loose\n規則: ゆるい\nFlag: \\bin fact\\b\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing"
+    ],
+    0,
+    "パック:\n  base@v1  (0a4d9a1bf0)  版: v1, v2, v10\n  child\n  local\n文章のルール（従う）:\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md  Core (base, all) — 10 件\n  notes/writing/child/rules/empty.md  empty (child, all) — 0 件\n  notes/writing/child/rules/intro.md  子 (child, en, all, introduction/own-part) — 2 件\n  notes/writing/child/rules/results.md  results (child, all, results) — 0 件\n  notes/writing/child/rules/slides.md  slides (child, slides/poster, unheard) — 1 件\n  writing/rules/loose.md  loose (local, all) — 1 件\nフレーズバンク（合う所でだけ使う型）:\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/frames.md  Frames (base, all, introduction) — 3 件\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/ja.md  ja (base, ja, all) — 1 件\n  writing/child/phrases/more.md  more (child, all) — 1 件\n",
+    "[警告] child: extends に missing とあるが、そのパックがない（パック: base, child, local）\n[警告] <top>/project/notes/writing/child/rules/slides.md: 不明な節 unheard（節: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part, design-2, own part）\n"
+   ],
+   [
+    [
+     "writing",
+     "--json"
+    ],
+    0,
+    {
+     "long": "0c8942337f4196a884f8.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper"
+    ],
+    0,
+    "paper: パック base@v1 → local\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md  Core — 10 件\n  writing/rules/loose.md  loose — 1 件\n",
+    "[警告] base/core#twice-2: Replaces に core#gone とあるが、そういう項目はない\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "5c244cbe439e115e2872.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- パック（一般的なものから順に）: base@v1 → local。2つがぶつかったら後ろが勝つ。 -->\n\n# 文章のルール（従う）\n\n# base: Core\n<!-- base/core -->\n\nRead these.\n\n## Be clear\nRule: be clear\nGood: a clear one\nBad: \"a very long one\"\nBad:\n- it is unclear\n> とても長い\n\n## Count them\n\n## Look up\n\n## Twice\n\n## Broken\n\n# local: loose\n<!-- local/loose -->\n\n## Loose\n規則: ゆるい\n",
+    "[警告] base/core#twice-2: Replaces に core#gone とあるが、そういう項目はない\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--flags"
+    ],
+    0,
+    "paper: 読み直す所が 11 件（Flag は語が出ている所を示すだけで、誤りとは限らない）\n\nBe clear  (base/core#clear) — 7\n  docs/paper/paper.md:6  The text is very, very long; the data is here.\n  docs/paper/paper.md:11  It is really clear. Not not really. In fact so.\n  docs/paper/paper.md:14  a very late one\n  docs/paper/paper.md:16  See `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but padding words padding words paddin…\n  docs/paper/paper.md:26  $$ very $$\n  docs/paper/paper.md:30  x² とてもTokyo。ですTokyo。\n  docs/paper/appendix.md:3  A very late appendix, really.\n\nLook up  (base/core#look-up) — 3\n  docs/paper/paper.md:6  The text is very, very long; the data is here.\n  docs/paper/paper.md:30  x² とてもTokyo。ですTokyo。\n  docs/paper/paper.md:38  The data is.\n\n① 仮説 の 節  (base/core#①-仮説-の-節) — 1\n  docs/paper/paper.md:30  x² とてもTokyo。ですTokyo。\n",
+    "[警告] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: 「Broken」の Flag が正規表現になっていない（(unclosed: missing ), unterminated subpattern at position 0）\n[警告] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: 「Broken」の Flag が正規表現になっていない（[a: unterminated character set at position 0）\n[警告] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: 「Broken」の Flag が正規表現になっていない（*x: nothing to repeat at position 0）\n[警告] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: 「Broken」の Flag が正規表現になっていない（(?<=a|bc)d: look-behind requires fixed-width pattern）\n[警告] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: 「Broken」の Flag が正規表現になっていない（\\p{L}: bad escape \\p at position 0）\n[警告] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: 「Broken」の Count が正規表現ではない（a{3,1}: min repeat greater than max repeat at position 2）\n"
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "9721b47f586c8afdd131.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    {
+     "long": "cb39f982dea5fa0e566e.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check"
+    ],
+    1,
+    "パック 3 個: base, child, local\n  [警告] notes/writing/child/rules/slides.md:1  child/slides: 不明な節 unheard（節: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part, design-2, own part）\n  [警告] notes/writing/child/rules/intro.md:7  child/intro#clearer: Replaces に base/core#clear とあるが、そういう項目はない\n  [注意] notes/writing/child/rules/intro.md:7  child/intro#clearer: Flag が良い例に当たる: be clear\n  [警告] notes/writing/child/rules/slides.md:6  child/slides#s: 不明な節 unheard（節: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part, design-2, own part）\n",
+    ""
+   ]
+  ],
+  {
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/.complete": [
+    436,
+    "base@v1 0a4d9a1bf0c1595865bc4574b410809b9892b918\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md": [
+    436,
+    "---\ntitle: Core\nstage: draft\n---\n\nRead these.\n\n## Be clear\nId: clear\nRule: be clear\nFlag: `(?i)\\bvery\\b`\nFlag: (?<!not )really\n検出: とても(?!も)\nGood: a clear one\nBad: \"a very long one\"\nBad:\n- it is unclear\n> とても長い\n\n## Count them\nCount: \\b[A-Z]\\w+ly\\b per sentence > 1\nCount: `、` per paragraph >= 3\nCount: (?P<w>\\bthe\\b) per section ≥ 2\nCount: nonsense\nScope: paragraph\nStage: both\n\n## Late rule ##\nStage: revise\nRule: later\n\n## Look up\nStage: lookup\nFlag: [ぁ-ん]{2}Tokyo|\\bdata is\\b\nAlias: older, Other Name\n\n## Never read\nStage: lookup\n\n## Twice\nId: clear\n\n## Twice\n\n## Twice\nReplaces: core#gone; core#twice\nStage: odd\nScope: odd\nSection: nowhere\n\n```\n## Not an entry\nFlag: x\n```\n\n## ① 仮説 の 節\nSection: results, theory\nScope: last-sentence\nFlag: \\w+²\nGood: x² here\n\n## Broken\nFlag: (unclosed\nFlag: [a\nFlag: *x\nFlag: (?<=a|bc)d\nFlag: \\p{L}\nCount: a{3,1} per section > 1\n"
+   ],
+   "home/.config/octavo/writing/.hidden/pack.md": [
+    436,
+    ""
+   ],
+   "home/.config/octavo/writing/base/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.config/octavo/writing/base/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.config/octavo/writing/base/rules/core.md": [
+    436,
+    "## Now\nFlag: now\n"
+   ],
+   "home/.config/octavo/writing/base/rules/deep/x.md": [
+    436,
+    "no part"
+   ],
+   "home/.config/octavo/writing/nopack/x.md": [
+    436,
+    "x"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late appendix, really.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf, slides]\n---\n\nThe text is very, very long; the data is here.\n\n# Introduction\n\n<!-- para: base/frames#opening + second | A claim -->\nIt is really clear. Not not really. In fact so.\n\n<!-- very\nvery --> a very late one\n\nSee `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but padding words padding words padding words padding words padding words padding words padding words padding words padding words then very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on and on and on \n\n```\nvery\n```\n\n$$\nvery\n$$\n\n$$ very $$\n\n# Adding Capacity {#sec-results}\n\nx² とてもTokyo。ですTokyo。\n\n## Odd heading\n\nThe text.\n\n# Design Two {#sec-design-2}\n\nThe data is.\n\n# Ünknown words\n\n<!-- para: nosuch -->\nHere.\n"
+   ],
+   "project/docs/study/study.md": [
+    436,
+    "---\nsessions: true\nlang: ja\nwriting: []\n---\n\n# 一\n\nとても。\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\nwriting: [child, nothing]\nwriting_off: child/intro#off-here\n---\n\n# A\n\nIn fact.\n"
+   ],
+   "project/notes/writing/child/pack.md": [
+    436,
+    "---\nextends: base, missing\nsections: [design-2, own part]\n---\n"
+   ],
+   "project/notes/writing/child/rules/empty.md": [
+    436,
+    "No entries, only text.\n"
+   ],
+   "project/notes/writing/child/rules/intro.md": [
+    436,
+    "---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\nGood: be clear\n\n## Off here\nFlag: \\btext\\b\n"
+   ],
+   "project/notes/writing/child/rules/results.md": [
+    436,
+    "---\nsection: results\n---\nJust text for results.\n"
+   ],
+   "project/notes/writing/child/rules/slides.md": [
+    436,
+    "---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting = [\"base@v1\", \"base@v2\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/writing/child/phrases/more.md": [
+    436,
+    "## More\n- and more\n"
+   ],
+   "project/writing/rules/loose.md": [
+    436,
+    "## Loose\n規則: ゆるい\nFlag: \\bin fact\\b\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing"
+    ],
+    0,
+    "Packs:\n  base@v1  (0a4d9a1bf0)  versions: v1, v2, v10\n  child@v3  (e3acc486e4)\n  local\nWriting rules (follow them):\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md  Core (base, all) — 10 entries\n  <top>/home/.cache/octavo/writing/child-e3acc486e41ecea863f22783e6f7d75d709fb9de/rules/empty.md  empty (child, all) — 0 entries\n  <top>/home/.cache/octavo/writing/child-e3acc486e41ecea863f22783e6f7d75d709fb9de/rules/intro.md  子 (child, en, all, introduction/own-part) — 2 entries\n  <top>/home/.cache/octavo/writing/child-e3acc486e41ecea863f22783e6f7d75d709fb9de/rules/results.md  results (child, all, results) — 0 entries\n  <top>/home/.cache/octavo/writing/child-e3acc486e41ecea863f22783e6f7d75d709fb9de/rules/slides.md  slides (child, slides/poster, unheard) — 1 entry\n  writing/rules/loose.md  loose (local, all) — 1 entry\nPhrase bank (frames to draw on where they fit):\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/frames.md  Frames (base, all, introduction) — 3 entries\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/ja.md  ja (base, ja, all) — 1 entry\n",
+    "[warning] <top>/home/.cache/octavo/writing/child-e3acc486e41ecea863f22783e6f7d75d709fb9de/rules/slides.md: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part)\n"
+   ],
+   [
+    [
+     "writing",
+     "--json"
+    ],
+    0,
+    {
+     "long": "df7c96bc6cc2224f6b21.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper"
+    ],
+    0,
+    "paper: packs base@v1 → child@v3 → local\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md  Core — 10 entries\n  <top>/home/.cache/octavo/writing/child-e3acc486e41ecea863f22783e6f7d75d709fb9de/rules/empty.md  empty — 0 entries\n  writing/rules/loose.md  loose — 1 entry\n",
+    "[warning] base/core#twice-2: Replaces core#gone, but there is no such entry\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "f995f00141ff70977890.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- packs, general first: base@v1 → child@v3 → local. Where two disagree, the later one wins. -->\n\n# Writing rules (follow them)\n\n# base: Core\n<!-- base/core -->\n\nRead these.\n\n## Count them\n\n## Look up\n\n## Twice\n\n## Broken\n\n# child: empty\n<!-- child/empty -->\n\nNo entries, only text.\n\n# local: loose\n<!-- local/loose -->\n\n## Loose\n規則: ゆるい\n",
+    "[warning] base/core#twice-2: Replaces core#gone, but there is no such entry\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--flags"
+    ],
+    0,
+    "paper: 6 places to reread (a Flag marks where a word appears, not that it is wrong)\n\nLook up  (base/core#look-up) — 3\n      6  The text is very, very long; the data is here.\n     30  x² とてもTokyo。ですTokyo。\n     38  The data is.\n\n① 仮説 の 節  (base/core#①-仮説-の-節) — 1\n     30  x² とてもTokyo。ですTokyo。\n\nClearer  (child/intro#clearer) — 1\n     11  It is really clear. Not not really. In fact so.\n\nOff here  (child/intro#off-here) — 1\n     16  …n very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on…\n",
+    "[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression ((unclosed: missing ), unterminated subpattern at position 0)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression ([a: unterminated character set at position 0)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression (*x: nothing to repeat at position 0)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression ((?<=a|bc)d: look-behind requires fixed-width pattern)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression (\\p{L}: bad escape \\p at position 0)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Count under \"Broken\" is not a regular expression (a{3,1}: min repeat greater than max repeat at position 2)\n"
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "f4a0319f62552c74ace4.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    {
+     "long": "79dc9b3bc94365ba21f0.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check"
+    ],
+    1,
+    "3 packs: base, child, local\n  [warning] notes/writing/child/rules/slides.md:1  child/slides: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part)\n  [warning] notes/writing/child/rules/intro.md:7  child/intro#clearer: Replaces base/core#clear, but there is no such entry\n  [note] notes/writing/child/rules/intro.md:7  child/intro#clearer: the Flag matches the Good example: be clear\n  [warning] notes/writing/child/rules/slides.md:6  child/slides#s: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part)\n",
+    ""
+   ]
+  ],
+  {
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/.complete": [
+    436,
+    "base@v1 0a4d9a1bf0c1595865bc4574b410809b9892b918\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md": [
+    436,
+    "---\ntitle: Core\nstage: draft\n---\n\nRead these.\n\n## Be clear\nId: clear\nRule: be clear\nFlag: `(?i)\\bvery\\b`\nFlag: (?<!not )really\n検出: とても(?!も)\nGood: a clear one\nBad: \"a very long one\"\nBad:\n- it is unclear\n> とても長い\n\n## Count them\nCount: \\b[A-Z]\\w+ly\\b per sentence > 1\nCount: `、` per paragraph >= 3\nCount: (?P<w>\\bthe\\b) per section ≥ 2\nCount: nonsense\nScope: paragraph\nStage: both\n\n## Late rule ##\nStage: revise\nRule: later\n\n## Look up\nStage: lookup\nFlag: [ぁ-ん]{2}Tokyo|\\bdata is\\b\nAlias: older, Other Name\n\n## Never read\nStage: lookup\n\n## Twice\nId: clear\n\n## Twice\n\n## Twice\nReplaces: core#gone; core#twice\nStage: odd\nScope: odd\nSection: nowhere\n\n```\n## Not an entry\nFlag: x\n```\n\n## ① 仮説 の 節\nSection: results, theory\nScope: last-sentence\nFlag: \\w+²\nGood: x² here\n\n## Broken\nFlag: (unclosed\nFlag: [a\nFlag: *x\nFlag: (?<=a|bc)d\nFlag: \\p{L}\nCount: a{3,1} per section > 1\n"
+   ],
+   "home/.cache/octavo/writing/child-e3acc486e41ecea863f22783e6f7d75d709fb9de/.complete": [
+    436,
+    "child@v3 e3acc486e41ecea863f22783e6f7d75d709fb9de\n"
+   ],
+   "home/.cache/octavo/writing/child-e3acc486e41ecea863f22783e6f7d75d709fb9de/pack.md": [
+    436,
+    "---\nextends: base@v1\n---\n"
+   ],
+   "home/.cache/octavo/writing/child-e3acc486e41ecea863f22783e6f7d75d709fb9de/rules/empty.md": [
+    436,
+    "No entries, only text.\n"
+   ],
+   "home/.cache/octavo/writing/child-e3acc486e41ecea863f22783e6f7d75d709fb9de/rules/intro.md": [
+    436,
+    "---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\nGood: be clear\n\n## Off here\nFlag: \\btext\\b\n"
+   ],
+   "home/.cache/octavo/writing/child-e3acc486e41ecea863f22783e6f7d75d709fb9de/rules/results.md": [
+    436,
+    "---\nsection: results\n---\nJust text for results.\n"
+   ],
+   "home/.cache/octavo/writing/child-e3acc486e41ecea863f22783e6f7d75d709fb9de/rules/slides.md": [
+    436,
+    "---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n"
+   ],
+   "home/.config/octavo/writing/.hidden/pack.md": [
+    436,
+    ""
+   ],
+   "home/.config/octavo/writing/base/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.config/octavo/writing/base/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.config/octavo/writing/base/rules/core.md": [
+    436,
+    "## Now\nFlag: now\n"
+   ],
+   "home/.config/octavo/writing/base/rules/deep/x.md": [
+    436,
+    "no part"
+   ],
+   "home/.config/octavo/writing/nopack/x.md": [
+    436,
+    "x"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late appendix, really.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf, slides]\n---\n\nThe text is very, very long; the data is here.\n\n# Introduction\n\n<!-- para: base/frames#opening + second | A claim -->\nIt is really clear. Not not really. In fact so.\n\n<!-- very\nvery --> a very late one\n\nSee `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but padding words padding words padding words padding words padding words padding words padding words padding words padding words then very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on and on and on \n\n```\nvery\n```\n\n$$\nvery\n$$\n\n$$ very $$\n\n# Adding Capacity {#sec-results}\n\nx² とてもTokyo。ですTokyo。\n\n## Odd heading\n\nThe text.\n\n# Design Two {#sec-design-2}\n\nThe data is.\n\n# Ünknown words\n\n<!-- para: nosuch -->\nHere.\n"
+   ],
+   "project/docs/study/study.md": [
+    436,
+    "---\nsessions: true\nlang: ja\nwriting: []\n---\n\n# 一\n\nとても。\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\nwriting: [child, nothing]\nwriting_off: child/intro#off-here\n---\n\n# A\n\nIn fact.\n"
+   ],
+   "project/notes/writing/child/pack.md": [
+    436,
+    "---\nextends: base@v1\n---\n"
+   ],
+   "project/notes/writing/child/rules/empty.md": [
+    436,
+    "No entries, only text.\n"
+   ],
+   "project/notes/writing/child/rules/intro.md": [
+    436,
+    "---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\nGood: be clear\n\n## Off here\nFlag: \\btext\\b\n"
+   ],
+   "project/notes/writing/child/rules/results.md": [
+    436,
+    "---\nsection: results\n---\nJust text for results.\n"
+   ],
+   "project/notes/writing/child/rules/slides.md": [
+    436,
+    "---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting = [\"child@v3\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/writing/child/phrases/more.md": [
+    436,
+    "## More\n- and more\n"
+   ],
+   "project/writing/rules/loose.md": [
+    436,
+    "## Loose\n規則: ゆるい\nFlag: \\bin fact\\b\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing"
+    ],
+    0,
+    "Packs:\n  base@v1  (0a4d9a1bf0)  versions: v1, v2, v10\n  child\n  local\nWriting rules (follow them):\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md  Core (base, all) — 10 entries\n  notes/writing/child/rules/empty.md  empty (child, all) — 0 entries\n  notes/writing/child/rules/intro.md  子 (child, en, all, introduction/own-part) — 2 entries\n  notes/writing/child/rules/results.md  results (child, all, results) — 0 entries\n  notes/writing/child/rules/slides.md  slides (child, slides/poster, unheard) — 1 entry\n  writing/rules/loose.md  loose (local, all) — 1 entry\nPhrase bank (frames to draw on where they fit):\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/frames.md  Frames (base, all, introduction) — 3 entries\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/ja.md  ja (base, ja, all) — 1 entry\n  writing/child/phrases/more.md  more (child, all) — 1 entry\n",
+    "[warning] <top>/project/notes/writing/child/rules/slides.md: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part)\n"
+   ],
+   [
+    [
+     "writing",
+     "--json"
+    ],
+    0,
+    {
+     "long": "6e065c6be668e21cef8b.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper"
+    ],
+    0,
+    "paper: packs base@v1 → child → local\n  <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md  Core — 10 entries\n  notes/writing/child/rules/empty.md  empty — 0 entries\n  writing/child/phrases/more.md  more — 1 entry\n  writing/rules/loose.md  loose — 1 entry\n",
+    "[warning] base/core#twice-2: Replaces core#gone, but there is no such entry\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "f93aa16d8e6079498653.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- packs, general first: base@v1 → child → local. Where two disagree, the later one wins. -->\n\n# Writing rules (follow them)\n\n# base: Core\n<!-- base/core -->\n\nRead these.\n\n## Count them\n\n## Look up\n\n## Twice\n\n## Broken\n\n# child: empty\n<!-- child/empty -->\n\nNo entries, only text.\n\n# local: loose\n<!-- local/loose -->\n\n## Loose\n規則: ゆるい\n\n# Phrase bank (frames to draw on where they fit; most sentences need none)\n\n# child: more\n<!-- child/more -->\n\n## More\n- and more\n",
+    "[warning] base/core#twice-2: Replaces core#gone, but there is no such entry\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--flags"
+    ],
+    0,
+    "paper: 6 places to reread (a Flag marks where a word appears, not that it is wrong)\n\nLook up  (base/core#look-up) — 3\n      6  The text is very, very long; the data is here.\n     30  x² とてもTokyo。ですTokyo。\n     38  The data is.\n\n① 仮説 の 節  (base/core#①-仮説-の-節) — 1\n     30  x² とてもTokyo。ですTokyo。\n\nClearer  (child/intro#clearer) — 1\n     11  It is really clear. Not not really. In fact so.\n\nOff here  (child/intro#off-here) — 1\n     16  …n very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on…\n",
+    "[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression ((unclosed: missing ), unterminated subpattern at position 0)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression ([a: unterminated character set at position 0)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression (*x: nothing to repeat at position 0)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression ((?<=a|bc)d: look-behind requires fixed-width pattern)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Flag under \"Broken\" is not a regular expression (\\p{L}: bad escape \\p at position 0)\n[warning] <top>/home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md: the Count under \"Broken\" is not a regular expression (a{3,1}: min repeat greater than max repeat at position 2)\n"
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "f4a0319f62552c74ace4.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    {
+     "long": "79dc9b3bc94365ba21f0.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check"
+    ],
+    1,
+    "3 packs: base, child, local\n  [warning] notes/writing/child/rules/slides.md:1  child/slides: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part)\n  [warning] notes/writing/child/rules/intro.md:7  child/intro#clearer: Replaces base/core#clear, but there is no such entry\n  [note] notes/writing/child/rules/intro.md:7  child/intro#clearer: the Flag matches the Good example: be clear\n  [warning] notes/writing/child/rules/slides.md:6  child/slides#s: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part)\n",
+    ""
+   ]
+  ],
+  {
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/.complete": [
+    436,
+    "base@v1 0a4d9a1bf0c1595865bc4574b410809b9892b918\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.cache/octavo/writing/base-0a4d9a1bf0c1595865bc4574b410809b9892b918/rules/core.md": [
+    436,
+    "---\ntitle: Core\nstage: draft\n---\n\nRead these.\n\n## Be clear\nId: clear\nRule: be clear\nFlag: `(?i)\\bvery\\b`\nFlag: (?<!not )really\n検出: とても(?!も)\nGood: a clear one\nBad: \"a very long one\"\nBad:\n- it is unclear\n> とても長い\n\n## Count them\nCount: \\b[A-Z]\\w+ly\\b per sentence > 1\nCount: `、` per paragraph >= 3\nCount: (?P<w>\\bthe\\b) per section ≥ 2\nCount: nonsense\nScope: paragraph\nStage: both\n\n## Late rule ##\nStage: revise\nRule: later\n\n## Look up\nStage: lookup\nFlag: [ぁ-ん]{2}Tokyo|\\bdata is\\b\nAlias: older, Other Name\n\n## Never read\nStage: lookup\n\n## Twice\nId: clear\n\n## Twice\n\n## Twice\nReplaces: core#gone; core#twice\nStage: odd\nScope: odd\nSection: nowhere\n\n```\n## Not an entry\nFlag: x\n```\n\n## ① 仮説 の 節\nSection: results, theory\nScope: last-sentence\nFlag: \\w+²\nGood: x² here\n\n## Broken\nFlag: (unclosed\nFlag: [a\nFlag: *x\nFlag: (?<=a|bc)d\nFlag: \\p{L}\nCount: a{3,1} per section > 1\n"
+   ],
+   "home/.config/octavo/writing/.hidden/pack.md": [
+    436,
+    ""
+   ],
+   "home/.config/octavo/writing/base/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.config/octavo/writing/base/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.config/octavo/writing/base/rules/core.md": [
+    436,
+    "## Now\nFlag: now\n"
+   ],
+   "home/.config/octavo/writing/base/rules/deep/x.md": [
+    436,
+    "no part"
+   ],
+   "home/.config/octavo/writing/nopack/x.md": [
+    436,
+    "x"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late appendix, really.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf, slides]\n---\n\nThe text is very, very long; the data is here.\n\n# Introduction\n\n<!-- para: base/frames#opening + second | A claim -->\nIt is really clear. Not not really. In fact so.\n\n<!-- very\nvery --> a very late one\n\nSee `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but padding words padding words padding words padding words padding words padding words padding words padding words padding words then very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on and on and on \n\n```\nvery\n```\n\n$$\nvery\n$$\n\n$$ very $$\n\n# Adding Capacity {#sec-results}\n\nx² とてもTokyo。ですTokyo。\n\n## Odd heading\n\nThe text.\n\n# Design Two {#sec-design-2}\n\nThe data is.\n\n# Ünknown words\n\n<!-- para: nosuch -->\nHere.\n"
+   ],
+   "project/docs/study/study.md": [
+    436,
+    "---\nsessions: true\nlang: ja\nwriting: []\n---\n\n# 一\n\nとても。\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\nwriting: [child, nothing]\nwriting_off: child/intro#off-here\n---\n\n# A\n\nIn fact.\n"
+   ],
+   "project/notes/writing/child/pack.md": [
+    436,
+    "---\nextends: base@v1\n---\n"
+   ],
+   "project/notes/writing/child/rules/empty.md": [
+    436,
+    "No entries, only text.\n"
+   ],
+   "project/notes/writing/child/rules/intro.md": [
+    436,
+    "---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\nGood: be clear\n\n## Off here\nFlag: \\btext\\b\n"
+   ],
+   "project/notes/writing/child/rules/results.md": [
+    436,
+    "---\nsection: results\n---\nJust text for results.\n"
+   ],
+   "project/notes/writing/child/rules/slides.md": [
+    436,
+    "---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/writing/child/phrases/more.md": [
+    436,
+    "## More\n- and more\n"
+   ],
+   "project/writing/rules/loose.md": [
+    436,
+    "## Loose\n規則: ゆるい\nFlag: \\bin fact\\b\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing"
+    ],
+    0,
+    "Packs:\n  base@v1\n  child\n  local\nWriting rules (follow them):\n  notes/writing/child/rules/empty.md  empty (child, all) — 0 entries\n  notes/writing/child/rules/intro.md  子 (child, en, all, introduction/own-part) — 2 entries\n  notes/writing/child/rules/results.md  results (child, all, results) — 0 entries\n  notes/writing/child/rules/slides.md  slides (child, slides/poster, unheard) — 1 entry\n  writing/rules/loose.md  loose (local, all) — 1 entry\nPhrase bank (frames to draw on where they fit):\n  writing/child/phrases/more.md  more (child, all) — 1 entry\n",
+    "[warning] base: no version v1 (a git tag base@v1 or v1 where the pack is); the pack is not used\n[warning] <top>/project/notes/writing/child/rules/slides.md: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part)\n"
+   ],
+   [
+    [
+     "writing",
+     "--json"
+    ],
+    0,
+    {
+     "long": "b5c8bcf332af8e0ddff6.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper"
+    ],
+    0,
+    "paper: packs base@v1 → local\n  writing/rules/loose.md  loose — 1 entry\n",
+    "[warning] base: no version v1 (a git tag base@v1 or v1 where the pack is); the pack is not used\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--json"
+    ],
+    0,
+    "{\"doc\": \"paper\", \"packs\": [\"base\", \"local\"], \"versions\": {\"base\": {\"pin\": \"v1\", \"commit\": null}}, \"chosen\": true, \"paragraph_kinds\": null, \"paragraph\": null, \"chosen_here\": false, \"kinds\": [\"paper\", \"slides\"], \"lang\": \"en\", \"section\": null, \"section_only\": false, \"sections\": [\"abstract\", \"introduction\", \"literature\", \"theory\", \"design\", \"results\", \"discussion\", \"conclusion\", \"appendix\", \"own-part\"], \"off\": [], \"off_here\": [], \"files\": [{\"path\": \"<top>/project/writing/rules/loose.md\", \"title\": \"loose\", \"lang\": \"\", \"applies\": [\"all\"], \"section\": [\"all\"], \"entry_kind\": \"paragraphs\", \"entries\": 1, \"items\": [{\"title\": \"Loose\", \"slug\": \"loose\", \"line\": 1, \"aliases\": [], \"stage\": \"draft\", \"scope\": \"sentence\", \"sections\": [\"all\"], \"replaces\": [], \"flags\": [\"\\\\bin fact\\\\b\"], \"counts\": [], \"good\": [], \"bad\": [], \"problems\": [], \"id\": \"local/loose#loose\", \"off\": false, \"skipped\": null}], \"pack\": \"local\", \"kind\": \"rules\", \"where\": \"project\", \"id\": \"local/loose\", \"used\": true, \"skipped\": null, \"excluded\": null}], \"warnings\": [\"base: no version v1 (a git tag base@v1 or v1 where the pack is); the pack is not used\"], \"heading\": null, \"no_section\": null}\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- packs, general first: base@v1 → local. Where two disagree, the later one wins. -->\n\n# Writing rules (follow them)\n\n# local: loose\n<!-- local/loose -->\n\n## Loose\n規則: ゆるい\n",
+    "[warning] base: no version v1 (a git tag base@v1 or v1 where the pack is); the pack is not used\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--flags"
+    ],
+    0,
+    "paper: no line matches a Flag of the writing rules\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "6e6e983ad8145e229e7d.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    {
+     "long": "36ff4ffdc8e56a34fc9c.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check"
+    ],
+    1,
+    {
+     "long": "15421e71a7e87b975458.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "home/.config/octavo/writing/.hidden/pack.md": [
+    436,
+    ""
+   ],
+   "home/.config/octavo/writing/base/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.config/octavo/writing/base/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.config/octavo/writing/base/rules/core.md": [
+    436,
+    "---\ntitle: Core\nstage: draft\n---\n\nRead these.\n\n## Be clear\nId: clear\nRule: be clear\nFlag: `(?i)\\bvery\\b`\nFlag: (?<!not )really\n検出: とても(?!も)\nGood: a clear one\nBad: \"a very long one\"\nBad:\n- it is unclear\n> とても長い\n\n## Count them\nCount: \\b[A-Z]\\w+ly\\b per sentence > 1\nCount: `、` per paragraph >= 3\nCount: (?P<w>\\bthe\\b) per section ≥ 2\nCount: nonsense\nScope: paragraph\nStage: both\n\n## Late rule ##\nStage: revise\nRule: later\n\n## Look up\nStage: lookup\nFlag: [ぁ-ん]{2}Tokyo|\\bdata is\\b\nAlias: older, Other Name\n\n## Never read\nStage: lookup\n\n## Twice\nId: clear\n\n## Twice\n\n## Twice\nReplaces: core#gone; core#twice\nStage: odd\nScope: odd\nSection: nowhere\n\n```\n## Not an entry\nFlag: x\n```\n\n## ① 仮説 の 節\nSection: results, theory\nScope: last-sentence\nFlag: \\w+²\nGood: x² here\n\n## Broken\nFlag: (unclosed\nFlag: [a\nFlag: *x\nFlag: (?<=a|bc)d\nFlag: \\p{L}\nCount: a{3,1} per section > 1\n"
+   ],
+   "home/.config/octavo/writing/nopack/x.md": [
+    436,
+    "x"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late appendix, really.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf, slides]\n---\n\nThe text is very, very long; the data is here.\n\n# Introduction\n\n<!-- para: base/frames#opening + second | A claim -->\nIt is really clear. Not not really. In fact so.\n\n<!-- very\nvery --> a very late one\n\nSee `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but padding words padding words padding words padding words padding words padding words padding words padding words padding words then very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on and on and on \n\n```\nvery\n```\n\n$$\nvery\n$$\n\n$$ very $$\n\n# Adding Capacity {#sec-results}\n\nx² とてもTokyo。ですTokyo。\n\n## Odd heading\n\nThe text.\n\n# Design Two {#sec-design-2}\n\nThe data is.\n\n# Ünknown words\n\n<!-- para: nosuch -->\nHere.\n"
+   ],
+   "project/docs/study/study.md": [
+    436,
+    "---\nsessions: true\nlang: ja\nwriting: []\n---\n\n# 一\n\nとても。\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\nwriting: [child, nothing]\nwriting_off: child/intro#off-here\n---\n\n# A\n\nIn fact.\n"
+   ],
+   "project/notes/writing/child/pack.md": [
+    436,
+    "---\nextends: base@v1\n---\n"
+   ],
+   "project/notes/writing/child/rules/empty.md": [
+    436,
+    "No entries, only text.\n"
+   ],
+   "project/notes/writing/child/rules/intro.md": [
+    436,
+    "---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\nGood: be clear\n\n## Off here\nFlag: \\btext\\b\n"
+   ],
+   "project/notes/writing/child/rules/results.md": [
+    436,
+    "---\nsection: results\n---\nJust text for results.\n"
+   ],
+   "project/notes/writing/child/rules/slides.md": [
+    436,
+    "---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting = [\"base@v1\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/writing/child/phrases/more.md": [
+    436,
+    "## More\n- and more\n"
+   ],
+   "project/writing/rules/loose.md": [
+    436,
+    "## Loose\n規則: ゆるい\nFlag: \\bin fact\\b\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing"
+    ],
+    0,
+    "Packs:\n  base@v1\n  child\n  local\nWriting rules (follow them):\n  notes/writing/child/rules/empty.md  empty (child, all) — 0 entries\n  notes/writing/child/rules/intro.md  子 (child, en, all, introduction/own-part) — 2 entries\n  notes/writing/child/rules/results.md  results (child, all, results) — 0 entries\n  notes/writing/child/rules/slides.md  slides (child, slides/poster, unheard) — 1 entry\n  writing/rules/loose.md  loose (local, all) — 1 entry\nPhrase bank (frames to draw on where they fit):\n  writing/child/phrases/more.md  more (child, all) — 1 entry\n",
+    "[warning] base: no version v1 (a git tag base@v1 or v1 where the pack is); the pack is not used\n[warning] <top>/project/notes/writing/child/rules/slides.md: unknown section unheard (sections: abstract, introduction, literature, theory, design, results, discussion, conclusion, appendix, own-part)\n"
+   ],
+   [
+    [
+     "writing",
+     "--json"
+    ],
+    0,
+    {
+     "long": "b5c8bcf332af8e0ddff6.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper"
+    ],
+    0,
+    "paper: packs base@v1 → local\n  writing/rules/loose.md  loose — 1 entry\n",
+    "[warning] base: no version v1 (a git tag base@v1 or v1 where the pack is); the pack is not used\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--json"
+    ],
+    0,
+    "{\"doc\": \"paper\", \"packs\": [\"base\", \"local\"], \"versions\": {\"base\": {\"pin\": \"v1\", \"commit\": null}}, \"chosen\": true, \"paragraph_kinds\": null, \"paragraph\": null, \"chosen_here\": false, \"kinds\": [\"paper\", \"slides\"], \"lang\": \"en\", \"section\": null, \"section_only\": false, \"sections\": [\"abstract\", \"introduction\", \"literature\", \"theory\", \"design\", \"results\", \"discussion\", \"conclusion\", \"appendix\", \"own-part\"], \"off\": [], \"off_here\": [], \"files\": [{\"path\": \"<top>/project/writing/rules/loose.md\", \"title\": \"loose\", \"lang\": \"\", \"applies\": [\"all\"], \"section\": [\"all\"], \"entry_kind\": \"paragraphs\", \"entries\": 1, \"items\": [{\"title\": \"Loose\", \"slug\": \"loose\", \"line\": 1, \"aliases\": [], \"stage\": \"draft\", \"scope\": \"sentence\", \"sections\": [\"all\"], \"replaces\": [], \"flags\": [\"\\\\bin fact\\\\b\"], \"counts\": [], \"good\": [], \"bad\": [], \"problems\": [], \"id\": \"local/loose#loose\", \"off\": false, \"skipped\": null}], \"pack\": \"local\", \"kind\": \"rules\", \"where\": \"project\", \"id\": \"local/loose\", \"used\": true, \"skipped\": null, \"excluded\": null}], \"warnings\": [\"base: no version v1 (a git tag base@v1 or v1 where the pack is); the pack is not used\"], \"heading\": null, \"no_section\": null}\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--print"
+    ],
+    0,
+    "<!-- octavo writing: paper -->\n<!-- packs, general first: base@v1 → local. Where two disagree, the later one wins. -->\n\n# Writing rules (follow them)\n\n# local: loose\n<!-- local/loose -->\n\n## Loose\n規則: ゆるい\n",
+    "[warning] base: no version v1 (a git tag base@v1 or v1 where the pack is); the pack is not used\n"
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "paper",
+     "--flags"
+    ],
+    0,
+    "paper: no line matches a Flag of the writing rules\n",
+    ""
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "6e6e983ad8145e229e7d.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    {
+     "long": "36ff4ffdc8e56a34fc9c.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--check"
+    ],
+    1,
+    {
+     "long": "15421e71a7e87b975458.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "home/.config/octavo/writing/.hidden/pack.md": [
+    436,
+    ""
+   ],
+   "home/.config/octavo/writing/base/pack.md": [
+    436,
+    "---\ntitle: Base pack\nsections: own-part\n---\n\nFor all.\nStill.\n\nMore.\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/frames.md": [
+    436,
+    "---\ntitle: Frames\nsection: introduction\n---\n\n## Opening\nWhen: first\n場面: 初め\nContains: it\n- Open: We show 〈X〉.\n* so we go\n\n## Second\nRepeat: yes\n\n## 終わり\nId: end\nAlias: the end\n- おわりに\n"
+   ],
+   "home/.config/octavo/writing/base/phrases/ja.md": [
+    436,
+    "---\nlang: ja\n---\n\n## 日本語\n"
+   ],
+   "home/.config/octavo/writing/base/rules/README.md": [
+    436,
+    "## No\n"
+   ],
+   "home/.config/octavo/writing/base/rules/core.md": [
+    436,
+    "---\ntitle: Core\nstage: draft\n---\n\nRead these.\n\n## Be clear\nId: clear\nRule: be clear\nFlag: `(?i)\\bvery\\b`\nFlag: (?<!not )really\n検出: とても(?!も)\nGood: a clear one\nBad: \"a very long one\"\nBad:\n- it is unclear\n> とても長い\n\n## Count them\nCount: \\b[A-Z]\\w+ly\\b per sentence > 1\nCount: `、` per paragraph >= 3\nCount: (?P<w>\\bthe\\b) per section ≥ 2\nCount: nonsense\nScope: paragraph\nStage: both\n\n## Late rule ##\nStage: revise\nRule: later\n\n## Look up\nStage: lookup\nFlag: [ぁ-ん]{2}Tokyo|\\bdata is\\b\nAlias: older, Other Name\n\n## Never read\nStage: lookup\n\n## Twice\nId: clear\n\n## Twice\n\n## Twice\nReplaces: core#gone; core#twice\nStage: odd\nScope: odd\nSection: nowhere\n\n```\n## Not an entry\nFlag: x\n```\n\n## ① 仮説 の 節\nSection: results, theory\nScope: last-sentence\nFlag: \\w+²\nGood: x² here\n\n## Broken\nFlag: (unclosed\nFlag: [a\nFlag: *x\nFlag: (?<=a|bc)d\nFlag: \\p{L}\nCount: a{3,1} per section > 1\n"
+   ],
+   "home/.config/octavo/writing/nopack/x.md": [
+    436,
+    "x"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late appendix, really.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf, slides]\n---\n\nThe text is very, very long; the data is here.\n\n# Introduction\n\n<!-- para: base/frames#opening + second | A claim -->\nIt is really clear. Not not really. In fact so.\n\n<!-- very\nvery --> a very late one\n\nSee `very` and [very](very.md) {{very}} [@very; -@really] @very {.very} but padding words padding words padding words padding words padding words padding words padding words padding words padding words then very at the end of a long line of text and on and on and on and on and on and on and on and on and on and on and on and on \n\n```\nvery\n```\n\n$$\nvery\n$$\n\n$$ very $$\n\n# Adding Capacity {#sec-results}\n\nx² とてもTokyo。ですTokyo。\n\n## Odd heading\n\nThe text.\n\n# Design Two {#sec-design-2}\n\nThe data is.\n\n# Ünknown words\n\n<!-- para: nosuch -->\nHere.\n"
+   ],
+   "project/docs/study/study.md": [
+    436,
+    "---\nsessions: true\nlang: ja\nwriting: []\n---\n\n# 一\n\nとても。\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\nwriting: [child, nothing]\nwriting_off: child/intro#off-here\n---\n\n# A\n\nIn fact.\n"
+   ],
+   "project/notes/writing/child/pack.md": [
+    436,
+    "---\nextends: base@v1\n---\n"
+   ],
+   "project/notes/writing/child/rules/empty.md": [
+    436,
+    "No entries, only text.\n"
+   ],
+   "project/notes/writing/child/rules/intro.md": [
+    436,
+    "---\ntitle: 子\nlang: en\nsection: [introduction, own-part]\n---\n\n## Clearer\nReplaces: base/core#clear\nRule: x\nFlag: \\bclear\\b\nGood: be clear\n\n## Off here\nFlag: \\btext\\b\n"
+   ],
+   "project/notes/writing/child/rules/results.md": [
+    436,
+    "---\nsection: results\n---\nJust text for results.\n"
+   ],
+   "project/notes/writing/child/rules/slides.md": [
+    436,
+    "---\napplies: [slides, poster]\nsection: unheard\n---\n\n## S\nFlag: a\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting = [\"base@v1\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ],
+   "project/writing/child/phrases/more.md": [
+    436,
+    "## More\n- and more\n"
+   ],
+   "project/writing/rules/loose.md": [
+    436,
+    "## Loose\n規則: ゆるい\nFlag: \\bin fact\\b\n"
+   ]
+  }
+ ]
+]

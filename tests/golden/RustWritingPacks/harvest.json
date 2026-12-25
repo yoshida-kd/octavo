@@ -1,0 +1,292 @@
+[
+ [
+  [
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD"
+    ],
+    2,
+    "",
+    "fatal: not a git repository (or any of the parent directories): .git\n"
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD"
+    ],
+    0,
+    "<!-- octavo writing --harvest HEAD -->\n\n# Sentences the author revised since HEAD\n\n(no sentence changed)\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD"
+    ],
+    0,
+    "<!-- octavo writing --harvest HEAD -->\n\n# Sentences the author revised since HEAD\n\n## H1 — docs/paper/paper.md:3\n\n- Before: One is here.\n- After: One was here.\n\n## H2 — docs/paper/paper.md:4\n\n- Before: Two is there.\n- After: Two was there.\n\n## H3 — docs/paper/paper.md:9\n\n- Before: Four goes. Five.\n- After: Four went, and five.\n\n## H4 — docs/日本/日本.md:3\n\n- Before: 前の文。\n- After: 直した文。\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--json"
+    ],
+    0,
+    "{\"ref\": \"HEAD\", \"pairs\": [{\"doc\": \"paper\", \"file\": \"docs/paper/paper.md\", \"line\": 3, \"before\": \"One is here.\", \"after\": \"One was here.\"}, {\"doc\": \"paper\", \"file\": \"docs/paper/paper.md\", \"line\": 4, \"before\": \"Two is there.\", \"after\": \"Two was there.\"}, {\"doc\": \"paper\", \"file\": \"docs/paper/paper.md\", \"line\": 9, \"before\": \"Four goes. Five.\", \"after\": \"Four went, and five.\"}, {\"doc\": \"日本\", \"file\": \"docs/日本/日本.md\", \"line\": 3, \"before\": \"前の文。\", \"after\": \"直した文。\"}], \"docx\": null}\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--for",
+     "paper"
+    ],
+    0,
+    "<!-- octavo writing --harvest HEAD -->\n\n# Sentences the author revised since HEAD\n\n## H1 — docs/paper/paper.md:3\n\n- Before: One is here.\n- After: One was here.\n\n## H2 — docs/paper/paper.md:4\n\n- Before: Two is there.\n- After: Two was there.\n\n## H3 — docs/paper/paper.md:9\n\n- Before: Four goes. Five.\n- After: Four went, and five.\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--for",
+     "nothing"
+    ],
+    0,
+    "<!-- octavo writing --harvest HEAD -->\n\n# Sentences the author revised since HEAD\n\n(no sentence changed)\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "nosuch"
+    ],
+    2,
+    "",
+    "fatal: invalid object name 'nosuch'.\n"
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "nosuch",
+     "--json"
+    ],
+    2,
+    "",
+    "fatal: invalid object name 'nosuch'.\n"
+   ]
+  ],
+  {
+   "project/docs/new/new.md": [
+    436,
+    "# N\n\nx\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "# B\n\nOne was here.\nTwo was there.\nThree.\n\nSame line.\n\nFour went, and five.\n\n| b |\nSix.\n"
+   ],
+   "project/docs/日本/日本.md": [
+    436,
+    "# い\n\n直した文。\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD"
+    ],
+    2,
+    "",
+    "git is not installed\n"
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD"
+    ],
+    2,
+    "",
+    "fatal: not a git repository (or any of the parent directories): .git\n"
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD"
+    ],
+    0,
+    "<!-- octavo writing --harvest HEAD -->\n\n# HEAD から著者が直した文\n\n（変わった文はない）\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD"
+    ],
+    0,
+    "<!-- octavo writing --harvest HEAD -->\n\n# HEAD から著者が直した文\n\n## H1 — docs/paper/paper.md:3\n\n- Before: One is here.\n- After: One was here.\n\n## H2 — docs/paper/paper.md:4\n\n- Before: Two is there.\n- After: Two was there.\n\n## H3 — docs/paper/paper.md:9\n\n- Before: Four goes. Five.\n- After: Four went, and five.\n\n## H4 — docs/日本/日本.md:3\n\n- Before: 前の文。\n- After: 直した文。\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--json"
+    ],
+    0,
+    "{\"ref\": \"HEAD\", \"pairs\": [{\"doc\": \"paper\", \"file\": \"docs/paper/paper.md\", \"line\": 3, \"before\": \"One is here.\", \"after\": \"One was here.\"}, {\"doc\": \"paper\", \"file\": \"docs/paper/paper.md\", \"line\": 4, \"before\": \"Two is there.\", \"after\": \"Two was there.\"}, {\"doc\": \"paper\", \"file\": \"docs/paper/paper.md\", \"line\": 9, \"before\": \"Four goes. Five.\", \"after\": \"Four went, and five.\"}, {\"doc\": \"日本\", \"file\": \"docs/日本/日本.md\", \"line\": 3, \"before\": \"前の文。\", \"after\": \"直した文。\"}], \"docx\": null}\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--for",
+     "paper"
+    ],
+    0,
+    "<!-- octavo writing --harvest HEAD -->\n\n# HEAD から著者が直した文\n\n## H1 — docs/paper/paper.md:3\n\n- Before: One is here.\n- After: One was here.\n\n## H2 — docs/paper/paper.md:4\n\n- Before: Two is there.\n- After: Two was there.\n\n## H3 — docs/paper/paper.md:9\n\n- Before: Four goes. Five.\n- After: Four went, and five.\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--for",
+     "nothing"
+    ],
+    0,
+    "<!-- octavo writing --harvest HEAD -->\n\n# HEAD から著者が直した文\n\n（変わった文はない）\n",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "nosuch"
+    ],
+    2,
+    "",
+    "fatal: invalid object name 'nosuch'.\n"
+   ],
+   [
+    [
+     "writing",
+     "--harvest",
+     "nosuch",
+     "--json"
+    ],
+    2,
+    "",
+    "fatal: invalid object name 'nosuch'.\n"
+   ]
+  ],
+  {
+   "project/docs/new/new.md": [
+    436,
+    "# N\n\nx\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "# B\n\nOne was here.\nTwo was there.\nThree.\n\nSame line.\n\nFour went, and five.\n\n| b |\nSix.\n"
+   ],
+   "project/docs/日本/日本.md": [
+    436,
+    "# い\n\n直した文。\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD"
+    ],
+    2,
+    "",
+    "git が入っていない\n"
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "writing",
+     "--harvest",
+     "HEAD",
+     "--docx",
+     "x.docx"
+    ],
+    2,
+    "",
+    "fatal: not a git repository (or any of the parent directories): .git\n"
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

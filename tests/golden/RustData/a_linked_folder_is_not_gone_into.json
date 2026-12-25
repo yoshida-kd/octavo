@@ -1,0 +1,39 @@
+[
+ [
+  [
+   [
+    [
+     "data"
+    ],
+    0,
+    "Nothing recorded yet. Make it with: octavo data hash\n  files under data/ right now: 2\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[fatal ] {{…}} in the text               1 unresolved\n           {{a_n}}  paper\n           -> octavo analysis run, or check the spelling of the name\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n[ note ] data fingerprints               nothing recorded (2 files under data/)\n           -> octavo data hash to record / status to check\n\n1 fatal. Typesetting this would be wrong\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 2 files in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"raw/f.csv\": {\n   \"sha256\": \"512eea46ceb3921dff4363c7069d89d4964d1d9fccaa0f411851a7aa60a5c868\",\n   \"bytes\": 3\n  },\n  \"raw/s.csv\": {\n   \"sha256\": \"ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\n   \"bytes\": 1\n  }\n }\n}\n",
+   "data/raw/f.csv": "far",
+   "data/raw/s.csv": "a",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

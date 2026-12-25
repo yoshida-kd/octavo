@@ -1,0 +1,820 @@
+[
+ [
+  [
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"Turn octavo.config.py into octavo.toml\", \"detail\": \"\"}], \"notes\": []}\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "--dry-run"
+    ],
+    0,
+    "  renamed: typst_slides_accent -> slides_accent\n(dry run) would write octavo.toml and remove octavo.config.py\n# My project's settings\n# The settings Octavo reads (TOML; \"none\" means no value).\n\n# ---- Bibliography ----\nbib_file = \"literature.bib\"  # from Zotero\n\n# csl = \"apa\"\nlang = \"ja\"\nslides_accent = \"none\"\nword_limit = 8000\n\n[meta]\ntitle = \"T\"\nauthor = \"著者\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n\n[[analysis]]\nsrc = \"analysis/a.qmd\"\ndeps = [\"data/raw/*\"]\nmanual = true\n\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    0,
+    "  renamed: typst_slides_accent -> slides_accent\nwrote octavo.toml (from octavo.config.py, now removed)\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "-c",
+     "octavo.config.py"
+    ],
+    0,
+    "octavo.toml is already the settings file\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [], \"notes\": []}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.toml": "# My project's settings\n# The settings Octavo reads (TOML; \"none\" means no value).\n\n# ---- Bibliography ----\nbib_file = \"literature.bib\"  # from Zotero\n\n# csl = \"apa\"\nlang = \"ja\"\nslides_accent = \"none\"\nword_limit = 8000\n\n[meta]\ntitle = \"T\"\nauthor = \"著者\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n\n[[analysis]]\nsrc = \"analysis/a.qmd\"\ndeps = [\"data/raw/*\"]\nmanual = true\n"
+  }
+ ],
+ [
+  [
+   null,
+   "# My project's settings\n# The settings Octavo reads (TOML; \"none\" means no value).\n\n# ---- Bibliography ----\nbib_file = \"literature.bib\"  # from Zotero\n\n# csl = \"apa\"\nlang = \"ja\"\nslides_accent = \"none\"\nword_limit = 8000\n\n[meta]\ntitle = \"T\"\nauthor = \"著者\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n\n[[analysis]]\nsrc = \"analysis/a.qmd\"\ndeps = [\"data/raw/*\"]\nmanual = true\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"Turn octavo.config.py into octavo.toml\", \"detail\": \"\"}], \"notes\": []}\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "--dry-run"
+    ],
+    0,
+    "  renamed: typst_slides_accent -> slides_accent\n  dropped (the current name is also written): handout_font\n(dry run) would write octavo.toml and remove octavo.config.py\n# Settings of a project.\n#\n# Indented words.\n#\n# -*- coding: utf-8 -*-\n# above\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nslides_accent = \"none\"\nfont = \"B\"  # both\nword_limit = 8000\nzotero_linked = []\n\n# a loose note\n# figure_dir = \"figs\"  # a sample\n\n#   csl = \"apa\"  # 1 # 2\n# word_limit = 10\n# bib_accepted = { smith2020 = { \"no publisher\" = \"a report\" } }\n# 'bad': apa,\n# 'two': 1, 'more': 2\n\n# about documents\n# at the end of documents\n# after the brace\n# about papers\n[documents.papers]  # after papers\nsrc = \"papers/*/paper.md\"  # where\n# first\n# in a list\ntargets = [\"typst\"]\n\n# ---- 分析\n# shared data\n[[analysis]]  # slow\nsrc = \"analysis/a.qmd\"\nmanual = true\n\n# the second\n[[analysis]]\nsrc = \"analysis/b.qmd\"\n# inside\ndeps = [\"data/x\", \"data/y\"]\n\n[meta]\ntitle = \"It's \\\"T\\\"\"\nauthor = \"著者名\"\n\"odd key\" = 1.5\n\n[inputs]\n\n[bib_accepted]\n# why\n# really\nlee2021 = \"fine\"\n\n[bib_accepted.smith2020]\n\"no publisher\" = \"a report\"\n\"no author\" = \"x\\ny # not a comment\"\n\n# last = \"one\"\n# and words\n\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    0,
+    "  renamed: typst_slides_accent -> slides_accent\n  dropped (the current name is also written): handout_font\nwrote octavo.toml (from octavo.config.py, now removed)\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "-c",
+     "octavo.config.py"
+    ],
+    0,
+    "octavo.toml is already the settings file\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [], \"notes\": []}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.toml": "# Settings of a project.\n#\n# Indented words.\n#\n# -*- coding: utf-8 -*-\n# above\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nslides_accent = \"none\"\nfont = \"B\"  # both\nword_limit = 8000\nzotero_linked = []\n\n# a loose note\n# figure_dir = \"figs\"  # a sample\n\n#   csl = \"apa\"  # 1 # 2\n# word_limit = 10\n# bib_accepted = { smith2020 = { \"no publisher\" = \"a report\" } }\n# 'bad': apa,\n# 'two': 1, 'more': 2\n\n# about documents\n# at the end of documents\n# after the brace\n# about papers\n[documents.papers]  # after papers\nsrc = \"papers/*/paper.md\"  # where\n# first\n# in a list\ntargets = [\"typst\"]\n\n# ---- 分析\n# shared data\n[[analysis]]  # slow\nsrc = \"analysis/a.qmd\"\nmanual = true\n\n# the second\n[[analysis]]\nsrc = \"analysis/b.qmd\"\n# inside\ndeps = [\"data/x\", \"data/y\"]\n\n[meta]\ntitle = \"It's \\\"T\\\"\"\nauthor = \"著者名\"\n\"odd key\" = 1.5\n\n[inputs]\n\n[bib_accepted]\n# why\n# really\nlee2021 = \"fine\"\n\n[bib_accepted.smith2020]\n\"no publisher\" = \"a report\"\n\"no author\" = \"x\\ny # not a comment\"\n\n# last = \"one\"\n# and words\n"
+  }
+ ],
+ [
+  [
+   null,
+   "# Settings of a project.\n#\n# Indented words.\n#\n# -*- coding: utf-8 -*-\n# above\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nslides_accent = \"none\"\nfont = \"B\"  # both\nword_limit = 8000\nzotero_linked = []\n\n# a loose note\n# figure_dir = \"figs\"  # a sample\n\n#   csl = \"apa\"  # 1 # 2\n# word_limit = 10\n# bib_accepted = { smith2020 = { \"no publisher\" = \"a report\" } }\n# 'bad': apa,\n# 'two': 1, 'more': 2\n\n# about documents\n# at the end of documents\n# after the brace\n# about papers\n[documents.papers]  # after papers\nsrc = \"papers/*/paper.md\"  # where\n# first\n# in a list\ntargets = [\"typst\"]\n\n# ---- 分析\n# shared data\n[[analysis]]  # slow\nsrc = \"analysis/a.qmd\"\nmanual = true\n\n# the second\n[[analysis]]\nsrc = \"analysis/b.qmd\"\n# inside\ndeps = [\"data/x\", \"data/y\"]\n\n[meta]\ntitle = \"It's \\\"T\\\"\"\nauthor = \"著者名\"\n\"odd key\" = 1.5\n\n[inputs]\n\n[bib_accepted]\n# why\n# really\nlee2021 = \"fine\"\n\n[bib_accepted.smith2020]\n\"no publisher\" = \"a report\"\n\"no author\" = \"x\\ny # not a comment\"\n\n# last = \"one\"\n# and words\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"Turn octavo.config.py into octavo.toml\", \"detail\": \"\"}], \"notes\": []}\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "--dry-run"
+    ],
+    0,
+    "(dry run) would write octavo.toml and remove octavo.config.py\n# The settings Octavo reads (TOML; \"none\" means no value).\n\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    0,
+    "wrote octavo.toml (from octavo.config.py, now removed)\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "-c",
+     "octavo.config.py"
+    ],
+    0,
+    "octavo.toml is already the settings file\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [], \"notes\": []}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.toml": "# The settings Octavo reads (TOML; \"none\" means no value).\n"
+  }
+ ],
+ [
+  [
+   null,
+   "# The settings Octavo reads (TOML; \"none\" means no value).\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"Turn octavo.config.py into octavo.toml\", \"detail\": \"\"}], \"notes\": []}\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "--dry-run"
+    ],
+    0,
+    "(dry run) would write octavo.toml and remove octavo.config.py\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nlang = \"ja\"\n\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    0,
+    "wrote octavo.toml (from octavo.config.py, now removed)\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "-c",
+     "octavo.config.py"
+    ],
+    0,
+    "octavo.toml is already the settings file\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [], \"notes\": []}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.toml": "# The settings Octavo reads (TOML; \"none\" means no value).\n\nlang = \"ja\"\n"
+  }
+ ],
+ [
+  [
+   null,
+   "# The settings Octavo reads (TOML; \"none\" means no value).\n\nlang = \"ja\"\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"Turn octavo.config.py into octavo.toml\", \"detail\": \"\"}], \"notes\": []}\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "--dry-run"
+    ],
+    0,
+    "(dry run) would write octavo.toml and remove octavo.config.py\n# a\n# The settings Octavo reads (TOML; \"none\" means no value).\n\n[meta]  # differs\ntitle = \"none\"\n\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    1,
+    "",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\nthe converted settings differ from octavo.config.py; nothing was changed\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "-c",
+     "octavo.config.py"
+    ],
+    1,
+    "",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\nthe converted settings differ from octavo.config.py; nothing was changed\n"
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"Turn octavo.config.py into octavo.toml\", \"detail\": \"\"}], \"notes\": []}\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.config.py": "# a\n\nCONFIG = {'meta': {'title': 'none'}}  # differs\n"
+  }
+ ],
+ [
+  [
+   "# a\n\nCONFIG = {'meta': {'title': 'none'}}  # differs\n",
+   null
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"Turn octavo.config.py into octavo.toml\", \"detail\": \"\"}], \"notes\": []}\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "--dry-run"
+    ],
+    0,
+    "  renamed: typst_slides_accent -> slides_accent\n  dropped (the current name is also written): handout_font\n(dry run) would write octavo.toml and remove octavo.config.py\n# Settings of a project.\n#\n# Indented words.\n#\n# -*- coding: utf-8 -*-\n# above\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nslides_accent = \"none\"\nfont = \"B\"  # both\nword_limit = 8000\nzotero_linked = []\n\n# a loose note\n# figure_dir = \"figs\"  # a sample\n\n#   csl = \"apa\"  # 1 # 2\n# word_limit = 10\n# bib_accepted = { smith2020 = { \"no publisher\" = \"a report\" } }\n# 'bad': apa,\n# 'two': 1, 'more': 2\n\n# about documents\n# at the end of documents\n# after the brace\n# about papers\n[documents.papers]  # after papers\nsrc = \"papers/*/paper.md\"  # where\n# first\n# in a list\ntargets = [\"typst\"]\n\n# ---- 分析\n# shared data\n[[analysis]]  # slow\nsrc = \"analysis/a.qmd\"\nmanual = true\n\n# the second\n[[analysis]]\nsrc = \"analysis/b.qmd\"\n# inside\ndeps = [\"data/x\", \"data/y\"]\n\n[meta]\ntitle = \"It's \\\"T\\\"\"\nauthor = \"著者名\"\n\"odd key\" = 1.5\n\n[inputs]\n\n[bib_accepted]\n# why\n# really\nlee2021 = \"fine\"\n\n[bib_accepted.smith2020]\n\"no publisher\" = \"a report\"\n\"no author\" = \"x\\ny # not a comment\"\n\n# last = \"one\"\n# and words\n\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    0,
+    "  renamed: typst_slides_accent -> slides_accent\n  dropped (the current name is also written): handout_font\nwrote octavo.toml (from octavo.config.py, now removed)\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "-c",
+     "octavo.config.py"
+    ],
+    0,
+    "octavo.toml is already the settings file\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [], \"notes\": []}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.toml": "# Settings of a project.\n#\n# Indented words.\n#\n# -*- coding: utf-8 -*-\n# above\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nslides_accent = \"none\"\nfont = \"B\"  # both\nword_limit = 8000\nzotero_linked = []\n\n# a loose note\n# figure_dir = \"figs\"  # a sample\n\n#   csl = \"apa\"  # 1 # 2\n# word_limit = 10\n# bib_accepted = { smith2020 = { \"no publisher\" = \"a report\" } }\n# 'bad': apa,\n# 'two': 1, 'more': 2\n\n# about documents\n# at the end of documents\n# after the brace\n# about papers\n[documents.papers]  # after papers\nsrc = \"papers/*/paper.md\"  # where\n# first\n# in a list\ntargets = [\"typst\"]\n\n# ---- 分析\n# shared data\n[[analysis]]  # slow\nsrc = \"analysis/a.qmd\"\nmanual = true\n\n# the second\n[[analysis]]\nsrc = \"analysis/b.qmd\"\n# inside\ndeps = [\"data/x\", \"data/y\"]\n\n[meta]\ntitle = \"It's \\\"T\\\"\"\nauthor = \"著者名\"\n\"odd key\" = 1.5\n\n[inputs]\n\n[bib_accepted]\n# why\n# really\nlee2021 = \"fine\"\n\n[bib_accepted.smith2020]\n\"no publisher\" = \"a report\"\n\"no author\" = \"x\\ny # not a comment\"\n\n# last = \"one\"\n# and words\n"
+  }
+ ],
+ [
+  [
+   null,
+   "# Settings of a project.\n#\n# Indented words.\n#\n# -*- coding: utf-8 -*-\n# above\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nslides_accent = \"none\"\nfont = \"B\"  # both\nword_limit = 8000\nzotero_linked = []\n\n# a loose note\n# figure_dir = \"figs\"  # a sample\n\n#   csl = \"apa\"  # 1 # 2\n# word_limit = 10\n# bib_accepted = { smith2020 = { \"no publisher\" = \"a report\" } }\n# 'bad': apa,\n# 'two': 1, 'more': 2\n\n# about documents\n# at the end of documents\n# after the brace\n# about papers\n[documents.papers]  # after papers\nsrc = \"papers/*/paper.md\"  # where\n# first\n# in a list\ntargets = [\"typst\"]\n\n# ---- 分析\n# shared data\n[[analysis]]  # slow\nsrc = \"analysis/a.qmd\"\nmanual = true\n\n# the second\n[[analysis]]\nsrc = \"analysis/b.qmd\"\n# inside\ndeps = [\"data/x\", \"data/y\"]\n\n[meta]\ntitle = \"It's \\\"T\\\"\"\nauthor = \"著者名\"\n\"odd key\" = 1.5\n\n[inputs]\n\n[bib_accepted]\n# why\n# really\nlee2021 = \"fine\"\n\n[bib_accepted.smith2020]\n\"no publisher\" = \"a report\"\n\"no author\" = \"x\\ny # not a comment\"\n\n# last = \"one\"\n# and words\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    0,
+    "wrote octavo.toml (from octavo.config.py, now removed)\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\nwarning: unknown keys in the config (ignored): results_dir, table_map\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.toml": "# The settings Octavo reads (TOML; \"none\" means no value).\n\nlang = \"ja\"\nresults_dir = \"r\"\n\n[table_map]\na = 1\n"
+  }
+ ],
+ [
+  [
+   null,
+   "# The settings Octavo reads (TOML; \"none\" means no value).\n\nlang = \"ja\"\nresults_dir = \"r\"\n\n[table_map]\na = 1\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"octavo.config.py を octavo.toml に書き換える\", \"detail\": \"\"}], \"notes\": []}\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "--dry-run"
+    ],
+    0,
+    "  名前を変えた鍵: typst_slides_accent -> slides_accent\n(実行はしていない) octavo.toml を書き、octavo.config.py を消す\n# My project's settings\n# The settings Octavo reads (TOML; \"none\" means no value).\n\n# ---- Bibliography ----\nbib_file = \"literature.bib\"  # from Zotero\n\n# csl = \"apa\"\nlang = \"ja\"\nslides_accent = \"none\"\nword_limit = 8000\n\n[meta]\ntitle = \"T\"\nauthor = \"著者\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n\n[[analysis]]\nsrc = \"analysis/a.qmd\"\ndeps = [\"data/raw/*\"]\nmanual = true\n\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    0,
+    "  名前を変えた鍵: typst_slides_accent -> slides_accent\noctavo.toml を書いた（octavo.config.py から。octavo.config.py は消した）\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "-c",
+     "octavo.config.py"
+    ],
+    0,
+    "設定ファイルは既に octavo.toml\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [], \"notes\": []}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.toml": "# My project's settings\n# The settings Octavo reads (TOML; \"none\" means no value).\n\n# ---- Bibliography ----\nbib_file = \"literature.bib\"  # from Zotero\n\n# csl = \"apa\"\nlang = \"ja\"\nslides_accent = \"none\"\nword_limit = 8000\n\n[meta]\ntitle = \"T\"\nauthor = \"著者\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n\n[[analysis]]\nsrc = \"analysis/a.qmd\"\ndeps = [\"data/raw/*\"]\nmanual = true\n"
+  }
+ ],
+ [
+  [
+   null,
+   "# My project's settings\n# The settings Octavo reads (TOML; \"none\" means no value).\n\n# ---- Bibliography ----\nbib_file = \"literature.bib\"  # from Zotero\n\n# csl = \"apa\"\nlang = \"ja\"\nslides_accent = \"none\"\nword_limit = 8000\n\n[meta]\ntitle = \"T\"\nauthor = \"著者\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n\n[[analysis]]\nsrc = \"analysis/a.qmd\"\ndeps = [\"data/raw/*\"]\nmanual = true\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"octavo.config.py を octavo.toml に書き換える\", \"detail\": \"\"}], \"notes\": []}\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "--dry-run"
+    ],
+    0,
+    "  名前を変えた鍵: typst_slides_accent -> slides_accent\n  今の名前でも書いてあるので落とした鍵: handout_font\n(実行はしていない) octavo.toml を書き、octavo.config.py を消す\n# Settings of a project.\n#\n# Indented words.\n#\n# -*- coding: utf-8 -*-\n# above\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nslides_accent = \"none\"\nfont = \"B\"  # both\nword_limit = 8000\nzotero_linked = []\n\n# a loose note\n# figure_dir = \"figs\"  # a sample\n\n#   csl = \"apa\"  # 1 # 2\n# word_limit = 10\n# bib_accepted = { smith2020 = { \"no publisher\" = \"a report\" } }\n# 'bad': apa,\n# 'two': 1, 'more': 2\n\n# about documents\n# at the end of documents\n# after the brace\n# about papers\n[documents.papers]  # after papers\nsrc = \"papers/*/paper.md\"  # where\n# first\n# in a list\ntargets = [\"typst\"]\n\n# ---- 分析\n# shared data\n[[analysis]]  # slow\nsrc = \"analysis/a.qmd\"\nmanual = true\n\n# the second\n[[analysis]]\nsrc = \"analysis/b.qmd\"\n# inside\ndeps = [\"data/x\", \"data/y\"]\n\n[meta]\ntitle = \"It's \\\"T\\\"\"\nauthor = \"著者名\"\n\"odd key\" = 1.5\n\n[inputs]\n\n[bib_accepted]\n# why\n# really\nlee2021 = \"fine\"\n\n[bib_accepted.smith2020]\n\"no publisher\" = \"a report\"\n\"no author\" = \"x\\ny # not a comment\"\n\n# last = \"one\"\n# and words\n\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    0,
+    "  名前を変えた鍵: typst_slides_accent -> slides_accent\n  今の名前でも書いてあるので落とした鍵: handout_font\noctavo.toml を書いた（octavo.config.py から。octavo.config.py は消した）\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "-c",
+     "octavo.config.py"
+    ],
+    0,
+    "設定ファイルは既に octavo.toml\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [], \"notes\": []}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.toml": "# Settings of a project.\n#\n# Indented words.\n#\n# -*- coding: utf-8 -*-\n# above\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nslides_accent = \"none\"\nfont = \"B\"  # both\nword_limit = 8000\nzotero_linked = []\n\n# a loose note\n# figure_dir = \"figs\"  # a sample\n\n#   csl = \"apa\"  # 1 # 2\n# word_limit = 10\n# bib_accepted = { smith2020 = { \"no publisher\" = \"a report\" } }\n# 'bad': apa,\n# 'two': 1, 'more': 2\n\n# about documents\n# at the end of documents\n# after the brace\n# about papers\n[documents.papers]  # after papers\nsrc = \"papers/*/paper.md\"  # where\n# first\n# in a list\ntargets = [\"typst\"]\n\n# ---- 分析\n# shared data\n[[analysis]]  # slow\nsrc = \"analysis/a.qmd\"\nmanual = true\n\n# the second\n[[analysis]]\nsrc = \"analysis/b.qmd\"\n# inside\ndeps = [\"data/x\", \"data/y\"]\n\n[meta]\ntitle = \"It's \\\"T\\\"\"\nauthor = \"著者名\"\n\"odd key\" = 1.5\n\n[inputs]\n\n[bib_accepted]\n# why\n# really\nlee2021 = \"fine\"\n\n[bib_accepted.smith2020]\n\"no publisher\" = \"a report\"\n\"no author\" = \"x\\ny # not a comment\"\n\n# last = \"one\"\n# and words\n"
+  }
+ ],
+ [
+  [
+   null,
+   "# Settings of a project.\n#\n# Indented words.\n#\n# -*- coding: utf-8 -*-\n# above\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nslides_accent = \"none\"\nfont = \"B\"  # both\nword_limit = 8000\nzotero_linked = []\n\n# a loose note\n# figure_dir = \"figs\"  # a sample\n\n#   csl = \"apa\"  # 1 # 2\n# word_limit = 10\n# bib_accepted = { smith2020 = { \"no publisher\" = \"a report\" } }\n# 'bad': apa,\n# 'two': 1, 'more': 2\n\n# about documents\n# at the end of documents\n# after the brace\n# about papers\n[documents.papers]  # after papers\nsrc = \"papers/*/paper.md\"  # where\n# first\n# in a list\ntargets = [\"typst\"]\n\n# ---- 分析\n# shared data\n[[analysis]]  # slow\nsrc = \"analysis/a.qmd\"\nmanual = true\n\n# the second\n[[analysis]]\nsrc = \"analysis/b.qmd\"\n# inside\ndeps = [\"data/x\", \"data/y\"]\n\n[meta]\ntitle = \"It's \\\"T\\\"\"\nauthor = \"著者名\"\n\"odd key\" = 1.5\n\n[inputs]\n\n[bib_accepted]\n# why\n# really\nlee2021 = \"fine\"\n\n[bib_accepted.smith2020]\n\"no publisher\" = \"a report\"\n\"no author\" = \"x\\ny # not a comment\"\n\n# last = \"one\"\n# and words\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"octavo.config.py を octavo.toml に書き換える\", \"detail\": \"\"}], \"notes\": []}\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "--dry-run"
+    ],
+    0,
+    "(実行はしていない) octavo.toml を書き、octavo.config.py を消す\n# The settings Octavo reads (TOML; \"none\" means no value).\n\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    0,
+    "octavo.toml を書いた（octavo.config.py から。octavo.config.py は消した）\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "-c",
+     "octavo.config.py"
+    ],
+    0,
+    "設定ファイルは既に octavo.toml\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [], \"notes\": []}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.toml": "# The settings Octavo reads (TOML; \"none\" means no value).\n"
+  }
+ ],
+ [
+  [
+   null,
+   "# The settings Octavo reads (TOML; \"none\" means no value).\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"octavo.config.py を octavo.toml に書き換える\", \"detail\": \"\"}], \"notes\": []}\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "--dry-run"
+    ],
+    0,
+    "(実行はしていない) octavo.toml を書き、octavo.config.py を消す\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nlang = \"ja\"\n\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    0,
+    "octavo.toml を書いた（octavo.config.py から。octavo.config.py は消した）\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "-c",
+     "octavo.config.py"
+    ],
+    0,
+    "設定ファイルは既に octavo.toml\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [], \"notes\": []}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.toml": "# The settings Octavo reads (TOML; \"none\" means no value).\n\nlang = \"ja\"\n"
+  }
+ ],
+ [
+  [
+   null,
+   "# The settings Octavo reads (TOML; \"none\" means no value).\n\nlang = \"ja\"\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"octavo.config.py を octavo.toml に書き換える\", \"detail\": \"\"}], \"notes\": []}\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "--dry-run"
+    ],
+    0,
+    "(実行はしていない) octavo.toml を書き、octavo.config.py を消す\n# a\n# The settings Octavo reads (TOML; \"none\" means no value).\n\n[meta]  # differs\ntitle = \"none\"\n\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    1,
+    "",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n書き換えた設定が octavo.config.py と食い違う。何も変えていない\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "-c",
+     "octavo.config.py"
+    ],
+    1,
+    "",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n書き換えた設定が octavo.config.py と食い違う。何も変えていない\n"
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"octavo.config.py を octavo.toml に書き換える\", \"detail\": \"\"}], \"notes\": []}\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.config.py": "# a\n\nCONFIG = {'meta': {'title': 'none'}}  # differs\n"
+  }
+ ],
+ [
+  [
+   "# a\n\nCONFIG = {'meta': {'title': 'none'}}  # differs\n",
+   null
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"octavo.config.py を octavo.toml に書き換える\", \"detail\": \"\"}], \"notes\": []}\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "--dry-run"
+    ],
+    0,
+    "  名前を変えた鍵: typst_slides_accent -> slides_accent\n  今の名前でも書いてあるので落とした鍵: handout_font\n(実行はしていない) octavo.toml を書き、octavo.config.py を消す\n# Settings of a project.\n#\n# Indented words.\n#\n# -*- coding: utf-8 -*-\n# above\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nslides_accent = \"none\"\nfont = \"B\"  # both\nword_limit = 8000\nzotero_linked = []\n\n# a loose note\n# figure_dir = \"figs\"  # a sample\n\n#   csl = \"apa\"  # 1 # 2\n# word_limit = 10\n# bib_accepted = { smith2020 = { \"no publisher\" = \"a report\" } }\n# 'bad': apa,\n# 'two': 1, 'more': 2\n\n# about documents\n# at the end of documents\n# after the brace\n# about papers\n[documents.papers]  # after papers\nsrc = \"papers/*/paper.md\"  # where\n# first\n# in a list\ntargets = [\"typst\"]\n\n# ---- 分析\n# shared data\n[[analysis]]  # slow\nsrc = \"analysis/a.qmd\"\nmanual = true\n\n# the second\n[[analysis]]\nsrc = \"analysis/b.qmd\"\n# inside\ndeps = [\"data/x\", \"data/y\"]\n\n[meta]\ntitle = \"It's \\\"T\\\"\"\nauthor = \"著者名\"\n\"odd key\" = 1.5\n\n[inputs]\n\n[bib_accepted]\n# why\n# really\nlee2021 = \"fine\"\n\n[bib_accepted.smith2020]\n\"no publisher\" = \"a report\"\n\"no author\" = \"x\\ny # not a comment\"\n\n# last = \"one\"\n# and words\n\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    0,
+    "  名前を変えた鍵: typst_slides_accent -> slides_accent\n  今の名前でも書いてあるので落とした鍵: handout_font\noctavo.toml を書いた（octavo.config.py から。octavo.config.py は消した）\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n"
+   ],
+   [
+    [
+     "migrate",
+     "--toml",
+     "-c",
+     "octavo.config.py"
+    ],
+    0,
+    "設定ファイルは既に octavo.toml\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [], \"notes\": []}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.toml": "# Settings of a project.\n#\n# Indented words.\n#\n# -*- coding: utf-8 -*-\n# above\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nslides_accent = \"none\"\nfont = \"B\"  # both\nword_limit = 8000\nzotero_linked = []\n\n# a loose note\n# figure_dir = \"figs\"  # a sample\n\n#   csl = \"apa\"  # 1 # 2\n# word_limit = 10\n# bib_accepted = { smith2020 = { \"no publisher\" = \"a report\" } }\n# 'bad': apa,\n# 'two': 1, 'more': 2\n\n# about documents\n# at the end of documents\n# after the brace\n# about papers\n[documents.papers]  # after papers\nsrc = \"papers/*/paper.md\"  # where\n# first\n# in a list\ntargets = [\"typst\"]\n\n# ---- 分析\n# shared data\n[[analysis]]  # slow\nsrc = \"analysis/a.qmd\"\nmanual = true\n\n# the second\n[[analysis]]\nsrc = \"analysis/b.qmd\"\n# inside\ndeps = [\"data/x\", \"data/y\"]\n\n[meta]\ntitle = \"It's \\\"T\\\"\"\nauthor = \"著者名\"\n\"odd key\" = 1.5\n\n[inputs]\n\n[bib_accepted]\n# why\n# really\nlee2021 = \"fine\"\n\n[bib_accepted.smith2020]\n\"no publisher\" = \"a report\"\n\"no author\" = \"x\\ny # not a comment\"\n\n# last = \"one\"\n# and words\n"
+  }
+ ],
+ [
+  [
+   null,
+   "# Settings of a project.\n#\n# Indented words.\n#\n# -*- coding: utf-8 -*-\n# above\n# The settings Octavo reads (TOML; \"none\" means no value).\n\nslides_accent = \"none\"\nfont = \"B\"  # both\nword_limit = 8000\nzotero_linked = []\n\n# a loose note\n# figure_dir = \"figs\"  # a sample\n\n#   csl = \"apa\"  # 1 # 2\n# word_limit = 10\n# bib_accepted = { smith2020 = { \"no publisher\" = \"a report\" } }\n# 'bad': apa,\n# 'two': 1, 'more': 2\n\n# about documents\n# at the end of documents\n# after the brace\n# about papers\n[documents.papers]  # after papers\nsrc = \"papers/*/paper.md\"  # where\n# first\n# in a list\ntargets = [\"typst\"]\n\n# ---- 分析\n# shared data\n[[analysis]]  # slow\nsrc = \"analysis/a.qmd\"\nmanual = true\n\n# the second\n[[analysis]]\nsrc = \"analysis/b.qmd\"\n# inside\ndeps = [\"data/x\", \"data/y\"]\n\n[meta]\ntitle = \"It's \\\"T\\\"\"\nauthor = \"著者名\"\n\"odd key\" = 1.5\n\n[inputs]\n\n[bib_accepted]\n# why\n# really\nlee2021 = \"fine\"\n\n[bib_accepted.smith2020]\n\"no publisher\" = \"a report\"\n\"no author\" = \"x\\ny # not a comment\"\n\n# last = \"one\"\n# and words\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--toml"
+    ],
+    0,
+    "octavo.toml を書いた（octavo.config.py から。octavo.config.py は消した）\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n警告: 設定に不明なキーがある（無視する）: results_dir, table_map\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "draft.md": "x\n",
+   "octavo.toml": "# The settings Octavo reads (TOML; \"none\" means no value).\n\nlang = \"ja\"\nresults_dir = \"r\"\n\n[table_map]\na = 1\n"
+  }
+ ],
+ [
+  [
+   null,
+   "# The settings Octavo reads (TOML; \"none\" means no value).\n\nlang = \"ja\"\nresults_dir = \"r\"\n\n[table_map]\na = 1\n"
+  ]
+ ]
+]

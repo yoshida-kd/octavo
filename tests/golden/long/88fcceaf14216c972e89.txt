@@ -1,0 +1,70 @@
+---
+title: t
+---
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{python}
+# Writes a p-value the usual way: "< .001", ".042".
+def format_p(p, digits=3):
+    p = float(p)
+    if p != p:
+        return "NA"
+    cut = 10.0 ** -digits
+    if p < cut:
+        return "< " + f"{cut:.{digits}f}".lstrip("0")
+    return f"{p:.{digits}f}".lstrip("0")
+ov_figure(draw, "drawn")
+c = ["#0072B2", "#999999"]
+p2 = format_p(0.5)
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{r}
+ov_figure(f, "a", formats = "svg")
+ov_value("a", 1) |>
+  print()
+q <- `ov_value`
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+```
+
+```{r}
+ggplot2::ggsave(file.path("..", "assets", "figures", "trend.pdf"), plot = p, width = 5, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "trend.png"), plot = p, width = 5, height = 4, dpi = 300)
+file.path("..", "assets", "values")
+cat("n_obs:", format(nrow(d)), "\n")
+```
+
+```r
+ov_value("plain", 1)
+```
+
+```{r}
+w <- file.path("..", "assets", "figures")
+ov_value("a", 1); ov_value("b", 2)
+ov_value("only")
+ov_figure(p, "x", formats = fmts)
+```
+
+```{r, echo=FALSE}
+cat("opt:", format(1), "\n")
+``` 
+
+```{r}
+#| echo: false
+  ov_value("in", 1)
+ggplot2::ggsave(file.path("..", "assets", "figures", "trend.pdf"), plot = p, width = 5, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "trend.png"), plot = p, width = 5, height = 4, dpi = 300)
+p <- ggplot(d) +
+  geom_line() +
+  ggplot2::scale_colour_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")))
+ov_value("z", 1, fmt = f)
+```

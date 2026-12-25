@@ -1,0 +1,1095 @@
+[
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/a.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"error\": null, \"output\": \"<root>/notes/ai/a.proofread.md\"}\n",
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--section",
+     "sec-one"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/a.sec-one.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--section",
+     "sec-one/h2.2"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/a.sec-one/h2.2.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--section",
+     "h1.1"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/a.h1.1.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--section",
+     "_front"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/a._front.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--section",
+     "_preamble"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/a._preamble.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--section",
+     "nope"
+    ],
+    1,
+    "",
+    "no section nope in notes/a.md (sections: _front, _preamble, sec-one, sec-one/h2.1, sec-one/h2.2, h1.1)\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/empty.md",
+     "--section",
+     "x"
+    ],
+    1,
+    "",
+    "no section x in notes/empty.md (sections: none)\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--lines",
+     "2-3"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/a.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--lines",
+     " 5-999 "
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/a.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--lines",
+     "3-2"
+    ],
+    1,
+    "",
+    "--lines takes FROM-TO, such as 12-40\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--lines",
+     "0-1"
+    ],
+    1,
+    "",
+    "--lines takes FROM-TO, such as 12-40\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--lines",
+     "x"
+    ],
+    1,
+    "",
+    "--lines takes FROM-TO, such as 12-40\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--lines",
+     "７-８"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/a.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     ".//notes/日本.txt"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (summarize) …\nwrote notes/日本.summary.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf",
+     "--dry-run"
+    ],
+    0,
+    "would send refs/t.pdf (pdf) to the task summarize and write refs/t.summary.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (summarize) …\nwrote refs/t.summary.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--out",
+     "new/dir/x.md",
+     "--dry-run"
+    ],
+    0,
+    "would send notes/a.md (text) to the task proofread and write new/dir/x.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--out=new/dir/x.md"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote new/dir/x.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run"
+    ],
+    1,
+    "",
+    "octavo ai run <task> <file>; the tasks: ocr, proofread, revise, suggest-rules, summarize\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread"
+    ],
+    1,
+    "",
+    "octavo ai run <task> <file>; the tasks: ocr, proofread, revise, suggest-rules, summarize\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "nothing",
+     "notes/a.md"
+    ],
+    1,
+    "",
+    "no task called nothing (the tasks: ocr, proofread, revise, suggest-rules, summarize)\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "missing.md"
+    ],
+    1,
+    "",
+    "no such file: <root>/missing.md\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "refs/t.pdf"
+    ],
+    1,
+    "",
+    "the task proofread does not take PDFs (it takes: text)\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "refs/i.PNG",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"the task proofread does not take images (it takes: text)\", \"output\": null}\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "notes/a.md"
+    ],
+    1,
+    "",
+    "the task ocr does not take text files (it takes: image, pdf-pages)\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/i.PNG"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (ocr) …\nwrote refs/i.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "docs/paper/paper.md"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (summarize) …\nwrote docs/paper/paper.summary.md\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/paper/paper.summary.md": "<!-- octavo ai: summarize | docs/paper/paper.md | fake | TIME -->\n\nthe answer 答え\n",
+   "new/dir/x.md": "<!-- octavo ai: proofread | notes/a.md | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/ai/a._front.proofread.md": "<!-- octavo ai: proofread | notes/a.md _front | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/a._preamble.proofread.md": "<!-- octavo ai: proofread | notes/a.md _preamble | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/a.h1.1.proofread.md": "<!-- octavo ai: proofread | notes/a.md h1.1 | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/a.proofread.md": "<!-- octavo ai: proofread | notes/a.md lines 7-8 | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/a.sec-one.proofread.md": "<!-- octavo ai: proofread | notes/a.md sec-one | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/a.sec-one/h2.2.proofread.md": "<!-- octavo ai: proofread | notes/a.md sec-one/h2.2 | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/empty.md": "",
+   "notes/日本.summary.md": "<!-- octavo ai: summarize | notes/日本.txt | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/i.md": "<!-- octavo ai: ocr | refs/i.PNG | fake | TIME -->\n\nthe answer 答え\n",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'",
+   "refs/t.summary.md": "<!-- octavo ai: summarize | refs/t.pdf | fake | TIME -->\n\nthe answer 答え\n"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"---\\ntitle: T\\nabstract: A\\n---\\n\\nBefore.\\n\\n# One {#sec-one}\\n\\nx\\n\\n## Sub\\n\\ny\\n\\n```\\n# no\\n```\\n\\n## Sub two\\n\\nz\\n\\n# \\u4e8c\\u3064\\u76ee #\\n\\nw\\n\\n# References\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"---\\ntitle: T\\nabstract: A\\n---\\n\\nBefore.\\n\\n# One {#sec-one}\\n\\nx\\n\\n## Sub\\n\\ny\\n\\n```\\n# no\\n```\\n\\n## Sub two\\n\\nz\\n\\n# \\u4e8c\\u3064\\u76ee #\\n\\nw\\n\\n# References\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"# One {#sec-one}\\n\\nx\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"## Sub two\\n\\nz\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"# \\u4e8c\\u3064\\u76ee #\\n\\nw\\n\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"title: T\\nabstract: A\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"Before.\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"title: T\\nabstract: A\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"\\nBefore.\\n\\n# One {#sec-one}\\n\\nx\\n\\n## Sub\\n\\ny\\n\\n```\\n# no\\n```\\n\\n## Sub two\\n\\nz\\n\\n# \\u4e8c\\u3064\\u76ee #\\n\\nw\\n\\n# References\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"\\n# One {#sec-one}\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"plain \\ud83d\\ude00\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"text of a PDF \\u672c\\u6587\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"---\\ntitle: T\\nabstract: A\\n---\\n\\nBefore.\\n\\n# One {#sec-one}\\n\\nx\\n\\n## Sub\\n\\ny\\n\\n```\\n# no\\n```\\n\\n## Sub two\\n\\nz\\n\\n# \\u4e8c\\u3064\\u76ee #\\n\\nw\\n\\n# References\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,iVBORyAA/w==\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"---\\ntitle: Paper\\noutputs: [pdf]\\n---\\n\\n# Intro\\n\\nn = {{a_n}}.\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/a.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"error\": null, \"output\": \"<root>/notes/ai/a.proofread.md\"}\n",
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--section",
+     "sec-one"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/a.sec-one.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--section",
+     "sec-one/h2.2"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/a.sec-one/h2.2.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--section",
+     "h1.1"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/a.h1.1.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--section",
+     "_front"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/a._front.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--section",
+     "_preamble"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/a._preamble.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--section",
+     "nope"
+    ],
+    1,
+    "",
+    "notes/a.md に節 nope はない（節: _front, _preamble, sec-one, sec-one/h2.1, sec-one/h2.2, h1.1）\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/empty.md",
+     "--section",
+     "x"
+    ],
+    1,
+    "",
+    "notes/empty.md に節 x はない（節: なし）\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--lines",
+     "2-3"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/a.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--lines",
+     " 5-999 "
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/a.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--lines",
+     "3-2"
+    ],
+    1,
+    "",
+    "--lines は 始め-終わり（例: 12-40）\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--lines",
+     "0-1"
+    ],
+    1,
+    "",
+    "--lines は 始め-終わり（例: 12-40）\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--lines",
+     "x"
+    ],
+    1,
+    "",
+    "--lines は 始め-終わり（例: 12-40）\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--lines",
+     "７-８"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnotes/ai/a.proofread.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     ".//notes/日本.txt"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（summarize）…\nnotes/日本.summary.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf",
+     "--dry-run"
+    ],
+    0,
+    "refs/t.pdf（pdf）を仕事 summarize に送り、refs/t.summary.md に書くところ\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/t.pdf"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（summarize）…\nrefs/t.summary.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--out",
+     "new/dir/x.md",
+     "--dry-run"
+    ],
+    0,
+    "notes/a.md（text）を仕事 proofread に送り、new/dir/x.md に書くところ\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md",
+     "--out=new/dir/x.md"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（proofread）…\nnew/dir/x.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run"
+    ],
+    1,
+    "",
+    "octavo ai run <仕事> <ファイル>。仕事: ocr, proofread, revise, suggest-rules, summarize\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread"
+    ],
+    1,
+    "",
+    "octavo ai run <仕事> <ファイル>。仕事: ocr, proofread, revise, suggest-rules, summarize\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "nothing",
+     "notes/a.md"
+    ],
+    1,
+    "",
+    "nothing という仕事はない（仕事: ocr, proofread, revise, suggest-rules, summarize）\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "missing.md"
+    ],
+    1,
+    "",
+    "ファイルがない: <root>/missing.md\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "refs/t.pdf"
+    ],
+    1,
+    "",
+    "仕事 proofread は PDF を受け取らない（受け取るもの: text）\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "refs/i.PNG",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"仕事 proofread は画像を受け取らない（受け取るもの: text）\", \"output\": null}\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "notes/a.md"
+    ],
+    1,
+    "",
+    "仕事 ocr はテキストを受け取らない（受け取るもの: image, pdf-pages）\n"
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "ocr",
+     "refs/i.PNG"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（ocr）…\nrefs/i.md に書いた\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "docs/paper/paper.md"
+    ],
+    0,
+    "http://127.0.0.1:PORT/v1 の fake に頼んでいる（summarize）…\ndocs/paper/paper.summary.md に書いた\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/paper/paper.summary.md": "<!-- octavo ai: summarize | docs/paper/paper.md | fake | TIME -->\n\nthe answer 答え\n",
+   "new/dir/x.md": "<!-- octavo ai: proofread | notes/a.md | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/ai/a._front.proofread.md": "<!-- octavo ai: proofread | notes/a.md _front | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/a._preamble.proofread.md": "<!-- octavo ai: proofread | notes/a.md _preamble | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/a.h1.1.proofread.md": "<!-- octavo ai: proofread | notes/a.md h1.1 | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/a.proofread.md": "<!-- octavo ai: proofread | notes/a.md lines 7-8 | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/a.sec-one.proofread.md": "<!-- octavo ai: proofread | notes/a.md sec-one | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/ai/a.sec-one/h2.2.proofread.md": "<!-- octavo ai: proofread | notes/a.md sec-one/h2.2 | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/empty.md": "",
+   "notes/日本.summary.md": "<!-- octavo ai: summarize | notes/日本.txt | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/i.md": "<!-- octavo ai: ocr | refs/i.PNG | fake | TIME -->\n\nthe answer 答え\n",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'",
+   "refs/t.summary.md": "<!-- octavo ai: summarize | refs/t.pdf | fake | TIME -->\n\nthe answer 答え\n"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"---\\ntitle: T\\nabstract: A\\n---\\n\\nBefore.\\n\\n# One {#sec-one}\\n\\nx\\n\\n## Sub\\n\\ny\\n\\n```\\n# no\\n```\\n\\n## Sub two\\n\\nz\\n\\n# \\u4e8c\\u3064\\u76ee #\\n\\nw\\n\\n# References\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"---\\ntitle: T\\nabstract: A\\n---\\n\\nBefore.\\n\\n# One {#sec-one}\\n\\nx\\n\\n## Sub\\n\\ny\\n\\n```\\n# no\\n```\\n\\n## Sub two\\n\\nz\\n\\n# \\u4e8c\\u3064\\u76ee #\\n\\nw\\n\\n# References\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"# One {#sec-one}\\n\\nx\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"## Sub two\\n\\nz\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"# \\u4e8c\\u3064\\u76ee #\\n\\nw\\n\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"title: T\\nabstract: A\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"Before.\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"title: T\\nabstract: A\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"\\nBefore.\\n\\n# One {#sec-one}\\n\\nx\\n\\n## Sub\\n\\ny\\n\\n```\\n# no\\n```\\n\\n## Sub two\\n\\nz\\n\\n# \\u4e8c\\u3064\\u76ee #\\n\\nw\\n\\n# References\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"\\n# One {#sec-one}\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"plain \\ud83d\\ude00\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"text of a PDF \\u672c\\u6587\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"---\\ntitle: T\\nabstract: A\\n---\\n\\nBefore.\\n\\n# One {#sec-one}\\n\\nx\\n\\n## Sub\\n\\ny\\n\\n```\\n# no\\n```\\n\\n## Sub two\\n\\nz\\n\\n# \\u4e8c\\u3064\\u76ee #\\n\\nw\\n\\n# References\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"Transcribe all the text in this image as Markdown.\\n\\n- Keep the reading order. Keep headings as headings, lists as lists, and tables as Markdown tables.\\n- Copy the text exactly as printed, in its own language and script. Do not translate, correct or\\n  summarize it.\\n- Mark a word you cannot read as [illegible].\\n- Leave out page headers, footers and page numbers.\\n- Output only the transcription, with no comments before or after it.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,iVBORyAA/w==\"}}]}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ],
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"---\\ntitle: Paper\\noutputs: [pdf]\\n---\\n\\n# Intro\\n\\nn = {{a_n}}.\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "notes/a.md"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/a.proofread.md\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/ai/a.proofread.md": "<!-- octavo ai: proofread | notes/a.md | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"---\\ntitle: T\\nabstract: A\\n---\\n\\nBefore.\\n\\n# One {#sec-one}\\n\\nx\\n\\n## Sub\\n\\ny\\n\\n```\\n# no\\n```\\n\\n## Sub two\\n\\nz\\n\\n# \\u4e8c\\u3064\\u76ee #\\n\\nw\\n\\n# References\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "<a folder>/far.md"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (proofread) …\nwrote notes/ai/far.proofread.md\n",
+    ""
+   ],
+   [
+    [
+     "ai",
+     "run",
+     "proofread",
+     "<a folder>/far.md",
+     "--section",
+     "q"
+    ],
+    1,
+    "",
+    "no section q in <a folder>/far.md (sections: _preamble)\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/ai/far.proofread.md": "<!-- octavo ai: proofread | <a folder>/far.md | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are checking a passage of an academic manuscript written in Markdown for Octavo.\\n\\nList the problems you find, one item per problem, in the order they appear. For each: quote the words\\nas they are, say what is wrong (grammar, spelling, a word that does not fit, a sentence that is unclear,\\nan inconsistent term, a claim the passage does not support), and propose the fixed wording.\\n\\n- When the message starts with \\\"Rules to check\\\", those are the author's writing rules: check the passage\\n  against each of them too, and name the rule (its `rule:` id) in the item it applies to.\\n- Write in the language of the passage.\\n- Do not rewrite the whole passage, and do not comment on style you merely would have written otherwise.\\n- Leave alone everything that is markup: `{#sec-\\u2026}` and other labels, `@fig-\\u2026` references, `[@key]`\\n  citations, `{{value}}` placeholders, `:::` lines, comments `<!-- \\u2026 -->` and math.\\n- If there is nothing to fix, say so in one line.\"}, {\"role\": \"user\", \"content\": \"far\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ]
+]

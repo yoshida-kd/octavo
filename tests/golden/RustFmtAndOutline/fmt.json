@@ -1,0 +1,270 @@
+[
+ [
+  [
+   [
+    [
+     "fmt"
+    ],
+    0,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -8,4 +8,2 @@\n-A sentence that is\n-broken in two.\n-And one, e.g. this, that\n-  goes on [@key]\n+A sentence that is broken in two.\n+And one, e.g. this, that goes on [@key]\n@@ -13,2 +11,4 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\n-は続く。\n+一つめの文。\n+二つめの文（中。に）。 [@a2020]\n+三つめ。\n+「かぎ。」四つめは続く。\n@@ -16,2 +16 @@\n-- item goes\n-  on here\n+- item goes on here\n@@ -20,2 +19 @@\n-1. one\n-   more\n+1. one more\n@@ -45 +43,2 @@\n-and `code。here`。終わり\n+and `code。here`。\n+終わり\n@@ -48,2 +47 @@\n-inside a\n-block\n+inside a block\n@@ -57,4 +55,2 @@\n-Next… \n-more①\n-②と\n-x\n+Next…\n+more① ②とx\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3,3 +3,6 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\n@@ -7,2 +10 @@\n-全角　空白　　\n-の後\n+全角　空白の後\n--- docs/日本語/日本語.md\n+++ docs/日本語/日本語.md (fmt)\n@@ -3,3 +3,6 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\n@@ -7,2 +10 @@\n-全角　空白　　\n-の後\n+全角　空白の後\n\nnothing was changed (add --apply to rewrite 3 files)\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "paper"
+    ],
+    0,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -8,4 +8,2 @@\n-A sentence that is\n-broken in two.\n-And one, e.g. this, that\n-  goes on [@key]\n+A sentence that is broken in two.\n+And one, e.g. this, that goes on [@key]\n@@ -13,2 +11,4 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\n-は続く。\n+一つめの文。\n+二つめの文（中。に）。 [@a2020]\n+三つめ。\n+「かぎ。」四つめは続く。\n@@ -16,2 +16 @@\n-- item goes\n-  on here\n+- item goes on here\n@@ -20,2 +19 @@\n-1. one\n-   more\n+1. one more\n@@ -45 +43,2 @@\n-and `code。here`。終わり\n+and `code。here`。\n+終わり\n@@ -48,2 +47 @@\n-inside a\n-block\n+inside a block\n@@ -57,4 +55,2 @@\n-Next… \n-more①\n-②と\n-x\n+Next…\n+more① ②とx\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3,3 +3,6 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\n@@ -7,2 +10 @@\n-全角　空白　　\n-の後\n+全角　空白の後\n\nnothing was changed (add --apply to rewrite 2 files)\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "fine"
+    ],
+    0,
+    "every manuscript is already one sentence to a line\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "paper",
+     "empty",
+     "--no-split"
+    ],
+    0,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -8,4 +8,2 @@\n-A sentence that is\n-broken in two.\n-And one, e.g. this, that\n-  goes on [@key]\n+A sentence that is broken in two.\n+And one, e.g. this, that goes on [@key]\n@@ -13,2 +11 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\n-は続く。\n+一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめは続く。\n@@ -16,2 +13 @@\n-- item goes\n-  on here\n+- item goes on here\n@@ -20,2 +16 @@\n-1. one\n-   more\n+1. one more\n@@ -48,2 +43 @@\n-inside a\n-block\n+inside a block\n@@ -58,3 +52 @@\n-more①\n-②と\n-x\n+more① ②とx\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3,3 +3 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。１番。Ａ。b。*強調。*次。\n@@ -7,2 +5 @@\n-全角　空白　　\n-の後\n+全角　空白の後\n\nnothing was changed (add --apply to rewrite 2 files)\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "nothing",
+     "another",
+     "paper"
+    ],
+    2,
+    "",
+    "no document another, nothing\n"
+   ],
+   [
+    [
+     "fmt",
+     "--apply",
+     "日本語"
+    ],
+    0,
+    "--- docs/日本語/日本語.md\n+++ docs/日本語/日本語.md (fmt)\n@@ -3,3 +3,6 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\n@@ -7,2 +10 @@\n-全角　空白　　\n-の後\n+全角　空白の後\nrewrote 1 file — git diff shows the change, git checkout undoes it\n",
+    ""
+   ],
+   [
+    [
+     "fmt"
+    ],
+    0,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -8,4 +8,2 @@\n-A sentence that is\n-broken in two.\n-And one, e.g. this, that\n-  goes on [@key]\n+A sentence that is broken in two.\n+And one, e.g. this, that goes on [@key]\n@@ -13,2 +11,4 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\n-は続く。\n+一つめの文。\n+二つめの文（中。に）。 [@a2020]\n+三つめ。\n+「かぎ。」四つめは続く。\n@@ -16,2 +16 @@\n-- item goes\n-  on here\n+- item goes on here\n@@ -20,2 +19 @@\n-1. one\n-   more\n+1. one more\n@@ -45 +43,2 @@\n-and `code。here`。終わり\n+and `code。here`。\n+終わり\n@@ -48,2 +47 @@\n-inside a\n-block\n+inside a block\n@@ -57,4 +55,2 @@\n-Next… \n-more①\n-②と\n-x\n+Next…\n+more① ②とx\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3,3 +3,6 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\n@@ -7,2 +10 @@\n-全角　空白　　\n-の後\n+全角　空白の後\n\nnothing was changed (add --apply to rewrite 2 files)\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "--apply"
+    ],
+    1,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -8,4 +8,2 @@\n-A sentence that is\n-broken in two.\n-And two, e.g. this, that\n-  goes on [@key]\n+A sentence that is broken in two.\n+And two, e.g. this, that goes on [@key]\n@@ -13,2 +11,4 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\n-は続く。\n+一つめの文。\n+二つめの文（中。に）。 [@a2020]\n+三つめ。\n+「かぎ。」四つめは続く。\n@@ -16,2 +16 @@\n-- item goes\n-  on here\n+- item goes on here\n@@ -20,2 +19 @@\n-1. one\n-   more\n+1. one more\n@@ -45 +43,2 @@\n-and `code。here`。終わり\n+and `code。here`。\n+終わり\n@@ -48,2 +47 @@\n-inside a\n-block\n+inside a block\n@@ -57,4 +55,2 @@\n-Next… \n-more①\n-②と\n-x\n+Next…\n+more① ②とx\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3,3 +3,6 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\n@@ -7,2 +10 @@\n-全角　空白　　\n-の後\n+全角　空白の後\nthere are uncommitted changes in the manuscripts — commit them first, so the rewrite is a change of its own\nM docs/paper/paper.md\n\n(or add --allow-dirty to rewrite them as they are)\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "--apply",
+     "--no-split",
+     "--allow-dirty"
+    ],
+    0,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -8,4 +8,2 @@\n-A sentence that is\n-broken in two.\n-And two, e.g. this, that\n-  goes on [@key]\n+A sentence that is broken in two.\n+And two, e.g. this, that goes on [@key]\n@@ -13,2 +11 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\n-は続く。\n+一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめは続く。\n@@ -16,2 +13 @@\n-- item goes\n-  on here\n+- item goes on here\n@@ -20,2 +16 @@\n-1. one\n-   more\n+1. one more\n@@ -48,2 +43 @@\n-inside a\n-block\n+inside a block\n@@ -58,3 +52 @@\n-more①\n-②と\n-x\n+more① ②とx\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3,3 +3 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。１番。Ａ。b。*強調。*次。\n@@ -7,2 +5 @@\n-全角　空白　　\n-の後\n+全角　空白の後\nrewrote 2 files — git diff shows the change, git checkout undoes it\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "--apply",
+     "--allow-dirty"
+    ],
+    0,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -11 +11,4 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめは続く。\n+一つめの文。\n+二つめの文（中。に）。 [@a2020]\n+三つめ。\n+「かぎ。」四つめは続く。\n@@ -40 +43,2 @@\n-and `code。here`。終わり\n+and `code。here`。\n+終わり\n@@ -51 +55 @@\n-Next… \n+Next…\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3 +3,6 @@\n-これは文でabc とつながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\nrewrote 2 files — git diff shows the change, git checkout undoes it\n",
+    ""
+   ],
+   [
+    [
+     "fmt"
+    ],
+    0,
+    "every manuscript is already one sentence to a line\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/empty/empty.md": [
+    436,
+    ""
+   ],
+   "project/docs/fine/fine.md": [
+    436,
+    "# H\n\nFine.\n"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# 見出し\n\nこれは文でabc とつながる。\n１番。\nＡ。\nb。*\n強調。*\n次。\n\n全角　空白の後\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-intro}\n\nA sentence that is broken in two.\nAnd two, e.g. this, that goes on [@key]\n\n一つめの文。\n二つめの文（中。に）。 [@a2020]\n三つめ。\n「かぎ。」四つめは続く。\n\n- item goes on here\n- next。文。\n\n1. one more\n\n> quoted\nlazy\n\n```r\na\nb。c\n```\n\n$$\nx\ny\n$$\n\n<!-- a comment\nthat goes on\n-->\n\n| a | b |\n|---|---|\n\nhard break  \nhere\\\nand `code。here`。\n終わり\n\n::: {.note}\ninside a block\n:::\n\n: Caption\nafter\n\nEnds (here).\nA “quote.”\nNext…\nmore① ②とx\n"
+   ],
+   "project/docs/日本語/日本語.md": [
+    436,
+    "# 見出し\r\n\r\nこれは文でabc とつながる。\r\n１番。\r\nＡ。\r\nb。*\r\n強調。*\r\n次。\r\n\r\n全角　空白の後\r\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "fmt"
+    ],
+    0,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -8,4 +8,2 @@\n-A sentence that is\n-broken in two.\n-And one, e.g. this, that\n-  goes on [@key]\n+A sentence that is broken in two.\n+And one, e.g. this, that goes on [@key]\n@@ -13,2 +11,4 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\n-は続く。\n+一つめの文。\n+二つめの文（中。に）。 [@a2020]\n+三つめ。\n+「かぎ。」四つめは続く。\n@@ -16,2 +16 @@\n-- item goes\n-  on here\n+- item goes on here\n@@ -20,2 +19 @@\n-1. one\n-   more\n+1. one more\n@@ -45 +43,2 @@\n-and `code。here`。終わり\n+and `code。here`。\n+終わり\n@@ -48,2 +47 @@\n-inside a\n-block\n+inside a block\n@@ -57,4 +55,2 @@\n-Next… \n-more①\n-②と\n-x\n+Next…\n+more① ②とx\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3,3 +3,6 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\n@@ -7,2 +10 @@\n-全角　空白　　\n-の後\n+全角　空白の後\n--- docs/日本語/日本語.md\n+++ docs/日本語/日本語.md (fmt)\n@@ -3,3 +3,6 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\n@@ -7,2 +10 @@\n-全角　空白　　\n-の後\n+全角　空白の後\n\n何も変えていない（--apply を付けると 3 個のファイルを書き換える）\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "paper"
+    ],
+    0,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -8,4 +8,2 @@\n-A sentence that is\n-broken in two.\n-And one, e.g. this, that\n-  goes on [@key]\n+A sentence that is broken in two.\n+And one, e.g. this, that goes on [@key]\n@@ -13,2 +11,4 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\n-は続く。\n+一つめの文。\n+二つめの文（中。に）。 [@a2020]\n+三つめ。\n+「かぎ。」四つめは続く。\n@@ -16,2 +16 @@\n-- item goes\n-  on here\n+- item goes on here\n@@ -20,2 +19 @@\n-1. one\n-   more\n+1. one more\n@@ -45 +43,2 @@\n-and `code。here`。終わり\n+and `code。here`。\n+終わり\n@@ -48,2 +47 @@\n-inside a\n-block\n+inside a block\n@@ -57,4 +55,2 @@\n-Next… \n-more①\n-②と\n-x\n+Next…\n+more① ②とx\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3,3 +3,6 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\n@@ -7,2 +10 @@\n-全角　空白　　\n-の後\n+全角　空白の後\n\n何も変えていない（--apply を付けると 2 個のファイルを書き換える）\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "fine"
+    ],
+    0,
+    "どの原稿もすでに1文1行になっている\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "paper",
+     "empty",
+     "--no-split"
+    ],
+    0,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -8,4 +8,2 @@\n-A sentence that is\n-broken in two.\n-And one, e.g. this, that\n-  goes on [@key]\n+A sentence that is broken in two.\n+And one, e.g. this, that goes on [@key]\n@@ -13,2 +11 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\n-は続く。\n+一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめは続く。\n@@ -16,2 +13 @@\n-- item goes\n-  on here\n+- item goes on here\n@@ -20,2 +16 @@\n-1. one\n-   more\n+1. one more\n@@ -48,2 +43 @@\n-inside a\n-block\n+inside a block\n@@ -58,3 +52 @@\n-more①\n-②と\n-x\n+more① ②とx\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3,3 +3 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。１番。Ａ。b。*強調。*次。\n@@ -7,2 +5 @@\n-全角　空白　　\n-の後\n+全角　空白の後\n\n何も変えていない（--apply を付けると 2 個のファイルを書き換える）\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "nothing",
+     "another",
+     "paper"
+    ],
+    2,
+    "",
+    "another, nothing という文書はない\n"
+   ],
+   [
+    [
+     "fmt",
+     "--apply",
+     "日本語"
+    ],
+    0,
+    "--- docs/日本語/日本語.md\n+++ docs/日本語/日本語.md (fmt)\n@@ -3,3 +3,6 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\n@@ -7,2 +10 @@\n-全角　空白　　\n-の後\n+全角　空白の後\n1 個のファイルを書き換えた。git diff で変更が見え、git checkout で戻せる\n",
+    ""
+   ],
+   [
+    [
+     "fmt"
+    ],
+    0,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -8,4 +8,2 @@\n-A sentence that is\n-broken in two.\n-And one, e.g. this, that\n-  goes on [@key]\n+A sentence that is broken in two.\n+And one, e.g. this, that goes on [@key]\n@@ -13,2 +11,4 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\n-は続く。\n+一つめの文。\n+二つめの文（中。に）。 [@a2020]\n+三つめ。\n+「かぎ。」四つめは続く。\n@@ -16,2 +16 @@\n-- item goes\n-  on here\n+- item goes on here\n@@ -20,2 +19 @@\n-1. one\n-   more\n+1. one more\n@@ -45 +43,2 @@\n-and `code。here`。終わり\n+and `code。here`。\n+終わり\n@@ -48,2 +47 @@\n-inside a\n-block\n+inside a block\n@@ -57,4 +55,2 @@\n-Next… \n-more①\n-②と\n-x\n+Next…\n+more① ②とx\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3,3 +3,6 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\n@@ -7,2 +10 @@\n-全角　空白　　\n-の後\n+全角　空白の後\n\n何も変えていない（--apply を付けると 2 個のファイルを書き換える）\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "--apply"
+    ],
+    1,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -8,4 +8,2 @@\n-A sentence that is\n-broken in two.\n-And two, e.g. this, that\n-  goes on [@key]\n+A sentence that is broken in two.\n+And two, e.g. this, that goes on [@key]\n@@ -13,2 +11,4 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\n-は続く。\n+一つめの文。\n+二つめの文（中。に）。 [@a2020]\n+三つめ。\n+「かぎ。」四つめは続く。\n@@ -16,2 +16 @@\n-- item goes\n-  on here\n+- item goes on here\n@@ -20,2 +19 @@\n-1. one\n-   more\n+1. one more\n@@ -45 +43,2 @@\n-and `code。here`。終わり\n+and `code。here`。\n+終わり\n@@ -48,2 +47 @@\n-inside a\n-block\n+inside a block\n@@ -57,4 +55,2 @@\n-Next… \n-more①\n-②と\n-x\n+Next…\n+more① ②とx\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3,3 +3,6 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\n@@ -7,2 +10 @@\n-全角　空白　　\n-の後\n+全角　空白の後\n原稿にコミットしていない変更がある — 書き換えが1つの変更になるよう、先にコミットする\nM docs/paper/paper.md\n\n（このまま書き換えるなら --allow-dirty を付ける）\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "--apply",
+     "--no-split",
+     "--allow-dirty"
+    ],
+    0,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -8,4 +8,2 @@\n-A sentence that is\n-broken in two.\n-And two, e.g. this, that\n-  goes on [@key]\n+A sentence that is broken in two.\n+And two, e.g. this, that goes on [@key]\n@@ -13,2 +11 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\n-は続く。\n+一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめは続く。\n@@ -16,2 +13 @@\n-- item goes\n-  on here\n+- item goes on here\n@@ -20,2 +16 @@\n-1. one\n-   more\n+1. one more\n@@ -48,2 +43 @@\n-inside a\n-block\n+inside a block\n@@ -58,3 +52 @@\n-more①\n-②と\n-x\n+more① ②とx\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3,3 +3 @@\n-これは文で\n-abc と\n-つながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。１番。Ａ。b。*強調。*次。\n@@ -7,2 +5 @@\n-全角　空白　　\n-の後\n+全角　空白の後\n2 個のファイルを書き換えた。git diff で変更が見え、git checkout で戻せる\n",
+    ""
+   ],
+   [
+    [
+     "fmt",
+     "--apply",
+     "--allow-dirty"
+    ],
+    0,
+    "--- docs/paper/paper.md\n+++ docs/paper/paper.md (fmt)\n@@ -11 +11,4 @@\n-一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめは続く。\n+一つめの文。\n+二つめの文（中。に）。 [@a2020]\n+三つめ。\n+「かぎ。」四つめは続く。\n@@ -40 +43,2 @@\n-and `code。here`。終わり\n+and `code。here`。\n+終わり\n@@ -51 +55 @@\n-Next… \n+Next…\n--- docs/paper/appendix.md\n+++ docs/paper/appendix.md (fmt)\n@@ -3 +3,6 @@\n-これは文でabc とつながる。１番。Ａ。b。*強調。*次。\n+これは文でabc とつながる。\n+１番。\n+Ａ。\n+b。*\n+強調。*\n+次。\n2 個のファイルを書き換えた。git diff で変更が見え、git checkout で戻せる\n",
+    ""
+   ],
+   [
+    [
+     "fmt"
+    ],
+    0,
+    "どの原稿もすでに1文1行になっている\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/empty/empty.md": [
+    436,
+    ""
+   ],
+   "project/docs/fine/fine.md": [
+    436,
+    "# H\n\nFine.\n"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# 見出し\n\nこれは文でabc とつながる。\n１番。\nＡ。\nb。*\n強調。*\n次。\n\n全角　空白の後\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-intro}\n\nA sentence that is broken in two.\nAnd two, e.g. this, that goes on [@key]\n\n一つめの文。\n二つめの文（中。に）。 [@a2020]\n三つめ。\n「かぎ。」四つめは続く。\n\n- item goes on here\n- next。文。\n\n1. one more\n\n> quoted\nlazy\n\n```r\na\nb。c\n```\n\n$$\nx\ny\n$$\n\n<!-- a comment\nthat goes on\n-->\n\n| a | b |\n|---|---|\n\nhard break  \nhere\\\nand `code。here`。\n終わり\n\n::: {.note}\ninside a block\n:::\n\n: Caption\nafter\n\nEnds (here).\nA “quote.”\nNext…\nmore① ②とx\n"
+   ],
+   "project/docs/日本語/日本語.md": [
+    436,
+    "# 見出し\r\n\r\nこれは文でabc とつながる。\r\n１番。\r\nＡ。\r\nb。*\r\n強調。*\r\n次。\r\n\r\n全角　空白の後\r\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

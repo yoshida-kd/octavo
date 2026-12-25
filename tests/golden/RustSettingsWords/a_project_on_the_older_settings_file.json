@@ -1,0 +1,204 @@
+[
+ [
+  [
+   [
+    [
+     "config"
+    ],
+    0,
+    {
+     "long": "06e1bd8dd918d1b19dbc.txt"
+    },
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\nwarning: unknown keys in the config (ignored): gone\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    0,
+    {
+     "long": "9a03a726070f80eb757f.txt"
+    },
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\nwarning: unknown keys in the config (ignored): gone\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    0,
+    "  paper                pdf                    docs/paper/paper.md\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\nwarning: unknown keys in the config (ignored): gone\n"
+   ],
+   [
+    [
+     "documents",
+     "--json"
+    ],
+    0,
+    "{\"root\": \"<root>\", \"config\": \"<root>/octavo.config.py\", \"documents\": [{\"name\": \"paper\", \"src\": \"<root>/docs/paper/paper.md\", \"rel\": \"docs/paper/paper.md\", \"appendix\": null, \"profile\": \"handout\", \"targets\": [\"typst\"], \"outputs\": [\"pdf\"], \"sessions\": false, \"layout\": \"builtin\", \"split_slides\": false, \"exists\": true, \"parts\": [], \"handouts\": false, \"translation_of\": null, \"lang\": \"en\", \"hidden\": {\"latex\": [], \"typst\": [], \"beamer\": [], \"typst-slides\": [], \"typst-slides-handout\": [], \"typst-notes\": [], \"typst-poster\": [], \"docx\": []}}]}\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\nwarning: unknown keys in the config (ignored): gone\n"
+   ],
+   [
+    [
+     "values"
+    ],
+    1,
+    "0 values in <root>/assets/values (0 files)\n\n\nin the text but with no value (left as they are):\n  {{a_n}}  paper\n  -> run the analysis with octavo analysis run, and check the spelling of the names\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\nwarning: unknown keys in the config (ignored): gone\n"
+   ],
+   [
+    [
+     "lint"
+    ],
+    0,
+    "found nothing that looks like a hand-typed result\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\nwarning: unknown keys in the config (ignored): gone\n"
+   ],
+   [
+    [
+     "outline"
+    ],
+    0,
+    "== paper  (docs/paper/paper.md, profile=handout)\n  Intro\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\nwarning: unknown keys in the config (ignored): gone\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--no-citations",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    0,
+    "\n== paper -> Typst ============================================\n  [settings] from the manuscript: outputs: pdf\n  [values][warning] {{a_n}} is not in values/ (left as it is)\n  [bib] --no-citations: leaving citations unresolved (for a draft)\n  [wrote] <root>/build/pdf/paper.typ\n  next: cd <root>/build/pdf && typst compile --root ../.. paper.typ\n\nmade 1 file\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\nwarning: unknown keys in the config (ignored): gone\n"
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[fatal ] {{…}} in the text               1 unresolved\n           {{a_n}}  paper\n           -> octavo analysis run, or check the spelling of the name\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n\n1 fatal. Typesetting this would be wrong\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\nwarning: unknown keys in the config (ignored): gone\n"
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"Turn octavo.config.py into octavo.toml\", \"detail\": \"\"}], \"notes\": []}\n",
+    "note: <root>/octavo.config.py is the old settings file; `octavo migrate --toml` turns it into octavo.toml\nwarning: unknown keys in the config (ignored): gone\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.config.py": "CONFIG = {\n    'lang': 'en',\n    'csl': 'apa',  # a style\n    'gone': 1,\n    'handout_font': 'X',\n    'documents': {'docs': {'src': 'docs/*/'}},\n}\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "config"
+    ],
+    0,
+    {
+     "long": "c9f6b670484c86c772be.txt"
+    },
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n警告: 設定に不明なキーがある（無視する）: gone\n"
+   ],
+   [
+    [
+     "config",
+     "--json"
+    ],
+    0,
+    {
+     "long": "0b6ef4b0db1f8739f574.txt"
+    },
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n警告: 設定に不明なキーがある（無視する）: gone\n"
+   ],
+   [
+    [
+     "documents"
+    ],
+    0,
+    "  paper                pdf                    docs/paper/paper.md\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n警告: 設定に不明なキーがある（無視する）: gone\n"
+   ],
+   [
+    [
+     "documents",
+     "--json"
+    ],
+    0,
+    "{\"root\": \"<root>\", \"config\": \"<root>/octavo.config.py\", \"documents\": [{\"name\": \"paper\", \"src\": \"<root>/docs/paper/paper.md\", \"rel\": \"docs/paper/paper.md\", \"appendix\": null, \"profile\": \"handout\", \"targets\": [\"typst\"], \"outputs\": [\"pdf\"], \"sessions\": false, \"layout\": \"builtin\", \"split_slides\": false, \"exists\": true, \"parts\": [], \"handouts\": false, \"translation_of\": null, \"lang\": \"en\", \"hidden\": {\"latex\": [], \"typst\": [], \"beamer\": [], \"typst-slides\": [], \"typst-slides-handout\": [], \"typst-notes\": [], \"typst-poster\": [], \"docx\": []}}]}\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n警告: 設定に不明なキーがある（無視する）: gone\n"
+   ],
+   [
+    [
+     "values"
+    ],
+    1,
+    "<root>/assets/values の値 0 個（0 ファイル）\n\n\n本文にあるのに値がない（そのまま残る）:\n  {{a_n}}  paper\n  -> octavo analysis run で分析を実行する。名前の綴りも確かめる\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n警告: 設定に不明なキーがある（無視する）: gone\n"
+   ],
+   [
+    [
+     "lint"
+    ],
+    0,
+    "原稿に手入力された分析結果らしき数値は見つからなかった\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n警告: 設定に不明なキーがある（無視する）: gone\n"
+   ],
+   [
+    [
+     "outline"
+    ],
+    0,
+    "== paper  (docs/paper/paper.md, profile=handout)\n  Intro\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n警告: 設定に不明なキーがある（無視する）: gone\n"
+   ],
+   [
+    [
+     "build",
+     "--no-analysis",
+     "--no-citations",
+     "--offline",
+     "--to",
+     "pdf"
+    ],
+    0,
+    "\n== paper -> Typst ============================================\n  [設定] 原稿の冒頭から: outputs: pdf\n  [値][警告] {{a_n}} が values/ にない（そのまま残した）\n  [書誌] --no-citations: 引用を解決しない（下書き用）\n  [書いた] <root>/build/pdf/paper.typ\n  次: cd <root>/build/pdf && typst compile --root ../.. paper.typ\n\n1 ファイル作った\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n警告: 設定に不明なキーがある（無視する）: gone\n"
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[致命的 ] 本文の {{…}}   未解決 1 件\n           {{a_n}}  paper\n           -> octavo analysis run、または名前の綴りを確かめる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n\n致命的 1 件。このままでは組んでも間違う\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n警告: 設定に不明なキーがある（無視する）: gone\n"
+   ],
+   [
+    [
+     "migrate",
+     "--json"
+    ],
+    0,
+    "{\"updates\": [{\"key\": \"config\", \"args\": [\"--toml\"], \"label\": \"octavo.config.py を octavo.toml に書き換える\", \"detail\": \"\"}], \"notes\": []}\n",
+    "注意: <root>/octavo.config.py は前の形の設定ファイル。`octavo migrate --toml` で octavo.toml に書き換えられる\n警告: 設定に不明なキーがある（無視する）: gone\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.config.py": "CONFIG = {\n    'lang': 'en',\n    'csl': 'apa',  # a style\n    'gone': 1,\n    'handout_font': 'X',\n    'documents': {'docs': {'src': 'docs/*/'}},\n}\n"
+  }
+ ]
+]

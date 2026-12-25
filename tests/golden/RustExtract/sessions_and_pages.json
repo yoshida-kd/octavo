@@ -1,0 +1,534 @@
+[
+ [
+  [
+   [
+    [
+     "extract",
+     "lec",
+     "--offline"
+    ],
+    0,
+    "== Figures drawn in Typst ====================================\n  [figure] drew figures/dag.typ -> .pdf, .png\n== Tables made by hand =======================================\n  [table] made tables/t.csv -> .typ, .tex, .md\n== lec -> handouts per session ===============================\n  [settings] from the manuscript: outputs: pdf, sessions: True\n  [figure] fig-dag -> ../../assets/figures/dag.pdf\n  [bib] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)\n  [wrote] <root>/build/pdf/lec.typ\n  [pages] build/pdf/lec.pages.json\n  [handout] w3: nothing in it yet, so no handout\n  [handout] w1: pages 3-5 -> build/handouts/lec-w1.pdf\n  [handout] w2: pages 6 -> build/handouts/lec-w2.pdf\n  [handout] 04: pages 7-8 -> build/handouts/lec-04.pdf\n\nmade 3 files\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "--offline",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"pdf\": \"<root>/build/pdf/lec.pdf\", \"table\": \"<root>/build/pdf/lec.pages.json\", \"made\": [{\"key\": \"w1\", \"pdf\": \"<root>/build/handouts/lec-w1.pdf\"}, {\"key\": \"w2\", \"pdf\": \"<root>/build/handouts/lec-w2.pdf\"}, {\"key\": \"04\", \"pdf\": \"<root>/build/handouts/lec-04.pdf\"}], \"sessions\": [{\"key\": \"w1\", \"title\": \"One\", \"first\": 3, \"last\": 5, \"shown_first\": \"1\", \"shown_last\": \"3\"}, {\"key\": \"w2\", \"title\": \"二回目\", \"first\": 6, \"last\": 6, \"shown_first\": \"4\", \"shown_last\": \"4\"}, {\"key\": \"04\", \"title\": \"Last\", \"first\": 7, \"last\": 8, \"shown_first\": \"5\", \"shown_last\": \"6\"}]}\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-s",
+     "w2",
+     "--cover",
+     "--offline"
+    ],
+    0,
+    "== lec -> handouts per session ===============================\n  [settings] from the manuscript: outputs: pdf, sessions: True\n  [figure] fig-dag -> ../../assets/figures/dag.pdf\n  [bib] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)\n  [wrote] <root>/build/pdf/lec.typ\n  [pages] build/pdf/lec.pages.json\n  [handout] w3: nothing in it yet, so no handout\n  [handout] w2: pages 1-2,6 -> build/handouts/lec-w2.pdf\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "--session=w1, w2",
+     "--offline"
+    ],
+    0,
+    "== lec -> handouts per session ===============================\n  [settings] from the manuscript: outputs: pdf, sessions: True\n  [figure] fig-dag -> ../../assets/figures/dag.pdf\n  [bib] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)\n  [wrote] <root>/build/pdf/lec.typ\n  [pages] build/pdf/lec.pages.json\n  [handout] w3: nothing in it yet, so no handout\n  [handout] w1+w2: pages 3-5,6 -> build/handouts/lec-w1+w2.pdf\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-s",
+     "w9,w1,w8",
+     "--offline"
+    ],
+    1,
+    "",
+    "no session w9, w8 in docs/lec/lec.md (sessions: w1, w2, 04)\n"
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-s",
+     ",",
+     "--offline",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"pdf\": \"<root>/build/pdf/lec.pdf\", \"table\": \"<root>/build/pdf/lec.pages.json\", \"made\": [{\"key\": \"w1\", \"pdf\": \"<root>/build/handouts/lec-w1.pdf\"}, {\"key\": \"w2\", \"pdf\": \"<root>/build/handouts/lec-w2.pdf\"}, {\"key\": \"04\", \"pdf\": \"<root>/build/handouts/lec-04.pdf\"}], \"sessions\": [{\"key\": \"w1\", \"title\": \"One\", \"first\": 3, \"last\": 5, \"shown_first\": \"1\", \"shown_last\": \"3\"}, {\"key\": \"w2\", \"title\": \"二回目\", \"first\": 6, \"last\": 6, \"shown_first\": \"4\", \"shown_last\": \"4\"}, {\"key\": \"04\", \"title\": \"Last\", \"first\": 7, \"last\": 8, \"shown_first\": \"5\", \"shown_last\": \"6\"}]}\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "--pages",
+     "1-2,3",
+     "--offline"
+    ],
+    0,
+    "== lec -> handouts per session ===============================\n  [settings] from the manuscript: outputs: pdf, sessions: True\n  [figure] fig-dag -> ../../assets/figures/dag.pdf\n  [bib] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)\n  [wrote] <root>/build/pdf/lec.typ\n  [pages] build/pdf/lec.pages.json\n  [handout] w3: nothing in it yet, so no handout\n  [handout] p1-2_3: pages 3-4,5 -> build/handouts/lec-p1-2_3.pdf\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-p",
+     "2",
+     "--cover",
+     "--offline",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"pdf\": \"<root>/build/pdf/lec.pdf\", \"table\": \"<root>/build/pdf/lec.pages.json\", \"made\": [{\"key\": \"p2\", \"pdf\": \"<root>/build/handouts/lec-p2.pdf\"}], \"sessions\": [{\"key\": \"w1\", \"title\": \"One\", \"first\": 3, \"last\": 5, \"shown_first\": \"1\", \"shown_last\": \"3\"}, {\"key\": \"w2\", \"title\": \"二回目\", \"first\": 6, \"last\": 6, \"shown_first\": \"4\", \"shown_last\": \"4\"}, {\"key\": \"04\", \"title\": \"Last\", \"first\": 7, \"last\": 8, \"shown_first\": \"5\", \"shown_last\": \"6\"}]}\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-p",
+     "2-x",
+     "--offline"
+    ],
+    1,
+    "",
+    "--pages takes page numbers like 12-19 or 3,5 (got 2-x)\n"
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-p",
+     "900",
+     "--offline"
+    ],
+    0,
+    "== lec -> handouts per session ===============================\n  [settings] from the manuscript: outputs: pdf, sessions: True\n  [figure] fig-dag -> ../../assets/figures/dag.pdf\n  [bib] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)\n  [wrote] <root>/build/pdf/lec.typ\n  [pages] build/pdf/lec.pages.json\n  [handout] w3: nothing in it yet, so no handout\n  [handout] p900: pages 902 -> build/handouts/lec-p900.pdf\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-p",
+     "0-1",
+     "--offline"
+    ],
+    0,
+    "== lec -> handouts per session ===============================\n  [settings] from the manuscript: outputs: pdf, sessions: True\n  [figure] fig-dag -> ../../assets/figures/dag.pdf\n  [bib] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)\n  [wrote] <root>/build/pdf/lec.typ\n  [pages] build/pdf/lec.pages.json\n  [handout] w3: nothing in it yet, so no handout\n  [handout] p0-1: pages 2-3 -> build/handouts/lec-p0-1.pdf\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-p",
+     "3-1",
+     "--offline",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"pdf\": \"<root>/build/pdf/lec.pdf\", \"table\": \"<root>/build/pdf/lec.pages.json\", \"made\": [{\"key\": \"p3-1\", \"pdf\": \"<root>/build/handouts/lec-p3-1.pdf\"}], \"sessions\": [{\"key\": \"w1\", \"title\": \"One\", \"first\": 3, \"last\": 5, \"shown_first\": \"1\", \"shown_last\": \"3\"}, {\"key\": \"w2\", \"title\": \"二回目\", \"first\": 6, \"last\": 6, \"shown_first\": \"4\", \"shown_last\": \"4\"}, {\"key\": \"04\", \"title\": \"Last\", \"first\": 7, \"last\": 8, \"shown_first\": \"5\", \"shown_last\": \"6\"}]}\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "plain",
+     "--offline"
+    ],
+    1,
+    "",
+    "docs/plain/plain.md has no session markers (::: {.session #id}), so there is nothing to cut. --pages 12-19 cuts by page number\n"
+   ],
+   [
+    [
+     "extract",
+     "plain",
+     "-s",
+     "w1",
+     "--offline",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"no session w1 in docs/plain/plain.md (sessions: (none))\"}\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "plain",
+     "-p",
+     "1",
+     "--offline"
+    ],
+    0,
+    "== plain -> handouts per session =============================\n  [settings] from the manuscript: outputs: pdf\n  [bib] literature.bib + <the usual style>\n  [wrote] <root>/build/pdf/plain.typ\n  [pages] build/pdf/plain.pages.json\n  [handout] p1: pages 2 -> build/handouts/plain-p1.pdf\n\nmade 1 file\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "talk",
+     "--offline"
+    ],
+    1,
+    "",
+    "talk is not lecture notes (profile handout); only a lecture handout can be cut into sessions\n"
+   ],
+   [
+    [
+     "extract",
+     "nothing",
+     "--offline"
+    ],
+    1,
+    "",
+    "no document called nothing\n  documents: lec, paper, plain, talk\n"
+   ],
+   [
+    [
+     "extract",
+     "nothing",
+     "--json"
+    ],
+    1,
+    "",
+    "no document called nothing\n  documents: lec, paper, plain, talk\n"
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a | b |\n|---:|---:|\n| 1 | 2 |\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{rr}\n\\toprule\n\\textbf{a} & \\textbf{b} \\\\\n\\midrule\n1 & 2 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (right, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"a\"), strong(\"b\"),\n  table.hline(stroke: 0.5pt),\n  \"1\", \"2\",\n  table.hline(),\n)\n",
+   "build/handouts/lec-04.pdf": {
+    "long": "a5f303e11b106cb62841.txt"
+   },
+   "build/handouts/lec-p0-1.pdf": {
+    "long": "9653093343f02df3c400.txt"
+   },
+   "build/handouts/lec-p1-2_3.pdf": {
+    "long": "5d337d41e47adaf88ceb.txt"
+   },
+   "build/handouts/lec-p2.pdf": "PDF: 義\n\n\fContents\n1 Start . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ⁠1\n2 Next . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ⁠4\n3 End . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ⁠5\n\ni\n\n\fWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\n\n2\n\n\f",
+   "build/handouts/lec-p3-1.pdf": "PDF: \f",
+   "build/handouts/lec-p900.pdf": "PDF: \f",
+   "build/handouts/lec-w1+w2.pdf": {
+    "long": "7dc80fd0110ea4ba1365.txt"
+   },
+   "build/handouts/lec-w1.pdf": {
+    "long": "5d337d41e47adaf88ceb.txt"
+   },
+   "build/handouts/lec-w2.pdf": "PDF: 2 Next\nShort. Figure 1.1\n\n4\n\n\f",
+   "build/handouts/plain-p1.pdf": "PDF: 1 One\nText.\n\n1\n\n\f",
+   "build/pdf/lec.pdf": {
+    "long": "364ef193f51f53e62e9d.txt"
+   },
+   "build/pdf/lec.typ": {
+    "long": "4a7c4d1e9bfd352fb39e.txt"
+   },
+   "build/pdf/plain.pdf": "PDF: P\n\n\f1 One\nText.\n\n1\n\n\f",
+   "build/pdf/plain.typ": {
+    "long": "729108a109a241c1c110.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\nx\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ],
+ [
+  [
+   "{\n  \"body\": 3,\n  \"last\": 8,\n  \"sessions\": [\n    {\n      \"key\": \"w1\",\n      \"title\": \"One\",\n      \"first\": 3,\n      \"last\": 5,\n      \"shown_first\": \"1\",\n      \"shown_last\": \"3\"\n    },\n    {\n      \"key\": \"w2\",\n      \"title\": \"二回目\",\n      \"first\": 6,\n      \"last\": 6,\n      \"shown_first\": \"4\",\n      \"shown_last\": \"4\"\n    },\n    {\n      \"key\": \"04\",\n      \"title\": \"Last\",\n      \"first\": 7,\n      \"last\": 8,\n      \"shown_first\": \"5\",\n      \"shown_last\": \"6\"\n    }\n  ]\n}\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "extract",
+     "lec",
+     "--offline"
+    ],
+    0,
+    "== Typst で描いた図 ===============================================\n  [図] figures/dag.typ を組んだ -> .pdf, .png\n== 手で作った表 ====================================================\n  [表] tables/t.csv -> .typ, .tex, .md を作った\n== lec -> 回ごとの配布資料 ===========================================\n  [設定] 原稿の冒頭から: outputs: pdf, sessions: True\n  [図] fig-dag -> ../../assets/figures/dag.pdf\n  [書誌] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [日本語] 本文 2 行 / 表 0 ファイル — main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）\n  [書いた] <root>/build/pdf/lec.typ\n  [ページ] build/pdf/lec.pages.json\n  [配布資料] w3: まだ中身がないので、配布資料は作らない\n  [配布資料] w1: 3-5 ページ -> build/handouts/lec-w1.pdf\n  [配布資料] w2: 6 ページ -> build/handouts/lec-w2.pdf\n  [配布資料] 04: 7-8 ページ -> build/handouts/lec-04.pdf\n\n3 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "--offline",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"pdf\": \"<root>/build/pdf/lec.pdf\", \"table\": \"<root>/build/pdf/lec.pages.json\", \"made\": [{\"key\": \"w1\", \"pdf\": \"<root>/build/handouts/lec-w1.pdf\"}, {\"key\": \"w2\", \"pdf\": \"<root>/build/handouts/lec-w2.pdf\"}, {\"key\": \"04\", \"pdf\": \"<root>/build/handouts/lec-04.pdf\"}], \"sessions\": [{\"key\": \"w1\", \"title\": \"One\", \"first\": 3, \"last\": 5, \"shown_first\": \"1\", \"shown_last\": \"3\"}, {\"key\": \"w2\", \"title\": \"二回目\", \"first\": 6, \"last\": 6, \"shown_first\": \"4\", \"shown_last\": \"4\"}, {\"key\": \"04\", \"title\": \"Last\", \"first\": 7, \"last\": 8, \"shown_first\": \"5\", \"shown_last\": \"6\"}]}\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-s",
+     "w2",
+     "--cover",
+     "--offline"
+    ],
+    0,
+    "== lec -> 回ごとの配布資料 ===========================================\n  [設定] 原稿の冒頭から: outputs: pdf, sessions: True\n  [図] fig-dag -> ../../assets/figures/dag.pdf\n  [書誌] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [日本語] 本文 2 行 / 表 0 ファイル — main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）\n  [書いた] <root>/build/pdf/lec.typ\n  [ページ] build/pdf/lec.pages.json\n  [配布資料] w3: まだ中身がないので、配布資料は作らない\n  [配布資料] w2: 1-2,6 ページ -> build/handouts/lec-w2.pdf\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "--session=w1, w2",
+     "--offline"
+    ],
+    0,
+    "== lec -> 回ごとの配布資料 ===========================================\n  [設定] 原稿の冒頭から: outputs: pdf, sessions: True\n  [図] fig-dag -> ../../assets/figures/dag.pdf\n  [書誌] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [日本語] 本文 2 行 / 表 0 ファイル — main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）\n  [書いた] <root>/build/pdf/lec.typ\n  [ページ] build/pdf/lec.pages.json\n  [配布資料] w3: まだ中身がないので、配布資料は作らない\n  [配布資料] w1+w2: 3-5,6 ページ -> build/handouts/lec-w1+w2.pdf\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-s",
+     "w9,w1,w8",
+     "--offline"
+    ],
+    1,
+    "",
+    "docs/lec/lec.md に回 w9, w8 がない（ある回: w1, w2, 04）\n"
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-s",
+     ",",
+     "--offline",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"pdf\": \"<root>/build/pdf/lec.pdf\", \"table\": \"<root>/build/pdf/lec.pages.json\", \"made\": [{\"key\": \"w1\", \"pdf\": \"<root>/build/handouts/lec-w1.pdf\"}, {\"key\": \"w2\", \"pdf\": \"<root>/build/handouts/lec-w2.pdf\"}, {\"key\": \"04\", \"pdf\": \"<root>/build/handouts/lec-04.pdf\"}], \"sessions\": [{\"key\": \"w1\", \"title\": \"One\", \"first\": 3, \"last\": 5, \"shown_first\": \"1\", \"shown_last\": \"3\"}, {\"key\": \"w2\", \"title\": \"二回目\", \"first\": 6, \"last\": 6, \"shown_first\": \"4\", \"shown_last\": \"4\"}, {\"key\": \"04\", \"title\": \"Last\", \"first\": 7, \"last\": 8, \"shown_first\": \"5\", \"shown_last\": \"6\"}]}\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "--pages",
+     "1-2,3",
+     "--offline"
+    ],
+    0,
+    "== lec -> 回ごとの配布資料 ===========================================\n  [設定] 原稿の冒頭から: outputs: pdf, sessions: True\n  [図] fig-dag -> ../../assets/figures/dag.pdf\n  [書誌] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [日本語] 本文 2 行 / 表 0 ファイル — main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）\n  [書いた] <root>/build/pdf/lec.typ\n  [ページ] build/pdf/lec.pages.json\n  [配布資料] w3: まだ中身がないので、配布資料は作らない\n  [配布資料] p1-2_3: 3-4,5 ページ -> build/handouts/lec-p1-2_3.pdf\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-p",
+     "2",
+     "--cover",
+     "--offline",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"pdf\": \"<root>/build/pdf/lec.pdf\", \"table\": \"<root>/build/pdf/lec.pages.json\", \"made\": [{\"key\": \"p2\", \"pdf\": \"<root>/build/handouts/lec-p2.pdf\"}], \"sessions\": [{\"key\": \"w1\", \"title\": \"One\", \"first\": 3, \"last\": 5, \"shown_first\": \"1\", \"shown_last\": \"3\"}, {\"key\": \"w2\", \"title\": \"二回目\", \"first\": 6, \"last\": 6, \"shown_first\": \"4\", \"shown_last\": \"4\"}, {\"key\": \"04\", \"title\": \"Last\", \"first\": 7, \"last\": 8, \"shown_first\": \"5\", \"shown_last\": \"6\"}]}\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-p",
+     "2-x",
+     "--offline"
+    ],
+    1,
+    "",
+    "--pages には 12-19 や 3,5 のようにページ番号を書く（2-x だった）\n"
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-p",
+     "900",
+     "--offline"
+    ],
+    0,
+    "== lec -> 回ごとの配布資料 ===========================================\n  [設定] 原稿の冒頭から: outputs: pdf, sessions: True\n  [図] fig-dag -> ../../assets/figures/dag.pdf\n  [書誌] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [日本語] 本文 2 行 / 表 0 ファイル — main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）\n  [書いた] <root>/build/pdf/lec.typ\n  [ページ] build/pdf/lec.pages.json\n  [配布資料] w3: まだ中身がないので、配布資料は作らない\n  [配布資料] p900: 902 ページ -> build/handouts/lec-p900.pdf\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-p",
+     "0-1",
+     "--offline"
+    ],
+    0,
+    "== lec -> 回ごとの配布資料 ===========================================\n  [設定] 原稿の冒頭から: outputs: pdf, sessions: True\n  [図] fig-dag -> ../../assets/figures/dag.pdf\n  [書誌] literature.bib + <the usual style>\n    OK   figures/dag.pdf\n  [日本語] 本文 2 行 / 表 0 ファイル — main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）\n  [書いた] <root>/build/pdf/lec.typ\n  [ページ] build/pdf/lec.pages.json\n  [配布資料] w3: まだ中身がないので、配布資料は作らない\n  [配布資料] p0-1: 2-3 ページ -> build/handouts/lec-p0-1.pdf\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "lec",
+     "-p",
+     "3-1",
+     "--offline",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"pdf\": \"<root>/build/pdf/lec.pdf\", \"table\": \"<root>/build/pdf/lec.pages.json\", \"made\": [{\"key\": \"p3-1\", \"pdf\": \"<root>/build/handouts/lec-p3-1.pdf\"}], \"sessions\": [{\"key\": \"w1\", \"title\": \"One\", \"first\": 3, \"last\": 5, \"shown_first\": \"1\", \"shown_last\": \"3\"}, {\"key\": \"w2\", \"title\": \"二回目\", \"first\": 6, \"last\": 6, \"shown_first\": \"4\", \"shown_last\": \"4\"}, {\"key\": \"04\", \"title\": \"Last\", \"first\": 7, \"last\": 8, \"shown_first\": \"5\", \"shown_last\": \"6\"}]}\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "plain",
+     "--offline"
+    ],
+    1,
+    "",
+    "docs/plain/plain.md に回の区切り（::: {.session #id}）がないので、切り分けられない。--pages 12-19 ならページ番号で切れる\n"
+   ],
+   [
+    [
+     "extract",
+     "plain",
+     "-s",
+     "w1",
+     "--offline",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"docs/plain/plain.md に回 w1 がない（ある回: （なし））\"}\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "plain",
+     "-p",
+     "1",
+     "--offline"
+    ],
+    0,
+    "== plain -> 回ごとの配布資料 =========================================\n  [設定] 原稿の冒頭から: outputs: pdf\n  [書誌] literature.bib + <the usual style>\n  [書いた] <root>/build/pdf/plain.typ\n  [ページ] build/pdf/plain.pages.json\n  [配布資料] p1: 2 ページ -> build/handouts/plain-p1.pdf\n\n1 ファイル作った\n",
+    ""
+   ],
+   [
+    [
+     "extract",
+     "talk",
+     "--offline"
+    ],
+    1,
+    "",
+    "talk は講義ノート（profile handout）ではない。回ごとに切り分けられるのは講義ノートだけ\n"
+   ],
+   [
+    [
+     "extract",
+     "nothing",
+     "--offline"
+    ],
+    1,
+    "",
+    "nothing という文書はない\n  ある文書: lec, paper, plain, talk\n"
+   ],
+   [
+    [
+     "extract",
+     "nothing",
+     "--json"
+    ],
+    1,
+    "",
+    "nothing という文書はない\n  ある文書: lec, paper, plain, talk\n"
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: \f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/t.md": "<!-- octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。 -->\n\n| a | b |\n|---:|---:|\n| 1 | 2 |\n",
+   "assets/tables/t.tex": "% octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n\\begin{tabular}{rr}\n\\toprule\n\\textbf{a} & \\textbf{b} \\\\\n\\midrule\n1 & 2 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (right, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"a\"), strong(\"b\"),\n  table.hline(stroke: 0.5pt),\n  \"1\", \"2\",\n  table.hline(),\n)\n",
+   "build/handouts/lec-04.pdf": {
+    "long": "a5f303e11b106cb62841.txt"
+   },
+   "build/handouts/lec-p0-1.pdf": {
+    "long": "9653093343f02df3c400.txt"
+   },
+   "build/handouts/lec-p1-2_3.pdf": {
+    "long": "5d337d41e47adaf88ceb.txt"
+   },
+   "build/handouts/lec-p2.pdf": "PDF: 義\n\n\fContents\n1 Start . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ⁠1\n2 Next . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ⁠4\n3 End . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ⁠5\n\ni\n\n\fWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\nWords that fill a page of the notes, line after line.\n\n2\n\n\f",
+   "build/handouts/lec-p3-1.pdf": "PDF: \f",
+   "build/handouts/lec-p900.pdf": "PDF: \f",
+   "build/handouts/lec-w1+w2.pdf": {
+    "long": "7dc80fd0110ea4ba1365.txt"
+   },
+   "build/handouts/lec-w1.pdf": {
+    "long": "5d337d41e47adaf88ceb.txt"
+   },
+   "build/handouts/lec-w2.pdf": "PDF: 2 Next\nShort. Figure 1.1\n\n4\n\n\f",
+   "build/handouts/plain-p1.pdf": "PDF: 1 One\nText.\n\n1\n\n\f",
+   "build/pdf/lec.pdf": {
+    "long": "364ef193f51f53e62e9d.txt"
+   },
+   "build/pdf/lec.typ": {
+    "long": "4a7c4d1e9bfd352fb39e.txt"
+   },
+   "build/pdf/plain.pdf": "PDF: P\n\n\f1 One\nText.\n\n1\n\n\f",
+   "build/pdf/plain.typ": {
+    "long": "729108a109a241c1c110.txt"
+   },
+   "docs/lec/lec.md": {
+    "long": "50b0c87eefa2a470a365.txt"
+   },
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n\nx\n",
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ],
+ [
+  [
+   "{\n  \"body\": 3,\n  \"last\": 8,\n  \"sessions\": [\n    {\n      \"key\": \"w1\",\n      \"title\": \"One\",\n      \"first\": 3,\n      \"last\": 5,\n      \"shown_first\": \"1\",\n      \"shown_last\": \"3\"\n    },\n    {\n      \"key\": \"w2\",\n      \"title\": \"二回目\",\n      \"first\": 6,\n      \"last\": 6,\n      \"shown_first\": \"4\",\n      \"shown_last\": \"4\"\n    },\n    {\n      \"key\": \"04\",\n      \"title\": \"Last\",\n      \"first\": 7,\n      \"last\": 8,\n      \"shown_first\": \"5\",\n      \"shown_last\": \"6\"\n    }\n  ]\n}\n"
+  ]
+ ]
+]

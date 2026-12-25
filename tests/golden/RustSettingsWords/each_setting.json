@@ -1,0 +1,836 @@
+[
+ [
+  [
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "lang must be 'ja' or 'en' (got 'fr')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "crossref_numbering must be 'section'/'document' (got 'x')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "ai_url must be an http:// or https:// address, or \"none\" (got 'localhost')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "ai_timeout must be a whole number of seconds (got 0)\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "ai_timeout must be a whole number of seconds (got '1')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "revise_sentence_words must be a whole number (0 to turn it off) (got -1)\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "revise_sentence_chars must be a whole number (0 to turn it off) (got True)\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "ai_allow must be a list of strings (got 'a')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "ai_private must be a list of strings (got [1])\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "typst_citations must be 'csl' or 'native' (got 'x')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slides_aspect must be '16-9' or '4-3' (got '1-1')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slides_numbering must be a Typst numbering string (\"1.\" and the like) or \"none\" (got 3)\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "hyphenated_initials must be 'first'/'style' (got 'no')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "hyphenated_initials_by_entry must be a table of citation keys, each 'first' or 'style' (got {'a': 'x'})\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "first_section must be a whole number, 0 or more (got -1)\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "first_section must be a whole number, 0 or more (got 1.5)\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slides_bibliography must be 'slide'/'off'/'sheet'/'both' (got 'x')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "japanese_citation_form must be 'standard'/'fullwidth'/'period' (got 'mine')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slide_level must be a whole number from 1 to 6, or \"none\" (got 7)\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slide_level must be a whole number from 1 to 6, or \"none\" (got True)\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slide_deeper_headings must be 'subheading'/'slide' (got 1)\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slides_select must be 'all'/'marked' (got 'x')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "poster_select must be 'all'/'marked' (got None)\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "poster_orientation must be 'portrait'/'landscape' (got 'up')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "poster_size must be 'a0'/'a1'/'a2'/'b0'/'b1' or a size like '1189x841mm' (got 'c9')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "poster_grid must be columns x rows, like '2x3' (got 'many')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "poster_rows must be one positive number per row of poster_grid, like [1, 2, 1] (got [1])\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "pagebreak must be 'session'/'section'/None (got 'x')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slides_accent must be a hex colour like \"#0e2f92\", or \"none\" (got 'red')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "unknown formats in out_dirs: b, x\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "unknown formats in figure_ext: x\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "analysis must be a list (got 'a.qmd')\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "lint_accepted must be a list (got {'a': 1})\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "inputs takes names and folders: {{'prep': '../survey-prep'}}\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "input name 'a': use two or more letters, digits, - or _, starting with a letter\ninput name '1x': use two or more letters, digits, - or _, starting with a letter\ninput prep: give the folder as text\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    0,
+    {
+     "long": "d2b1b2c822c355a10a50.txt"
+    },
+    "warning: unknown keys in the config (ignored): another, no_such\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    0,
+    {
+     "long": "54a53d664ef942054d42.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    0,
+    {
+     "long": "d2b1b2c822c355a10a50.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    0,
+    {
+     "long": "5a3b605331c9fa7b0ce6.txt"
+    },
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nword_limit = 1e3\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "lang は 'ja' か 'en'（いま 'fr'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "crossref_numbering は 'section'/'document'（いま 'x'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "ai_url は http:// か https:// のアドレス、または \"none\"（いま 'localhost'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "ai_timeout は 秒数（整数）（いま 0）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "ai_timeout は 秒数（整数）（いま '1'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "revise_sentence_words は 整数（0 なら使わない）（いま -1）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "revise_sentence_chars は 整数（0 なら使わない）（いま True）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "ai_allow は 文字列の並び（いま 'a'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "ai_private は 文字列の並び（いま [1]）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "typst_citations は 'csl' か 'native'（いま 'x'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slides_aspect は '16-9' か '4-3'（いま '1-1'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slides_numbering は Typst の numbering 文字列（\"1.\" など）か \"none\"（いま 3）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "hyphenated_initials は 'first'/'style'（いま 'no'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "hyphenated_initials_by_entry は 引用キーの表（それぞれ 'first' か 'style'）（いま {'a': 'x'}）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "first_section は 0 以上の整数（いま -1）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "first_section は 0 以上の整数（いま 1.5）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slides_bibliography は 'slide'/'off'/'sheet'/'both'（いま 'x'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "japanese_citation_form は 'standard'/'fullwidth'/'period'（いま 'mine'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slide_level は 1 から 6 の整数か \"none\"（いま 7）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slide_level は 1 から 6 の整数か \"none\"（いま True）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slide_deeper_headings は 'subheading'/'slide'（いま 1）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slides_select は 'all'/'marked'（いま 'x'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "poster_select は 'all'/'marked'（いま None）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "poster_orientation は 'portrait'/'landscape'（いま 'up'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "poster_size は 'a0'/'a1'/'a2'/'b0'/'b1' か、'1189x841mm' のような寸法（いま 'c9'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "poster_grid は 列×行（'2x3' のように）（いま 'many'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "poster_rows は poster_grid の行の数だけの正の数（[1, 2, 1] のように）（いま [1]）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "pagebreak は 'session'/'section'/None（いま 'x'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "fontsize は '11pt' のようなポイントの大きさ（いま '11'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "slides_accent は \"#0e2f92\" のような16進数のカラーコードか \"none\"（いま 'red'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "out_dirs に不明な形式: b, x\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "figure_ext に不明な形式: x\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "analysis はリストで書く（いま 'a.qmd'）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "lint_accepted はリストで書く（いま {'a': 1}）\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "inputs には名前とフォルダーを書きます: {{'prep': '../survey-prep'}}\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    1,
+    "",
+    "入力の名前 'a': 英字で始まる2文字以上の英数字・-・_ にしてください\n入力の名前 '1x': 英字で始まる2文字以上の英数字・-・_ にしてください\n入力 prep: フォルダーを文字列で書いてください\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    0,
+    {
+     "long": "c1c516a367cf77a90aed.txt"
+    },
+    "警告: 設定に不明なキーがある（無視する）: another, no_such\n"
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    0,
+    {
+     "long": "5717bf7539ecfa77233b.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    0,
+    {
+     "long": "c1c516a367cf77a90aed.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "show",
+     "lang"
+    ],
+    0,
+    {
+     "long": "7adcb1d6093c04e76d7f.txt"
+    },
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nword_limit = 1e3\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

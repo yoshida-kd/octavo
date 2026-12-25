@@ -1,0 +1,194 @@
+[
+ [
+  [
+   [
+    [
+     "priorwork"
+    ],
+    0,
+    "nothing from Priorwork yet (literature/priorwork)\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "--json"
+    ],
+    0,
+    "{\"inbox\": \"<top>/project/literature/priorwork\", \"surveys\": [], \"connection\": {\"main\": [], \"linked\": [], \"zotero_key\": false, \"inbox_exists\": false}}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "cards"
+    ],
+    0,
+    "{\"cards\": {}}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "resolve"
+    ],
+    0,
+    "replaced 0 Priorwork marks with the .bib keys\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "link"
+    ],
+    0,
+    "nothing to link: every survey's collection is already the main or a linked one\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "link",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"added\": [], \"dry_run\": false}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "link",
+     "nosuch"
+    ],
+    1,
+    "",
+    "no survey called nosuch in literature/priorwork\n"
+   ],
+   [
+    [
+     "checkbib"
+    ],
+    1,
+    "the bibliography is unreadable or empty: <top>/project/literature/literature.bib\n",
+    ""
+   ],
+   [
+    [
+     "checkbib",
+     "--unused"
+    ],
+    1,
+    "the bibliography is unreadable or empty: <top>/project/literature/literature.bib\n",
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "priorwork"
+    ],
+    0,
+    "Priorwork から受け取ったものはまだない（literature/priorwork）\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "--json"
+    ],
+    0,
+    "{\"inbox\": \"<top>/project/literature/priorwork\", \"surveys\": [], \"connection\": {\"main\": [], \"linked\": [], \"zotero_key\": false, \"inbox_exists\": false}}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "cards"
+    ],
+    0,
+    "{\"cards\": {}}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "resolve"
+    ],
+    0,
+    "Priorwork の印 0 件を .bib のキーに置き換えた\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "link"
+    ],
+    0,
+    "関連付けるものは無い: どのサーベイのコレクションも、もうメインか関連に入っている\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "link",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"added\": [], \"dry_run\": false}\n",
+    ""
+   ],
+   [
+    [
+     "priorwork",
+     "link",
+     "nosuch"
+    ],
+    1,
+    "",
+    "literature/priorwork に nosuch というサーベイは無い\n"
+   ],
+   [
+    [
+     "checkbib"
+    ],
+    1,
+    "書誌が読めない、または空: <top>/project/literature/literature.bib\n",
+    ""
+   ],
+   [
+    [
+     "checkbib",
+     "--unused"
+    ],
+    1,
+    "書誌が読めない、または空: <top>/project/literature/literature.bib\n",
+    ""
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

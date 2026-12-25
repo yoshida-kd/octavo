@@ -180,6 +180,10 @@ fn for_manuscript(
         if section.is_none() {
             let known = writing::packs(Some(&cfg.root), None, &Vec::new(), lang)?.sections();
             (section, heading) = writing::section_at(&text, line, &known, appendix);
+            // the title and the abstract stand at the top, under no heading that could name a section
+            if section.is_none() && crate::revise::front_lines(&text).0.iter().any(|(n, _)| *n == line) {
+                section = Some("abstract".into());
+            }
         }
         para = paragraphs::at_line(&paragraphs::parse(&text), line).cloned();
         // the mark's kind picks the phrases, unless --kind did

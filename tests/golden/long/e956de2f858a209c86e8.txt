@@ -1,0 +1,51 @@
+  [再現用] analysis 8
+  [再現用] assets/values 2
+  [再現用] assets/figures 1
+  [再現用] assets/tables 3
+  [再現用] figures 1
+  [再現用] tables 1
+  [再現用] data/derived 2 (2.4 KB)
+  [再現用] data/raw は入れていない（--with-raw-data で入る。再配布の可否を確かめてから）
+  [再現用] 入力 prep のファイルは入れていません（deps にあるのは 0 件。配ってよいか確かめたうえで --with-raw-data を付けると入ります）
+  [翻訳] analysis/sub/tools.R: 日本語の 2 行のうち 0 行を訳した。残りは地の文 0、コメント 1、コード内 1（analysis/replication/sub/tools.R.en.json）
+  [照合] analysis/a.qmd: 2 個の数値がすべて一致
+  [照合] analysis/m.qmd: 実行していない（手動）
+  [照合][注意] analysis/n.qmd には data/raw が要るが、パッケージに入っていない。読む人が自分で用意することになる（再配布してよいと確かめたら --with-raw-data で入る）
+  [照合] analysis/n.qmd: 実行した（記録する数値はない）
+  [照合] analysis/q.qmd: 実行した（記録する数値はない）
+  [照合] 4 本のうち 3 本を確かめた。1 本は実行していない（手動）
+  [ヘルパーなし] analysis/a.qmd: 1 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/m.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/n.qmd: 0 件を置き換え、0 件を残した
+  [ヘルパーなし] analysis/q.qmd: 0 件を置き換え、0 件を残した
+  [照合] analysis/a.qmd: 書き換えた .qmd は実行できる
+  [照合][注意] analysis/n.qmd には data/raw が要るが、パッケージに入っていない。読む人が自分で用意することになる（再配布してよいと確かめたら --with-raw-data で入る）
+  [照合] analysis/n.qmd: 書き換えた .qmd は実行できる
+  [照合] analysis/q.qmd: 書き換えた .qmd は実行できる
+  [翻訳][注意] 次のファイルに日本語が残っている（分析や設定から来たもので、Octavo は訳さない）: assets/tables/t.md (1)
+
+24 ファイルを <root>/replication に集めた
+  README.md
+  _quarto.yml
+  analysis/a.qmd
+  analysis/m.qmd
+  analysis/n.qmd
+  analysis/other.html
+  analysis/q.qmd
+  analysis/sub/tools.R
+  assets/figures/a.png
+  assets/tables/hand.md
+  assets/tables/old.typ
+  assets/tables/t.md
+  assets/values/a.json
+  assets/values/b.json
+  data/HASHES.json
+  data/derived/big/e.csv
+  data/derived/d.csv
+  figures/f.typ
+  inputs/prep/analysis/make.qmd
+  inputs/prep/data/HASHES.json
+  literature.bib
+  renv.lock
+  requirements.txt
+  tables/hand.csv

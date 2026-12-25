@@ -1,0 +1,413 @@
+[
+ [
+  [
+   [
+    [
+     "revise",
+     "paper"
+    ],
+    0,
+    {
+     "long": "9105f165a16c86c45c60.txt"
+    },
+    "[warning] <top>/project/notes/writing/rules/r.md: the Flag under \"Broken\" is not a regular expression ((a: missing ), unterminated subpattern at position 0)\n"
+   ],
+   [
+    [
+     "writing",
+     "--stats"
+    ],
+    0,
+    "rule                                          found  fixed   fine\nlocal/r#last                                     11      0      0\noutline/no-kind                                   8      0      0\nlocal/r#very                                      4      0      0\nlocal/r#words                                     4      0      0\noctavo/term-variant                               3      0      0\nlocal/r#first                                     2      0      0\noctavo/long-sentence                              2      0      0\noctavo/repeated-ending                            2      0      0\noctavo/repeated-opening                           2      0      0\nask                                               1      0      0\nlint/percent                                      1      0      0\nlint/wrapped                                      1      0      0\nlocal/r#look                                      1      0      0\noctavo/abbreviation                               1      0      0\noutline/no-text                                   1      0      0\noutline/repeated-frame                            1      0      0\noutline/unknown-kind                              1      0      0\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/bare/bare.md": [
+    436,
+    "# A\n\nPlain.\n"
+   ],
+   "project/docs/empty/empty.md": [
+    436,
+    ""
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late GDP.\n\nNothing.\n"
+   ],
+   "project/docs/paper/paper.ja.md": [
+    436,
+    "# 序論 {#sec-intro}\n\n文。\n\n# 別\n\n議員。\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf]\n---\n\nThis is very short. However, however. The turnout was low; the voter turnout of the MP.\n\n# Introduction {#sec-intro}\n\n<!-- para: p#kind | We say it -->\nWe find that A, 12.5% of it. We find that B. However, the\nlawmaker said the RDD holds.\nThe data is here.\n\n<!-- para: p#nokind -->\n<!-- ask: which? -->\n\nThe regression discontinuity design (RDD) is used. The RDDs too. The end\n\nThis sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.\n\n- The list item, very long\n- another one\n\n> The quoted\n> words. End.\n\n| a | very |\n\n![very](x.png)\n\n```\nvery\n```\n\n# 結果\n\nそう言える。また言える。まだ言える。これも言える。\n\nまた、一つ、二つ、三つ。\n\nまた、次。席が増えた。\n\nまた、最後。GDP（国内総生産）と`very`。\n長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。\n\n$x = very$ and [very](very) {.very}\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    {
+     "long": "b5c688df022058ccf5bc.txt"
+    }
+   ],
+   "project/notes/writing/phrases/p.md": [
+    436,
+    "## Kind\n- We find that 〈X〉\n\n## Other\n"
+   ],
+   "project/notes/writing/rules/r.md": [
+    436,
+    "## Very\nFlag: (?i)\\bvery\\b\n\n## First\nScope: first-sentence\nFlag: \\bThis\\b\n\n## Last\nScope: last-sentence\nFlag: [。.]$|\\bend\\b\n\n## Words\nCount: \\bthe\\b per sentence > 1\nCount: 、 per paragraph > 2\nCount: (?i)however per section >= 2\n\n## Look\nStage: lookup\nFlag: \\bdata is\\b\n\n## Section wide\nScope: section\nSection: introduction\nStage: revise\n\n## All of it\nScope: document\n\n## Off\nFlag: a\n\n## Rule 0\nRule: number 0\nId: r0\n\n## Rule 1\nRule: number 1\nId: r1\n\n## Rule 2\nRule: number 2\nId: r2\n\n## Rule 3\nRule: number 3\nId: r3\n\n## Rule 4\nRule: number 4\nId: r4\n\n## Rule 5\nRule: number 5\nId: r5\n\n## Rule 6\nRule: number 6\nId: r6\n\n## Rule 7\nRule: number 7\nId: r7\n\n## Rule 8\nRule: number 8\nId: r8\n\n## Broken\nFlag: (a\n"
+   ],
+   "project/notes/writing/terms.csv": [
+    436,
+    "﻿en,ja, Variants \nlegislator,議員,\"lawmaker; MP\"\nturnout,投票率,voter turnout|turn-out\nlast,,,\n議席,議席,席 / 議席数\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"r#off\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "revise",
+     "paper"
+    ],
+    0,
+    {
+     "long": "9105f165a16c86c45c60.txt"
+    },
+    "[warning] <top>/project/notes/writing/rules/r.md: the Flag under \"Broken\" is not a regular expression ((a: missing ), unterminated subpattern at position 0)\n"
+   ],
+   [
+    [
+     "writing",
+     "--stats"
+    ],
+    0,
+    "rule                                          found  fixed   fine\nlocal/r#last                                     11      0      0\noutline/no-kind                                   8      0      0\nlocal/r#very                                      4      0      0\nlocal/r#words                                     4      0      0\noctavo/term-variant                               3      0      0\nlocal/r#first                                     2      0      0\noctavo/long-sentence                              2      0      0\noctavo/repeated-ending                            2      0      0\noctavo/repeated-opening                           2      0      0\nask                                               1      0      0\nlint/percent                                      1      0      0\nlint/wrapped                                      1      0      0\nlocal/r#look                                      1      0      0\noctavo/abbreviation                               1      0      0\noutline/no-text                                   1      0      0\noutline/repeated-frame                            1      0      0\noutline/unknown-kind                              1      0      0\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/bare/bare.md": [
+    436,
+    "# A\n\nPlain.\n"
+   ],
+   "project/docs/empty/empty.md": [
+    436,
+    ""
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late GDP.\n\nNothing.\n"
+   ],
+   "project/docs/paper/paper.ja.md": [
+    436,
+    "# 序論 {#sec-intro}\n\n文。\n\n# 別\n\n議員。\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf]\n---\n\nThis is very short. However, however. The turnout was low; the voter turnout of the MP.\n\n# Introduction {#sec-intro}\n\n<!-- para: p#kind | We say it -->\nWe find that A, 12.5% of it. We find that B. However, the\nlawmaker said the RDD holds.\nThe data is here.\n\n<!-- para: p#nokind -->\n<!-- ask: which? -->\n\nThe regression discontinuity design (RDD) is used. The RDDs too. The end\n\nThis sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.\n\n- The list item, very long\n- another one\n\n> The quoted\n> words. End.\n\n| a | very |\n\n![very](x.png)\n\n```\nvery\n```\n\n# 結果\n\nそう言える。また言える。まだ言える。これも言える。\n\nまた、一つ、二つ、三つ。\n\nまた、次。席が増えた。\n\nまた、最後。GDP（国内総生産）と`very`。\n長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。\n\n$x = very$ and [very](very) {.very}\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    {
+     "long": "b5c688df022058ccf5bc.txt"
+    }
+   ],
+   "project/notes/writing/phrases/p.md": [
+    436,
+    "## Kind\n- We find that 〈X〉\n\n## Other\n"
+   ],
+   "project/notes/writing/rules/r.md": [
+    436,
+    "## Very\nFlag: (?i)\\bvery\\b\n\n## First\nScope: first-sentence\nFlag: \\bThis\\b\n\n## Last\nScope: last-sentence\nFlag: [。.]$|\\bend\\b\n\n## Words\nCount: \\bthe\\b per sentence > 1\nCount: 、 per paragraph > 2\nCount: (?i)however per section >= 2\n\n## Look\nStage: lookup\nFlag: \\bdata is\\b\n\n## Section wide\nScope: section\nSection: introduction\nStage: revise\n\n## All of it\nScope: document\n\n## Off\nFlag: a\n\n## Rule 0\nRule: number 0\nId: r0\n\n## Rule 1\nRule: number 1\nId: r1\n\n## Rule 2\nRule: number 2\nId: r2\n\n## Rule 3\nRule: number 3\nId: r3\n\n## Rule 4\nRule: number 4\nId: r4\n\n## Rule 5\nRule: number 5\nId: r5\n\n## Rule 6\nRule: number 6\nId: r6\n\n## Rule 7\nRule: number 7\nId: r7\n\n## Rule 8\nRule: number 8\nId: r8\n\n## Broken\nFlag: (a\n"
+   ],
+   "project/notes/writing/terms.csv": [
+    436,
+    "﻿en,ja, Variants \nlegislator,議員,\"lawmaker; MP\"\nturnout,投票率,voter turnout|turn-out\nlast,,,\n議席,議席,席 / 議席数\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"r#off\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "revise",
+     "paper"
+    ],
+    0,
+    {
+     "long": "9105f165a16c86c45c60.txt"
+    },
+    "[warning] <top>/project/notes/writing/rules/r.md: the Flag under \"Broken\" is not a regular expression ((a: missing ), unterminated subpattern at position 0)\n"
+   ],
+   [
+    [
+     "writing",
+     "--stats"
+    ],
+    0,
+    "rule                                          found  fixed   fine\nlocal/r#last                                     11      0      0\noutline/no-kind                                   8      0      0\nlocal/r#very                                      4      0      0\nlocal/r#words                                     4      0      0\noctavo/term-variant                               3      0      0\nlocal/r#first                                     2      0      0\noctavo/long-sentence                              2      0      0\noctavo/repeated-ending                            2      0      0\noctavo/repeated-opening                           2      0      0\nask                                               1      0      0\nlint/percent                                      1      0      0\nlint/wrapped                                      1      0      0\nlocal/r#look                                      1      0      0\noctavo/abbreviation                               1      0      0\noutline/no-text                                   1      0      0\noutline/repeated-frame                            1      0      0\noutline/unknown-kind                              1      0      0\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/bare/bare.md": [
+    436,
+    "# A\n\nPlain.\n"
+   ],
+   "project/docs/empty/empty.md": [
+    436,
+    ""
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late GDP.\n\nNothing.\n"
+   ],
+   "project/docs/paper/paper.ja.md": [
+    436,
+    "# 序論 {#sec-intro}\n\n文。\n\n# 別\n\n議員。\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf]\n---\n\nThis is very short. However, however. The turnout was low; the voter turnout of the MP.\n\n# Introduction {#sec-intro}\n\n<!-- para: p#kind | We say it -->\nWe find that A, 12.5% of it. We find that B. However, the\nlawmaker said the RDD holds.\nThe data is here.\n\n<!-- para: p#nokind -->\n<!-- ask: which? -->\n\nThe regression discontinuity design (RDD) is used. The RDDs too. The end\n\nThis sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.\n\n- The list item, very long\n- another one\n\n> The quoted\n> words. End.\n\n| a | very |\n\n![very](x.png)\n\n```\nvery\n```\n\n# 結果\n\nそう言える。また言える。まだ言える。これも言える。\n\nまた、一つ、二つ、三つ。\n\nまた、次。席が増えた。\n\nまた、最後。GDP（国内総生産）と`very`。\n長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。\n\n$x = very$ and [very](very) {.very}\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    {
+     "long": "66323f3ac633343caddc.txt"
+    }
+   ],
+   "project/notes/writing/phrases/p.md": [
+    436,
+    "## Kind\n- We find that 〈X〉\n\n## Other\n"
+   ],
+   "project/notes/writing/rules/r.md": [
+    436,
+    "## Very\nFlag: (?i)\\bvery\\b\n\n## First\nScope: first-sentence\nFlag: \\bThis\\b\n\n## Last\nScope: last-sentence\nFlag: [。.]$|\\bend\\b\n\n## Words\nCount: \\bthe\\b per sentence > 1\nCount: 、 per paragraph > 2\nCount: (?i)however per section >= 2\n\n## Look\nStage: lookup\nFlag: \\bdata is\\b\n\n## Section wide\nScope: section\nSection: introduction\nStage: revise\n\n## All of it\nScope: document\n\n## Off\nFlag: a\n\n## Rule 0\nRule: number 0\nId: r0\n\n## Rule 1\nRule: number 1\nId: r1\n\n## Rule 2\nRule: number 2\nId: r2\n\n## Rule 3\nRule: number 3\nId: r3\n\n## Rule 4\nRule: number 4\nId: r4\n\n## Rule 5\nRule: number 5\nId: r5\n\n## Rule 6\nRule: number 6\nId: r6\n\n## Rule 7\nRule: number 7\nId: r7\n\n## Rule 8\nRule: number 8\nId: r8\n\n## Broken\nFlag: (a\n"
+   ],
+   "project/notes/writing/terms.csv": [
+    436,
+    "﻿en,ja, Variants \nlegislator,議員,\"lawmaker; MP\"\nturnout,投票率,voter turnout|turn-out\nlast,,,\n議席,議席,席 / 議席数\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"r#off\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "revise",
+     "paper"
+    ],
+    0,
+    {
+     "long": "9105f165a16c86c45c60.txt"
+    },
+    "[warning] <top>/project/notes/writing/rules/r.md: the Flag under \"Broken\" is not a regular expression ((a: missing ), unterminated subpattern at position 0)\n"
+   ],
+   [
+    [
+     "writing",
+     "--stats"
+    ],
+    0,
+    "rule                                          found  fixed   fine\nlocal/r#last                                     11      0      0\noutline/no-kind                                   8      0      0\nlocal/r#very                                      4      0      0\nlocal/r#words                                     4      0      0\noctavo/term-variant                               3      0      0\nlocal/r#first                                     2      0      0\noctavo/long-sentence                              2      0      0\noctavo/repeated-ending                            2      0      0\noctavo/repeated-opening                           2      0      0\nask                                               1      0      0\nlint/percent                                      1      0      0\nlint/wrapped                                      1      0      0\nlocal/r#look                                      1      0      0\noctavo/abbreviation                               1      0      0\noutline/no-text                                   1      0      0\noutline/repeated-frame                            1      0      0\noutline/unknown-kind                              1      0      0\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/bare/bare.md": [
+    436,
+    "# A\n\nPlain.\n"
+   ],
+   "project/docs/empty/empty.md": [
+    436,
+    ""
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late GDP.\n\nNothing.\n"
+   ],
+   "project/docs/paper/paper.ja.md": [
+    436,
+    "# 序論 {#sec-intro}\n\n文。\n\n# 別\n\n議員。\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf]\n---\n\nThis is very short. However, however. The turnout was low; the voter turnout of the MP.\n\n# Introduction {#sec-intro}\n\n<!-- para: p#kind | We say it -->\nWe find that A, 12.5% of it. We find that B. However, the\nlawmaker said the RDD holds.\nThe data is here.\n\n<!-- para: p#nokind -->\n<!-- ask: which? -->\n\nThe regression discontinuity design (RDD) is used. The RDDs too. The end\n\nThis sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.\n\n- The list item, very long\n- another one\n\n> The quoted\n> words. End.\n\n| a | very |\n\n![very](x.png)\n\n```\nvery\n```\n\n# 結果\n\nそう言える。また言える。まだ言える。これも言える。\n\nまた、一つ、二つ、三つ。\n\nまた、次。席が増えた。\n\nまた、最後。GDP（国内総生産）と`very`。\n長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。\n\n$x = very$ and [very](very) {.very}\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    {
+     "long": "b5c688df022058ccf5bc.txt"
+    }
+   ],
+   "project/notes/writing/phrases/p.md": [
+    436,
+    "## Kind\n- We find that 〈X〉\n\n## Other\n"
+   ],
+   "project/notes/writing/rules/r.md": [
+    436,
+    "## Very\nFlag: (?i)\\bvery\\b\n\n## First\nScope: first-sentence\nFlag: \\bThis\\b\n\n## Last\nScope: last-sentence\nFlag: [。.]$|\\bend\\b\n\n## Words\nCount: \\bthe\\b per sentence > 1\nCount: 、 per paragraph > 2\nCount: (?i)however per section >= 2\n\n## Look\nStage: lookup\nFlag: \\bdata is\\b\n\n## Section wide\nScope: section\nSection: introduction\nStage: revise\n\n## All of it\nScope: document\n\n## Off\nFlag: a\n\n## Rule 0\nRule: number 0\nId: r0\n\n## Rule 1\nRule: number 1\nId: r1\n\n## Rule 2\nRule: number 2\nId: r2\n\n## Rule 3\nRule: number 3\nId: r3\n\n## Rule 4\nRule: number 4\nId: r4\n\n## Rule 5\nRule: number 5\nId: r5\n\n## Rule 6\nRule: number 6\nId: r6\n\n## Rule 7\nRule: number 7\nId: r7\n\n## Rule 8\nRule: number 8\nId: r8\n\n## Broken\nFlag: (a\n"
+   ],
+   "project/notes/writing/terms.csv": [
+    436,
+    "﻿en,ja, Variants \nlegislator,議員,\"lawmaker; MP\"\nturnout,投票率,voter turnout|turn-out\nlast,,,\n議席,議席,席 / 議席数\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"r#off\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "revise",
+     "paper"
+    ],
+    0,
+    {
+     "long": "9105f165a16c86c45c60.txt"
+    },
+    "[warning] <top>/project/notes/writing/rules/r.md: the Flag under \"Broken\" is not a regular expression ((a: missing ), unterminated subpattern at position 0)\n"
+   ],
+   [
+    [
+     "writing",
+     "--stats"
+    ],
+    0,
+    "rule                                          found  fixed   fine\nlocal/r#last                                     11      0      0\noutline/no-kind                                   8      0      0\nlocal/r#very                                      4      0      0\nlocal/r#words                                     4      0      0\noctavo/term-variant                               3      0      0\nlocal/r#first                                     2      0      0\noctavo/long-sentence                              2      0      0\noctavo/repeated-ending                            2      0      0\noctavo/repeated-opening                           2      0      0\nask                                               1      0      0\nlint/percent                                      1      0      0\nlint/wrapped                                      1      0      0\nlocal/r#look                                      1      0      0\noctavo/abbreviation                               1      0      0\noutline/no-text                                   1      0      0\noutline/repeated-frame                            1      0      0\noutline/unknown-kind                              1      0      0\n",
+    ""
+   ]
+  ],
+  {
+   "project/docs/bare/bare.md": [
+    436,
+    "# A\n\nPlain.\n"
+   ],
+   "project/docs/empty/empty.md": [
+    436,
+    ""
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\n\nA very late GDP.\n\nNothing.\n"
+   ],
+   "project/docs/paper/paper.ja.md": [
+    436,
+    "# 序論 {#sec-intro}\n\n文。\n\n# 別\n\n議員。\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: P\noutputs: [pdf]\n---\n\nThis is very short. However, however. The turnout was low; the voter turnout of the MP.\n\n# Introduction {#sec-intro}\n\n<!-- para: p#kind | We say it -->\nWe find that A, 12.5% of it. We find that B. However, the\nlawmaker said the RDD holds.\nThe data is here.\n\n<!-- para: p#nokind -->\n<!-- ask: which? -->\n\nThe regression discontinuity design (RDD) is used. The RDDs too. The end\n\nThis sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.\n\n- The list item, very long\n- another one\n\n> The quoted\n> words. End.\n\n| a | very |\n\n![very](x.png)\n\n```\nvery\n```\n\n# 結果\n\nそう言える。また言える。まだ言える。これも言える。\n\nまた、一つ、二つ、三つ。\n\nまた、次。席が増えた。\n\nまた、最後。GDP（国内総生産）と`very`。\n長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。\n\n$x = very$ and [very](very) {.very}\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    {
+     "long": "b5c688df022058ccf5bc.txt"
+    }
+   ],
+   "project/notes/writing/phrases/p.md": [
+    436,
+    "## Kind\n- We find that 〈X〉\n\n## Other\n"
+   ],
+   "project/notes/writing/rules/r.md": [
+    436,
+    "## Very\nFlag: (?i)\\bvery\\b\n\n## First\nScope: first-sentence\nFlag: \\bThis\\b\n\n## Last\nScope: last-sentence\nFlag: [。.]$|\\bend\\b\n\n## Words\nCount: \\bthe\\b per sentence > 1\nCount: 、 per paragraph > 2\nCount: (?i)however per section >= 2\n\n## Look\nStage: lookup\nFlag: \\bdata is\\b\n\n## Section wide\nScope: section\nSection: introduction\nStage: revise\n\n## All of it\nScope: document\n\n## Off\nFlag: a\n\n## Rule 0\nRule: number 0\nId: r0\n\n## Rule 1\nRule: number 1\nId: r1\n\n## Rule 2\nRule: number 2\nId: r2\n\n## Rule 3\nRule: number 3\nId: r3\n\n## Rule 4\nRule: number 4\nId: r4\n\n## Rule 5\nRule: number 5\nId: r5\n\n## Rule 6\nRule: number 6\nId: r6\n\n## Rule 7\nRule: number 7\nId: r7\n\n## Rule 8\nRule: number 8\nId: r8\n\n## Broken\nFlag: (a\n"
+   ],
+   "project/notes/writing/terms.csv": [
+    436,
+    "﻿en,ja, Variants \nlegislator,議員,\"lawmaker; MP\"\nturnout,投票率,voter turnout|turn-out\nlast,,,\n議席,議席,席 / 議席数\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"r#off\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "revise",
+     "paper"
+    ],
+    0,
+    {
+     "long": "ed429e23fcdf1e4b34d5.txt"
+    },
+    "[warning] <top>/project/notes/writing/rules/r.md: the Flag under \"Broken\" is not a regular expression ((a: missing ), unterminated subpattern at position 0)\n"
+   ],
+   [
+    [
+     "revise",
+     "paper",
+     "--print"
+    ],
+    0,
+    {
+     "long": "631ad47e77fbe3747d76.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/bare/bare.md": [
+    436,
+    "# A\r\n\r\nPlain.\r\n"
+   ],
+   "project/docs/empty/empty.md": [
+    436,
+    ""
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# More\r\n\r\nA very late GDP.\r\n\r\nNothing.\r\n"
+   ],
+   "project/docs/paper/paper.ja.md": [
+    436,
+    "# 序論 {#sec-intro}\r\n\r\n文。\r\n\r\n# 別\r\n\r\n議員。\r\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\r\ntitle: P\r\noutputs: [pdf]\r\n---\r\n\r\nThis is very short. However, however. The turnout was low; the voter turnout of the MP.\r\n\r\n# Introduction {#sec-intro}\r\n\r\n<!-- para: p#kind | We say it -->\r\nWe find that A, 12.5% of it. We find that B. However, the\r\nlawmaker said the RDD holds.\r\nThe data is here.\r\n\r\n<!-- para: p#nokind -->\r\n<!-- ask: which? -->\r\n\r\nThe regression discontinuity design (RDD) is used. The RDDs too. The end\r\n\r\nThis sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.\r\n\r\n- The list item, very long\r\n- another one\r\n\r\n> The quoted\r\n> words. End.\r\n\r\n| a | very |\r\n\r\n![very](x.png)\r\n\r\n```\r\nvery\r\n```\r\n\r\n# 結果\r\n\r\nそう言える。また言える。まだ言える。これも言える。\r\n\r\nまた、一つ、二つ、三つ。\r\n\r\nまた、次。席が増えた。\r\n\r\nまた、最後。GDP（国内総生産）と`very`。\r\n長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。\r\n\r\n$x = very$ and [very](very) {.very}\r\n"
+   ],
+   "project/docs/paper/revise.json": [
+    436,
+    {
+     "long": "98be3c47487dd2de8c1e.txt"
+    }
+   ],
+   "project/notes/writing/phrases/p.md": [
+    436,
+    "## Kind\r\n- We find that 〈X〉\r\n\r\n## Other\r\n"
+   ],
+   "project/notes/writing/rules/r.md": [
+    436,
+    "## Very\r\nFlag: (?i)\\bvery\\b\r\n\r\n## First\r\nScope: first-sentence\r\nFlag: \\bThis\\b\r\n\r\n## Last\r\nScope: last-sentence\r\nFlag: [。.]$|\\bend\\b\r\n\r\n## Words\r\nCount: \\bthe\\b per sentence > 1\r\nCount: 、 per paragraph > 2\r\nCount: (?i)however per section >= 2\r\n\r\n## Look\r\nStage: lookup\r\nFlag: \\bdata is\\b\r\n\r\n## Section wide\r\nScope: section\r\nSection: introduction\r\nStage: revise\r\n\r\n## All of it\r\nScope: document\r\n\r\n## Off\r\nFlag: a\r\n\r\n## Rule 0\r\nRule: number 0\r\nId: r0\r\n\r\n## Rule 1\r\nRule: number 1\r\nId: r1\r\n\r\n## Rule 2\r\nRule: number 2\r\nId: r2\r\n\r\n## Rule 3\r\nRule: number 3\r\nId: r3\r\n\r\n## Rule 4\r\nRule: number 4\r\nId: r4\r\n\r\n## Rule 5\r\nRule: number 5\r\nId: r5\r\n\r\n## Rule 6\r\nRule: number 6\r\nId: r6\r\n\r\n## Rule 7\r\nRule: number 7\r\nId: r7\r\n\r\n## Rule 8\r\nRule: number 8\r\nId: r8\r\n\r\n## Broken\r\nFlag: (a\r\n"
+   ],
+   "project/notes/writing/terms.csv": [
+    436,
+    "﻿en,ja, Variants \r\nlegislator,議員,\"lawmaker; MP\"\r\nturnout,投票率,voter turnout|turn-out\r\nlast,,,\r\n議席,議席,席 / 議席数\r\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nrevise_sentence_words = 5\nrevise_sentence_chars = 0\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

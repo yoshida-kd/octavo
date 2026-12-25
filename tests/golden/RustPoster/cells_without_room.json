@@ -1,0 +1,292 @@
+[
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "{\"ok\": false, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": false, \"outputs\": [], \"compiled\": null, \"report\": [\"[stopped] the cell A has no room left in the 2×3 grid — make the grid bigger (poster_grid) or join fewer cells\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\n---\n\n# A {span=3}\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "{\"ok\": false, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": false, \"outputs\": [], \"compiled\": null, \"report\": [\"[中止] マス「A」が 2×3 の格子に入りきらない。格子を大きくする（poster_grid）か、結合を減らす\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\n---\n\n# A {span=3}\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "{\"ok\": false, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": false, \"outputs\": [], \"compiled\": null, \"report\": [\"[stopped] the cell B does not fit at 1,1 in the 2×3 grid (it is outside the grid or on top of another cell)\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\n---\n\n# A {cell=\"1,1\"}\n\n# B {cell=\"1,1\"}\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "{\"ok\": false, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": false, \"outputs\": [], \"compiled\": null, \"report\": [\"[中止] マス「B」を 2×3 の格子の 1,1 に置けない（格子の外か、ほかのマスと重なる）\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\n---\n\n# A {cell=\"1,1\"}\n\n# B {cell=\"1,1\"}\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "{\"ok\": false, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": false, \"outputs\": [], \"compiled\": null, \"report\": [\"[stopped] the cell A does not fit at 3,1 in the 2×3 grid (it is outside the grid or on top of another cell)\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\n---\n\n# A {cell=\"3,1\"}\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "{\"ok\": false, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": false, \"outputs\": [], \"compiled\": null, \"report\": [\"[中止] マス「A」を 2×3 の格子の 3,1 に置けない（格子の外か、ほかのマスと重なる）\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\n---\n\n# A {cell=\"3,1\"}\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "{\"ok\": false, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": false, \"outputs\": [], \"compiled\": null, \"report\": [\"[stopped] the cell C6 has no room left in the 2×3 grid — make the grid bigger (poster_grid) or join fewer cells\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\n---\n\n# C0\n\nx\n\n# C1\n\nx\n\n# C2\n\nx\n\n# C3\n\nx\n\n# C4\n\nx\n\n# C5\n\nx\n\n# C6\n\nx\n\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "{\"ok\": false, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": false, \"outputs\": [], \"compiled\": null, \"report\": [\"[中止] マス「C6」が 2×3 の格子に入りきらない。格子を大きくする（poster_grid）か、結合を減らす\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\n---\n\n# C0\n\nx\n\n# C1\n\nx\n\n# C2\n\nx\n\n# C3\n\nx\n\n# C4\n\nx\n\n# C5\n\nx\n\n# C6\n\nx\n\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "{\"ok\": false, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": false, \"outputs\": [], \"compiled\": null, \"report\": [\"[stopped] the cell B has no room left in the 2×3 grid — make the grid bigger (poster_grid) or join fewer cells\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\n---\n\n# A {rows=3 span=2}\n\n# B\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--compile",
+     "--offline"
+    ],
+    1,
+    "{\"ok\": false, \"results\": [{\"doc\": \"paper\", \"target\": \"typst-poster\", \"ok\": false, \"outputs\": [], \"compiled\": null, \"report\": [\"[中止] マス「B」が 2×3 の格子に入りきらない。格子を大きくする（poster_grid）か、結合を減らす\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: A drawing\n\n\f",
+   "assets/figures/dag.png": "PNG 2067 x 2923",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| n | v |\n|:---|---:|\n| a | 1 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{n} & \\textbf{v} \\\\\n\\midrule\na & 1 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"n\"), strong(\"v\"),\n  table.hline(stroke: 0.5pt),\n  \"a\", \"1\",\n  table.hline(),\n)\n",
+   "docs/paper/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"9\" height=\"9\"/></svg>\n",
+   "docs/paper/paper.md": "---\ntitle: A *Poster* [x]\nauthor: [Ann, 太郎]\noutputs: [poster]\n---\n\n# A {rows=3 span=2}\n\n# B\n",
+   "figures/dag.typ": "A drawing\n",
+   "l.bib": "@article{a2020, author={Abe, Ann}, title={A Title}, journal={J}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"l.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "n,v\na,1\n"
+  }
+ ]
+]

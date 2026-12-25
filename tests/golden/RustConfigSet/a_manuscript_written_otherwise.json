@@ -1,0 +1,302 @@
+[
+ [
+  [
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "csl",
+     "nature"
+    ],
+    1,
+    "",
+    "csl spans several lines in the manuscript — edit it by hand\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "slides_aspect",
+     "16-9"
+    ],
+    0,
+    "slides_aspect = '16-9'  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "unset",
+     "slides_aspect"
+    ],
+    0,
+    "slides_aspect = None  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "outputs",
+     "pdf,slides",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"outputs spans several lines in the manuscript — edit it by hand\"}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: T\ncsl:\n  - apa\noutputs:\n- pdf\ntargets: [pdf]\n---\nBody\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "---\ntitle: T\ncsl:\n  - apa\noutputs:\n- pdf\ntargets: [pdf]\n---\nBody\n"
+  ],
+  [
+   "---\ntitle: T\ncsl:\n  - apa\noutputs:\n- pdf\ntargets: [pdf]\nslides_aspect: 16-9\n---\nBody\n"
+  ],
+  [
+   "---\ntitle: T\ncsl:\n  - apa\noutputs:\n- pdf\ntargets: [pdf]\n---\nBody\n"
+  ],
+  [
+   "---\ntitle: T\ncsl:\n  - apa\noutputs:\n- pdf\ntargets: [pdf]\n---\nBody\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "slides_aspect",
+     "16-9"
+    ],
+    0,
+    "slides_aspect = '16-9'  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "unset",
+     "slides_aspect"
+    ],
+    0,
+    "slides_aspect = None  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "outputs",
+     "pdf,slides",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"outputs\", \"value\": [\"pdf\", \"slides\"]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: T\n\ncsl: nature\noutputs: [pdf, slides]\n---\nBody\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "---\ntitle: T\n\ntypst_slides_aspect : 4-3\n\ntargets: [slides]\ncsl: nature\n---\nBody\n"
+  ],
+  [
+   "---\ntitle: T\n\nslides_aspect: 16-9\n\ntargets: [slides]\ncsl: nature\n---\nBody\n"
+  ],
+  [
+   "---\ntitle: T\n\ntargets: [slides]\ncsl: nature\n---\nBody\n"
+  ],
+  [
+   "---\ntitle: T\n\ncsl: nature\noutputs: [pdf, slides]\n---\nBody\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "slides_aspect",
+     "16-9"
+    ],
+    0,
+    "slides_aspect = '16-9'  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "unset",
+     "slides_aspect"
+    ],
+    0,
+    "slides_aspect = None  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "outputs",
+     "pdf,slides",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"outputs\", \"value\": [\"pdf\", \"slides\"]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: T\noutputs: [pdf, slides]\ncsl: nature\n---\n\nBody\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "---\ntitle: T\noutputs: [slides]\ncsl: nature\n---\n\nBody\n"
+  ],
+  [
+   "---\ntitle: T\noutputs: [slides]\ncsl: nature\nslides_aspect: 16-9\n---\n\nBody\n"
+  ],
+  [
+   "---\ntitle: T\noutputs: [slides]\ncsl: nature\n---\n\nBody\n"
+  ],
+  [
+   "---\ntitle: T\noutputs: [pdf, slides]\ncsl: nature\n---\n\nBody\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "slides_aspect",
+     "16-9"
+    ],
+    0,
+    "slides_aspect = '16-9'  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "unset",
+     "slides_aspect"
+    ],
+    0,
+    "slides_aspect = None  (docs/paper/paper.md)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper",
+     "set",
+     "outputs",
+     "pdf,slides",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"key\": \"outputs\", \"value\": [\"pdf\", \"slides\"]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ncsl: nature\noutputs: [pdf, slides]\n---\n\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "---\ncsl: nature\n---\n\n"
+  ],
+  [
+   "---\ncsl: nature\nslides_aspect: 16-9\n---\n\n"
+  ],
+  [
+   "---\ncsl: nature\n---\n\n"
+  ],
+  [
+   "---\ncsl: nature\noutputs: [pdf, slides]\n---\n\n"
+  ]
+ ]
+]

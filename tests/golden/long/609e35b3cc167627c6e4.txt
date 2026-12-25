@@ -1,0 +1,36 @@
+main collection: Paper
+linked: Survey, Survey / Appendix
+
+collections to make (3):
+  + Paper / 02 方法 と *data*
+  + Paper / Not cited
+  + Paper / 00 Opening
+
+collections Octavo made whose section number changed — to rename (1):
+  ~ Paper / 09 Intro → Paper / 01 Intro
+
+cited but not in the main collection — to add (2):
+  + bydoi                        Title of bydoi — 題  ← Survey / Appendix  (cited as PRIORWORK:10.1/doi, found by its DOI)  → Paper / 09 Intro
+  + wanted                       Title of wanted — 題  ← Survey  → Paper / 09 Intro
+
+cited — to sort into the sections they are cited in (2):
+  > first                        Title of first — 題  → Paper / 00 Opening
+  > kept                         Title of kept — 題  → Paper / 09 Intro, Paper / 02 方法 と *data*
+
+cited nowhere — to move into the uncited collection, still in the main one (2):
+  - inTheory                     Title of inTheory — 題  → Paper / Not cited
+  - stale                        Title of stale — 題  → Paper / Not cited
+
+collections Octavo made that are now empty — to delete (1):
+  x Paper / theory / 理論
+
+not cited, but the citation key is not pinned, so left alone (1):
+  ? zot_loose                    Title of loose — 題
+
+cited keys not found, with a key in Zotero that looks close — a typo in the manuscript? (2):
+  ? hofstede1990                 → hofstede1990a
+  ? loose2                       → zot_loose2
+
+cited but in neither the main nor the linked collections (5): ghost, hofstede1990, loose2, nowhere, onslides (octavo bib tidy --library looks in the whole library)
+
+changed 0 entries in Zotero. Then: octavo bib pull

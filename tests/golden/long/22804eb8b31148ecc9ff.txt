@@ -1,0 +1,91 @@
+paper: 43 places to reread in 13 paragraphs (2 changed since the last pass (<now>))
+
+  docs/paper/appendix.md
+      3  aa008a  [local/r#last] Last
+               A very late GDP.
+      3  895efb  [local/r#very] Very
+               A very late GDP.
+      5  72e305  [local/r#last] Last
+               Nothing.
+
+  docs/paper/paper.md
+      6  94ec6b  [local/r#first] First
+               This is short.
+      6  f36f4c  [local/r#last] Last
+               The turnout was low; the voter turnout of the MP.
+      6  8f3d6a  [local/r#words] Words — 2 matches of \bthe\b in one sentence; the rule allows 1
+               The turnout was low; the voter turnout of the MP.
+      6  685c88  [local/r#words] Words — 2 matches of (?i)however in one section; the rule allows 1
+               This is short.
+      6  2a4aa1  [octavo/term-variant] a variant of a term in terms.csv — terms.csv writes legislator
+               The turnout was low; the voter turnout of the MP.
+      6  f4c75e  [outline/no-kind] no kind
+               This is short.
+     11  3313de  [local/r#words] Words — 2 matches of \bthe\b in one sentence; the rule allows 1
+               We find that B. However, the lawmaker said the RDD holds.
+     11  fcbab4  [octavo/abbreviation] an abbreviation used before it is defined — RDD is defined later, at docs/paper/paper.md:18
+               We find that B. However, the lawmaker said the RDD holds.
+     11  efe947  [octavo/term-variant] a variant of a term in terms.csv — terms.csv writes legislator
+               We find that B. However, the lawmaker said the RDD holds.
+     11  f63df8  [outline/repeated-frame] the same phrase-bank line twice — also at line 11
+               We find that 〈X〉
+     11  69f725  [lint/percent] percentage
+               We find that A, 12.5% of it. We find that B. However, the
+     11  fba2f6  [lint/wrapped] a line broken in the middle of a sentence
+               We find that A, 12.5% of it. We find that B. However, the
+     13  c0593a  [local/r#last] Last
+               The data is here.
+     13  fe46e0  [local/r#look] Look
+               The data is here.
+     15  24d5a8  [outline/no-text] no text yet
+     15  9fe4f8  [outline/unknown-kind] unknown kind
+     16  45dbbf  [ask] a question for the author
+               which?
+     18  b5f5cd  [local/r#last] Last
+               The end
+     18  f9498b  [octavo/repeated-opening] the same opening again and again — 3 sentences in a row open with the
+               The end
+     18  22f40e  [outline/no-kind] no kind
+               The regression discontinuity design (RDD) is used.
+     20  7ae53c  [local/r#first] First
+               This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on o…
+     20  a19351  [local/r#last] Last
+               …n and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.
+     20  bbbff6  [octavo/long-sentence] a long sentence — 66 words (revise_sentence_words: 40)
+               This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on o…
+     20  a91973  [outline/no-kind] no kind
+               This sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.
+     22  1f7e9b  [local/r#very] Very
+               The list item, very long another one
+     26  6eae47  [local/r#last] Last
+               End.
+     38  91b96e  [local/r#last] Last
+               これも言える。
+     38  de7c7b  [outline/no-kind] no kind
+               そう言える。
+     40  0dfba1  [local/r#last] Last
+               また、一つ、二つ、三つ。
+     40  f5f058  [local/r#words] Words — 3 matches of 、 in one paragraph; the rule allows 2
+               また、一つ、二つ、三つ。
+     40  37db15  [outline/no-kind] no kind
+               また、一つ、二つ、三つ。
+     42  f40e80  [local/r#last] Last
+               席が増えた。
+     42  b37b1a  [octavo/term-variant] a variant of a term in terms.csv — terms.csv writes 議席
+               席が増えた。
+     42  5f4551  [outline/no-kind] no kind
+               また、次。
+     44  29576a  [octavo/repeated-opening] the same opening again and again — 3 paragraphs in a row open with また、
+               また、最後。
+     44  2b6e7c  [outline/no-kind] no kind
+               また、最後。
+     45  466506  [local/r#last] Last
+               長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。
+     45  fe52cf  [octavo/long-sentence] a long sentence — 102 characters (revise_sentence_chars: 100)
+               長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。
+     47  31a7be  [local/r#very] Very
+               and [very]
+     47  3a849c  [outline/no-kind] no kind
+               $x = very$ and [very](very) {.very}
+
+  * new since the last pass. Mark one that needs no change with octavo revise paper --fine KEY

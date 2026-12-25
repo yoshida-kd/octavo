@@ -1,0 +1,224 @@
+[
+ [
+  [
+   [
+    [
+     "config"
+    ],
+    0,
+    {
+     "long": "e8436e7d72f2c8a1fd27.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "show"
+    ],
+    0,
+    {
+     "long": "e8436e7d72f2c8a1fd27.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "show",
+     "csl"
+    ],
+    0,
+    {
+     "long": "e8436e7d72f2c8a1fd27.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper"
+    ],
+    0,
+    {
+     "long": "2ddaacd72a9d72905911.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc=講義"
+    ],
+    0,
+    {
+     "long": "ebfc489a3653db015364.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "poster",
+     "show"
+    ],
+    0,
+    "Documents\n  lang                           'en'  (default)\n\nCitations\n  reference_section_title        'References'  (default)\n  csl                            'chicago-author-date'  (default)\n\nWriting\n  writing                        ['a', \"it's\"]  (default)\n  writing_off                    []  (default)\nDocuments\n  outputs                        ['poster']\n  sessions                       False  (default)\n  crossref_numbering             None  (default)\n\nSlides\n  slides_accent                  None  (default)\n\nCitations\n  citations_by_language          True  (default)\n  japanese_citation_form         'standard'  (default)\n\nPoster\n  poster_size                    'a0'  (default)\n  poster_select                  'all'  (default)\n  poster_orientation             'portrait'  (default)\n  poster_grid                    '2x3'\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義-w1"
+    ],
+    0,
+    {
+     "long": "ebfc489a3653db015364.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "nothing"
+    ],
+    1,
+    "",
+    "no document called nothing\n  documents: paper, plain, poster, 講義\n"
+   ],
+   [
+    [
+     "config",
+     "-c",
+     "docs/..",
+     "show"
+    ],
+    0,
+    {
+     "long": "e8436e7d72f2c8a1fd27.txt"
+    },
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "# No front matter\n\nText.\n",
+   "docs/poster/poster.md": "---\ntitle: P\noutputs: [poster]\nposter_rows: [1, 2, 1]\nposter_grid: 2x3\n---\n\n# A\n",
+   "docs/講義/講義.md": "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: true\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nslides_accent = \"none\"\nwriting = [\"a\", \"it's\"]\nword_limit = 9000\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "config"
+    ],
+    0,
+    {
+     "long": "2c0c0de01f943c78a612.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "show"
+    ],
+    0,
+    {
+     "long": "2c0c0de01f943c78a612.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "show",
+     "csl"
+    ],
+    0,
+    {
+     "long": "2c0c0de01f943c78a612.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "paper"
+    ],
+    0,
+    "原稿全般\n  lang                           'en'  （既定）\n\n引用\n  reference_section_title        'References'  （既定）\n  csl                            'chicago-author-date'  （既定）\n\n書き方\n  writing                        ['a', \"it's\"]  （既定）\n  writing_off                    []  （既定）\n原稿全般\n  outputs                        ['pdf']\n  sessions                       False  （既定）\n\nスライド\n  slides_select                  'all'  （既定）\n原稿全般\n  appendix_separate              True  （既定）\n  appendix_after_references      True  （既定）\n  crossref_numbering             None  （既定）\n\nスライド\n  slides_bibliography            None  （既定）\n  slides_aspect                  '16-9'  （既定）\n  slides_accent                  None  （既定）\n  slides_running_header          True  （既定）\n  slides_section_slides          False  （既定）\n  slides_numbering               None  （既定）\n  slide_level                    None  （既定）\n  slide_deeper_headings          'subheading'  （既定）\n\n引用\n  citations_by_language          True  （既定）\n  japanese_citation_form         'standard'  （既定）\n原稿全般\n  date_format                    None  （既定）\n\nPDF（組み込みの体裁）\n  first_section                  1  （既定）\n  toc                            False  （既定）\n  pagebreak                      'session'  （既定）\n  font                           None  （既定）\n  fontsize                       '11pt'  （既定）\n\nポスター\n  poster_select                  'all'  （既定）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc=講義"
+    ],
+    0,
+    "原稿全般\n  lang                           'en'  （既定）\n\n引用\n  reference_section_title        'References'  （既定）\n  csl                            'chicago-author-date'  （既定）\n\n書き方\n  writing                        ['a', \"it's\"]  （既定）\n  writing_off                    []  （既定）\n原稿全般\n  outputs                        ['pdf', 'slides']\n  sessions                       True\n\nスライド\n  slides_select                  'all'  （既定）\n原稿全般\n  appendix_separate              True  （既定）\n  appendix_after_references      True  （既定）\n  crossref_numbering             None  （既定）\n\nスライド\n  slides_bibliography            None  （既定）\n  slides_aspect                  '16-9'  （既定）\n  slides_accent                  None  （既定）\n  slides_running_header          True  （既定）\n  slides_section_slides          False  （既定）\n  slides_numbering               None  （既定）\n  slide_level                    None  （既定）\n  slide_deeper_headings          'subheading'  （既定）\n\n引用\n  citations_by_language          True  （既定）\n  japanese_citation_form         'standard'  （既定）\n原稿全般\n  date_format                    None  （既定）\n\nPDF（組み込みの体裁）\n  first_section                  1  （既定）\n  toc                            True  （既定）\n  pagebreak                      'session'  （既定）\n  font                           None  （既定）\n  fontsize                       '11pt'  （既定）\n\nポスター\n  poster_select                  'all'  （既定）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "poster",
+     "show"
+    ],
+    0,
+    "原稿全般\n  lang                           'en'  （既定）\n\n引用\n  reference_section_title        'References'  （既定）\n  csl                            'chicago-author-date'  （既定）\n\n書き方\n  writing                        ['a', \"it's\"]  （既定）\n  writing_off                    []  （既定）\n原稿全般\n  outputs                        ['poster']\n  sessions                       False  （既定）\n  crossref_numbering             None  （既定）\n\nスライド\n  slides_accent                  None  （既定）\n\n引用\n  citations_by_language          True  （既定）\n  japanese_citation_form         'standard'  （既定）\n\nポスター\n  poster_size                    'a0'  （既定）\n  poster_select                  'all'  （既定）\n  poster_orientation             'portrait'  （既定）\n  poster_grid                    '2x3'\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "講義-w1"
+    ],
+    0,
+    "原稿全般\n  lang                           'en'  （既定）\n\n引用\n  reference_section_title        'References'  （既定）\n  csl                            'chicago-author-date'  （既定）\n\n書き方\n  writing                        ['a', \"it's\"]  （既定）\n  writing_off                    []  （既定）\n原稿全般\n  outputs                        ['pdf', 'slides']\n  sessions                       True\n\nスライド\n  slides_select                  'all'  （既定）\n原稿全般\n  appendix_separate              True  （既定）\n  appendix_after_references      True  （既定）\n  crossref_numbering             None  （既定）\n\nスライド\n  slides_bibliography            None  （既定）\n  slides_aspect                  '16-9'  （既定）\n  slides_accent                  None  （既定）\n  slides_running_header          True  （既定）\n  slides_section_slides          False  （既定）\n  slides_numbering               None  （既定）\n  slide_level                    None  （既定）\n  slide_deeper_headings          'subheading'  （既定）\n\n引用\n  citations_by_language          True  （既定）\n  japanese_citation_form         'standard'  （既定）\n原稿全般\n  date_format                    None  （既定）\n\nPDF（組み込みの体裁）\n  first_section                  1  （既定）\n  toc                            True  （既定）\n  pagebreak                      'session'  （既定）\n  font                           None  （既定）\n  fontsize                       '11pt'  （既定）\n\nポスター\n  poster_select                  'all'  （既定）\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "nothing"
+    ],
+    1,
+    "",
+    "nothing という文書はない\n  ある文書: paper, plain, poster, 講義\n"
+   ],
+   [
+    [
+     "config",
+     "-c",
+     "docs/..",
+     "show"
+    ],
+    0,
+    {
+     "long": "2c0c0de01f943c78a612.txt"
+    },
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "docs/plain/plain.md": "# No front matter\n\nText.\n",
+   "docs/poster/poster.md": "---\ntitle: P\noutputs: [poster]\nposter_rows: [1, 2, 1]\nposter_grid: 2x3\n---\n\n# A\n",
+   "docs/講義/講義.md": "---\ntitle: \"講義\"\noutputs: [pdf, slides]\nsessions: true\n---\n\n\\session{One} {#w1}\n\n## A\n\nx\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nslides_accent = \"none\"\nwriting = [\"a\", \"it's\"]\nword_limit = 9000\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

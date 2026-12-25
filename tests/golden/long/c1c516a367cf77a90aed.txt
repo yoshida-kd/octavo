@@ -1,0 +1,56 @@
+原稿全般
+  lang                           'en'
+
+引用
+  reference_section_title        'References'  （既定）
+  csl                            'chicago-author-date'  （既定）
+
+Zotero
+  zotero_collection              None  （既定）
+  zotero_linked                  None  （既定）
+  zotero_write                   False  （既定）
+
+AI
+  ai_url                         None  （既定）
+  ai_model                       None  （既定）
+
+書き方
+  writing                        None  （既定）
+  writing_off                    []  （既定）
+原稿全般
+  appendix_separate              True  （既定）
+  appendix_after_references      True  （既定）
+  crossref_numbering             None  （既定）
+
+スライド
+  slides_bibliography            None  （既定）
+  slides_aspect                  '16-9'  （既定）
+  slides_accent                  '#0e2f92'  （既定）
+  slides_running_header          True  （既定）
+  slides_section_slides          False  （既定）
+  slides_numbering               None  （既定）
+  slide_level                    None  （既定）
+  slide_deeper_headings          'subheading'  （既定）
+
+引用
+  citations_by_language          True  （既定）
+  japanese_citation_form         'standard'  （既定）
+原稿全般
+  date_format                    None  （既定）
+
+PDF（組み込みの体裁）
+  first_section                  1  （既定）
+  pagebreak                      'session'  （既定）
+  font                           None  （既定）
+  fontsize                       '11pt'  （既定）
+
+ポスター
+  poster_size                    'a0'  （既定）
+  poster_orientation             'portrait'  （既定）
+  poster_grid                    '2x3'  （既定）
+
+投稿規定
+  word_limit                     None  （既定）
+  char_limit                     None  （既定）
+  abstract_word_limit            None  （既定）
+  abstract_char_limit            None  （既定）

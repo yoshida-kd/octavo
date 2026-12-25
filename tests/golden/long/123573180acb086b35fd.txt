@@ -1,0 +1,35 @@
+### 3.8 Content for some outputs only
+
+```markdown
+::: {.no-slides}
+Fill-in-the-blank space and detailed footnotes: handout only.
+:::
+
+::: {.slides-only}
+Figures and short prompts: slides only.
+:::
+```
+
+| Class | Kept in |
+|---|---|
+| `.no-slides` | everything but slides and scripts (the usual "handout only") |
+| `.slides-only` (`.slide-only`) | slides and scripts |
+| `.pdf-only`, `.word-only`, `.tex-only`, `.poster-only` | that output only |
+| `.print-only` | PDF, Word, LaTeX |
+| `.screen-only` / `.no-screen` | the projected deck only / everything but it (with `slides-handout`) |
+| `.no-anonymous` / `.anonymous-only` | dropped / kept under `--anonymous` |
+| `.on-slides` / `.on-poster` | picked for slides / posters when `slides_select` / `poster_select` is `marked` |
+
+- `only-X`, `X-only`, `no-X`, `not-X` work for any output name, backend name or profile.
+- `[words]{.slides-only}` works inside a line. Fences may be indented inside a list item;
+  **an opening `:::` needs a blank line before it** (`octavo check` reports one that pandoc
+  would print as text, and a class that matches no output).
+- `::: notes` is speaker notes: only the script (and Beamer) keeps them. Beside a deck's PDF they
+  are also written as `<name>.pdfpc`, the notes file of the presenter program pdfpc (its JSON format
+  2; the note stays Markdown, with references as numbers and citations as author and year).
+  Octavo does not replace that file once another program, or you, changed it, and says so: delete it and build
+  again. No notes, no file.
+- `[40%]{.no-lint}` or `::: {.no-lint}` keeps a number that is not a result out of
+  `octavo check lint`; `lint_accepted` in the config lists accepted text.
+- The older `.handout-only` still works (in lecture notes, the same as `.no-slides`).
+

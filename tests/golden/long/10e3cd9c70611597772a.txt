@@ -1,0 +1,75 @@
+---
+title: t
+---
+
+```{r}
+no end
+
+```{python}
+import octavo_helper
+ov_figure(p, "nine")
+os.getcwd()
+ov_value("a", 1) \
+  + 2
+ov_value("n", len(d), fmt=".2f")
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+```
+
+```{python}
+#| echo: false
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+fig, ax = plt.subplots()
+```
+
+Next
+
+```{r}
+#| echo: false
+ov_figure(mystery, "trend")
+root <- Sys.getenv("OCTAVO_ROOT", ".")  # x
+d <- read.csv(file.path("..", "data", "x.csv"))
+y <- 2  # see ov_table and octavo
+ov_style()
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{python}
+print("m:", 1)
+c = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73", "vermillion": "#D55E00", "skyblue": "#56B4E9", "purple": "#CC79A7", "yellow": "#F0E442", "grey": "#999999", "black": "#000000"}["blue"]
+
+if x:
+    ov_value("a", 1)
+x = f"{ov_pval(1)}"
+```
+
+<!-- open octavo
+
+```{python}
+#| echo: false
+y = 'ov_value(' # ov_x
+def draw():
+    plt.plot([1])
+Path("..") / "assets" / "tables"
+# n
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s2.csv", index=False)
+```
+
+<!-- open octavo
+
+```{r}
+#| echo: false
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.pdf"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.svg"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, dpi = 72)
+ov_value("a", 1); ov_value("b", 2)
+pal <- c(blue = "#0072B2", orange = "#E69F00", green = "#009E73")
+```

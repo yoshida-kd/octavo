@@ -1,0 +1,316 @@
+---
+title: "講義"
+outputs: [pdf]
+pagebreak: none
+sessions: true
+---
+
+\session{One} {#w1}
+
+# Start
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+![A figure](../../assets/figures/dag.pdf){#fig-dag}
+
+\session{二回目} {#w2}
+
+# Next
+
+Short. @fig-dag
+
+\session{Later} {#w3}
+
+<!-- nothing yet -->
+
+\session{Last}
+
+# End
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+# 試験 {.appendix}
+
+Exam.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+Words that fill a page of the notes, line after line.
+
+# A "report" {.appendix #sec-report}
+
+Do it.
+
+## Within
+
+x
+
+# Apart {.unnumbered}
+
+y
+
+# Last {#w1}
+
+z

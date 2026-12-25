@@ -1,0 +1,38 @@
+20261028_mw  Minimum wages and employment  (draft, <time>)
+   literature/priorwork/20261028_mw.md
+   .bib にまだ無い論文が 3 件（いま置き換えられるのは 2 件: octavo priorwork resolve）
+   Zotero: Minimum wages / Survey — 関連のコレクション
+b  Minimum wages and employment  (draft, <time>)
+   literature/priorwork/b.md
+   Zotero: Linked — 関連のコレクション
+   [注意] 本文 b.md が無い
+  literature/priorwork/bad1.json: 読めない: Expecting ':' delimiter: line 2 column 6 (char 14)
+  literature/priorwork/bad10.json: 読めない: Extra data: line 1 column 4 (char 3)
+  literature/priorwork/bad11.json: 読めない: Expecting ',' delimiter: line 1 column 8 (char 7)
+  literature/priorwork/bad12.json: 読めない: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+  literature/priorwork/bad13.json: 読めない: Invalid \uXXXX escape: line 1 column 3 (char 2)
+  literature/priorwork/bad14.json: 読めない: Expecting value: line 1 column 7 (char 6)
+  literature/priorwork/bad2.json: 読めない: Expecting value: line 1 column 1 (char 0)
+  literature/priorwork/bad3.json: 読めない: Invalid control character at: line 1 column 9 (char 8)
+  literature/priorwork/bad4.json: 読めない: Expecting ',' delimiter: line 1 column 4 (char 3)
+  literature/priorwork/bad5.json: 読めない: Invalid \escape: line 1 column 8 (char 7)
+  literature/priorwork/bad6.json: 読めない: Unterminated string starting at: line 1 column 8 (char 7)
+  literature/priorwork/bad7.json: 読めない: 'utf-8' codec can't decode byte 0x82 in position 7: invalid start byte
+  literature/priorwork/bad8.json: 読めない: 'utf-8' codec can't decode bytes in position 7-8: unexpected end of data
+  literature/priorwork/bad9.json: 読めない: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)
+  literature/priorwork/folder.json: 読めない: [Errno 21] Is a directory: '<top>/project/literature/priorwork/folder.json'
+newer  Minimum wages and employment  (draft, <time>)
+   literature/priorwork/newer.md
+   Priorwork が書いたあとに手で変えられている
+   Zotero: "Q" \ 調査 # x — 関連のコレクション
+   [注意] 新しい形式（版 2）。この Octavo が知っている所だけ読む。Octavo を更新する
+odd  ['a', 1, None]  (draft, <time>)
+   literature/priorwork/20261028_mw.md
+   Priorwork が書いたあとに手で変えられている
+   .bib にまだ無い論文が 3 件（いま置き換えられるのは 2 件: octavo priorwork resolve）
+   [注意] 新しい形式（版 x）。この Octavo が知っている所だけ読む。Octavo を更新する
+調査  最低賃金  (draft, <time>)
+   literature/priorwork/調査.md
+   Priorwork が書いたあとに手で変えられている
+   .bib にまだ無い論文が 1 件（いま置き換えられるのは 0 件: octavo priorwork resolve）
+   Zotero:  main  — 関連のコレクション

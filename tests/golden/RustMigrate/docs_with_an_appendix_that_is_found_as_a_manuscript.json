@@ -1,0 +1,94 @@
+[
+ [
+  [
+   [
+    [
+     "migrate",
+     "--docs",
+     "--dry-run"
+    ],
+    0,
+    "  lec-more: it is the appendix of lec, and goes with it\n(dry run) lectures/lec.md -> docs/lec/lec.md\n(dry run)   lectures/lec-more.md -> docs/lec/appendix.md\n(dry run)   front matter: outputs: [pdf], sessions: true\n(dry run) lectures/lec2.md -> docs/lec2/lec2.md\n(dry run)   lectures/lec-more.md -> docs/lec2/appendix.md\n(dry run)   front matter: outputs: [pdf], sessions: true\nnothing was changed (drop --dry-run to move them)\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--docs"
+    ],
+    0,
+    "  lec-more: it is the appendix of lec, and goes with it\nlectures/lec.md -> docs/lec/lec.md\n  lectures/lec-more.md -> docs/lec/appendix.md\n  front matter: outputs: [pdf], sessions: true\nlectures/lec2.md -> docs/lec2/lec2.md\n  lectures/lec-more.md -> docs/lec2/appendix.md\n  front matter: outputs: [pdf], sessions: true\nmoved 2 manuscripts into docs/. The document names are the same, so builds, tags and the preview carry on as before\n",
+    ""
+   ],
+   [
+    [
+     "documents",
+     "--json"
+    ],
+    0,
+    {
+     "long": "bf918306a27825e37f3b.txt"
+    },
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/lec/appendix.md": "# Extra\n\n![a](../../lectures/a.png)\n",
+   "docs/lec/lec.md": "---\noutputs: [pdf]\nsessions: true\n---\n\n# One {#w1}\n\ntext\n",
+   "docs/lec2/appendix.md": "# Extra\n\n![a](../../lectures/a.png)\n",
+   "docs/lec2/lec2.md": "---\noutputs: [pdf]\nsessions: true\n---\n\n# Two\n\ntext\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"ja\"\n\n# the documents\n[documents.papers]\nsrc = \"papers/*/paper.md\"\nappendix = \"papers/*/appendix.md\"\nprofile = \"paper\"\ntargets = [\"typst\"]\n\n[documents.slides]\nsrc = \"slides/*.md\"\nprofile = \"slides\"\ntargets = [\"typst-slides\", \"beamer\"]\n\n[documents.lectures]\nsrc = \"lectures/*.md\"\nappendix = \"lectures/lec-more.md\"\nprofile = \"handout\"\ntargets = [\"typst\"]\nsplit_slides = true\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  "RM lectures/lec.md -> docs/lec/lec.md\nRM lectures/lec-more.md -> docs/lec2/appendix.md\nRM lectures/lec2.md -> docs/lec2/lec2.md\n M octavo.toml\n?? docs/lec/appendix.md\n"
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--docs",
+     "--dry-run"
+    ],
+    0,
+    "  lec-more: lec の付録なので、一緒に移します\n(実行はしていない) lectures/lec.md -> docs/lec/lec.md\n(実行はしていない)   lectures/lec-more.md -> docs/lec/appendix.md\n(実行はしていない)   冒頭に書く: outputs: [pdf], sessions: true\n(実行はしていない) lectures/lec2.md -> docs/lec2/lec2.md\n(実行はしていない)   lectures/lec-more.md -> docs/lec2/appendix.md\n(実行はしていない)   冒頭に書く: outputs: [pdf], sessions: true\n何も変えていない（移すには --dry-run を外す）\n",
+    ""
+   ],
+   [
+    [
+     "migrate",
+     "--docs"
+    ],
+    0,
+    "  lec-more: lec の付録なので、一緒に移します\nlectures/lec.md -> docs/lec/lec.md\n  lectures/lec-more.md -> docs/lec/appendix.md\n  冒頭に書く: outputs: [pdf], sessions: true\nlectures/lec2.md -> docs/lec2/lec2.md\n  lectures/lec-more.md -> docs/lec2/appendix.md\n  冒頭に書く: outputs: [pdf], sessions: true\n原稿 2 本を docs/ に移した。文書の名前は同じなので、組版・タグ・プレビューは今までどおり\n",
+    ""
+   ],
+   [
+    [
+     "documents",
+     "--json"
+    ],
+    0,
+    {
+     "long": "bf918306a27825e37f3b.txt"
+    },
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/lec/appendix.md": "# Extra\n\n![a](../../lectures/a.png)\n",
+   "docs/lec/lec.md": "---\noutputs: [pdf]\nsessions: true\n---\n\n# One {#w1}\n\ntext\n",
+   "docs/lec2/appendix.md": "# Extra\n\n![a](../../lectures/a.png)\n",
+   "docs/lec2/lec2.md": "---\noutputs: [pdf]\nsessions: true\n---\n\n# Two\n\ntext\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"ja\"\n\n# the documents\n[documents.papers]\nsrc = \"papers/*/paper.md\"\nappendix = \"papers/*/appendix.md\"\nprofile = \"paper\"\ntargets = [\"typst\"]\n\n[documents.slides]\nsrc = \"slides/*.md\"\nprofile = \"slides\"\ntargets = [\"typst-slides\", \"beamer\"]\n\n[documents.lectures]\nsrc = \"lectures/*.md\"\nappendix = \"lectures/lec-more.md\"\nprofile = \"handout\"\ntargets = [\"typst\"]\nsplit_slides = true\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  "RM lectures/lec.md -> docs/lec/lec.md\nRM lectures/lec-more.md -> docs/lec2/appendix.md\nRM lectures/lec2.md -> docs/lec2/lec2.md\n M octavo.toml\n?? docs/lec/appendix.md\n"
+ ]
+]

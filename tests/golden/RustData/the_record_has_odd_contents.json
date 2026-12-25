@@ -1,0 +1,225 @@
+[
+ [
+  [
+   [
+    [
+     "data",
+     "status"
+    ],
+    0,
+    "Nothing recorded yet. Make it with: octavo data hash\n  files under data/ right now: 1\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 1 file in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"raw/survey.csv\": {\n   \"sha256\": \"18745f36a05e29072709042d6062ce54f1b08ff36c27ba80c39f81fb010c8ce2\",\n   \"bytes\": 4\n  }\n }\n}\n",
+   "data/raw/survey.csv": "a\r\nb",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "status"
+    ],
+    0,
+    "Nothing recorded yet. Make it with: octavo data hash\n  files under data/ right now: 1\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 1 file in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"raw/survey.csv\": {\n   \"sha256\": \"18745f36a05e29072709042d6062ce54f1b08ff36c27ba80c39f81fb010c8ce2\",\n   \"bytes\": 4\n  }\n }\n}\n",
+   "data/raw/survey.csv": "a\r\nb",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "status"
+    ],
+    0,
+    "Nothing recorded yet. Make it with: octavo data hash\n  files under data/ right now: 1\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 1 file in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"raw/survey.csv\": {\n   \"sha256\": \"18745f36a05e29072709042d6062ce54f1b08ff36c27ba80c39f81fb010c8ce2\",\n   \"bytes\": 4\n  }\n }\n}\n",
+   "data/raw/survey.csv": "a\r\nb",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "status"
+    ],
+    1,
+    "Recorded : 0 files\n  input q: 0 files\n\n1 difference:\n  [not recorded] raw/survey.csv\n\n  If you replaced the data on purpose: octavo analysis run --force, then octavo data hash to record it again\n  If you did not, something went wrong — the raw data has been overwritten\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 1 file in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"raw/survey.csv\": {\n   \"sha256\": \"18745f36a05e29072709042d6062ce54f1b08ff36c27ba80c39f81fb010c8ce2\",\n   \"bytes\": 4\n  }\n }\n}\n",
+   "data/raw/survey.csv": "a\r\nb",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "status"
+    ],
+    0,
+    "Nothing recorded yet. Make it with: octavo data hash\n  files under data/ right now: 1\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 1 file in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"raw/survey.csv\": {\n   \"sha256\": \"18745f36a05e29072709042d6062ce54f1b08ff36c27ba80c39f81fb010c8ce2\",\n   \"bytes\": 4\n  }\n }\n}\n",
+   "data/raw/survey.csv": "a\r\nb",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "status"
+    ],
+    1,
+    "Recorded 5: 1 file\n\n1 difference:\n  [contents differ] raw/survey.csv   0 -> 4 bytes\n\n  If you replaced the data on purpose: octavo analysis run --force, then octavo data hash to record it again\n  If you did not, something went wrong — the raw data has been overwritten\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 1 file in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"raw/survey.csv\": {\n   \"sha256\": \"18745f36a05e29072709042d6062ce54f1b08ff36c27ba80c39f81fb010c8ce2\",\n   \"bytes\": 4\n  }\n }\n}\n",
+   "data/raw/survey.csv": "a\r\nb",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "status"
+    ],
+    1,
+    "Recorded 5: 2 files\n  input gone: 1 file · commit abc  (with uncommitted changes)\n\n1 difference:\n  [contents differ] raw/survey.csv   0 -> 4 bytes\n\n  If you replaced the data on purpose: octavo analysis run --force, then octavo data hash to record it again\n  If you did not, something went wrong — the raw data has been overwritten\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 1 file in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"raw/survey.csv\": {\n   \"sha256\": \"18745f36a05e29072709042d6062ce54f1b08ff36c27ba80c39f81fb010c8ce2\",\n   \"bytes\": 4\n  }\n }\n}\n",
+   "data/raw/survey.csv": "a\r\nb",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 1 file in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"octavo data hash が作る。data/ は git に入らないので、これが「そのとき使ったデータ」の唯一の記録になる。\",\n \"files\": {\n  \"raw/s.csv\": {\n   \"sha256\": \"ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\n   \"bytes\": 1\n  }\n }\n}\n",
+   "data/raw/s.csv": "a",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

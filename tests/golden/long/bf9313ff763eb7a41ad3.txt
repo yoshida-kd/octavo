@@ -1,0 +1,75 @@
+---
+title: t
+---
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{r}
+ov_values()
+if (x) {
+ov_value("a", 1)
+}
+#| label: octavo
+pal <- c(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999", black = "#000000")["blue"], c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999"))
+ov_root
+```
+
+Text.
+
+```{python}
+#| echo: false
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+# Writes a p-value the usual way: "< .001", ".042".
+def format_p(p, digits=3):
+    p = float(p)
+    if p != p:
+        return "NA"
+    cut = 10.0 ** -digits
+    if p < cut:
+        return "< " + f"{cut:.{digits}f}".lstrip("0")
+    return f"{p:.{digits}f}".lstrip("0")
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+os.getcwd()
+if x:
+    ov_value("a", 1)
+# n
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s2.csv", index=False)
+c = ov_scale_fill_cud()
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{python}
+x = """
+ov_value("a", 1)
+"""
+z = Path("..") / "inputs" / "prep" / "a" / "b.csv"
+def draw():
+    plt.plot([1])
+setup_fonts()
+import os, sys
+```
+
+Text.
+
+```{python}
+#| echo: false
+p2 = format_p(0.5)
+```

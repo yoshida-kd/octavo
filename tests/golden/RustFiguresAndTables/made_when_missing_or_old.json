@@ -1,0 +1,146 @@
+[
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--offline",
+     "--no-analysis"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/paper.typ\"], \"compiled\": null, \"report\": [\"[settings] from the manuscript: outputs: pdf\", \"[figure] fig-dag -> ../../assets/figures/dag.pdf\", \"[table] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[bib] literature.bib + <the usual style>\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[wrote] <root>/build/pdf/paper.typ\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline",
+     "--no-analysis"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/paper.typ\"], \"compiled\": null, \"report\": [\"[settings] from the manuscript: outputs: pdf\", \"[figure] fig-dag -> ../../assets/figures/dag.pdf\", \"[table] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[bib] literature.bib + <the usual style>\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[wrote] <root>/build/pdf/paper.typ\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline",
+     "--no-analysis"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/paper.typ\"], \"compiled\": null, \"report\": [\"[settings] from the manuscript: outputs: pdf\", \"[figure] fig-dag -> ../../assets/figures/dag.pdf\", \"[table] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[bib] literature.bib + <the usual style>\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[wrote] <root>/build/pdf/paper.typ\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline",
+     "--no-analysis"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/paper.typ\"], \"compiled\": null, \"report\": [\"[settings] from the manuscript: outputs: pdf\", \"[figure] fig-dag -> ../../assets/figures/dag.pdf\", \"[table] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[bib] literature.bib + <the usual style>\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[wrote] <root>/build/pdf/paper.typ\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline",
+     "--no-analysis"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/paper.typ\"], \"compiled\": null, \"report\": [\"[settings] from the manuscript: outputs: pdf\", \"[figure] fig-dag -> ../../assets/figures/dag.pdf\", \"[table] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[bib] literature.bib + <the usual style>\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[wrote] <root>/build/pdf/paper.typ\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: X\nY\n\n果\n\n\f",
+   "assets/figures/dag.png": "PNG 135 x 159",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| name | n |\n|:---|---:|\n| alpha | 1 |\n| beta | 2,000 |\n| gamma | 3 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{name} & \\textbf{n} \\\\\n\\midrule\nalpha & 1 \\\\\nbeta & 2,000 \\\\\ngamma & 3 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"name\"), strong(\"n\"),\n  table.hline(stroke: 0.5pt),\n  \"alpha\", \"1\",\n  \"beta\", \"2,000\",\n  \"gamma\", \"3\",\n  table.hline(),\n)\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\n![A figure](../../assets/figures/dag.png){#fig-dag}\n\nSee @fig-dag and @tbl-one.\n\n: A table {#tbl-one}\n",
+   "figures/_parts.typ": "#let node(x) = box(stroke: 1pt, inset: 4pt, x)\n#let more = 1\n",
+   "figures/dag.typ": "#import \"/figures/_parts.typ\": node\n#set page(width: auto, height: auto, margin: 5pt)\n#node[X] 因果\n\nY\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "name,n\nalpha,1\nbeta,\"2,000\"\ngamma,3\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "build",
+     "--json",
+     "--offline",
+     "--no-analysis"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/paper.typ\"], \"compiled\": null, \"report\": [\"[設定] 原稿の冒頭から: outputs: pdf\", \"[図] fig-dag -> ../../assets/figures/dag.pdf\", \"[表] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[書誌] literature.bib + <the usual style>\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[書いた] <root>/build/pdf/paper.typ\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline",
+     "--no-analysis"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/paper.typ\"], \"compiled\": null, \"report\": [\"[設定] 原稿の冒頭から: outputs: pdf\", \"[図] fig-dag -> ../../assets/figures/dag.pdf\", \"[表] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[書誌] literature.bib + <the usual style>\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[書いた] <root>/build/pdf/paper.typ\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline",
+     "--no-analysis"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/paper.typ\"], \"compiled\": null, \"report\": [\"[設定] 原稿の冒頭から: outputs: pdf\", \"[図] fig-dag -> ../../assets/figures/dag.pdf\", \"[表] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[書誌] literature.bib + <the usual style>\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[書いた] <root>/build/pdf/paper.typ\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline",
+     "--no-analysis"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/paper.typ\"], \"compiled\": null, \"report\": [\"[設定] 原稿の冒頭から: outputs: pdf\", \"[図] fig-dag -> ../../assets/figures/dag.pdf\", \"[表] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[書誌] literature.bib + <the usual style>\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[書いた] <root>/build/pdf/paper.typ\"]}]}\n",
+    ""
+   ],
+   [
+    [
+     "build",
+     "--json",
+     "--offline",
+     "--no-analysis"
+    ],
+    0,
+    "{\"ok\": true, \"results\": [{\"doc\": \"paper\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/paper.typ\"], \"compiled\": null, \"report\": [\"[設定] 原稿の冒頭から: outputs: pdf\", \"[図] fig-dag -> ../../assets/figures/dag.pdf\", \"[表] tbl-one -> #include \\\"../../assets/tables/one.typ\\\"\", \"[書誌] literature.bib + <the usual style>\", \"  OK   tables/one.typ\", \"  OK   figures/dag.pdf\", \"[書いた] <root>/build/pdf/paper.typ\"]}]}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/dag.pdf": "PDF: X\nY\n\n果\n\n\f",
+   "assets/figures/dag.png": "PNG 135 x 159",
+   "assets/tables/one.md": "<!-- octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。 -->\n\n| name | n |\n|:---|---:|\n| alpha | 1 |\n| beta | 2,000 |\n| gamma | 3 |\n",
+   "assets/tables/one.tex": "% octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n\\begin{tabular}{lr}\n\\toprule\n\\textbf{name} & \\textbf{n} \\\\\n\\midrule\nalpha & 1 \\\\\nbeta & 2,000 \\\\\ngamma & 3 \\\\\n\\bottomrule\n\\end{tabular}\n",
+   "assets/tables/one.typ": "// octavo build が tables/one.csv から作ったファイル。手で直さない（tables/one.csv を直す）。\n#table(\n  columns: (auto, auto,),\n  align: (left, right,),\n  stroke: none,\n  table.hline(),\n  strong(\"name\"), strong(\"n\"),\n  table.hline(stroke: 0.5pt),\n  \"alpha\", \"1\",\n  \"beta\", \"2,000\",\n  \"gamma\", \"3\",\n  table.hline(),\n)\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\n![A figure](../../assets/figures/dag.png){#fig-dag}\n\nSee @fig-dag and @tbl-one.\n\n: A table {#tbl-one}\n",
+   "figures/_parts.typ": "#let node(x) = box(stroke: 1pt, inset: 4pt, x)\n#let more = 1\n",
+   "figures/dag.typ": "#import \"/figures/_parts.typ\": node\n#set page(width: auto, height: auto, margin: 5pt)\n#node[X] 因果\n\nY\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/one.csv": "name,n\nalpha,1\nbeta,\"2,000\"\ngamma,3\n"
+  }
+ ]
+]

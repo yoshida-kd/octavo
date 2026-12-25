@@ -1,0 +1,86 @@
+---
+title: t
+---
+
+<!-- open octavo
+
+```{r}
+i <- ov_input(n)
+y <- 2  # see ov_table and octavo
+ov_value("w", 1, more = 2)
+ov_figure(h(1), "hh")
+```
+
+Value `r ov_pval(p)` here.
+
+```{r}
+s <- r"---(ov_value("a", 1) )--" )---"
+ov_values()
+f <- function() {
+  plot(1)  # )
+}
+ov_value("open", (1
+ov_value("w", 1, more = 2)
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+dir.create(file.path("..", "assets", "tables"), recursive = TRUE, showWarnings = FALSE)
+```
+
+```{r}
+ov_figure(h(1), "hh")
+```
+
+Next
+
+```{r}
+#| echo: false
+i <- file.path("..", "inputs", "prep")
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.pdf"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.svg"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, dpi = 72)
+write.csv(d, file.path("..", "assets", "tables", "long.csv"), row.names = FALSE)
+pal <- c(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999", black = "#000000")["blue"], c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999"))
+i <- ov_input(n)
+```
+
+Next
+
+```{python}
+#| echo: false
+setup_fonts()
+fig.set_size_inches(3, 2)
+fig.savefig(Path("..") / "assets" / "figures" / "sized.pdf", dpi=90, format="pdf")
+fig.savefig(Path("..") / "assets" / "figures" / "sized.png", dpi=90, format="png")
+fig, ax = plt.subplots()
+print("n:", format(len(d), ".2f"))
+c = ov_scale_fill_cud()
+```
+
+<!-- open octavo
+
+```{python}
+os.getcwd()
+sys.path.insert(0, os.path.join(root, "analysis") if root else ".")
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "figures").mkdir(parents=True, exist_ok=True)
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+# n
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s2.csv", index=False)
+```

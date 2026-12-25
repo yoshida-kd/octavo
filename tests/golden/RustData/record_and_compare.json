@@ -1,0 +1,210 @@
+[
+ [
+  [
+   [
+    [
+     "data"
+    ],
+    0,
+    "Nothing recorded yet. Make it with: octavo data hash\n  files under data/ right now: 7\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 7 files in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status"
+    ],
+    0,
+    "Recorded 2026-01-02T03:04:05: 7 files\nNo drift. This is the same data as when it was recorded\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "-c",
+     "octavo.toml"
+    ],
+    0,
+    "Recorded 2026-01-02T03:04:05: 7 files\nNo drift. This is the same data as when it was recorded\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status"
+    ],
+    1,
+    "Recorded 2026-01-02T03:04:05: 7 files\n\n3 differences:\n  [recorded but gone] raw/a/y.csv\n  [contents differ] raw/survey.csv   8 -> 1,234,571 bytes\n  [not recorded] raw/new.csv\n\n  If you replaced the data on purpose: octavo analysis run --force, then octavo data hash to record it again\n  If you did not, something went wrong — the raw data has been overwritten\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    "[  ok  ] manuscript                      docs/paper/paper.md\n[fatal ] {{…}} in the text               1 unresolved\n           {{a_n}}  paper\n           -> octavo analysis run, or check the spelling of the name\n[  ok  ] citation keys                   all 0 are in the .bib\n[  ok  ] bib contents                    nothing wrong\n[  ok  ] figure files                    every figure the text uses is there\n[  ok  ] table files                     every table the text uses is there\n[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label\n[  ok  ] unused labels                   every labelled figure, table and equation is referred to\n[  ok  ] placeholder figures and tables  no placeholders left\n[  ok  ] template leftovers              no marks left\n[  ok  ] ::: blocks                      every ::: block is read as a block\n[  ok  ] hand-typed numbers              none found\n[ note ] data fingerprints               3 differ from the record\n           [recorded but gone] raw/a/y.csv\n           [contents differ] raw/survey.csv\n           [not recorded] raw/new.csv\n           -> octavo data hash to record / status to check\n\n1 fatal. Typesetting this would be wrong\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status",
+     "ignored",
+     "--json"
+    ],
+    1,
+    "Recorded 2026-01-02T03:04:05: 7 files\n\n3 differences:\n  [recorded but gone] raw/a/y.csv\n  [contents differ] raw/survey.csv   8 -> 1,234,571 bytes\n  [not recorded] raw/new.csv\n\n  If you replaced the data on purpose: octavo analysis run --force, then octavo data hash to record it again\n  If you did not, something went wrong — the raw data has been overwritten\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "Recorded fingerprints for 7 files in <root>/data/HASHES.json\n  Keep this file in git — data/ itself is not, so this is the only record there will be\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status"
+    ],
+    0,
+    "Recorded 2026-01-02T03:04:05: 7 files\nNo drift. This is the same data as when it was recorded\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/.DS_Store": "x",
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/clean.csv\": {\n   \"sha256\": \"a3a5e715f0cc574a73c3f9bebb6bc24f32ffd5b67b387244c2c909da779a1478\",\n   \"bytes\": 2\n  },\n  \"raw/README.md\": {\n   \"sha256\": \"39f80eacbffc6775220144c35f64eafc0a7d3a63b81043ffb84406a5943f0cc5\",\n   \"bytes\": 6\n  },\n  \"raw/a-b/x.csv\": {\n   \"sha256\": \"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\",\n   \"bytes\": 1\n  },\n  \"raw/empty.csv\": {\n   \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n   \"bytes\": 0\n  },\n  \"raw/new.csv\": {\n   \"sha256\": \"1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9\",\n   \"bytes\": 1\n  },\n  \"raw/survey.csv\": {\n   \"sha256\": \"fe5385a01c4fd41329e8bcaf8b010ad19c08ecb36ea393d1f30e5d25d9c09f83\",\n   \"bytes\": 1234571\n  },\n  \"raw/日本 語.csv\": {\n   \"sha256\": \"189f40034be7a199f1fa9891668ee3ab6049f82d38c68be70f596eab2e1857b7\",\n   \"bytes\": 1\n  }\n }\n}\n",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/empty.csv": "",
+   "data/raw/new.csv": "n",
+   "data/raw/survey.csv": {
+    "long": "fe5385a01c4fd41329e8.txt"
+   },
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "kept.json": "{\"<root>/data/derived/clean.csv\": [2, NS, \"a3a5e715f0cc574a73c3f9bebb6bc24f32ffd5b67b387244c2c909da779a1478\"], \"<root>/data/raw/README.md\": [6, NS, \"39f80eacbffc6775220144c35f64eafc0a7d3a63b81043ffb84406a5943f0cc5\"], \"<root>/data/raw/a-b/x.csv\": [1, NS, \"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\"], \"<root>/data/raw/empty.csv\": [0, NS, \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"], \"<root>/data/raw/new.csv\": [1, NS, \"1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9\"], \"<root>/data/raw/survey.csv\": [1234571, NS, \"fe5385a01c4fd41329e8bcaf8b010ad19c08ecb36ea393d1f30e5d25d9c09f83\"], \"<root>/data/raw/\\u65e5\\u672c \\u8a9e.csv\": [1, NS, \"189f40034be7a199f1fa9891668ee3ab6049f82d38c68be70f596eab2e1857b7\"]}",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "data"
+    ],
+    0,
+    "まだ記録がない。octavo data hash で作る\n  いま data/ にあるファイル: 7 件\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "7 ファイルのハッシュ値を <root>/data/HASHES.json に記録した\n  このファイルは git で管理する（data/ 自体は git に入らないので、これが唯一の記録になる）\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status"
+    ],
+    0,
+    "2026-01-02T03:04:05 の記録: 7 ファイル\n食い違いなし。記録したときと同じデータを使っている\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "-c",
+     "octavo.toml"
+    ],
+    0,
+    "2026-01-02T03:04:05 の記録: 7 ファイル\n食い違いなし。記録したときと同じデータを使っている\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status"
+    ],
+    1,
+    "2026-01-02T03:04:05 の記録: 7 ファイル\n\n食い違い 3 件:\n  [記録にあるがない] raw/a/y.csv\n  [内容が異なる] raw/survey.csv   8 -> 1,234,571 bytes\n  [記録にない] raw/new.csv\n\n  データを差し替えたなら octavo analysis run --force のうえ octavo data hash で記録し直す\n  差し替えた覚えがないなら、原データが書き換えられている\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    "[  ok  ] 原稿          docs/paper/paper.md\n[致命的 ] 本文の {{…}}   未解決 1 件\n           {{a_n}}  paper\n           -> octavo analysis run、または名前の綴りを確かめる\n[  ok  ] 引用キー        0 件すべて .bib にある\n[  ok  ] 書誌の内容       問題なし\n[  ok  ] 図のファイル      本文が貼っている図は揃っている\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n[ 注意 ] データのハッシュ値   記録と違う 3 件\n           [記録にあるがない] raw/a/y.csv\n           [内容が異なる] raw/survey.csv\n           [記録にない] raw/new.csv\n           -> octavo data hash で記録する / status で確かめる\n\n致命的 1 件。このままでは組んでも間違う\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status",
+     "ignored",
+     "--json"
+    ],
+    1,
+    "2026-01-02T03:04:05 の記録: 7 ファイル\n\n食い違い 3 件:\n  [記録にあるがない] raw/a/y.csv\n  [内容が異なる] raw/survey.csv   8 -> 1,234,571 bytes\n  [記録にない] raw/new.csv\n\n  データを差し替えたなら octavo analysis run --force のうえ octavo data hash で記録し直す\n  差し替えた覚えがないなら、原データが書き換えられている\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "hash"
+    ],
+    0,
+    "7 ファイルのハッシュ値を <root>/data/HASHES.json に記録した\n  このファイルは git で管理する（data/ 自体は git に入らないので、これが唯一の記録になる）\n",
+    ""
+   ],
+   [
+    [
+     "data",
+     "status"
+    ],
+    0,
+    "2026-01-02T03:04:05 の記録: 7 ファイル\n食い違いなし。記録したときと同じデータを使っている\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/.DS_Store": "x",
+   "data/HASHES.json": "{\n \"_recorded\": \"2026-01-02T03:04:05\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/clean.csv\": {\n   \"sha256\": \"a3a5e715f0cc574a73c3f9bebb6bc24f32ffd5b67b387244c2c909da779a1478\",\n   \"bytes\": 2\n  },\n  \"raw/README.md\": {\n   \"sha256\": \"39f80eacbffc6775220144c35f64eafc0a7d3a63b81043ffb84406a5943f0cc5\",\n   \"bytes\": 6\n  },\n  \"raw/a-b/x.csv\": {\n   \"sha256\": \"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\",\n   \"bytes\": 1\n  },\n  \"raw/empty.csv\": {\n   \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n   \"bytes\": 0\n  },\n  \"raw/new.csv\": {\n   \"sha256\": \"1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9\",\n   \"bytes\": 1\n  },\n  \"raw/survey.csv\": {\n   \"sha256\": \"fe5385a01c4fd41329e8bcaf8b010ad19c08ecb36ea393d1f30e5d25d9c09f83\",\n   \"bytes\": 1234571\n  },\n  \"raw/日本 語.csv\": {\n   \"sha256\": \"189f40034be7a199f1fa9891668ee3ab6049f82d38c68be70f596eab2e1857b7\",\n   \"bytes\": 1\n  }\n }\n}\n",
+   "data/derived/clean.csv": "c\n",
+   "data/raw/.hidden/z": "z",
+   "data/raw/README.md": "# raw\n",
+   "data/raw/a-b/x.csv": "x",
+   "data/raw/empty.csv": "",
+   "data/raw/new.csv": "n",
+   "data/raw/survey.csv": {
+    "long": "fe5385a01c4fd41329e8.txt"
+   },
+   "data/raw/日本 語.csv": "j",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "kept.json": "{\"<root>/data/derived/clean.csv\": [2, NS, \"a3a5e715f0cc574a73c3f9bebb6bc24f32ffd5b67b387244c2c909da779a1478\"], \"<root>/data/raw/README.md\": [6, NS, \"39f80eacbffc6775220144c35f64eafc0a7d3a63b81043ffb84406a5943f0cc5\"], \"<root>/data/raw/a-b/x.csv\": [1, NS, \"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\"], \"<root>/data/raw/empty.csv\": [0, NS, \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"], \"<root>/data/raw/new.csv\": [1, NS, \"1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9\"], \"<root>/data/raw/survey.csv\": [1234571, NS, \"fe5385a01c4fd41329e8bcaf8b010ad19c08ecb36ea393d1f30e5d25d9c09f83\"], \"<root>/data/raw/\\u65e5\\u672c \\u8a9e.csv\": [1, NS, \"189f40034be7a199f1fa9891668ee3ab6049f82d38c68be70f596eab2e1857b7\"]}",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

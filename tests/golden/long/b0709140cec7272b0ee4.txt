@@ -1,0 +1,1443 @@
+  [replication] analysis 269
+  [replication] assets/values 2
+  [replication] assets/figures 1
+  [replication] assets/tables 3
+  [replication] figures 1
+  [replication] tables 1
+  [replication] data/derived 2 (2.4 KB)
+  [replication] data/raw is not included (--with-raw-data adds it, once you have checked it may be shared)
+  [replication] the files of input prep are not included (1 named in deps; --with-raw-data adds them, once you have checked they may be shared)
+  [replication] there was no data/HASHES.json, so it was written
+  [standalone] analysis/a.qmd: replaced 1 call, left 0
+  [standalone] analysis/mix0.qmd: replaced 0 calls, left 0
+  [standalone] analysis/mix1.qmd: replaced 3 calls, left 2
+    analysis/mix1.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix1.qmd:20: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+  [standalone] analysis/mix10.qmd: replaced 10 calls, left 16
+    analysis/mix10.qmd:14: ov_values(1, b = 2) — its values have no names
+    analysis/mix10.qmd:22: ov_dir(kind) — it has no plain equivalent here
+    analysis/mix10.qmd:23: ov_root(1) — it has no plain equivalent here
+    analysis/mix10.qmd:30: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix10.qmd:34: ov_value("a", 1) — it continues on the line after
+    analysis/mix10.qmd:34: ov_value("b", 2) — it does not start its line
+    analysis/mix10.qmd:35: ov_value("in", 1) — it does not start its line
+    analysis/mix10.qmd:38: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix10.qmd:42: ov_values(1, b = 2) — its values have no names
+    analysis/mix10.qmd:43: ov_dir(kind) — it has no plain equivalent here
+    analysis/mix10.qmd:44: ov_value("w", 1, more = 2) — it has an argument Octavo does not know
+    analysis/mix10.qmd:45: ov_value("a", 1) — it does not start its line
+    analysis/mix10.qmd:55: ov_input(n) — it has no plain equivalent here
+    analysis/mix10.qmd:60: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix10.qmd:66: ov_value("in", 1) — it does not start its line
+    analysis/mix10.qmd:69: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix100.qmd: replaced 8 calls, left 9
+    analysis/mix100.qmd:9: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix100.qmd:12: ov_values() — its values have no names
+    analysis/mix100.qmd:21: ov_value("a", 1) — it continues on the line after
+    analysis/mix100.qmd:24: ov_table(k, "t2") — it may be a ready-made table, not a data frame
+    analysis/mix100.qmd:35: ov_figure(fig, "half", width=3) — it cannot tell what kind of figure this is
+    analysis/mix100.qmd:36: ov_figure(draw, "drawn") — it cannot tell what kind of figure this is
+    analysis/mix100.qmd:57: ov_table("text", "t3") — it may be a ready-made table, not a data frame
+    analysis/mix100.qmd:58: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix100.qmd:60: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+  [standalone] analysis/mix101.qmd: replaced 8 calls, left 7
+    analysis/mix101.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix101.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix101.qmd:11: ov_figure(f, "a", formats = "png") — it cannot tell what kind of figure this is
+    analysis/mix101.qmd:12: ov_value("a", 1) — it does not start its line
+    analysis/mix101.qmd:20: ov_value("a", 1) — it continues on the line after
+    analysis/mix101.qmd:26: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+    analysis/mix101.qmd:34: `{python} ov_pval(p)` — it is inline code in the prose
+  [standalone] analysis/mix102.qmd: replaced 1 call, left 2
+    analysis/mix102.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix102.qmd:13: ov_figure(p, "nine") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix103.qmd: replaced 0 calls, left 7
+    analysis/mix103.qmd:12: ov_value — it is part of a larger expression
+    analysis/mix103.qmd:13: ov_figure(p, "x", formats = fmts) — it is inside a function or a block
+    analysis/mix103.qmd:15: ov_root(1) — it has no plain equivalent here
+    analysis/mix103.qmd:26: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix103.qmd:29: ov_value("z", 1, fmt = f) — its format is not written as a string
+    analysis/mix103.qmd:30: ov_input(n) — it has no plain equivalent here
+    analysis/mix103.qmd:31: ov_table("text", "t3") — it may be a ready-made table, not a data frame
+  [standalone] analysis/mix104.qmd: replaced 6 calls, left 5
+    analysis/mix104.qmd:12: ov_values() — its values have no names
+    analysis/mix104.qmd:14: ov_value("a", 1) — it is inside a function or a block
+    analysis/mix104.qmd:29: ov_value("a", 1) — it does not start its line
+    analysis/mix104.qmd:33: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix104.qmd:42: ov_figure(fig, "half", width=3) — it continues the line before
+  [standalone] analysis/mix105.qmd: replaced 1 call, left 3
+    analysis/mix105.qmd:13: ov_root(1) — it has no plain equivalent here
+    analysis/mix105.qmd:20: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix105.qmd:25: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+  [standalone] analysis/mix106.qmd: replaced 5 calls, left 2
+    analysis/mix106.qmd:14: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix106.qmd:30: ov_style() — it has no plain equivalent here
+  [standalone] analysis/mix107.qmd: replaced 1 call, left 5
+    analysis/mix107.qmd:25: ov_figure(h(1), "hh") — it cannot tell what kind of figure this is
+    analysis/mix107.qmd:45: ov_value — it is part of a larger expression
+    analysis/mix107.qmd:49: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix107.qmd:54: ov_scale_fill_cud() — it has no plain equivalent here
+    analysis/mix107.qmd:55: ov_figure(p, "nine") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix108.qmd: replaced 2 calls, left 5
+    analysis/mix108.qmd:12: ov_values(1, b = 2) — its values have no names
+    analysis/mix108.qmd:22: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix108.qmd:23: ov_figure(h(1), "hh") — it cannot tell what kind of figure this is
+    analysis/mix108.qmd:27: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix108.qmd:30: ov_value("only") — it has an argument Octavo does not know
+  [standalone] analysis/mix109.qmd: replaced 1 call, left 5
+    analysis/mix109.qmd:6: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix109.qmd:9: ov_input(n) — it has no plain equivalent here
+    analysis/mix109.qmd:10: ov_figure(p, "trend", width = 5) — it cannot tell what kind of figure this is
+    analysis/mix109.qmd:15: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix109.qmd:20: ov_dir(kind) — it has no plain equivalent here
+  [standalone] analysis/mix11.qmd: replaced 6 calls, left 6
+    analysis/mix11.qmd:11: ov_figure(mystery, "trend") — it cannot tell what kind of figure this is
+    analysis/mix11.qmd:14: ov_values(1, b = 2) — its values have no names
+    analysis/mix11.qmd:22: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix11.qmd:36: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+    analysis/mix11.qmd:39: ov_value("a", 1) — it continues on the line after
+    analysis/mix11.qmd:39: ov_value("b", 2) — it does not start its line
+  [standalone] analysis/mix110.qmd: replaced 2 calls, left 3
+    analysis/mix110.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix110.qmd:12: ov_value("a", 1) — it does not start its line
+    analysis/mix110.qmd:18: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix111.qmd: replaced 4 calls, left 7
+    analysis/mix111.qmd:11: ov_value("a", 1) — it is inside a function or a block
+    analysis/mix111.qmd:22: ov_value — it is part of a larger expression
+    analysis/mix111.qmd:31: ov_figure(f, "a", formats = "png") — it cannot tell what kind of figure this is
+    analysis/mix111.qmd:33: ov_figure(f, "a", formats = "svg") — it cannot tell what kind of figure this is
+    analysis/mix111.qmd:36: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix111.qmd:41: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+    analysis/mix111.qmd:42: ov_figure(f, "a", formats = "png") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix112.qmd: replaced 5 calls, left 5
+    analysis/mix112.qmd:13: ov_table(df, "s") — it continues the line before
+    analysis/mix112.qmd:26: ov_palette(["blue", "red"]) — it has no plain equivalent here
+    analysis/mix112.qmd:37: ov_palette(["blue", "red"]) — it has no plain equivalent here
+    analysis/mix112.qmd:38: ov_figure(fig, "half", width=3) — it cannot tell what kind of figure this is
+    analysis/mix112.qmd:40: ov_value("a", 1) — it does not start its line
+  [standalone] analysis/mix113.qmd: replaced 3 calls, left 4
+    analysis/mix113.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix113.qmd:15: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+    analysis/mix113.qmd:27: ov_figure(p, "trend", width = 5) — it cannot tell what kind of figure this is
+    analysis/mix113.qmd:28: ov_value("in", 1) — it does not start its line
+  [standalone] analysis/mix114.qmd: replaced 7 calls, left 9
+    analysis/mix114.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix114.qmd:12: ov_value("a", 1) — it is inside a function or a block
+    analysis/mix114.qmd:17: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix114.qmd:22: ov_table("t") — it continues the line before
+    analysis/mix114.qmd:23: ov_value("a", 1) — it does not start its line
+    analysis/mix114.qmd:29: ov_table(k, "t2") — it may be a ready-made table, not a data frame
+    analysis/mix114.qmd:37: ov_figure(fig, "half", width=3) — only one of width and height is given
+    analysis/mix114.qmd:46: ov_figure(p, "nine") — it cannot tell what kind of figure this is
+    analysis/mix114.qmd:47: ov_value("a", 1) — it continues on the line after
+  [standalone] analysis/mix115.qmd: replaced 1 call, left 4
+    analysis/mix115.qmd:20: ov_value("w", 1, more = 2) — it has an argument Octavo does not know
+    analysis/mix115.qmd:22: ov_root(1) — it has no plain equivalent here
+    analysis/mix115.qmd:23: ov_table("text", "t3") — it may be a ready-made table, not a data frame
+    analysis/mix115.qmd:26: `{python} ov_pval(p)` — it is inline code in the prose
+  [standalone] analysis/mix116.qmd: replaced 4 calls, left 5
+    analysis/mix116.qmd:21: ov_palette(["blue", "red"]) — it has no plain equivalent here
+    analysis/mix116.qmd:32: ov_value("only") — it has an argument Octavo does not know
+    analysis/mix116.qmd:33: ov_table("text", "t3") — it may be a ready-made table, not a data frame
+    analysis/mix116.qmd:42: ov_scale_fill_cud() — it has no plain equivalent here
+    analysis/mix116.qmd:51: ov_value — it is part of a larger expression
+  [standalone] analysis/mix117.qmd: replaced 4 calls, left 4
+    analysis/mix117.qmd:14: ov_figure(fig, "sized", width=3, height=2, dpi=90) — it cannot tell what kind of figure this is
+    analysis/mix117.qmd:16: ov_figure(fig, "half", width=3) — it cannot tell what kind of figure this is
+    analysis/mix117.qmd:26: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix117.qmd:31: ov_value("only") — it has an argument Octavo does not know
+  [standalone] analysis/mix118.qmd: replaced 7 calls, left 5
+    analysis/mix118.qmd:6: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix118.qmd:15: ov_table("t") — it continues the line before
+    analysis/mix118.qmd:24: ov_values(1, b = 2) — its values have no names
+    analysis/mix118.qmd:25: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+    analysis/mix118.qmd:39: ov_value("a", 1) — it continues on the line after
+  [standalone] analysis/mix119.qmd: replaced 0 calls, left 3
+    analysis/mix119.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix119.qmd:12: ov_root(1) — it has no plain equivalent here
+    analysis/mix119.qmd:13: ov_input(n) — it has no plain equivalent here
+  [standalone] analysis/mix12.qmd: replaced 8 calls, left 3
+    analysis/mix12.qmd:14: ov_value("a", 1) — it continues on the line after
+    analysis/mix12.qmd:43: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix12.qmd:52: ov_scale_fill_cud() — it has no plain equivalent here
+  [standalone] analysis/mix120.qmd: replaced 1 call, left 3
+    analysis/mix120.qmd:13: ov_value("a", 1) — it continues on the line after
+    analysis/mix120.qmd:13: ov_value("b", 2) — it does not start its line
+    analysis/mix120.qmd:30: ov_value("in", 1) — it does not start its line
+  [standalone] analysis/mix121.qmd: replaced 4 calls, left 7
+    analysis/mix121.qmd:32: ov_figure(draw, "drawn") — it cannot tell what kind of figure this is
+    analysis/mix121.qmd:43: ov_value("a", 1) — it does not start its line
+    analysis/mix121.qmd:44: ov_figure(mystery, "trend") — it cannot tell what kind of figure this is
+    analysis/mix121.qmd:45: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix121.qmd:46: ov_value("a", 1) — it continues on the line after
+    analysis/mix121.qmd:50: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix121.qmd:54: ov_figure(fig, "sized", width=3, height=2, dpi=90) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix122.qmd: replaced 3 calls, left 2
+    analysis/mix122.qmd:11: ov_value("a", 1) — it continues on the line after
+    analysis/mix122.qmd:15: ov_figure(f, "a", formats = "png") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix123.qmd: replaced 0 calls, left 2
+    analysis/mix123.qmd:9: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+    analysis/mix123.qmd:10: ov_value("in", 1) — it does not start its line
+  [standalone] analysis/mix124.qmd: replaced 5 calls, left 8
+    analysis/mix124.qmd:11: ov_value("only") — it has an argument Octavo does not know
+    analysis/mix124.qmd:13: ov_value("a", 1) — it does not start its line
+    analysis/mix124.qmd:22: ov_value — it is part of a larger expression
+    analysis/mix124.qmd:24: ov_value("a", 1) — it does not start its line
+    analysis/mix124.qmd:25: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix124.qmd:26: ov_figure(\() plot(1), "lam", height = 2) — it is inside a function or a block
+    analysis/mix124.qmd:34: ov_figure(f, "a", formats = "png") — it cannot tell what kind of figure this is
+    analysis/mix124.qmd:37: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+  [standalone] analysis/mix125.qmd: replaced 6 calls, left 7
+    analysis/mix125.qmd:12: ov_value("a", 1) — it continues on the line after
+    analysis/mix125.qmd:15: ov_value("a", 1) — it does not start its line
+    analysis/mix125.qmd:36: ov_palette(["blue", "red"]) — it has no plain equivalent here
+    analysis/mix125.qmd:42: ov_value("only") — it has an argument Octavo does not know
+    analysis/mix125.qmd:43: ov_value("a", 1) — it continues on the line after
+    analysis/mix125.qmd:49: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix125.qmd:52: ov_figure(fig, "sized", width=3, height=2, dpi=90) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix126.qmd: replaced 1 call, left 2
+    analysis/mix126.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix126.qmd:12: ov_root(1) — it has no plain equivalent here
+  [standalone] analysis/mix127.qmd: replaced 4 calls, left 1
+    analysis/mix127.qmd:14: ov_value("a", 1) — it does not start its line
+  [standalone] analysis/mix128.qmd: replaced 8 calls, left 6
+    analysis/mix128.qmd:13: ov_figure(h(1), "hh") — it cannot tell what kind of figure this is
+    analysis/mix128.qmd:14: ov_input(n) — it has no plain equivalent here
+    analysis/mix128.qmd:15: ov_value("only") — it has an argument Octavo does not know
+    analysis/mix128.qmd:17: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix128.qmd:20: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix128.qmd:20: `r ov_pval(p)` — it is inline code in the prose
+  [standalone] analysis/mix129.qmd: replaced 0 calls, left 1
+    analysis/mix129.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+  [standalone] analysis/mix13.qmd: replaced 6 calls, left 7
+    analysis/mix13.qmd:22: ov_value("a", 1) — it continues on the line after
+    analysis/mix13.qmd:22: ov_value("b", 2) — it does not start its line
+    analysis/mix13.qmd:24: ov_figure(ggplot(d) + ov_scale_fill_cud(name = "k"), "f2"... — it continues the line before
+    analysis/mix13.qmd:32: ov_value("z", 1, fmt = f) — its format is not written as a string
+    analysis/mix13.qmd:38: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix13.qmd:43: ov_values() — its values have no names
+    analysis/mix13.qmd:45: ov_table("text", "t3") — it may be a ready-made table, not a data frame
+  [standalone] analysis/mix130.qmd: replaced 2 calls, left 8
+    analysis/mix130.qmd:15: ov_values() — its values have no names
+    analysis/mix130.qmd:16: ov_table("text", "t3") — it may be a ready-made table, not a data frame
+    analysis/mix130.qmd:20: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix130.qmd:20: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix130.qmd:23: ov_scale_fill_cud() — it has no plain equivalent here
+    analysis/mix130.qmd:30: ov_dir(kind) — it has no plain equivalent here
+    analysis/mix130.qmd:32: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix130.qmd:33: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix131.qmd: replaced 1 call, left 3
+    analysis/mix131.qmd:14: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix131.qmd:15: ov_input(n) — it has no plain equivalent here
+    analysis/mix131.qmd:16: ov_value — it is part of a larger expression
+  [standalone] analysis/mix132.qmd: replaced 0 calls, left 0
+  [standalone] analysis/mix133.qmd: replaced 4 calls, left 4
+    analysis/mix133.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix133.qmd:12: ov_value("a", 1) — it does not start its line
+    analysis/mix133.qmd:13: ov_scale_fill_cud() — it has no plain equivalent here
+    analysis/mix133.qmd:15: ov_figure(draw, "drawn") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix134.qmd: replaced 2 calls, left 3
+    analysis/mix134.qmd:11: ov_figure(p, "trend", width = 5) — it cannot tell what kind of figure this is
+    analysis/mix134.qmd:12: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+    analysis/mix134.qmd:24: ov_figure(draw, "drawn") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix135.qmd: replaced 1 call, left 6
+    analysis/mix135.qmd:11: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix135.qmd:14: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix135.qmd:20: ov_value("a", 1) — it continues on the line after
+    analysis/mix135.qmd:23: ov_values() — its values have no names
+    analysis/mix135.qmd:25: ov_value("a", 1) — it is inside a function or a block
+    analysis/mix135.qmd:35: ov_figure(h(1), "hh") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix136.qmd: replaced 2 calls, left 2
+    analysis/mix136.qmd:11: ov_value("a", 1) — it continues on the line after
+    analysis/mix136.qmd:13: ov_figure(fig, "sized", width=3, height=2, dpi=90) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix137.qmd: replaced 0 calls, left 2
+    analysis/mix137.qmd:16: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix137.qmd:21: ov_palette(c("blue", "odd")) — it has no plain equivalent here
+  [standalone] analysis/mix138.qmd: replaced 7 calls, left 8
+    analysis/mix138.qmd:12: ov_figure(p, "nine") — it cannot tell what kind of figure this is
+    analysis/mix138.qmd:22: ov_table(k, "t2") — it may be a ready-made table, not a data frame
+    analysis/mix138.qmd:25: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix138.qmd:29: ov_value("in", 1) — it does not start its line
+    analysis/mix138.qmd:30: ov_values() — its values have no names
+    analysis/mix138.qmd:33: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix138.qmd:48: ov_palette(["blue", "red"]) — it has no plain equivalent here
+    analysis/mix138.qmd:62: ov_value("a", 1) — it continues on the line after
+  [standalone] analysis/mix139.qmd: replaced 1 call, left 2
+    analysis/mix139.qmd:18: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix139.qmd:24: ov_figure(fig, "trend", formats=("png",)) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix14.qmd: replaced 4 calls, left 5
+    analysis/mix14.qmd:12: ov_palette(c("blue", "odd")) — it has no plain equivalent here
+    analysis/mix14.qmd:13: ov_input(n) — it has no plain equivalent here
+    analysis/mix14.qmd:16: ov_value — it is part of a larger expression
+    analysis/mix14.qmd:26: ov_value("only") — it has an argument Octavo does not know
+    analysis/mix14.qmd:38: ov_value("a", 1) — it does not start its line
+  [standalone] analysis/mix140.qmd: replaced 4 calls, left 5
+    analysis/mix140.qmd:12: ov_value("a", 1) — it does not start its line
+    analysis/mix140.qmd:14: ov_value("a", 1) — it continues on the line after
+    analysis/mix140.qmd:18: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix140.qmd:27: ov_figure(fig, "sized", width=3, height=2, dpi=90) — it cannot tell what kind of figure this is
+    analysis/mix140.qmd:29: ov_figure(p, "nine") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix141.qmd: replaced 0 calls, left 6
+    analysis/mix141.qmd:12: ov_table(k, "t2") — it may be a ready-made table, not a data frame
+    analysis/mix141.qmd:13: ov_style() — it has no plain equivalent here
+    analysis/mix141.qmd:14: ov_value("only") — it has an argument Octavo does not know
+    analysis/mix141.qmd:15: ov_value("a", 1) — it continues on the line after
+    analysis/mix141.qmd:15: ov_value("b", 2) — it does not start its line
+    analysis/mix141.qmd:16: ov_values() — its values have no names
+  [standalone] analysis/mix142.qmd: replaced 9 calls, left 5
+    analysis/mix142.qmd:21: ov_figure(draw, "drawn") — it cannot tell what kind of figure this is
+    analysis/mix142.qmd:30: ov_value("a", 1) — it continues on the line after
+    analysis/mix142.qmd:36: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix142.qmd:46: ov_table("t") — it continues the line before
+    analysis/mix142.qmd:64: ov_figure(f, "a", formats = "svg") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix143.qmd: replaced 3 calls, left 2
+    analysis/mix143.qmd:6: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix143.qmd:10: ov_value("a", 1) — it does not start its line
+  [standalone] analysis/mix144.qmd: replaced 6 calls, left 3
+    analysis/mix144.qmd:14: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix144.qmd:19: ov_value(nm, 1) — its name is not written as a string
+    analysis/mix144.qmd:41: ov_value("a", 1) — it continues on the line after
+  [standalone] analysis/mix145.qmd: replaced 4 calls, left 3
+    analysis/mix145.qmd:12: ov_input(n) — it has no plain equivalent here
+    analysis/mix145.qmd:21: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix145.qmd:26: ov_value("in", 1) — it does not start its line
+  [standalone] analysis/mix146.qmd: replaced 5 calls, left 11
+    analysis/mix146.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix146.qmd:13: ov_value — it is part of a larger expression
+    analysis/mix146.qmd:36: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix146.qmd:37: ov_style() — it has no plain equivalent here
+    analysis/mix146.qmd:38: ov_value("a", 1) — it continues on the line after
+    analysis/mix146.qmd:38: ov_value("b", 2) — it does not start its line
+    analysis/mix146.qmd:49: ov_input(n) — it has no plain equivalent here
+    analysis/mix146.qmd:50: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix146.qmd:53: ov_table("t") — it continues the line before
+    analysis/mix146.qmd:62: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix146.qmd:63: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+  [standalone] analysis/mix147.qmd: replaced 8 calls, left 14
+    analysis/mix147.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix147.qmd:12: ov_value("only") — it has an argument Octavo does not know
+    analysis/mix147.qmd:13: ov_style() — it has no plain equivalent here
+    analysis/mix147.qmd:14: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix147.qmd:15: ov_figure(f, "a", formats = "png") — it cannot tell what kind of figure this is
+    analysis/mix147.qmd:30: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix147.qmd:30: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix147.qmd:39: ov_root(1) — it has no plain equivalent here
+    analysis/mix147.qmd:41: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+    analysis/mix147.qmd:43: ov_dir(kind) — it has no plain equivalent here
+    analysis/mix147.qmd:51: ov_figure(f, "a", formats = "svg") — it cannot tell what kind of figure this is
+    analysis/mix147.qmd:53: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+    analysis/mix147.qmd:55: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix147.qmd:64: ov_figure(f, "a", formats = "png") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix148.qmd: replaced 1 call, left 1
+    analysis/mix148.qmd:10: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+  [standalone] analysis/mix149.qmd: replaced 5 calls, left 5
+    analysis/mix149.qmd:20: ov_figure(f, "a", formats = "png") — it cannot tell what kind of figure this is
+    analysis/mix149.qmd:21: ov_value("a", 1) — it continues on the line after
+    analysis/mix149.qmd:24: ov_value("z", 1, fmt = f) — its format is not written as a string
+    analysis/mix149.qmd:25: ov_root — it has no plain equivalent here
+    analysis/mix149.qmd:48: ov_style() — it has no plain equivalent here
+  [standalone] analysis/mix15.qmd: replaced 0 calls, left 5
+    analysis/mix15.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix15.qmd:9: ov_figure(h(1), "hh") — it cannot tell what kind of figure this is
+    analysis/mix15.qmd:12: ov_table(k, "t2") — it may be a ready-made table, not a data frame
+    analysis/mix15.qmd:13: ov_value(nm, 1) — its name is not written as a string
+    analysis/mix15.qmd:16: ov_table("t") — it continues the line before
+  [standalone] analysis/mix16.qmd: replaced 3 calls, left 6
+    analysis/mix16.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix16.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix16.qmd:19: ov_value — it is part of a larger expression
+    analysis/mix16.qmd:20: ov_input(n) — it has no plain equivalent here
+    analysis/mix16.qmd:29: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix16.qmd:36: `{python} ov_pval(p)` — it is inline code in the prose
+  [standalone] analysis/mix17.qmd: replaced 2 calls, left 6
+    analysis/mix17.qmd:14: ov_scale_fill_cud() — it has no plain equivalent here
+    analysis/mix17.qmd:15: ov_figure(fig, "half", width=3) — it cannot tell what kind of figure this is
+    analysis/mix17.qmd:31: ov_value("a", 1) — it is inside a function or a block
+    analysis/mix17.qmd:35: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix17.qmd:42: ov_figure(mystery, "trend") — it cannot tell what kind of figure this is
+    analysis/mix17.qmd:43: ov_palette(99L) — it has no plain equivalent here
+  [standalone] analysis/mix18.qmd: replaced 2 calls, left 3
+    analysis/mix18.qmd:14: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix18.qmd:20: ov_value(nm, 1) — its name is not written as a string
+    analysis/mix18.qmd:21: ov_values(1, b = 2) — its values have no names
+  [standalone] analysis/mix19.qmd: replaced 0 calls, left 0
+  [standalone] analysis/mix2.qmd: replaced 9 calls, left 3
+    analysis/mix2.qmd:14: ov_figure(mystery, "trend") — it cannot tell what kind of figure this is
+    analysis/mix2.qmd:17: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix2.qmd:53: ov_style() — it has no plain equivalent here
+  [standalone] analysis/mix20.qmd: replaced 0 calls, left 0
+  [standalone] analysis/mix21.qmd: replaced 5 calls, left 3
+    analysis/mix21.qmd:27: ov_value("a", 1) — it is inside a function or a block
+    analysis/mix21.qmd:29: ov_value("a", 1) — it continues on the line after
+    analysis/mix21.qmd:32: ov_value("a", 1) — it continues on the line after
+  [standalone] analysis/mix22.qmd: replaced 5 calls, left 5
+    analysis/mix22.qmd:21: ov_value("a", 1) — it does not start its line
+    analysis/mix22.qmd:23: ov_style() — it has no plain equivalent here
+    analysis/mix22.qmd:24: ov_value("z", 1, fmt = f) — its format is not written as a string
+    analysis/mix22.qmd:27: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix22.qmd:27: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+  [standalone] analysis/mix23.qmd: replaced 2 calls, left 2
+    analysis/mix23.qmd:17: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix23.qmd:21: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix24.qmd: replaced 7 calls, left 4
+    analysis/mix24.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix24.qmd:23: ov_palette(c("blue", "odd")) — it has no plain equivalent here
+    analysis/mix24.qmd:32: ov_value("a", 1) — it continues on the line after
+    analysis/mix24.qmd:42: ov_value("in", 1) — it does not start its line
+  [standalone] analysis/mix25.qmd: replaced 4 calls, left 7
+    analysis/mix25.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix25.qmd:12: ov_table(k, "t2") — it may be a ready-made table, not a data frame
+    analysis/mix25.qmd:13: ov_figure(h(1), "hh") — it cannot tell what kind of figure this is
+    analysis/mix25.qmd:14: ov_dir(kind) — it has no plain equivalent here
+    analysis/mix25.qmd:40: ov_value("z", 1, fmt = f) — its format is not written as a string
+    analysis/mix25.qmd:41: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix25.qmd:42: ov_values(1, b = 2) — its values have no names
+  [standalone] analysis/mix26.qmd: replaced 6 calls, left 6
+    analysis/mix26.qmd:15: ov_value("a", 1) — it does not start its line
+    analysis/mix26.qmd:38: ov_value("a", 1) — it continues on the line after
+    analysis/mix26.qmd:50: ov_dir(kind) — it has no plain equivalent here
+    analysis/mix26.qmd:53: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix26.qmd:57: ov_figure(f, "a", formats = "svg") — its formats are not written out
+    analysis/mix26.qmd:59: ov_value("a", 1) — it continues on the line after
+  [standalone] analysis/mix27.qmd: replaced 1 call, left 6
+    analysis/mix27.qmd:12: ov_scale_fill_cud() — it has no plain equivalent here
+    analysis/mix27.qmd:13: ov_palette(["blue", "red"]) — it has no plain equivalent here
+    analysis/mix27.qmd:16: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix27.qmd:22: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+    analysis/mix27.qmd:23: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix27.qmd:24: ov_value("a", 1) — it continues on the line after
+  [standalone] analysis/mix28.qmd: replaced 1 call, left 3
+    analysis/mix28.qmd:10: ov_figure(f, "a", formats = "svg") — it cannot tell what kind of figure this is
+    analysis/mix28.qmd:19: ov_input(n) — it has no plain equivalent here
+    analysis/mix28.qmd:20: ov_value("only") — it has an argument Octavo does not know
+  [standalone] analysis/mix29.qmd: replaced 8 calls, left 8
+    analysis/mix29.qmd:13: ov_palette(c("blue", "odd")) — it has no plain equivalent here
+    analysis/mix29.qmd:14: ov_value("w", 1, more = 2) — it has an argument Octavo does not know
+    analysis/mix29.qmd:24: ov_scale_fill_cud() — it has no plain equivalent here
+    analysis/mix29.qmd:42: ov_figure(p, "nine") — it cannot tell what kind of figure this is
+    analysis/mix29.qmd:43: ov_figure(draw, "drawn") — it cannot tell what kind of figure this is
+    analysis/mix29.qmd:45: ov_table(df, "s") — it continues the line before
+    analysis/mix29.qmd:56: ov_value("a", 1) — it continues on the line after
+    analysis/mix29.qmd:59: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+  [standalone] analysis/mix3.qmd: replaced 2 calls, left 3
+    analysis/mix3.qmd:11: ov_value — it is part of a larger expression
+    analysis/mix3.qmd:27: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix3.qmd:42: ov_figure(draw, "drawn") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix30.qmd: replaced 3 calls, left 2
+    analysis/mix30.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix30.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+  [standalone] analysis/mix31.qmd: replaced 6 calls, left 5
+    analysis/mix31.qmd:10: ov_value("a", 1) — it continues on the line after
+    analysis/mix31.qmd:19: ov_values(1, b = 2) — its values have no names
+    analysis/mix31.qmd:28: ov_values(1, b = 2) — its values have no names
+    analysis/mix31.qmd:33: ov_value("a", 1) — it is inside a function or a block
+    analysis/mix31.qmd:35: ov_value("a", 1) — it does not start its line
+  [standalone] analysis/mix32.qmd: replaced 1 call, left 5
+    analysis/mix32.qmd:13: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix32.qmd:14: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+    analysis/mix32.qmd:15: ov_value("z", 1, fmt = f) — its format is not written as a string
+    analysis/mix32.qmd:32: ov_figure(fig, "trend", formats=("png",)) — it cannot tell what kind of figure this is
+    analysis/mix32.qmd:45: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+  [standalone] analysis/mix33.qmd: replaced 2 calls, left 0
+  [standalone] analysis/mix34.qmd: replaced 0 calls, left 1
+    analysis/mix34.qmd:18: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix35.qmd: replaced 6 calls, left 10
+    analysis/mix35.qmd:10: ov_value("a", 1) — it continues on the line after
+    analysis/mix35.qmd:10: ov_value("b", 2) — it does not start its line
+    analysis/mix35.qmd:13: ov_table(k, "t2") — it may be a ready-made table, not a data frame
+    analysis/mix35.qmd:14: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix35.qmd:23: ov_figure(fig, "trend", formats=("png",)) — it cannot tell what kind of figure this is
+    analysis/mix35.qmd:24: ov_value("a", 1) — it continues on the line after
+    analysis/mix35.qmd:28: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix35.qmd:35: ov_input(n) — it has no plain equivalent here
+    analysis/mix35.qmd:44: ov_values(1, b = 2) — it continues the line before
+    analysis/mix35.qmd:53: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+  [standalone] analysis/mix36.qmd: replaced 7 calls, left 7
+    analysis/mix36.qmd:12: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix36.qmd:13: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix36.qmd:26: ov_scale_fill_cud() — it has no plain equivalent here
+    analysis/mix36.qmd:30: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix36.qmd:30: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix36.qmd:38: ov_style() — it has no plain equivalent here
+    analysis/mix36.qmd:39: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix37.qmd: replaced 13 calls, left 4
+    analysis/mix37.qmd:13: ov_table("t") — it continues the line before
+    analysis/mix37.qmd:15: ov_style() — it has no plain equivalent here
+    analysis/mix37.qmd:19: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix37.qmd:25: ov_figure(p, "trend", width = 5) — it continues the line before
+  [standalone] analysis/mix38.qmd: replaced 2 calls, left 14
+    analysis/mix38.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix38.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix38.qmd:12: ov_value("a", 1) — it continues on the line after
+    analysis/mix38.qmd:12: ov_value("b", 2) — it does not start its line
+    analysis/mix38.qmd:18: ov_figure(p, "nine") — it cannot tell what kind of figure this is
+    analysis/mix38.qmd:20: ov_value("a", 1) — it does not start its line
+    analysis/mix38.qmd:32: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix38.qmd:36: ov_root — it has no plain equivalent here
+    analysis/mix38.qmd:38: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix38.qmd:47: ov_root(1) — it has no plain equivalent here
+    analysis/mix38.qmd:48: ov_style() — it has no plain equivalent here
+    analysis/mix38.qmd:50: ov_table(k, "t2") — it may be a ready-made table, not a data frame
+    analysis/mix38.qmd:51: ov_value("a", 1) — it continues on the line after
+    analysis/mix38.qmd:51: ov_value("b", 2) — it does not start its line
+  [standalone] analysis/mix39.qmd: replaced 0 calls, left 5
+    analysis/mix39.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix39.qmd:14: ov_figure(fig, "half", width=3) — it cannot tell what kind of figure this is
+    analysis/mix39.qmd:15: ov_figure(p, "nine") — it cannot tell what kind of figure this is
+    analysis/mix39.qmd:23: ov_figure(draw, "drawn") — it cannot tell what kind of figure this is
+    analysis/mix39.qmd:24: ov_value("a", 1) — it continues on the line after
+  [standalone] analysis/mix4.qmd: replaced 4 calls, left 4
+    analysis/mix4.qmd:15: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix4.qmd:28: ov_value(nm, 1) — its name is not written as a string
+    analysis/mix4.qmd:32: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix4.qmd:35: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix40.qmd: replaced 6 calls, left 2
+    analysis/mix40.qmd:17: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+    analysis/mix40.qmd:29: ov_root(1) — it has no plain equivalent here
+  [standalone] analysis/mix41.qmd: replaced 6 calls, left 11
+    analysis/mix41.qmd:11: ov_value("only") — it has an argument Octavo does not know
+    analysis/mix41.qmd:14: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix41.qmd:20: ov_value("w", 1, more = 2) — it has an argument Octavo does not know
+    analysis/mix41.qmd:21: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix41.qmd:22: ov_values(1, b = 2) — its values have no names
+    analysis/mix41.qmd:23: ov_root — it has no plain equivalent here
+    analysis/mix41.qmd:34: ov_table("text", "t3") — it may be a ready-made table, not a data frame
+    analysis/mix41.qmd:37: ov_value("only") — it has an argument Octavo does not know
+    analysis/mix41.qmd:44: ov_style() — it has no plain equivalent here
+    analysis/mix41.qmd:45: ov_figure(f, "a", formats = "svg") — it cannot tell what kind of figure this is
+    analysis/mix41.qmd:55: ov_figure(h(1), "hh") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix42.qmd: replaced 5 calls, left 3
+    analysis/mix42.qmd:9: ov_figure(fig, "trend", formats=("png",)) — it cannot tell what kind of figure this is
+    analysis/mix42.qmd:13: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix42.qmd:20: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+  [standalone] analysis/mix43.qmd: replaced 0 calls, left 3
+    analysis/mix43.qmd:6: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix43.qmd:9: ov_value("only") — it has an argument Octavo does not know
+    analysis/mix43.qmd:10: ov_value("z", 1, fmt = f) — its format is not written as a string
+  [standalone] analysis/mix44.qmd: replaced 5 calls, left 8
+    analysis/mix44.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix44.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix44.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix44.qmd:9: ov_root — it has no plain equivalent here
+    analysis/mix44.qmd:27: ov_value("a", 1) — it continues on the line after
+    analysis/mix44.qmd:32: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix44.qmd:36: ov_value("a", 1) — it does not start its line
+    analysis/mix44.qmd:46: ov_palette(["blue", "red"]) — it has no plain equivalent here
+  [standalone] analysis/mix45.qmd: replaced 0 calls, left 0
+  [standalone] analysis/mix46.qmd: replaced 4 calls, left 1
+    analysis/mix46.qmd:29: `r ov_pval(p)` — it is inline code in the prose
+  [standalone] analysis/mix47.qmd: replaced 10 calls, left 6
+    analysis/mix47.qmd:6: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix47.qmd:17: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix47.qmd:21: ov_values() — its values have no names
+    analysis/mix47.qmd:27: ov_value("a", 1) — it continues on the line after
+    analysis/mix47.qmd:52: ov_values() — its values have no names
+    analysis/mix47.qmd:54: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+  [standalone] analysis/mix48.qmd: replaced 3 calls, left 1
+    analysis/mix48.qmd:16: ov_scale_fill_cud() — it has no plain equivalent here
+  [standalone] analysis/mix49.qmd: replaced 5 calls, left 4
+    analysis/mix49.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix49.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix49.qmd:14: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix49.qmd:41: ov_value("only") — it has an argument Octavo does not know
+  [standalone] analysis/mix5.qmd: replaced 6 calls, left 5
+    analysis/mix5.qmd:10: ov_figure(fig, "trend", formats=("png",)) — it cannot tell what kind of figure this is
+    analysis/mix5.qmd:17: ov_table("text", "t3") — it may be a ready-made table, not a data frame
+    analysis/mix5.qmd:29: ov_values() — its values have no names
+    analysis/mix5.qmd:32: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix5.qmd:37: ov_value("a", 1) — it is inside a function or a block
+  [standalone] analysis/mix50.qmd: replaced 3 calls, left 2
+    analysis/mix50.qmd:12: ov_figure(fig, "half", width=3) — it cannot tell what kind of figure this is
+    analysis/mix50.qmd:26: ov_figure(fig, "sized", width=3, height=2, dpi=90) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix51.qmd: replaced 2 calls, left 3
+    analysis/mix51.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix51.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix51.qmd:12: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+  [standalone] analysis/mix52.qmd: replaced 12 calls, left 6
+    analysis/mix52.qmd:32: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+    analysis/mix52.qmd:33: ov_value("z", 1, fmt = f) — its format is not written as a string
+    analysis/mix52.qmd:45: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix52.qmd:54: ov_value("only") — it has an argument Octavo does not know
+    analysis/mix52.qmd:56: ov_value("z", 1, fmt = f) — its format is not written as a string
+    analysis/mix52.qmd:65: ov_values() — its values have no names
+  [standalone] analysis/mix53.qmd: replaced 7 calls, left 6
+    analysis/mix53.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix53.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix53.qmd:10: ov_palette(["blue", "red"]) — it has no plain equivalent here
+    analysis/mix53.qmd:21: ov_values() — its values have no names
+    analysis/mix53.qmd:25: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+    analysis/mix53.qmd:60: `{python} ov_pval(p)` — it is inline code in the prose
+  [standalone] analysis/mix54.qmd: replaced 1 call, left 2
+    analysis/mix54.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix54.qmd:11: ov_palette(["blue", "red"]) — it has no plain equivalent here
+  [standalone] analysis/mix55.qmd: replaced 10 calls, left 9
+    analysis/mix55.qmd:11: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+    analysis/mix55.qmd:13: ov_value("a", 1) — it is inside a function or a block
+    analysis/mix55.qmd:16: ov_root(1) — it has no plain equivalent here
+    analysis/mix55.qmd:27: ov_value("a", 1) — it continues on the line after
+    analysis/mix55.qmd:27: ov_value("b", 2) — it does not start its line
+    analysis/mix55.qmd:41: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix55.qmd:46: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+    analysis/mix55.qmd:49: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix55.qmd:67: ov_value("a", 1) — it continues on the line after
+  [standalone] analysis/mix56.qmd: replaced 4 calls, left 0
+  [standalone] analysis/mix57.qmd: replaced 3 calls, left 2
+    analysis/mix57.qmd:14: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+    analysis/mix57.qmd:16: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+  [standalone] analysis/mix58.qmd: replaced 0 calls, left 1
+    analysis/mix58.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+  [standalone] analysis/mix59.qmd: replaced 2 calls, left 5
+    analysis/mix59.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix59.qmd:11: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix59.qmd:13: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+    analysis/mix59.qmd:22: ov_table("t") — it continues the line before
+    analysis/mix59.qmd:23: ov_dir(kind) — it has no plain equivalent here
+  [standalone] analysis/mix6.qmd: replaced 6 calls, left 5
+    analysis/mix6.qmd:14: ov_figure(fig, "trend", formats=("png",)) — it cannot tell what kind of figure this is
+    analysis/mix6.qmd:15: ov_palette(["blue", "red"]) — it has no plain equivalent here
+    analysis/mix6.qmd:27: ov_value(nm, 1) — its name is not written as a string
+    analysis/mix6.qmd:28: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+    analysis/mix6.qmd:46: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix60.qmd: replaced 4 calls, left 8
+    analysis/mix60.qmd:13: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix60.qmd:14: ov_value("a", 1) — it continues on the line after
+    analysis/mix60.qmd:14: ov_value("b", 2) — it does not start its line
+    analysis/mix60.qmd:23: ov_figure(fig, "half", width=3) — it cannot tell what kind of figure this is
+    analysis/mix60.qmd:40: ov_style() — it has no plain equivalent here
+    analysis/mix60.qmd:43: ov_figure(h(1), "hh") — it cannot tell what kind of figure this is
+    analysis/mix60.qmd:46: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix60.qmd:51: ov_figure(fig, "sized", width=3, height=2, dpi=90) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix61.qmd: replaced 7 calls, left 10
+    analysis/mix61.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix61.qmd:9: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix61.qmd:10: ov_figure(f, "a", formats = "svg") — it cannot tell what kind of figure this is
+    analysis/mix61.qmd:11: ov_root(1) — it has no plain equivalent here
+    analysis/mix61.qmd:12: ov_input(n) — it has no plain equivalent here
+    analysis/mix61.qmd:20: ov_value(nm, 1) — its name is not written as a string
+    analysis/mix61.qmd:32: ov_value(nm, 1) — its name is not written as a string
+    analysis/mix61.qmd:43: ov_value("a", 1) — it does not start its line
+    analysis/mix61.qmd:53: ov_figure(p, "nine") — it cannot tell what kind of figure this is
+    analysis/mix61.qmd:54: ov_figure(fig, "sized", width=3, height=2, dpi=90) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix62.qmd: replaced 11 calls, left 2
+    analysis/mix62.qmd:13: ov_figure(draw, "drawn") — it continues the line before
+    analysis/mix62.qmd:42: ov_value(nm, 1) — its name is not written as a string
+  [standalone] analysis/mix63.qmd: replaced 2 calls, left 12
+    analysis/mix63.qmd:12: ov_figure(draw, "drawn") — it cannot tell what kind of figure this is
+    analysis/mix63.qmd:15: ov_value("a", 1) — it continues on the line after
+    analysis/mix63.qmd:21: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix63.qmd:24: ov_values(1, b = 2) — its values have no names
+    analysis/mix63.qmd:25: ov_value("a", 1) — it continues on the line after
+    analysis/mix63.qmd:36: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix63.qmd:42: ov_value("a", 1) — it continues on the line after
+    analysis/mix63.qmd:45: ov_value("w", 1, more = 2) — it has an argument Octavo does not know
+    analysis/mix63.qmd:46: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+    analysis/mix63.qmd:47: ov_values(1, b = 2) — its values have no names
+    analysis/mix63.qmd:54: ov_value("z", 1, fmt = f) — its format is not written as a string
+    analysis/mix63.qmd:55: ov_figure(f, "a", formats = "png") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix64.qmd: replaced 2 calls, left 4
+    analysis/mix64.qmd:6: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix64.qmd:10: ov_values() — its values have no names
+    analysis/mix64.qmd:11: ov_value("z", 1, fmt = f) — its format is not written as a string
+    analysis/mix64.qmd:12: ov_dir(kind) — it has no plain equivalent here
+  [standalone] analysis/mix65.qmd: replaced 2 calls, left 4
+    analysis/mix65.qmd:13: ov_value("a", 1) — it is inside a function or a block
+    analysis/mix65.qmd:18: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix65.qmd:23: ov_style() — it has no plain equivalent here
+    analysis/mix65.qmd:35: ov_value("in", 1) — it does not start its line
+  [standalone] analysis/mix66.qmd: replaced 4 calls, left 6
+    analysis/mix66.qmd:10: ov_table(k, "t2") — it may be a ready-made table, not a data frame
+    analysis/mix66.qmd:11: ov_dir(kind) — it has no plain equivalent here
+    analysis/mix66.qmd:13: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+    analysis/mix66.qmd:26: ov_value("a", 1) — it does not start its line
+    analysis/mix66.qmd:41: ov_values(1, b = 2) — its values have no names
+    analysis/mix66.qmd:55: ov_style() — it has no plain equivalent here
+  [standalone] analysis/mix67.qmd: replaced 6 calls, left 6
+    analysis/mix67.qmd:12: ov_values() — its values have no names
+    analysis/mix67.qmd:14: ov_value("a", 1) — it is inside a function or a block
+    analysis/mix67.qmd:18: ov_root — it has no plain equivalent here
+    analysis/mix67.qmd:27: ov_value("a", 1) — it does not start its line
+    analysis/mix67.qmd:29: ov_scale_fill_cud() — it has no plain equivalent here
+    analysis/mix67.qmd:32: `{python} ov_pval(p)` — it is inline code in the prose
+  [standalone] analysis/mix68.qmd: replaced 4 calls, left 9
+    analysis/mix68.qmd:16: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix68.qmd:16: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix68.qmd:26: ov_figure(f, "a", formats = "svg") — it cannot tell what kind of figure this is
+    analysis/mix68.qmd:32: ov_figure(f, "a", formats = "png") — it cannot tell what kind of figure this is
+    analysis/mix68.qmd:34: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix68.qmd:35: ov_value("a", 1) — it continues on the line after
+    analysis/mix68.qmd:48: ov_palette(c("blue", "odd")) — it has no plain equivalent here
+    analysis/mix68.qmd:51: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix68.qmd:56: ov_dir(kind) — it has no plain equivalent here
+  [standalone] analysis/mix69.qmd: replaced 3 calls, left 7
+    analysis/mix69.qmd:11: ov_style() — it has no plain equivalent here
+    analysis/mix69.qmd:13: ov_root — it has no plain equivalent here
+    analysis/mix69.qmd:14: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix69.qmd:15: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix69.qmd:22: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix69.qmd:24: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+    analysis/mix69.qmd:25: ov_palette(c("blue", "odd")) — it has no plain equivalent here
+  [standalone] analysis/mix7.qmd: replaced 3 calls, left 5
+    analysis/mix7.qmd:10: ov_values() — its values have no names
+    analysis/mix7.qmd:13: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix7.qmd:37: ov_style() — it has no plain equivalent here
+    analysis/mix7.qmd:40: ov_palette(c("blue", "odd")) — it has no plain equivalent here
+    analysis/mix7.qmd:60: ov_scale_fill_cud() — it has no plain equivalent here
+  [standalone] analysis/mix70.qmd: replaced 2 calls, left 3
+    analysis/mix70.qmd:11: ov_figure(draw, "drawn") — it cannot tell what kind of figure this is
+    analysis/mix70.qmd:22: ov_figure(p, "trend", width = 5) — it cannot tell what kind of figure this is
+    analysis/mix70.qmd:26: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+  [standalone] analysis/mix71.qmd: replaced 3 calls, left 2
+    analysis/mix71.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix71.qmd:11: ov_figure(fig, "trend", formats=("png",)) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix72.qmd: replaced 5 calls, left 1
+    analysis/mix72.qmd:41: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+  [standalone] analysis/mix73.qmd: replaced 3 calls, left 3
+    analysis/mix73.qmd:16: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix73.qmd:28: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix73.qmd:31: ov_figure(fig, "half", width=3) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix74.qmd: replaced 3 calls, left 9
+    analysis/mix74.qmd:12: ov_value("a", 1) — it continues on the line after
+    analysis/mix74.qmd:16: ov_figure(fig, "sized", width=3, height=2, dpi=90) — it cannot tell what kind of figure this is
+    analysis/mix74.qmd:17: ov_figure(fig, "half", width=3) — it cannot tell what kind of figure this is
+    analysis/mix74.qmd:20: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix74.qmd:20: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix74.qmd:24: ov_palette(["blue", "red"]) — it has no plain equivalent here
+    analysis/mix74.qmd:35: ov_value("in", 1) — it does not start its line
+    analysis/mix74.qmd:36: ov_figure(f, "a", formats = "svg") — it cannot tell what kind of figure this is
+    analysis/mix74.qmd:42: ov_root — it has no plain equivalent here
+  [standalone] analysis/mix75.qmd: replaced 3 calls, left 2
+    analysis/mix75.qmd:13: ov_table(k, "t2") — it may be a ready-made table, not a data frame
+    analysis/mix75.qmd:29: ov_figure(fig, "trend", formats=("png",)) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix76.qmd: replaced 5 calls, left 7
+    analysis/mix76.qmd:12: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+    analysis/mix76.qmd:28: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix76.qmd:34: ov_palette(["blue", "red"]) — it has no plain equivalent here
+    analysis/mix76.qmd:53: ov_value — it is part of a larger expression
+    analysis/mix76.qmd:54: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix76.qmd:55: ov_value("a", 1) — it does not start its line
+    analysis/mix76.qmd:56: ov_style() — it has no plain equivalent here
+  [standalone] analysis/mix77.qmd: replaced 4 calls, left 14
+    analysis/mix77.qmd:11: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+    analysis/mix77.qmd:15: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix77.qmd:21: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+    analysis/mix77.qmd:23: ov_dir(kind) — it has no plain equivalent here
+    analysis/mix77.qmd:24: ov_value("a", 1) — it continues on the line after
+    analysis/mix77.qmd:33: ov_figure(draw, "drawn") — it cannot tell what kind of figure this is
+    analysis/mix77.qmd:37: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix77.qmd:40: ov_style() — it has no plain equivalent here
+    analysis/mix77.qmd:43: ov_palette(c("blue", "odd")) — it has no plain equivalent here
+    analysis/mix77.qmd:46: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix77.qmd:50: ov_values() — its values have no names
+    analysis/mix77.qmd:55: ov_values(1, b = 2) — its values have no names
+    analysis/mix77.qmd:62: ov_figure(f, "a", formats = "svg") — its formats are not written out
+    analysis/mix77.qmd:65: ov_table("t") — it continues the line before
+  [standalone] analysis/mix78.qmd: replaced 2 calls, left 2
+    analysis/mix78.qmd:11: ov_values() — its values have no names
+    analysis/mix78.qmd:15: ov_table("text", "t3") — it may be a ready-made table, not a data frame
+  [standalone] analysis/mix79.qmd: replaced 1 call, left 5
+    analysis/mix79.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix79.qmd:13: ov_value("a", 1) — it does not start its line
+    analysis/mix79.qmd:17: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix79.qmd:23: ov_figure(fig, "half", width=3) — it cannot tell what kind of figure this is
+    analysis/mix79.qmd:24: ov_figure(p, "nine") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix8.qmd: replaced 0 calls, left 0
+  [standalone] analysis/mix80.qmd: replaced 4 calls, left 8
+    analysis/mix80.qmd:11: ov_value("a", 1) — it continues on the line after
+    analysis/mix80.qmd:13: ov_figure(h(1), "hh") — it cannot tell what kind of figure this is
+    analysis/mix80.qmd:14: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix80.qmd:22: ov_figure(p, "nine") — it cannot tell what kind of figure this is
+    analysis/mix80.qmd:28: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix80.qmd:29: ov_values() — its values have no names
+    analysis/mix80.qmd:31: ov_root — it has no plain equivalent here
+    analysis/mix80.qmd:32: ov_input(n) — it has no plain equivalent here
+  [standalone] analysis/mix81.qmd: replaced 1 call, left 8
+    analysis/mix81.qmd:12: ov_value("a", 1) — it continues on the line after
+    analysis/mix81.qmd:18: ov_root(1) — it has no plain equivalent here
+    analysis/mix81.qmd:25: ov_value("a", 1) — it continues on the line after
+    analysis/mix81.qmd:28: ov_value("z", 1, fmt = f) — its format is not written as a string
+    analysis/mix81.qmd:49: ov_value("a", 1) — it continues on the line after
+    analysis/mix81.qmd:51: ov_value("w", 1, more = 2) — it has an argument Octavo does not know
+    analysis/mix81.qmd:52: ov_values() — its values have no names
+    analysis/mix81.qmd:53: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix82.qmd: replaced 1 call, left 3
+    analysis/mix82.qmd:12: ov_figure(p, "trend", width = 5) — it cannot tell what kind of figure this is
+    analysis/mix82.qmd:13: ov_value(nm, 1) — its name is not written as a string
+    analysis/mix82.qmd:14: ov_figure(mystery, "trend") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix83.qmd: replaced 7 calls, left 10
+    analysis/mix83.qmd:14: ov_value("a", 1) — it continues the line before
+    analysis/mix83.qmd:14: ov_value("b", 2) — it does not start its line
+    analysis/mix83.qmd:15: ov_table("text", "t3") — it may be a ready-made table, not a data frame
+    analysis/mix83.qmd:25: ov_root — it has no plain equivalent here
+    analysis/mix83.qmd:27: ov_value("a", 1) — it continues on the line after
+    analysis/mix83.qmd:45: ov_figure(fig, "sized", width=3, height=2, dpi=90) — it cannot tell what kind of figure this is
+    analysis/mix83.qmd:50: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix83.qmd:53: ov_dir(kind) — it has no plain equivalent here
+    analysis/mix83.qmd:72: ov_value — it is part of a larger expression
+    analysis/mix83.qmd:73: ov_value("x", mean(d$x), ".2f", note = "a note") — it is inside a function or a block
+  [standalone] analysis/mix84.qmd: replaced 10 calls, left 6
+    analysis/mix84.qmd:6: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix84.qmd:20: ov_value("a", 1) — it continues on the line after
+    analysis/mix84.qmd:31: ov_input(n) — it has no plain equivalent here
+    analysis/mix84.qmd:48: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+    analysis/mix84.qmd:50: ov_value("w", 1, more = 2) — it has an argument Octavo does not know
+    analysis/mix84.qmd:58: ov_figure(draw, "drawn") — it cannot tell what kind of figure this is
+  [standalone] analysis/mix85.qmd: replaced 2 calls, left 3
+    analysis/mix85.qmd:11: ov_values() — its values have no names
+    analysis/mix85.qmd:14: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix85.qmd:21: ov_value("z", 1, fmt = f) — its format is not written as a string
+  [standalone] analysis/mix86.qmd: replaced 1 call, left 0
+  [standalone] analysis/mix87.qmd: replaced 2 calls, left 4
+    analysis/mix87.qmd:21: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix87.qmd:22: ov_values() — its values have no names
+    analysis/mix87.qmd:34: ov_dir(kind) — it has no plain equivalent here
+    analysis/mix87.qmd:35: ov_table("text", "t3") — it may be a ready-made table, not a data frame
+  [standalone] analysis/mix88.qmd: replaced 0 calls, left 1
+    analysis/mix88.qmd:0: OCTAVO_ — the helper is loaded in a way Octavo does not recognise
+  [standalone] analysis/mix89.qmd: replaced 7 calls, left 5
+    analysis/mix89.qmd:12: ov_value("a", 1) — it continues on the line after
+    analysis/mix89.qmd:25: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+    analysis/mix89.qmd:28: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix89.qmd:35: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix89.qmd:39: ov_palette(c("blue", "odd")) — it has no plain equivalent here
+  [standalone] analysis/mix9.qmd: replaced 5 calls, left 9
+    analysis/mix9.qmd:12: ov_value("in", 1) — it does not start its line
+    analysis/mix9.qmd:14: ov_value("a", 1) — it is inside a function or a block
+    analysis/mix9.qmd:17: ov_figure(f, "a", formats = "svg") — it cannot tell what kind of figure this is
+    analysis/mix9.qmd:35: ov_value("only") — it has an argument Octavo does not know
+    analysis/mix9.qmd:37: ov_table("text", "t3") — it may be a ready-made table, not a data frame
+    analysis/mix9.qmd:63: ov_value("a", 1) — it continues on the line after
+    analysis/mix9.qmd:65: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+    analysis/mix9.qmd:66: ov_value("a", 1) — it continues on the line after
+    analysis/mix9.qmd:66: ov_value("b", 2) — it does not start its line
+  [standalone] analysis/mix90.qmd: replaced 5 calls, left 7
+    analysis/mix90.qmd:17: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix90.qmd:23: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+    analysis/mix90.qmd:33: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix90.qmd:36: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix90.qmd:38: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+    analysis/mix90.qmd:49: ov_value("a", 1) — it does not start its line
+    analysis/mix90.qmd:50: ov_figure(fig, "half", width=3) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix91.qmd: replaced 3 calls, left 10
+    analysis/mix91.qmd:21: ov_figure(f, "a", formats = "png") — it cannot tell what kind of figure this is
+    analysis/mix91.qmd:23: ov_value("a", 1) — it continues on the line after
+    analysis/mix91.qmd:23: ov_value("b", 2) — it does not start its line
+    analysis/mix91.qmd:26: `r ov_pval(p)` — it is inline code in the prose
+    analysis/mix91.qmd:39: ov_value("only") — it has an argument Octavo does not know
+    analysis/mix91.qmd:41: ov_dir(kind) — it has no plain equivalent here
+    analysis/mix91.qmd:42: ov_root — it has no plain equivalent here
+    analysis/mix91.qmd:43: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix91.qmd:46: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix91.qmd:52: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+  [standalone] analysis/mix92.qmd: replaced 2 calls, left 2
+    analysis/mix92.qmd:11: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+    analysis/mix92.qmd:14: ov_figure(p, "trend", width = 5) — it cannot tell what kind of figure this is
+  [standalone] analysis/mix93.qmd: replaced 2 calls, left 4
+    analysis/mix93.qmd:9: ov_dir(kind) — it has no plain equivalent here
+    analysis/mix93.qmd:10: ov_figure(f, "a", formats = "svg") — it cannot tell what kind of figure this is
+    analysis/mix93.qmd:27: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix93.qmd:32: ov_table("t") — it continues the line before
+  [standalone] analysis/mix94.qmd: replaced 6 calls, left 11
+    analysis/mix94.qmd:28: ov_figure(f, "a", formats = "png") — it cannot tell what kind of figure this is
+    analysis/mix94.qmd:31: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix94.qmd:37: ov_palette(99L) — it has no plain equivalent here
+    analysis/mix94.qmd:38: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+    analysis/mix94.qmd:47: ov_palette(["blue", "red"]) — it has no plain equivalent here
+    analysis/mix94.qmd:55: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix94.qmd:55: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix94.qmd:59: ov_table(list(tex = "x"), "t") — it continues the line before
+    analysis/mix94.qmd:63: ov_palette(c("blue", "odd")) — it has no plain equivalent here
+    analysis/mix94.qmd:69: ov_value("a", 1) — it continues on the line after
+    analysis/mix94.qmd:71: ov_style() — it has no plain equivalent here
+  [standalone] analysis/mix95.qmd: replaced 10 calls, left 14
+    analysis/mix95.qmd:12: ov_value — it is part of a larger expression
+    analysis/mix95.qmd:13: ov_value("n_obs", nrow(d)) — it is inside a function or a block
+    analysis/mix95.qmd:14: ov_figure(f, "a", formats = "svg") — it is inside a function or a block
+    analysis/mix95.qmd:15: ov_table("text", "t3") — it is inside a function or a block
+    analysis/mix95.qmd:16: ov_value("x", mean(d$x), ".2f", note = "a note") — it is inside a function or a block
+    analysis/mix95.qmd:19: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix95.qmd:19: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix95.qmd:19: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix95.qmd:22: ov_value("a", 1) — it continues on the line after
+    analysis/mix95.qmd:25: ov_value("a", 1) — it does not start its line
+    analysis/mix95.qmd:28: ov_figure(f, "a", formats = "svg") — it cannot tell what kind of figure this is
+    analysis/mix95.qmd:39: ov_scale_fill_cud() — it has no plain equivalent here
+    analysis/mix95.qmd:46: ov_figure(p, "nine") — it cannot tell what kind of figure this is
+    analysis/mix95.qmd:67: ov_palette(99L) — it has no plain equivalent here
+  [standalone] analysis/mix96.qmd: replaced 3 calls, left 4
+    analysis/mix96.qmd:13: ov_table("t") — it continues the line before
+    analysis/mix96.qmd:15: ov_value("in", 1) — it does not start its line
+    analysis/mix96.qmd:16: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+    analysis/mix96.qmd:23: ov_value(nm, 1) — its name is not written as a string
+  [standalone] analysis/mix97.qmd: replaced 1 call, left 1
+    analysis/mix97.qmd:6: `{python} ov_pval(p)` — it is inline code in the prose
+  [standalone] analysis/mix98.qmd: replaced 4 calls, left 2
+    analysis/mix98.qmd:9: ov_root — it has no plain equivalent here
+    analysis/mix98.qmd:15: ov_value("a", 1) — it does not start its line
+  [standalone] analysis/mix99.qmd: replaced 1 call, left 4
+    analysis/mix99.qmd:6: `{python} ov_pval(p)` — it is inline code in the prose
+    analysis/mix99.qmd:12: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+    analysis/mix99.qmd:18: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+    analysis/mix99.qmd:19: ov_values() — its values have no names
+  [standalone] analysis/one0.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one1.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one10.qmd: replaced 0 calls, left 2
+    analysis/one10.qmd:9: ov_value("a", 1) — it continues on the line after
+    analysis/one10.qmd:9: ov_value("b", 2) — it does not start its line
+  [standalone] analysis/one100.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one101.qmd: replaced 1 call, left 0
+  [standalone] analysis/one102.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one11.qmd: replaced 0 calls, left 1
+    analysis/one11.qmd:9: ov_value("a", 1) — it does not start its line
+  [standalone] analysis/one12.qmd: replaced 0 calls, left 1
+    analysis/one12.qmd:9: ov_value("in", 1) — it does not start its line
+  [standalone] analysis/one13.qmd: replaced 0 calls, left 1
+    analysis/one13.qmd:10: ov_value("a", 1) — it is inside a function or a block
+  [standalone] analysis/one14.qmd: replaced 0 calls, left 1
+    analysis/one14.qmd:11: ov_table("t") — it continues the line before
+  [standalone] analysis/one15.qmd: replaced 0 calls, left 1
+    analysis/one15.qmd:9: ov_value("a", 1) — it continues on the line after
+  [standalone] analysis/one16.qmd: replaced 0 calls, left 1
+    analysis/one16.qmd:9: ov_value("a", 1) — it continues on the line after
+  [standalone] analysis/one17.qmd: replaced 2 calls, left 0
+  [standalone] analysis/one18.qmd: replaced 0 calls, left 1
+    analysis/one18.qmd:9: ov_values(1, b = 2) — its values have no names
+  [standalone] analysis/one19.qmd: replaced 0 calls, left 1
+    analysis/one19.qmd:9: ov_values() — its values have no names
+  [standalone] analysis/one2.qmd: replaced 1 call, left 0
+  [standalone] analysis/one20.qmd: replaced 1 call, left 0
+  [standalone] analysis/one21.qmd: replaced 0 calls, left 1
+    analysis/one21.qmd:9: ov_figure(p, "trend", width = 5) — it cannot tell what kind of figure this is
+  [standalone] analysis/one22.qmd: replaced 2 calls, left 0
+  [standalone] analysis/one23.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one24.qmd: replaced 0 calls, left 1
+    analysis/one24.qmd:9: ov_figure(f, "a", formats = "png") — it cannot tell what kind of figure this is
+  [standalone] analysis/one25.qmd: replaced 0 calls, left 1
+    analysis/one25.qmd:9: ov_figure(f, "a", formats = "svg") — it cannot tell what kind of figure this is
+  [standalone] analysis/one26.qmd: replaced 1 call, left 0
+  [standalone] analysis/one27.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one28.qmd: replaced 0 calls, left 1
+    analysis/one28.qmd:9: ov_figure(g(1), "gg") — it cannot tell what kind of figure this is
+  [standalone] analysis/one29.qmd: replaced 0 calls, left 1
+    analysis/one29.qmd:9: ov_figure(h(1), "hh") — it cannot tell what kind of figure this is
+  [standalone] analysis/one3.qmd: replaced 1 call, left 0
+  [standalone] analysis/one30.qmd: replaced 0 calls, left 1
+    analysis/one30.qmd:9: ov_figure(mystery, "trend") — it cannot tell what kind of figure this is
+  [standalone] analysis/one31.qmd: replaced 0 calls, left 1
+    analysis/one31.qmd:9: ov_figure(p, "x", formats = fmts) — it cannot tell what kind of figure this is
+  [standalone] analysis/one32.qmd: replaced 0 calls, left 1
+    analysis/one32.qmd:9: ov_figure(p, paste0("fig", i)) — its name is not written as a string
+  [standalone] analysis/one33.qmd: replaced 1 call, left 0
+  [standalone] analysis/one34.qmd: replaced 0 calls, left 1
+    analysis/one34.qmd:9: ov_table(list(tex = "x"), "t") — it may be a ready-made table, not a data frame
+  [standalone] analysis/one35.qmd: replaced 0 calls, left 1
+    analysis/one35.qmd:10: ov_table(k, "t2") — it may be a ready-made table, not a data frame
+  [standalone] analysis/one36.qmd: replaced 0 calls, left 1
+    analysis/one36.qmd:9: ov_table("text", "t3") — it may be a ready-made table, not a data frame
+  [standalone] analysis/one37.qmd: replaced 1 call, left 0
+  [standalone] analysis/one38.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one39.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one4.qmd: replaced 1 call, left 0
+  [standalone] analysis/one40.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one41.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one42.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one43.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one44.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one45.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one46.qmd: replaced 1 call, left 0
+  [standalone] analysis/one47.qmd: replaced 1 call, left 0
+  [standalone] analysis/one48.qmd: replaced 0 calls, left 1
+    analysis/one48.qmd:9: ov_palette(c("blue", "odd")) — it has no plain equivalent here
+  [standalone] analysis/one49.qmd: replaced 0 calls, left 1
+    analysis/one49.qmd:9: ov_palette(99L) — it has no plain equivalent here
+  [standalone] analysis/one5.qmd: replaced 1 call, left 0
+  [standalone] analysis/one50.qmd: replaced 2 calls, left 0
+  [standalone] analysis/one51.qmd: replaced 1 call, left 0
+  [standalone] analysis/one52.qmd: replaced 1 call, left 0
+  [standalone] analysis/one53.qmd: replaced 0 calls, left 1
+    analysis/one53.qmd:9: ov_dir(kind) — it has no plain equivalent here
+  [standalone] analysis/one54.qmd: replaced 1 call, left 0
+  [standalone] analysis/one55.qmd: replaced 1 call, left 0
+  [standalone] analysis/one56.qmd: replaced 0 calls, left 1
+    analysis/one56.qmd:9: ov_input(n) — it has no plain equivalent here
+  [standalone] analysis/one57.qmd: replaced 1 call, left 0
+  [standalone] analysis/one58.qmd: replaced 1 call, left 0
+  [standalone] analysis/one59.qmd: replaced 0 calls, left 1
+    analysis/one59.qmd:9: ov_style() — it has no plain equivalent here
+  [standalone] analysis/one6.qmd: replaced 0 calls, left 1
+    analysis/one6.qmd:9: ov_value("z", 1, fmt = f) — its format is not written as a string
+  [standalone] analysis/one60.qmd: replaced 0 calls, left 1
+    analysis/one60.qmd:9: ov_device("a.pdf", "pdf", 1, 1, 1) — it has no plain equivalent here
+  [standalone] analysis/one61.qmd: replaced 0 calls, left 1
+    analysis/one61.qmd:9: ov_root — it has no plain equivalent here
+  [standalone] analysis/one62.qmd: replaced 0 calls, left 1
+    analysis/one62.qmd:9: ov_root(1) — it has no plain equivalent here
+  [standalone] analysis/one63.qmd: replaced 0 calls, left 1
+    analysis/one63.qmd:9: ov_value — it is part of a larger expression
+  [standalone] analysis/one64.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one65.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one66.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one67.qmd: replaced 1 call, left 0
+  [standalone] analysis/one68.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one69.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one7.qmd: replaced 0 calls, left 1
+    analysis/one7.qmd:9: ov_value(nm, 1) — its name is not written as a string
+  [standalone] analysis/one70.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one71.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one72.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one73.qmd: replaced 1 call, left 0
+  [standalone] analysis/one74.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one75.qmd: replaced 1 call, left 0
+  [standalone] analysis/one76.qmd: replaced 1 call, left 0
+  [standalone] analysis/one77.qmd: replaced 0 calls, left 1
+    analysis/one77.qmd:9: ov_figure(fig, "trend", formats=("png",)) — it cannot tell what kind of figure this is
+  [standalone] analysis/one78.qmd: replaced 0 calls, left 1
+    analysis/one78.qmd:9: ov_figure(fig, "sized", width=3, height=2, dpi=90) — it cannot tell what kind of figure this is
+  [standalone] analysis/one79.qmd: replaced 0 calls, left 1
+    analysis/one79.qmd:9: ov_figure(fig, "half", width=3) — it cannot tell what kind of figure this is
+  [standalone] analysis/one8.qmd: replaced 0 calls, left 1
+    analysis/one8.qmd:9: ov_value("w", 1, more = 2) — it has an argument Octavo does not know
+  [standalone] analysis/one80.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one81.qmd: replaced 0 calls, left 1
+    analysis/one81.qmd:9: ov_figure(draw, "drawn") — it cannot tell what kind of figure this is
+  [standalone] analysis/one82.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one83.qmd: replaced 0 calls, left 1
+    analysis/one83.qmd:9: ov_figure(p, "nine") — it cannot tell what kind of figure this is
+  [standalone] analysis/one84.qmd: replaced 1 call, left 0
+  [standalone] analysis/one85.qmd: replaced 1 call, left 0
+  [standalone] analysis/one86.qmd: replaced 1 call, left 0
+  [standalone] analysis/one87.qmd: replaced 1 call, left 0
+  [standalone] analysis/one88.qmd: replaced 1 call, left 0
+  [standalone] analysis/one89.qmd: replaced 0 calls, left 1
+    analysis/one89.qmd:9: ov_palette(["blue", "red"]) — it has no plain equivalent here
+  [standalone] analysis/one9.qmd: replaced 0 calls, left 1
+    analysis/one9.qmd:9: ov_value("only") — it has an argument Octavo does not know
+  [standalone] analysis/one90.qmd: replaced 1 call, left 0
+  [standalone] analysis/one91.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one92.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one93.qmd: replaced 0 calls, left 0
+  [standalone] analysis/one94.qmd: replaced 1 call, left 0
+  [standalone] analysis/one95.qmd: replaced 1 call, left 0
+  [standalone] analysis/one96.qmd: replaced 0 calls, left 1
+    analysis/one96.qmd:10: ov_value("a", 1) — it does not start its line
+  [standalone] analysis/one97.qmd: replaced 0 calls, left 1
+    analysis/one97.qmd:9: ov_value("a", 1) — it continues on the line after
+  [standalone] analysis/one98.qmd: replaced 0 calls, left 1
+    analysis/one98.qmd:9: ov_scale_fill_cud() — it has no plain equivalent here
+  [standalone] analysis/one99.qmd: replaced 1 call, left 0
+  [standalone] analysis/prose0.qmd: replaced 0 calls, left 0
+  [standalone] analysis/prose1.qmd: replaced 0 calls, left 1
+    analysis/prose1.qmd:4: `r ov_pval(p)` — it is inline code in the prose
+  [standalone] analysis/prose10.qmd: replaced 0 calls, left 0
+  [standalone] analysis/prose2.qmd: replaced 0 calls, left 1
+    analysis/prose2.qmd:4: `{python} ov_pval(p)` — it is inline code in the prose
+  [standalone] analysis/prose3.qmd: replaced 0 calls, left 0
+  [standalone] analysis/prose4.qmd: replaced 0 calls, left 0
+  [standalone] analysis/prose5.qmd: replaced 0 calls, left 0
+  [standalone] analysis/prose6.qmd: replaced 1 call, left 0
+  [standalone] analysis/prose7.qmd: replaced 1 call, left 0
+  [standalone] analysis/prose8.qmd: replaced 0 calls, left 1
+    analysis/prose8.qmd:4: `r
+ov_value("plain", 1)
+` — it is inline code in the prose
+  [standalone] analysis/prose9.qmd: replaced 0 calls, left 0
+  [standalone] some analyses still use the helper, so it stays in the package and they run as they are
+
+gathered 288 files into <root>/replication
+  README.md
+  _quarto.yml
+  analysis/a.qmd
+  analysis/mix0.qmd
+  analysis/mix1.qmd
+  analysis/mix10.qmd
+  analysis/mix100.qmd
+  analysis/mix101.qmd
+  analysis/mix102.qmd
+  analysis/mix103.qmd
+  analysis/mix104.qmd
+  analysis/mix105.qmd
+  analysis/mix106.qmd
+  analysis/mix107.qmd
+  analysis/mix108.qmd
+  analysis/mix109.qmd
+  analysis/mix11.qmd
+  analysis/mix110.qmd
+  analysis/mix111.qmd
+  analysis/mix112.qmd
+  analysis/mix113.qmd
+  analysis/mix114.qmd
+  analysis/mix115.qmd
+  analysis/mix116.qmd
+  analysis/mix117.qmd
+  analysis/mix118.qmd
+  analysis/mix119.qmd
+  analysis/mix12.qmd
+  analysis/mix120.qmd
+  analysis/mix121.qmd
+  analysis/mix122.qmd
+  analysis/mix123.qmd
+  analysis/mix124.qmd
+  analysis/mix125.qmd
+  analysis/mix126.qmd
+  analysis/mix127.qmd
+  analysis/mix128.qmd
+  analysis/mix129.qmd
+  analysis/mix13.qmd
+  analysis/mix130.qmd
+  analysis/mix131.qmd
+  analysis/mix132.qmd
+  analysis/mix133.qmd
+  analysis/mix134.qmd
+  analysis/mix135.qmd
+  analysis/mix136.qmd
+  analysis/mix137.qmd
+  analysis/mix138.qmd
+  analysis/mix139.qmd
+  analysis/mix14.qmd
+  analysis/mix140.qmd
+  analysis/mix141.qmd
+  analysis/mix142.qmd
+  analysis/mix143.qmd
+  analysis/mix144.qmd
+  analysis/mix145.qmd
+  analysis/mix146.qmd
+  analysis/mix147.qmd
+  analysis/mix148.qmd
+  analysis/mix149.qmd
+  analysis/mix15.qmd
+  analysis/mix16.qmd
+  analysis/mix17.qmd
+  analysis/mix18.qmd
+  analysis/mix19.qmd
+  analysis/mix2.qmd
+  analysis/mix20.qmd
+  analysis/mix21.qmd
+  analysis/mix22.qmd
+  analysis/mix23.qmd
+  analysis/mix24.qmd
+  analysis/mix25.qmd
+  analysis/mix26.qmd
+  analysis/mix27.qmd
+  analysis/mix28.qmd
+  analysis/mix29.qmd
+  analysis/mix3.qmd
+  analysis/mix30.qmd
+  analysis/mix31.qmd
+  analysis/mix32.qmd
+  analysis/mix33.qmd
+  analysis/mix34.qmd
+  analysis/mix35.qmd
+  analysis/mix36.qmd
+  analysis/mix37.qmd
+  analysis/mix38.qmd
+  analysis/mix39.qmd
+  analysis/mix4.qmd
+  analysis/mix40.qmd
+  analysis/mix41.qmd
+  analysis/mix42.qmd
+  analysis/mix43.qmd
+  analysis/mix44.qmd
+  analysis/mix45.qmd
+  analysis/mix46.qmd
+  analysis/mix47.qmd
+  analysis/mix48.qmd
+  analysis/mix49.qmd
+  analysis/mix5.qmd
+  analysis/mix50.qmd
+  analysis/mix51.qmd
+  analysis/mix52.qmd
+  analysis/mix53.qmd
+  analysis/mix54.qmd
+  analysis/mix55.qmd
+  analysis/mix56.qmd
+  analysis/mix57.qmd
+  analysis/mix58.qmd
+  analysis/mix59.qmd
+  analysis/mix6.qmd
+  analysis/mix60.qmd
+  analysis/mix61.qmd
+  analysis/mix62.qmd
+  analysis/mix63.qmd
+  analysis/mix64.qmd
+  analysis/mix65.qmd
+  analysis/mix66.qmd
+  analysis/mix67.qmd
+  analysis/mix68.qmd
+  analysis/mix69.qmd
+  analysis/mix7.qmd
+  analysis/mix70.qmd
+  analysis/mix71.qmd
+  analysis/mix72.qmd
+  analysis/mix73.qmd
+  analysis/mix74.qmd
+  analysis/mix75.qmd
+  analysis/mix76.qmd
+  analysis/mix77.qmd
+  analysis/mix78.qmd
+  analysis/mix79.qmd
+  analysis/mix8.qmd
+  analysis/mix80.qmd
+  analysis/mix81.qmd
+  analysis/mix82.qmd
+  analysis/mix83.qmd
+  analysis/mix84.qmd
+  analysis/mix85.qmd
+  analysis/mix86.qmd
+  analysis/mix87.qmd
+  analysis/mix88.qmd
+  analysis/mix89.qmd
+  analysis/mix9.qmd
+  analysis/mix90.qmd
+  analysis/mix91.qmd
+  analysis/mix92.qmd
+  analysis/mix93.qmd
+  analysis/mix94.qmd
+  analysis/mix95.qmd
+  analysis/mix96.qmd
+  analysis/mix97.qmd
+  analysis/mix98.qmd
+  analysis/mix99.qmd
+  analysis/octavo.R
+  analysis/octavo_helper.py
+  analysis/one0.qmd
+  analysis/one1.qmd
+  analysis/one10.qmd
+  analysis/one100.qmd
+  analysis/one101.qmd
+  analysis/one102.qmd
+  analysis/one11.qmd
+  analysis/one12.qmd
+  analysis/one13.qmd
+  analysis/one14.qmd
+  analysis/one15.qmd
+  analysis/one16.qmd
+  analysis/one17.qmd
+  analysis/one18.qmd
+  analysis/one19.qmd
+  analysis/one2.qmd
+  analysis/one20.qmd
+  analysis/one21.qmd
+  analysis/one22.qmd
+  analysis/one23.qmd
+  analysis/one24.qmd
+  analysis/one25.qmd
+  analysis/one26.qmd
+  analysis/one27.qmd
+  analysis/one28.qmd
+  analysis/one29.qmd
+  analysis/one3.qmd
+  analysis/one30.qmd
+  analysis/one31.qmd
+  analysis/one32.qmd
+  analysis/one33.qmd
+  analysis/one34.qmd
+  analysis/one35.qmd
+  analysis/one36.qmd
+  analysis/one37.qmd
+  analysis/one38.qmd
+  analysis/one39.qmd
+  analysis/one4.qmd
+  analysis/one40.qmd
+  analysis/one41.qmd
+  analysis/one42.qmd
+  analysis/one43.qmd
+  analysis/one44.qmd
+  analysis/one45.qmd
+  analysis/one46.qmd
+  analysis/one47.qmd
+  analysis/one48.qmd
+  analysis/one49.qmd
+  analysis/one5.qmd
+  analysis/one50.qmd
+  analysis/one51.qmd
+  analysis/one52.qmd
+  analysis/one53.qmd
+  analysis/one54.qmd
+  analysis/one55.qmd
+  analysis/one56.qmd
+  analysis/one57.qmd
+  analysis/one58.qmd
+  analysis/one59.qmd
+  analysis/one6.qmd
+  analysis/one60.qmd
+  analysis/one61.qmd
+  analysis/one62.qmd
+  analysis/one63.qmd
+  analysis/one64.qmd
+  analysis/one65.qmd
+  analysis/one66.qmd
+  analysis/one67.qmd
+  analysis/one68.qmd
+  analysis/one69.qmd
+  analysis/one7.qmd
+  analysis/one70.qmd
+  analysis/one71.qmd
+  analysis/one72.qmd
+  analysis/one73.qmd
+  analysis/one74.qmd
+  analysis/one75.qmd
+  analysis/one76.qmd
+  analysis/one77.qmd
+  analysis/one78.qmd
+  analysis/one79.qmd
+  analysis/one8.qmd
+  analysis/one80.qmd
+  analysis/one81.qmd
+  analysis/one82.qmd
+  analysis/one83.qmd
+  analysis/one84.qmd
+  analysis/one85.qmd
+  analysis/one86.qmd
+  analysis/one87.qmd
+  analysis/one88.qmd
+  analysis/one89.qmd
+  analysis/one9.qmd
+  analysis/one90.qmd
+  analysis/one91.qmd
+  analysis/one92.qmd
+  analysis/one93.qmd
+  analysis/one94.qmd
+  analysis/one95.qmd
+  analysis/one96.qmd
+  analysis/one97.qmd
+  analysis/one98.qmd
+  analysis/one99.qmd
+  analysis/other.html
+  analysis/prose0.qmd
+  analysis/prose1.qmd
+  analysis/prose10.qmd
+  analysis/prose2.qmd
+  analysis/prose3.qmd
+  analysis/prose4.qmd
+  analysis/prose5.qmd
+  analysis/prose6.qmd
+  analysis/prose7.qmd
+  analysis/prose8.qmd
+  analysis/prose9.qmd
+  analysis/sub/tools.R
+  assets/figures/a.png
+  assets/tables/hand.md
+  assets/tables/old.typ
+  assets/tables/t.md
+  assets/values/a.json
+  assets/values/b.json
+  data/HASHES.json
+  data/derived/big/e.csv
+  data/derived/d.csv
+  figures/f.typ
+  inputs/prep/analysis/make.qmd
+  inputs/prep/data/HASHES.json
+  literature.bib
+  octavo.toml
+  renv.lock
+  requirements.txt
+  tables/hand.csv

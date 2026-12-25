@@ -1,0 +1,66 @@
+== paper  (docs/paper/paper.md)
+     6   [種類なし]
+        最初の文: Before any heading we show that it grows.
+  # Introduction  (8)
+      10  phrases#opening
+          主張: It opens
+          最初の文: We show that the gap is wide [@a2020].
+          含むもの: the question; the answer
+      14  + phrases#opening
+          主張: goes on
+          最初の文: We show that nothing moved.
+          含むもの: the question; the answer
+      17   [種類なし]
+          最初の文: No mark here; see Fig. 2.
+      19  + phrases#opening [本文がまだない]
+          含むもの: the question; the answer
+    ## Data  (21)
+        23  + [続きの相手がない（この見出しの下で、前に印がない）]
+            最初の文: Nothing above.
+        25  phrases#opning [不明な種類] [印の前に空行が要る（このままでは前の段落とつながる）] （phrases#opening, phrases#closing のことか）
+            主張: typo over two lines
+            最初の文: Joined here.
+        29  phrases#opening + local/phrases#closing [不明な種類] （phrases#main, phrases#calm のことか）
+            主張: Mixed
+            最初の文: a list - of two
+            含むもの: the question; the answer
+            含むもの: the end
+        33  phrases#old-name
+            最初の文: 一つめ。
+  # Results  (37)
+      39  phrases#main
+          最初の文: A.
+      42  phrases#main
+          最初の文: B is larger than C, and so on.
+      45  phrases#main [注: 同じ種類の段落が3つ目]
+          最初の文: D is smaller than E, and so on.
+      48  phrases#calm
+          最初の文: F.
+      51  phrases#calm
+          最初の文: G.
+      54  phrases#calm
+          最初の文: H.
+      57   [種類なし]
+          主張: no kind yet
+          最初の文: I.
+      72   [種類なし]
+          最初の文: Text  goes  on.
+  # Abstract  (77)
+      79  
+          最初の文: One sentence.
+  # What Is Said  (81)
+      83  slides#slidesy [この原稿では使わない種類]
+          最初の文: Said.
+      86  phrases#offed [この原稿では使わない種類]
+          最初の文: Off.
+      89  unended [不明な種類] [本文がまだない]
+  [注意] 「Results」の下で、フレーズバンクの同じ行を 2 回: 〈A〉 is 〈larger / smaller〉 than 〈B〉（local/phrases#opening）、43, 46 行目
+  [注意] 著者への問い（71 行目）: Which year?
+  [注意] 著者への問い（72 行目）: and this
+  [注意] 著者への問い（73 行目）: twice
+  21 段落: 種類なし 4, 続きの相手がない（この見出しの下で、前に印がない） 1, 不明な種類 3, この原稿では使わない種類 2, 本文がまだない 2, 印の前に空行が要る（このままでは前の段落とつながる） 1, 注: 同じ種類の段落が3つ目 1
+== paper (付録)  (docs/paper/appendix.md)
+  # More  (1)
+       3   [種類なし]
+          最初の文: We show that A. We show that B.
+  1 段落: 種類なし 1

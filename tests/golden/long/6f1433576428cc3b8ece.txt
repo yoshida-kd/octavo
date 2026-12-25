@@ -1,0 +1,46 @@
+Rscript in <d>/home
+
+octavo_repos <- function() {
+  repos <- getOption("repos")
+  if (is.null(repos)) repos <- character()
+  cran <- if ("CRAN" %in% names(repos)) unname(repos[["CRAN"]]) else "@CRAN@"
+  if (identical(cran, "@CRAN@")) {
+    ppm <- "https://packagemanager.posit.co/cran/latest"
+    ok <- identical(Sys.info()[["sysname"]], "Linux") && isTRUE(tryCatch(
+      identical(attr(curlGetHeaders(paste0(ppm, "/src/contrib/PACKAGES"), timeout = 10L), "status"), 200L),
+      error = function(e) FALSE))
+    repos[["CRAN"]] <- if (ok) ppm else "https://cloud.r-project.org"
+  }
+  repos
+}
+
+lib <- path.expand(Sys.getenv("R_LIBS_USER"))
+dir.create(lib, recursive = TRUE, showWarnings = FALSE)
+repos <- octavo_repos()
+# Ubuntu などで Posit Package Manager を向いているなら、Linux 用のビルド済みを取る（renv が
+# プロジェクトの中でしているのと同じ）。ソースからだと開発用のライブラリ（libuv など）が要る
+os <- if (file.exists("/etc/os-release")) readLines("/etc/os-release", warn = FALSE) else ""
+code <- sub("^VERSION_CODENAME=", "", grep("^VERSION_CODENAME=", os, value = TRUE))
+if (length(code) == 1L && nzchar(code) && grepl("packagemanager.posit.co/cran/", repos[["CRAN"]], fixed = TRUE) &&
+    !grepl("__linux__", repos[["CRAN"]], fixed = TRUE)) {
+  repos[["CRAN"]] <- sub("/cran/", paste0("/cran/__linux__/", code, "/"), repos[["CRAN"]], fixed = TRUE)
+  options(HTTPUserAgent = sprintf("R/%s R (%s)", getRversion(),
+    paste(getRversion(), R.version$platform, R.version$arch, R.version$os)))
+}
+# renv の中では R 本体のライブラリ（.Library）と足したライブラリしか見えない。サイトライブラリに
+# ある依存（callr など）も含めて、利用者のライブラリに全部そろえる
+ap <- available.packages(repos = repos)
+want <- c("knitr", "rmarkdown", "languageserver")
+deps <- unique(c(want, unlist(tools::package_dependencies(
+  want, db = ap, recursive = TRUE, which = c("Depends", "Imports", "LinkingTo")))))
+base <- rownames(installed.packages(lib.loc = .Library))
+need <- setdiff(deps, c(base, rownames(installed.packages(lib.loc = lib))))
+if (length(need)) {
+  install.packages(need, lib = lib, repos = repos)
+} else {
+  cat("   installed: knitr, rmarkdown, languageserver\n")
+}
+.libPaths(lib, include.site = FALSE)   # renv と同じ見え方（R 本体 + これだけ）で読めるか
+ok <- all(vapply(want, requireNamespace, logical(1), quietly = TRUE))
+cat("library: ", normalizePath(lib, winslash = "/", mustWork = FALSE), "\n", sep = "")
+quit(save = "no", status = if (ok) 0 else 1)

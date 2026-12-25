@@ -1,0 +1,1462 @@
+[
+ [
+  [
+   [
+    [
+     "config",
+     "unset",
+     "toc_never"
+    ],
+    1,
+    "",
+    "toc_never cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "word_limit"
+    ],
+    0,
+    "word_limit = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "#222222"
+    ],
+    0,
+    "slides_accent = '#222222'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "x"
+    ],
+    0,
+    "writing = ['x']  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "zotero_linked"
+    ],
+    0,
+    "zotero_linked = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = 'chicago-author-date'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "slides_accent"
+    ],
+    0,
+    "slides_accent = '#0e2f92'  (octavo.toml)\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\n\nwriting = [\"x\"]\nword_limit = 7\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\"csl\" = \"apa#7\" #x # y\n\n\ntypst_slides_accent = \"#111111\"  # old name\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\"csl\" = \"apa#7\" #x # y\n\n\ntypst_slides_accent = \"#111111\"  # old name\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\ntypst_slides_accent = \"#111111\"  # old name\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"  # old name\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"  # old name\nwriting = [\"x\"]\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"  # old name\nwriting = [\"x\"]\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"  # old name\nwriting = [\"x\"]\nword_limit = 7\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"  # old name\nwriting = [\"x\"]\nword_limit = 7\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\n\nslides_accent = \"#222222\"  # old name\nwriting = [\"x\"]\nword_limit = 7\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\n\nwriting = [\"x\"]\nword_limit = 7\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "unset",
+     "toc_never"
+    ],
+    1,
+    "",
+    "toc_never cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "word_limit"
+    ],
+    0,
+    "word_limit = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "#222222"
+    ],
+    0,
+    "slides_accent = '#222222'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "x"
+    ],
+    0,
+    "writing = ['x']  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "zotero_linked"
+    ],
+    0,
+    "zotero_linked = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = 'chicago-author-date'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "slides_accent"
+    ],
+    0,
+    "slides_accent = '#0e2f92'  (octavo.toml)\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\n\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\"csl\" = \"apa#7\" #x # y\n\n\nword_limit = 5\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\"csl\" = \"apa#7\" #x # y\n\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\n\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\n\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "unset",
+     "toc_never"
+    ],
+    1,
+    "",
+    "toc_never cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "word_limit"
+    ],
+    0,
+    "word_limit = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "#222222"
+    ],
+    0,
+    "slides_accent = '#222222'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "x"
+    ],
+    1,
+    "",
+    "writing spans several lines in octavo.toml — edit it by hand\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "zotero_linked"
+    ],
+    1,
+    "",
+    "zotero_linked spans several lines in octavo.toml — edit it by hand\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = 'chicago-author-date'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "slides_accent"
+    ],
+    0,
+    "slides_accent = '#0e2f92'  (octavo.toml)\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nwriting = [\n  \"a\",\n]\nzotero_linked = [\"a\", # one\n \"b\"]\n\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\ncsl = 1\n"
+  }
+ ],
+ [
+  [
+   "lang = \"en\"\nwriting = [\n  \"a\",\n]\nzotero_linked = [\"a\", # one\n \"b\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\ncsl = 1\n"
+  ],
+  [
+   "lang = \"en\"\nwriting = [\n  \"a\",\n]\nzotero_linked = [\"a\", # one\n \"b\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\ncsl = 1\n"
+  ],
+  [
+   "lang = \"en\"\nwriting = [\n  \"a\",\n]\nzotero_linked = [\"a\", # one\n \"b\"]\n\ncsl = \"nature\"\n\n[documents.docs]\nsrc = \"docs/*/\"\ncsl = 1\n"
+  ],
+  [
+   "lang = \"en\"\nwriting = [\n  \"a\",\n]\nzotero_linked = [\"a\", # one\n \"b\"]\n\ncsl = \"nature\"\nslides_accent = \"#222222\"\n\n[documents.docs]\nsrc = \"docs/*/\"\ncsl = 1\n"
+  ],
+  [
+   "lang = \"en\"\nwriting = [\n  \"a\",\n]\nzotero_linked = [\"a\", # one\n \"b\"]\n\ncsl = \"nature\"\nslides_accent = \"#222222\"\n\n[documents.docs]\nsrc = \"docs/*/\"\ncsl = 1\n"
+  ],
+  [
+   "lang = \"en\"\nwriting = [\n  \"a\",\n]\nzotero_linked = [\"a\", # one\n \"b\"]\n\ncsl = \"nature\"\nslides_accent = \"#222222\"\n\n[documents.docs]\nsrc = \"docs/*/\"\ncsl = 1\n"
+  ],
+  [
+   "lang = \"en\"\nwriting = [\n  \"a\",\n]\nzotero_linked = [\"a\", # one\n \"b\"]\n\ncsl = \"nature\"\nslides_accent = \"#222222\"\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\ncsl = 1\n"
+  ],
+  [
+   "lang = \"en\"\nwriting = [\n  \"a\",\n]\nzotero_linked = [\"a\", # one\n \"b\"]\n\ncsl = \"nature\"\nslides_accent = \"#222222\"\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\ncsl = 1\n"
+  ],
+  [
+   "lang = \"en\"\nwriting = [\n  \"a\",\n]\nzotero_linked = [\"a\", # one\n \"b\"]\n\nslides_accent = \"#222222\"\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\ncsl = 1\n"
+  ],
+  [
+   "lang = \"en\"\nwriting = [\n  \"a\",\n]\nzotero_linked = [\"a\", # one\n \"b\"]\n\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\ncsl = 1\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "unset",
+     "toc_never"
+    ],
+    1,
+    "",
+    "toc_never cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "word_limit"
+    ],
+    0,
+    "word_limit = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "#222222"
+    ],
+    0,
+    "slides_accent = '#222222'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "x"
+    ],
+    0,
+    "writing = ['x']  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "zotero_linked"
+    ],
+    0,
+    "zotero_linked = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = 'chicago-author-date'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "slides_accent"
+    ],
+    0,
+    "slides_accent = '#0e2f92'  (octavo.toml)\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "\ncsl = \"nature\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "\ncsl = \"nature\"\nslides_accent = \"#222222\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "\ncsl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "\ncsl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "\ncsl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "\ncsl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "unset",
+     "toc_never"
+    ],
+    1,
+    "",
+    "toc_never cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "word_limit"
+    ],
+    0,
+    "word_limit = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "#222222"
+    ],
+    0,
+    "slides_accent = '#222222'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "x"
+    ],
+    0,
+    "writing = ['x']  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "zotero_linked"
+    ],
+    0,
+    "zotero_linked = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = 'chicago-author-date'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "slides_accent"
+    ],
+    0,
+    "slides_accent = '#0e2f92'  (octavo.toml)\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "writing = [\"x\"]\nword_limit = 7\n# only\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "# only\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# only\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "csl = \"nature\"\n# only\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "csl = \"nature\"\nslides_accent = \"#222222\"\n# only\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "csl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n# only\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "csl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n# only\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "csl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n# only\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "csl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n# only\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "slides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n# only\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "writing = [\"x\"]\nword_limit = 7\n# only\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "unset",
+     "toc_never"
+    ],
+    1,
+    "",
+    "toc_never cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "word_limit"
+    ],
+    0,
+    "word_limit = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "#222222"
+    ],
+    0,
+    "slides_accent = '#222222'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "x"
+    ],
+    0,
+    "writing = ['x']  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "zotero_linked"
+    ],
+    0,
+    "zotero_linked = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = 'chicago-author-date'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "slides_accent"
+    ],
+    0,
+    "slides_accent = '#0e2f92'  (octavo.toml)\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "\nlang = \"en\"\nwriting = [\"x\"]\nword_limit = 7\n"
+  }
+ ],
+ [
+  [
+   "\nlang = \"en\"\n\n\n"
+  ],
+  [
+   "\nlang = \"en\"\n\n\n"
+  ],
+  [
+   "\nlang = \"en\"\ncsl = \"nature\"\n"
+  ],
+  [
+   "\nlang = \"en\"\ncsl = \"nature\"\nslides_accent = \"#222222\"\n"
+  ],
+  [
+   "\nlang = \"en\"\ncsl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n"
+  ],
+  [
+   "\nlang = \"en\"\ncsl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n"
+  ],
+  [
+   "\nlang = \"en\"\ncsl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n"
+  ],
+  [
+   "\nlang = \"en\"\ncsl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n"
+  ],
+  [
+   "\nlang = \"en\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n"
+  ],
+  [
+   "\nlang = \"en\"\nwriting = [\"x\"]\nword_limit = 7\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "unset",
+     "toc_never"
+    ],
+    1,
+    "",
+    "toc_never cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "word_limit"
+    ],
+    0,
+    "word_limit = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "#222222"
+    ],
+    0,
+    "slides_accent = '#222222'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "x"
+    ],
+    0,
+    "writing = ['x']  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "zotero_linked"
+    ],
+    0,
+    "zotero_linked = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = 'chicago-author-date'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "slides_accent"
+    ],
+    0,
+    "slides_accent = '#0e2f92'  (octavo.toml)\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nwriting = [\"x\"]\nword_limit = 7\n"
+  }
+ ],
+ [
+  [
+   "lang = \"en\""
+  ],
+  [
+   "lang = \"en\""
+  ],
+  [
+   "lang = \"en\"\ncsl = \"nature\"\n"
+  ],
+  [
+   "lang = \"en\"\ncsl = \"nature\"\nslides_accent = \"#222222\"\n"
+  ],
+  [
+   "lang = \"en\"\ncsl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n"
+  ],
+  [
+   "lang = \"en\"\ncsl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n"
+  ],
+  [
+   "lang = \"en\"\ncsl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n"
+  ],
+  [
+   "lang = \"en\"\ncsl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n"
+  ],
+  [
+   "lang = \"en\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n"
+  ],
+  [
+   "lang = \"en\"\nwriting = [\"x\"]\nword_limit = 7\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "unset",
+     "toc_never"
+    ],
+    1,
+    "",
+    "toc_never cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "word_limit"
+    ],
+    0,
+    "word_limit = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "#222222"
+    ],
+    0,
+    "slides_accent = '#222222'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "x"
+    ],
+    0,
+    "writing = ['x']  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "zotero_linked"
+    ],
+    0,
+    "zotero_linked = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = 'chicago-author-date'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "slides_accent"
+    ],
+    0,
+    "slides_accent = '#0e2f92'  (octavo.toml)\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "writing = [\"x\"]\nword_limit = 7\n"
+  }
+ ],
+ [
+  [
+   ""
+  ],
+  [
+   ""
+  ],
+  [
+   "csl = \"nature\"\n"
+  ],
+  [
+   "csl = \"nature\"\nslides_accent = \"#222222\"\n"
+  ],
+  [
+   "csl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n"
+  ],
+  [
+   "csl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n"
+  ],
+  [
+   "csl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n"
+  ],
+  [
+   "csl = \"nature\"\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n"
+  ],
+  [
+   "slides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n"
+  ],
+  [
+   "writing = [\"x\"]\nword_limit = 7\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "unset",
+     "toc_never"
+    ],
+    1,
+    "",
+    "toc_never cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "word_limit"
+    ],
+    0,
+    "word_limit = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "#222222"
+    ],
+    0,
+    "slides_accent = '#222222'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "x"
+    ],
+    0,
+    "writing = ['x']  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "zotero_linked"
+    ],
+    0,
+    "zotero_linked = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = 'chicago-author-date'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "slides_accent"
+    ],
+    0,
+    "slides_accent = '#0e2f92'  (octavo.toml)\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\n\nwriting = [\"x\"]\nword_limit = 7\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "# 設定\r\n\r\nlang = \"en\"   # \"ja\" でも\r\n\"csl\" = \"apa#7\" #x # y\r\n\r\n\r\ntypst_slides_accent = \"#111111\"  # old name\r\n\r\n# the documents\r\n# (all)\r\n[documents.docs]\r\nsrc = \"docs/*/\"\r\n"
+  ],
+  [
+   "# 設定\r\n\r\nlang = \"en\"   # \"ja\" でも\r\n\"csl\" = \"apa#7\" #x # y\r\n\r\n\r\ntypst_slides_accent = \"#111111\"  # old name\r\n\r\n# the documents\r\n# (all)\r\n[documents.docs]\r\nsrc = \"docs/*/\"\r\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\ntypst_slides_accent = \"#111111\"  # old name\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"  # old name\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"  # old name\nwriting = [\"x\"]\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"  # old name\nwriting = [\"x\"]\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"  # old name\nwriting = [\"x\"]\nword_limit = 7\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"  # old name\nwriting = [\"x\"]\nword_limit = 7\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\n\nslides_accent = \"#222222\"  # old name\nwriting = [\"x\"]\nword_limit = 7\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\n\nwriting = [\"x\"]\nword_limit = 7\n\n# the documents\n# (all)\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "config",
+     "unset",
+     "toc_never"
+    ],
+    1,
+    "",
+    "toc_never cannot be changed from here — edit octavo.toml\n"
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "word_limit"
+    ],
+    0,
+    "word_limit = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "csl",
+     "nature"
+    ],
+    0,
+    "csl = 'nature'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "slides_accent",
+     "#222222"
+    ],
+    0,
+    "slides_accent = '#222222'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "writing",
+     "x"
+    ],
+    0,
+    "writing = ['x']  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "zotero_linked"
+    ],
+    0,
+    "zotero_linked = None  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "set",
+     "word_limit",
+     "7"
+    ],
+    0,
+    "word_limit = 7  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "csl"
+    ],
+    0,
+    "csl = 'chicago-author-date'  (octavo.toml)\n",
+    ""
+   ],
+   [
+    [
+     "config",
+     "unset",
+     "slides_accent"
+    ],
+    0,
+    "slides_accent = '#0e2f92'  (octavo.toml)\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\n\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "# 設定\r\n\r\nlang = \"en\"   # \"ja\" でも\r\n\"csl\" = \"apa#7\" #x # y\r\n\r\n\r\nword_limit = 5\r\n[documents.docs]\r\nsrc = \"docs/*/\"\r\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\"csl\" = \"apa#7\" #x # y\n\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"\nwriting = [\"x\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\ncsl = \"nature\"  #x # y\n\n\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\n\nslides_accent = \"#222222\"\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ],
+  [
+   "# 設定\n\nlang = \"en\"   # \"ja\" でも\n\n\nwriting = [\"x\"]\nword_limit = 7\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  ]
+ ]
+]

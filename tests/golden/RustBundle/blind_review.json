@@ -1,0 +1,264 @@
+[
+ [
+  [
+   [
+    [
+     "bundle",
+     "--anonymous"
+    ],
+    1,
+    "  [anonymous] Hanako Sato is still in abstract.typ (guard it with #if anonymous, or delete it by hand)\n  [anonymous] main.typ switches on #if anonymous, so it does not reach the typeset output. But **佐藤 花子 is still in the source file** — delete it if the journal wants the .tex itself\n  [anonymous] no sign this was built anonymously. Run octavo build --anonymous --to <format> first\n  [anonymous] 1 possible self-citation: sato2020 (whether to mask it depends on the journal)\n\npacked 8 files into <root>/submission-paper.zip (9,999 bytes)\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n\nsomething is missing, clashing, or not anonymised. Fix what is above before submitting\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--anonymous",
+     "--dir",
+     "--out",
+     "d"
+    ],
+    1,
+    "  [anonymous] Hanako Sato is still in abstract.typ (guard it with #if anonymous, or delete it by hand)\n  [anonymous] main.typ switches on #if anonymous, so it does not reach the typeset output. But **佐藤 花子 is still in the source file** — delete it if the journal wants the .tex itself\n  [anonymous] no sign this was built anonymously. Run octavo build --anonymous --to <format> first\n  [anonymous] 1 possible self-citation: sato2020 (whether to mask it depends on the journal)\n\ngathered 8 files into <root>/d\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n\nsomething is missing, clashing, or not anonymised. Fix what is above before submitting\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--anonymous",
+     "--to",
+     "word"
+    ],
+    1,
+    "  [anonymous] no sign this was built anonymously. Run octavo build --anonymous --to <format> first\n  [anonymous] 1 possible self-citation: sato2020 (whether to mask it depends on the journal)\n\npacked 2 files into <root>/submission-paper.zip (999 bytes)\n  literature.bib\n  paper.docx\n\nsomething is missing, clashing, or not anonymised. Fix what is above before submitting\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/b.pdf": "PDF: b''",
+   "assets/figures/図 1.pdf": "PDF: b''",
+   "assets/tables/t.typ": "#table()\n",
+   "d/abstract.typ": "An abstract by Hanako Sato.\n",
+   "d/b.pdf": "PDF: b''",
+   "d/body.typ": "#image(\"図 1.pdf\")\n  // image(\"no.png\")\n#figure(image(\"b.pdf\"))#include \"t.typ\"\n",
+   "d/flags.typ": "#let anonymous = false\n",
+   "d/literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "d/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "d/t.typ": "#table()\n",
+   "d/図 1.pdf": "PDF: b''",
+   "docs/paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n[@sato2020]\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n",
+   "literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[meta]\nauthor = [\"佐藤 花子\", \"Hanako Sato\"]\ninstitute = \"Univ\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "submission-paper.zip.txt": "[\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"paper.docx\",\n  [\n   2020,\n   9,\n   14,\n   0,\n   30,\n   10\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  4,\n  \"word\"\n ]\n]"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--anonymous"
+    ],
+    1,
+    "  [anonymous] Hanako Sato is still in abstract.typ (guard it with #if anonymous, or delete it by hand)\n  [anonymous] main.typ switches on #if anonymous, so it does not reach the typeset output. But **佐藤 花子 is still in the source file** — delete it if the journal wants the .tex itself\n  [anonymous] 1 possible self-citation: sato2020 (whether to mask it depends on the journal)\n\npacked 8 files into <root>/submission-paper.zip (9,999 bytes)\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n\nsomething is missing, clashing, or not anonymised. Fix what is above before submitting\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/b.pdf": "PDF: b''",
+   "assets/figures/図 1.pdf": "PDF: b''",
+   "assets/tables/t.typ": "#table()\n",
+   "docs/paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n[@sato2020]\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n",
+   "literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[meta]\nauthor = [\"佐藤 花子\", \"Hanako Sato\"]\ninstitute = \"Univ\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "submission-paper.zip.txt": "[\n [\n  \"abstract.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  28,\n  \"An abstract by Hanako Sato.\\n\"\n ],\n [\n  \"b.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   26,\n   40\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  6,\n  \"%PDF 2\"\n ],\n [\n  \"body.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  81,\n  \"#image(\\\"図 1.pdf\\\")\\n  // image(\\\"no.png\\\")\\n#figure(image(\\\"b.pdf\\\"))#include \\\"t.typ\\\"\\n\"\n ],\n [\n  \"flags.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  22,\n  \"#let anonymous = true\\n\"\n ],\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"main.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  161,\n  \"// 佐藤 花子\\n// #include \\\"none.typ\\\"\\n#include \\\"body.typ\\\"\\n#if anonymous [x] else [佐藤 花子]\\n#include \\\"appendix.typ\\\"\\n#let p = sys.inputs.at(\\\"octavo-part\\\")\\n\"\n ],\n [\n  \"t.typ\",\n  [\n   2020,\n   9,\n   13,\n   22,\n   0,\n   2\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  9,\n  \"#table()\\n\"\n ],\n [\n  \"図 1.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   43,\n   20\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  2048,\n  20,\n  6,\n  \"%PDF 1\"\n ]\n]"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--anonymous"
+    ],
+    0,
+    "  [anonymous] main.typ switches on #if anonymous, so it does not reach the typeset output. But **佐藤 花子 is still in the source file** — delete it if the journal wants the .tex itself\n  [anonymous] 1 possible self-citation: sato2020 (whether to mask it depends on the journal)\n\npacked 8 files into <root>/submission-paper.zip (9,999 bytes)\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/b.pdf": "PDF: b''",
+   "assets/figures/図 1.pdf": "PDF: b''",
+   "assets/tables/t.typ": "#table()\n",
+   "docs/paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n[@sato2020]\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n",
+   "literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[meta]\nauthor = [\"佐藤 花子\", \"Hanako Sato\"]\ninstitute = \"Univ\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "submission-paper.zip.txt": "[\n [\n  \"abstract.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  3,\n  \"A.\\n\"\n ],\n [\n  \"b.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   26,\n   40\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  6,\n  \"%PDF 2\"\n ],\n [\n  \"body.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  81,\n  \"#image(\\\"図 1.pdf\\\")\\n  // image(\\\"no.png\\\")\\n#figure(image(\\\"b.pdf\\\"))#include \\\"t.typ\\\"\\n\"\n ],\n [\n  \"flags.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  22,\n  \"#let anonymous = true\\n\"\n ],\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"main.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  161,\n  \"// 佐藤 花子\\n// #include \\\"none.typ\\\"\\n#include \\\"body.typ\\\"\\n#if anonymous [x] else [佐藤 花子]\\n#include \\\"appendix.typ\\\"\\n#let p = sys.inputs.at(\\\"octavo-part\\\")\\n\"\n ],\n [\n  \"t.typ\",\n  [\n   2020,\n   9,\n   13,\n   22,\n   0,\n   2\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  9,\n  \"#table()\\n\"\n ],\n [\n  \"図 1.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   43,\n   20\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  2048,\n  20,\n  6,\n  \"%PDF 1\"\n ]\n]"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--anonymous"
+    ],
+    1,
+    "  [匿名] abstract.typ に「Hanako Sato」が残っている（#if anonymous で囲むか、手で消すこと）\n  [匿名] main.typ は #if anonymous で切り替えているので組版には出ない。ただし**原稿ファイルの中には「佐藤 花子」が残る** — .tex ごと出す雑誌なら消すこと\n  [匿名] 匿名で組んだ跡がない。先に octavo build --anonymous --to <形式> を実行すること\n  [匿名] 自己引用の候補 1 件: sato2020（伏せるかどうかは雑誌の規定で判断すること）\n\n8 ファイルを <root>/submission-paper.zip にまとめた（9,999 bytes）\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n\n欠落・衝突・匿名化の漏れがある。上を見て直してから投稿する\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--anonymous",
+     "--dir",
+     "--out",
+     "d"
+    ],
+    1,
+    "  [匿名] abstract.typ に「Hanako Sato」が残っている（#if anonymous で囲むか、手で消すこと）\n  [匿名] main.typ は #if anonymous で切り替えているので組版には出ない。ただし**原稿ファイルの中には「佐藤 花子」が残る** — .tex ごと出す雑誌なら消すこと\n  [匿名] 匿名で組んだ跡がない。先に octavo build --anonymous --to <形式> を実行すること\n  [匿名] 自己引用の候補 1 件: sato2020（伏せるかどうかは雑誌の規定で判断すること）\n\n8 ファイルを <root>/d に集めた\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n\n欠落・衝突・匿名化の漏れがある。上を見て直してから投稿する\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--anonymous",
+     "--to",
+     "word"
+    ],
+    1,
+    "  [匿名] 匿名で組んだ跡がない。先に octavo build --anonymous --to <形式> を実行すること\n  [匿名] 自己引用の候補 1 件: sato2020（伏せるかどうかは雑誌の規定で判断すること）\n\n2 ファイルを <root>/submission-paper.zip にまとめた（999 bytes）\n  literature.bib\n  paper.docx\n\n欠落・衝突・匿名化の漏れがある。上を見て直してから投稿する\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/b.pdf": "PDF: b''",
+   "assets/figures/図 1.pdf": "PDF: b''",
+   "assets/tables/t.typ": "#table()\n",
+   "d/abstract.typ": "An abstract by Hanako Sato.\n",
+   "d/b.pdf": "PDF: b''",
+   "d/body.typ": "#image(\"図 1.pdf\")\n  // image(\"no.png\")\n#figure(image(\"b.pdf\"))#include \"t.typ\"\n",
+   "d/flags.typ": "#let anonymous = false\n",
+   "d/literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "d/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "d/t.typ": "#table()\n",
+   "d/図 1.pdf": "PDF: b''",
+   "docs/paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n[@sato2020]\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n",
+   "literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[meta]\nauthor = [\"佐藤 花子\", \"Hanako Sato\"]\ninstitute = \"Univ\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "submission-paper.zip.txt": "[\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"paper.docx\",\n  [\n   2020,\n   9,\n   14,\n   0,\n   30,\n   10\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  4,\n  \"word\"\n ]\n]"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--anonymous"
+    ],
+    1,
+    "  [匿名] abstract.typ に「Hanako Sato」が残っている（#if anonymous で囲むか、手で消すこと）\n  [匿名] main.typ は #if anonymous で切り替えているので組版には出ない。ただし**原稿ファイルの中には「佐藤 花子」が残る** — .tex ごと出す雑誌なら消すこと\n  [匿名] 自己引用の候補 1 件: sato2020（伏せるかどうかは雑誌の規定で判断すること）\n\n8 ファイルを <root>/submission-paper.zip にまとめた（9,999 bytes）\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n\n欠落・衝突・匿名化の漏れがある。上を見て直してから投稿する\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/b.pdf": "PDF: b''",
+   "assets/figures/図 1.pdf": "PDF: b''",
+   "assets/tables/t.typ": "#table()\n",
+   "docs/paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n[@sato2020]\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n",
+   "literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[meta]\nauthor = [\"佐藤 花子\", \"Hanako Sato\"]\ninstitute = \"Univ\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "submission-paper.zip.txt": "[\n [\n  \"abstract.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  28,\n  \"An abstract by Hanako Sato.\\n\"\n ],\n [\n  \"b.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   26,\n   40\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  6,\n  \"%PDF 2\"\n ],\n [\n  \"body.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  81,\n  \"#image(\\\"図 1.pdf\\\")\\n  // image(\\\"no.png\\\")\\n#figure(image(\\\"b.pdf\\\"))#include \\\"t.typ\\\"\\n\"\n ],\n [\n  \"flags.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  22,\n  \"#let anonymous = true\\n\"\n ],\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"main.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  161,\n  \"// 佐藤 花子\\n// #include \\\"none.typ\\\"\\n#include \\\"body.typ\\\"\\n#if anonymous [x] else [佐藤 花子]\\n#include \\\"appendix.typ\\\"\\n#let p = sys.inputs.at(\\\"octavo-part\\\")\\n\"\n ],\n [\n  \"t.typ\",\n  [\n   2020,\n   9,\n   13,\n   22,\n   0,\n   2\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  9,\n  \"#table()\\n\"\n ],\n [\n  \"図 1.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   43,\n   20\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  2048,\n  20,\n  6,\n  \"%PDF 1\"\n ]\n]"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--anonymous"
+    ],
+    0,
+    "  [匿名] main.typ は #if anonymous で切り替えているので組版には出ない。ただし**原稿ファイルの中には「佐藤 花子」が残る** — .tex ごと出す雑誌なら消すこと\n  [匿名] 自己引用の候補 1 件: sato2020（伏せるかどうかは雑誌の規定で判断すること）\n\n8 ファイルを <root>/submission-paper.zip にまとめた（9,999 bytes）\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/b.pdf": "PDF: b''",
+   "assets/figures/図 1.pdf": "PDF: b''",
+   "assets/tables/t.typ": "#table()\n",
+   "docs/paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n[@sato2020]\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n",
+   "literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[meta]\nauthor = [\"佐藤 花子\", \"Hanako Sato\"]\ninstitute = \"Univ\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "submission-paper.zip.txt": "[\n [\n  \"abstract.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  3,\n  \"A.\\n\"\n ],\n [\n  \"b.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   26,\n   40\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  6,\n  \"%PDF 2\"\n ],\n [\n  \"body.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  81,\n  \"#image(\\\"図 1.pdf\\\")\\n  // image(\\\"no.png\\\")\\n#figure(image(\\\"b.pdf\\\"))#include \\\"t.typ\\\"\\n\"\n ],\n [\n  \"flags.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  22,\n  \"#let anonymous = true\\n\"\n ],\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"main.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  161,\n  \"// 佐藤 花子\\n// #include \\\"none.typ\\\"\\n#include \\\"body.typ\\\"\\n#if anonymous [x] else [佐藤 花子]\\n#include \\\"appendix.typ\\\"\\n#let p = sys.inputs.at(\\\"octavo-part\\\")\\n\"\n ],\n [\n  \"t.typ\",\n  [\n   2020,\n   9,\n   13,\n   22,\n   0,\n   2\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  9,\n  \"#table()\\n\"\n ],\n [\n  \"図 1.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   43,\n   20\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  2048,\n  20,\n  6,\n  \"%PDF 1\"\n ]\n]"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--anonymous"
+    ],
+    0,
+    "\npacked 8 files into <root>/submission-paper.zip (9,999 bytes)\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/b.pdf": "PDF: b''",
+   "assets/figures/図 1.pdf": "PDF: b''",
+   "assets/tables/t.typ": "#table()\n",
+   "docs/paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n[@sato2020]\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n",
+   "literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "submission-paper.zip.txt": "[\n [\n  \"abstract.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  28,\n  \"An abstract by Hanako Sato.\\n\"\n ],\n [\n  \"b.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   26,\n   40\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  6,\n  \"%PDF 2\"\n ],\n [\n  \"body.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  81,\n  \"#image(\\\"図 1.pdf\\\")\\n  // image(\\\"no.png\\\")\\n#figure(image(\\\"b.pdf\\\"))#include \\\"t.typ\\\"\\n\"\n ],\n [\n  \"flags.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  22,\n  \"#let anonymous = true\\n\"\n ],\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"main.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  161,\n  \"// 佐藤 花子\\n// #include \\\"none.typ\\\"\\n#include \\\"body.typ\\\"\\n#if anonymous [x] else [佐藤 花子]\\n#include \\\"appendix.typ\\\"\\n#let p = sys.inputs.at(\\\"octavo-part\\\")\\n\"\n ],\n [\n  \"t.typ\",\n  [\n   2020,\n   9,\n   13,\n   22,\n   0,\n   2\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  9,\n  \"#table()\\n\"\n ],\n [\n  \"図 1.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   43,\n   20\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  2048,\n  20,\n  6,\n  \"%PDF 1\"\n ]\n]"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--anonymous"
+    ],
+    1,
+    "  [anonymous] Hanako Sato is still in abstract.typ (guard it with #if anonymous, or delete it by hand)\n  [anonymous] 1 possible self-citation: sato2020 (whether to mask it depends on the journal)\n\npacked 8 files into <root>/submission-paper.zip (9,999 bytes)\n  abstract.typ\n  b.pdf\n  body.typ\n  flags.typ\n  literature.bib\n  main.typ\n  t.typ\n  図 1.pdf\n\nsomething is missing, clashing, or not anonymised. Fix what is above before submitting\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "assets/figures/b.pdf": "PDF: b''",
+   "assets/figures/図 1.pdf": "PDF: b''",
+   "assets/tables/t.typ": "#table()\n",
+   "docs/paper/main.typ": "// 佐藤 花子\n// #include \"none.typ\"\n#include \"body.typ\"\n#if anonymous [x] else [佐藤 花子]\n#include \"appendix.typ\"\n#let p = sys.inputs.at(\"octavo-part\")\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n[@sato2020]\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides]\n---\n\n# A\n",
+   "literature.bib": "@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[meta]\nauthor = \"Hanako Sato\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "submission-paper.zip.txt": "[\n [\n  \"abstract.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  28,\n  \"An abstract by Hanako Sato.\\n\"\n ],\n [\n  \"b.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   26,\n   40\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  6,\n  \"%PDF 2\"\n ],\n [\n  \"body.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  81,\n  \"#image(\\\"図 1.pdf\\\")\\n  // image(\\\"no.png\\\")\\n#figure(image(\\\"b.pdf\\\"))#include \\\"t.typ\\\"\\n\"\n ],\n [\n  \"flags.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  22,\n  \"#let anonymous = true\\n\"\n ],\n [\n  \"literature.bib\",\n  [\n   2020,\n   9,\n   14,\n   1,\n   36,\n   54\n  ],\n  \"0o20150000000\",\n  8,\n  3,\n  0,\n  20,\n  66,\n  \"@article{sato2020, author={Sato, Hanako}, title={T}, year={2020}}\\n\"\n ],\n [\n  \"main.typ\",\n  null,\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  161,\n  \"// 佐藤 花子\\n// #include \\\"none.typ\\\"\\n#include \\\"body.typ\\\"\\n#if anonymous [x] else [佐藤 花子]\\n#include \\\"appendix.typ\\\"\\n#let p = sys.inputs.at(\\\"octavo-part\\\")\\n\"\n ],\n [\n  \"t.typ\",\n  [\n   2020,\n   9,\n   13,\n   22,\n   0,\n   2\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  0,\n  20,\n  9,\n  \"#table()\\n\"\n ],\n [\n  \"図 1.pdf\",\n  [\n   2020,\n   9,\n   13,\n   21,\n   43,\n   20\n  ],\n  \"0o20155000000\",\n  8,\n  3,\n  2048,\n  20,\n  6,\n  \"%PDF 1\"\n ]\n]"
+  }
+ ]
+]

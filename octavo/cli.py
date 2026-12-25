@@ -951,6 +951,9 @@ def cmd_writing(args) -> int:
             known = writingmod.known_sections(writingmod.packs(root))
             is_appendix = bool(doc.appendix) and Path(doc.appendix).resolve() == own.resolve()
             section, heading = writingmod.section_at(text, args.line, known, is_appendix)
+            from . import revise as revmod
+            if section is None and args.line in [n for n, _ in revmod.front_lines(text)[0]]:
+                section = 'abstract'             # 題と要旨は冒頭に書くので、見出しからは決まらない
         # その行の段落の印（<!-- para: 種類 | 主張 -->）。種類があれば、フレーズはその項目だけ
         para = paramod.at_line(paramod.parse(text), args.line)
         if para and para['kind'] and kinds is None:

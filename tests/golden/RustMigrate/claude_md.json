@@ -1,0 +1,332 @@
+[
+ [
+  [
+   [
+    [
+     "migrate",
+     "--dry-run"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "There is no CLAUDE.md, so there is nothing to move.\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   null,
+   null
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--dry-run"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md がないので、移すものはない。\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   null,
+   null
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--dry-run"
+    ],
+    0,
+    "(dry run) Moved the rules from CLAUDE.md to AGENTS.md; CLAUDE.md now points at it.\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "Moved the rules from CLAUDE.md to AGENTS.md; CLAUDE.md now points at it.\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "AGENTS.md is already there, so there is nothing to move.\nto bring its Octavo sections up to date: octavo migrate --rules\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "AGENTS.md": "# Rules\n\nMine.\n",
+   "CLAUDE.md": "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "# Rules\n\nMine.\n",
+   "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--dry-run"
+    ],
+    0,
+    "(実行はしていない) CLAUDE.md の約束を AGENTS.md に移した。CLAUDE.md は AGENTS.md を読むだけの1行にした。\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md の約束を AGENTS.md に移した。CLAUDE.md は AGENTS.md を読むだけの1行にした。\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "AGENTS.md はもうあるので、移すものはない。\nOctavo の節を今の版にするなら: octavo migrate --rules\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "AGENTS.md": "# Rules\n\nMine.\n",
+   "CLAUDE.md": "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "# Rules\n\nMine.\n",
+   "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--dry-run"
+    ],
+    0,
+    "CLAUDE.md already only points at AGENTS.md.\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md already only points at AGENTS.md.\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md already only points at AGENTS.md.\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "CLAUDE.md": "\n@AGENTS.md\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   null,
+   "\n@AGENTS.md\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--dry-run"
+    ],
+    0,
+    "CLAUDE.md はもう AGENTS.md を指すだけになっている。\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md はもう AGENTS.md を指すだけになっている。\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md はもう AGENTS.md を指すだけになっている。\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "CLAUDE.md": "\n@AGENTS.md\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   null,
+   "\n@AGENTS.md\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--dry-run"
+    ],
+    0,
+    "(dry run) Moved the rules from CLAUDE.md to AGENTS.md; CLAUDE.md now points at it.\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "Moved the rules from CLAUDE.md to AGENTS.md; CLAUDE.md now points at it.\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "AGENTS.md is already there, so there is nothing to move.\nto bring its Octavo sections up to date: octavo migrate --rules\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "AGENTS.md": "",
+   "CLAUDE.md": "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "",
+   "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "migrate",
+     "--dry-run"
+    ],
+    0,
+    "(実行はしていない) CLAUDE.md の約束を AGENTS.md に移した。CLAUDE.md は AGENTS.md を読むだけの1行にした。\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "CLAUDE.md の約束を AGENTS.md に移した。CLAUDE.md は AGENTS.md を読むだけの1行にした。\n",
+    ""
+   ],
+   [
+    [
+     "migrate"
+    ],
+    0,
+    "AGENTS.md はもうあるので、移すものはない。\nOctavo の節を今の版にするなら: octavo migrate --rules\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "AGENTS.md": "",
+   "CLAUDE.md": "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   "",
+   "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n"
+  ]
+ ]
+]

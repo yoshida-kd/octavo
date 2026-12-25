@@ -1,0 +1,40 @@
+main collection: Paper
+linked: Survey, Survey / Appendix
+
+collections to make (12):
+  + Paper / lec
+  + Paper / lec / A1 Notes
+  + Paper / paper
+  + Paper / paper / 01 Intro
+  + Paper / lec / 00 案内
+  + Paper / paper / 02 方法 と *data*
+  + Paper / paper / A1 Extra
+  + Paper / lec / 00 二
+  + Paper / paper / A2 More
+  + Paper / lec / 0 冒頭
+  + Paper / paper / 00 冒頭
+  + Paper / 非引用文献
+
+cited but not in the main collection — to add (3):
+  + bydoi                        Title of bydoi — 題  ← Survey / Appendix  (cited as PRIORWORK:10.1/doi, found by its DOI)  → Paper / paper / 01 Intro
+  + nowhere                      Title of nowhere — 題  ← the library (in no collection)  (found outside the linked collections)  → Paper / paper / 01 Intro
+  + wanted                       Title of wanted — 題  ← Survey  → Paper / lec / A1 Notes, Paper / paper / 01 Intro
+
+cited — to sort into the sections they are cited in (3):
+  > first                        Title of first — 題  → Paper / lec / 0 冒頭, Paper / paper / 00 冒頭
+  > kept                         Title of kept — 題  → Paper / lec / 00 案内, Paper / paper / 01 Intro, Paper / paper / 02 方法 と *data*, Paper / paper / A1 Extra
+  > stale                        Title of stale — 題  → Paper / lec / 00 二, Paper / paper / A2 More
+
+cited nowhere — to move into the uncited collection, still in the main one (1):
+  - inTheory                     Title of inTheory — 題  → Paper / 非引用文献
+
+not cited, but the citation key is not pinned, so left alone (1):
+  ? zot_loose                    Title of loose — 題
+
+cited keys not found, with a key in Zotero that looks close — a typo in the manuscript? (2):
+  ? hofstede1990                 → hofstede1990a
+  ? loose2                       → zot_loose2
+
+cited but nowhere in the Zotero library (5): ghost, ghost2, hofstede1990, loose2, onslides
+
+nothing was changed. octavo bib tidy --apply changes Zotero as above (only which collection the entries are in, and the collections for sorting them; no entry is deleted)

@@ -1,0 +1,192 @@
+[
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1",
+     "--offline",
+     "--dry-run"
+    ],
+    0,
+    "tag paper-v1 on b5da2c3, with:\n  paper-v1.pdf  (build/pdf/paper.pdf)\n  paper-v1-appendix.pdf  (build/pdf/paper-appendix.pdf)\n(dry run — nothing tagged, pushed or uploaded)\n",
+    ""
+   ],
+   [
+    [
+     "release",
+     "paper",
+     "v1",
+     "--offline"
+    ],
+    0,
+    "tag paper-v1 on b5da2c3, with:\n  paper-v1.pdf  (build/pdf/paper.pdf)\n  paper-v1-appendix.pdf  (build/pdf/paper-appendix.pdf)\nhttps://example.org/releases/1\n",
+    ""
+   ],
+   [
+    [
+     "release",
+     "paper",
+     "v1",
+     "--offline"
+    ],
+    1,
+    "",
+    "not released:\n  - the tag paper-v1 already exists\n"
+   ],
+   [
+    [
+     "release",
+     "talk",
+     "v 1"
+    ],
+    1,
+    "",
+    "not released:\n  - talk-v 1 cannot be a git tag name\n"
+   ],
+   [
+    [
+     "release",
+     "talk",
+     "v1",
+     "--offline",
+     "--to",
+     "slides,pdf"
+    ],
+    0,
+    "tag talk-v1 on b5da2c3, with:\n  talk-v1-typst-slides.pdf  (build/slides/talk.pdf)\n  talk-v1-typst.pdf  (build/pdf/talk.pdf)\nhttps://example.org/releases/1\n",
+    ""
+   ],
+   [
+    [
+     "release",
+     "talk",
+     "all",
+     "--offline"
+    ],
+    0,
+    "tag talk-all on b5da2c3, with:\n  talk-all-typst-slides.pdf  (build/slides/talk.pdf)\n  talk-all-typst-notes.pdf  (build/script/talk-notes.pdf)\nhttps://example.org/releases/1\n",
+    ""
+   ],
+   [
+    [
+     "release",
+     "日本",
+     "版",
+     "--offline",
+     "--anonymous"
+    ],
+    0,
+    "tag 日本-版 on b5da2c3, with:\n  日本-版.pdf  (build/pdf/日本.pdf)\nhttps://example.org/releases/1\n",
+    ""
+   ]
+  ],
+  "gh release\ngh create\ngh paper-v1\ngh file paper-v1.pdf %PDF-\ngh file paper-v1-appendix.pdf %PDF-\ngh --title\ngh paper v1\ngh --notes-file\ngh notes\n`paper-v1` — commit `b5da2c3`\n\n- Octavo <version>\n- pandoc ?\n- -\n\n- `paper-v1.pdf`\n- `paper-v1-appendix.pdf`\ngh release\ngh create\ngh talk-v1\ngh file talk-v1-typst-slides.pdf %PDF-\ngh file talk-v1-typst.pdf %PDF-\ngh --title\ngh talk v1\ngh --notes-file\ngh notes\n`talk-v1` — commit `b5da2c3`\n\n- Octavo <version>\n- pandoc ?\n- -\n\n- `talk-v1-typst-slides.pdf`\n- `talk-v1-typst.pdf`\ngh release\ngh create\ngh talk-all\ngh file talk-all-typst-slides.pdf %PDF-\ngh file talk-all-typst-notes.pdf %PDF-\ngh --title\ngh talk all\ngh --notes-file\ngh notes\n`talk-all` — commit `b5da2c3`\n\n- Octavo <version>\n- pandoc ?\n- -\n\n- `talk-all-typst-slides.pdf`\n- `talk-all-typst-notes.pdf`\ngh release\ngh create\ngh 日本-版\ngh file 日本-版.pdf %PDF-\ngh --title\ngh 日本 版\ngh --notes-file\ngh notes\n`日本-版` — commit `b5da2c3`\n\n- Octavo <version>\n- pandoc ?\n- -\n\n- `日本-版.pdf`\n",
+  {
+   ".gitignore": "build/\n",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": "refs/tags/paper-v1 tag paper v1\n\nrefs/tags/talk-all tag talk all\n\nrefs/tags/talk-v1 tag talk v1\n\nrefs/tags/日本-版 tag 日本 版\n\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "release",
+     "paper",
+     "v1",
+     "--offline",
+     "--dry-run"
+    ],
+    0,
+    "タグ paper-v1（b5da2c3）に添付するもの:\n  paper-v1.pdf  (build/pdf/paper.pdf)\n  paper-v1-appendix.pdf  (build/pdf/paper-appendix.pdf)\n（試しに組んだだけ。タグ・push・アップロードはしていない）\n",
+    ""
+   ],
+   [
+    [
+     "release",
+     "paper",
+     "v1",
+     "--offline"
+    ],
+    0,
+    "タグ paper-v1（b5da2c3）に添付するもの:\n  paper-v1.pdf  (build/pdf/paper.pdf)\n  paper-v1-appendix.pdf  (build/pdf/paper-appendix.pdf)\nhttps://example.org/releases/1\n",
+    ""
+   ],
+   [
+    [
+     "release",
+     "paper",
+     "v1",
+     "--offline"
+    ],
+    1,
+    "",
+    "出さなかった:\n  - タグ paper-v1 はもうある\n"
+   ],
+   [
+    [
+     "release",
+     "talk",
+     "v 1"
+    ],
+    1,
+    "",
+    "出さなかった:\n  - talk-v 1 は git のタグ名にできない\n"
+   ],
+   [
+    [
+     "release",
+     "talk",
+     "v1",
+     "--offline",
+     "--to",
+     "slides,pdf"
+    ],
+    0,
+    "タグ talk-v1（b5da2c3）に添付するもの:\n  talk-v1-typst-slides.pdf  (build/slides/talk.pdf)\n  talk-v1-typst.pdf  (build/pdf/talk.pdf)\nhttps://example.org/releases/1\n",
+    ""
+   ],
+   [
+    [
+     "release",
+     "talk",
+     "all",
+     "--offline"
+    ],
+    0,
+    "タグ talk-all（b5da2c3）に添付するもの:\n  talk-all-typst-slides.pdf  (build/slides/talk.pdf)\n  talk-all-typst-notes.pdf  (build/script/talk-notes.pdf)\nhttps://example.org/releases/1\n",
+    ""
+   ],
+   [
+    [
+     "release",
+     "日本",
+     "版",
+     "--offline",
+     "--anonymous"
+    ],
+    0,
+    "タグ 日本-版（b5da2c3）に添付するもの:\n  日本-版.pdf  (build/pdf/日本.pdf)\nhttps://example.org/releases/1\n",
+    ""
+   ]
+  ],
+  "gh release\ngh create\ngh paper-v1\ngh file paper-v1.pdf %PDF-\ngh file paper-v1-appendix.pdf %PDF-\ngh --title\ngh paper v1\ngh --notes-file\ngh notes\n`paper-v1` — commit `b5da2c3`\n\n- Octavo <version>\n- pandoc ?\n- -\n\n- `paper-v1.pdf`\n- `paper-v1-appendix.pdf`\ngh release\ngh create\ngh talk-v1\ngh file talk-v1-typst-slides.pdf %PDF-\ngh file talk-v1-typst.pdf %PDF-\ngh --title\ngh talk v1\ngh --notes-file\ngh notes\n`talk-v1` — commit `b5da2c3`\n\n- Octavo <version>\n- pandoc ?\n- -\n\n- `talk-v1-typst-slides.pdf`\n- `talk-v1-typst.pdf`\ngh release\ngh create\ngh talk-all\ngh file talk-all-typst-slides.pdf %PDF-\ngh file talk-all-typst-notes.pdf %PDF-\ngh --title\ngh talk all\ngh --notes-file\ngh notes\n`talk-all` — commit `b5da2c3`\n\n- Octavo <version>\n- pandoc ?\n- -\n\n- `talk-all-typst-slides.pdf`\n- `talk-all-typst-notes.pdf`\ngh release\ngh create\ngh 日本-版\ngh file 日本-版.pdf %PDF-\ngh --title\ngh 日本 版\ngh --notes-file\ngh notes\n`日本-版` — commit `b5da2c3`\n\n- Octavo <version>\n- pandoc ?\n- -\n\n- `日本-版.pdf`\n",
+  {
+   ".gitignore": "build/\n",
+   "docs/bad/bad.md": "---\ntitle: B\noutputs: [pdf]\n---\n\n```{=typst}\n#nosuch()\n```\n",
+   "docs/paper/appendix.md": "# More\n\nText.\n",
+   "docs/paper/paper.md": "---\ntitle: P\noutputs: [pdf]\n---\n\n# One\n\nText.\n",
+   "docs/talk/talk.md": "---\ntitle: T\noutputs: [slides, script]\n---\n\n## A\n\nx\n\n::: notes\ny\n:::\n",
+   "docs/日本/日本.md": "---\ntitle: 日\noutputs: [pdf]\n---\n\n# 一\n\n文。\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pushed.txt": "refs/tags/paper-v1 tag paper v1\n\nrefs/tags/talk-all tag talk all\n\nrefs/tags/talk-v1 tag talk v1\n\nrefs/tags/日本-版 tag 日本 版\n\n"
+  }
+ ]
+]

@@ -1,0 +1,67 @@
+---
+title: t
+---
+
+Text.
+
+```{python}
+#| echo: false
+setup_fonts()
+import octavo_helper
+from pathlib import Path
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+```
+
+````{r}
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+cat("four:", format(1), "\n")
+````
+
+```{python}
+c = ov_scale_fill_cud()
+c = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73", "vermillion": "#D55E00", "skyblue": "#56B4E9", "purple": "#CC79A7", "yellow": "#F0E442", "grey": "#999999", "black": "#000000"}["blue"]
+s = 'open
+print("after:", 1)
+ov_figure(fig, "sized", width=3, height=2, dpi=90)
+Path("..") / "assets" / "tables"
+```
+
+```{r, echo=FALSE}
+cat("opt:", format(1), "\n")
+``` 
+
+```{r}
+v <- format_p(0.03)
+ov_figure(p, "trend", width = 5)
+pal <- c(blue = "#0072B2", grey = "#999999")
+ov_value("z", 1, fmt = f)
+q <- `ov_value`
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+x <- "ov_value(1)"
+x <- ov_value("a", 1)
+i <- ov_input(n)
+q <- `ov_value`
+ov_figure(f, "a", formats = "png")
+```

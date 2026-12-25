@@ -1,0 +1,1848 @@
+[
+ [
+  [
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    0,
+    "  Empty\n  Paper\n    Appendix\n    theory / 理論\n  Survey\n    Appendix\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"collections\": [{\"key\": \"E\", \"name\": \"Empty\", \"parent\": \"\", \"path\": \"Empty\", \"depth\": 0, \"items\": 0, \"version\": 7}, {\"key\": \"M\", \"name\": \"Paper\", \"parent\": \"\", \"path\": \"Paper\", \"depth\": 0, \"items\": 3, \"version\": 5}, {\"key\": \"MA\", \"name\": \"Appendix\", \"parent\": \"M\", \"path\": \"Paper / Appendix\", \"depth\": 1, \"items\": 0, \"version\": 6}, {\"key\": \"MT\", \"name\": \"theory / 理論\", \"parent\": \"M\", \"path\": \"Paper / theory / 理論\", \"depth\": 1, \"items\": 0, \"version\": 6}, {\"key\": \"S\", \"name\": \"Survey\", \"parent\": \"\", \"path\": \"Survey\", \"depth\": 0, \"items\": 0, \"version\": 7}, {\"key\": \"S2\", \"name\": \"Appendix\", \"parent\": \"S\", \"path\": \"Survey / Appendix\", \"depth\": 1, \"items\": 0, \"version\": 7}]}\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "web"
+    ],
+    1,
+    "",
+    "the Zotero web API needs an API key and your user ID: octavo bib login\n"
+   ],
+   [
+    [
+     "bib",
+     "--json",
+     "collections",
+     "--source=local"
+    ],
+    0,
+    "{\"ok\": true, \"collections\": [{\"key\": \"E\", \"name\": \"Empty\", \"parent\": \"\", \"path\": \"Empty\", \"depth\": 0, \"items\": 0, \"version\": 7}, {\"key\": \"M\", \"name\": \"Paper\", \"parent\": \"\", \"path\": \"Paper\", \"depth\": 0, \"items\": 3, \"version\": 5}, {\"key\": \"MA\", \"name\": \"Appendix\", \"parent\": \"M\", \"path\": \"Paper / Appendix\", \"depth\": 1, \"items\": 0, \"version\": 6}, {\"key\": \"MT\", \"name\": \"theory / 理論\", \"parent\": \"M\", \"path\": \"Paper / theory / 理論\", \"depth\": 1, \"items\": 0, \"version\": 6}, {\"key\": \"S\", \"name\": \"Survey\", \"parent\": \"\", \"path\": \"Survey\", \"depth\": 0, \"items\": 0, \"version\": 7}, {\"key\": \"S2\", \"name\": \"Appendix\", \"parent\": \"S\", \"path\": \"Survey / Appendix\", \"depth\": 1, \"items\": 0, \"version\": 7}]}\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "local"
+    ],
+    0,
+    "  Empty\n  Paper\n    Appendix\n    theory / 理論\n  Survey\n    Appendix\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    1,
+    "",
+    "Zotero is not answering (127.0.0.1:23119).\n  - is Zotero running?\n  - is Settings -> Advanced -> \"Allow other applications on this computer to communicate with Zotero\" on?\n  - are you reaching for a Windows Zotero from inside WSL? (then either put WSL2 in mirrored networking mode, or export the library from Zotero by hand and put it at bib_file)\n  - on a server without Zotero, use the Zotero web API: octavo bib login\n"
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"Zotero is not answering (127.0.0.1:23119).\\n  - is Zotero running?\\n  - is Settings -> Advanced -> \\\"Allow other applications on this computer to communicate with Zotero\\\" on?\\n  - are you reaching for a Windows Zotero from inside WSL? (then either put WSL2 in mirrored networking mode, or export the library from Zotero by hand and put it at bib_file)\\n  - on a server without Zotero, use the Zotero web API: octavo bib login\"}\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "web"
+    ],
+    1,
+    "",
+    "the Zotero web API needs an API key and your user ID: octavo bib login\n"
+   ],
+   [
+    [
+     "bib",
+     "--json",
+     "collections",
+     "--source=local"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"Zotero is not answering (127.0.0.1:23119).\\n  - is Zotero running?\\n  - is Settings -> Advanced -> \\\"Allow other applications on this computer to communicate with Zotero\\\" on?\\n  - are you reaching for a Windows Zotero from inside WSL? (then either put WSL2 in mirrored networking mode, or export the library from Zotero by hand and put it at bib_file)\\n  - on a server without Zotero, use the Zotero web API: octavo bib login\"}\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "local"
+    ],
+    1,
+    "",
+    "Zotero is not answering (127.0.0.1:23119).\n  - is Zotero running?\n  - is Settings -> Advanced -> \"Allow other applications on this computer to communicate with Zotero\" on?\n  - are you reaching for a Windows Zotero from inside WSL? (then either put WSL2 in mirrored networking mode, or export the library from Zotero by hand and put it at bib_file)\n  - on a server without Zotero, use the Zotero web API: octavo bib login\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    0,
+    {
+     "long": "0e514416bb5dec814a16.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--json"
+    ],
+    0,
+    {
+     "long": "ed6f1bf11b4ecc46244c.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "web"
+    ],
+    0,
+    {
+     "long": "0e514416bb5dec814a16.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "--json",
+     "collections",
+     "--source=local"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"Zotero is not answering (127.0.0.1:23119).\\n  - is Zotero running?\\n  - is Settings -> Advanced -> \\\"Allow other applications on this computer to communicate with Zotero\\\" on?\\n  - are you reaching for a Windows Zotero from inside WSL? (then either put WSL2 in mirrored networking mode, or export the library from Zotero by hand and put it at bib_file)\\n  - on a server without Zotero, use the Zotero web API: octavo bib login\"}\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "local"
+    ],
+    1,
+    "",
+    "Zotero is not answering (127.0.0.1:23119).\n  - is Zotero running?\n  - is Settings -> Advanced -> \"Allow other applications on this computer to communicate with Zotero\" on?\n  - are you reaching for a Windows Zotero from inside WSL? (then either put WSL2 in mirrored networking mode, or export the library from Zotero by hand and put it at bib_file)\n  - on a server without Zotero, use the Zotero web API: octavo bib login\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=100",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=200",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=100",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=200",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=100",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=200",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    0,
+    {
+     "long": "0e514416bb5dec814a16.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--json"
+    ],
+    0,
+    {
+     "long": "ed6f1bf11b4ecc46244c.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "web"
+    ],
+    0,
+    {
+     "long": "0e514416bb5dec814a16.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "--json",
+     "collections",
+     "--source=local"
+    ],
+    0,
+    {
+     "long": "ed6f1bf11b4ecc46244c.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "local"
+    ],
+    0,
+    {
+     "long": "0e514416bb5dec814a16.txt"
+    },
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=100",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=200",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=100",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=200",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=100",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=200",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=100",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=200",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=100",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=200",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    1,
+    "",
+    "cannot list the collections (HTTP Error 404: Not Found)\n"
+   ],
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    1,
+    "",
+    "cannot list the collections (HTTP Error 403: Forbidden)\n"
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"cannot list the collections (HTTP Error 403: Forbidden)\"}\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    0,
+    "  Empty\n  Paper\n    Appendix\n    theory / 理論\n  Survey\n    Appendix\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"collections\": [{\"key\": \"E\", \"name\": \"Empty\", \"parent\": \"\", \"path\": \"Empty\", \"depth\": 0, \"items\": 0, \"version\": 7}, {\"key\": \"M\", \"name\": \"Paper\", \"parent\": \"\", \"path\": \"Paper\", \"depth\": 0, \"items\": 3, \"version\": 5}, {\"key\": \"MA\", \"name\": \"Appendix\", \"parent\": \"M\", \"path\": \"Paper / Appendix\", \"depth\": 1, \"items\": 0, \"version\": 6}, {\"key\": \"MT\", \"name\": \"theory / 理論\", \"parent\": \"M\", \"path\": \"Paper / theory / 理論\", \"depth\": 1, \"items\": 0, \"version\": 6}, {\"key\": \"S\", \"name\": \"Survey\", \"parent\": \"\", \"path\": \"Survey\", \"depth\": 0, \"items\": 0, \"version\": 7}, {\"key\": \"S2\", \"name\": \"Appendix\", \"parent\": \"S\", \"path\": \"Survey / Appendix\", \"depth\": 1, \"items\": 0, \"version\": 7}]}\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "web"
+    ],
+    1,
+    "",
+    "Zotero のウェブ API には API キーとユーザー ID が要ります: octavo bib login\n"
+   ],
+   [
+    [
+     "bib",
+     "--json",
+     "collections",
+     "--source=local"
+    ],
+    0,
+    "{\"ok\": true, \"collections\": [{\"key\": \"E\", \"name\": \"Empty\", \"parent\": \"\", \"path\": \"Empty\", \"depth\": 0, \"items\": 0, \"version\": 7}, {\"key\": \"M\", \"name\": \"Paper\", \"parent\": \"\", \"path\": \"Paper\", \"depth\": 0, \"items\": 3, \"version\": 5}, {\"key\": \"MA\", \"name\": \"Appendix\", \"parent\": \"M\", \"path\": \"Paper / Appendix\", \"depth\": 1, \"items\": 0, \"version\": 6}, {\"key\": \"MT\", \"name\": \"theory / 理論\", \"parent\": \"M\", \"path\": \"Paper / theory / 理論\", \"depth\": 1, \"items\": 0, \"version\": 6}, {\"key\": \"S\", \"name\": \"Survey\", \"parent\": \"\", \"path\": \"Survey\", \"depth\": 0, \"items\": 0, \"version\": 7}, {\"key\": \"S2\", \"name\": \"Appendix\", \"parent\": \"S\", \"path\": \"Survey / Appendix\", \"depth\": 1, \"items\": 0, \"version\": 7}]}\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "local"
+    ],
+    0,
+    "  Empty\n  Paper\n    Appendix\n    theory / 理論\n  Survey\n    Appendix\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    1,
+    "",
+    "Zotero が応答しない（127.0.0.1:23119）。\n  - Zotero を起動しているか\n  - 設定 → 詳細 →「他のアプリケーションとの通信を許可」が入っているか\n  - WSL から Windows の Zotero を見ようとしていないか（その場合は WSL2 のネットワークモードを mirrored にするか、Zotero 側で手動でライブラリをエクスポートして bib_file に置くこと）\n  - Zotero の無いサーバーでは、Zotero のウェブ API を使う: octavo bib login\n"
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"Zotero が応答しない（127.0.0.1:23119）。\\n  - Zotero を起動しているか\\n  - 設定 → 詳細 →「他のアプリケーションとの通信を許可」が入っているか\\n  - WSL から Windows の Zotero を見ようとしていないか（その場合は WSL2 のネットワークモードを mirrored にするか、Zotero 側で手動でライブラリをエクスポートして bib_file に置くこと）\\n  - Zotero の無いサーバーでは、Zotero のウェブ API を使う: octavo bib login\"}\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "web"
+    ],
+    1,
+    "",
+    "Zotero のウェブ API には API キーとユーザー ID が要ります: octavo bib login\n"
+   ],
+   [
+    [
+     "bib",
+     "--json",
+     "collections",
+     "--source=local"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"Zotero が応答しない（127.0.0.1:23119）。\\n  - Zotero を起動しているか\\n  - 設定 → 詳細 →「他のアプリケーションとの通信を許可」が入っているか\\n  - WSL から Windows の Zotero を見ようとしていないか（その場合は WSL2 のネットワークモードを mirrored にするか、Zotero 側で手動でライブラリをエクスポートして bib_file に置くこと）\\n  - Zotero の無いサーバーでは、Zotero のウェブ API を使う: octavo bib login\"}\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "local"
+    ],
+    1,
+    "",
+    "Zotero が応答しない（127.0.0.1:23119）。\n  - Zotero を起動しているか\n  - 設定 → 詳細 →「他のアプリケーションとの通信を許可」が入っているか\n  - WSL から Windows の Zotero を見ようとしていないか（その場合は WSL2 のネットワークモードを mirrored にするか、Zotero 側で手動でライブラリをエクスポートして bib_file に置くこと）\n  - Zotero の無いサーバーでは、Zotero のウェブ API を使う: octavo bib login\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    0,
+    {
+     "long": "0e514416bb5dec814a16.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--json"
+    ],
+    0,
+    {
+     "long": "ed6f1bf11b4ecc46244c.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "web"
+    ],
+    0,
+    {
+     "long": "0e514416bb5dec814a16.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "--json",
+     "collections",
+     "--source=local"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"Zotero が応答しない（127.0.0.1:23119）。\\n  - Zotero を起動しているか\\n  - 設定 → 詳細 →「他のアプリケーションとの通信を許可」が入っているか\\n  - WSL から Windows の Zotero を見ようとしていないか（その場合は WSL2 のネットワークモードを mirrored にするか、Zotero 側で手動でライブラリをエクスポートして bib_file に置くこと）\\n  - Zotero の無いサーバーでは、Zotero のウェブ API を使う: octavo bib login\"}\n",
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "local"
+    ],
+    1,
+    "",
+    "Zotero が応答しない（127.0.0.1:23119）。\n  - Zotero を起動しているか\n  - 設定 → 詳細 →「他のアプリケーションとの通信を許可」が入っているか\n  - WSL から Windows の Zotero を見ようとしていないか（その場合は WSL2 のネットワークモードを mirrored にするか、Zotero 側で手動でライブラリをエクスポートして bib_file に置くこと）\n  - Zotero の無いサーバーでは、Zotero のウェブ API を使う: octavo bib login\n"
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=100",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=200",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=100",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=200",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=100",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=200",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    0,
+    {
+     "long": "0e514416bb5dec814a16.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--json"
+    ],
+    0,
+    {
+     "long": "ed6f1bf11b4ecc46244c.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "web"
+    ],
+    0,
+    {
+     "long": "0e514416bb5dec814a16.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "--json",
+     "collections",
+     "--source=local"
+    ],
+    0,
+    {
+     "long": "ed6f1bf11b4ecc46244c.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--source",
+     "local"
+    ],
+    0,
+    {
+     "long": "0e514416bb5dec814a16.txt"
+    },
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=100",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=200",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=100",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=200",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=0",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=100",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/web/users/42/collections?format=json&limit=100&start=200",
+    {
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>",
+     "zotero-api-key": true,
+     "zotero-api-version": "3"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=100",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=200",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=100",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=200",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    1,
+    "",
+    "コレクション一覧を取得できない（HTTP Error 404: Not Found）\n"
+   ],
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    1,
+    "",
+    "コレクション一覧を取得できない（HTTP Error 403: Forbidden）\n"
+   ],
+   [
+    [
+     "bib",
+     "collections",
+     "--json"
+    ],
+    1,
+    "{\"ok\": false, \"error\": \"コレクション一覧を取得できない（HTTP Error 403: Forbidden）\"}\n",
+    ""
+   ]
+  ],
+  [
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/connector/ping",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ],
+   [
+    "GET",
+    "/local/api/users/0/collections?limit=100&start=0",
+    {
+     "accept": "*/*",
+     "accept-encoding": "identity",
+     "connection": "close",
+     "user-agent": "octavo/<version>"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "collections"
+    ],
+    1,
+    "",
+    "Zotero is not answering (127.0.0.1:23119).\n  - is Zotero running?\n  - is Settings -> Advanced -> \"Allow other applications on this computer to communicate with Zotero\" on?\n  - are you reaching for a Windows Zotero from inside WSL? (then either put WSL2 in mirrored networking mode, or export the library from Zotero by hand and put it at bib_file)\n  - on a server without Zotero, use the Zotero web API: octavo bib login\n"
+   ],
+   [
+    [
+     "bib",
+     "pull"
+    ],
+    1,
+    "",
+    "Zotero is not answering (127.0.0.1:23119).\n  - is Zotero running?\n  - is Settings -> Advanced -> \"Allow other applications on this computer to communicate with Zotero\" on?\n  - are you reaching for a Windows Zotero from inside WSL? (then either put WSL2 in mirrored networking mode, or export the library from Zotero by hand and put it at bib_file)\n  - on a server without Zotero, use the Zotero web API: octavo bib login\n"
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bib",
+     "collections",
+     "--source=web"
+    ],
+    1,
+    "",
+    "cannot reach the Zotero web API (<urlopen error [Errno 111] Connection refused>)\n"
+   ]
+  ],
+  [],
+  {
+   "project/docs/paper/paper.md": [
+    "0o664",
+    "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
+   ],
+   "project/octavo.toml": [
+    "0o664",
+    "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

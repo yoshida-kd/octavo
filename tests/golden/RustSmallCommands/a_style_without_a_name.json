@@ -1,0 +1,78 @@
+[
+ [
+  [
+   [
+    [
+     "csl",
+     "get"
+    ],
+    2,
+    "",
+    "name the style to fetch, e.g. octavo csl get apa\n"
+   ],
+   [
+    [
+     "csl",
+     "get",
+     ""
+    ],
+    2,
+    "",
+    "name the style to fetch, e.g. octavo csl get apa\n"
+   ],
+   [
+    [
+     "csl",
+     "get",
+     " "
+    ],
+    2,
+    "",
+    "name the style to fetch, e.g. octavo csl get apa\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "csl",
+     "get"
+    ],
+    2,
+    "",
+    "取得するスタイルの名前を付けてください（例: octavo csl get apa）\n"
+   ],
+   [
+    [
+     "csl",
+     "get",
+     ""
+    ],
+    2,
+    "",
+    "取得するスタイルの名前を付けてください（例: octavo csl get apa）\n"
+   ],
+   [
+    [
+     "csl",
+     "get",
+     " "
+    ],
+    2,
+    "",
+    "取得するスタイルの名前を付けてください（例: octavo csl get apa）\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

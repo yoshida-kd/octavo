@@ -1,0 +1,41 @@
+  [replication] analysis 5
+  [replication] assets/values 2
+  [replication] assets/figures 2
+  [replication] assets/tables 3
+  [replication] figures 1
+  [replication] tables 1
+  [replication] data/derived 2 (2.4 KB)
+  [replication] data/raw is not included (--with-raw-data adds it, once you have checked it may be shared)
+  [replication] the files of input prep are not included (0 named in deps; --with-raw-data adds them, once you have checked they may be shared)
+  [replication] there was no data/HASHES.json, so it was written
+  [translation] analysis/sub/tools.R: 0 of 2 Japanese lines translated; to do: 0 prose, 1 comments, 1 in code (analysis/replication/sub/tools.R.en.json)
+  [verify] analysis/a.qmd: all 2 values match
+  [verify] checked 1 of 1 analyses; 0 not run (manual)
+  [standalone] analysis/a.qmd: replaced 0 calls, left 0
+  [verify] analysis/a.qmd: the rewritten .qmd runs
+  [verify][note] not made again by the rewritten analyses: hand, left, old, t (left over from an older run, or a part of the package that does not run)
+  [translation][note] Japanese remains in these files, which Octavo does not translate (they come from the analysis or the settings): assets/tables/t.md (1)
+
+packed 22 files into <root>/replication.zip (9,999 bytes)
+  README.md
+  _quarto.yml
+  analysis/a.qmd
+  analysis/other.html
+  analysis/sub/tools.R
+  assets/figures/a.png
+  assets/figures/left.png
+  assets/tables/hand.md
+  assets/tables/old.typ
+  assets/tables/t.md
+  assets/values/a.json
+  assets/values/b.json
+  data/HASHES.json
+  data/derived/big/e.csv
+  data/derived/d.csv
+  figures/f.typ
+  inputs/prep/analysis/make.qmd
+  inputs/prep/data/HASHES.json
+  literature.bib
+  renv.lock
+  requirements.txt
+  tables/hand.csv

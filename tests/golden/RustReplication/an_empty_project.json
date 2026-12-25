@@ -1,0 +1,96 @@
+[
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication"
+    ],
+    0,
+    "  [replication] analysis 0\n  [replication] assets/values 0\n  [replication] assets/figures 0\n  [replication] assets/tables 0\n  [replication] figures 0\n  [replication] tables 0\n  [replication] data/derived 0\n  [replication] data/raw is not included (--with-raw-data adds it, once you have checked it may be shared)\n  [replication] there was no data/HASHES.json, so it was written\n\npacked 3 files into <root>/replication.zip (9,999 bytes)\n  README.md\n  data/HASHES.json\n  octavo.toml\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--standalone",
+     "--lang",
+     "ja",
+     "--out",
+     "x.zip"
+    ],
+    0,
+    "  [replication] analysis 0\n  [replication] assets/values 0\n  [replication] assets/figures 0\n  [replication] assets/tables 0\n  [replication] figures 0\n  [replication] tables 0\n  [replication] data/derived 0\n  [replication] data/raw is not included (--with-raw-data adds it, once you have checked it may be shared)\n\npacked 2 files into <root>/x.zip (9,999 bytes)\n  README.md\n  data/HASHES.json\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify"
+    ],
+    1,
+    "  [replication] analysis 0\n  [replication] assets/values 0\n  [replication] assets/figures 0\n  [replication] assets/tables 0\n  [replication] figures 0\n  [replication] tables 0\n  [replication] data/derived 0\n  [replication] data/raw is not included (--with-raw-data adds it, once you have checked it may be shared)\n  [verify] checked 0 of 0 analyses; 0 not run (manual)\n  [verify] nothing was checked, so this says nothing about the package\n\nthe package did not pass --verify, so no zip was made. Fix what is above and run it again\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {}\n}\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"none.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "replication.zip.txt": {
+    "long": "5afb926d2f674a93574f.txt"
+   },
+   "x.zip.txt": "[\n [\n  \"README.md\",\n  null,\n  \"0o20155000000\",\n  \"# 再現用パッケージ — project\\n\\nこのパッケージだけで、論文に載っている数値・図・表をもう一度作れる。必要なのは\\n[Quarto](https://quarto.org/) と、分析が使う R または Python のパッケージである。\\n\\n## 中身\\n\\n    analysis/       分析（Quarto の .qmd）\\n    data/           データ（原データは含めていない）\\n    data/HASHES.json  使ったデータのハッシュ値（sha256）\\n    assets/values/  論文に載せた数値と、そのときの実行環境の記録\\n    assets/figures/ assets/tables/  論文の図と表\\n    literature.bib    書誌\\n    renv.lock requirements.txt  使ったパッケージの版（ある場合）\\n\\n## 環境を作る\\n\\n分析が使う R や Python のパッケージを入れる。\\n\\n## もう一度実行する\\n\\nこのフォルダで:\\n\\n    quarto render analysis/*.qmd\\n\\nコードの中のパスは、`.qmd` のあるフォルダから見た相対パスである。チャンクを1つずつ実行するときは、\\n作業フォルダを `analysis/` にする。\\n\\n図は `assets/figures/` に、表は `assets/tables/` に CSV で書き出される。数値は HTML に\\n`名前: 値` の形で表示されるので、`assets/values/` の記録と比べられる。\\n\\n## 実行環境\\n\\n（記録がない）\\n\\n## データのハッシュ値\\n\\n`data/HASHES.json` に、そのとき使ったデータの sha256 が入っている。\\n\"\n ],\n [\n  \"data/HASHES.json\",\n  null,\n  \"0o20155000000\",\n  \"{\\n T,\\n \\\"_note\\\": \\\"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\\\",\\n \\\"files\\\": {}\\n}\\n\"\n ]\n]"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "bundle",
+     "--replication"
+    ],
+    0,
+    "  [再現用] analysis 0\n  [再現用] assets/values 0\n  [再現用] assets/figures 0\n  [再現用] assets/tables 0\n  [再現用] figures 0\n  [再現用] tables 0\n  [再現用] data/derived 0\n  [再現用] data/raw は入れていない（--with-raw-data で入る。再配布の可否を確かめてから）\n  [再現用] data/HASHES.json がなかったので作った\n\n3 ファイルを <root>/replication.zip にまとめた（9,999 bytes）\n  README.md\n  data/HASHES.json\n  octavo.toml\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--standalone",
+     "--lang",
+     "ja",
+     "--out",
+     "x.zip"
+    ],
+    0,
+    "  [再現用] analysis 0\n  [再現用] assets/values 0\n  [再現用] assets/figures 0\n  [再現用] assets/tables 0\n  [再現用] figures 0\n  [再現用] tables 0\n  [再現用] data/derived 0\n  [再現用] data/raw は入れていない（--with-raw-data で入る。再配布の可否を確かめてから）\n\n2 ファイルを <root>/x.zip にまとめた（9,999 bytes）\n  README.md\n  data/HASHES.json\n",
+    ""
+   ],
+   [
+    [
+     "bundle",
+     "--replication",
+     "--verify"
+    ],
+    1,
+    "  [再現用] analysis 0\n  [再現用] assets/values 0\n  [再現用] assets/figures 0\n  [再現用] assets/tables 0\n  [再現用] figures 0\n  [再現用] tables 0\n  [再現用] data/derived 0\n  [再現用] data/raw は入れていない（--with-raw-data で入る。再配布の可否を確かめてから）\n  [照合] 0 本のうち 0 本を確かめた。0 本は実行していない（手動）\n  [照合] 1本も確かめていないので、パッケージについては何も分からない\n\nパッケージが --verify を通らなかったので、zip は作っていない。上の内容を直して、もう一度実行する\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {}\n}\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nbib_file = \"none.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "replication.zip.txt": {
+    "long": "5afb926d2f674a93574f.txt"
+   },
+   "x.zip.txt": "[\n [\n  \"README.md\",\n  null,\n  \"0o20155000000\",\n  \"# 再現用パッケージ — project\\n\\nこのパッケージだけで、論文に載っている数値・図・表をもう一度作れる。必要なのは\\n[Quarto](https://quarto.org/) と、分析が使う R または Python のパッケージである。\\n\\n## 中身\\n\\n    analysis/       分析（Quarto の .qmd）\\n    data/           データ（原データは含めていない）\\n    data/HASHES.json  使ったデータのハッシュ値（sha256）\\n    assets/values/  論文に載せた数値と、そのときの実行環境の記録\\n    assets/figures/ assets/tables/  論文の図と表\\n    literature.bib    書誌\\n    renv.lock requirements.txt  使ったパッケージの版（ある場合）\\n\\n## 環境を作る\\n\\n分析が使う R や Python のパッケージを入れる。\\n\\n## もう一度実行する\\n\\nこのフォルダで:\\n\\n    quarto render analysis/*.qmd\\n\\nコードの中のパスは、`.qmd` のあるフォルダから見た相対パスである。チャンクを1つずつ実行するときは、\\n作業フォルダを `analysis/` にする。\\n\\n図は `assets/figures/` に、表は `assets/tables/` に CSV で書き出される。数値は HTML に\\n`名前: 値` の形で表示されるので、`assets/values/` の記録と比べられる。\\n\\n## 実行環境\\n\\n（記録がない）\\n\\n## データのハッシュ値\\n\\n`data/HASHES.json` に、そのとき使ったデータの sha256 が入っている。\\n\"\n ],\n [\n  \"data/HASHES.json\",\n  null,\n  \"0o20155000000\",\n  \"{\\n T,\\n \\\"_note\\\": \\\"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\\\",\\n \\\"files\\\": {}\\n}\\n\"\n ]\n]"
+  }
+ ]
+]

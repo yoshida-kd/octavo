@@ -1,0 +1,49 @@
+# Replication package — 論文の題
+
+This package alone reproduces the numbers, figures and tables in the paper. You need
+[Quarto](https://quarto.org/) and the R or Python packages the analysis uses.
+
+## Contents
+
+    analysis/       the analysis (Quarto .qmd files)
+    data/           the data (raw data not included)
+    inputs/prep/    data read from another project or folder (the files are not included); the analysis that made it and its fingerprints, for the record
+    data/HASHES.json  fingerprints (sha256) of the data used
+    assets/values/  the numbers in the paper, with a record of the environment that made them
+    assets/figures/ assets/tables/  the paper's figures and tables
+    literature.bib    the bibliography
+    renv.lock requirements.txt  the package versions used (when the project has them)
+
+## Setting up
+
+Install the R packages at the recorded versions (`renv.lock`). This adds `renv/` and `.Rprofile` to this folder.
+
+    Rscript -e 'install.packages("renv")'
+    Rscript -e 'renv::activate()'
+    Rscript -e 'renv::restore(prompt = FALSE)'
+
+## Running it again
+
+From this folder:
+
+    quarto render analysis/a.qmd
+    quarto render analysis/n.qmd
+    quarto render analysis/q.qmd
+
+These analyses are not in the steps above. They are marked to be run by hand (they take long or fetch data, for instance), and their results are in this package.
+
+- `analysis/m.qmd`
+
+Paths in the code are relative to the folder holding the `.qmd`. To run chunks one at a time, make
+`analysis/` the working directory.
+
+Figures go to `assets/figures/` and tables to `assets/tables/` as CSV. Numbers appear in the HTML as
+`name: value`, so you can compare them with the record in `assets/values/`.
+
+## Environment
+
+(none recorded)
+
+## Data fingerprints
+
+`data/HASHES.json` holds the sha256 of the data used.

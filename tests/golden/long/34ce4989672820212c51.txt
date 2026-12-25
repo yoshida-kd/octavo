@@ -1,0 +1,66 @@
+== paper  (docs/paper/paper.md)
+     6   [no kind]
+        first: Before any heading we show that it grows.
+  # Introduction  (8)
+      10  phrases#opening
+          claim: It opens
+          first: We show that the gap is wide [@a2020].
+          contains: the question; the answer
+      14  + phrases#opening
+          claim: goes on
+          first: We show that nothing moved.
+          contains: the question; the answer
+      17   [no kind]
+          first: No mark here; see Fig. 2.
+      19  + phrases#opening [no text yet]
+          contains: the question; the answer
+    ## Data  (21)
+        23  + [continues nothing (no mark above it under this heading)]
+            first: Nothing above.
+        25  phrases#opning [unknown kind] [needs a blank line before the mark (it joins the paragraph above)] (did you mean phrases#opening, phrases#closing?)
+            claim: typo over two lines
+            first: Joined here.
+        29  phrases#opening + local/phrases#closing [unknown kind] (did you mean phrases#main, phrases#calm?)
+            claim: Mixed
+            first: a list - of two
+            contains: the question; the answer
+            contains: the end
+        33  phrases#old-name
+            first: 一つめ。
+  # Results  (37)
+      39  phrases#main
+          first: A.
+      42  phrases#main
+          first: B is larger than C, and so on.
+      45  phrases#main [note: the third paragraph in a row of this kind]
+          first: D is smaller than E, and so on.
+      48  phrases#calm
+          first: F.
+      51  phrases#calm
+          first: G.
+      54  phrases#calm
+          first: H.
+      57   [no kind]
+          claim: no kind yet
+          first: I.
+      72   [no kind]
+          first: Text  goes  on.
+  # Abstract  (77)
+      79  
+          first: One sentence.
+  # What Is Said  (81)
+      83  slides#slidesy [a kind this manuscript does not use]
+          first: Said.
+      86  phrases#offed [a kind this manuscript does not use]
+          first: Off.
+      89  unended [unknown kind] [no text yet]
+  [note] the same phrase-bank line 2 times under "Results": 〈A〉 is 〈larger / smaller〉 than 〈B〉 (local/phrases#opening) at lines 43, 46
+  [note] question for the author at line 71: Which year?
+  [note] question for the author at line 72: and this
+  [note] question for the author at line 73: twice
+  21 paragraphs: no kind 4, continues nothing (no mark above it under this heading) 1, unknown kind 3, a kind this manuscript does not use 2, no text yet 2, needs a blank line before the mark (it joins the paragraph above) 1, note: the third paragraph in a row of this kind 1
+== paper (appendix)  (docs/paper/appendix.md)
+  # More  (1)
+       3   [no kind]
+          first: We show that A. We show that B.
+  1 paragraph: no kind 1

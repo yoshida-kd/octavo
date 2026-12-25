@@ -165,6 +165,17 @@ const UV_BUILDS: &[PinnedBuild] = &[
             Member { archive_path: "uvx.exe", dest_name: "uvx.exe" },
         ],
     },
+    PinnedBuild {
+        os: "windows",
+        arch: "aarch64",
+        url: "https://github.com/astral-sh/uv/releases/download/0.12.18/uv-aarch64-pc-windows-msvc.zip",
+        sha256: "17f27b1c64eacc757ae603579f116a014881e486c5e79ae81877980d4699e943",
+        kind: ArchiveKind::Zip,
+        members: &[
+            Member { archive_path: "uv.exe", dest_name: "uv.exe" },
+            Member { archive_path: "uvx.exe", dest_name: "uvx.exe" },
+        ],
+    },
 ];
 
 #[derive(Debug, Clone, Copy)]
@@ -278,17 +289,19 @@ fn current_platform() -> (&'static str, &'static str) {
     (os, arch)
 }
 
+/// Windows on ARM runs x64 programs too: that build serves where a tool has none of its own (pandoc, Quarto).
+fn pick<T>(builds: &'static [T], os: &str, arch: &str, of: impl Fn(&T) -> (&str, &str)) -> Option<&'static T> {
+    let find = |arch: &str| builds.iter().find(|b| of(b) == (os, arch));
+    find(arch).or_else(|| if (os, arch) == ("windows", "aarch64") { find("x86_64") } else { None })
+}
+
 fn pinned_for(builds: &'static [PinnedBuild], os: &str, arch: &str) -> Result<&'static PinnedBuild, String> {
-    builds
-        .iter()
-        .find(|b| b.os == os && b.arch == arch)
+    pick(builds, os, arch, |b| (b.os, b.arch))
         .ok_or_else(|| "no pinned build for this platform".to_string())
 }
 
 fn pinned_tree_for(builds: &'static [TreeBuild], os: &str, arch: &str) -> Result<&'static TreeBuild, String> {
-    builds
-        .iter()
-        .find(|b| b.os == os && b.arch == arch)
+    pick(builds, os, arch, |b| (b.os, b.arch))
         .ok_or_else(|| "no pinned build for this platform".to_string())
 }
 
@@ -1800,19 +1813,19 @@ mod tests {
     }
 
     #[test]
-    fn platform_table_covers_all_five_targets_with_valid_sha256s() {
+    fn platform_table_covers_every_target_with_valid_sha256s() {
         let targets = [
             ("linux", "x86_64"),
             ("linux", "aarch64"),
             ("macos", "aarch64"),
             ("macos", "x86_64"),
             ("windows", "x86_64"),
+            ("windows", "aarch64"),
         ];
         for &(table, ver, expected_members) in &[
             (PANDOC_BUILDS, PANDOC_VER, 1usize),
             (UV_BUILDS, UV_VER, 2usize),
         ] {
-            assert_eq!(table.len(), targets.len());
             for &(os, arch) in &targets {
                 let b = pinned_for(table, os, arch).expect("target present");
                 assert!(b.url.starts_with("https://"), "{}", b.url);
@@ -1838,7 +1851,7 @@ mod tests {
             );
         }
 
-        assert_eq!(QUARTO_BUILDS.len(), targets.len());
+        assert!(pinned_for(UV_BUILDS, "windows", "aarch64").unwrap().url.contains("aarch64"));
         for &(os, arch) in &targets {
             let b = pinned_tree_for(QUARTO_BUILDS, os, arch).expect("quarto target present");
             assert!(b.url.starts_with("https://"), "{}", b.url);

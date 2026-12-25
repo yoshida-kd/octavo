@@ -1,0 +1,112 @@
+[
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "notes/a.md"
+    ],
+    0,
+    "asking fake at http://ai.invalid/v1 (summarize) …\nwrote notes/a.summary.md\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/a.summary.md": "<!-- octavo ai: summarize | notes/a.md | fake | TIME -->\n\nthe answer 答え\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"---\\ntitle: T\\nabstract: A\\n---\\n\\nBefore.\\n\\n# One {#sec-one}\\n\\nx\\n\\n## Sub\\n\\ny\\n\\n```\\n# no\\n```\\n\\n## Sub two\\n\\nz\\n\\n# \\u4e8c\\u3064\\u76ee #\\n\\nw\\n\\n# References\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/private/s.md"
+    ],
+    0,
+    "asking fake at http://127.0.0.1:PORT/v1 (summarize) …\nwrote refs/private/s.summary.md\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/s.summary.md": "<!-- octavo ai: summarize | refs/private/s.md | fake | TIME -->\n\nthe answer 答え\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ [
+  [
+   "POST",
+   "/v1/chat/completions",
+   "{\"model\": \"fake\", \"stream\": false, \"messages\": [{\"role\": \"system\", \"content\": \"You are summarizing one document for a researcher who will decide how to use it.\\n\\nWrite, in Markdown:\\n\\n1. **What it is** \\u2014 one sentence (a paper, a report, a codebook, \\u2026, and its subject).\\n2. **Main points** \\u2014 up to seven bullets, each one claim or finding, with the page or section where it\\n   appears when the text shows it.\\n3. **Data and method** \\u2014 what the claims rest on, if the document says.\\n4. **Limits** \\u2014 what the document itself says it does not cover, and anything left unclear.\\n\\n- Write in the language of the document unless it is neither Japanese nor English; then write in English.\\n- Report only what the document says. Do not add outside knowledge or judge it.\\n- Quote numbers exactly as given.\"}, {\"role\": \"user\", \"content\": \"secret text\\n\"}]}",
+   null,
+   "octavo/<version>",
+   "application/json"
+  ]
+ ],
+ [
+  [
+   [
+    [
+     "ai",
+     "run",
+     "summarize",
+     "refs/private/s.md"
+    ],
+    1,
+    "",
+    "s.md is in refs/private/, which is sent only to an AI on this machine (localhost, or ai_allow); http://ai.invalid/v1 is not\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "notes/a.md": "---\ntitle: T\nabstract: A\n---\n\nBefore.\n\n# One {#sec-one}\n\nx\n\n## Sub\n\ny\n\n```\n# no\n```\n\n## Sub two\n\nz\n\n# 二つ目 #\n\nw\n\n# References\n",
+   "notes/empty.md": "",
+   "notes/日本.txt": "plain 😀\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "refs/broken.pdf": "PDF: b'%PDF BROKEN'",
+   "refs/private/p.png": "sha256 15d6b3a4b2fbc9b2f447a39f06bbd27309edfe62b7f7a6c529ded5999f9a4b50",
+   "refs/private/s.md": "secret text\n",
+   "refs/private/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/scan.pdf": "PDF: b'%PDF SCAN'",
+   "refs/t.pdf": "PDF: b'%PDF text'"
+  }
+ ],
+ []
+]

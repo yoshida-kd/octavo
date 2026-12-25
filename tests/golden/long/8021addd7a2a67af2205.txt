@@ -1,0 +1,72 @@
+---
+title: t
+---
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{r}
+#| echo: false
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.pdf"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, device = if (capabilities("cairo")) cairo_pdf else "pdf")
+ggplot2::ggsave(file.path("..", "assets", "figures", "f2.svg"), plot = ggplot(d) + ggplot2::scale_fill_manual(values = unname(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999")), name = "k"), width = 6, height = 4, dpi = 72)
+ov_values()
+```
+
+<!-- open octavo
+
+```{r}
+write.csv(d, file.path("..", "assets", "tables", "long.csv"), row.names = FALSE)
+ov_value("a", 1)
+
+  + 2
+if (Sys.info()[["sysname"]] == "Darwin") quartz(file = file.path("..", "assets", "figures", "lam.pdf"), type = "pdf", width = 6, height = 2) else if (capabilities("cairo")) cairo_pdf(file.path("..", "assets", "figures", "lam.pdf"), width = 6, height = 2) else pdf(file.path("..", "assets", "figures", "lam.pdf"), width = 6, height = 2)
+(\() plot(1))()
+invisible(dev.off())
+png(file.path("..", "assets", "figures", "lam.png"), width = 6, height = 2, units = "in", res = 300)
+(\() plot(1))()
+invisible(dev.off())
+ov_values(1, b = 2)
+# a note
+cat("x:", sprintf("%.2f", mean(d$x)), "\n")
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{python}
+from pathlib import Path
+ov_figure(draw, "drawn")
+ov_figure(fig, "half", width=3)
+d2 = Path("..") / "data"
+print("a:", 1)
+print("b:", {"k": 2})
+
+```
+
+```{r}
+#| label: a
+source("octavo.R")
+dir.create(file.path("..", "assets", "figures"), recursive = TRUE, showWarnings = FALSE)
+dir.create(file.path("..", "assets", "tables"), recursive = TRUE, showWarnings = FALSE)
+# Moves a colour towards white (p = 0 leaves it, p = 1 is white).
+tint <- function(col, p = 0.6) {
+  m <- grDevices::col2rgb(col) / 255
+  m <- m + (1 - m) * p
+  out <- grDevices::rgb(m[1, ], m[2, ], m[3, ])
+  names(out) <- names(col)
+  out
+}
+```
+
+```{r}
+ov_figure(p, paste0("fig", i))
+ov_value("w", 1, more = 2)
+```
+
+<!-- open octavo
+
+```{r}
+ov_figure(p, paste0("fig", i))
+i <- ov_input(n)
+t <- tint("#000000", .2)
+root <- Sys.getenv("OCTAVO_ROOT", ".")  # x
+pal <- c(c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999", black = "#000000")["blue"], c(blue = "#0072B2", orange = "#E69F00", green = "#009E73", vermillion = "#D55E00", skyblue = "#56B4E9", purple = "#CC79A7", yellow = "#F0E442", grey = "#999999"))
+```

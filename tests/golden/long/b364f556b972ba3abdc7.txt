@@ -1,0 +1,68 @@
+Octavo reference
+
+1. What to keep to
+  1.1 The rules
+  1.2 Finding out about a project
+2. Projects
+  2.1 What is in a project
+  2.2 Documents and their names
+  2.3 Adding to a project
+  2.4 Projects from earlier versions
+3. Writing manuscripts
+  3.1 Front matter
+  3.2 Headings, labels and references
+  3.3 Numbered blocks
+  3.4 Math
+  3.5 Figures
+  3.6 Tables
+  3.7 Citations
+  3.8 Content for some outputs only
+  3.9 Page breaks, slide breaks and slide titles
+  3.10 Sessions
+  3.11 Footnotes, URLs, appendix
+  3.12 One sentence to a line
+  3.13 A manuscript in two languages
+  3.14 Locked text
+4. Outputs
+  4.1 Outputs
+  4.2 Papers
+  4.3 Lecture handouts
+  4.4 Slides
+  4.5 Posters
+  4.6 Word and LaTeX
+5. Settings
+  5.1 octavo.toml
+  5.2 Settings for one document
+  5.3 Changing settings from the command line
+6. The analysis
+  6.1 How results reach the manuscript
+  6.2 The R helper (octavo.R)
+  6.3 The Python helper (octavo_helper.py)
+  6.4 How numbers look
+  6.5 When the analysis runs
+  6.6 The environment and packages
+  6.7 Projects of .qmd files alone, other languages
+  6.8 Data
+7. Bibliography, Zotero and Priorwork
+  7.1 The .bib and the style
+  7.2 Zotero
+  7.3 Priorwork
+8. Checking and after submitting
+  8.1 octavo check
+  8.2 Blind review
+  8.3 After sending it
+9. Writing rules for AI assistants
+  9.1 Packs and files
+  9.2 What a manuscript reads
+  9.3 Commands
+  9.4 Paragraph marks and questions
+  9.5 JSON
+  9.6 When nothing comes out
+  9.7 Set tasks for an AI (octavo ai)
+  9.8 Revising (octavo revise)
+  9.9 The settings file shared with Priorwork and Refolio
+10. Templates
+11. Commands
+12. When something goes wrong
+
+octavo docs <番号か言葉> で1つの節を表示（octavo docs 3.2、octavo docs posters）。--search 言葉 で言葉を探し、--all で全部を表示

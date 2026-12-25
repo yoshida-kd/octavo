@@ -1,0 +1,68 @@
+[
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    1,
+    "  running analysis/a.qmd…\n  running analysis/b.qmd…\n  running analysis/c.qmd…\n  [analysis] failed: analysis/a.qmd\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nError: broken a\n  [analysis][note] this project has no renv yet: octavo env sets it up and installs the R packages the .qmd files use\n  [analysis] ran analysis/b.qmd (T s)\n  [analysis] failed: analysis/c.qmd\nlibglpk.so.40: cannot open shared object file\nlibodd.so.1: cannot open shared object file\n  [analysis][note] R could not load libglpk.so.40, a system library an R package needs. Install it with: sudo apt install libglpk-dev (octavo setup installs it too)\n  [analysis][note] R could not load libodd.so.1, a system library an R package needs. Install the apt package that has it (apt-file search libodd.so.1 names it; the -dev one brings it too)\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    1,
+    "  running analysis/a.qmd…\n  running analysis/c.qmd…\n  [analysis] failed: analysis/a.qmd\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nError: broken a\n  [analysis][note] this project has no renv yet: octavo env sets it up and installs the R packages the .qmd files use\n  [analysis] failed: analysis/c.qmd\nlibglpk.so.40: cannot open shared object file\nlibodd.so.1: cannot open shared object file\n  [analysis][note] R could not load libglpk.so.40, a system library an R package needs. Install it with: sudo apt install libglpk-dev (octavo setup installs it too)\n  [analysis][note] R could not load libodd.so.1, a system library an R package needs. Install the apt package that has it (apt-file search libodd.so.1 names it; the -dev one brings it too)\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/c.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/c.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-ALWAYS\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # fine\n```\n",
+   "analysis/c.qmd": "---\ntitle: \"c\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python FAIL-LIB\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/b.qmd\": {\n  \"newest\": T,\n  \"hash\": \"e207b2d678a807ec9a0c5c47bfed2e8620a8b6033d26c910ee51aa703ed0d246\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/.values-prev.json": "{\n \"_taken\": T,\n \"values\": {\n  \"b_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"b.json\"\n  },\n  \"b_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"b.json\"\n  }\n }\n}\n",
+   "assets/values/b.json": "{\"b_n\": 1, \"b_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    1,
+    "  実行中: analysis/a.qmd…\n  実行中: analysis/b.qmd…\n  実行中: analysis/c.qmd…\n  [分析] 失敗: analysis/a.qmd\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nError: broken a\n  [分析][注意] このプロジェクトにはまだ renv がない。octavo env で用意すると、.qmd が使う R のパッケージも入る\n  [分析] 実行した: analysis/b.qmd(T s)\n  [分析] 失敗: analysis/c.qmd\nlibglpk.so.40: cannot open shared object file\nlibodd.so.1: cannot open shared object file\n  [分析][注意] R のパッケージが使うシステムのライブラリ libglpk.so.40 を読み込めなかった。sudo apt install libglpk-dev で入れる（octavo setup でも入る）\n  [分析][注意] R のパッケージが使うシステムのライブラリ libodd.so.1 を読み込めなかった。それを含む apt のパッケージを入れる（apt-file search libodd.so.1 でわかる。-dev の付いたものを入れても入る）\n",
+    ""
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    1,
+    "  実行中: analysis/a.qmd…\n  実行中: analysis/c.qmd…\n  [分析] 失敗: analysis/a.qmd\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nError: broken a\n  [分析][注意] このプロジェクトにはまだ renv がない。octavo env で用意すると、.qmd が使う R のパッケージも入る\n  [分析] 失敗: analysis/c.qmd\nlibglpk.so.40: cannot open shared object file\nlibodd.so.1: cannot open shared object file\n  [分析][注意] R のパッケージが使うシステムのライブラリ libglpk.so.40 を読み込めなかった。sudo apt install libglpk-dev で入れる（octavo setup でも入る）\n  [分析][注意] R のパッケージが使うシステムのライブラリ libodd.so.1 を読み込めなかった。それを含む apt のパッケージを入れる（apt-file search libodd.so.1 でわかる。-dev の付いたものを入れても入る）\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/b.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/c.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\nquarto render <root>/analysis/c.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-ALWAYS\n```\n",
+   "analysis/b.qmd": "---\ntitle: \"b\"\n---\n\nProse.\n\n```{r}\nx <- 1  # fine\n```\n",
+   "analysis/c.qmd": "---\ntitle: \"c\"\n---\n\nProse.\n\n```{python}\nx <- 1  # python FAIL-LIB\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/b.qmd\": {\n  \"newest\": T,\n  \"hash\": \"e207b2d678a807ec9a0c5c47bfed2e8620a8b6033d26c910ee51aa703ed0d246\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/.values-prev.json": "{\n \"_taken\": T,\n \"values\": {\n  \"b_n\": {\n   \"raw\": 1,\n   \"text\": \"1\",\n   \"source\": \"b.json\"\n  },\n  \"b_x\": {\n   \"raw\": 1.5,\n   \"text\": \"1.500\",\n   \"source\": \"b.json\"\n  }\n }\n}\n",
+   "assets/values/b.json": "{\"b_n\": 1, \"b_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

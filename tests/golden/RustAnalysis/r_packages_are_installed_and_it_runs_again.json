@@ -1,0 +1,220 @@
+[
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  running analysis/a.qmd…\n  analysis/a.qmd failed: looking for R packages it uses that are not installed…\n  installed newpkg, other; running analysis/a.qmd again…\n  [analysis] installed the R packages newpkg, other that analysis/a.qmd uses (recorded in renv.lock), and ran it again\n  [analysis] ran analysis/a.qmd (T s)\n",
+    ""
+   ]
+  ],
+  {
+   "long": "5dec5bfe2c274bae6696.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-PKG\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"4638771cc9e50f7c70d733992b4be1ca3a7a3d1301fb65b3a5110fee5d5c4a20\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pkg-installed": "",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    1,
+    "  running analysis/a.qmd…\n  analysis/a.qmd failed: looking for R packages it uses that are not installed…\n  [analysis][warning] could not install the R package newpkg. Install it into the project yourself, e.g. renv::install(\"newpkg\") or renv::install(\"user/repo\") for GitHub, then renv::snapshot()\n  [analysis][note] If the package is on CRAN, compiling it from source probably failed. On Linux, take the ready-made packages from Posit Package Manager (octavo doctor tells how) or install the build tools: sudo apt install build-essential gfortran libglpk-dev libxml2-dev\n  [analysis][note] the end of what R printed:\n      R said this\n      progress\n      OCTAVO-INSTALLED:\n      OCTAVO-FAILED: newpkg\n      and that\n  [analysis] failed: analysis/a.qmd\nthere is no package called newpkg\n",
+    ""
+   ]
+  ],
+  {
+   "long": "667e3e0afaee6bfd2d8b.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-PKG\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    1,
+    "  running analysis/a.qmd…\n  analysis/a.qmd failed: looking for R packages it uses that are not installed…\n  [analysis] failed: analysis/a.qmd\nthere is no package called newpkg\n",
+    ""
+   ]
+  ],
+  {
+   "long": "667e3e0afaee6bfd2d8b.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-PKG\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pkg-installed": "",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    1,
+    "  running analysis/a.qmd…\n  [analysis] failed: analysis/a.qmd\nthere is no package called newpkg\n  [analysis][note] this project has no renv yet: octavo env sets it up and installs the R packages the .qmd files use\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-PKG\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    1,
+    "  running analysis/a.qmd…\n  analysis/a.qmd failed: looking for R packages it uses that are not installed…\n  [analysis] failed: analysis/a.qmd\nthere is no package called newpkg\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-PKG\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    0,
+    "  実行中: analysis/a.qmd…\n  analysis/a.qmd が失敗した。使っているのに入っていない R のパッケージを探している…\n  newpkg, other を入れた。analysis/a.qmd をもう一度実行している…\n  [分析] analysis/a.qmd が使う R のパッケージ newpkg, other を入れ（renv.lock に記録）、もう一度実行した\n  [分析] 実行した: analysis/a.qmd(T s)\n",
+    ""
+   ]
+  ],
+  {
+   "long": "5dec5bfe2c274bae6696.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-PKG\n```\n",
+   "assets/values/.analysis-stamp.json": "{\n \"analysis/a.qmd\": {\n  \"newest\": T,\n  \"hash\": \"4638771cc9e50f7c70d733992b4be1ca3a7a3d1301fb65b3a5110fee5d5c4a20\",\n  \"rendered_at\": T\n }\n}\n",
+   "assets/values/a.json": "{\"a_n\": 1, \"a_x\": 1.5}",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pkg-installed": "",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    1,
+    "  実行中: analysis/a.qmd…\n  analysis/a.qmd が失敗した。使っているのに入っていない R のパッケージを探している…\n  [分析][警告] R のパッケージ newpkg を入れられなかった。プロジェクトに自分で入れること（renv::install(\"newpkg\")、GitHub のものは renv::install(\"user/repo\")）。そのあと renv::snapshot()\n  [分析][注意] CRAN にあるパッケージなら、ソースからのコンパイルに失敗した可能性が高い。Linux では Posit Package Manager のビルド済みを使う（octavo doctor が設定を案内する）か、ビルドに要るツールを入れる: sudo apt install build-essential gfortran libglpk-dev libxml2-dev\n  [分析][注意] R の出力の終わり:\n      R said this\n      progress\n      OCTAVO-INSTALLED:\n      OCTAVO-FAILED: newpkg\n      and that\n  [分析] 失敗: analysis/a.qmd\nthere is no package called newpkg\n",
+    ""
+   ]
+  ],
+  {
+   "long": "667e3e0afaee6bfd2d8b.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-PKG\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    1,
+    "  実行中: analysis/a.qmd…\n  analysis/a.qmd が失敗した。使っているのに入っていない R のパッケージを探している…\n  [分析] 失敗: analysis/a.qmd\nthere is no package called newpkg\n",
+    ""
+   ]
+  ],
+  {
+   "long": "667e3e0afaee6bfd2d8b.txt"
+  },
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-PKG\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "pkg-installed": "",
+   "renv/activate.R": "# renv\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    1,
+    "  実行中: analysis/a.qmd…\n  [分析] 失敗: analysis/a.qmd\nthere is no package called newpkg\n  [分析][注意] このプロジェクトにはまだ renv がない。octavo env で用意すると、.qmd が使う R のパッケージも入る\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-PKG\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    1,
+    "  実行中: analysis/a.qmd…\n  analysis/a.qmd が失敗した。使っているのに入っていない R のパッケージを探している…\n  [分析] 失敗: analysis/a.qmd\nthere is no package called newpkg\n",
+    ""
+   ]
+  ],
+  "quarto render <root>/analysis/a.qmd\ncwd <root>\nOCTAVO_FIGURE_DIR=<root>/assets/figures\nOCTAVO_ROOT=<root>\nOCTAVO_TABLE_DIR=<root>/assets/tables\nOCTAVO_VALUES_DIR=<root>/assets/values\n",
+  {
+   "analysis/a.qmd": "---\ntitle: \"a\"\n---\n\nProse.\n\n```{r}\nx <- 1  # FAIL-PKG\n```\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "renv/activate.R": "# renv\n"
+  }
+ ]
+]

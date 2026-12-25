@@ -1,0 +1,482 @@
+[
+ [
+  [
+   [
+    [
+     "documents"
+    ],
+    0,
+    "  lec                  pdf                    docs/lec/lec.md\n                         lec-w1             One (lines 7-102)\n                         lec-w2             二回目 (lines 103-108)\n                         lec-w3             Later (lines 109-112)\n                         lec-04             Last (lines 113-205)\n  paper                pdf                    docs/paper/paper.md\n                       appendix: docs/paper/appendix.md\n  plain                pdf                    docs/plain/plain.md\n  talk                 slides, script, slides-handout docs/talk/talk.md\n  講義                   pdf, slides            docs/講義/講義.md\n                         講義-w1              One (lines 7-11)\n",
+    ""
+   ],
+   [
+    [
+     "documents",
+     "-c",
+     "docs/.."
+    ],
+    0,
+    "  lec                  pdf                    docs/lec/lec.md\n                         lec-w1             One (lines 7-102)\n                         lec-w2             二回目 (lines 103-108)\n                         lec-w3             Later (lines 109-112)\n                         lec-04             Last (lines 113-205)\n  paper                pdf                    docs/paper/paper.md\n                       appendix: docs/paper/appendix.md\n  plain                pdf                    docs/plain/plain.md\n  talk                 slides, script, slides-handout docs/talk/talk.md\n  講義                   pdf, slides            docs/講義/講義.md\n                         講義-w1              One (lines 7-11)\n",
+    ""
+   ],
+   [
+    [
+     "documents"
+    ],
+    0,
+    "no documents registered. Add one with e.g. octavo new paper <name>\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "new",
+     "analysis",
+     "more",
+     "--env"
+    ],
+    0,
+    "  made  data/raw/README.md\n  made  requirements.txt\n  made  analysis/octavo.R\n  made  analysis/more.qmd\n\nNext:\n  octavo analysis run analysis/more.qmd   # run it\n  octavo values                           # see the values it wrote\n  octavo env                              # the analysis environment (.venv and renv)\n\n\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  requirements.txt lists nothing yet: add a package there, then run this again\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  If renv::status() says \"out-of-sync\" only for packages the code does not use (MASS or boot, which come with R, or ones you stopped using), that is harmless: nothing is missing.\n\nThe analysis environment is ready. Commit requirements.txt and renv.lock.\n",
+    ""
+   ]
+  ],
+  {
+   "long": "f97cce8925142425a649.txt"
+  },
+  {
+   "analysis/more.qmd": "---\ntitle: \"more\"\ndate: \"<today>\"\ndate-modified: today\nlang: en\nformat:\n  html:\n    toc: true\n    number-sections: true\n    embed-resources: true\nexecute:\n  echo: true\n  warning: false\n  message: false\n---\n\n<!-- The numbers, figures and tables in the paper are made here, not in the\n     manuscript. octavo build watches the .qmd and runs quarto render when needed. -->\n\n```{r}\n#| label: setup\n#| include: false\n# Load octavo.R from this same analysis/ folder. Rendering runs in analysis/,\n# running a chunk on its own (Run Cell and the like) runs in the project folder,\n# so look in both.\nsource(if (file.exists(\"octavo.R\")) \"octavo.R\" else file.path(\"analysis\", \"octavo.R\"))\n```\n\n```{r}\n#| label: data\n# Raw data goes in data/raw/ (never modified), cleaned data in data/derived/.\n#   d <- read.csv(file.path(ov_root(), \"data\", \"raw\", \"<file>.csv\"))\n#\n# Register what the manuscript shows, and call it by name there:\n#   ov_value(\"n_obs\", nrow(d))        # {{n_obs}} in the manuscript\n#   ov_figure(p, \"trend\")             # assets/figures/trend.pdf and .png\n#   ov_table(tab, \"summary\")          # assets/tables/summary.typ / .tex / .md\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "assets/tables/.gitkeep": "",
+   "data/derived/.gitkeep": "",
+   "data/raw/README.md": "# Raw data\n\n**Never modify what is in this folder.** Clean the data in `analysis/*.qmd`\nand write the result to `data/derived/`. Editing raw data by hand makes it\nimpossible to trace what changed where.\n\n`data/raw/` is in `.gitignore` and stays out of git (so large or\nnon-redistributable files can't be committed by accident). **That makes this\nREADME the only record that survives.** Add a line whenever you add data.\n\n| File | Source | Retrieved | Terms of use |\n|---|---|---|---|\n\n## Data transcribed by hand\n\nNumbers typed in from a government PDF or read off a chart go here too, with \"typed in\nfrom …\" as the source above. Once transcribed, don't change them like any other raw data;\nif you fix a mistake, write down here what you changed and why. Hand-made data cannot be\nfetched again, so unless it can't be shared, add `!data/raw/<file>.csv` to `.gitignore`\nto keep it in git.\n\n## How to get it again\n\n(Write down how to fetch the same data again: the URL, where to apply, the\noptions chosen when downloading. For your future self and your coauthors.)\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# Python packages the analysis uses. **Add one here when you install it.**\n#\n#   octavo env                     # makes .venv with uv and installs this file\n#                                  # (again after every change here)\n#\n# Add packages by hand and pin their versions rather than running\n# `uv pip freeze > requirements.txt` (freeze writes out every dependency and the\n# file becomes unreadable). On the R side renv does the same job (renv.lock).\n\n# pandas==2.3.1\n# statsmodels==0.14.5\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "new",
+     "analysis",
+     "more",
+     "--env",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"error\": null, \"open\": \"<root>/analysis/more.qmd\", \"made\": [\"made  data/raw/README.md\", \"made  requirements.txt\", \"made  analysis/octavo.R\", \"made  analysis/more.qmd\"], \"env_needed\": true}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/more.qmd": "---\ntitle: \"more\"\ndate: \"<today>\"\ndate-modified: today\nlang: en\nformat:\n  html:\n    toc: true\n    number-sections: true\n    embed-resources: true\nexecute:\n  echo: true\n  warning: false\n  message: false\n---\n\n<!-- The numbers, figures and tables in the paper are made here, not in the\n     manuscript. octavo build watches the .qmd and runs quarto render when needed. -->\n\n```{r}\n#| label: setup\n#| include: false\n# Load octavo.R from this same analysis/ folder. Rendering runs in analysis/,\n# running a chunk on its own (Run Cell and the like) runs in the project folder,\n# so look in both.\nsource(if (file.exists(\"octavo.R\")) \"octavo.R\" else file.path(\"analysis\", \"octavo.R\"))\n```\n\n```{r}\n#| label: data\n# Raw data goes in data/raw/ (never modified), cleaned data in data/derived/.\n#   d <- read.csv(file.path(ov_root(), \"data\", \"raw\", \"<file>.csv\"))\n#\n# Register what the manuscript shows, and call it by name there:\n#   ov_value(\"n_obs\", nrow(d))        # {{n_obs}} in the manuscript\n#   ov_figure(p, \"trend\")             # assets/figures/trend.pdf and .png\n#   ov_table(tab, \"summary\")          # assets/tables/summary.typ / .tex / .md\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "assets/tables/.gitkeep": "",
+   "data/derived/.gitkeep": "",
+   "data/raw/README.md": "# Raw data\n\n**Never modify what is in this folder.** Clean the data in `analysis/*.qmd`\nand write the result to `data/derived/`. Editing raw data by hand makes it\nimpossible to trace what changed where.\n\n`data/raw/` is in `.gitignore` and stays out of git (so large or\nnon-redistributable files can't be committed by accident). **That makes this\nREADME the only record that survives.** Add a line whenever you add data.\n\n| File | Source | Retrieved | Terms of use |\n|---|---|---|---|\n\n## Data transcribed by hand\n\nNumbers typed in from a government PDF or read off a chart go here too, with \"typed in\nfrom …\" as the source above. Once transcribed, don't change them like any other raw data;\nif you fix a mistake, write down here what you changed and why. Hand-made data cannot be\nfetched again, so unless it can't be shared, add `!data/raw/<file>.csv` to `.gitignore`\nto keep it in git.\n\n## How to get it again\n\n(Write down how to fetch the same data again: the URL, where to apply, the\noptions chosen when downloading. For your future self and your coauthors.)\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# Python packages the analysis uses. **Add one here when you install it.**\n#\n#   octavo env                     # makes .venv with uv and installs this file\n#                                  # (again after every change here)\n#\n# Add packages by hand and pin their versions rather than running\n# `uv pip freeze > requirements.txt` (freeze writes out every dependency and the\n# file becomes unreadable). On the R side renv does the same job (renv.lock).\n\n# pandas==2.3.1\n# statsmodels==0.14.5\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "new",
+     "paper",
+     "more",
+     "--env"
+    ],
+    0,
+    "  made  docs/more/more.md\n  made  docs/more/main.typ\n\nNext:\n  octavo build more --compile        # typeset main.typ through to PDF\n  octavo build more --to word        # a Word file for your coauthors\n  octavo new paper more --appendix   # add an appendix later\n  octavo new paper more --tex        # add main.tex, to typeset with LaTeX\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/more/main.typ": {
+    "long": "25ab15f386f1a64ad30f.txt"
+   },
+   "docs/more/more.md": "---\ntitle: Title of the Paper\nauthor: \ninstitute: Affiliation\noutputs: [pdf]\n---\n\n# Abstract\n\n# Introduction {#sec-intro}\n\n# Analysis {#sec-analysis}\n\n# Conclusion {#sec-conclusion}\n\n# References\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "init",
+     "p",
+     "--env"
+    ],
+    0,
+    "Wrote a project skeleton in <root>/p:\n  made  README.md\n  made  .gitignore\n  made  literature/literature.bib\n  made  octavo.toml\n  made  AGENTS.md\n  made  CLAUDE.md\n\nNext:\n  cd <root>/p\n  octavo doctor                       # see whether the tools are there\n  octavo new paper|slides|lecture <name># add a manuscript (as many as you like)\n  octavo new analysis <name>          # add an analysis (.qmd)\n\n  The working rules are in AGENTS.md; the manual is Octavo's guide.\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "p/.gitignore": "# Generated output. Safe to delete (the hand-written layouts main.typ /\n# main.tex live next to the manuscripts)\nbuild/\n*.aux\n*.log\n*.out\n*.toc\n*.fls\n*.fdb_latexmk\n*.nav\n*.snm\n*.synctex.gz\n*.bib.bak\n\n# Raw and intermediate data stay out of git.\n# Record where it came from in data/raw/README.md (the only record that survives).\ndata/raw/*\n!data/raw/README.md\ndata/derived/*\n!data/derived/.gitkeep\n# The data fingerprints do go in (data/ itself doesn't, so this is the only record)\n!data/HASHES.json\n\n# Material from elsewhere that must not be shared (PDFs of papers, licensed\n# codebooks, manuscripts sent for review). Only this folder stays out of git.\nrefs/private/\n\n# Submission and replication packages\n/submission*\n/replication*\n\n# The analysis environment. **Commit the records (requirements.txt / renv.lock),\n# not the environment itself**\n.venv/\nrenv/library/\nrenv/local/\nrenv/staging/\nrenv/python/\n.Rhistory\n.RData\n\n# Python's cache (an analysis in Python, or the old octavo.config.py)\n__pycache__/\n\n# Quarto's working files (assets/values/*.json is output and is committed)\n.quarto/\n**/*_files/\nanalysis/*.html\nassets/values/.analysis-stamp.json\n",
+   "p/AGENTS.md": {
+    "long": "d92f3b2b1b65521cd1a6.txt"
+   },
+   "p/CLAUDE.md": "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n",
+   "p/README.md": "# p\n\n(About this research)\n\n## Reproducing it\n\nMade with [Octavo](https://github.com/yoshida-kd/octavo).\n\n```bash\noctavo env      # the analysis environment (.venv and renv)\noctavo build    # run the analysis and typeset the manuscripts\n```\n\nWhere the raw data came from is in `data/raw/README.md`.\n",
+   "p/figures/.gitkeep": "",
+   "p/literature/literature.bib": "% Put the .bib exported from your reference manager (e.g. Zotero) here, over this file.\n% With Zotero, point Better BibTeX's automatic export (\"Keep updated\") at this file.\n",
+   "p/octavo.toml": {
+    "long": "130322a63fe3abbef501.txt"
+   }
+  }
+ ],
+ [
+  [
+   [
+    [
+     "init",
+     "p",
+     "--all",
+     "--env",
+     "--engine",
+     "python"
+    ],
+    0,
+    {
+     "long": "e79cc91c9ec0f7418af5.txt"
+    },
+    ""
+   ]
+  ],
+  "uv venv <root>/p/.venv\ncwd <root>/p\nuv pip install -r <root>/p/requirements.txt\ncwd <root>/p\nVIRTUAL_ENV=<root>/p/.venv\n",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "p/.gitignore": "# Generated output. Safe to delete (the hand-written layouts main.typ /\n# main.tex live next to the manuscripts)\nbuild/\n*.aux\n*.log\n*.out\n*.toc\n*.fls\n*.fdb_latexmk\n*.nav\n*.snm\n*.synctex.gz\n*.bib.bak\n\n# Raw and intermediate data stay out of git.\n# Record where it came from in data/raw/README.md (the only record that survives).\ndata/raw/*\n!data/raw/README.md\ndata/derived/*\n!data/derived/.gitkeep\n# The data fingerprints do go in (data/ itself doesn't, so this is the only record)\n!data/HASHES.json\n\n# Material from elsewhere that must not be shared (PDFs of papers, licensed\n# codebooks, manuscripts sent for review). Only this folder stays out of git.\nrefs/private/\n\n# Submission and replication packages\n/submission*\n/replication*\n\n# The analysis environment. **Commit the records (requirements.txt / renv.lock),\n# not the environment itself**\n.venv/\nrenv/library/\nrenv/local/\nrenv/staging/\nrenv/python/\n.Rhistory\n.RData\n\n# Python's cache (an analysis in Python, or the old octavo.config.py)\n__pycache__/\n\n# Quarto's working files (assets/values/*.json is output and is committed)\n.quarto/\n**/*_files/\nanalysis/*.html\nassets/values/.analysis-stamp.json\n",
+   "p/AGENTS.md": {
+    "long": "81efd0ee52547b5170f8.txt"
+   },
+   "p/CLAUDE.md": "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n",
+   "p/README.md": "# p\n\n(About this research)\n\n## Reproducing it\n\nMade with [Octavo](https://github.com/yoshida-kd/octavo).\n\n```bash\noctavo env      # the analysis environment (.venv and renv)\noctavo build    # run the analysis and typeset the manuscripts\n```\n\nWhere the raw data came from is in `data/raw/README.md`.\n",
+   "p/analysis/analysis.qmd": "---\ntitle: \"analysis\"\nauthor:\n  - name: \"著者名\"\ndate: \"<today>\"\ndate-modified: today\nlang: ja\nformat:\n  html:\n    toc: true\n    number-sections: true\n    embed-resources: true\nexecute:\n  echo: true\n  warning: false\n  message: false\n---\n\n<!-- 論文に出す数値・図・表は、原稿ではなくここで作る。\n     octavo build が `.qmd` の更新を見て、必要なら quarto render を実行する。 -->\n\n```{python}\n#| label: setup\n#| include: false\n# 同じ analysis/ にある octavo_helper.py を読む。octavo build から呼ばれたときは\n# OCTAVO_ROOT が入っているので、どこから実行しても当たる。\nimport os, sys\nroot = os.environ.get(\"OCTAVO_ROOT\")\nsys.path.insert(0, os.path.join(root, \"analysis\") if root else \".\")\nfrom octavo_helper import *\nov_style()   # 図の文字を PDF に文字のまま埋め込み、和文の書体があれば使う\n```\n\n```{python}\n#| label: data\n# 原データは data/raw/（書き換えない）、整形したものは data/derived/ に書く。\n#   import pandas as pd\n#   d = pd.read_csv(ov_root() / \"data\" / \"raw\" / \"<ファイル>.csv\")\n#\n# 本文に出すものは登録して、原稿からは名前で呼ぶ:\n#   ov_value(\"n_obs\", len(d))         # 本文では {{n_obs}}\n#   ov_figure(fig, \"trend\")           # assets/figures/trend.pdf と .png\n#   ov_table(tab, \"summary\")          # assets/tables/summary.typ / .tex / .md\n```\n",
+   "p/analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "p/assets/tables/.gitkeep": "",
+   "p/data/derived/.gitkeep": "",
+   "p/data/raw/README.md": "# Raw data\n\n**Never modify what is in this folder.** Clean the data in `analysis/*.qmd`\nand write the result to `data/derived/`. Editing raw data by hand makes it\nimpossible to trace what changed where.\n\n`data/raw/` is in `.gitignore` and stays out of git (so large or\nnon-redistributable files can't be committed by accident). **That makes this\nREADME the only record that survives.** Add a line whenever you add data.\n\n| File | Source | Retrieved | Terms of use |\n|---|---|---|---|\n\n## Data transcribed by hand\n\nNumbers typed in from a government PDF or read off a chart go here too, with \"typed in\nfrom …\" as the source above. Once transcribed, don't change them like any other raw data;\nif you fix a mistake, write down here what you changed and why. Hand-made data cannot be\nfetched again, so unless it can't be shared, add `!data/raw/<file>.csv` to `.gitignore`\nto keep it in git.\n\n## How to get it again\n\n(Write down how to fetch the same data again: the URL, where to apply, the\noptions chosen when downloading. For your future self and your coauthors.)\n",
+   "p/docs/lecture/lecture.md": "---\ntitle: 講義のタイトル\nauthor: 著者名\noutputs: [pdf, slides]\nsessions: true\n---\n\n# 第1回\n\n## 今日の狙い\n",
+   "p/docs/paper/main.typ": {
+    "long": "3718557bc132d581a904.txt"
+   },
+   "p/docs/paper/paper.md": "---\ntitle: 論文のタイトル\nauthor: 著者名\ninstitute: 所属\noutputs: [pdf]\n---\n\n# Abstract\n\n# はじめに {#sec-intro}\n\n# 分析 {#sec-analysis}\n\n# おわりに {#sec-conclusion}\n\n# 参考文献\n",
+   "p/docs/poster/poster.md": "---\ntitle: ポスターのタイトル\nauthor: 著者名\ninstitute: 所属\nevent: 学会名\ndate: today\noutputs: [poster]\n---\n\n# 問い\n\n# データと方法\n\n# 結果 {span=2}\n\n# まとめ\n\n# 参考文献\n",
+   "p/docs/slides/slides.md": "---\ntitle: 発表のタイトル\nauthor: 著者名\noutputs: [slides]\n---\n\n## はじめに\n\n## まとめ\n",
+   "p/figures/.gitkeep": "",
+   "p/literature/literature.bib": "% Put the .bib exported from your reference manager (e.g. Zotero) here, over this file.\n% With Zotero, point Better BibTeX's automatic export (\"Keep updated\") at this file.\n",
+   "p/octavo.toml": {
+    "long": "130322a63fe3abbef501.txt"
+   },
+   "p/requirements.txt": "# Python packages the analysis uses. **Add one here when you install it.**\n#\n#   octavo env                     # makes .venv with uv and installs this file\n#                                  # (again after every change here)\n#\n# Add packages by hand and pin their versions rather than running\n# `uv pip freeze > requirements.txt` (freeze writes out every dependency and the\n# file becomes unreadable). On the R side renv does the same job (renv.lock).\n\n# pandas==2.3.1\n# statsmodels==0.14.5\n\n# what Quarto needs to run Python chunks\nipykernel\nnbformat\njupyter-cache\nnbclient\npyyaml\n# what the helper and the examples use\npandas\nmatplotlib\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "init",
+     "p",
+     "--with",
+     "analysis=x",
+     "--env"
+    ],
+    0,
+    "Wrote a project skeleton in <root>/p:\n  made  README.md\n  made  .gitignore\n  made  literature/literature.bib\n  made  octavo.toml\n  made  AGENTS.md\n  made  CLAUDE.md\n  made  data/raw/README.md\n  made  requirements.txt\n  made  analysis/octavo.R\n  made  analysis/x.qmd\n  appended  AGENTS.md (analysis section)\n\nNext:\n  cd <root>/p\n  octavo doctor                       # see whether the tools are there\n  octavo env                          # the analysis environment (.venv and renv)\n  (put the raw data in data/raw/ and say where it came from in data/raw/README.md)\n  octavo new paper|slides|lecture <name># add a manuscript (as many as you like)\n  octavo new analysis <name>          # add an analysis (.qmd)\n\n  The working rules are in AGENTS.md; the manual is Octavo's guide.\n\n\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  requirements.txt lists nothing yet: add a package there, then run this again\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  If renv::status() says \"out-of-sync\" only for packages the code does not use (MASS or boot, which come with R, or ones you stopped using), that is harmless: nothing is missing.\n\nThe analysis environment is ready. Commit requirements.txt and renv.lock.\n",
+    ""
+   ]
+  ],
+  {
+   "long": "98e8823c3b1d1b98d687.txt"
+  },
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "p/.gitignore": "# Generated output. Safe to delete (the hand-written layouts main.typ /\n# main.tex live next to the manuscripts)\nbuild/\n*.aux\n*.log\n*.out\n*.toc\n*.fls\n*.fdb_latexmk\n*.nav\n*.snm\n*.synctex.gz\n*.bib.bak\n\n# Raw and intermediate data stay out of git.\n# Record where it came from in data/raw/README.md (the only record that survives).\ndata/raw/*\n!data/raw/README.md\ndata/derived/*\n!data/derived/.gitkeep\n# The data fingerprints do go in (data/ itself doesn't, so this is the only record)\n!data/HASHES.json\n\n# Material from elsewhere that must not be shared (PDFs of papers, licensed\n# codebooks, manuscripts sent for review). Only this folder stays out of git.\nrefs/private/\n\n# Submission and replication packages\n/submission*\n/replication*\n\n# The analysis environment. **Commit the records (requirements.txt / renv.lock),\n# not the environment itself**\n.venv/\nrenv/library/\nrenv/local/\nrenv/staging/\nrenv/python/\n.Rhistory\n.RData\n\n# Python's cache (an analysis in Python, or the old octavo.config.py)\n__pycache__/\n\n# Quarto's working files (assets/values/*.json is output and is committed)\n.quarto/\n**/*_files/\nanalysis/*.html\nassets/values/.analysis-stamp.json\n",
+   "p/AGENTS.md": {
+    "long": "5d908e7bcb6aad441eb3.txt"
+   },
+   "p/CLAUDE.md": "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n",
+   "p/README.md": "# p\n\n(About this research)\n\n## Reproducing it\n\nMade with [Octavo](https://github.com/yoshida-kd/octavo).\n\n```bash\noctavo env      # the analysis environment (.venv and renv)\noctavo build    # run the analysis and typeset the manuscripts\n```\n\nWhere the raw data came from is in `data/raw/README.md`.\n",
+   "p/analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "p/analysis/x.qmd": "---\ntitle: \"x\"\nauthor:\n  - name: \"著者名\"\ndate: \"<today>\"\ndate-modified: today\nlang: ja\nformat:\n  html:\n    toc: true\n    number-sections: true\n    embed-resources: true\nexecute:\n  echo: true\n  warning: false\n  message: false\n---\n\n<!-- 論文に出す数値・図・表は、原稿ではなくここで作る。\n     octavo build が `.qmd` の更新を見て、必要なら quarto render を実行する。 -->\n\n```{r}\n#| label: setup\n#| include: false\n# 同じ analysis/ にある octavo.R を読む。Render のときの作業フォルダは analysis/、\n# チャンクだけを実行するとき（Run Cell など）はプロジェクトの直下なので、両方を探す。\nsource(if (file.exists(\"octavo.R\")) \"octavo.R\" else file.path(\"analysis\", \"octavo.R\"))\n```\n\n```{r}\n#| label: data\n# 原データは data/raw/（書き換えない）、整形したものは data/derived/ に書く。\n#   d <- read.csv(file.path(ov_root(), \"data\", \"raw\", \"<ファイル>.csv\"))\n#\n# 本文に出すものは登録して、原稿からは名前で呼ぶ:\n#   ov_value(\"n_obs\", nrow(d))        # 本文では {{n_obs}}\n#   ov_figure(p, \"trend\")             # assets/figures/trend.pdf と .png\n#   ov_table(tab, \"summary\")          # assets/tables/summary.typ / .tex / .md\n```\n",
+   "p/assets/tables/.gitkeep": "",
+   "p/data/derived/.gitkeep": "",
+   "p/data/raw/README.md": "# Raw data\n\n**Never modify what is in this folder.** Clean the data in `analysis/*.qmd`\nand write the result to `data/derived/`. Editing raw data by hand makes it\nimpossible to trace what changed where.\n\n`data/raw/` is in `.gitignore` and stays out of git (so large or\nnon-redistributable files can't be committed by accident). **That makes this\nREADME the only record that survives.** Add a line whenever you add data.\n\n| File | Source | Retrieved | Terms of use |\n|---|---|---|---|\n\n## Data transcribed by hand\n\nNumbers typed in from a government PDF or read off a chart go here too, with \"typed in\nfrom …\" as the source above. Once transcribed, don't change them like any other raw data;\nif you fix a mistake, write down here what you changed and why. Hand-made data cannot be\nfetched again, so unless it can't be shared, add `!data/raw/<file>.csv` to `.gitignore`\nto keep it in git.\n\n## How to get it again\n\n(Write down how to fetch the same data again: the URL, where to apply, the\noptions chosen when downloading. For your future self and your coauthors.)\n",
+   "p/figures/.gitkeep": "",
+   "p/literature/literature.bib": "% Put the .bib exported from your reference manager (e.g. Zotero) here, over this file.\n% With Zotero, point Better BibTeX's automatic export (\"Keep updated\") at this file.\n",
+   "p/octavo.toml": {
+    "long": "130322a63fe3abbef501.txt"
+   },
+   "p/requirements.txt": "# Python packages the analysis uses. **Add one here when you install it.**\n#\n#   octavo env                     # makes .venv with uv and installs this file\n#                                  # (again after every change here)\n#\n# Add packages by hand and pin their versions rather than running\n# `uv pip freeze > requirements.txt` (freeze writes out every dependency and the\n# file becomes unreadable). On the R side renv does the same job (renv.lock).\n\n# pandas==2.3.1\n# statsmodels==0.14.5\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "documents"
+    ],
+    0,
+    "  lec                  pdf                    docs/lec/lec.md\n                         lec-w1             One （7-102 行）\n                         lec-w2             二回目 （103-108 行）\n                         lec-w3             Later （109-112 行）\n                         lec-04             Last （113-205 行）\n  paper                pdf                    docs/paper/paper.md\n                       付録: docs/paper/appendix.md\n  plain                pdf                    docs/plain/plain.md\n  talk                 slides, script, slides-handout docs/talk/talk.md\n  講義                   pdf, slides            docs/講義/講義.md\n                         講義-w1              One （7-11 行）\n",
+    ""
+   ],
+   [
+    [
+     "documents",
+     "-c",
+     "docs/.."
+    ],
+    0,
+    "  lec                  pdf                    docs/lec/lec.md\n                         lec-w1             One （7-102 行）\n                         lec-w2             二回目 （103-108 行）\n                         lec-w3             Later （109-112 行）\n                         lec-04             Last （113-205 行）\n  paper                pdf                    docs/paper/paper.md\n                       付録: docs/paper/appendix.md\n  plain                pdf                    docs/plain/plain.md\n  talk                 slides, script, slides-handout docs/talk/talk.md\n  講義                   pdf, slides            docs/講義/講義.md\n                         講義-w1              One （7-11 行）\n",
+    ""
+   ],
+   [
+    [
+     "documents"
+    ],
+    0,
+    "文書が登録されていない。octavo new paper <名前> などで足す\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "figures/dag.typ": "#circle()\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "tables/t.csv": "a,b\n1,2\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "new",
+     "analysis",
+     "more",
+     "--env"
+    ],
+    0,
+    "  作った  data/raw/README.md\n  作った  requirements.txt\n  作った  analysis/octavo.R\n  作った  analysis/more.qmd\n\n次にやること:\n  octavo analysis run analysis/more.qmd   # 実行する\n  octavo values                           # 書いた値を見る\n  octavo env                              # 分析の環境（.venv と renv）\n\n\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  requirements.txt にはまだ何も書いていない。パッケージを書いたら、もう一度これを実行する\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  renv::status() が「out-of-sync」と言っても、それがコードで使っていないパッケージ（R に付いてくる MASS や boot、使わなくなったもの）だけなら無害。足りないものはない。\n\n分析の環境ができた。requirements.txt と renv.lock を commit する\n",
+    ""
+   ]
+  ],
+  {
+   "long": "f97cce8925142425a649.txt"
+  },
+  {
+   "analysis/more.qmd": "---\ntitle: \"more\"\ndate: \"<today>\"\ndate-modified: today\nlang: en\nformat:\n  html:\n    toc: true\n    number-sections: true\n    embed-resources: true\nexecute:\n  echo: true\n  warning: false\n  message: false\n---\n\n<!-- The numbers, figures and tables in the paper are made here, not in the\n     manuscript. octavo build watches the .qmd and runs quarto render when needed. -->\n\n```{r}\n#| label: setup\n#| include: false\n# Load octavo.R from this same analysis/ folder. Rendering runs in analysis/,\n# running a chunk on its own (Run Cell and the like) runs in the project folder,\n# so look in both.\nsource(if (file.exists(\"octavo.R\")) \"octavo.R\" else file.path(\"analysis\", \"octavo.R\"))\n```\n\n```{r}\n#| label: data\n# Raw data goes in data/raw/ (never modified), cleaned data in data/derived/.\n#   d <- read.csv(file.path(ov_root(), \"data\", \"raw\", \"<file>.csv\"))\n#\n# Register what the manuscript shows, and call it by name there:\n#   ov_value(\"n_obs\", nrow(d))        # {{n_obs}} in the manuscript\n#   ov_figure(p, \"trend\")             # assets/figures/trend.pdf and .png\n#   ov_table(tab, \"summary\")          # assets/tables/summary.typ / .tex / .md\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "assets/tables/.gitkeep": "",
+   "data/derived/.gitkeep": "",
+   "data/raw/README.md": "# Raw data\n\n**Never modify what is in this folder.** Clean the data in `analysis/*.qmd`\nand write the result to `data/derived/`. Editing raw data by hand makes it\nimpossible to trace what changed where.\n\n`data/raw/` is in `.gitignore` and stays out of git (so large or\nnon-redistributable files can't be committed by accident). **That makes this\nREADME the only record that survives.** Add a line whenever you add data.\n\n| File | Source | Retrieved | Terms of use |\n|---|---|---|---|\n\n## Data transcribed by hand\n\nNumbers typed in from a government PDF or read off a chart go here too, with \"typed in\nfrom …\" as the source above. Once transcribed, don't change them like any other raw data;\nif you fix a mistake, write down here what you changed and why. Hand-made data cannot be\nfetched again, so unless it can't be shared, add `!data/raw/<file>.csv` to `.gitignore`\nto keep it in git.\n\n## How to get it again\n\n(Write down how to fetch the same data again: the URL, where to apply, the\noptions chosen when downloading. For your future self and your coauthors.)\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# Python packages the analysis uses. **Add one here when you install it.**\n#\n#   octavo env                     # makes .venv with uv and installs this file\n#                                  # (again after every change here)\n#\n# Add packages by hand and pin their versions rather than running\n# `uv pip freeze > requirements.txt` (freeze writes out every dependency and the\n# file becomes unreadable). On the R side renv does the same job (renv.lock).\n\n# pandas==2.3.1\n# statsmodels==0.14.5\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "new",
+     "analysis",
+     "more",
+     "--env",
+     "--json"
+    ],
+    0,
+    "{\"ok\": true, \"error\": null, \"open\": \"<root>/analysis/more.qmd\", \"made\": [\"作った  data/raw/README.md\", \"作った  requirements.txt\", \"作った  analysis/octavo.R\", \"作った  analysis/more.qmd\"], \"env_needed\": true}\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "analysis/more.qmd": "---\ntitle: \"more\"\ndate: \"<today>\"\ndate-modified: today\nlang: en\nformat:\n  html:\n    toc: true\n    number-sections: true\n    embed-resources: true\nexecute:\n  echo: true\n  warning: false\n  message: false\n---\n\n<!-- The numbers, figures and tables in the paper are made here, not in the\n     manuscript. octavo build watches the .qmd and runs quarto render when needed. -->\n\n```{r}\n#| label: setup\n#| include: false\n# Load octavo.R from this same analysis/ folder. Rendering runs in analysis/,\n# running a chunk on its own (Run Cell and the like) runs in the project folder,\n# so look in both.\nsource(if (file.exists(\"octavo.R\")) \"octavo.R\" else file.path(\"analysis\", \"octavo.R\"))\n```\n\n```{r}\n#| label: data\n# Raw data goes in data/raw/ (never modified), cleaned data in data/derived/.\n#   d <- read.csv(file.path(ov_root(), \"data\", \"raw\", \"<file>.csv\"))\n#\n# Register what the manuscript shows, and call it by name there:\n#   ov_value(\"n_obs\", nrow(d))        # {{n_obs}} in the manuscript\n#   ov_figure(p, \"trend\")             # assets/figures/trend.pdf and .png\n#   ov_table(tab, \"summary\")          # assets/tables/summary.typ / .tex / .md\n```\n",
+   "analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "assets/tables/.gitkeep": "",
+   "data/derived/.gitkeep": "",
+   "data/raw/README.md": "# Raw data\n\n**Never modify what is in this folder.** Clean the data in `analysis/*.qmd`\nand write the result to `data/derived/`. Editing raw data by hand makes it\nimpossible to trace what changed where.\n\n`data/raw/` is in `.gitignore` and stays out of git (so large or\nnon-redistributable files can't be committed by accident). **That makes this\nREADME the only record that survives.** Add a line whenever you add data.\n\n| File | Source | Retrieved | Terms of use |\n|---|---|---|---|\n\n## Data transcribed by hand\n\nNumbers typed in from a government PDF or read off a chart go here too, with \"typed in\nfrom …\" as the source above. Once transcribed, don't change them like any other raw data;\nif you fix a mistake, write down here what you changed and why. Hand-made data cannot be\nfetched again, so unless it can't be shared, add `!data/raw/<file>.csv` to `.gitignore`\nto keep it in git.\n\n## How to get it again\n\n(Write down how to fetch the same data again: the URL, where to apply, the\noptions chosen when downloading. For your future self and your coauthors.)\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "requirements.txt": "# Python packages the analysis uses. **Add one here when you install it.**\n#\n#   octavo env                     # makes .venv with uv and installs this file\n#                                  # (again after every change here)\n#\n# Add packages by hand and pin their versions rather than running\n# `uv pip freeze > requirements.txt` (freeze writes out every dependency and the\n# file becomes unreadable). On the R side renv does the same job (renv.lock).\n\n# pandas==2.3.1\n# statsmodels==0.14.5\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "new",
+     "paper",
+     "more",
+     "--env"
+    ],
+    0,
+    "  作った  docs/more/more.md\n  作った  docs/more/main.typ\n\n次にやること:\n  octavo build more --compile        # main.typ を組んで PDF まで\n  octavo build more --to word        # 共著者に渡す Word ファイル\n  octavo new paper more --appendix   # 付録を後から足す\n  octavo new paper more --tex        # LaTeX で組むなら main.tex を足す\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/more/main.typ": {
+    "long": "25ab15f386f1a64ad30f.txt"
+   },
+   "docs/more/more.md": "---\ntitle: Title of the Paper\nauthor: \ninstitute: Affiliation\noutputs: [pdf]\n---\n\n# Abstract\n\n# Introduction {#sec-intro}\n\n# Analysis {#sec-analysis}\n\n# Conclusion {#sec-conclusion}\n\n# References\n",
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "init",
+     "p",
+     "--env"
+    ],
+    0,
+    "<root>/p にひな型を作った:\n  作った  README.md\n  作った  .gitignore\n  作った  literature/literature.bib\n  作った  octavo.toml\n  作った  AGENTS.md\n  作った  CLAUDE.md\n\n次にやること:\n  cd <root>/p\n  octavo doctor                       # 環境が足りているか見る\n  octavo new paper|slides|lecture <名前># 原稿を足す（何本でも）\n  octavo new analysis <名前>            # 分析（.qmd）を足す\n\n  作業の約束事は AGENTS.md に、使い方は Octavo の手引きにある。\n",
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "p/.gitignore": "# Generated output. Safe to delete (the hand-written layouts main.typ /\n# main.tex live next to the manuscripts)\nbuild/\n*.aux\n*.log\n*.out\n*.toc\n*.fls\n*.fdb_latexmk\n*.nav\n*.snm\n*.synctex.gz\n*.bib.bak\n\n# Raw and intermediate data stay out of git.\n# Record where it came from in data/raw/README.md (the only record that survives).\ndata/raw/*\n!data/raw/README.md\ndata/derived/*\n!data/derived/.gitkeep\n# The data fingerprints do go in (data/ itself doesn't, so this is the only record)\n!data/HASHES.json\n\n# Material from elsewhere that must not be shared (PDFs of papers, licensed\n# codebooks, manuscripts sent for review). Only this folder stays out of git.\nrefs/private/\n\n# Submission and replication packages\n/submission*\n/replication*\n\n# The analysis environment. **Commit the records (requirements.txt / renv.lock),\n# not the environment itself**\n.venv/\nrenv/library/\nrenv/local/\nrenv/staging/\nrenv/python/\n.Rhistory\n.RData\n\n# Python's cache (an analysis in Python, or the old octavo.config.py)\n__pycache__/\n\n# Quarto's working files (assets/values/*.json is output and is committed)\n.quarto/\n**/*_files/\nanalysis/*.html\nassets/values/.analysis-stamp.json\n",
+   "p/AGENTS.md": {
+    "long": "d92f3b2b1b65521cd1a6.txt"
+   },
+   "p/CLAUDE.md": "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n",
+   "p/README.md": "# p\n\n(About this research)\n\n## Reproducing it\n\nMade with [Octavo](https://github.com/yoshida-kd/octavo).\n\n```bash\noctavo env      # the analysis environment (.venv and renv)\noctavo build    # run the analysis and typeset the manuscripts\n```\n\nWhere the raw data came from is in `data/raw/README.md`.\n",
+   "p/figures/.gitkeep": "",
+   "p/literature/literature.bib": "% Put the .bib exported from your reference manager (e.g. Zotero) here, over this file.\n% With Zotero, point Better BibTeX's automatic export (\"Keep updated\") at this file.\n",
+   "p/octavo.toml": {
+    "long": "130322a63fe3abbef501.txt"
+   }
+  }
+ ],
+ [
+  [
+   [
+    [
+     "init",
+     "p",
+     "--all",
+     "--env",
+     "--engine",
+     "python"
+    ],
+    0,
+    "<root>/p にひな型を作った:\n  作った  README.md\n  作った  .gitignore\n  作った  literature/literature.bib\n  作った  octavo.toml\n  作った  AGENTS.md\n  作った  CLAUDE.md\n  作った  data/raw/README.md\n  作った  requirements.txt\n  作った  analysis/octavo_helper.py\n  書き足した  requirements.txt （Python の分析用）\n  作った  analysis/analysis.qmd\n  書き足した  AGENTS.md （analysis の節）\n  書き足した  AGENTS.md （analysis-python の節）\n  作った  docs/paper/paper.md\n  書き足した  AGENTS.md （paper の節）\n  作った  docs/paper/main.typ\n  作った  docs/slides/slides.md\n  書き足した  AGENTS.md （slides の節）\n  作った  docs/lecture/lecture.md\n  作った  docs/poster/poster.md\n  書き足した  AGENTS.md （poster の節）\n\n次にやること:\n  cd <root>/p\n  octavo doctor                       # 環境が足りているか見る\n  octavo env                          # 分析の環境（.venv と renv）\n  （data/raw/ に原データを置き、data/raw/README.md に出所を書く）\n  octavo build paper --compile        # PDF まで組む\n  octavo build slides --compile       # PDF まで組む\n  octavo build lecture --compile      # PDF まで組む\n  octavo new paper|slides|lecture <名前># 原稿を足す（何本でも）\n  octavo new analysis <名前>            # 分析（.qmd）を足す\n\n  作業の約束事は AGENTS.md に、使い方は Octavo の手引きにある。\n\n\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  $ uv pip install -r requirements.txt\nuv at work\n\n分析の環境が整った。requirements.txt をコミットしておく。\n",
+    ""
+   ]
+  ],
+  "uv venv <root>/p/.venv\ncwd <root>/p\nuv pip install -r <root>/p/requirements.txt\ncwd <root>/p\nVIRTUAL_ENV=<root>/p/.venv\n",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "p/.gitignore": "# Generated output. Safe to delete (the hand-written layouts main.typ /\n# main.tex live next to the manuscripts)\nbuild/\n*.aux\n*.log\n*.out\n*.toc\n*.fls\n*.fdb_latexmk\n*.nav\n*.snm\n*.synctex.gz\n*.bib.bak\n\n# Raw and intermediate data stay out of git.\n# Record where it came from in data/raw/README.md (the only record that survives).\ndata/raw/*\n!data/raw/README.md\ndata/derived/*\n!data/derived/.gitkeep\n# The data fingerprints do go in (data/ itself doesn't, so this is the only record)\n!data/HASHES.json\n\n# Material from elsewhere that must not be shared (PDFs of papers, licensed\n# codebooks, manuscripts sent for review). Only this folder stays out of git.\nrefs/private/\n\n# Submission and replication packages\n/submission*\n/replication*\n\n# The analysis environment. **Commit the records (requirements.txt / renv.lock),\n# not the environment itself**\n.venv/\nrenv/library/\nrenv/local/\nrenv/staging/\nrenv/python/\n.Rhistory\n.RData\n\n# Python's cache (an analysis in Python, or the old octavo.config.py)\n__pycache__/\n\n# Quarto's working files (assets/values/*.json is output and is committed)\n.quarto/\n**/*_files/\nanalysis/*.html\nassets/values/.analysis-stamp.json\n",
+   "p/AGENTS.md": {
+    "long": "81efd0ee52547b5170f8.txt"
+   },
+   "p/CLAUDE.md": "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n",
+   "p/README.md": "# p\n\n(About this research)\n\n## Reproducing it\n\nMade with [Octavo](https://github.com/yoshida-kd/octavo).\n\n```bash\noctavo env      # the analysis environment (.venv and renv)\noctavo build    # run the analysis and typeset the manuscripts\n```\n\nWhere the raw data came from is in `data/raw/README.md`.\n",
+   "p/analysis/analysis.qmd": "---\ntitle: \"analysis\"\nauthor:\n  - name: \"著者名\"\ndate: \"<today>\"\ndate-modified: today\nlang: ja\nformat:\n  html:\n    toc: true\n    number-sections: true\n    embed-resources: true\nexecute:\n  echo: true\n  warning: false\n  message: false\n---\n\n<!-- 論文に出す数値・図・表は、原稿ではなくここで作る。\n     octavo build が `.qmd` の更新を見て、必要なら quarto render を実行する。 -->\n\n```{python}\n#| label: setup\n#| include: false\n# 同じ analysis/ にある octavo_helper.py を読む。octavo build から呼ばれたときは\n# OCTAVO_ROOT が入っているので、どこから実行しても当たる。\nimport os, sys\nroot = os.environ.get(\"OCTAVO_ROOT\")\nsys.path.insert(0, os.path.join(root, \"analysis\") if root else \".\")\nfrom octavo_helper import *\nov_style()   # 図の文字を PDF に文字のまま埋め込み、和文の書体があれば使う\n```\n\n```{python}\n#| label: data\n# 原データは data/raw/（書き換えない）、整形したものは data/derived/ に書く。\n#   import pandas as pd\n#   d = pd.read_csv(ov_root() / \"data\" / \"raw\" / \"<ファイル>.csv\")\n#\n# 本文に出すものは登録して、原稿からは名前で呼ぶ:\n#   ov_value(\"n_obs\", len(d))         # 本文では {{n_obs}}\n#   ov_figure(fig, \"trend\")           # assets/figures/trend.pdf と .png\n#   ov_table(tab, \"summary\")          # assets/tables/summary.typ / .tex / .md\n```\n",
+   "p/analysis/octavo_helper.py": {
+    "long": "78c825a433bcab70e98a.txt"
+   },
+   "p/assets/tables/.gitkeep": "",
+   "p/data/derived/.gitkeep": "",
+   "p/data/raw/README.md": "# Raw data\n\n**Never modify what is in this folder.** Clean the data in `analysis/*.qmd`\nand write the result to `data/derived/`. Editing raw data by hand makes it\nimpossible to trace what changed where.\n\n`data/raw/` is in `.gitignore` and stays out of git (so large or\nnon-redistributable files can't be committed by accident). **That makes this\nREADME the only record that survives.** Add a line whenever you add data.\n\n| File | Source | Retrieved | Terms of use |\n|---|---|---|---|\n\n## Data transcribed by hand\n\nNumbers typed in from a government PDF or read off a chart go here too, with \"typed in\nfrom …\" as the source above. Once transcribed, don't change them like any other raw data;\nif you fix a mistake, write down here what you changed and why. Hand-made data cannot be\nfetched again, so unless it can't be shared, add `!data/raw/<file>.csv` to `.gitignore`\nto keep it in git.\n\n## How to get it again\n\n(Write down how to fetch the same data again: the URL, where to apply, the\noptions chosen when downloading. For your future self and your coauthors.)\n",
+   "p/docs/lecture/lecture.md": "---\ntitle: 講義のタイトル\nauthor: 著者名\noutputs: [pdf, slides]\nsessions: true\n---\n\n# 第1回\n\n## 今日の狙い\n",
+   "p/docs/paper/main.typ": {
+    "long": "3718557bc132d581a904.txt"
+   },
+   "p/docs/paper/paper.md": "---\ntitle: 論文のタイトル\nauthor: 著者名\ninstitute: 所属\noutputs: [pdf]\n---\n\n# Abstract\n\n# はじめに {#sec-intro}\n\n# 分析 {#sec-analysis}\n\n# おわりに {#sec-conclusion}\n\n# 参考文献\n",
+   "p/docs/poster/poster.md": "---\ntitle: ポスターのタイトル\nauthor: 著者名\ninstitute: 所属\nevent: 学会名\ndate: today\noutputs: [poster]\n---\n\n# 問い\n\n# データと方法\n\n# 結果 {span=2}\n\n# まとめ\n\n# 参考文献\n",
+   "p/docs/slides/slides.md": "---\ntitle: 発表のタイトル\nauthor: 著者名\noutputs: [slides]\n---\n\n## はじめに\n\n## まとめ\n",
+   "p/figures/.gitkeep": "",
+   "p/literature/literature.bib": "% Put the .bib exported from your reference manager (e.g. Zotero) here, over this file.\n% With Zotero, point Better BibTeX's automatic export (\"Keep updated\") at this file.\n",
+   "p/octavo.toml": {
+    "long": "130322a63fe3abbef501.txt"
+   },
+   "p/requirements.txt": "# Python packages the analysis uses. **Add one here when you install it.**\n#\n#   octavo env                     # makes .venv with uv and installs this file\n#                                  # (again after every change here)\n#\n# Add packages by hand and pin their versions rather than running\n# `uv pip freeze > requirements.txt` (freeze writes out every dependency and the\n# file becomes unreadable). On the R side renv does the same job (renv.lock).\n\n# pandas==2.3.1\n# statsmodels==0.14.5\n\n# what Quarto needs to run Python chunks\nipykernel\nnbformat\njupyter-cache\nnbclient\npyyaml\n# what the helper and the examples use\npandas\nmatplotlib\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "init",
+     "p",
+     "--with",
+     "analysis=x",
+     "--env"
+    ],
+    0,
+    "<root>/p にひな型を作った:\n  作った  README.md\n  作った  .gitignore\n  作った  literature/literature.bib\n  作った  octavo.toml\n  作った  AGENTS.md\n  作った  CLAUDE.md\n  作った  data/raw/README.md\n  作った  requirements.txt\n  作った  analysis/octavo.R\n  作った  analysis/x.qmd\n  書き足した  AGENTS.md （analysis の節）\n\n次にやること:\n  cd <root>/p\n  octavo doctor                       # 環境が足りているか見る\n  octavo env                          # 分析の環境（.venv と renv）\n  （data/raw/ に原データを置き、data/raw/README.md に出所を書く）\n  octavo new paper|slides|lecture <名前># 原稿を足す（何本でも）\n  octavo new analysis <名前>            # 分析（.qmd）を足す\n\n  作業の約束事は AGENTS.md に、使い方は Octavo の手引きにある。\n\n\n== Python (.venv)\n  $ uv venv .venv\nuv at work\n  requirements.txt にはまだ何も書いていない。パッケージを書いたら、もう一度これを実行する\n\n== R (renv)\n  $ Rscript <renv::init() / restore(), then knitr, rmarkdown>\nR at work\n  renv::status() が「out-of-sync」と言っても、それがコードで使っていないパッケージ（R に付いてくる MASS や boot、使わなくなったもの）だけなら無害。足りないものはない。\n\n分析の環境ができた。requirements.txt と renv.lock を commit する\n",
+    ""
+   ]
+  ],
+  {
+   "long": "98e8823c3b1d1b98d687.txt"
+  },
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+   "p/.gitignore": "# Generated output. Safe to delete (the hand-written layouts main.typ /\n# main.tex live next to the manuscripts)\nbuild/\n*.aux\n*.log\n*.out\n*.toc\n*.fls\n*.fdb_latexmk\n*.nav\n*.snm\n*.synctex.gz\n*.bib.bak\n\n# Raw and intermediate data stay out of git.\n# Record where it came from in data/raw/README.md (the only record that survives).\ndata/raw/*\n!data/raw/README.md\ndata/derived/*\n!data/derived/.gitkeep\n# The data fingerprints do go in (data/ itself doesn't, so this is the only record)\n!data/HASHES.json\n\n# Material from elsewhere that must not be shared (PDFs of papers, licensed\n# codebooks, manuscripts sent for review). Only this folder stays out of git.\nrefs/private/\n\n# Submission and replication packages\n/submission*\n/replication*\n\n# The analysis environment. **Commit the records (requirements.txt / renv.lock),\n# not the environment itself**\n.venv/\nrenv/library/\nrenv/local/\nrenv/staging/\nrenv/python/\n.Rhistory\n.RData\n\n# Python's cache (an analysis in Python, or the old octavo.config.py)\n__pycache__/\n\n# Quarto's working files (assets/values/*.json is output and is committed)\n.quarto/\n**/*_files/\nanalysis/*.html\nassets/values/.analysis-stamp.json\n",
+   "p/AGENTS.md": {
+    "long": "5d908e7bcb6aad441eb3.txt"
+   },
+   "p/CLAUDE.md": "@AGENTS.md\n\n<!-- This project's rules are in AGENTS.md, which Claude Code, GitHub Copilot, Codex\n     and Antigravity all read. Put here only what is specific to Claude Code. -->\n",
+   "p/README.md": "# p\n\n(About this research)\n\n## Reproducing it\n\nMade with [Octavo](https://github.com/yoshida-kd/octavo).\n\n```bash\noctavo env      # the analysis environment (.venv and renv)\noctavo build    # run the analysis and typeset the manuscripts\n```\n\nWhere the raw data came from is in `data/raw/README.md`.\n",
+   "p/analysis/octavo.R": {
+    "long": "3fd8de263356eedcebef.txt"
+   },
+   "p/analysis/x.qmd": "---\ntitle: \"x\"\nauthor:\n  - name: \"著者名\"\ndate: \"<today>\"\ndate-modified: today\nlang: ja\nformat:\n  html:\n    toc: true\n    number-sections: true\n    embed-resources: true\nexecute:\n  echo: true\n  warning: false\n  message: false\n---\n\n<!-- 論文に出す数値・図・表は、原稿ではなくここで作る。\n     octavo build が `.qmd` の更新を見て、必要なら quarto render を実行する。 -->\n\n```{r}\n#| label: setup\n#| include: false\n# 同じ analysis/ にある octavo.R を読む。Render のときの作業フォルダは analysis/、\n# チャンクだけを実行するとき（Run Cell など）はプロジェクトの直下なので、両方を探す。\nsource(if (file.exists(\"octavo.R\")) \"octavo.R\" else file.path(\"analysis\", \"octavo.R\"))\n```\n\n```{r}\n#| label: data\n# 原データは data/raw/（書き換えない）、整形したものは data/derived/ に書く。\n#   d <- read.csv(file.path(ov_root(), \"data\", \"raw\", \"<ファイル>.csv\"))\n#\n# 本文に出すものは登録して、原稿からは名前で呼ぶ:\n#   ov_value(\"n_obs\", nrow(d))        # 本文では {{n_obs}}\n#   ov_figure(p, \"trend\")             # assets/figures/trend.pdf と .png\n#   ov_table(tab, \"summary\")          # assets/tables/summary.typ / .tex / .md\n```\n",
+   "p/assets/tables/.gitkeep": "",
+   "p/data/derived/.gitkeep": "",
+   "p/data/raw/README.md": "# Raw data\n\n**Never modify what is in this folder.** Clean the data in `analysis/*.qmd`\nand write the result to `data/derived/`. Editing raw data by hand makes it\nimpossible to trace what changed where.\n\n`data/raw/` is in `.gitignore` and stays out of git (so large or\nnon-redistributable files can't be committed by accident). **That makes this\nREADME the only record that survives.** Add a line whenever you add data.\n\n| File | Source | Retrieved | Terms of use |\n|---|---|---|---|\n\n## Data transcribed by hand\n\nNumbers typed in from a government PDF or read off a chart go here too, with \"typed in\nfrom …\" as the source above. Once transcribed, don't change them like any other raw data;\nif you fix a mistake, write down here what you changed and why. Hand-made data cannot be\nfetched again, so unless it can't be shared, add `!data/raw/<file>.csv` to `.gitignore`\nto keep it in git.\n\n## How to get it again\n\n(Write down how to fetch the same data again: the URL, where to apply, the\noptions chosen when downloading. For your future self and your coauthors.)\n",
+   "p/figures/.gitkeep": "",
+   "p/literature/literature.bib": "% Put the .bib exported from your reference manager (e.g. Zotero) here, over this file.\n% With Zotero, point Better BibTeX's automatic export (\"Keep updated\") at this file.\n",
+   "p/octavo.toml": {
+    "long": "130322a63fe3abbef501.txt"
+   },
+   "p/requirements.txt": "# Python packages the analysis uses. **Add one here when you install it.**\n#\n#   octavo env                     # makes .venv with uv and installs this file\n#                                  # (again after every change here)\n#\n# Add packages by hand and pin their versions rather than running\n# `uv pip freeze > requirements.txt` (freeze writes out every dependency and the\n# file becomes unreadable). On the R side renv does the same job (renv.lock).\n\n# pandas==2.3.1\n# statsmodels==0.14.5\n"
+  }
+ ]
+]

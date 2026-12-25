@@ -1,0 +1,151 @@
+### 3.2 見出し・ラベル・参照
+
+```markdown
+# Analysis {#sec-analysis}
+
+@fig-trend shows the trend and @tbl-desc the descriptive statistics.
+We estimate @eq-model (see also [-@eq-model]).
+
+![Trend](../../assets/figures/trend.png){#fig-trend}
+
+| Variable | Mean |
+|----------|------|
+| x        | 1.2  |
+
+: Descriptive statistics {#tbl-desc}
+
+$$
+y_i = \beta_0 + \beta_1 x_i + \varepsilon_i
+$$ {#eq-model}
+```
+
+- `#` がいちばん上の節（論文は `##` から始めてもよい）。見出しに番号は書かない。
+- ラベル: `fig-`、`tbl-`、`eq-`、`sec-`（またはブロックの種類。[3.3](#33-番号付きのブロック)）に、ASCII の英数字・`-`・`_` が続く。日本語をすぐ後ろに続けてよい（`@fig-trendに示す`）。
+- `@fig-trend` は「図2.1」（英語では "Figure 2.1"）、`@eq-model` は「式(2.1)」、`@sec-analysis` は「第2節」、`[-@eq-model]` は番号だけ。
+- 番号が付くもの: 見出し（`{.unnumbered}` / `{-}` を除く）、キャプションのある図と表、ラベルのある式。キャプションもラベルもない図表は数えない。
+- `crossref_numbering`: `"document"`（通し番号。論文の既定）か `"section"`（2.1。講義ノート・スライド・ポスターの既定）。付録は A1 か A.1。
+- `{.unlisted}` は見出しを目次に載せない。
+- 無いラベル・二重のラベルで `octavo check` は止まる。使っていないラベルは注意。
+
+### 3.8 一部の出力にだけ入れる
+
+```markdown
+::: {.no-slides}
+Fill-in-the-blank space and detailed footnotes: handout only.
+:::
+
+::: {.slides-only}
+Figures and short prompts: slides only.
+:::
+```
+
+| クラス | 残るところ |
+|---|---|
+| `.no-slides` | スライドと台本のほかすべて（ふつうの「プリントだけ」） |
+| `.slides-only`（`.slide-only`） | スライドと台本 |
+| `.pdf-only`、`.word-only`、`.tex-only`、`.poster-only` | その出力だけ |
+| `.print-only` | PDF・Word・LaTeX |
+| `.screen-only` / `.no-screen` | 投影するスライドだけ / それ以外すべて（`slides-handout` と使う） |
+| `.no-anonymous` / `.anonymous-only` | `--anonymous` で落とす / そのときだけ残す |
+| `.on-slides` / `.on-poster` | `slides_select` / `poster_select` が `marked` のとき、スライド・ポスターに選ぶ |
+
+- `only-X`、`X-only`、`no-X`、`not-X` は、どの出力名・バックエンド名・プロファイルでも使える。
+- 行の中では `[words]{.slides-only}`。箇条書きの中ではフェンスを字下げしてよい。**開きの `:::` の前には空行が要る**（pandoc が文字として出してしまうものと、どの出力にも当たらないクラスを `octavo check` が知らせる）。
+- `::: notes` は話すことのメモ。台本（と Beamer）だけに残る。スライドの PDF の隣にも、発表用の画面 pdfpc のメモのファイル `<name>.pdfpc`（pdfpc の JSON 形式 2）として書く。メモは Markdown のままで、参照は番号に、引用は著者と年に直す。ほかのプログラムや手で変えられたファイルは置き換えず、そう知らせる（消して組み直せば、また書く）。メモがなければ作らない。
+- 結果でない数字は `[40%]{.no-lint}` か `::: {.no-lint}` で `octavo check lint` から外す。設定の `lint_accepted` に認める文字列を並べてもよい。
+- 前の `.handout-only` もまだ使える（講義ノートでは `.no-slides` と同じ）。
+
+### 4.1 出力
+
+| 出力 | 作るもの | 置き場 |
+|---|---|---|
+| `pdf` | PDF。原稿の横に `main.typ` があれば論文の体裁、なければ組み込みの A4 プリント | `build/pdf/<name>.pdf`（論文は `build/pdf/<name>/main.pdf` とそのコピー `build/pdf/<name>.pdf`） |
+| `slides` | スライド（回ごとに1つ） | `build/slides/<name>.pdf`、`<name>-slides-<session>.pdf`。`::: notes` があれば、それぞれの隣に `.pdfpc` |
+| `slides-handout` | `.screen-only` を除き `.no-screen` を入れたスライド | `build/slides-handout/` |
+| `script` | 縮めたスライドとその `::: notes`（A4） | `build/script/<name>-notes.pdf`、`<name>-notes-<session>.pdf` |
+| `poster` | ポスター | `build/poster/<name>.pdf` |
+| `word` | Word | `build/word/<name>.docx` |
+| `tex` | LaTeX のソース（原稿の横に `main.tex` があればそれ）。組むには TeX が要る | `build/tex/` |
+| `beamer` | LaTeX のスライド | `build/beamer/` |
+
+```bash
+octavo build                          # every document, every output it names
+octavo build my-paper --to word       # one document, one output
+octavo build --compile                # typeset to PDF as well
+octavo build course-third --to slides # one session's deck
+octavo build --to all --compile
+octavo targets                        # the output names
+```
+
+- `outputs:` がなければ `pdf`。前の名前（`typst`、`typst-slides`、`typst-notes`、`docx`、`latex`）と `targets:` も同じように読む。
+- `--no-analysis` は分析を実行せずに組む。`--json` は出力の場所（`compiled`）を返す。
+- `octavo watch` は保存のたびに組み直す。
+- `octavo preview-server` は VS Code のプレビューが動かすもの。動き続け、頼まれたら組み（標準入出力に1行1つの JSON）、Typst を動かしたままにするので、保存してから1秒ほどで映る。Rust 版の `octavo` があればその中で Typst を動かし（拡張と `octavo-kit` の wheel に入っている。Linux x64 / arm64、macOS arm64 / x64、Windows x64 / arm64。ほかは開発用の clone の中、`PATH`、または `OCTAVO_RUST` に書いたもの。`OCTAVO_RUST=off` で使わない）、なければ `typst watch`。Rust 版の `octavo` は Typst で組むビルドの文字の処理も受け持つ（`octavo build` でも。結果は同じ）。`build/` にできるものは `octavo build` と同じ。付録を別の PDF にするプリントは、付録までの1冊（`<名前>.preview.pdf`）を映す。
+- 引用は、変わったときだけ組み直す。結果を出力の隣（`.<名前>.octavo-cites.json`）に置き、引用・`.bib`・CSL・メタデータが同じあいだは使い回す。スライドを「（続き）」に分けた場所も同じように覚えておく（`<デッキ>.octavo-cuts.json`）。
+
+### 4.5 ポスター
+
+```markdown
+---
+title: Counting how policy is made
+author: [Author One, Author Two]
+institute: Example University
+event: Example Conference 2026
+date: 2026-10-14
+logo: ../../figures/logo.png
+qr: https://example.org/paper
+qr_label: The paper
+outputs: [poster]
+poster_grid: 3x2
+poster_rows: [2, 1]
+---
+
+# Question
+
+# Results {span=2}
+
+# Notes {cell="3,2"}
+```
+
+| 書き方 | 意味 |
+|---|---|
+| `#` の見出しごと | 1つのマス。左上から順に埋める |
+| `{span=2}` / `{rows=2}` | 2列分の幅 / 2行分の高さ |
+| `{cell="3,2"}` | 3列目・2行目（1から数える） |
+| `poster_size` | `a0`（既定）、`a1`、`a2`、`b0`、`b1`（JIS の B）、または `1189x841mm` |
+| `poster_orientation` | `portrait`（既定）、`landscape` |
+| `poster_grid`、`poster_rows` | 列 x 行（`2x3`）、行の高さの比 |
+| `logo`、`qr`、`qr_label` | 題の帯の左のロゴ、右の QR コード |
+| `poster_select: marked` | `.on-poster` の部分だけ（論文からポスターも: `outputs: [pdf, poster]`） |
+| `poster_font` | 書体 |
+
+マスに収まらない中身はビルドのときに知らせ、PDF に赤で示す。置けないマスがあればビルドを止める。
+
+## 10. テンプレート
+
+```bash
+octavo template list                              # テンプレートと、使っているものの出どころ
+octavo template copy slides/typst-slides.typ      # このプロジェクトの templates/ へ
+octavo template copy paper/en/main.typ --user     # ~/.config/octavo/templates/ へ
+octavo template diff slides/typst-slides.typ      # コピーしてから同梱のものが変わった所
+```
+
+探す順: プロジェクトの `templates/`、`~/.config/octavo/templates/`、同梱のもの。コピーはファイルを丸ごと置き換える。
+
+| テンプレート | 対象 |
+|---|---|
+| `slides/typst-slides.typ`、`slides/typst-notes.typ` | スライドと台本 |
+| `poster/typst-poster.typ` | ポスター |
+| `handout/handout.typ` | A4 のプリント |
+| `latex/figure-note.lua`、`latex/figure-note.tex` | LaTeX で図の出典・注を図の中に入れる |
+| `paper/article.typ`、`paper/<lang>/main.typ` | 論文 |
+| `manuscripts/<lang>/*.md` | `octavo new` が書くもの |
+| `typst/crossref.typ` | 番号と参照の見た目 |
+| `citations/japanese.lua` | 文献一覧の日本語文献 |
+| `citations/citecache.lua`、`citations/citeproc.lua`、`citations/citefill.lua` | 引用の処理の使い回し |
+| `claude/<lang>/*.md` | AGENTS.md の節 |
+
+書体: 論文は BIZ UD明朝 + Libertinus Serif、プリントとスライドは BIZ UDゴシック + Inter（なければ Noto CJK、ヒラギノ、游）。
+
+---
+

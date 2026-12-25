@@ -1,0 +1,68 @@
+---
+title: t
+---
+
+```{r}
+#| label: a
+source("octavo.R")
+```
+
+```{r}
+i <- file.path("..", "inputs", "prep", "d", "one.csv")
+s <- R'[ov_x]'
+ov_value("z", 1, fmt = f)
+if (x) {
+ov_value("a", 1)
+}
+w <- ov_dir(kind)
+```
+
+Text.
+
+```{python}
+#| echo: false
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "figures").mkdir(parents=True, exist_ok=True)
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+# n
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s2.csv", index=False)
+ov_figure(fig, "half", width=3)
+c = ov_scale_fill_cud()
+```
+
+Value `r ov_pval(p)` here.
+
+```{r}
+pal <- ov_palette(99L)
+```
+
+And `{python} ov_pval(p)` or `r x`.
+
+```{python}
+Path("..") / "assets" / "tables"
+os.getcwd()
+print("n:", format(len(d), ".2f"))
+c = ov_scale_fill_cud()
+fig, ax = plt.subplots()
+```
+
+Next
+
+```{r}
+ov_figure(p, "trend", width = 5)
+
+```

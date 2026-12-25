@@ -1,0 +1,668 @@
+[
+ [
+  [
+   [
+    [
+     "targets"
+    ],
+    0,
+    "  pdf      Typst                        pandoc 3.1+\n  word     Word (.docx)                 pandoc 2.8+\n  tex      LaTeX (LuaLaTeX)             pandoc 2.8+\n  slides   Typst slides                 pandoc 3.1+\n  slides-handout Typst slides (handout)       pandoc 3.1+\n  beamer   Beamer slides                pandoc 2.8+\n  script   Typst speaker script         pandoc 3.1+\n  poster   Typst poster                 pandoc 3.1+\n\nwrite them in the front matter (outputs: [pdf, slides]) or after --to\n",
+    ""
+   ],
+   [
+    [
+     "docs"
+    ],
+    0,
+    {
+     "long": "e26278ac5f3ede345292.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "--lang",
+     "ja"
+    ],
+    0,
+    "Octavo リファレンス\n\n1. 守ること\n  1.1 決まり\n  1.2 プロジェクトの様子を調べる\n2. プロジェクト\n  2.1 プロジェクトの中身\n  2.2 文書とその名前\n  2.3 プロジェクトに足す\n  2.4 前の版で作ったプロジェクト\n3. 原稿の書き方\n  3.1 冒頭（front matter）\n  3.2 見出し・ラベル・参照\n  3.3 番号付きのブロック\n  3.4 数式\n  3.5 図\n  3.6 表\n  3.7 引用\n  3.8 一部の出力にだけ入れる\n  3.9 改ページ・スライドの区切り・スライドの題\n  3.10 回\n  3.11 脚注・URL・付録\n  3.12 1行に1文\n  3.13 2つの言語の原稿\n  3.14 ロックした文章\n4. 出力\n  4.1 出力\n  4.2 論文\n  4.3 講義のプリント\n  4.4 スライド\n  4.5 ポスター\n  4.6 Word と LaTeX\n5. 設定\n  5.1 octavo.toml\n  5.2 文書ごとの設定\n  5.3 コマンドで設定を変える\n6. 分析\n  6.1 結果が原稿に届くまで\n  6.2 R の補助（octavo.R）\n  6.3 Python の補助（octavo_helper.py）\n  6.4 数値の見え方\n  6.5 分析を実行するとき\n  6.6 環境とパッケージ\n  6.7 .qmd だけのプロジェクト、ほかの言語\n  6.8 データ\n7. 文献・Zotero・Priorwork\n  7.1 .bib とスタイル\n  7.2 Zotero\n  7.3 Priorwork\n8. 確かめる・投稿の後\n  8.1 octavo check\n  8.2 匿名の査読\n  8.3 送った後\n9. AI アシスタントのための文章のルール\n  9.1 パックとファイル\n  9.2 原稿が読むもの\n  9.3 コマンド\n  9.4 段落の印と著者への問い\n  9.5 JSON\n  9.6 何も出ないとき\n  9.7 AI に決まった仕事を頼む（octavo ai）\n  9.8 推敲（octavo revise）\n  9.9 Priorwork・Refolio と共通の設定ファイル\n10. テンプレート\n11. コマンド\n12. うまくいかないとき\n\noctavo docs <number or words> shows a section (octavo docs 3.2, octavo docs posters); --search WORD finds a word; --all prints everything\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "--lang=en"
+    ],
+    0,
+    {
+     "long": "e26278ac5f3ede345292.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "--all"
+    ],
+    0,
+    {
+     "long": "d622f5260717d5f16696.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "1"
+    ],
+    0,
+    {
+     "long": "c216fd3801a6055040bc.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "2.1"
+    ],
+    0,
+    {
+     "long": "1bb68c6f96e4a8ea7efe.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "3"
+    ],
+    0,
+    {
+     "long": "a05b79fb41ed13abbb56.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "3.4"
+    ],
+    0,
+    "### 3.4 Math\n\n```markdown\nThe estimate is $\\hat\\beta = {{coef_x:.3f}}$, with $y_i \\sim \\mathcal{N}(\\mu, \\sigma^2)$.\n\n$$\n\\begin{aligned}\ny_i &= \\beta_0 + \\beta_1 x_i + \\varepsilon_i \\\\\n\\operatorname{Var}(\\varepsilon_i) &= \\sigma^2\n\\end{aligned}\n$$\n```\n\n- LaTeX notation; it becomes Typst math, Word equations, or stays LaTeX.\n- No space inside `$…$`; a literal dollar is `\\$`. Display math on its own lines with blank\n  lines around. `aligned`, not `align`.\n- A one-line `\\newcommand{\\E}{\\mathbb{E}}` anywhere (body or appendix) works everywhere; for\n  an operator `\\newcommand{\\Cov}{\\operatorname{Cov}}` (not `\\DeclareMathOperator`).\n- Keep a value with a thousands separator out of math (`$N$ = {{n_obs}}`).\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "3.8"
+    ],
+    0,
+    {
+     "long": "123573180acb086b35fd.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "3.12"
+    ],
+    0,
+    "### 3.12 One sentence to a line\n\n```bash\noctavo fmt my-paper            # shows where lines break mid-sentence or hold several sentences\noctavo fmt my-paper --apply    # rewrites them\n```\n\n`fmt` joins lines broken inside a sentence and breaks a Japanese line after each 。 outside\nbrackets. It leaves code, math, comments, tables, headings, `:::` lines and hard breaks alone,\nand never splits English lines.\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "4.1"
+    ],
+    0,
+    {
+     "long": "08eab30e702b7bad3446.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "4.5"
+    ],
+    0,
+    "### 4.5 Posters\n\n```markdown\n---\ntitle: Counting how policy is made\nauthor: [Author One, Author Two]\ninstitute: Example University\nevent: Example Conference 2026\ndate: 2026-10-14\nlogo: ../../figures/logo.png\nqr: https://example.org/paper\nqr_label: The paper\noutputs: [poster]\nposter_grid: 3x2\nposter_rows: [2, 1]\n---\n\n# Question\n\n# Results {span=2}\n\n# Notes {cell=\"3,2\"}\n```\n\n| Write | Means |\n|---|---|\n| each `#` heading | one cell, filling the grid from the top left |\n| `{span=2}` / `{rows=2}` | two columns wide / two rows high |\n| `{cell=\"3,2\"}` | column 3, row 2 (from 1) |\n| `poster_size` | `a0` (default), `a1`, `a2`, `b0`, `b1` (JIS B), or `1189x841mm` |\n| `poster_orientation` | `portrait` (default), `landscape` |\n| `poster_grid`, `poster_rows` | columns x rows (`2x3`), the rows' height ratios |\n| `logo`, `qr`, `qr_label` | logos on the left of the title band, a QR code on the right |\n| `poster_select: marked` | only `.on-poster` content (a poster from a paper: `outputs: [pdf, poster]`) |\n| `poster_font` | the typeface |\n\nContent that does not fit its cell is reported when building and marked in red. A cell that\ncannot be placed stops the build.\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "5.2"
+    ],
+    0,
+    "### 5.2 Settings for one document\n\nThese keys can also go in a manuscript's front matter, and then apply to it alone (the same\nnames as in the config): `outputs`, `sessions`, `lang`, `csl`, `csl_locale`,\n`reference_section_title`, `japanese_citation_form`, `citations_by_language`,\n`crossref_numbering`, `word_limit`, `char_limit`, `abstract_word_limit`,\n`abstract_char_limit`, `slides_*`, `slide_level`, `slide_deeper_headings`, `poster_*`,\n`first_section`, `pagebreak`, `font`,\n`fontsize`, `toc`, `date_format`, `appendix_separate`, `appendix_after_references`,\n`writing`, `writing_off`. A misspelt key is reported when building. A build prints\n`[settings] from the manuscript: …`.\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "6.2"
+    ],
+    0,
+    {
+     "long": "2ba63af8d1ee387f57bb.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "6.6"
+    ],
+    0,
+    "### 6.6 The environment and packages\n\n```bash\noctavo env                          # .venv (uv) from requirements.txt; renv with knitr, rmarkdown and every package the .qmd use\noctavo analysis missing analysis/model.qmd   # R packages it uses that are not installed\noctavo analysis install analysis/model.qmd   # install them into the project's renv\n```\n\n- `octavo env` installs every package a `library(x)` / `x::f()` uses; when an R `.qmd` fails,\n  Octavo installs what it uses and is missing, then runs it once more. Both record in\n  `renv.lock`. Not-on-CRAN packages are named with the command (`renv::install(\"user/repo\")`).\n- After `install.packages()` in R, `renv::snapshot()`. Git keeps `requirements.txt` and\n  `renv.lock`, never the libraries.\n- On Linux, packages come from Posit Package Manager as binaries. Some need a system library\n  when they load (igraph, used by quanteda.textplots, needs GLPK): `octavo setup` installs\n  them, `octavo doctor` reports them (*system libraries*), and a failure \"cannot open shared\n  object file\" comes with the apt line.\n- `renv::status()` \"out-of-sync\" for recorded but unused packages is harmless.\n- A project of Python analyses only gets no renv. `octavo analysis run` uses `.venv` itself.\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "7.1"
+    ],
+    0,
+    {
+     "long": "66716e7a93983ddf4684.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "8.1"
+    ],
+    0,
+    "### 8.1 octavo check\n\n```bash\noctavo check                 # everything; non-zero exit on a fatal problem\noctavo check --strict        # warnings count too\noctavo check values          # {{…}} against the values\noctavo check cites           # citation keys against the .bib, problems in the .bib\noctavo check lint            # results typed into the text, nested lists out of line\n```\n\nFatal: missing figure or table files, unresolved `{{…}}`, placeholder values, an analysis out\nof date, missing citation keys, missing or duplicate labels, submission limits exceeded.\nWarnings: template leftovers, unused labels, `:::` problems, writing-rule names, the data\nfingerprints.\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "9.1"
+    ],
+    0,
+    {
+     "long": "009211f6e6caf01cd60f.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "9.5"
+    ],
+    0,
+    {
+     "long": "cc5249cde87356e4acef.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "9.9"
+    ],
+    0,
+    "### 9.9 The settings file shared with Priorwork and Refolio\n\nOne file per machine, read by Octavo, Priorwork and Refolio: `~/.config/refolio/env` on every\nsystem, Windows included (on Linux `$XDG_CONFIG_HOME/refolio/env` when that is set;\n`REFOLIO_CONFIG` names another file). One `KEY=value` a line; `#` starts a comment; a value may be\nin quotes; nothing is expanded; keys a tool does not know are ignored.\n\n```bash\n# ~/.config/refolio/env\nAI_URL=http://localhost:11434/v1\nAI_MODEL=gemma3:12b\nZOTERO_API_KEY=...\nZOTERO_USER_ID=1234567\n```\n\n- Octavo reads `AI_URL`, `AI_MODEL`, `AI_TIMEOUT`, `AI_ALLOW` (after `OCTAVO_AI_*` and\n  `octavo.toml`) and `ZOTERO_API_KEY`, `ZOTERO_USER_ID` (after the environment variables of\n  those names, and before `~/.config/octavo/zotero.env`, which earlier versions wrote and which is\n  still read). It never reads an AI key from it.\n- `octavo bib login` writes the two Zotero lines, leaving the other lines and the comments as\n  they are; a new file is made readable by you alone (mode 600). A file others can read is\n  warned about.\n- `octavo doctor` says whether the file is there and where each Zotero setting comes from, without\n  the values.\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "3."
+    ],
+    0,
+    {
+     "long": "a05b79fb41ed13abbb56.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "posters"
+    ],
+    0,
+    "### 4.5 Posters\n\n```markdown\n---\ntitle: Counting how policy is made\nauthor: [Author One, Author Two]\ninstitute: Example University\nevent: Example Conference 2026\ndate: 2026-10-14\nlogo: ../../figures/logo.png\nqr: https://example.org/paper\nqr_label: The paper\noutputs: [poster]\nposter_grid: 3x2\nposter_rows: [2, 1]\n---\n\n# Question\n\n# Results {span=2}\n\n# Notes {cell=\"3,2\"}\n```\n\n| Write | Means |\n|---|---|\n| each `#` heading | one cell, filling the grid from the top left |\n| `{span=2}` / `{rows=2}` | two columns wide / two rows high |\n| `{cell=\"3,2\"}` | column 3, row 2 (from 1) |\n| `poster_size` | `a0` (default), `a1`, `a2`, `b0`, `b1` (JIS B), or `1189x841mm` |\n| `poster_orientation` | `portrait` (default), `landscape` |\n| `poster_grid`, `poster_rows` | columns x rows (`2x3`), the rows' height ratios |\n| `logo`, `qr`, `qr_label` | logos on the left of the title band, a QR code on the right |\n| `poster_select: marked` | only `.on-poster` content (a poster from a paper: `outputs: [pdf, poster]`) |\n| `poster_font` | the typeface |\n\nContent that does not fit its cell is reported when building and marked in red. A cell that\ncannot be placed stops the build.\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "Word",
+     "output"
+    ],
+    1,
+    "",
+    "no section called Word output: octavo docs lists them\n"
+   ],
+   [
+    [
+     "docs",
+     "a"
+    ],
+    0,
+    {
+     "long": "f13030b1856f27f2b674.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     ""
+    ],
+    0,
+    {
+     "long": "087658b6d1d0725b1cc1.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "--search",
+     "poster"
+    ],
+    0,
+    {
+     "long": "084735af40b879948048.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "--search",
+     "ポスター",
+     "--lang",
+     "ja"
+    ],
+    0,
+    {
+     "long": "9640b03c3918acb58805.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "--search=qqqq"
+    ],
+    1,
+    "nothing in the reference mentions qqqq\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "99"
+    ],
+    1,
+    "",
+    "no section called 99: octavo docs lists them\n"
+   ],
+   [
+    [
+     "docs",
+     "no such words"
+    ],
+    1,
+    "",
+    "no section called no such words: octavo docs lists them\n"
+   ],
+   [
+    [
+     "docs",
+     "--all",
+     "x"
+    ],
+    0,
+    {
+     "long": "d622f5260717d5f16696.txt"
+    },
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ],
+ [
+  [
+   [
+    [
+     "targets"
+    ],
+    0,
+    "  pdf      Typst                        pandoc 3.1+\n  word     Word (.docx)                 pandoc 2.8+\n  tex      LaTeX (LuaLaTeX)             pandoc 2.8+\n  slides   Typst スライド                   pandoc 3.1+\n  slides-handout Typst スライド（配布用）              pandoc 3.1+\n  beamer   Beamer スライド                  pandoc 2.8+\n  script   Typst 台本                     pandoc 3.1+\n  poster   Typst ポスター                   pandoc 3.1+\n\n原稿の冒頭（outputs: [pdf, slides]）か --to の後ろに書く\n",
+    ""
+   ],
+   [
+    [
+     "docs"
+    ],
+    0,
+    "Octavo リファレンス\n\n1. 守ること\n  1.1 決まり\n  1.2 プロジェクトの様子を調べる\n2. プロジェクト\n  2.1 プロジェクトの中身\n  2.2 文書とその名前\n  2.3 プロジェクトに足す\n  2.4 前の版で作ったプロジェクト\n3. 原稿の書き方\n  3.1 冒頭（front matter）\n  3.2 見出し・ラベル・参照\n  3.3 番号付きのブロック\n  3.4 数式\n  3.5 図\n  3.6 表\n  3.7 引用\n  3.8 一部の出力にだけ入れる\n  3.9 改ページ・スライドの区切り・スライドの題\n  3.10 回\n  3.11 脚注・URL・付録\n  3.12 1行に1文\n  3.13 2つの言語の原稿\n  3.14 ロックした文章\n4. 出力\n  4.1 出力\n  4.2 論文\n  4.3 講義のプリント\n  4.4 スライド\n  4.5 ポスター\n  4.6 Word と LaTeX\n5. 設定\n  5.1 octavo.toml\n  5.2 文書ごとの設定\n  5.3 コマンドで設定を変える\n6. 分析\n  6.1 結果が原稿に届くまで\n  6.2 R の補助（octavo.R）\n  6.3 Python の補助（octavo_helper.py）\n  6.4 数値の見え方\n  6.5 分析を実行するとき\n  6.6 環境とパッケージ\n  6.7 .qmd だけのプロジェクト、ほかの言語\n  6.8 データ\n7. 文献・Zotero・Priorwork\n  7.1 .bib とスタイル\n  7.2 Zotero\n  7.3 Priorwork\n8. 確かめる・投稿の後\n  8.1 octavo check\n  8.2 匿名の査読\n  8.3 送った後\n9. AI アシスタントのための文章のルール\n  9.1 パックとファイル\n  9.2 原稿が読むもの\n  9.3 コマンド\n  9.4 段落の印と著者への問い\n  9.5 JSON\n  9.6 何も出ないとき\n  9.7 AI に決まった仕事を頼む（octavo ai）\n  9.8 推敲（octavo revise）\n  9.9 Priorwork・Refolio と共通の設定ファイル\n10. テンプレート\n11. コマンド\n12. うまくいかないとき\n\noctavo docs <番号か言葉> で1つの節を表示（octavo docs 3.2、octavo docs posters）。--search 言葉 で言葉を探し、--all で全部を表示\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "--lang",
+     "ja"
+    ],
+    0,
+    "Octavo リファレンス\n\n1. 守ること\n  1.1 決まり\n  1.2 プロジェクトの様子を調べる\n2. プロジェクト\n  2.1 プロジェクトの中身\n  2.2 文書とその名前\n  2.3 プロジェクトに足す\n  2.4 前の版で作ったプロジェクト\n3. 原稿の書き方\n  3.1 冒頭（front matter）\n  3.2 見出し・ラベル・参照\n  3.3 番号付きのブロック\n  3.4 数式\n  3.5 図\n  3.6 表\n  3.7 引用\n  3.8 一部の出力にだけ入れる\n  3.9 改ページ・スライドの区切り・スライドの題\n  3.10 回\n  3.11 脚注・URL・付録\n  3.12 1行に1文\n  3.13 2つの言語の原稿\n  3.14 ロックした文章\n4. 出力\n  4.1 出力\n  4.2 論文\n  4.3 講義のプリント\n  4.4 スライド\n  4.5 ポスター\n  4.6 Word と LaTeX\n5. 設定\n  5.1 octavo.toml\n  5.2 文書ごとの設定\n  5.3 コマンドで設定を変える\n6. 分析\n  6.1 結果が原稿に届くまで\n  6.2 R の補助（octavo.R）\n  6.3 Python の補助（octavo_helper.py）\n  6.4 数値の見え方\n  6.5 分析を実行するとき\n  6.6 環境とパッケージ\n  6.7 .qmd だけのプロジェクト、ほかの言語\n  6.8 データ\n7. 文献・Zotero・Priorwork\n  7.1 .bib とスタイル\n  7.2 Zotero\n  7.3 Priorwork\n8. 確かめる・投稿の後\n  8.1 octavo check\n  8.2 匿名の査読\n  8.3 送った後\n9. AI アシスタントのための文章のルール\n  9.1 パックとファイル\n  9.2 原稿が読むもの\n  9.3 コマンド\n  9.4 段落の印と著者への問い\n  9.5 JSON\n  9.6 何も出ないとき\n  9.7 AI に決まった仕事を頼む（octavo ai）\n  9.8 推敲（octavo revise）\n  9.9 Priorwork・Refolio と共通の設定ファイル\n10. テンプレート\n11. コマンド\n12. うまくいかないとき\n\noctavo docs <番号か言葉> で1つの節を表示（octavo docs 3.2、octavo docs posters）。--search 言葉 で言葉を探し、--all で全部を表示\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "--lang=en"
+    ],
+    0,
+    {
+     "long": "b364f556b972ba3abdc7.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "--all"
+    ],
+    0,
+    {
+     "long": "9359b6afc70dbabde2fe.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "1"
+    ],
+    0,
+    "## 1. 守ること\n\n### 1.1 決まり\n\n- **分析の結果を原稿に手入力しない。** 数値は分析から `{{name}}` で、図と表は `assets/` のファイルで入る。本文に結果の数字が書いてあれば、それは誤り（`octavo check lint` が見つける）。\n- **図・表・式・節・ブロックの番号を手で書かない。** ラベルを付け（`{#fig-trend}`）、それで参照する（`@fig-trend`）。\n- **生成物を直さない**: `build/` と `assets/`（値・図・表）。直すのは `.qmd`、`figures/*.typ`、`tables/*.csv`、原稿のほう。\n- **`data/raw/` に書き込まない。** 分析が書くのは `data/derived/`。\n- **`.bib`（`bib_file`。たいてい `literature/literature.bib`）を直さない。** 利用者の文献管理ソフトからエクスポートしたもの。`literature/priorwork/` も直さない（Priorwork の受け取り箱）。\n- 原稿は **1行に1文** で書く（`octavo fmt` が外れているところを示す）。\n- 時間のかかること・外に出ることは、実行する前に尋ねる: `manual` の分析の `octavo analysis run`、`octavo release`、`octavo bib tidy --apply`。\n- 変更したら `octavo check` を実行する（致命的な問題があれば終了コードが 0 でない）。\n\n### 1.2 プロジェクトの様子を調べる\n\nファイルを手で読むより、これを使う。どれも `--json` が付く。\n\n```bash\noctavo documents --json       # 文書の一覧: ファイル、作るもの、回とその行\noctavo config --json          # 変えられる設定、その値と選択肢\noctavo config --doc my-paper --json   # 1つの文書の設定（冒頭がプロジェクトに優先）\noctavo analysis --json        # .qmd ごとに: 最新、古い、手動\noctavo check values --json    # 本文の {{…}} と分析が書いた値\noctavo check cites --json     # 引用キーと .bib\noctavo check --json           # 提出前の全部\noctavo doctor --json          # 何が入っているか\n```\n\n---\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "2.1"
+    ],
+    0,
+    "### 2.1 プロジェクトの中身\n\n```\nstudy/\n  octavo.toml        プロジェクトの設定（TOML）\n  literature/        literature.bib と priorwork/（Priorwork が届けるもの）\n  AGENTS.md          AI アシスタント向けのプロジェクトの決まり\n  CLAUDE.md          1行、@AGENTS.md\n  README.md\n  docs/<name>/       <name>.md（原稿）、appendix.md、main.typ（論文の体裁）、main.tex\n  analysis/          .qmd と octavo.R / octavo_helper.py\n  data/raw/          入手したままのデータ（git に入れない。出所は README.md に書く）\n  data/derived/      分析が作ったデータ（git に入れない）\n  data/HASHES.json   data/ のハッシュ値（git に入れる）\n  figures/           手で作る図: Typst で描く <name>.typ、共通部品 _parts.typ、写真\n  tables/            手で作る表: <name>.csv\n  refs/              外から来た資料（コードブック・投稿規定。git に入れる）\n  refs/private/      共有できない資料（文献の PDF・査読を頼まれた原稿。git に入れない）\n  notes/             自分のメモ。notes/writing/ は文章のルールと表現集（パック）\n  templates/         Octavo のテンプレートのプロジェクト用のコピー\n  assets/values/     <qmd>.json: {{…}} の数値\n  assets/figures/    <name>.pdf と .png\n  assets/tables/     <name>.typ・.tex・.md（表の中身だけ）\n  build/             出力。出力ごとのフォルダ。消してよい\n  requirements.txt   Python のパッケージ（git に入れる）\n  renv.lock          R のパッケージ（git に入れる）\n```\n\n設定はフォルダをパターン（`docs/*/`、`analysis/*.qmd`）で登録しているので、文書や分析を足しても設定は書き換えない。\n\nプロジェクト全体で共有するファイル（`AGENTS.md`、`README.md`、`.gitignore`、`octavo.toml` のコメント、`data/raw/README.md`、`requirements.txt`）は、言語にかかわらず英語で書く。`lang`（`--lang`）は原稿の言語を決める。これらを日本語で書いていたころに作ったプロジェクトは日本語のまま残る。`octavo migrate --rules` で `AGENTS.md` の日本語の節を英語の節に置き換えられる。\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "3"
+    ],
+    0,
+    {
+     "long": "8f5d5a55718ec47e07ae.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "3.4"
+    ],
+    0,
+    "### 3.4 数式\n\n```markdown\nThe estimate is $\\hat\\beta = {{coef_x:.3f}}$, with $y_i \\sim \\mathcal{N}(\\mu, \\sigma^2)$.\n\n$$\n\\begin{aligned}\ny_i &= \\beta_0 + \\beta_1 x_i + \\varepsilon_i \\\\\n\\operatorname{Var}(\\varepsilon_i) &= \\sigma^2\n\\end{aligned}\n$$\n```\n\n- LaTeX の書き方で書く。Typst の数式、Word の数式になり、LaTeX ではそのまま。\n- `$…$` の内側に空白を入れない。ドル記号そのものは `\\$`。別行立ての式は前後に空行を置いて単独の行に。`align` ではなく `aligned`。\n- 1行の `\\newcommand{\\E}{\\mathbb{E}}` はどこに書いても（本文でも付録でも）全体で効く。演算子は `\\newcommand{\\Cov}{\\operatorname{Cov}}`（`\\DeclareMathOperator` ではなく）。\n- 桁区切りのある値は数式の外に置く（`$N$ = {{n_obs}}`）。\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "3.8"
+    ],
+    0,
+    "### 3.8 一部の出力にだけ入れる\n\n```markdown\n::: {.no-slides}\nFill-in-the-blank space and detailed footnotes: handout only.\n:::\n\n::: {.slides-only}\nFigures and short prompts: slides only.\n:::\n```\n\n| クラス | 残るところ |\n|---|---|\n| `.no-slides` | スライドと台本のほかすべて（ふつうの「プリントだけ」） |\n| `.slides-only`（`.slide-only`） | スライドと台本 |\n| `.pdf-only`、`.word-only`、`.tex-only`、`.poster-only` | その出力だけ |\n| `.print-only` | PDF・Word・LaTeX |\n| `.screen-only` / `.no-screen` | 投影するスライドだけ / それ以外すべて（`slides-handout` と使う） |\n| `.no-anonymous` / `.anonymous-only` | `--anonymous` で落とす / そのときだけ残す |\n| `.on-slides` / `.on-poster` | `slides_select` / `poster_select` が `marked` のとき、スライド・ポスターに選ぶ |\n\n- `only-X`、`X-only`、`no-X`、`not-X` は、どの出力名・バックエンド名・プロファイルでも使える。\n- 行の中では `[words]{.slides-only}`。箇条書きの中ではフェンスを字下げしてよい。**開きの `:::` の前には空行が要る**（pandoc が文字として出してしまうものと、どの出力にも当たらないクラスを `octavo check` が知らせる）。\n- `::: notes` は話すことのメモ。台本（と Beamer）だけに残る。スライドの PDF の隣にも、発表用の画面 pdfpc のメモのファイル `<name>.pdfpc`（pdfpc の JSON 形式 2）として書く。メモは Markdown のままで、参照は番号に、引用は著者と年に直す。ほかのプログラムや手で変えられたファイルは置き換えず、そう知らせる（消して組み直せば、また書く）。メモがなければ作らない。\n- 結果でない数字は `[40%]{.no-lint}` か `::: {.no-lint}` で `octavo check lint` から外す。設定の `lint_accepted` に認める文字列を並べてもよい。\n- 前の `.handout-only` もまだ使える（講義ノートでは `.no-slides` と同じ）。\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "3.12"
+    ],
+    0,
+    "### 3.12 1行に1文\n\n```bash\noctavo fmt my-paper            # 文の途中の改行、1行に複数の文がある所を示す\noctavo fmt my-paper --apply    # 書き換える\n```\n\n`fmt` は文の途中の改行をつなぎ、日本語の行をかっこの外の「。」ごとに改行する。コード・数式・コメント・表・見出し・`:::` の行・強制改行には触れず、英語の行は分けない。\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "4.1"
+    ],
+    0,
+    {
+     "long": "cd44708c905f2a400167.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "4.5"
+    ],
+    0,
+    "### 4.5 ポスター\n\n```markdown\n---\ntitle: Counting how policy is made\nauthor: [Author One, Author Two]\ninstitute: Example University\nevent: Example Conference 2026\ndate: 2026-10-14\nlogo: ../../figures/logo.png\nqr: https://example.org/paper\nqr_label: The paper\noutputs: [poster]\nposter_grid: 3x2\nposter_rows: [2, 1]\n---\n\n# Question\n\n# Results {span=2}\n\n# Notes {cell=\"3,2\"}\n```\n\n| 書き方 | 意味 |\n|---|---|\n| `#` の見出しごと | 1つのマス。左上から順に埋める |\n| `{span=2}` / `{rows=2}` | 2列分の幅 / 2行分の高さ |\n| `{cell=\"3,2\"}` | 3列目・2行目（1から数える） |\n| `poster_size` | `a0`（既定）、`a1`、`a2`、`b0`、`b1`（JIS の B）、または `1189x841mm` |\n| `poster_orientation` | `portrait`（既定）、`landscape` |\n| `poster_grid`、`poster_rows` | 列 x 行（`2x3`）、行の高さの比 |\n| `logo`、`qr`、`qr_label` | 題の帯の左のロゴ、右の QR コード |\n| `poster_select: marked` | `.on-poster` の部分だけ（論文からポスターも: `outputs: [pdf, poster]`） |\n| `poster_font` | 書体 |\n\nマスに収まらない中身はビルドのときに知らせ、PDF に赤で示す。置けないマスがあればビルドを止める。\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "5.2"
+    ],
+    0,
+    "### 5.2 文書ごとの設定\n\n次のキーは原稿の冒頭にも書け、そのときはその文書だけに効く（名前は設定と同じ）: `outputs`、`sessions`、`lang`、`csl`、`csl_locale`、`reference_section_title`、`japanese_citation_form`、`citations_by_language`、`crossref_numbering`、`word_limit`、`char_limit`、`abstract_word_limit`、`abstract_char_limit`、`slides_*`、`slide_level`、`slide_deeper_headings`、`poster_*`、`first_section`、`pagebreak`、`font`、`fontsize`、`toc`、`date_format`、`appendix_separate`、`appendix_after_references`、`writing`、`writing_off`。綴りを誤ったキーはビルドのときに知らせる。ビルドは `[settings] 原稿から: …` と表示する。\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "6.2"
+    ],
+    0,
+    "### 6.2 R の補助（octavo.R）\n\n```r\nsource(if (file.exists(\"octavo.R\")) \"octavo.R\" else file.path(\"analysis\", \"octavo.R\"))\n\nov_value(\"n_obs\", nrow(d))              # {{n_obs}}\nov_value(\"coef_x\", coef(m)[[\"x\"]])      # {{coef_x}}、{{coef_x:.2f}}\nov_value(\"p_x\", ov_pval(pv))            # \".023\"、\"< .001\"\nov_figure(p, \"trend\")                   # ggplot か描く関数 -> trend.pdf、trend.png\nov_table(tab, \"summary\")                # データフレーム -> summary.typ、.tex、.md\n```\n\n- この `source()` の行は、Render のとき（作業フォルダは `analysis/`）にも、チャンクだけを実行するとき（Run Cell。プロジェクトの直下）にも `octavo.R` を見つける。よそから持ってきた `.qmd` も同じ行にする。\n- `ov_figure(x, name, width, height)`、`ov_table(x, name, notes, align, groups, indent, size)`: `groups = c(Demand = 1, Hiring = 6)` は1行目と6行目の前に見出しの行を入れ、その下の行を字下げする。`size = 9.5` はポイントでの文字の大きさ。\n- `ov_palette(n)`、`ov_tint(col, 0.6)`、`ov_scale_colour_cud()`、`ov_scale_fill_cud()`: どの色覚でも見分けられる色。\n- Render の外（チャンクだけの実行）では、どの `.qmd` のものか分からないので、`ov_value()` は値を\n  表示するだけで何も記録しない。`options(octavo.values = \"<qmd の名前>\")` を指定すれば書く。図と表の\n  関数はいつもどおり書く。\n- `ov_root()` はプロジェクトのフォルダ（`file.path(ov_root(), \"data\", \"raw\", \"x.csv\")`）。\n- `octavo.R` に要るのは素の R だけ（ggplot を渡したときだけ ggplot2）。値のファイルの `_session` に R とパッケージの版を残す。\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "6.6"
+    ],
+    0,
+    "### 6.6 環境とパッケージ\n\n```bash\noctavo env                          # requirements.txt から .venv（uv）。renv に knitr・rmarkdown と .qmd が使うパッケージ\noctavo analysis missing analysis/model.qmd   # 使っているのに入っていない R のパッケージ\noctavo analysis install analysis/model.qmd   # それをプロジェクトの renv に入れる\n```\n\n- `octavo env` は `library(x)` / `x::f()` が使うパッケージをすべて入れる。R の `.qmd` が失敗したときは、それが使っていて足りないものを入れてもう一度実行する。どちらも `renv.lock` に記録する。CRAN にないものは、入れるコマンド（`renv::install(\"user/repo\")`）とともに名前を出す。\n- R で `install.packages()` したら `renv::snapshot()`。git に入れるのは `requirements.txt` と `renv.lock` で、ライブラリそのものは入れない。\n- Linux では、パッケージは Posit Package Manager からビルド済みで入る。読み込むときにシステムのライブラリが要るものがある（quanteda.textplots が使う igraph は GLPK が要る）: `octavo setup` が入れ、`octavo doctor` が知らせ（「システムのライブラリ」）、「cannot open shared object file」で失敗したときは apt の行を出す。\n- 記録はあるが使っていないパッケージについての `renv::status()` の「out-of-sync」は害がない。\n- Python の分析だけのプロジェクトには renv を作らない。`octavo analysis run` は `.venv` を自分で使う。\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "7.1"
+    ],
+    0,
+    {
+     "long": "123a40baffc0afc74db8.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "8.1"
+    ],
+    0,
+    "### 8.1 octavo check\n\n```bash\noctavo check                 # 全部。致命的な問題があれば終了コードが 0 でない\noctavo check --strict        # 注意も数える\noctavo check values          # {{…}} と値\noctavo check cites           # 引用キーと .bib、.bib の問題\noctavo check lint            # 本文に手入力した結果、ずれた入れ子の箇条書き\n```\n\n致命的: 図や表のファイルがない、解決しない `{{…}}`、仮の値、古い分析、無い引用キー、無い・二重のラベル、分量の上限を超えた。注意: ひな型の残り、使っていないラベル、`:::` の問題、文章のルールの名前、データのハッシュ値。\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "9.1"
+    ],
+    0,
+    {
+     "long": "01970f05fdb44da24e0a.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "9.5"
+    ],
+    0,
+    {
+     "long": "5e31b9fd86defa3a1386.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "9.9"
+    ],
+    0,
+    "### 9.9 Priorwork・Refolio と共通の設定ファイル\n\n機械に1つ、Octavo・Priorwork・Refolio が読むファイル。どの OS でも `~/.config/refolio/env`（Windows も同じ。Linux で `$XDG_CONFIG_HOME` があれば `$XDG_CONFIG_HOME/refolio/env`。`REFOLIO_CONFIG` で別のファイルを指せる）。1行に `KEY=value`、`#` で始まる行はコメント、値は引用符で囲んでもよい。展開はしない。知らないキーは無視する。\n\n```bash\n# ~/.config/refolio/env\nAI_URL=http://localhost:11434/v1\nAI_MODEL=gemma3:12b\nZOTERO_API_KEY=...\nZOTERO_USER_ID=1234567\n```\n\n- Octavo が読むのは `AI_URL`・`AI_MODEL`・`AI_TIMEOUT`・`AI_ALLOW`（`OCTAVO_AI_*` と `octavo.toml` の後）と、`ZOTERO_API_KEY`・`ZOTERO_USER_ID`（同じ名前の環境変数の後。前の版が書いた `~/.config/octavo/zotero.env` より先。そちらも読み続ける）。AI の鍵はここから読まない。\n- `octavo bib login` は Zotero の2行だけを書き、ほかの行とコメントはそのまま残す。新しく作るファイルは本人だけが読める（権限 600）。ほかの人も読めるファイルには警告を出す。\n- `octavo doctor` は、ファイルがあるかと、Zotero の設定がどこから来るかを示す（値は出さない）。\n\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "3."
+    ],
+    0,
+    {
+     "long": "8f5d5a55718ec47e07ae.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "posters"
+    ],
+    1,
+    "",
+    "posters という節はない。octavo docs で一覧が出る\n"
+   ],
+   [
+    [
+     "docs",
+     "Word",
+     "output"
+    ],
+    1,
+    "",
+    "Word output という節はない。octavo docs で一覧が出る\n"
+   ],
+   [
+    [
+     "docs",
+     "a"
+    ],
+    0,
+    {
+     "long": "c3df5ce4c70882fdc670.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     ""
+    ],
+    0,
+    {
+     "long": "7bfd9585f7e3f11a0a27.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "--search",
+     "poster"
+    ],
+    0,
+    {
+     "long": "109560b8277aa9b4e46b.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "--search",
+     "ポスター",
+     "--lang",
+     "ja"
+    ],
+    0,
+    {
+     "long": "9640b03c3918acb58805.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "docs",
+     "--search=qqqq"
+    ],
+    1,
+    "リファレンスに qqqq の出てくる所はない\n",
+    ""
+   ],
+   [
+    [
+     "docs",
+     "99"
+    ],
+    1,
+    "",
+    "99 という節はない。octavo docs で一覧が出る\n"
+   ],
+   [
+    [
+     "docs",
+     "no such words"
+    ],
+    1,
+    "",
+    "no such words という節はない。octavo docs で一覧が出る\n"
+   ],
+   [
+    [
+     "docs",
+     "--all",
+     "x"
+    ],
+    0,
+    {
+     "long": "9359b6afc70dbabde2fe.txt"
+    },
+    ""
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

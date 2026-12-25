@@ -1,0 +1,256 @@
+[
+ [
+  [
+   [
+    [
+     "build"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "build",
+     "--json"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "documents",
+     "--json"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "lint"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "checkbib"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "values"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "analysis"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "analysis",
+     "run"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "analysis",
+     "--json"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "outline"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "writing"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "revise",
+     "paper"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "bundle"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "data",
+     "status"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "extract",
+     "paper",
+     "--session",
+     "w1"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "fmt",
+     "paper"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "translation"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "new",
+     "slides",
+     "talk"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "env"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "migrate"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "config",
+     "set",
+     "lang",
+     "ja"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "ai",
+     "list"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "priorwork"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "watch"
+    ],
+    1,
+    "",
+    "fontsize must be a size in points like '11pt' (got '11')\n"
+   ],
+   [
+    [
+     "build",
+     "-c",
+     "nowhere"
+    ],
+    1,
+    "",
+    "no config file at <root>/nowhere\n  To start from scratch: octavo init my-paper\n"
+   ],
+   [
+    [
+     "documents",
+     "--config",
+     "docs"
+    ],
+    1,
+    "",
+    "no config file at <root>/docs/octavo.toml\n  To start from scratch: octavo init my-paper\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nfontsize = \"11\"\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

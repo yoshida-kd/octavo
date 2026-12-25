@@ -1,0 +1,87 @@
+[
+ [
+  [
+   [
+    [
+     "build",
+     "x"
+    ],
+    1,
+    "",
+    "no document called x\n  documents: paper\n"
+   ],
+   [
+    [
+     "outline",
+     "x"
+    ],
+    0,
+    "",
+    ""
+   ],
+   [
+    [
+     "writing",
+     "--for",
+     "x"
+    ],
+    1,
+    "",
+    "no document called x\n  documents: paper\n"
+   ],
+   [
+    [
+     "revise",
+     "x"
+    ],
+    2,
+    "",
+    "no document called x\n  documents: paper\n"
+   ],
+   [
+    [
+     "config",
+     "--doc",
+     "x"
+    ],
+    1,
+    "",
+    "no document called x\n  documents: paper\n"
+   ],
+   [
+    [
+     "extract",
+     "x",
+     "--session",
+     "a"
+    ],
+    1,
+    "",
+    "no document called x\n  documents: paper\n"
+   ],
+   [
+    [
+     "translation",
+     "x"
+    ],
+    1,
+    "",
+    "no document called x\n  documents: paper\n"
+   ],
+   [
+    [
+     "bundle",
+     "x"
+    ],
+    1,
+    "",
+    "no document called x\n  documents: paper\n"
+   ]
+  ],
+  "",
+  {
+   "docs/paper/paper.md": "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n",
+   "octavo.toml": "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+  }
+ ]
+]

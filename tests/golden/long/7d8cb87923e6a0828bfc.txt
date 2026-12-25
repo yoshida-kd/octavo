@@ -1,0 +1,114 @@
+quarto render analysis/a.qmd   
+OCTAVO_ROOT 
+OCTAVO_VALUES_DIR /assets/values
+OCTAVO_FIGURE_DIR /assets/figures
+OCTAVO_TABLE_DIR /assets/tables
+OCTAVO_INPUT_PREP /inputs/prep
+sees .Rprofile
+sees renv
+sees data/derived/d.csv
+quarto render analysis/n.qmd   
+OCTAVO_ROOT 
+OCTAVO_VALUES_DIR /assets/values
+OCTAVO_FIGURE_DIR /assets/figures
+OCTAVO_TABLE_DIR /assets/tables
+OCTAVO_INPUT_PREP /inputs/prep
+sees .Rprofile
+sees renv
+sees data/derived/d.csv
+quarto render analysis/n.qmd   
+OCTAVO_ROOT 
+OCTAVO_VALUES_DIR /assets/values
+OCTAVO_FIGURE_DIR /assets/figures
+OCTAVO_TABLE_DIR /assets/tables
+OCTAVO_INPUT_PREP /inputs/prep
+sees .Rprofile
+sees renv
+sees data/raw/r.csv
+sees data/derived/d.csv
+quarto render analysis/q.qmd   
+OCTAVO_ROOT 
+OCTAVO_VALUES_DIR /assets/values
+OCTAVO_FIGURE_DIR /assets/figures
+OCTAVO_TABLE_DIR /assets/tables
+OCTAVO_INPUT_PREP /inputs/prep
+sees .Rprofile
+sees renv
+sees data/raw/r.csv
+sees data/derived/d.csv
+quarto render analysis/a.qmd   
+OCTAVO_ROOT 
+OCTAVO_VALUES_DIR /assets/values
+OCTAVO_FIGURE_DIR /assets/figures
+OCTAVO_TABLE_DIR /assets/tables
+OCTAVO_INPUT_PREP /inputs/prep
+sees .Rprofile
+sees renv
+sees data/derived/d.csv
+quarto render analysis/n.qmd   
+OCTAVO_ROOT 
+OCTAVO_VALUES_DIR /assets/values
+OCTAVO_FIGURE_DIR /assets/figures
+OCTAVO_TABLE_DIR /assets/tables
+OCTAVO_INPUT_PREP /inputs/prep
+sees .Rprofile
+sees renv
+sees data/derived/d.csv
+quarto render analysis/n.qmd   
+OCTAVO_ROOT 
+OCTAVO_VALUES_DIR /assets/values
+OCTAVO_FIGURE_DIR /assets/figures
+OCTAVO_TABLE_DIR /assets/tables
+OCTAVO_INPUT_PREP /inputs/prep
+sees .Rprofile
+sees renv
+sees data/raw/r.csv
+sees data/derived/d.csv
+quarto render analysis/q.qmd   
+OCTAVO_ROOT 
+OCTAVO_VALUES_DIR /assets/values
+OCTAVO_FIGURE_DIR /assets/figures
+OCTAVO_TABLE_DIR /assets/tables
+OCTAVO_INPUT_PREP /inputs/prep
+sees .Rprofile
+sees renv
+sees data/raw/r.csv
+sees data/derived/d.csv
+quarto render analysis/a.qmd   
+OCTAVO_ROOT 
+OCTAVO_VALUES_DIR /assets/values
+OCTAVO_FIGURE_DIR /assets/figures
+OCTAVO_TABLE_DIR /assets/tables
+OCTAVO_INPUT_PREP /inputs/prep
+sees .Rprofile
+sees renv
+sees data/derived/d.csv
+quarto render analysis/n.qmd   
+OCTAVO_ROOT 
+OCTAVO_VALUES_DIR /assets/values
+OCTAVO_FIGURE_DIR /assets/figures
+OCTAVO_TABLE_DIR /assets/tables
+OCTAVO_INPUT_PREP /inputs/prep
+sees .Rprofile
+sees renv
+sees data/derived/d.csv
+quarto render analysis/n.qmd   
+OCTAVO_ROOT 
+OCTAVO_VALUES_DIR /assets/values
+OCTAVO_FIGURE_DIR /assets/figures
+OCTAVO_TABLE_DIR /assets/tables
+OCTAVO_INPUT_PREP /inputs/prep
+sees .Rprofile
+sees renv
+sees data/raw/r.csv
+sees data/derived/d.csv
+quarto render analysis/q.qmd   
+OCTAVO_ROOT 
+OCTAVO_VALUES_DIR /assets/values
+OCTAVO_FIGURE_DIR /assets/figures
+OCTAVO_TABLE_DIR /assets/tables
+OCTAVO_INPUT_PREP /inputs/prep
+sees .Rprofile
+sees renv
+sees data/raw/r.csv
+sees data/derived/d.csv

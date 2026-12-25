@@ -1,0 +1,640 @@
+[
+ [
+  [
+   [
+    [
+     "translation"
+    ],
+    0,
+    "  paper.en                 10 of 10 sections to look at\n  talk.ja                  1 of 1 section to look at\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "--json"
+    ],
+    0,
+    "{\"pairs\": [{\"main\": \"paper\", \"other\": \"paper.en\", \"lang\": \"en\"}, {\"main\": \"talk\", \"other\": \"talk.ja\", \"lang\": \"ja\"}]}\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper"
+    ],
+    0,
+    "paper <-> paper.en\n  _front            never matched                   title and abstract\n  _preamble         only in the main manuscript     before the first heading\n  sec-intro         never matched                   序論\n                    references: only in the main manuscript: fig-a; only in this language: fig-b\n                    citations: only in the main manuscript: key2020; only in this language: other\n                    values: only in the main manuscript: n_obs; only in this language: n\n  sec-intro/h2.1    never matched                   小節\n  sec-intro/h2.2    only in the main manuscript     小節2\n  h1.1              never matched                   方法\n  h1.1/h2.1         only in the main manuscript     節\n  終わり               only in the main manuscript     終わり\n  appendix:sec-app  never matched                   付録\n                    citations: only in this language: a\n  sec-extra         only in this language           Extra\n\noctavo translation paper.en --print <key> gives what is needed to bring a section in line; --mark <key> records it as matched\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper.en",
+     "--json"
+    ],
+    0,
+    {
+     "long": "c081c57735a861ba24b1.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--print",
+     "sec-intro"
+    ],
+    0,
+    "# Section sec-intro: never matched\n\nThe main manuscript (en) and the one in en should say the same thing. Translate or adjust the side that is behind; keep every label, reference (@fig-…), citation and {{value}} exactly as it is; do not translate them.\n\n## Main manuscript — docs/paper/paper.md:9\n\n# 序論 {#sec-intro}\n\n図は@fig-aで[@key2020]、{{n_obs}}件。\n\n## Manuscript in en — docs/paper/paper.en.md:5\n\n# Introduction {#sec-intro}\n\nSee @fig-b and [@other]. We have {{n}} rows.\n\n## What differs\n\n- references: only in the main manuscript: fig-a; only in this language: fig-b\n- citations: only in the main manuscript: key2020; only in this language: other\n- values: only in the main manuscript: n_obs; only in this language: n\n\n## Terms (notes/writing/terms.csv)\n\nja,en\n議員,legislator\n\nWhen the two agree, record it with: octavo translation paper.en --mark sec-intro\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper.en",
+     "--print",
+     "sec-extra"
+    ],
+    0,
+    "# Section sec-extra: only in this language\n\nThe main manuscript (en) and the one in en should say the same thing. Translate or adjust the side that is behind; keep every label, reference (@fig-…), citation and {{value}} exactly as it is; do not translate them.\n\n## Main manuscript — docs/paper/paper.md\n\n(not written yet)\n\n## Manuscript in en — docs/paper/paper.en.md:17\n\n# Extra {#sec-extra}\n\nMore.\n\n## Terms (notes/writing/terms.csv)\n\nja,en\n議員,legislator\n\nWhen the two agree, record it with: octavo translation paper.en --mark sec-extra\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--print",
+     "appendix:sec-app"
+    ],
+    0,
+    "# Section appendix:sec-app: never matched\n\nThe main manuscript (en) and the one in en should say the same thing. Translate or adjust the side that is behind; keep every label, reference (@fig-…), citation and {{value}} exactly as it is; do not translate them.\n\n## Main manuscript — docs/paper/appendix.md:1\n\n# 付録 {#sec-app}\n\n文。\n\n## Manuscript in en — docs/paper/appendix.en.md:1\n\n# Appendix {#sec-app}\n\nText [@a].\n\n## What differs\n\n- citations: only in this language: a\n\n## Terms (notes/writing/terms.csv)\n\nja,en\n議員,legislator\n\nWhen the two agree, record it with: octavo translation paper.en --mark appendix:sec-app\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--print",
+     "none"
+    ],
+    1,
+    "",
+    "no section called none (octavo translation paper lists them)\n"
+   ],
+   [
+    [
+     "translation",
+     "alone"
+    ],
+    1,
+    "",
+    "alone has no manuscript in another language (add one with: octavo new slides alone --lang ja)\n"
+   ],
+   [
+    [
+     "translation",
+     "talk"
+    ],
+    0,
+    "talk <-> talk.ja\n  h1.1  never matched                   A\n\noctavo translation talk.ja --print <key> gives what is needed to bring a section in line; --mark <key> records it as matched\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "nothing"
+    ],
+    1,
+    "",
+    "no document called nothing\n  documents: alone, paper, paper.en, talk, talk.ja\n"
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--lang",
+     "ja"
+    ],
+    1,
+    "",
+    "paper has no manuscript in another language (add one with: octavo new slides paper --lang ja)\n"
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    {
+     "long": "31a1b9bf089a0af86c7a.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    1,
+    {
+     "long": "4568fa4695831a4838ec.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--mark",
+     "sec-intro",
+     "h1.1"
+    ],
+    0,
+    "recorded 2 sections as matched in docs/paper/translation.json\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--mark",
+     "sec-extra",
+     "zzz"
+    ],
+    1,
+    "",
+    "no section in both manuscripts: sec-extra, zzz\n"
+   ],
+   [
+    [
+     "translation",
+     "paper"
+    ],
+    0,
+    "paper <-> paper.en\n  _front            never matched                   title and abstract\n  _preamble         only in the main manuscript     before the first heading\n  sec-intro         matched                         序論\n                    references: only in the main manuscript: fig-a; only in this language: fig-b\n                    citations: only in the main manuscript: key2020; only in this language: other\n                    values: only in the main manuscript: n_obs; only in this language: n\n  sec-intro/h2.1    never matched                   小節\n  sec-intro/h2.2    only in the main manuscript     小節2\n  h1.1              matched                         方法\n  h1.1/h2.1         only in the main manuscript     節\n  終わり               only in the main manuscript     終わり\n  appendix:sec-app  never matched                   付録\n                    citations: only in this language: a\n  sec-extra         only in this language           Extra\n\noctavo translation paper.en --print <key> gives what is needed to bring a section in line; --mark <key> records it as matched\n",
+    ""
+   ],
+   [
+    [
+     "translation"
+    ],
+    0,
+    "  paper.en                 10 of 10 sections to look at\n  talk.ja                  1 of 1 section to look at\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper"
+    ],
+    0,
+    "paper <-> paper.en\n  _front            never matched                   title and abstract\n  _preamble         only in the main manuscript     before the first heading\n  sec-intro         the main manuscript changed     序論\n                    references: only in the main manuscript: fig-a; only in this language: fig-b\n                    citations: only in the main manuscript: key2020; only in this language: other\n                    values: only in the main manuscript: n_obs; only in this language: n\n  sec-intro/h2.1    never matched                   小節\n  sec-intro/h2.2    only in the main manuscript     小節2\n  h1.1              this language changed           方法\n  h1.1/h2.1         only in the main manuscript     節\n  終わり               only in the main manuscript     終わり\n  appendix:sec-app  never matched                   付録\n                    citations: only in this language: a\n  sec-extra         only in this language           Extra\n\noctavo translation paper.en --print <key> gives what is needed to bring a section in line; --mark <key> records it as matched\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    {
+     "long": "6b42c23ee88245566038.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "translation",
+     "--mark",
+     "k1"
+    ],
+    0,
+    "  paper.en                 10 of 10 sections to look at\n  talk.ja                  1 of 1 section to look at\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--mark"
+    ],
+    0,
+    "recorded 5 sections as matched in docs/paper/translation.json\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper"
+    ],
+    0,
+    "paper <-> paper.en\n  _front            matched                         title and abstract\n  _preamble         only in the main manuscript     before the first heading\n  sec-intro         matched                         序論\n                    references: only in the main manuscript: fig-a; only in this language: fig-b\n                    citations: only in the main manuscript: key2020; only in this language: other\n                    values: only in the main manuscript: n_obs; only in this language: n\n  sec-intro/h2.1    matched                         小節\n  sec-intro/h2.2    only in the main manuscript     小節2\n  h1.1              matched                         方法\n  h1.1/h2.1         only in the main manuscript     節\n  終わり               only in the main manuscript     終わり\n  appendix:sec-app  matched                         付録\n                    citations: only in this language: a\n  sec-extra         only in this language           Extra\n\noctavo translation paper.en --print <key> gives what is needed to bring a section in line; --mark <key> records it as matched\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--strict"
+    ],
+    1,
+    {
+     "long": "31a1b9bf089a0af86c7a.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper.en",
+     "--mark",
+     "sec-intro",
+     "sec-intro"
+    ],
+    0,
+    "recorded 2 sections as matched in docs/paper/translation.json\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--print",
+     "h1.2"
+    ],
+    0,
+    "# Section h1.2: only in this language\n\nThe main manuscript (en) and the one in en should say the same thing. Translate or adjust the side that is behind; keep every label, reference (@fig-…), citation and {{value}} exactly as it is; do not translate them.\n\n## Main manuscript — docs/paper/paper.md\n\n(not written yet)\n\n## Manuscript in en — docs/paper/paper.en.md:17\n\n# Extra\n\nMore.\n\n## Terms (notes/writing/terms.csv)\n\nja,en\n議員,legislator\n\nWhen the two agree, record it with: octavo translation paper.en --mark h1.2\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "c8677cb54b2a4e163fcf.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/alone/alone.md": [
+    436,
+    "# One\n\nText.\n"
+   ],
+   "project/docs/paper/appendix.en.md": [
+    436,
+    "# Appendix {#sec-app}\n\nText [@a].\n"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# 付録 {#sec-app}\n\n文。\n"
+   ],
+   "project/docs/paper/paper.en.md": [
+    436,
+    "---\ntitle: Paper\n---\n\n# Introduction {#sec-intro}\n\nSee @fig-b and [@other]. We have {{n}} rows.\n\n## Sub\n\nText [-@tbl-b].\n\n# Methods\n\nWords.\n\n# Extra\n\nMore.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: 論文\nabstract: 要旨。\noutputs: [pdf]\n---\n\n最初の文。\n\n# 序論 {#sec-intro}\n\n図は@fig-aで[@key2020]、{{n_obs}}件だ。  \n\n## 小節\n\n文。 [-@tbl-b]\n\n## 小節2 ##\n\n![図](x.png){#fig-a}\n\n# 方法\n\n```\n# コード @fig-no\n```\n\n## 節\n\n`{{no}}` 文\n\n# 終わり {#終わり}\n\nここまで。\n\n# 参考文献\n"
+   ],
+   "project/docs/paper/translation.json": [
+    436,
+    "{\n \"en\": {\n  \"_front\": {\n   \"main\": \"c4202fd376406c27\",\n   \"other\": \"9cacc5ed742da02d\"\n  },\n  \"appendix:sec-app\": {\n   \"main\": \"e5e095c3b508318b\",\n   \"other\": \"2d56a7d29df5b4ee\"\n  },\n  \"h1.1\": {\n   \"main\": \"4a74f1a277cfa30e\",\n   \"other\": \"d0b30637bce80102\"\n  },\n  \"sec-intro\": {\n   \"main\": \"d4a837ea747b4493\",\n   \"other\": \"a4db71bb9a9a1cda\"\n  },\n  \"sec-intro/h2.1\": {\n   \"main\": \"6b5f16086e9a71cf\",\n   \"other\": \"88fc824814a93079\"\n  }\n }\n}\n"
+   ],
+   "project/docs/talk/talk.ja.md": [
+    436,
+    "# い\n\n文\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\n---\n\n# A\n"
+   ],
+   "project/notes/writing/terms.csv": [
+    436,
+    "\nja,en\n議員,legislator\n\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ],
+ [
+  [
+   [
+    [
+     "translation"
+    ],
+    0,
+    "  paper.en                 10 節のうち 10 節を確認\n  talk.ja                  1 節のうち 1 節を確認\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "--json"
+    ],
+    0,
+    "{\"pairs\": [{\"main\": \"paper\", \"other\": \"paper.en\", \"lang\": \"en\"}, {\"main\": \"talk\", \"other\": \"talk.ja\", \"lang\": \"ja\"}]}\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper"
+    ],
+    0,
+    "paper <-> paper.en\n  _front            まだ合わせていない                       題名と要旨\n  _preamble         主の原稿にだけある                       最初の見出しの前\n  sec-intro         まだ合わせていない                       序論\n                    参照: 主の原稿にだけある: fig-a; こちらの言語にだけある: fig-b\n                    引用: 主の原稿にだけある: key2020; こちらの言語にだけある: other\n                    値: 主の原稿にだけある: n_obs; こちらの言語にだけある: n\n  sec-intro/h2.1    まだ合わせていない                       小節\n  sec-intro/h2.2    主の原稿にだけある                       小節2\n  h1.1              まだ合わせていない                       方法\n  h1.1/h2.1         主の原稿にだけある                       節\n  終わり               主の原稿にだけある                       終わり\n  appendix:sec-app  まだ合わせていない                       付録\n                    引用: こちらの言語にだけある: a\n  sec-extra         こちらの言語にだけある                     Extra\n\noctavo translation paper.en --print <鍵> で節を揃えるための材料が出る。--mark <鍵> で「合わせた」と記録する\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper.en",
+     "--json"
+    ],
+    0,
+    {
+     "long": "b7e2779ba7b6df82194a.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--print",
+     "sec-intro"
+    ],
+    0,
+    "# 節 sec-intro: まだ合わせていない\n\n主の原稿（en）と en の原稿は同じことを述べる。遅れている側を訳すか直す。ラベル・参照（@fig-…）・引用・{{値}} は書いてあるとおりに残し、訳さない。\n\n## 主の原稿 — docs/paper/paper.md:9\n\n# 序論 {#sec-intro}\n\n図は@fig-aで[@key2020]、{{n_obs}}件。\n\n## en の原稿 — docs/paper/paper.en.md:5\n\n# Introduction {#sec-intro}\n\nSee @fig-b and [@other]. We have {{n}} rows.\n\n## 食い違い\n\n- 参照: 主の原稿にだけある: fig-a; こちらの言語にだけある: fig-b\n- 引用: 主の原稿にだけある: key2020; こちらの言語にだけある: other\n- 値: 主の原稿にだけある: n_obs; こちらの言語にだけある: n\n\n## 対訳表（notes/writing/terms.csv）\n\nja,en\n議員,legislator\n\n両方がそろったら記録する: octavo translation paper.en --mark sec-intro\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper.en",
+     "--print",
+     "sec-extra"
+    ],
+    0,
+    "# 節 sec-extra: こちらの言語にだけある\n\n主の原稿（en）と en の原稿は同じことを述べる。遅れている側を訳すか直す。ラベル・参照（@fig-…）・引用・{{値}} は書いてあるとおりに残し、訳さない。\n\n## 主の原稿 — docs/paper/paper.md\n\n（まだ書いていない）\n\n## en の原稿 — docs/paper/paper.en.md:17\n\n# Extra {#sec-extra}\n\nMore.\n\n## 対訳表（notes/writing/terms.csv）\n\nja,en\n議員,legislator\n\n両方がそろったら記録する: octavo translation paper.en --mark sec-extra\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--print",
+     "appendix:sec-app"
+    ],
+    0,
+    "# 節 appendix:sec-app: まだ合わせていない\n\n主の原稿（en）と en の原稿は同じことを述べる。遅れている側を訳すか直す。ラベル・参照（@fig-…）・引用・{{値}} は書いてあるとおりに残し、訳さない。\n\n## 主の原稿 — docs/paper/appendix.md:1\n\n# 付録 {#sec-app}\n\n文。\n\n## en の原稿 — docs/paper/appendix.en.md:1\n\n# Appendix {#sec-app}\n\nText [@a].\n\n## 食い違い\n\n- 引用: こちらの言語にだけある: a\n\n## 対訳表（notes/writing/terms.csv）\n\nja,en\n議員,legislator\n\n両方がそろったら記録する: octavo translation paper.en --mark appendix:sec-app\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--print",
+     "none"
+    ],
+    1,
+    "",
+    "none という節はない（octavo translation paper で一覧が出る）\n"
+   ],
+   [
+    [
+     "translation",
+     "alone"
+    ],
+    1,
+    "",
+    "alone には別の言語の原稿がない（足すなら: octavo new slides alone --lang ja）\n"
+   ],
+   [
+    [
+     "translation",
+     "talk"
+    ],
+    0,
+    "talk <-> talk.ja\n  h1.1  まだ合わせていない                       A\n\noctavo translation talk.ja --print <鍵> で節を揃えるための材料が出る。--mark <鍵> で「合わせた」と記録する\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "nothing"
+    ],
+    1,
+    "",
+    "nothing という文書はない\n  ある文書: alone, paper, paper.en, talk, talk.ja\n"
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--lang",
+     "ja"
+    ],
+    1,
+    "",
+    "paper には別の言語の原稿がない（足すなら: octavo new slides paper --lang ja）\n"
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    "[  ok  ] 原稿          docs/alone/alone.md, docs/paper/paper.md, docs/paper/appendix.md, docs/paper/paper.en.md, docs/paper/appendix.en.md, docs/talk/talk.md, docs/talk/talk.ja.md\n[致命的 ] 本文の {{…}}   未解決 2 件\n           {{n}}  paper.en\n           {{n_obs}}  paper\n           -> octavo analysis run、または名前の綴りを確かめる\n[致命的 ] 引用キー        .bib にないキー 3 件\n           a\n           key2020\n           other\n           -> octavo checkbib / octavo bib pull\n[  ok  ] 書誌の内容       問題なし\n[致命的 ] 図のファイル      不足 1 件\n           <top>/project/docs/paper/x.png\n           -> octavo analysis run（Typst で描いた図なら octavo build）\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[致命的 ] 相互参照        3 か所の参照の先にラベルがない\n           docs/paper/paper.md:15  @tbl-b\n           docs/paper/paper.en.md:7  @fig-b\n           docs/paper/paper.en.md:11  @tbl-b\n           -> 図・表・式・見出しにラベルを付ける: {#fig-name}\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n[ 注意 ] 別の言語の版      7 件\n           paper.en: _preamble (最初の見出しの前): 主の原稿にだけある\n           paper.en: sec-intro: 参照: 主の原稿にだけある: fig-a; こちらの言語にだけある: fig-b; 引用: 主の原稿にだけある: key2020; こちらの言語にだけある: other; 値: 主の原稿にだけある: n_obs; こちらの言語にだけある: n\n           paper.en: sec-intro/h2.2 (小節2): 主の原稿にだけある\n           …ほか 4 件（--verbose で全部）\n           -> octavo translation <文書> で節ごとに出る\n\n致命的 4 件。このままでは組んでも間違う\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--json"
+    ],
+    1,
+    {
+     "long": "013c86e19c2321ce4898.txt"
+    },
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--mark",
+     "sec-intro",
+     "h1.1"
+    ],
+    0,
+    "2 節を「合わせた」と docs/paper/translation.json に記録した\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--mark",
+     "sec-extra",
+     "zzz"
+    ],
+    1,
+    "",
+    "両方の原稿にある節ではない: sec-extra, zzz\n"
+   ],
+   [
+    [
+     "translation",
+     "paper"
+    ],
+    0,
+    "paper <-> paper.en\n  _front            まだ合わせていない                       題名と要旨\n  _preamble         主の原稿にだけある                       最初の見出しの前\n  sec-intro         合わせてある                          序論\n                    参照: 主の原稿にだけある: fig-a; こちらの言語にだけある: fig-b\n                    引用: 主の原稿にだけある: key2020; こちらの言語にだけある: other\n                    値: 主の原稿にだけある: n_obs; こちらの言語にだけある: n\n  sec-intro/h2.1    まだ合わせていない                       小節\n  sec-intro/h2.2    主の原稿にだけある                       小節2\n  h1.1              合わせてある                          方法\n  h1.1/h2.1         主の原稿にだけある                       節\n  終わり               主の原稿にだけある                       終わり\n  appendix:sec-app  まだ合わせていない                       付録\n                    引用: こちらの言語にだけある: a\n  sec-extra         こちらの言語にだけある                     Extra\n\noctavo translation paper.en --print <鍵> で節を揃えるための材料が出る。--mark <鍵> で「合わせた」と記録する\n",
+    ""
+   ],
+   [
+    [
+     "translation"
+    ],
+    0,
+    "  paper.en                 10 節のうち 10 節を確認\n  talk.ja                  1 節のうち 1 節を確認\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper"
+    ],
+    0,
+    "paper <-> paper.en\n  _front            まだ合わせていない                       題名と要旨\n  _preamble         主の原稿にだけある                       最初の見出しの前\n  sec-intro         主の原稿が変わった                       序論\n                    参照: 主の原稿にだけある: fig-a; こちらの言語にだけある: fig-b\n                    引用: 主の原稿にだけある: key2020; こちらの言語にだけある: other\n                    値: 主の原稿にだけある: n_obs; こちらの言語にだけある: n\n  sec-intro/h2.1    まだ合わせていない                       小節\n  sec-intro/h2.2    主の原稿にだけある                       小節2\n  h1.1              こちらの言語が変わった                     方法\n  h1.1/h2.1         主の原稿にだけある                       節\n  終わり               主の原稿にだけある                       終わり\n  appendix:sec-app  まだ合わせていない                       付録\n                    引用: こちらの言語にだけある: a\n  sec-extra         こちらの言語にだけある                     Extra\n\noctavo translation paper.en --print <鍵> で節を揃えるための材料が出る。--mark <鍵> で「合わせた」と記録する\n",
+    ""
+   ],
+   [
+    [
+     "check"
+    ],
+    1,
+    "[  ok  ] 原稿          docs/alone/alone.md, docs/paper/paper.md, docs/paper/appendix.md, docs/paper/paper.en.md, docs/paper/appendix.en.md, docs/talk/talk.md, docs/talk/talk.ja.md\n[致命的 ] 本文の {{…}}   未解決 2 件\n           {{n}}  paper.en\n           {{n_obs}}  paper\n           -> octavo analysis run、または名前の綴りを確かめる\n[致命的 ] 引用キー        .bib にないキー 3 件\n           a\n           key2020\n           other\n           -> octavo checkbib / octavo bib pull\n[  ok  ] 書誌の内容       問題なし\n[致命的 ] 図のファイル      不足 1 件\n           <top>/project/docs/paper/x.png\n           -> octavo analysis run（Typst で描いた図なら octavo build）\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[致命的 ] 相互参照        3 か所の参照の先にラベルがない\n           docs/paper/paper.md:15  @tbl-b\n           docs/paper/paper.en.md:7  @fig-b\n           docs/paper/paper.en.md:11  @tbl-b\n           -> 図・表・式・見出しにラベルを付ける: {#fig-name}\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n[ 注意 ] 別の言語の版      8 件\n           paper.en: _preamble (最初の見出しの前): 主の原稿にだけある\n           paper.en: sec-intro: 参照: 主の原稿にだけある: fig-a; こちらの言語にだけある: fig-b; 引用: 主の原稿にだけある: key2020; こちらの言語にだけある: other; 値: 主の原稿にだけある: n_obs; こちらの言語にだけある: n\n           paper.en: sec-intro/h2.2 (小節2): 主の原稿にだけある\n           …ほか 5 件（--verbose で全部）\n           -> octavo translation <文書> で節ごとに出る\n\n致命的 4 件。このままでは組んでも間違う\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "--mark",
+     "k1"
+    ],
+    0,
+    "  paper.en                 10 節のうち 10 節を確認\n  talk.ja                  1 節のうち 1 節を確認\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--mark"
+    ],
+    0,
+    "5 節を「合わせた」と docs/paper/translation.json に記録した\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper"
+    ],
+    0,
+    "paper <-> paper.en\n  _front            合わせてある                          題名と要旨\n  _preamble         主の原稿にだけある                       最初の見出しの前\n  sec-intro         合わせてある                          序論\n                    参照: 主の原稿にだけある: fig-a; こちらの言語にだけある: fig-b\n                    引用: 主の原稿にだけある: key2020; こちらの言語にだけある: other\n                    値: 主の原稿にだけある: n_obs; こちらの言語にだけある: n\n  sec-intro/h2.1    合わせてある                          小節\n  sec-intro/h2.2    主の原稿にだけある                       小節2\n  h1.1              合わせてある                          方法\n  h1.1/h2.1         主の原稿にだけある                       節\n  終わり               主の原稿にだけある                       終わり\n  appendix:sec-app  合わせてある                          付録\n                    引用: こちらの言語にだけある: a\n  sec-extra         こちらの言語にだけある                     Extra\n\noctavo translation paper.en --print <鍵> で節を揃えるための材料が出る。--mark <鍵> で「合わせた」と記録する\n",
+    ""
+   ],
+   [
+    [
+     "check",
+     "--strict"
+    ],
+    1,
+    "[  ok  ] 原稿          docs/alone/alone.md, docs/paper/paper.md, docs/paper/appendix.md, docs/paper/paper.en.md, docs/paper/appendix.en.md, docs/talk/talk.md, docs/talk/talk.ja.md\n[致命的 ] 本文の {{…}}   未解決 2 件\n           {{n}}  paper.en\n           {{n_obs}}  paper\n           -> octavo analysis run、または名前の綴りを確かめる\n[致命的 ] 引用キー        .bib にないキー 3 件\n           a\n           key2020\n           other\n           -> octavo checkbib / octavo bib pull\n[  ok  ] 書誌の内容       問題なし\n[致命的 ] 図のファイル      不足 1 件\n           <top>/project/docs/paper/x.png\n           -> octavo analysis run（Typst で描いた図なら octavo build）\n[  ok  ] 表のファイル      本文が使う表はすべてある\n[致命的 ] 相互参照        3 か所の参照の先にラベルがない\n           docs/paper/paper.md:15  @tbl-b\n           docs/paper/paper.en.md:7  @fig-b\n           docs/paper/paper.en.md:11  @tbl-b\n           -> 図・表・式・見出しにラベルを付ける: {#fig-name}\n[  ok  ] 使われていないラベル  ラベルを付けた図・表・式はどれも参照されている\n[  ok  ] 仮の図・表       仮の図は残っていない\n[  ok  ] ひな型の残り      印は残っていない\n[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる\n[  ok  ] 手入力の数値      見つからない\n[ 注意 ] 別の言語の版      7 件\n           paper.en: _preamble (最初の見出しの前): 主の原稿にだけある\n           paper.en: sec-intro: 参照: 主の原稿にだけある: fig-a; こちらの言語にだけある: fig-b; 引用: 主の原稿にだけある: key2020; こちらの言語にだけある: other; 値: 主の原稿にだけある: n_obs; こちらの言語にだけある: n\n           paper.en: sec-intro/h2.2 (小節2): 主の原稿にだけある\n           …ほか 4 件（--verbose で全部）\n           -> octavo translation <文書> で節ごとに出る\n\n致命的 4 件。このままでは組んでも間違う\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper.en",
+     "--mark",
+     "sec-intro",
+     "sec-intro"
+    ],
+    0,
+    "2 節を「合わせた」と docs/paper/translation.json に記録した\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--print",
+     "h1.2"
+    ],
+    0,
+    "# 節 h1.2: こちらの言語にだけある\n\n主の原稿（en）と en の原稿は同じことを述べる。遅れている側を訳すか直す。ラベル・参照（@fig-…）・引用・{{値}} は書いてあるとおりに残し、訳さない。\n\n## 主の原稿 — docs/paper/paper.md\n\n（まだ書いていない）\n\n## en の原稿 — docs/paper/paper.en.md:17\n\n# Extra\n\nMore.\n\n## 対訳表（notes/writing/terms.csv）\n\nja,en\n議員,legislator\n\n両方がそろったら記録する: octavo translation paper.en --mark h1.2\n",
+    ""
+   ],
+   [
+    [
+     "translation",
+     "paper",
+     "--json"
+    ],
+    0,
+    {
+     "long": "43017dc0e98184175fb0.txt"
+    },
+    ""
+   ]
+  ],
+  {
+   "project/docs/alone/alone.md": [
+    436,
+    "# One\n\nText.\n"
+   ],
+   "project/docs/paper/appendix.en.md": [
+    436,
+    "# Appendix {#sec-app}\n\nText [@a].\n"
+   ],
+   "project/docs/paper/appendix.md": [
+    436,
+    "# 付録 {#sec-app}\n\n文。\n"
+   ],
+   "project/docs/paper/paper.en.md": [
+    436,
+    "---\ntitle: Paper\n---\n\n# Introduction {#sec-intro}\n\nSee @fig-b and [@other]. We have {{n}} rows.\n\n## Sub\n\nText [-@tbl-b].\n\n# Methods\n\nWords.\n\n# Extra\n\nMore.\n"
+   ],
+   "project/docs/paper/paper.md": [
+    436,
+    "---\ntitle: 論文\nabstract: 要旨。\noutputs: [pdf]\n---\n\n最初の文。\n\n# 序論 {#sec-intro}\n\n図は@fig-aで[@key2020]、{{n_obs}}件だ。  \n\n## 小節\n\n文。 [-@tbl-b]\n\n## 小節2 ##\n\n![図](x.png){#fig-a}\n\n# 方法\n\n```\n# コード @fig-no\n```\n\n## 節\n\n`{{no}}` 文\n\n# 終わり {#終わり}\n\nここまで。\n\n# 参考文献\n"
+   ],
+   "project/docs/paper/translation.json": [
+    436,
+    "{\n \"en\": {\n  \"_front\": {\n   \"main\": \"c4202fd376406c27\",\n   \"other\": \"9cacc5ed742da02d\"\n  },\n  \"appendix:sec-app\": {\n   \"main\": \"e5e095c3b508318b\",\n   \"other\": \"2d56a7d29df5b4ee\"\n  },\n  \"h1.1\": {\n   \"main\": \"4a74f1a277cfa30e\",\n   \"other\": \"d0b30637bce80102\"\n  },\n  \"sec-intro\": {\n   \"main\": \"d4a837ea747b4493\",\n   \"other\": \"a4db71bb9a9a1cda\"\n  },\n  \"sec-intro/h2.1\": {\n   \"main\": \"6b5f16086e9a71cf\",\n   \"other\": \"88fc824814a93079\"\n  }\n }\n}\n"
+   ],
+   "project/docs/talk/talk.ja.md": [
+    436,
+    "# い\n\n文\n"
+   ],
+   "project/docs/talk/talk.md": [
+    436,
+    "---\noutputs: [slides]\n---\n\n# A\n"
+   ],
+   "project/notes/writing/terms.csv": [
+    436,
+    "\nja,en\n議員,legislator\n\n"
+   ],
+   "project/octavo.toml": [
+    436,
+    "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
+   ]
+  }
+ ]
+]

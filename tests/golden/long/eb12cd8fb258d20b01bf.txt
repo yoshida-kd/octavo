@@ -1,0 +1,89 @@
+---
+title: t
+---
+
+Body <!-- keep -->
+
+```{python}
+#| echo: false
+setup_fonts()
+pd.DataFrame(df).to_csv(Path("..") / "assets" / "tables" / "s.csv", index=False)
+```
+
+Next
+
+```{r}
+# Writes a p-value the usual way: "< .001", ".042".
+format_p <- function(p, digits = 3) {
+  if (length(p) != 1L || is.na(p)) return("NA")
+  cut <- 10^(-digits)
+  if (p < cut) return(paste0("< ", sub("^0", "", formatC(cut, format = "f", digits = digits))))
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
+k <- kable(d)
+ov_table(k, "t2")
+ov_device("a.pdf", "pdf", 1, 1, 1)
+```
+
+Value `r ov_pval(p)` here.
+
+```{r}
+q <- `ov_value`
+v <- format_p(0.03)
+if (x) {
+ov_value("a", 1)
+}
+ov_values()
+# octavo only
+```
+
+<!-- open octavo
+
+```{python}
+#| echo: false
+sys.path.insert(0, os.path.join(root, "analysis") if root else ".")
+from pathlib import Path
+import pandas as pd
+(Path("..") / "assets" / "tables").mkdir(parents=True, exist_ok=True)
+# Keeps text as text in PDF figures, and uses a Japanese font if one is installed.
+def setup_fonts():
+    import matplotlib as mpl
+    from matplotlib import font_manager
+    mpl.rcParams["pdf.fonttype"] = 42
+    mpl.rcParams["axes.unicode_minus"] = False
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    wanted = ("BIZ UDGothic", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+              "Yu Gothic", "IPAexGothic", "TakaoPGothic", "VL Gothic")
+    ja = [f for f in wanted if f in have]
+    if ja:
+        mpl.rcParams["font.sans-serif"] = ja + [f for f in mpl.rcParams["font.sans-serif"] if f not in ja]
+        mpl.rcParams["font.family"] = "sans-serif"
+def draw():
+    plt.plot([1])
+c = ["#0072B2", "#999999"]
+x = """
+ov_value("a", 1)
+"""
+x = f"{ov_pval(1)}"
+```
+
+````{r}
+cat("four:", format(1), "\n")
+````
+
+```{python}
+c = ov_palette(["blue", "red"])
+print("n:", format(len(d), ".2f"))
+ov_figure(fig, "half", width=3)
+```
+
+```{r}
+no end
+
+```{r}
+ov_figure(\() plot(1), "lam", height = 2)
+ov_value(nm, 1)
+ov_figure(p, "x", formats = fmts)
+x <- "ov_value(1)"
+#| label: octavo
+```

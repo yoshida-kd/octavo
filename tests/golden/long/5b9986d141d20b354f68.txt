@@ -1,0 +1,89 @@
+<!-- octavo revise: bare — pass 1 of 3: sentences and paragraphs -->
+<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->
+
+# Rules to check
+
+## Very
+<!-- rule: local/r#very -->
+
+## First
+<!-- rule: local/r#first -->
+
+## Last
+<!-- rule: local/r#last -->
+
+## Words
+<!-- rule: local/r#words -->
+
+## Rule 0
+<!-- rule: local/r#r0 -->
+Rule: number 0
+
+## Rule 1
+<!-- rule: local/r#r1 -->
+Rule: number 1
+
+## Rule 2
+<!-- rule: local/r#r2 -->
+Rule: number 2
+
+## Rule 3
+<!-- rule: local/r#r3 -->
+Rule: number 3
+
+# Text
+
+## A  (docs/bare/bare.md:1)
+
+    3| Plain.
+
+# Places Octavo found (read each; most may be fine)
+
+- docs/bare/bare.md:3  [local/r#last] Last: Plain.
+
+<!-- octavo revise: bare — pass 2 of 3: sentences and paragraphs -->
+<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->
+
+# Rules to check
+
+## Rule 4
+<!-- rule: local/r#r4 -->
+Rule: number 4
+
+## Rule 5
+<!-- rule: local/r#r5 -->
+Rule: number 5
+
+## Rule 6
+<!-- rule: local/r#r6 -->
+Rule: number 6
+
+## Rule 7
+<!-- rule: local/r#r7 -->
+Rule: number 7
+
+## Rule 8
+<!-- rule: local/r#r8 -->
+Rule: number 8
+
+## Broken
+<!-- rule: local/r#broken -->
+
+# Text
+
+## A  (docs/bare/bare.md:1)
+
+    3| Plain.
+
+<!-- octavo revise: bare — pass 3 of 3: the whole manuscript -->
+<!-- List each problem with its line, the rule id, the words quoted and a proposed wording. Do not rewrite the text, and do not ask for new analysis. -->
+
+# Rules to check
+
+## All of it
+<!-- rule: local/r#all-of-it -->
+
+# Text
+
+## A  (docs/bare/bare.md:1)
+- 3: Plain.

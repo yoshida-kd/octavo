@@ -1,0 +1,48 @@
+== Typst で描いた図 ===============================================
+  [図] figures/dag.typ を組んだ -> .pdf, .png
+== 手で作った表 ====================================================
+  [表] tables/t.csv -> .typ, .tex, .md を作った
+文書 [lec(handout), paper(handout), plain(handout), talk(slides)] / 書誌 literature.bib / CSL chicago-author-date / lang en
+
+== lec -> Typst ==============================================
+  [設定] 原稿の冒頭から: outputs: pdf, sessions: True
+  [図] fig-dag -> ../../assets/figures/dag.pdf
+  [書誌] literature.bib + <the usual style>
+    OK   figures/dag.pdf
+  [日本語] 本文 2 行 / 表 0 ファイル — main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）
+  [書いた] <root>/build/pdf/lec.typ
+  次: cd <root>/build/pdf && typst compile --root ../.. lec.typ
+
+== paper -> Typst ============================================
+  [設定] 原稿の冒頭から: outputs: pdf
+  [値][警告] {{a_n}} が values/ にない（そのまま残した）
+  [書誌] literature.bib + <the usual style>
+  [書いた] <root>/build/pdf/paper.typ
+  次: cd <root>/build/pdf && typst compile --root ../.. paper.typ
+
+== plain -> Typst ============================================
+  [設定] 原稿の冒頭から: outputs: pdf
+  [書誌] literature.bib + <the usual style>
+  [書いた] <root>/build/pdf/plain.typ
+  次: cd <root>/build/pdf && typst compile --root ../.. plain.typ
+
+== talk -> Typst スライド ========================================
+  [設定] 原稿の冒頭から: outputs: slides
+  [書誌] literature.bib + <the usual style> （一覧は出さない）
+  [スライド] 1 枚（タイトルスライドと節の区切りを除く）
+  [書いた] <root>/build/slides/talk.typ
+  次: cd <root>/build/slides && typst compile --root ../.. talk.typ
+
+4 ファイル作った
+== lec -> 回ごとの配布資料 ===========================================
+  [設定] 原稿の冒頭から: outputs: pdf, sessions: True
+  [図] fig-dag -> ../../assets/figures/dag.pdf
+  [書誌] literature.bib + <the usual style>
+    OK   figures/dag.pdf
+  [日本語] 本文 2 行 / 表 0 ファイル — main.typ が CJK フォントを設定していること（octavo doctor で入っているか確認）
+  [書いた] <root>/build/pdf/lec.typ
+  [ページ] build/pdf/lec.pages.json
+  [配布資料] w3: まだ中身がないので、配布資料は作らない
+  [配布資料] w1: 3-5 ページ -> build/handouts/lec-w1.pdf
+  [配布資料] w2: 6 ページ -> build/handouts/lec-w2.pdf
+  [配布資料] 04: 7-8 ページ -> build/handouts/lec-04.pdf
