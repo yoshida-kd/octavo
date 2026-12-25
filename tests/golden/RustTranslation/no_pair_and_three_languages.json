@@ -38,11 +38,11 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: Paper\n---\n\n# Introduction {#sec-intro}\n\nSee @fig-b and [@other]. We have {{n}} rows.\n\n## Sub\n\nText [-@tbl-b].\n\n# Methods\n\nText.\n\n# Extra {#sec-extra}\n\nMore.\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[theorem_envs]\nclaim = \"Claim\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -99,23 +99,23 @@
   ],
   {
    "project/docs/paper/paper.en.md": [
-    436,
+    420,
     "# B\n"
    ],
    "project/docs/paper/paper.ja.md": [
-    436,
+    420,
     ""
    ],
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "# A\n\n@claim-x\n"
    ],
    "project/docs/paper/translation.json": [
-    436,
+    420,
     "{\n \"ja\": {}\n}\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[theorem_envs]\nclaim = \"Claim\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -159,11 +159,11 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: Paper\n---\n\n# Introduction {#sec-intro}\n\nSee @fig-b and [@other]. We have {{n}} rows.\n\n## Sub\n\nText [-@tbl-b].\n\n# Methods\n\nText.\n\n# Extra {#sec-extra}\n\nMore.\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[theorem_envs]\nclaim = \"Claim\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -220,23 +220,23 @@
   ],
   {
    "project/docs/paper/paper.en.md": [
-    436,
+    420,
     "# B\n"
    ],
    "project/docs/paper/paper.ja.md": [
-    436,
+    420,
     ""
    ],
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "# A\n\n@claim-x\n"
    ],
    "project/docs/paper/translation.json": [
-    436,
+    420,
     "{\n \"ja\": {}\n}\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n[theorem_envs]\nclaim = \"Claim\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }

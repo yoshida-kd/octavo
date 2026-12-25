@@ -148,19 +148,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: Two Posts\nabstract: |\n  First.\n\n  Second: more.\n\noutputs: [pdf]\nsubtitle: \"And: one\"\n---\n\n# Introduction\n\nOne here.\n\n# Results\n\nTwo there.\n"
    ],
    "project/docs/paper/revise.json": [
-    436,
+    420,
     "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"39adf54eafc0930c\",\n     \"477e56e9953bcf1f\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
    ],
    "project/notes/writing/rules/t.md": [
-    436,
+    420,
     "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -314,19 +314,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: Two Posts\nabstract: |\n  First.\n\n  Second: more.\n\noutputs: [pdf]\nsubtitle: \"And: one\"\n---\n\n# Introduction\n\nOne here.\n\n# Results\n\nTwo there.\n"
    ],
    "project/docs/paper/revise.json": [
-    436,
+    420,
     "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"39adf54eafc0930c\",\n     \"477e56e9953bcf1f\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
    ],
    "project/notes/writing/rules/t.md": [
-    436,
+    420,
     "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -480,19 +480,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\noutputs: [pdf]\ntitle: Alone\n---\n\n# Introduction\n\nOne here.\n\n# Results\n\nTwo there.\n"
    ],
    "project/docs/paper/revise.json": [
-    436,
+    420,
     "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"39adf54eafc0930c\",\n     \"477e56e9953bcf1f\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
    ],
    "project/notes/writing/rules/t.md": [
-    436,
+    420,
     "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -646,19 +646,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\noutputs: [pdf]\ntitle: Alone\n---\n\n# Introduction\n\nOne here.\n\n# Results\n\nTwo there.\n"
    ],
    "project/docs/paper/revise.json": [
-    436,
+    420,
     "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"39adf54eafc0930c\",\n     \"477e56e9953bcf1f\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
    ],
    "project/notes/writing/rules/t.md": [
-    436,
+    420,
     "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -812,19 +812,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\noutputs: [pdf]\n---\n\n# Introduction\n\nOne here.\n\n# Results\n\nTwo there.\n"
    ],
    "project/docs/paper/revise.json": [
-    436,
+    420,
     "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"39adf54eafc0930c\",\n     \"477e56e9953bcf1f\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
    ],
    "project/notes/writing/rules/t.md": [
-    436,
+    420,
     "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -978,19 +978,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\noutputs: [pdf]\n---\n\n# Introduction\n\nOne here.\n\n# Results\n\nTwo there.\n"
    ],
    "project/docs/paper/revise.json": [
-    436,
+    420,
     "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"39adf54eafc0930c\",\n     \"477e56e9953bcf1f\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
    ],
    "project/notes/writing/rules/t.md": [
-    436,
+    420,
     "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -1023,19 +1023,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "# Introduction\n\nOne.\n"
    ],
    "project/docs/paper/revise.json": [
-    436,
+    420,
     "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"70277bfc409b5021\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
    ],
    "project/notes/writing/rules/t.md": [
-    436,
+    420,
     "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -1068,19 +1068,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: x\n\n# Introduction\n\nOne.\n"
    ],
    "project/docs/paper/revise.json": [
-    436,
+    420,
     "{\n \"paper\": {\n  \"passes\": [\n   {\n    \"at\": \"<now>\",\n    \"findings\": {},\n    \"paragraphs\": [\n     \"4ce025aeb85295e0\",\n     \"70277bfc409b5021\"\n    ]\n   }\n  ],\n  \"tally\": {},\n  \"verdicts\": {}\n }\n}\n"
    ],
    "project/notes/writing/rules/t.md": [
-    436,
+    420,
     "---\nsection: [introduction, abstract]\n---\n\n## A title\nRule: says what it is\n\n## Whole\nScope: document\nRule: one claim\n\n## Only results\nSection: results\nRule: x\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }

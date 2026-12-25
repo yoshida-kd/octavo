@@ -16,39 +16,39 @@
   ],
   {
    "project/docs/bare/bare.md": [
-    436,
+    420,
     "# A\n\nPlain.\n"
    ],
    "project/docs/empty/empty.md": [
-    436,
+    420,
     ""
    ],
    "project/docs/paper/appendix.md": [
-    436,
+    420,
     "# More\n\nA very late GDP.\n\nNothing.\n"
    ],
    "project/docs/paper/paper.ja.md": [
-    436,
+    420,
     "# 序論 {#sec-intro}\n\n文。\n\n# 別\n\n議員。\n"
    ],
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: P\noutputs: [pdf]\n---\n\nThis is very short. However, however. The turnout was low; the voter turnout of the MP.\n\n# Introduction {#sec-intro}\n\n<!-- para: p#kind | We say it -->\nWe find that A, 12.5% of it. We find that B. However, the\nlawmaker said the RDD holds.\nThe data is here.\n\n<!-- para: p#nokind -->\n<!-- ask: which? -->\n\nThe regression discontinuity design (RDD) is used. The RDDs too. The end\n\nThis sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.\n\n- The list item, very long\n- another one\n\n> The quoted\n> words. End.\n\n| a | very |\n\n![very](x.png)\n\n```\nvery\n```\n\n# 結果\n\nそう言える。また言える。まだ言える。これも言える。\n\nまた、一つ、二つ、三つ。\n\nまた、次。席が増えた。\n\nまた、最後。GDP（国内総生産）と`very`。\n長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。\n\n$x = very$ and [very](very) {.very}\n"
    ],
    "project/notes/writing/phrases/p.md": [
-    436,
+    420,
     "## Kind\n- We find that 〈X〉\n\n## Other\n"
    ],
    "project/notes/writing/rules/r.md": [
-    436,
+    420,
     "## Very\nFlag: (?i)\\bvery\\b\n\n## First\nScope: first-sentence\nFlag: \\bThis\\b\n\n## Last\nScope: last-sentence\nFlag: [。.]$|\\bend\\b\n\n## Words\nCount: \\bthe\\b per sentence > 1\nCount: 、 per paragraph > 2\nCount: (?i)however per section >= 2\n\n## Look\nStage: lookup\nFlag: \\bdata is\\b\n\n## Section wide\nScope: section\nSection: introduction\nStage: revise\n\n## All of it\nScope: document\n\n## Off\nFlag: a\n\n## Rule 0\nRule: number 0\nId: r0\n\n## Rule 1\nRule: number 1\nId: r1\n\n## Rule 2\nRule: number 2\nId: r2\n\n## Rule 3\nRule: number 3\nId: r3\n\n## Rule 4\nRule: number 4\nId: r4\n\n## Rule 5\nRule: number 5\nId: r5\n\n## Rule 6\nRule: number 6\nId: r6\n\n## Rule 7\nRule: number 7\nId: r7\n\n## Rule 8\nRule: number 8\nId: r8\n\n## Broken\nFlag: (a\n"
    ],
    "project/notes/writing/terms.csv": [
-    436,
+    420,
     "﻿en,ja, Variants \nlegislator,議員,\"lawmaker; MP\"\nturnout,投票率,voter turnout|turn-out\nlast,,,\n議席,議席,席 / 議席数\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"r#off\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -320,45 +320,45 @@
   ],
   {
    "project/docs/bare/bare.md": [
-    436,
+    420,
     "# A\n\nPlain.\n"
    ],
    "project/docs/empty/empty.md": [
-    436,
+    420,
     ""
    ],
    "project/docs/paper/appendix.md": [
-    436,
+    420,
     "# More\n\nA very late GDP.\n\nNothing.\n"
    ],
    "project/docs/paper/paper.ja.md": [
-    436,
+    420,
     "# 序論 {#sec-intro}\n\n文。\n\n# 別\n\n議員。\n"
    ],
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: P\noutputs: [pdf]\n---\n\nThis is very short. However, however. The turnout was low; the voter turnout of the MP.\n\n# Introduction {#sec-intro}\n\n<!-- para: p#kind | We say it -->\nWe find that C, 12.5% of it. We find that B. However, the\nlawmaker said the RDD holds.\nThe data is here.\n\n<!-- para: p#nokind -->\n<!-- ask: which? -->\n\nThe regression discontinuity design (RDD) is used. The RDDs too. The end\n\nThis sentence goes on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on on and on to its end.\n\n- The list item, very long\n- another one\n\n> The quoted\n> words. End.\n\n| a | very |\n\n![very](x.png)\n\n```\nvery\n```\n\n# 結果\n\nそう言える。また言える。まだ言える。これも言える。\n\nまた、一つ、二つ、三つ。\n\nまた、次。席が増えた。\n\nまた、最後。GDP（国内総生産）と`very`。\n長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長。\n\n$x = very$ and [very](very) {.very}\n"
    ],
    "project/docs/paper/revise.json": [
-    436,
+    420,
     {
      "long": "a22359b30ff6e3f2467b.txt"
     }
    ],
    "project/notes/writing/phrases/p.md": [
-    436,
+    420,
     "## Kind\n- We find that 〈X〉\n\n## Other\n"
    ],
    "project/notes/writing/rules/r.md": [
-    436,
+    420,
     "## Very\nFlag: (?i)\\bvery\\b\n\n## First\nScope: first-sentence\nFlag: \\bThis\\b\n\n## Last\nScope: last-sentence\nFlag: [。.]$|\\bend\\b\n\n## Words\nCount: \\bthe\\b per sentence > 1\nCount: 、 per paragraph > 2\nCount: (?i)however per section >= 2\n\n## Look\nStage: lookup\nFlag: \\bdata is\\b\n\n## Section wide\nScope: section\nSection: introduction\nStage: revise\n\n## All of it\nScope: document\n\n## Off\nFlag: a\n\n## Rule 0\nRule: number 0\nId: r0\n\n## Rule 1\nRule: number 1\nId: r1\n\n## Rule 2\nRule: number 2\nId: r2\n\n## Rule 3\nRule: number 3\nId: r3\n\n## Rule 4\nRule: number 4\nId: r4\n\n## Rule 5\nRule: number 5\nId: r5\n\n## Rule 6\nRule: number 6\nId: r6\n\n## Rule 7\nRule: number 7\nId: r7\n\n## Rule 8\nRule: number 8\nId: r8\n\n## Broken\nFlag: (a\n"
    ],
    "project/notes/writing/terms.csv": [
-    436,
+    420,
     "﻿en,ja, Variants \nlegislator,議員,\"lawmaker; MP\"\nturnout,投票率,voter turnout|turn-out\nlast,,,\n議席,議席,席 / 議席数\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"r#off\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }

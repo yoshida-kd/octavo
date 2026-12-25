@@ -140,31 +140,31 @@
   ],
   {
    "project/docs/deck/deck.md": [
-    436,
+    420,
     "---\noutputs: [slides]\n---\n\n# One {#sec-one}\n\n##### deep\n\n## Two #\n\ntext\n\n# References\n"
    ],
    "project/docs/paper/appendix.md": [
-    436,
+    420,
     "# More\n\nWe show that A. We show that B.\n"
    ],
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: P\noutputs: [pdf]\n---\n\nBefore any heading we show that it grows.\n\n# Introduction {#sec-intro}\n\n<!-- para: phrases#opening | It opens -->\nWe show that the gap is wide [@a2020]. More of it.\nAnd more.\n\n<!-- PARA: + | goes on -->\n> We show that nothing moved. Not at all.\n\nNo mark here; see Fig. 2. Next.\n\n<!-- para: + -->\n\n## Data\n\n<!-- para: + -->\nNothing above.\n<!-- para: phrases#opning | typo\n over two lines -->\nJoined here.\n\n<!-- para: phrases#opening + phrases#closing + phrases#nosuch | Mixed -->\n- a list\n- of two\n\n<!-- para: phrases#old-name -->\n一つめ。二つめ。\n続き\n\n# Results\n\n<!-- para: phrases#main -->\nA.\n\n<!-- para: phrases#main -->\nB is larger than C, and so on.\n\n<!-- para: phrases#main -->\nD is smaller than E, and so on.\n\n<!-- para: phrases#calm -->\nF.\n\n<!-- para: phrases#calm -->\nG.\n\n<!-- para: phrases#calm -->\nH.\n\n<!-- para: | no kind yet -->\nI.\n\n```\n<!-- para: phrases#main -->\n<!-- ask: not this -->\n```\n\n$$\n# not a heading\n$$ {#eq-x}\n\n$$ a $$\n\n<!-- ask: Which  year? -->\nText <!-- ask: and\nthis --> goes <!-- ask: twice --> on.\n\n![Fig](x.png){#fig-x}\n\n# Abstract\n\nOne sentence. Two.\n\n# What Is Said {.appendix}\n\n<!-- para: slides#slidesy -->\nSaid.\n\n<!-- para: phrases#offed -->\nOff.\n\n<!-- para: unended\n"
    ],
    "project/notes/writing/phrases/abstract.md": [
-    436,
+    420,
     "---\nsection: abstract\nentries: sentences\n---\n\n## First\n- One sentence\n"
    ],
    "project/notes/writing/phrases/phrases.md": [
-    436,
+    420,
     "---\ntitle: Phrases\n---\n\n## Opening\n\nWhen: at the start\nContains: the question; the answer\n- Open: We show that 〈X〉.\n- show that 〈X〉\n- 〈A〉 is 〈larger / smaller〉 than 〈B〉\n\n## Closing\n\n場面: 終わり\nContains: the end\n- Close: In sum, 〈X〉 / To conclude, 〈Y〉.\n- 続く〈何か〉ことを示す。\n\n## New name\nAlias: old name\n\n## Main\n\n## Calm\nRepeat: Yes.\n\n## Offed\n- so on\n"
    ],
    "project/notes/writing/phrases/slides.md": [
-    436,
+    420,
     "---\napplies: slides\n---\n\n## Slidesy\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"phrases#offed\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -310,31 +310,31 @@
   ],
   {
    "project/docs/deck/deck.md": [
-    436,
+    420,
     "---\noutputs: [slides]\n---\n\n# One {#sec-one}\n\n##### deep\n\n## Two #\n\ntext\n\n# References\n"
    ],
    "project/docs/paper/appendix.md": [
-    436,
+    420,
     "# More\n\nWe show that A. We show that B.\n"
    ],
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: P\noutputs: [pdf]\n---\n\nBefore any heading we show that it grows.\n\n# Introduction {#sec-intro}\n\n<!-- para: phrases#opening | It opens -->\nWe show that the gap is wide [@a2020]. More of it.\nAnd more.\n\n<!-- PARA: + | goes on -->\n> We show that nothing moved. Not at all.\n\nNo mark here; see Fig. 2. Next.\n\n<!-- para: + -->\n\n## Data\n\n<!-- para: + -->\nNothing above.\n<!-- para: phrases#opning | typo\n over two lines -->\nJoined here.\n\n<!-- para: phrases#opening + phrases#closing + phrases#nosuch | Mixed -->\n- a list\n- of two\n\n<!-- para: phrases#old-name -->\n一つめ。二つめ。\n続き\n\n# Results\n\n<!-- para: phrases#main -->\nA.\n\n<!-- para: phrases#main -->\nB is larger than C, and so on.\n\n<!-- para: phrases#main -->\nD is smaller than E, and so on.\n\n<!-- para: phrases#calm -->\nF.\n\n<!-- para: phrases#calm -->\nG.\n\n<!-- para: phrases#calm -->\nH.\n\n<!-- para: | no kind yet -->\nI.\n\n```\n<!-- para: phrases#main -->\n<!-- ask: not this -->\n```\n\n$$\n# not a heading\n$$ {#eq-x}\n\n$$ a $$\n\n<!-- ask: Which  year? -->\nText <!-- ask: and\nthis --> goes <!-- ask: twice --> on.\n\n![Fig](x.png){#fig-x}\n\n# Abstract\n\nOne sentence. Two.\n\n# What Is Said {.appendix}\n\n<!-- para: slides#slidesy -->\nSaid.\n\n<!-- para: phrases#offed -->\nOff.\n\n<!-- para: unended\n"
    ],
    "project/notes/writing/phrases/abstract.md": [
-    436,
+    420,
     "---\nsection: abstract\nentries: sentences\n---\n\n## First\n- One sentence\n"
    ],
    "project/notes/writing/phrases/phrases.md": [
-    436,
+    420,
     "---\ntitle: Phrases\n---\n\n## Opening\n\nWhen: at the start\nContains: the question; the answer\n- Open: We show that 〈X〉.\n- show that 〈X〉\n- 〈A〉 is 〈larger / smaller〉 than 〈B〉\n\n## Closing\n\n場面: 終わり\nContains: the end\n- Close: In sum, 〈X〉 / To conclude, 〈Y〉.\n- 続く〈何か〉ことを示す。\n\n## New name\nAlias: old name\n\n## Main\n\n## Calm\nRepeat: Yes.\n\n## Offed\n- so on\n"
    ],
    "project/notes/writing/phrases/slides.md": [
-    436,
+    420,
     "---\napplies: slides\n---\n\n## Slidesy\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\nwriting_off = [\"phrases#offed\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -375,11 +375,11 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\r\ntitle: P\r\noutputs: [pdf]\r\n---\r\n\r\nBefore any heading we show that it grows.\r\n\r\n# Introduction {#sec-intro}\r\n\r\n<!-- para: phrases#opening | It opens -->\r\nWe show that the gap is wide [@a2020]. More of it.\r\nAnd more.\r\n\r\n<!-- PARA: + | goes on -->\r\n> We show that nothing moved. Not at all.\r\n\r\nNo mark here; see Fig. 2. Next.\r\n\r\n<!-- para: + -->\r\n\r\n## Data\r\n\r\n<!-- para: + -->\r\nNothing above.\r\n<!-- para: phrases#opning | typo\r\n over two lines -->\r\nJoined here.\r\n\r\n<!-- para: phrases#opening + phrases#closing + phrases#nosuch | Mixed -->\r\n- a list\r\n- of two\r\n\r\n<!-- para: phrases#old-name -->\r\n一つめ。二つめ。\r\n続き\r\n\r\n# Results\r\n\r\n<!-- para: phrases#main -->\r\nA.\r\n\r\n<!-- para: phrases#main -->\r\nB is larger than C, and so on.\r\n\r\n<!-- para: phrases#main -->\r\nD is smaller than E, and so on.\r\n\r\n<!-- para: phrases#calm -->\r\nF.\r\n\r\n<!-- para: phrases#calm -->\r\nG.\r\n\r\n<!-- para: phrases#calm -->\r\nH.\r\n\r\n<!-- para: | no kind yet -->\r\nI.\r\n\r\n```\r\n<!-- para: phrases#main -->\r\n<!-- ask: not this -->\r\n```\r\n\r\n$$\r\n# not a heading\r\n$$ {#eq-x}\r\n\r\n$$ a $$\r\n\r\n<!-- ask: Which  year? -->\r\nText <!-- ask: and\r\nthis --> goes <!-- ask: twice --> on.\r\n\r\n![Fig](x.png){#fig-x}\r\n\r\n# Abstract\r\n\r\nOne sentence. Two.\r\n\r\n# What Is Said {.appendix}\r\n\r\n<!-- para: slides#slidesy -->\r\nSaid.\r\n\r\n<!-- para: phrases#offed -->\r\nOff.\r\n\r\n<!-- para: unended\r\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }

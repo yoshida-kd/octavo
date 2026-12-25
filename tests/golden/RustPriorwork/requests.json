@@ -159,31 +159,31 @@
   [],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ],
    "project/pw/.priorwork/requests/<time>-project-2.json": [
-    "0o664",
+    "0o644",
     "{\n  \"format\": \"priorwork-request\",\n  \"version\": 1,\n  \"id\": \"<time>-project-2\",\n  \"from\": \"octavo\",\n  \"project\": \"<top>/project\",\n  \"manuscript\": null,\n  \"kind\": \"other\",\n  \"text\": \"again\",\n  \"created_at\": \"<time>\",\n  \"status\": \"open\",\n  \"survey\": null,\n  \"done_at\": null,\n  \"note\": \"\"\n}\n"
    ],
    "project/pw/.priorwork/requests/<time>-project.json": [
-    "0o664",
+    "0o644",
     "{"
    ],
    "project/pw/.priorwork/requests/x.json": [
-    "0o664",
+    "0o644",
     "{\"format\": \"priorwork-request\", \"version\": 1, \"id\": \"<time>-make_or_buy\", \"from\": \"octavo\", \"project\": \"/elsewhere\", \"manuscript\": \"/home/user/make_or_buy/docs/paper/paper.md\", \"kind\": \"start\", \"text\": \"My manuscript is in docs/paper/paper.md, in an Octavo project. Read it, propose what to make from it and wait for my answer.\", \"created_at\": \"<time>\", \"status\": \"open\", \"survey\": null, \"done_at\": null, \"note\": \"\"}"
    ],
    "project/pw/.priorwork/requests/y.json": [
-    "0o664",
+    "0o644",
     "{"
    ],
    "project/pw/.priorwork/x": [
-    "0o664",
+    "0o644",
     ""
    ]
   }
@@ -348,31 +348,31 @@
   [],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ],
    "project/pw/.priorwork/requests/<time>-project-2.json": [
-    "0o664",
+    "0o644",
     "{\n  \"format\": \"priorwork-request\",\n  \"version\": 1,\n  \"id\": \"<time>-project-2\",\n  \"from\": \"octavo\",\n  \"project\": \"<top>/project\",\n  \"manuscript\": null,\n  \"kind\": \"other\",\n  \"text\": \"again\",\n  \"created_at\": \"<time>\",\n  \"status\": \"open\",\n  \"survey\": null,\n  \"done_at\": null,\n  \"note\": \"\"\n}\n"
    ],
    "project/pw/.priorwork/requests/<time>-project.json": [
-    "0o664",
+    "0o644",
     "{"
    ],
    "project/pw/.priorwork/requests/x.json": [
-    "0o664",
+    "0o644",
     "{\"format\": \"priorwork-request\", \"version\": 1, \"id\": \"<time>-make_or_buy\", \"from\": \"octavo\", \"project\": \"/elsewhere\", \"manuscript\": \"/home/user/make_or_buy/docs/paper/paper.md\", \"kind\": \"start\", \"text\": \"My manuscript is in docs/paper/paper.md, in an Octavo project. Read it, propose what to make from it and wait for my answer.\", \"created_at\": \"<time>\", \"status\": \"open\", \"survey\": null, \"done_at\": null, \"note\": \"\"}"
    ],
    "project/pw/.priorwork/requests/y.json": [
-    "0o664",
+    "0o644",
     "{"
    ],
    "project/pw/.priorwork/x": [
-    "0o664",
+    "0o644",
     ""
    ]
   }

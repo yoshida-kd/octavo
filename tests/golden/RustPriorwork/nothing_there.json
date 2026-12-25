@@ -86,11 +86,11 @@
   [],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -182,11 +182,11 @@
   [],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nHello.\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }

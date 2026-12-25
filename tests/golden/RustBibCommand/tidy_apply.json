@@ -1064,29 +1064,29 @@
   ],
   {
    "cache/octavo/zotero-42.json": [
-    "0o664",
+    "0o644",
     {
      "long": "4854e4b76d178d05e860.txt"
     }
    ],
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# New\n\n@nowhere\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# Other\n\n@kept again.\n\n# Empty\n\nNothing.\n\n# Last\n\n@inTheory\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{ghost,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{old,\n title={O}\n}\n"
    ],
    "project/literature/zotero-collections.json": [
-    "0o664",
+    "0o644",
     "{\n  \"made\": {\n    \"N1\": \"Paper / 02 Intro\",\n    \"N3\": \"Paper / Not cited\",\n    \"N4\": \"Paper / 00 Opening\",\n    \"N5\": \"Paper / 01 New\",\n    \"N6\": \"Paper / 03 Other\",\n    \"N7\": \"Paper / 05 Last\"\n  }\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\nzotero_collection = \"Paper\"\nzotero_linked = \"Survey\"\nzotero_write = true\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -2156,29 +2156,29 @@
   ],
   {
    "cache/octavo/zotero-42.json": [
-    "0o664",
+    "0o644",
     {
      "long": "4854e4b76d178d05e860.txt"
     }
    ],
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# New\n\n@nowhere\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# Other\n\n@kept again.\n\n# Empty\n\nNothing.\n\n# Last\n\n@inTheory\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{ghost,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{old,\n title={O}\n}\n"
    ],
    "project/literature/zotero-collections.json": [
-    "0o664",
+    "0o644",
     "{\n  \"made\": {\n    \"N1\": \"Paper / 02 Intro\",\n    \"N3\": \"Paper / Not cited\",\n    \"N4\": \"Paper / 00 Opening\",\n    \"N5\": \"Paper / 01 New\",\n    \"N6\": \"Paper / 03 Other\",\n    \"N7\": \"Paper / 05 Last\"\n  }\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\nzotero_collection = \"Paper\"\nzotero_linked = \"Survey\"\nzotero_write = true\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }

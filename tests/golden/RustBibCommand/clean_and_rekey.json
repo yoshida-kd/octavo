@@ -170,83 +170,83 @@
   [],
   {
    "project/bad.json": [
-    "0o664",
+    "0o644",
     "{\"renamed\": ["
    ],
    "project/chain.json": [
-    "0o664",
+    "0o644",
     "{\"renamed\": [{\"key\": \"K\", \"old\": \"smith2009\", \"new\": \"s1\"}, {\"key\": \"K\", \"old\": \"s1\", \"new\": \"s2\"}, {\"key\": \"K\", \"old\": \"\", \"new\": \"q\"}, {\"key\": \"K\", \"old\": \"same\", \"new\": \"same\"}, \"odd\", {\"old\": 1}]}"
    ],
    "project/docs/paper/appendix.md": [
-    "0o664",
+    "0o644",
     "As @s2 shows [-@s2, p. 3; @other2001;-@lee2011]. End @s2.\r\nBraced @{s2}, \\poscite{s2}, \\poscite{no}, @{smith2009ab}, not @smith2009ab nor @smith2009a.b nor mail@smith2009a nor x-@smith2009a nor `@smith2009a` @@smith2009a 日@smith2009a @smith2009a日 @s2/ @鈴木2002 @x @x @k:1/b.\n\n```\n@smith2009a\n```\n"
    ],
    "project/docs/paper/paper.ja.md": [
-    "0o664",
+    "0o644",
     "---\nlang: ja\n---\n\n# 節\n\n[@s2]\n"
    ],
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: P\noutputs: [pdf]\n---\n\nAs @s2 shows [-@s2, p. 3; @other2001;-@lee2011]. End @s2.\r\nBraced @{s2}, \\poscite{s2}, \\poscite{no}, @{smith2009ab}, not @smith2009ab nor @smith2009a.b nor mail@smith2009a nor x-@smith2009a nor `@smith2009a` @@smith2009a 日@smith2009a @smith2009a日 @s2/ @鈴木2002 @x @x @k:1/b.\n\n```\n@smith2009a\n```\n"
    ],
    "project/empty.json": [
-    "0o664",
+    "0o644",
     "{}"
    ],
    "project/half.json": [
-    "0o664",
+    "0o644",
     "sha256 b0083c939bfab29b6106a45491e58e1a7fbe529e1bb42d077482afb6c04f420f"
    ],
    "project/list.json": [
-    "0o664",
+    "0o644",
     "[1]"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{s2,\n  title = {A},\n  file = {a {nested} b},\n\n  Abstract={x\n y},  keywords = {k},\n  shorttitle\n = {s}, copyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n}\n}\n@book{lee2011,\n title={C}}\n"
    ],
    "project/literature/literature.clean.bib": [
-    "0o664",
+    "0o644",
     "@article{smith2009a,\n  title = {A},\ncopyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n}\n}\n@book{lee2010,\n title={C}}\n"
    ],
    "project/notes/a-b/x.md": [
-    "0o664",
+    "0o644",
     "@s2"
    ],
    "project/notes/a/x.txt": [
-    "0o664",
+    "0o644",
     "@smith2009a"
    ],
    "project/notes/a/日本.md": [
-    "0o664",
+    "0o644",
     "@lee2011\n"
    ],
    "project/notes/n.md": [
-    "0o664",
+    "0o644",
     "As @s2 shows [-@s2, p. 3; @other2001;-@lee2011]. End @s2.\r\nBraced @{s2}, \\poscite{s2}, \\poscite{no}, @{smith2009ab}, not @smith2009ab nor @smith2009a.b nor mail@smith2009a nor x-@smith2009a nor `@smith2009a` @@smith2009a 日@smith2009a @smith2009a日 @s2/ @鈴木2002 @x @x @k:1/b.\n\n```\n@smith2009a\n```\n"
    ],
    "project/number.json": [
-    "0o664",
+    "0o644",
     "{\"a\": 1}"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ],
    "project/plain.json": [
-    "0o664",
+    "0o644",
     "{\"lee2010\": \"lee2011\"}"
    ],
    "project/r.json": [
-    "0o664",
+    "0o644",
     "{\"renamed\": [{\"key\": \"K\", \"old\": \"smith2009a\", \"new\": \"smith2009\"}, {\"key\": \"K\", \"old\": \"lee2010b\", \"new\": \"lee2010\"}, {\"key\": \"K\", \"old\": \"鈴木2001\", \"new\": \"鈴木2002\"}, {\"key\": \"K\", \"old\": \"x\", \"new\": \"y\"}, {\"key\": \"K\", \"old\": \"y\", \"new\": \"x\"}, {\"key\": \"K\", \"old\": \"k\", \"new\": \"z\"}, {\"key\": \"K\", \"old\": \"k:1/a\", \"new\": \"k:1/b\"}, \"odd\", {\"old\": 1}]}"
    ],
    "project/slim.bib": [
-    "0o664",
+    "0o644",
     "@article{smith2009a,\n  title = {A},\ncopyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n}\n}\n@book{lee2010,\n title={C}}\n"
    ],
    "project/x/y": [
-    "0o664",
+    "0o644",
     ""
    ]
   }
@@ -422,83 +422,83 @@
   [],
   {
    "project/bad.json": [
-    "0o664",
+    "0o644",
     "{\"renamed\": ["
    ],
    "project/chain.json": [
-    "0o664",
+    "0o644",
     "{\"renamed\": [{\"key\": \"K\", \"old\": \"smith2009\", \"new\": \"s1\"}, {\"key\": \"K\", \"old\": \"s1\", \"new\": \"s2\"}, {\"key\": \"K\", \"old\": \"\", \"new\": \"q\"}, {\"key\": \"K\", \"old\": \"same\", \"new\": \"same\"}, \"odd\", {\"old\": 1}]}"
    ],
    "project/docs/paper/appendix.md": [
-    "0o664",
+    "0o644",
     "As @s2 shows [-@s2, p. 3; @other2001;-@lee2011]. End @s2.\r\nBraced @{s2}, \\poscite{s2}, \\poscite{no}, @{smith2009ab}, not @smith2009ab nor @smith2009a.b nor mail@smith2009a nor x-@smith2009a nor `@smith2009a` @@smith2009a 日@smith2009a @smith2009a日 @s2/ @鈴木2002 @x @x @k:1/b.\n\n```\n@smith2009a\n```\n"
    ],
    "project/docs/paper/paper.ja.md": [
-    "0o664",
+    "0o644",
     "---\nlang: ja\n---\n\n# 節\n\n[@s2]\n"
    ],
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: P\noutputs: [pdf]\n---\n\nAs @s2 shows [-@s2, p. 3; @other2001;-@lee2011]. End @s2.\r\nBraced @{s2}, \\poscite{s2}, \\poscite{no}, @{smith2009ab}, not @smith2009ab nor @smith2009a.b nor mail@smith2009a nor x-@smith2009a nor `@smith2009a` @@smith2009a 日@smith2009a @smith2009a日 @s2/ @鈴木2002 @x @x @k:1/b.\n\n```\n@smith2009a\n```\n"
    ],
    "project/empty.json": [
-    "0o664",
+    "0o644",
     "{}"
    ],
    "project/half.json": [
-    "0o664",
+    "0o644",
     "sha256 b0083c939bfab29b6106a45491e58e1a7fbe529e1bb42d077482afb6c04f420f"
    ],
    "project/list.json": [
-    "0o664",
+    "0o644",
     "[1]"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{s2,\n  title = {A},\n  file = {a {nested} b},\n\n  Abstract={x\n y},  keywords = {k},\n  shorttitle\n = {s}, copyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n}\n}\n@book{lee2011,\n title={C}}\n"
    ],
    "project/literature/literature.clean.bib": [
-    "0o664",
+    "0o644",
     "@article{smith2009a,\n  title = {A},\ncopyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n}\n}\n@book{lee2010,\n title={C}}\n"
    ],
    "project/notes/a-b/x.md": [
-    "0o664",
+    "0o644",
     "@s2"
    ],
    "project/notes/a/x.txt": [
-    "0o664",
+    "0o644",
     "@smith2009a"
    ],
    "project/notes/a/日本.md": [
-    "0o664",
+    "0o644",
     "@lee2011\n"
    ],
    "project/notes/n.md": [
-    "0o664",
+    "0o644",
     "As @s2 shows [-@s2, p. 3; @other2001;-@lee2011]. End @s2.\r\nBraced @{s2}, \\poscite{s2}, \\poscite{no}, @{smith2009ab}, not @smith2009ab nor @smith2009a.b nor mail@smith2009a nor x-@smith2009a nor `@smith2009a` @@smith2009a 日@smith2009a @smith2009a日 @s2/ @鈴木2002 @x @x @k:1/b.\n\n```\n@smith2009a\n```\n"
    ],
    "project/number.json": [
-    "0o664",
+    "0o644",
     "{\"a\": 1}"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ],
    "project/plain.json": [
-    "0o664",
+    "0o644",
     "{\"lee2010\": \"lee2011\"}"
    ],
    "project/r.json": [
-    "0o664",
+    "0o644",
     "{\"renamed\": [{\"key\": \"K\", \"old\": \"smith2009a\", \"new\": \"smith2009\"}, {\"key\": \"K\", \"old\": \"lee2010b\", \"new\": \"lee2010\"}, {\"key\": \"K\", \"old\": \"鈴木2001\", \"new\": \"鈴木2002\"}, {\"key\": \"K\", \"old\": \"x\", \"new\": \"y\"}, {\"key\": \"K\", \"old\": \"y\", \"new\": \"x\"}, {\"key\": \"K\", \"old\": \"k\", \"new\": \"z\"}, {\"key\": \"K\", \"old\": \"k:1/a\", \"new\": \"k:1/b\"}, \"odd\", {\"old\": 1}]}"
    ],
    "project/slim.bib": [
-    "0o664",
+    "0o644",
     "@article{smith2009a,\n  title = {A},\ncopyright = {c}\n}\n\n @book{ lee2010b ,\n  title={B}, annotation = {open\n}\n}\n@book{lee2010,\n title={C}}\n"
    ],
    "project/x/y": [
-    "0o664",
+    "0o644",
     ""
    ]
   }

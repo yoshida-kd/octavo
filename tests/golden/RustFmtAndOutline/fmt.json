@@ -108,27 +108,27 @@
   ],
   {
    "project/docs/empty/empty.md": [
-    436,
+    420,
     ""
    ],
    "project/docs/fine/fine.md": [
-    436,
+    420,
     "# H\n\nFine.\n"
    ],
    "project/docs/paper/appendix.md": [
-    436,
+    420,
     "# 見出し\n\nこれは文でabc とつながる。\n１番。\nＡ。\nb。*\n強調。*\n次。\n\n全角　空白の後\n"
    ],
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-intro}\n\nA sentence that is broken in two.\nAnd two, e.g. this, that goes on [@key]\n\n一つめの文。\n二つめの文（中。に）。 [@a2020]\n三つめ。\n「かぎ。」四つめは続く。\n\n- item goes on here\n- next。文。\n\n1. one more\n\n> quoted\nlazy\n\n```r\na\nb。c\n```\n\n$$\nx\ny\n$$\n\n<!-- a comment\nthat goes on\n-->\n\n| a | b |\n|---|---|\n\nhard break  \nhere\\\nand `code。here`。\n終わり\n\n::: {.note}\ninside a block\n:::\n\n: Caption\nafter\n\nEnds (here).\nA “quote.”\nNext…\nmore① ②とx\n"
    ],
    "project/docs/日本語/日本語.md": [
-    436,
+    420,
     "# 見出し\r\n\r\nこれは文でabc とつながる。\r\n１番。\r\nＡ。\r\nb。*\r\n強調。*\r\n次。\r\n\r\n全角　空白の後\r\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -242,27 +242,27 @@
   ],
   {
    "project/docs/empty/empty.md": [
-    436,
+    420,
     ""
    ],
    "project/docs/fine/fine.md": [
-    436,
+    420,
     "# H\n\nFine.\n"
    ],
    "project/docs/paper/appendix.md": [
-    436,
+    420,
     "# 見出し\n\nこれは文でabc とつながる。\n１番。\nＡ。\nb。*\n強調。*\n次。\n\n全角　空白の後\n"
    ],
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-intro}\n\nA sentence that is broken in two.\nAnd two, e.g. this, that goes on [@key]\n\n一つめの文。\n二つめの文（中。に）。 [@a2020]\n三つめ。\n「かぎ。」四つめは続く。\n\n- item goes on here\n- next。文。\n\n1. one more\n\n> quoted\nlazy\n\n```r\na\nb。c\n```\n\n$$\nx\ny\n$$\n\n<!-- a comment\nthat goes on\n-->\n\n| a | b |\n|---|---|\n\nhard break  \nhere\\\nand `code。here`。\n終わり\n\n::: {.note}\ninside a block\n:::\n\n: Caption\nafter\n\nEnds (here).\nA “quote.”\nNext…\nmore① ②とx\n"
    ],
    "project/docs/日本語/日本語.md": [
-    436,
+    420,
     "# 見出し\r\n\r\nこれは文でabc とつながる。\r\n１番。\r\nＡ。\r\nb。*\r\n強調。*\r\n次。\r\n\r\n全角　空白の後\r\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }

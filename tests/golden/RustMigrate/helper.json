@@ -367,7 +367,7 @@
      "--dry-run"
     ],
     0,
-    "analysis/octavo.R: would be replaced with the current version\nanalysis/octavo_helper.py: would be put back (an analysis here uses it)\nnothing was changed (drop --dry-run to update it)\n",
+    "analysis/octavo.R: would be replaced with the current version\n  note: the old copy wrote values to results/ and figures and tables to figures/ and tables/; the current one writes where octavo.toml says (assets/ unless set)\nanalysis/octavo_helper.py: would be put back (an analysis here uses it)\nnothing was changed (drop --dry-run to update it)\n",
     ""
    ],
    [
@@ -376,7 +376,7 @@
      "--helper"
     ],
     0,
-    "analysis/octavo.R: replaced with the current version\nanalysis/octavo_helper.py: put back (an analysis here uses it)\nThe results on disk were made by the old copy; to make them again: octavo analysis run\n",
+    "analysis/octavo.R: replaced with the current version\n  note: the old copy wrote values to results/ and figures and tables to figures/ and tables/; the current one writes where octavo.toml says (assets/ unless set)\nanalysis/octavo_helper.py: put back (an analysis here uses it)\nThe results on disk were made by the old copy; to make them again: octavo analysis run\n",
     ""
    ],
    [
@@ -789,7 +789,7 @@
      "--dry-run"
     ],
     0,
-    "analysis/octavo.R: 今の版に置き換える\nanalysis/octavo_helper.py: 置き直す（ここの分析が使っている）\n何も変えていない（差し替えるには --dry-run を外す）\n",
+    "analysis/octavo.R: 今の版に置き換える\n  注意: 前の版は数値を results/ に、図表を figures/・tables/ に書いていた。今の版は octavo.toml の置き場（指定がなければ assets/）に書く\nanalysis/octavo_helper.py: 置き直す（ここの分析が使っている）\n何も変えていない（差し替えるには --dry-run を外す）\n",
     ""
    ],
    [
@@ -798,7 +798,7 @@
      "--helper"
     ],
     0,
-    "analysis/octavo.R: 今の版に置き換えた\nanalysis/octavo_helper.py: 置き直した（ここの分析が使っている）\nいまある結果は前の版で作ったもの。作り直すなら: octavo analysis run\n",
+    "analysis/octavo.R: 今の版に置き換えた\n  注意: 前の版は数値を results/ に、図表を figures/・tables/ に書いていた。今の版は octavo.toml の置き場（指定がなければ assets/）に書く\nanalysis/octavo_helper.py: 置き直した（ここの分析が使っている）\nいまある結果は前の版で作ったもの。作り直すなら: octavo analysis run\n",
     ""
    ],
    [

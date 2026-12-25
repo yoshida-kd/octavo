@@ -76,7 +76,7 @@
    "renv.lock": "{}\n",
    "renv/activate.R": "x",
    "replication.zip.txt": {
-    "long": "0efb38256ce9e017d80b.txt"
+    "long": "38a2bc3685d94c2ed485.txt"
    },
    "replication/README.md": "# 再現用パッケージ — 論文の題\n\nこのパッケージだけで、論文に載っている数値・図・表をもう一度作れる。必要なのは\n[Quarto](https://quarto.org/) と、分析が使う R または Python のパッケージである。\n\n## 中身\n\n    analysis/       分析（Quarto の .qmd）\n    data/           データ（原データは含めていない）\n    inputs/prep/    ほかのプロジェクトやフォルダーから読んだデータ（ファイルは含めていない）。出所の記録として、それを作った分析とハッシュ値\n    data/HASHES.json  使ったデータのハッシュ値（sha256）\n    assets/values/  論文に載せた数値と、そのときの実行環境の記録\n    assets/figures/ assets/tables/  論文の図と表\n    literature.bib    書誌\n    renv.lock requirements.txt  使ったパッケージの版（ある場合）\n\n## 環境を作る\n\n次の版で R のパッケージを入れる（`renv.lock`）。実行すると、このフォルダに `renv/` と `.Rprofile` ができる。\n\n    Rscript -e 'install.packages(\"renv\")'\n    Rscript -e 'renv::activate()'\n    Rscript -e 'renv::restore(prompt = FALSE)'\n\n## もう一度実行する\n\nこのフォルダで:\n\n    quarto render analysis/a.qmd\n\nコードの中のパスは、`.qmd` のあるフォルダから見た相対パスである。チャンクを1つずつ実行するときは、\n作業フォルダを `analysis/` にする。\n\n図は `assets/figures/` に、表は `assets/tables/` に CSV で書き出される。数値は HTML に\n`名前: 値` の形で表示されるので、`assets/values/` の記録と比べられる。\n\n## 実行環境\n\n- `a.json`: R 4.4 / linux（パッケージ 2 件）\n- `b.json`: ?  / \n\n## データのハッシュ値\n\n`data/HASHES.json` に、そのとき使ったデータの sha256 が入っている。\n",
    "replication/_quarto.yml": "project: {}\n",
@@ -274,7 +274,7 @@
    "renv.lock": "{}\n",
    "renv/activate.R": "x",
    "replication.zip.txt": {
-    "long": "0efb38256ce9e017d80b.txt"
+    "long": "38a2bc3685d94c2ed485.txt"
    },
    "replication/README.md": "# 再現用パッケージ — 論文の題\n\nこのパッケージだけで、論文に載っている数値・図・表をもう一度作れる。必要なのは\n[Quarto](https://quarto.org/) と、分析が使う R または Python のパッケージである。\n\n## 中身\n\n    analysis/       分析（Quarto の .qmd）\n    data/           データ（原データは含めていない）\n    inputs/prep/    ほかのプロジェクトやフォルダーから読んだデータ（ファイルは含めていない）。出所の記録として、それを作った分析とハッシュ値\n    data/HASHES.json  使ったデータのハッシュ値（sha256）\n    assets/values/  論文に載せた数値と、そのときの実行環境の記録\n    assets/figures/ assets/tables/  論文の図と表\n    literature.bib    書誌\n    renv.lock requirements.txt  使ったパッケージの版（ある場合）\n\n## 環境を作る\n\n次の版で R のパッケージを入れる（`renv.lock`）。実行すると、このフォルダに `renv/` と `.Rprofile` ができる。\n\n    Rscript -e 'install.packages(\"renv\")'\n    Rscript -e 'renv::activate()'\n    Rscript -e 'renv::restore(prompt = FALSE)'\n\n## もう一度実行する\n\nこのフォルダで:\n\n    quarto render analysis/a.qmd\n\nコードの中のパスは、`.qmd` のあるフォルダから見た相対パスである。チャンクを1つずつ実行するときは、\n作業フォルダを `analysis/` にする。\n\n図は `assets/figures/` に、表は `assets/tables/` に CSV で書き出される。数値は HTML に\n`名前: 値` の形で表示されるので、`assets/values/` の記録と比べられる。\n\n## 実行環境\n\n- `a.json`: R 4.4 / linux（パッケージ 2 件）\n- `b.json`: ?  / \n\n## データのハッシュ値\n\n`data/HASHES.json` に、そのとき使ったデータの sha256 が入っている。\n",
    "replication/_quarto.yml": "project: {}\n",

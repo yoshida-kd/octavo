@@ -27,6 +27,10 @@ HERE = Path(__file__).resolve().parent
 GOLDEN = HERE / 'golden'
 ROOT = HERE.parent
 MODE = os.environ.get('OCTAVO_TWIN', '')
+# the records are Linux's (`sudo apt install …`, the words of a refused connection): elsewhere the Python version itself
+HOLDS = sys.platform.startswith('linux')
+if not HOLDS and not MODE:
+    MODE = 'live'
 LIVE = MODE in ('live', 'record')
 
 # the words of a PDF, and what stands for them where there is no pdftotext (as on the public CI)
@@ -131,6 +135,7 @@ def check(case, got, live, places=()) -> object:
             rows.append(_apart(plain(want, masks)))
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(rows, ensure_ascii=False, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+        if MODE == 'record' or not HOLDS:
             return want
     if path not in _loaded:
         if not path.is_file():

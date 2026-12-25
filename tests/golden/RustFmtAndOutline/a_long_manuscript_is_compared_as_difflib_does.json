@@ -25,13 +25,13 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     {
      "long": "23288e6bf7fe0f37ef5f.txt"
     }
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }

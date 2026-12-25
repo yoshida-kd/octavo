@@ -45,6 +45,11 @@ os.environ['XDG_CACHE_HOME'] = tempfile.mkdtemp(prefix='octavo-test-cache-')
 os.environ['REFOLIO_CONFIG'] = str(Path(tempfile.mkdtemp(prefix='octavo-test-shared-')) / 'env')
 # 組むたびにフォントを取りに行かない（取得そのものは FontFetch が偽の octavo で確かめる）
 os.environ['OCTAVO_FONTS_FETCH'] = 'off'
+# the records (tests/golden/) hold the modes and the local times of files: the same on every machine
+os.umask(0o022)
+if hasattr(time, 'tzset'):
+    os.environ['TZ'] = 'Asia/Tokyo'
+    time.tzset()
 sys.path.insert(0, str(ROOT))
 
 import octavo                                                        # noqa: E402
@@ -11690,15 +11695,13 @@ class RustMigrate(RustMoved):
         from octavo import helpers
         qmds = {'a.qmd': 'one', 'b.qmd': 'python two'}
         r, py = 'analysis/octavo.R', 'analysis/octavo_helper.py'
-        listed = subprocess.run(['git', 'rev-list', '--objects', '--all'], cwd=ROOT, capture_output=True, text=True,
-                                encoding='utf-8').stdout if shutil.which('git') else ''
+        # copies kept as files: a clone of the public repository has no history to take them from
         olds = {}
-        for blob in [l.split()[0] for l in listed.splitlines() if l.endswith(('.R', '_helper.py'))]:
-            data = subprocess.run(['git', 'cat-file', 'blob', blob], cwd=ROOT, capture_output=True).stdout
-            mark = helpers.fingerprint(data)
-            for name in helpers.KNOWN:
-                if mark in helpers.KNOWN[name]:
-                    olds[name, mark in helpers.WROTE_TO_RESULTS] = data
+        for p in sorted((ROOT / 'tests' / 'old-helpers').iterdir()):
+            data = p.read_bytes()
+            name = p.name.removesuffix('.txt').replace('-results', '')
+            self.assertIn(helpers.fingerprint(data), helpers.KNOWN[name])
+            olds[name, helpers.fingerprint(data) in helpers.WROTE_TO_RESULTS] = data
         cases = [[], [self.put(r, 'mine <- 1\n')], *[
             [self.put(r if name == 'octavo.R' else py, data)] for (name, _), data in sorted(olds.items())]]
         cases += [[self.put(r, data.replace(b'\n', b'\r\n'))] for (name, _), data in olds.items() if name == 'octavo.R'][:1]

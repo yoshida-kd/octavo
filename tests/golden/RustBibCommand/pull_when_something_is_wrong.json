@@ -189,19 +189,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -486,15 +486,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -669,19 +669,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -845,19 +845,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{old,\n title={O}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -966,19 +966,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -1087,19 +1087,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -1230,15 +1230,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -1347,15 +1347,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -1464,19 +1464,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{old,\n title={O}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -1651,19 +1651,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -1794,15 +1794,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -1940,19 +1940,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -2066,19 +2066,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{old,\n title={O}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -2168,15 +2168,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -2266,15 +2266,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -2400,19 +2400,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -2514,15 +2514,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -2717,19 +2717,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -3014,15 +3014,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -3197,19 +3197,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -3373,19 +3373,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{old,\n title={O}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -3494,19 +3494,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -3615,19 +3615,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -3758,15 +3758,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -3875,15 +3875,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -3992,19 +3992,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{old,\n title={O}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -4179,19 +4179,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{zot_kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -4322,15 +4322,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -4468,19 +4468,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -4594,19 +4594,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{old,\n title={O}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -4696,15 +4696,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -4794,15 +4794,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -4928,19 +4928,19 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{wanted,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{nowhere,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose2,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{bydoi,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{hofstede1990a,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/literature/literature.bib.bak": [
-    "0o664",
+    "0o644",
     "@article{kept,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{stale,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{zot_loose,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{first,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n\n@article{inTheory,\n title = {T, @not{an entry}},\n author = {A, B},\n year = {2020}\n}\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -5042,15 +5042,15 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    "0o664",
+    "0o644",
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\nBefore [@first].\n\n# Intro {#sec-i}\n\nAs @kept, @wanted, [-@nowhere], @loose2 and @ghost say; @hofstede1990, @PRIORWORK:10.1/doi too.\n\n```\n# Not a heading @code\n```\n\n::: {.slides-only}\n# Slides\n\n@onslides\n:::\n\n# 方法  と *data* #\n\n@kept again.\n\n# Empty\n\nNothing.\n"
    ],
    "project/literature/literature.bib": [
-    "0o664",
+    "0o644",
     "@article{old,\r\n title={O}\r\n}\r\n"
    ],
    "project/octavo.toml": [
-    "0o664",
+    "0o644",
     "lang = \"en\"\nbib_file = \"literature/literature.bib\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }

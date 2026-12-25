@@ -110,7 +110,7 @@
    "assets/values/a.json": "{\"n\": 1, \"_session\": {\"engine\": \"R\", \"version\": \"4.4\", \"platform\": \"linux\", \"packages\": {\"dplyr\": \"1\", \"tidyr\": \"2\"}}}",
    "assets/values/b.json": "{\"m\": 2, \"_session\": {}}",
    "data.zip.txt": {
-    "long": "ce9511a11f0bb1775134.txt"
+    "long": "07c2afe85119fd2cfc01.txt"
    },
    "data/HASHES.json": "{\n \"_recorded\": \"T\",\n \"_note\": \"Written by octavo data hash. data/ is not in git, so this is the only record of the data that was used.\",\n \"files\": {\n  \"derived/big/e.csv\": {\n   \"sha256\": \"3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea\",\n   \"bytes\": 1\n  },\n  \"derived/d.csv\": {\n   \"sha256\": \"d757b6ce45e1d411d11d01af23e4e25f89bbc5febe02352e750541d2e15e58f4\",\n   \"bytes\": 2500\n  },\n  \"raw/r.csv\": {\n   \"sha256\": \"d7439bee24773bcbfa2d0a97947ee36227b10d1022b1a55847e928965bb6bfde\",\n   \"bytes\": 3\n  }\n },\n \"inputs\": {\n  \"prep\": {\n   \"path\": \"other\",\n   \"files\": {\n    \"d/one.csv\": {\n     \"sha256\": \"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b\",\n     \"bytes\": 1\n    }\n   }\n  }\n }\n}\n",
    "data/derived/big/e.csv": "e",

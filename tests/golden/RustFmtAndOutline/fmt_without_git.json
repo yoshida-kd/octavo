@@ -12,11 +12,11 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro {#sec-intro}\n\nA sentence that is\nbroken in two.\nAnd one, e.g. this, that\n  goes on [@key]\n\n一つめの文。二つめの文（中。に）。 [@a2020] 三つめ。「かぎ。」四つめ\nは続く。\n\n- item goes\n  on here\n- next。文。\n\n1. one\n   more\n\n> quoted\nlazy\n\n```r\na\nb。c\n```\n\n$$\nx\ny\n$$\n\n<!-- a comment\nthat goes on\n-->\n\n| a | b |\n|---|---|\n\nhard break  \nhere\\\nand `code。here`。終わり\n\n::: {.note}\ninside a\nblock\n:::\n\n: Caption\nafter\n\nEnds (here).\nA “quote.”\nNext… \nmore①\n②と\nx\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }

@@ -90,19 +90,19 @@
   ],
   {
    "project/docs/new/new.md": [
-    436,
+    420,
     "# N\n\nx\n"
    ],
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "# B\n\nOne was here.\nTwo was there.\nThree.\n\nSame line.\n\nFour went, and five.\n\n| b |\nSix.\n"
    ],
    "project/docs/日本/日本.md": [
-    436,
+    420,
     "# い\n\n直した文。\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -122,11 +122,11 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -222,19 +222,19 @@
   ],
   {
    "project/docs/new/new.md": [
-    436,
+    420,
     "# N\n\nx\n"
    ],
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "# B\n\nOne was here.\nTwo was there.\nThree.\n\nSame line.\n\nFour went, and five.\n\n| b |\nSix.\n"
    ],
    "project/docs/日本/日本.md": [
-    436,
+    420,
     "# い\n\n直した文。\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -254,11 +254,11 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
@@ -280,11 +280,11 @@
   ],
   {
    "project/docs/paper/paper.md": [
-    436,
+    420,
     "---\ntitle: Paper\noutputs: [pdf]\n---\n\n# Intro\n\nn = {{a_n}}.\n"
    ],
    "project/octavo.toml": [
-    436,
+    420,
     "lang = \"en\"\nanalysis = [\"analysis/*.qmd\"]\n\n[documents.docs]\nsrc = \"docs/*/\"\n"
    ]
   }
