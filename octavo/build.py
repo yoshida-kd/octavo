@@ -738,6 +738,9 @@ def _build_one(cfg, doc, target: str, appendix: bool, do_compile: bool,
     # ---- pandoc ----------------------------------------------------------
     fmt = pandocrun.input_format(cfg['east_asian_line_breaks'], backend.input_extras())
     args = ['-f', fmt] + backend.pandoc_args(ctx) + cite_args
+    if backend.name == 'docx':
+        # 引用に使った設定（この機械のパスを含む）が、ファイルのプロパティに書かれないように
+        args += ['--lua-filter', str(ctx.template('citations/clean-meta.lua'))]
     if ctx.shift_headings:
         args += [f'--shift-heading-level-by={ctx.shift_headings}']
     args += ['--resource-path',

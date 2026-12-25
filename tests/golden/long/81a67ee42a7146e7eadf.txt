@@ -11,6 +11,7 @@
   citations/citecache.lua
   citations/citefill.lua
   citations/citeproc.lua
+  citations/clean-meta.lua
   citations/japanese-forms.json
   citations/japanese.lua
   claude/en/analysis-python.md
@@ -92,10 +93,10 @@
   slides/typst-notes.typ
   slides/typst-slides.typ
   typst/crossref.typ
-  word/reference.docx
+  word/reference.docx                         このプロジェクト
 
-Looked for in this order (the first one found is used):
+この順に探し、最初に見つかったものを使う:
   project  <root>/templates
   user     <d>/home/.config/octavo/templates
   bundled  <repo>/templates
-Start your own with octavo template copy <name> [--user].
+自分用は octavo template copy <名前> [--user] で作り始める。

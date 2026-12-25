@@ -160,6 +160,11 @@ pub(super) fn pandoc_args(ctx: &mut Ctx<'_>) -> Result<Vec<String>, BuildRefused
     }
 }
 
+/// The last filter of a Word file (`citations/clean-meta.lua`).
+pub(super) fn clean_meta(ctx: &Ctx<'_>) -> Result<String, BuildRefused> {
+    Ok(template(ctx, "citations/clean-meta.lua")?.to_string_lossy().into_owned())
+}
+
 fn var(args: &mut Vec<String>, name: &str, value: &str) {
     args.extend(["-V".to_string(), format!("{name}={value}")]);
 }

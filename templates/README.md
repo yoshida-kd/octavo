@@ -36,6 +36,7 @@ bundled version since you copied it.
 | `handout/` | `octavo build` | the A4 handout's layout: `handout.typ` (Typst; cover, contents, jsarticle-style type) and `handout-header.tex` (the LaTeX header) |
 | `citations/japanese-forms.json` | `octavo build` | the forms of Japanese works in the reference list, part by part (`japanese_citation_form`; `japanese_citation_forms` in the config adds or changes forms) |
 | `citations/citecache.lua` | `octavo build` | a pandoc filter placed before and after citation processing: reuses the last result (`.<name>.octavo-cites.json` beside the output) while the citations, `.bib`, CSL and metadata are unchanged |
+| `citations/clean-meta.lua` | `octavo build --to word` | keeps paths of your machine out of the Word file's properties |
 | `latex/figure-note.lua`, `latex/figure-note.tex` | `octavo build --to latex` | puts a `::: {.figure-note}` inside its figure, under the caption |
 | `citations/citefill.lua` | `octavo preview-server` | when only some top-level sections changed, fills their citations from `citecache.lua`'s last result (stops if one is missing or was set in two forms) |
 | `citations/citeproc.lua` | `octavo build` | `--citeproc` as a filter, skipped when `citecache.lua` reused the last result |

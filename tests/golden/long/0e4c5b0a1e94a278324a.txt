@@ -11,6 +11,7 @@
   citations/citecache.lua
   citations/citefill.lua
   citations/citeproc.lua
+  citations/clean-meta.lua
   citations/japanese-forms.json
   citations/japanese.lua
   claude/en/analysis-python.md
@@ -71,7 +72,7 @@
   paper/en/main.tex
   paper/en/main.typ
   paper/ja/main.tex
-  paper/ja/main.typ
+  paper/ja/main.typ                           自分用
   paper/pandoc-body.tex
   poster/typst-poster.typ
   project/en/README.md
@@ -90,8 +91,11 @@
   slides/beamer-header-en.tex
   slides/beamer-header-ja.tex
   slides/typst-notes.typ
-  slides/typst-slides.typ
+  slides/typst-slides.typ                     このプロジェクト
   typst/crossref.typ
+  own/x.md                                    このプロジェクト
+  own/日本語.md                                  自分用
+  z.typ                                       自分用
   word/reference.docx
 
 この順に探し、最初に見つかったものを使う:

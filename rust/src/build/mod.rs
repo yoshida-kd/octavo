@@ -2623,6 +2623,10 @@ fn through_pandoc(
     own.extend(pandoc_out::pandoc_args(&mut ctx)?);
     let mut args = own.clone();
     args.extend_from_slice(cite_args);
+    if ctx.backend.name == "docx" {
+        // what the citations needed (paths of this machine among it) must not go into the file's properties
+        args.extend(["--lua-filter".to_string(), pandoc_out::clean_meta(&ctx)?]);
+    }
     if ctx.shift_headings != 0 {
         args.push(format!("--shift-heading-level-by={}", ctx.shift_headings));
     }

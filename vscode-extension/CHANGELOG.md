@@ -5,6 +5,9 @@ released together, under one version number.
 
 ## 0.8.10
 
+- **Word files named the machine they were made on**: their properties held the path of the citation style, with the user's
+  name in it (`/home/<name>/…`), in `--anonymous` builds too. If you sent an anonymous Word file to a journal, look at File > Info >
+  Properties > Advanced > Custom. Files made from now on have none of it.
 - **The preview after a save, over Remote-SSH**: only the parts of the PDF that changed are sent to the viewer (a
   handout of 1.7 MB: about 0.4 MB; a deck of 0.5 MB: 1 to 16 KB). The Octavo output panel now says how much was sent and how
   long it took until it was on the screen.

@@ -11,6 +11,7 @@
   citations/citecache.lua
   citations/citefill.lua
   citations/citeproc.lua
+  citations/clean-meta.lua
   citations/japanese-forms.json
   citations/japanese.lua
   claude/en/analysis-python.md
@@ -71,7 +72,7 @@
   paper/en/main.tex
   paper/en/main.typ
   paper/ja/main.tex
-  paper/ja/main.typ                           自分用
+  paper/ja/main.typ                           yours
   paper/pandoc-body.tex
   poster/typst-poster.typ
   project/en/README.md
@@ -90,15 +91,15 @@
   slides/beamer-header-en.tex
   slides/beamer-header-ja.tex
   slides/typst-notes.typ
-  slides/typst-slides.typ                     このプロジェクト
+  slides/typst-slides.typ                     this project
   typst/crossref.typ
-  own/x.md                                    このプロジェクト
-  own/日本語.md                                  自分用
-  z.typ                                       自分用
+  own/x.md                                    this project
+  own/日本語.md                                  yours
+  z.typ                                       yours
   word/reference.docx
 
-この順に探し、最初に見つかったものを使う:
+Looked for in this order (the first one found is used):
   project  <root>/templates
   user     <d>/home/.config/octavo/templates
   bundled  <repo>/templates
-自分用は octavo template copy <名前> [--user] で作り始める。
+Start your own with octavo template copy <name> [--user].

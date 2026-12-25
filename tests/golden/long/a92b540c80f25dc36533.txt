@@ -11,6 +11,7 @@
   citations/citecache.lua
   citations/citefill.lua
   citations/citeproc.lua
+  citations/clean-meta.lua
   citations/japanese-forms.json
   citations/japanese.lua
   claude/en/analysis-python.md

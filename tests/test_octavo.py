@@ -4697,6 +4697,8 @@ class EmptySections(unittest.TestCase):
         'code': ('# A\n\n### S\n\n```\n# no\n# no\n```\n', ['S'])}
 
     def titles(self, extra: str = '', rust: bool = True) -> dict:
+        if not HAVE_PANDOC:
+            self.skipTest('pandoc が要る（Python の版）')
         d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         make_project(d / 'p', docs=(), example=False, analysis=False, legacy=False)
@@ -5318,6 +5320,9 @@ $$ c = d $$ {#eq-f}
         self.assertEqual(sorted(got['rust']), sorted(got['python']))
         for name in got['rust']:
             self.assertEqual(got['rust'][name], got['python'][name], name)
+            # a Word file says nothing of the machine it was made on, in its properties neither
+            for word in (str(ROOT), str(self.dir), str(Path.home()), 'octavo-', '.csl') if '.docx!' in name else ():
+                self.assertNotIn(word.encode(), got['rust'][name], name)
         return got['rust']
 
     def test_a_handout_a_deck_and_a_word_file(self):
@@ -11435,6 +11440,9 @@ class RustMoved(RustPlay):
     def play(self, steps, lang='en', env=None, more=(), **kw):
         """As RustPlay.play. `more`: tools of this machine the steps need; `self.raw(name)` as a step
         compares a file's bytes (its line endings) and `self.git(…)` runs git in the project."""
+        missing = [n for n in more if not shutil.which(n)]
+        if missing:
+            self.skipTest(f'{missing[0]} が要る')
         self.noted = {}
         self.maxDiff = None
         env = dict(env or {}, XDG_CONFIG_HOME='', XDG_CACHE_HOME='', REFOLIO_CONFIG='/nonexistent/env')
