@@ -5382,7 +5382,8 @@ class RustSelftest(unittest.TestCase):
                        **({'OCTAVO_PYTHON_CLI': str(d / 'none')} if mode == 'rust' else {}))
             r = subprocess.run([*argv, *args], cwd=cwd, capture_output=True, text=True, encoding='utf-8', env=env)
             said = re.sub(r'\S*octavo-selftest-[^\s/\\]+', '<tmp>', r.stdout)
-            said = re.sub(r'(\.docx  \()[\d,]+', r'\1N', said)           # the size: the time in it is packed
+            # the size: the time in it is packed; on Windows the Python version ends its lines with CRLF
+            said = re.sub(r'(\(|\.docx  \()[\d,]+(?= bytes\))' if os.name == 'nt' else r'(\.docx  \()[\d,]+', r'\1N', said)
             return r.returncode, said, r.stderr, sorted(p.name for p in cwd.iterdir())
         return twin.check(self, one('rust'), lambda: one('python'), [(d, '<d>')])
 
@@ -7330,8 +7331,10 @@ class TypstWithoutPandoc(unittest.TestCase):
                     entries = list(src.iterdir())
                 except OSError:
                     continue
-                if not any(e.name == 'pandoc' for e in entries):
+                if not any(e.stem.lower() == 'pandoc' for e in entries):
                     out.append(d)
+                    continue
+                if os.name == 'nt':                       # its installer gives it a folder of its own
                     continue
                 shadow = Path(tmp) / str(i)
                 shadow.mkdir()
