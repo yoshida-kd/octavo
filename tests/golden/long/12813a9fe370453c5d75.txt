@@ -1,0 +1,39 @@
+[  ok  ] 原稿          docs/notes/notes.md, docs/pp/pp.md, docs/pp/appendix.md
+[ 注意 ] 分析が最新か      1 本中 1 本が古い
+           analysis/analysis.qmd
+           -> octavo analysis run
+[  ok  ] 分析の入力       deps はすべてファイルに当たっています
+[  ok  ] 値のファイル      全部が .qmd に対応している
+[  ok  ] 本文の {{…}}   3 個すべて解決できる
+[致命的 ] 仮の値         分析を1度も実行していない: analysis.json は octavo が置いた仮の値
+           analysis.json
+           -> octavo analysis run で分析を実行する（いまのままでは仮の数字が組まれる）
+[  ok  ] 引用キー        2 件すべて .bib にある
+[  ok  ] 書誌の内容       問題なし
+[  ok  ] 図のファイル      本文が貼っている図は揃っている
+[  ok  ] 表のファイル      本文が使う表はすべてある
+[  ok  ] 相互参照        @fig- / @tbl- / @eq- / @sec- の参照先はすべてある
+[ 注意 ] 使われていないラベル  1 個の図・表・式がどこからも参照されていない
+           docs/pp/appendix.md:22  #tbl-definitions
+           -> @ラベル で参照するか、ラベルを外す
+[ 注意 ] 仮の図・表       5 件が、octavo が置いた仮の図のまま
+           assets/figures/trend.pdf
+           assets/figures/trend.png
+           assets/tables/summary.md
+           …ほか 2 件（--verbose で全部）
+           -> octavo analysis run（.qmd の ov_figure() / ov_table() が書き直す）
+[ 注意 ] ひな型の残り      octavo:example の印が 24 箇所
+           docs/notes/notes.md:9  <!-- octavo:example この講義ノートは octavo new が置いたひな型。`octavo:example` の
+           docs/notes/notes.md:22  <!-- octavo:example ここから ─ 1回分の組み立ての見本 -->
+           docs/notes/notes.md:46  <!-- octavo:example ここまで -->
+           …ほか 21 件（--verbose で全部）
+           -> 自分の内容に置き換えて、印のコメントごと消す
+[  ok  ] ::: の囲み     ::: の囲みはすべて囲みとして読まれる
+[  ok  ] 手入力の数値      見つからない
+[ 注意 ] データのハッシュ値   記録がない（data/ に 1 件）
+           -> octavo data hash で記録する / status で確かめる
+[  ok  ] 自己引用        見つからない
+[ 注意 ] 環境の記録       値のファイルに _session がない
+           -> 分析を1度実行すると記録される（再現用パッケージ用）
+
+致命的 1 件。このままでは組んでも間違う

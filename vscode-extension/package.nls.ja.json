@@ -1,5 +1,6 @@
 {
   "extension.description": "論文・スライド・配布資料を Markdown で書き、PDF をライブでプレビューします。1つの原稿から Typst・Word・LaTeX・Beamer を作成でき、引用の補完と診断にも対応。octavo CLI を VS Code から使います。",
+  "command.export.title": "書き出す（PDF・スライド・Word…）…",
   "command.build.title": "変換する…",
   "command.buildAll.title": "出力できる形式をすべて作る",
   "command.watch.title": "変更を監視して再変換する (watch)",

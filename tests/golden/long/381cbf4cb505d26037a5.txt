@@ -1,0 +1,224 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  ignorenonframetext,
+  aspectratio=169,
+]{beamer}
+\newif\ifbibliography
+\usepackage{pgfpages}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{caption label separator}{: }
+\setbeamercolor{caption name}{fg=normal text.fg}
+\beamertemplatenavigationsymbolsempty
+% remove section numbering
+\setbeamertemplate{part page}{
+  \centering
+  \begin{beamercolorbox}[sep=16pt,center]{part title}
+    \usebeamerfont{part title}\insertpart\par
+  \end{beamercolorbox}
+}
+\setbeamertemplate{section page}{
+  \centering
+  \begin{beamercolorbox}[sep=12pt,center]{section title}
+    \usebeamerfont{section title}\insertsection\par
+  \end{beamercolorbox}
+}
+\setbeamertemplate{subsection page}{
+  \centering
+  \begin{beamercolorbox}[sep=8pt,center]{subsection title}
+    \usebeamerfont{subsection title}\insertsubsection\par
+  \end{beamercolorbox}
+}
+% Prevent slide breaks in the middle of a paragraph
+\widowpenalties 1 10000
+\raggedbottom
+\AtBeginPart{
+  \frame{\partpage}
+}
+\AtBeginSection{
+  \ifbibliography
+  \else
+    \frame{\sectionpage}
+  \fi
+}
+\AtBeginSubsection{
+  \frame{\subsectionpage}
+}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\usetheme[]{default}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+% =====================================================================
+%  日本語スライド（Beamer + LuaLaTeX）用の追加プリアンブル。
+%  pandoc の --standalone に --include-in-header で足される。
+%  差し替えるなら、このファイルをプロジェクトにコピーして直す:
+%      octavo template copy slides/beamer-header-ja.tex
+% =====================================================================
+
+% ---- 日本語 -----------------------------------------------------------
+% beamer は article 系クラスなので luatexja を明示的に読む。
+% haranoaji は TeX Live 同梱なのでシステムフォントに依存しない。
+\IfFileExists{luatexja-preset.sty}{%
+  \usepackage{luatexja}
+  \usepackage[haranoaji,deluxe]{luatexja-preset}
+  % スライドの和文は明朝よりゴシックのほうが読みやすい
+  \renewcommand{\kanjifamilydefault}{\gtdefault}%
+}{\PackageWarningNoLine{octavo}{luatexja がない。日本語は組めない。
+   sudo apt install texlive-lang-japanese (macOS: MacTeX)}}
+\renewcommand{\familydefault}{\sfdefault}
+
+% ---- 体裁 -------------------------------------------------------------
+\setbeamertemplate{navigation symbols}{}          % 右下の小さなボタンを消す
+\setbeamertemplate{footline}[page number]         % ページ番号を出す（後で「n枚目」と参照できるように）
+\setbeamertemplate{caption}{\insertcaption}       % 「図1:」を出さない
+\setbeamerfont{frametitle}{size=\large}
+\setbeamerfont{footnote}{size=\scriptsize}
+
+% 今のsectionをフレームタイトルの上に小さく灰色で出す（長いスライドで迷子にならないように）。
+% 原稿側は普通に "## 見出し" と書くだけでよい（\insertsection は beamer 側で自動的に埋まる）。
+\addtobeamertemplate{frametitle}{%
+  {\color{gray}\fontsize{10pt}{12pt}\selectfont\insertsection\par}%
+}{}
+
+% 箇条書きの行間を少し空ける（スライドは詰まると読めない）
+\addtobeamertemplate{itemize/enumerate body begin}{\setlength{\itemsep}{0.5em}}{}
+
+% ---- 図表 -------------------------------------------------------------
+\usepackage{adjustbox}
+\let\oldtabular\tabular
+\let\endoldtabular\endtabular
+\renewenvironment{tabular}{\adjustbox{max width=\linewidth,max height=0.62\textheight}%
+                           \bgroup\oldtabular}
+                          {\endoldtabular\egroup}
+
+% 出典を小さく入れる。原稿で \source{国勢調査（2020）} と書く。
+\newcommand{\source}[1]{\par\vspace{0.3em}{\scriptsize\raggedleft 出典: #1\par}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={第1回},
+  pdfauthor={著者名},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{\texorpdfstring{第1回}{第1回}}
+\subtitle{\texorpdfstring{講義}{講義}}
+\author{\texorpdfstring{著者名}{著者名}}
+\date{}
+
+\begin{document}
+\frame{\titlepage}
+
+\section{導入}\label{ux5c0eux5165}
+
+\begin{frame}{一枚目}
+\protect\phantomsection\label{ux4e00ux679aux76ee}
+\begin{itemize}
+\tightlist
+\item
+  一つ (\citeproc{ref-smith2003}{Smith and Doe 2003})
+\end{itemize}
+
+\note{ここで話す。
+
+\begin{itemize}
+\tightlist
+\item
+  箇条
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{長い}
+\protect\phantomsection\label{ux9577ux3044}
+\begin{itemize}
+\tightlist
+\item
+  項目
+\end{itemize}
+
+\protect\phantomsection\label{question-a}
+\textbf{論点1}（問い）　本文
+\end{frame}
+
+\section*{参考文献}\label{bibliography}
+\addcontentsline{toc}{section}{参考文献}
+
+\begin{frame}{参考文献}
+\protect\phantomsection\label{refs}
+\begin{CSLReferences}{1}{1}
+\bibitem[\citeproctext]{ref-smith2003}
+Smith, Jean-Paul, and Ann Doe. 2003. {``On Things.''} \emph{J. Of X} 1: 1--2.
+
+\end{CSLReferences}
+\end{frame}
+
+\end{document}

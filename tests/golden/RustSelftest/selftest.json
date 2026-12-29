@@ -1,0 +1,24 @@
+[
+ [
+  0,
+  {
+   "long": "c61ff22c282495512a1f.txt"
+  },
+  "",
+  []
+ ],
+ [
+  0,
+  {
+   "long": "1266a996da6bf6931ec2.txt"
+  },
+  "",
+  []
+ ],
+ [
+  0,
+  "pandoc 3.11 / CSL \nworking in: <tmp>/selftest\n\n== docx  (Word (.docx))\n   [ok] the analysis values are filled in\n   [ok] citations are resolved\n   [ok] the bibliography is there\n   [ok] the Japanese text is there\n   [ok] numbers are written in (Word does not number)\n   -> <tmp>/selftest/build/word/paper.docx  (N bytes)\n\n== typst  (Typst)\n   [ok] the analysis values are filled in\n   [ok] citations are resolved by CSL\n   [ok] cross-references are #ref(<label>)\n   [ok] the figure, table and equation carry their labels\n   -> <tmp>/selftest/build/pdf/paper/body.typ  (1,683 bytes)\n\n== How the citations read (CSL , as typeset)\n   In the text:\n     引用が組めているかを見るための短い要旨。Smith and Taylor (2003) を1つだけ引く。\n     地の文の引用は 山田・田中 (2020) のように書く。括弧に入れるなら (Smith and Taylor 2003; Example Organization 2011)\n       とする。所有格は Smith・Taylor(2003)の議論、日本語なら山田・田中(2020)の指摘、のように書く。\n   Bibliography:\n     Example Organization. 2011. An Example Report. Example Organization.\n     Smith, Alice, and Bob Taylor. 2003. “An Example Article.” Journal of Examples 13 (4):\n       441–68. https://doi.org/10.1093/jopart/mug030.\n     山田太郎・田中花子（2020）「日本語文献の組み方」『見本学会誌』12: 1–20.\n\nnothing wrong\n",
+  "",
+  []
+ ]
+]

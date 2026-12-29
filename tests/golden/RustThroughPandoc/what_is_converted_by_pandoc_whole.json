@@ -1,0 +1,9 @@
+[
+ {
+  "build/pdf/d.typ": {
+   "long": "4ec44459c0807cbc4164.txt"
+  },
+  "stderr": "  pandoc: [WARNING] Could not convert TeX math \\mathbin{\\unknown} x, rendering as TeX:\n  pandoc:   \\mathbin{\\unknown} x\n  pandoc:                    ^\n  pandoc:   unexpected control sequence \\unknown\n  pandoc:   expecting \"%\", \"\\\\label\", \"\\\\tag\", \"\\\\nonumber\", whitespace or \"\\\\allowbreak\"\n",
+  "stdout": "{\"ok\": true, \"results\": [{\"doc\": \"d\", \"target\": \"typst\", \"ok\": true, \"outputs\": [\"<root>/build/pdf/d.typ\"], \"compiled\": null, \"report\": [\"[settings] from the manuscript: outputs: pdf\", \"[bib] literature.bib + <the usual style>\", \"[CJK] 2 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)\", \"[wrote] <root>/build/pdf/d.typ\"]}]}\n"
+ }
+]

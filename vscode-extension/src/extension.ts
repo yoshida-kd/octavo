@@ -19,6 +19,7 @@ import { AnalysisUnit, fetchAnalysis, runAnalysisWithProgress } from './analysis
 import { BibCache } from './bib';
 import { CitationCompletionProvider, CitationHoverProvider, fixMissingReferences, insertCitationCommand } from './citations';
 import { DiagnosticsManager } from './diagnostics';
+import { exportDocument } from './exportDoc';
 import { AutoSave, setAutoSave } from './autoSave';
 import { HandoutManager } from './handouts';
 import { CardCache, CardHoverProvider } from './cards';
@@ -63,7 +64,7 @@ function targetItems(): (vscode.QuickPickItem & { id: string })[] {
         { id: 'slides-handout', label: '$(vm) slides-handout', description: vscode.l10n.t('Slides to hand out: the same deck without .screen-only parts (answers), with .no-screen ones') },
         { id: 'poster', label: '$(layout) poster', description: vscode.l10n.t('A poster (A0 by default; the top-level headings make the cells)') },
         { id: 'script', label: '$(note) script', description: vscode.l10n.t('The speaker script for a deck (A4, with ::: notes)') },
-        { id: 'word', label: '$(file-word) word', description: 'Word' },
+        { id: 'word', label: '$(file) word', description: 'Word' },
         { id: 'tex', label: '$(file-text) tex', description: vscode.l10n.t('LuaLaTeX (needs TeX; body.tex, or a standalone .tex for handouts)') },
         { id: 'beamer', label: '$(vm) beamer', description: vscode.l10n.t('Talk and lecture slides (needs TeX; a standalone .tex)') },
     ];
@@ -307,6 +308,11 @@ export function activate(context: vscode.ExtensionContext): void {
             if (targets.length > 0) args.push('--to', targets.join(','));
             if (compilePick.value) args.push('--compile');
             await runs.build(dirOf(configUri), args, docName.trim() || undefined);
+        }),
+
+        vscode.commands.registerCommand('octavo.export', async () => {
+            const configUri = await requireConfig();
+            if (configUri) await exportDocument(dirOf(configUri), runs, targetItems());
         }),
 
         vscode.commands.registerCommand('octavo.buildAll', async () => {

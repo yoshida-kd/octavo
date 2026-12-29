@@ -1,8 +1,8 @@
 // migrate.ts — 前に作ったプロジェクトを今の形にする（octavo migrate）を GUI から。
 //
 // 何を今の形にできるかは `octavo migrate --json` が決める（原稿の場所・書き方・約束事の
-// ファイル・分析のヘルパー）。ここでは選ばせて、まず --dry-run で何が変わるかを出力パネルに
-// 出し、確かめてから実行するだけ。コミットしていない変更があって CLI が止まったときは、
+// ファイル・分析のヘルパー）。ここでは選ばせて、まず --dry-run で何が変わるかを読み取り専用の
+// 画面で見せ、確かめてから実行するだけ（下のパネルは開かない）。コミットしていない変更があって CLI が止まったときは、
 // CLI の言うことをそのまま見せる（--allow-dirty はターミナルから）。
 import * as vscode from 'vscode';
 import { runCapture, runStreaming } from './runner';
@@ -10,6 +10,41 @@ import { runCapture, runStreaming } from './runner';
 /** `octavo migrate --json` の1つ。args は `octavo migrate` に足す引数。 */
 export interface Update { key: string; args: string[]; label: string; detail: string }
 export interface MigrateReport { updates: Update[]; notes: string[] }
+
+/** 何が変わるかを見せる、保存のいらない読み取り専用の文書。 */
+const SCHEME = 'octavo-changes';
+class Changes implements vscode.TextDocumentContentProvider {
+    text = '';
+    private readonly emitter = new vscode.EventEmitter<vscode.Uri>();
+    readonly onDidChange = this.emitter.event;
+    provideTextDocumentContent(): string { return this.text; }
+
+    async show(title: string, text: string): Promise<vscode.Uri> {
+        this.text = text;
+        const uri = vscode.Uri.from({ scheme: SCHEME, path: `/${title.replace(/[\\/:]/g, ' ')}` });
+        this.emitter.fire(uri);
+        await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri),
+                                             { viewColumn: vscode.ViewColumn.Active, preview: true });
+        if (vscode.workspace.getConfiguration('editor').get('wordWrap') === 'off') {
+            await vscode.commands.executeCommand('editor.action.toggleWordWrap');         // this editor only
+        }
+        return uri;
+    }
+
+    async close(uri: vscode.Uri): Promise<void> {
+        const tabs = vscode.window.tabGroups.all.flatMap((g) => g.tabs)
+            .filter((t) => t.input instanceof vscode.TabInputText && t.input.uri.toString() === uri.toString());
+        await vscode.window.tabGroups.close(tabs, true);
+    }
+}
+let changes: Changes | undefined;
+function changesView(): Changes {
+    if (!changes) {
+        changes = new Changes();
+        vscode.workspace.registerTextDocumentContentProvider(SCHEME, changes);     // VS Code が閉じるまで使う
+    }
+    return changes;
+}
 
 function lastJson<T>(text: string): T | undefined {
     const s = text.trim();
@@ -50,26 +85,31 @@ export async function migrateProject(cwd: string, output: vscode.OutputChannel):
         return false;
     }
     const u = picked.u;
+    let said = '';
+    const show = vscode.l10n.t('Show the output');
     const run = (extra: string[], title: string): Thenable<number | null> => vscode.window.withProgress(
         { location: vscode.ProgressLocation.Notification, title, cancellable: true },
         (_progress, token) => runStreaming(cwd, ['migrate', ...u.args, ...extra],
-                                           (text) => output.append(text), token));
+                                           (text) => { said += text; output.append(text); }, token));
 
     output.appendLine(`\n== ${u.label} (${vscode.l10n.t('what would change')})`);
-    output.show(true);
     const dry = await run(['--dry-run'], vscode.l10n.t('Octavo: looking at what would change'));
     if (dry !== 0) {
         void vscode.window.showErrorMessage(dry === null
             ? vscode.l10n.t('Octavo: the update was stopped, or could not be started.')
-            : vscode.l10n.t('Octavo: could not work out what would change (see the output).'));
+            : vscode.l10n.t('Octavo: could not work out what would change (see the output).'), show)
+            .then((p) => { if (p === show) { output.show(); } });
         return false;
     }
+    const view = changesView();
+    const page = await view.show(`${u.label} (${vscode.l10n.t('what would change')})`, 
+        said.trim().split('\n').filter((l) => !l.includes('--dry-run')).join('\n') + '\n');       // that line is for the terminal
     const go = vscode.l10n.t('Update');
-    const answer = await vscode.window.showQuickPick(
-        [{ label: go, description: u.label }, { label: vscode.l10n.t('Cancel') }],
-        { title: vscode.l10n.t('What would change is in the output panel. Go ahead?'),
-          ignoreFocusOut: true });
-    if (answer?.label !== go) {
+    // a notice, not a list at the top: that would lie over the very text to be read. Dismissed = no
+    const answer = await vscode.window.showInformationMessage(
+        vscode.l10n.t('{0}: what would change is in the editor. Go ahead?', u.label), go, vscode.l10n.t('Cancel'));
+    await view.close(page);
+    if (answer !== go) {
         return false;
     }
     output.appendLine(`\n== ${u.label}`);
@@ -78,7 +118,6 @@ export async function migrateProject(cwd: string, output: vscode.OutputChannel):
         void vscode.window.showInformationMessage(vscode.l10n.t('Octavo: updated ({0}).', u.label));
         return true;
     }
-    const show = vscode.l10n.t('Show the output');
     const msg = code === null
         ? vscode.l10n.t('Octavo: the update was stopped, or could not be started.')
         : vscode.l10n.t('Octavo: the update did not go through. The output says why (for example, changes that are not committed yet).');

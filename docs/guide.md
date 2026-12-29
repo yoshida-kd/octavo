@@ -56,6 +56,8 @@ beside it and is rebuilt every time you save.
 - The preview never runs the analysis. When something is out of date, a bar above the PDF
   says so, with a button to run it.
 - It closes when you close the manuscript.
+- For the files to hand in or hand out, choose **Make the Files…** in the **…** menu at the top right of the
+  manuscript and tick the forms. They go into `build/`.
 
 ### 1.3 What your AI assistant does for you
 
@@ -333,6 +335,10 @@ outputs: [pdf, word]
 | `script` | the speaker script (each slide with its `::: notes`) |
 | `poster` | a poster ([7.2](#72-posters)) |
 | `tex`, `beamer` | LaTeX, LaTeX slides (need TeX) |
+
+**To get the files** — to hand in, to send to a coauthor — choose **Make the Files…** in the "…" menu at the top right of the
+manuscript, and tick the forms; those in `outputs:` are ticked already. They go in `build/`; the notice at the end opens
+the PDF or shows the folder.
 
 **A manuscript made of class sessions says `sessions: true`** (see
 [Making course materials](https://yoshida-kd.github.io/octavo/lectures/)). The title goes in

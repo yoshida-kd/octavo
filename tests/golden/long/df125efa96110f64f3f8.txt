@@ -1,0 +1,157 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  11pt,
+  a4paper]{ltjsarticle}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+% =====================================================================
+%  A4 プリント（profile: handout）用の追加プリアンブル。
+%  pandoc の --standalone に --include-in-header で足される。
+%  自分のものに差し替えるなら、このファイルをプロジェクトにコピーして直す:
+%      octavo template copy handout/handout-header.tex
+% =====================================================================
+
+% ---- 日本語 -----------------------------------------------------------
+% documentclass が ltjsarticle なら luatexja は既に読まれている。
+% article（lang: 'en'）のときだけ luatexja-preset で和文を足す。
+% texlive-lang-japanese が入っていない環境でも（日本語は化けるが）止まらない。
+\makeatletter
+\@ifpackageloaded{luatexja}
+  {\IfFileExists{luatexja-fontspec.sty}{\usepackage{luatexja-fontspec}}{}}
+  {\IfFileExists{luatexja-preset.sty}
+     {\usepackage[haranoaji]{luatexja-preset}}
+     {\PackageWarningNoLine{octavo}{luatexja が見つからない。日本語は組めない。
+       sudo apt install texlive-lang-japanese (macOS: MacTeX)}}}
+\makeatother
+
+% ---- 版面 -------------------------------------------------------------
+\usepackage[margin=22mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.6em}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{1.2\baselineskip}{0.4\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.9\baselineskip}{0.3\baselineskip}
+
+% タイトル部分を詰める（プリントは1行目から本文に入りたい）
+\usepackage{titling}
+\setlength{\droptitle}{-2.2\baselineskip}
+\pretitle{\begin{center}\large\bfseries}
+\posttitle{\end{center}\vspace{-0.6\baselineskip}}
+\postauthor{\end{tabular}\par\end{center}\vspace{-0.8\baselineskip}}
+\postdate{\end{center}\vspace{-0.6\baselineskip}}
+
+% ---- 図表 -------------------------------------------------------------
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\usepackage{adjustbox}
+% 縮めるのは表の浮動体（table）の中だけ。全体で包むと、表題の著者欄（ltjsarticle は tabular で組む）が壊れる
+\usepackage{etoolbox}
+\AtBeginEnvironment{table}{%
+  \let\oldtabular\tabular
+  \let\endoldtabular\endtabular
+  \renewenvironment{tabular}{\adjustbox{max width=\linewidth}\bgroup\oldtabular}
+                            {\endoldtabular\egroup}}
+\newcommand{\inputtable}[1]{\IfFileExists{#1.tex}{\input{#1}}{\textbf{[表が見つからない: #1]}}}
+
+% ---- 書き込み欄 -------------------------------------------------------
+% 原稿で \fillin あるいは \fillin[8] と書くと下線が引ける（穴埋めプリント用）。
+\newcommand{\fillin}[1][4]{\underline{\hspace{#1\zw}}}
+% \zw がない環境（article + luatexja-preset）向けの保険
+\providecommand{\zw}{em}
+% octavo build が毎回書き換える。手で直さない（振り方は crossref_numbering）。
+\usepackage{amsmath}
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\numberwithin{equation}{section}
+\usepackage{amsthm}
+\theoremstyle{definition}
+\makeatletter
+\@ifundefined{case}{\newtheorem{case}{事例}[section]}{}
+\@ifundefined{question}{\newtheorem{question}[case]{論点}}{}
+\@ifundefined{aside}{\newtheorem*{aside}{余談}}{}
+\@ifundefined{nb}{\newtheorem*{nb}{注意}}{}
+\@ifundefined{memo}{\newtheorem*{memo}{付記}}{}
+\@ifundefined{theorem}{\newtheorem{theorem}{定理}[section]}{}
+\@ifundefined{lemma}{\newtheorem{lemma}[theorem]{補題}}{}
+\@ifundefined{proposition}{\newtheorem{proposition}[theorem]{命題}}{}
+\@ifundefined{corollary}{\newtheorem{corollary}[theorem]{系}}{}
+\@ifundefined{definition}{\newtheorem{definition}[theorem]{定義}}{}
+\@ifundefined{example}{\newtheorem{example}[theorem]{例}}{}
+\@ifundefined{remark}{\newtheorem*{remark}{注}}{}
+\makeatother
+\let\octavosection\section
+\renewcommand{\section}{\clearpage\octavosection}
+
+% ---- 図の出典・注（`::: {.figure-note}`）-------------------------------------------
+% latex/figure-note.lua が注を図（figure 環境）の中に \octavofigurenote{…} として入れる。
+% ここで覚えておいて、図の終わり（題の下）に小さい字で出す。注の字の形は \octavofigurenotestyle。
+\makeatletter
+\RequirePackage{etoolbox}
+\providecommand{\octavofigurenotestyle}{\footnotesize
+  \@ifpackageloaded{xcolor}{\color[gray]{0.235}}{}}
+\let\octavo@fignote\@empty
+\providecommand{\octavofigurenote}[1]{\long\gdef\octavo@fignote{#1}}
+\AtEndEnvironment{figure}{%
+  \ifx\octavo@fignote\@empty\else
+    % 図の \centering を外して、左寄せ・字下げなし（Typst と同じ）
+    \par\begingroup\leftskip\z@\rightskip\z@\parfillskip\z@\@plus1fil\parindent\z@
+    \octavofigurenotestyle\octavo@fignote\par\endgroup
+    \global\let\octavo@fignote\@empty
+  \fi}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+
+短い要旨 (Smith and Doe 2003) と 図\ref{fig-a}。
+
+\end{document}

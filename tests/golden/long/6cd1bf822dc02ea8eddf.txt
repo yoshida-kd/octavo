@@ -1,0 +1,39 @@
+[  ok  ] manuscript                      docs/notes/notes.md, docs/pp/pp.md, docs/pp/appendix.md
+[ note ] analysis freshness              1 of 1 is stale
+           analysis/analysis.qmd
+           -> octavo analysis run
+[  ok  ] analysis inputs                 every one of the deps matches a file
+[  ok  ] value files                     every one matches a .qmd
+[  ok  ] {{…}} in the text               all 3 resolve
+[fatal ] placeholder values              the analysis has never run: analysis.json is the starter values octavo wrote
+           analysis.json
+           -> run the analysis with octavo analysis run — as it is, the numbers that get typeset are fake
+[  ok  ] citation keys                   all 2 are in the .bib
+[  ok  ] bib contents                    nothing wrong
+[  ok  ] figure files                    every figure the text uses is there
+[  ok  ] table files                     every table the text uses is there
+[  ok  ] cross-references                every @fig- / @tbl- / @eq- / @sec- has its label
+[ note ] unused labels                   1 figure, table or equation is never referred to
+           docs/pp/appendix.md:22  #tbl-definitions
+           -> refer to it with @label, or drop the label
+[ note ] placeholder figures and tables  5 are still the placeholders octavo wrote
+           assets/figures/trend.pdf
+           assets/figures/trend.png
+           assets/tables/summary.md
+           …and 2 more (--verbose for all of them)
+           -> octavo analysis run (ov_figure() / ov_table() in the .qmd rewrite them)
+[ note ] template leftovers              24 octavo:example marks
+           docs/notes/notes.md:9  <!-- octavo:example この講義ノートは octavo new が置いたひな型。`octavo:example` の
+           docs/notes/notes.md:22  <!-- octavo:example ここから ─ 1回分の組み立ての見本 -->
+           docs/notes/notes.md:46  <!-- octavo:example ここまで -->
+           …and 21 more (--verbose for all of them)
+           -> replace them with your own content, comment mark and all
+[  ok  ] ::: blocks                      every ::: block is read as a block
+[  ok  ] hand-typed numbers              none found
+[ note ] data fingerprints               nothing recorded (1 file under data/)
+           -> octavo data hash to record / status to check
+[  ok  ] self-citations                  none found
+[ note ] environment record              no _session in the value files
+           -> running the analysis once records it (for the replication package)
+
+1 fatal. Typesetting this would be wrong

@@ -1,0 +1,49 @@
+文書 [d(handout)] / 書誌 literature.bib / CSL chicago-author-date / lang ja
+
+== d -> LaTeX (LuaLaTeX) =====================================
+  [設定] 原稿の冒頭から: outputs: tex, beamer, word
+  [値] 1 個を差し込んだ
+  [条件付き] 用途に合わないブロック 2 個を落とした
+  [図] fig-a -> ../../assets/figures/fig-a.pdf
+  [図] fig-b -> ../../assets/figures/none.pdf
+  [表] tbl-t -> \inputtable{../../assets/tables/t}
+  [書誌] literature.bib + <the usual style>
+    OK   tables/t.tex
+    OK   figures/fig-a.pdf
+    欠落   figures/none.pdf
+  [素材] 1 件足りない — このまま組版すると失敗する
+    ../../assets/figures/none.pdf が見つからない — 出力（tex/）から辿れない
+  [素材] 指し先を解決できない参照 1 件 — このまま組版すると落ちる
+  [日本語] 本文 45 行 / 表 1 ファイル — main.tex の luatexja / ltjsarticle を外さないこと
+  [書いた] <root>/build/tex/d.tex
+  次: cd <root>/build/tex && latexmk -lualatex d.tex
+
+== d -> Beamer スライド ==========================================
+  [設定] 原稿の冒頭から: outputs: tex, beamer, word
+  [値] 1 個を差し込んだ
+  [図] fig-a -> ../../assets/figures/fig-a.pdf
+  [図] fig-b -> ../../assets/figures/none.pdf
+  [表] tbl-t -> \input{../../assets/tables/t}
+  [書誌] literature.bib + <the usual style> （一覧は出さない）
+    OK   figures/fig-a.pdf
+    欠落   figures/none.pdf
+  [素材] 1 件足りない — このまま組版すると失敗する
+    ../../assets/figures/none.pdf が見つからない — 出力（beamer/）から辿れない
+  [素材] 指し先を解決できない参照 1 件 — このまま組版すると落ちる
+  [日本語] 本文 30 行 / 表 1 ファイル — Beamer のヘッダーに luatexja-preset を残すこと（templates/slides/beamer-header-ja.tex）
+  [スライド] frame 5 枚
+  [スライド] 内容が多くて収まりきらなそうな frame が 1 枚（28 行超）— 分割するか、小さめのフォントにする
+  [書いた] <root>/build/beamer/d.tex
+  次: cd <root>/build/beamer && latexmk -lualatex d.tex
+
+== d -> Word (.docx) =========================================
+  [設定] 原稿の冒頭から: outputs: tex, beamer, word
+  [値] 1 個を差し込んだ
+  [条件付き] 用途に合わないブロック 2 個を落とした
+  [図] fig-a -> ../../assets/figures/fig-a.png
+  [図] fig-b -> ../../assets/figures/none.png
+  [表] tbl-t -> assets/tables/t.md
+  [書誌] literature.bib + <the usual style>
+  [書いた] <root>/build/word/d.docx
+
+3 ファイル作った

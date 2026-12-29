@@ -1,0 +1,86 @@
+[
+ [
+  1,
+  {
+   "long": "0c899661a6b0a2557702.txt"
+  }
+ ],
+ [
+  1,
+  {
+   "long": "4cbb6e3e27a6575f1740.txt"
+  }
+ ],
+ [
+  1,
+  {
+   "long": "0c899661a6b0a2557702.txt"
+  }
+ ],
+ [
+  1,
+  {
+   "long": "f93f794ce6d8ab583e1a.txt"
+  }
+ ],
+ [
+  1,
+  {
+   "long": "6cd1bf822dc02ea8eddf.txt"
+  }
+ ],
+ [
+  0,
+  "[placeholder] analysis.json is still the starter values octavo wrote.\n  Building now would put fake numbers in the text -> octavo analysis run\n\n4 values in <d>/p/assets/values (1 file)\n\n  coef_x                            0.342   analysis.json -> pp\n  n_obs                             1,523   analysis.json -> notes, pp\n  p_x                              < .001   analysis.json -> pp\n  se_x                              0.081   analysis.json -> —\n\nevery {{…}} in the text resolves\n"
+ ],
+ [
+  0,
+  "literature.bib: 2 entries\n  docs/notes/notes.md: 1 citation\n  docs/pp/pp.md: 2 citations\n  docs/pp/appendix.md: 0 citations\ntotal (without duplicates): 2\n\nnothing wrong\n"
+ ],
+ [
+  1,
+  "24 places are still the template (replace them with your own content and delete the octavo:example marks)\n\n  docs/notes/notes.md\n       9: <!-- octavo:example この講義ノートは octavo new が置いたひな型。`octavo:example` の\n      22: <!-- octavo:example ここから ─ 1回分の組み立ての見本 -->\n      46: <!-- octavo:example ここまで -->\n      50: <!-- octavo:example ここから -->\n      66: <!-- octavo:example ここまで -->\n  docs/pp/pp.md\n       9: <!-- octavo:example この原稿は octavo new が置いたひな型。`octavo:example` の印が\n      16: <!-- octavo:example ここから -->\n      20: <!-- octavo:example ここまで -->\n      24: <!-- octavo:example ここから ─ 引用の書き方の見本。`@キー` で地の文に、\n      32: <!-- octavo:example ここまで -->\n      36: <!-- octavo:example ここから ─ 数値と相互参照の見本。数値は原稿に書かず、\n      51: <!-- octavo:example ここまで -->\n      53: <!-- octavo:example ここから ─ 表と図の書き方の見本。表は分析（ov_table()）が\n      60: <!-- octavo:example ここまで -->\n  docs/pp/appendix.md\n       1: <!-- octavo:example この付録は octavo new が置いたひな型。要らなければ\n       6: <!-- octavo:example ここから ─ 説明。書いたら消す\n      13: octavo:example ここまで -->\n      15: <!-- octavo:example ここから ─ 例 -->\n      24: <!-- octavo:example ここまで -->\n  analysis/analysis.qmd\n      22: <!-- octavo:example この .qmd は octavo が置いたひな型で、いまは**仮のデータ**を\n      46: # octavo:example ここから ─ 仮のデータ。実データを読む処理に差し替えて消す\n      53: # octavo:example ここまで\n  literature/literature.bib\n       4: % octavo:example ここから ─ 下の2件は**実在しない例**。原稿のひな型がこれを\n      24: % octavo:example ここまで\n\n"
+ ],
+ [
+  1,
+  {
+   "long": "a1d54a4df3be4df19ef4.txt"
+  }
+ ],
+ [
+  1,
+  {
+   "long": "90f327ab00081442eb21.txt"
+  }
+ ],
+ [
+  1,
+  {
+   "long": "a1d54a4df3be4df19ef4.txt"
+  }
+ ],
+ [
+  1,
+  {
+   "long": "db3efe430cd3a89e49d0.txt"
+  }
+ ],
+ [
+  1,
+  {
+   "long": "12813a9fe370453c5d75.txt"
+  }
+ ],
+ [
+  0,
+  "[仮の値] analysis.json は octavo が置いた仮の値のまま。\n  このまま組むと本文に仮の数字が入る -> octavo analysis run\n\n<d>/p/assets/values の値 4 個（1 ファイル）\n\n  coef_x                            0.342   analysis.json -> pp\n  n_obs                             1,523   analysis.json -> notes、pp\n  p_x                              < .001   analysis.json -> pp\n  se_x                              0.081   analysis.json -> —\n\n本文の {{…}} はすべて解決できる\n"
+ ],
+ [
+  0,
+  "literature.bib: 2 件\n  docs/notes/notes.md: 引用 1 件\n  docs/pp/pp.md: 引用 2 件\n  docs/pp/appendix.md: 引用 0 件\n合計（重複を除く）: 2 件\n\n問題なし\n"
+ ],
+ [
+  1,
+  "ひな型のままの箇所 24 件（自分の内容に置き換えて octavo:example の印ごと消す）\n\n  docs/notes/notes.md\n       9: <!-- octavo:example この講義ノートは octavo new が置いたひな型。`octavo:example` の\n      22: <!-- octavo:example ここから ─ 1回分の組み立ての見本 -->\n      46: <!-- octavo:example ここまで -->\n      50: <!-- octavo:example ここから -->\n      66: <!-- octavo:example ここまで -->\n  docs/pp/pp.md\n       9: <!-- octavo:example この原稿は octavo new が置いたひな型。`octavo:example` の印が\n      16: <!-- octavo:example ここから -->\n      20: <!-- octavo:example ここまで -->\n      24: <!-- octavo:example ここから ─ 引用の書き方の見本。`@キー` で地の文に、\n      32: <!-- octavo:example ここまで -->\n      36: <!-- octavo:example ここから ─ 数値と相互参照の見本。数値は原稿に書かず、\n      51: <!-- octavo:example ここまで -->\n      53: <!-- octavo:example ここから ─ 表と図の書き方の見本。表は分析（ov_table()）が\n      60: <!-- octavo:example ここまで -->\n  docs/pp/appendix.md\n       1: <!-- octavo:example この付録は octavo new が置いたひな型。要らなければ\n       6: <!-- octavo:example ここから ─ 説明。書いたら消す\n      13: octavo:example ここまで -->\n      15: <!-- octavo:example ここから ─ 例 -->\n      24: <!-- octavo:example ここまで -->\n  analysis/analysis.qmd\n      22: <!-- octavo:example この .qmd は octavo が置いたひな型で、いまは**仮のデータ**を\n      46: # octavo:example ここから ─ 仮のデータ。実データを読む処理に差し替えて消す\n      53: # octavo:example ここまで\n  literature/literature.bib\n       4: % octavo:example ここから ─ 下の2件は**実在しない例**。原稿のひな型がこれを\n      24: % octavo:example ここまで\n\n"
+ ]
+]

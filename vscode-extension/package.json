@@ -2,7 +2,7 @@
   "name": "octavo",
   "displayName": "Octavo",
   "description": "%extension.description%",
-  "version": "0.8.10",
+  "version": "0.8.11",
   "publisher": "yoshida-kd",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -256,6 +256,12 @@
         "title": "%command.editTable.title%",
         "category": "Octavo",
         "icon": "$(table)"
+      },
+      {
+        "command": "octavo.export",
+        "title": "%command.export.title%",
+        "category": "Octavo",
+        "icon": "$(file-pdf)"
       },
       {
         "command": "octavo.build",
@@ -741,6 +747,7 @@
         }
       ],
       "editor/title": [
+        { "command": "octavo.export", "when": "editorLangId == markdown && octavo.hasConfig && !isInDiffEditor", "group": "octavo@1" },
         { "command": "octavo.autoSaveOn", "when": "editorLangId == markdown && octavo.previewOpen && !config.octavo.previewAutoSave && !isInDiffEditor", "group": "navigation@4" },
         { "command": "octavo.autoSaveOff", "when": "editorLangId == markdown && octavo.previewOpen && config.octavo.previewAutoSave && !isInDiffEditor", "group": "navigation@4" },
         { "command": "octavo.bothLanguages", "when": "octavo.hasOtherLanguage && editorLangId == markdown && !isInDiffEditor", "group": "navigation@5" },

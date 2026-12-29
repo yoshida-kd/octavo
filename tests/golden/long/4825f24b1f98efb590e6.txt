@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
+<w:body>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="Title" />
+      </w:pPr>
+      <w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">題</w:t></w:r><w:r><w:t xml:space="preserve"> &amp;</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:t xml:space="preserve">“quote”</w:t></w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="Subtitle" />
+      </w:pPr>
+      <w:r><w:t xml:space="preserve">Sub</w:t></w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="Author" />
+      </w:pPr>
+      <w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">佐藤</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">花子</w:t></w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="Date" />
+      </w:pPr>
+      <w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">2026年10月14日</w:t></w:r>
+    </w:p>
+    <w:bookmarkStart w:id="17" w:name="sec-intro" />
+    <w:p><w:pPr><w:pStyle w:val="Heading1" /></w:pPr><w:r><w:t xml:space="preserve">1. はじめに</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="FirstParagraph" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">本文</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:t xml:space="preserve">(</w:t></w:r><w:hyperlink w:anchor="ref-smith2003"><w:r><w:rPr><w:rStyle w:val="Hyperlink" /></w:rPr><w:t xml:space="preserve">Smith and Doe 2003</w:t></w:r></w:hyperlink><w:r><w:t xml:space="preserve">;</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:hyperlink w:anchor="ref-sato2010"><w:r><w:rPr><w:rStyle w:val="Hyperlink" /><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">佐藤</w:t></w:r><w:r><w:rPr><w:rStyle w:val="Hyperlink" /></w:rPr><w:t xml:space="preserve"> 2010, 3</w:t></w:r></w:hyperlink><w:r><w:t xml:space="preserve">)</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:t xml:space="preserve">と Smith・Doe</w:t></w:r><w:r><w:t xml:space="preserve">(</w:t></w:r><w:hyperlink w:anchor="ref-smith2003"><w:r><w:rPr><w:rStyle w:val="Hyperlink" /></w:rPr><w:t xml:space="preserve">2003</w:t></w:r></w:hyperlink><w:r><w:t xml:space="preserve">)</w:t></w:r><w:r><w:t xml:space="preserve">。</w:t></w:r><w:hyperlink w:anchor="fig-a"><w:r><w:rPr><w:rStyle w:val="Hyperlink" /><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">図1.1</w:t></w:r></w:hyperlink><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:t xml:space="preserve">と</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:hyperlink w:anchor="fig-a"><w:r><w:rPr><w:rStyle w:val="Hyperlink" /></w:rPr><w:t xml:space="preserve">1.1</w:t></w:r></w:hyperlink><w:r><w:t xml:space="preserve">、</w:t></w:r><w:hyperlink w:anchor="tbl-t"><w:r><w:rPr><w:rStyle w:val="Hyperlink" /><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">表1.1</w:t></w:r></w:hyperlink><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">、式(1.1)、</w:t></w:r><w:hyperlink w:anchor="question-q"><w:r><w:rPr><w:rStyle w:val="Hyperlink" /><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">論点1.1</w:t></w:r></w:hyperlink><w:r><w:t xml:space="preserve">、</w:t></w:r><w:hyperlink w:anchor="sec-more"><w:r><w:rPr><w:rStyle w:val="Hyperlink" /><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">第1.1節</w:t></w:r></w:hyperlink><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">を参照。値は</w:t></w:r><w:r><w:t xml:space="preserve"> 1,523。</w:t></w:r></w:p>
+    <w:bookmarkStart w:id="9" w:name="fig-a" />
+    <w:tbl><w:tblPr><w:tblStyle w:val="FigureTable" /><w:tblW w:type="auto" w:w="0" /><w:jc w:val="center" /><w:tblLook w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" /></w:tblPr><w:tblGrid><w:gridCol w:w="7920" /></w:tblGrid><w:tr><w:tc><w:tcPr /><w:p><w:pPr><w:pStyle w:val="Compact" /><w:jc w:val="center" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">図1.1</w:t></w:r><w:r><w:t xml:space="preserve">　</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">図の題</w:t></w:r><w:r><w:t xml:space="preserve"> 100% &amp;</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:rPr><w:i /><w:iCs /></w:rPr><w:t xml:space="preserve">x</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
+    <w:p><w:pPr><w:pStyle w:val="ImageCaption" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">図1.1</w:t></w:r><w:r><w:t xml:space="preserve">　</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">図の題</w:t></w:r><w:r><w:t xml:space="preserve"> 100% &amp;</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:rPr><w:i /><w:iCs /></w:rPr><w:t xml:space="preserve">x</w:t></w:r></w:p>
+    <w:bookmarkEnd w:id="9" />
+    <w:p><w:pPr><w:pStyle w:val="FigureNote" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">出典:</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">何か。</w:t></w:r></w:p>
+    <w:bookmarkStart w:id="10" w:name="fig-b" />
+    <w:tbl><w:tblPr><w:tblStyle w:val="FigureTable" /><w:tblW w:type="auto" w:w="0" /><w:jc w:val="center" /><w:tblLook w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" /></w:tblPr><w:tblGrid><w:gridCol w:w="7920" /></w:tblGrid><w:tr><w:tc><w:tcPr /><w:p><w:pPr><w:pStyle w:val="Compact" /><w:jc w:val="center" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">図1.2</w:t></w:r><w:r><w:t xml:space="preserve">　</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">二つ目</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
+    <w:p><w:pPr><w:pStyle w:val="ImageCaption" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">図1.2</w:t></w:r><w:r><w:t xml:space="preserve">　</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">二つ目</w:t></w:r></w:p>
+    <w:bookmarkEnd w:id="10" />
+    <w:bookmarkStart w:id="11" w:name="tbl-t" />
+    <w:p><w:pPr><w:pStyle w:val="TableCaption" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">表1.1</w:t></w:r><w:r><w:t xml:space="preserve">　</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">表の題</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><m:oMath><m:r><m:t>x</m:t></m:r></m:oMath><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:t xml:space="preserve">&amp; y</w:t></w:r></w:p>
+    <w:tbl><w:tblPr><w:tblStyle w:val="Table" /><w:tblW w:type="auto" w:w="0" /><w:tblLook w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="0" w:val="0020" /><w:tblCaption w:val="表1.1　表の題 x &amp; y" /></w:tblPr><w:tblGrid><w:gridCol w:w="7920" /></w:tblGrid><w:tr><w:trPr><w:tblHeader w:val="on" /></w:trPr><w:tc><w:tcPr /><w:p><w:pPr><w:pStyle w:val="Compact" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">列</w:t></w:r></w:p></w:tc></w:tr><w:tr><w:tc><w:tcPr /><w:p><w:pPr><w:pStyle w:val="Compact" /></w:pPr><w:r><w:t xml:space="preserve">1</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
+    <w:bookmarkEnd w:id="11" />
+    <w:p />
+    <w:bookmarkStart w:id="12" w:name="tbl-gone" />
+    <w:p><w:pPr><w:pStyle w:val="TableCaption" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">表1.2</w:t></w:r><w:r><w:t xml:space="preserve">　</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">無い表</w:t></w:r></w:p>
+    <w:tbl><w:tblPr><w:tblStyle w:val="Table" /><w:tblW w:type="auto" w:w="0" /><w:tblLook w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="0" w:val="0020" /><w:tblCaption w:val="表1.2　無い表" /></w:tblPr><w:tblGrid><w:gridCol w:w="3960" /><w:gridCol w:w="3960" /></w:tblGrid><w:tr><w:trPr><w:tblHeader w:val="on" /></w:trPr><w:tc><w:tcPr /><w:p><w:pPr><w:pStyle w:val="Compact" /></w:pPr><w:r><w:t xml:space="preserve">a</w:t></w:r></w:p></w:tc><w:tc><w:tcPr /><w:p><w:pPr><w:pStyle w:val="Compact" /></w:pPr><w:r><w:t xml:space="preserve">b</w:t></w:r></w:p></w:tc></w:tr><w:tr><w:tc><w:tcPr /><w:p><w:pPr><w:pStyle w:val="Compact" /></w:pPr><w:r><w:t xml:space="preserve">1</w:t></w:r></w:p></w:tc><w:tc><w:tcPr /><w:p><w:pPr><w:pStyle w:val="Compact" /></w:pPr><w:r><w:t xml:space="preserve">2</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
+    <w:bookmarkEnd w:id="12" />
+    <w:p><w:pPr><w:pStyle w:val="BodyText" /></w:pPr><w:r><w:t xml:space="preserve">: </w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">表1.3</w:t></w:r><w:r><w:t xml:space="preserve">　</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">手で書いた表</w:t></w:r><w:r><w:t xml:space="preserve"> {#tbl-hand}</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="FigureNote" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">注。</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="BodyText" /></w:pPr><m:oMathPara><m:oMathParaPr><m:jc m:val="center" /></m:oMathParaPr><m:oMath><m:r><m:t>E</m:t></m:r><m:r><m:rPr><m:sty m:val="p" /></m:rPr><m:t>=</m:t></m:r><m:r><m:t>m</m:t></m:r><m:sSup><m:e><m:r><m:t>c</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup><m:r><m:t>  </m:t></m:r><m:r><m:rPr><m:sty m:val="p" /></m:rPr><m:t>(</m:t></m:r><m:r><m:t>1.1</m:t></m:r><m:r><m:rPr><m:sty m:val="p" /></m:rPr><m:t>)</m:t></m:r></m:oMath></m:oMathPara></w:p>
+    <w:p><w:pPr><w:pStyle w:val="FirstParagraph" /></w:pPr><m:oMathPara><m:oMathParaPr><m:jc m:val="center" /></m:oMathParaPr><m:oMath><m:r><m:t>a</m:t></m:r><m:r><m:rPr><m:sty m:val="p" /></m:rPr><m:t>=</m:t></m:r><m:r><m:t>b</m:t></m:r></m:oMath></m:oMathPara></w:p>
+    <w:bookmarkStart w:id="13" w:name="question-q" />
+    <w:p><w:pPr><w:pStyle w:val="Theorem" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /><w:b /><w:bCs /></w:rPr><w:t xml:space="preserve">論点1.1</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">（問い</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">50%）</w:t></w:r><w:r><w:t xml:space="preserve">　</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">答えは何か。</w:t></w:r></w:p>
+    <w:bookmarkEnd w:id="13" />
+    <w:p><w:pPr><w:pStyle w:val="Theorem" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /><w:b /><w:bCs /></w:rPr><w:t xml:space="preserve">余談</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="Compact" /><w:numPr><w:ilvl w:val="0" /><w:numId w:val="1001" /></w:numPr></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">箇条から始まる</w:t></w:r></w:p>
+    <w:p><w:r><w:br w:type="page"/></w:r></w:p>
+    <w:bookmarkStart w:id="16" w:name="sec-more" />
+    <w:p><w:pPr><w:pStyle w:val="Heading2" /></w:pPr><w:r><w:t xml:space="preserve">1.1　</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">深い見出し</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="FirstParagraph" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">謝辞。</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="Theorem" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /><w:b /><w:bCs /></w:rPr><w:t xml:space="preserve">論点1.1</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">（問い</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">50%）</w:t></w:r><w:r><w:t xml:space="preserve">　</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">答えは何か。</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="BodyText" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /><w:b /><w:bCs /></w:rPr><w:t xml:space="preserve">論点1.1</w:t></w:r><w:r><w:t xml:space="preserve">　</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">問い</w:t></w:r><w:r><w:t xml:space="preserve"> 50%</w:t></w:r></w:p>
+    <w:bookmarkStart w:id="15" w:name="さらに" />
+    <w:p><w:pPr><w:pStyle w:val="Heading3" /></w:pPr><w:r><w:t xml:space="preserve">1.1.1　さらに</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="FirstParagraph" /></w:pPr><m:oMath><m:r><m:rPr><m:scr m:val="double-struck" /><m:sty m:val="p" /></m:rPr><m:t>R</m:t></m:r></m:oMath><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">と続く。</w:t></w:r><w:r><w:rPr><w:rStyle w:val="FootnoteReference" /></w:rPr><w:footnoteReference w:id="14" /></w:r></w:p>
+    <w:tbl><w:tblPr><w:tblStyle w:val="Table" /><w:tblW w:type="auto" w:w="0" /><w:tblLook w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="0" w:val="0020" /></w:tblPr><w:tblGrid><w:gridCol w:w="3960" /><w:gridCol w:w="3960" /></w:tblGrid><w:tr><w:trPr><w:tblHeader w:val="on" /></w:trPr><w:tc><w:tcPr /><w:p><w:pPr><w:pStyle w:val="Compact" /></w:pPr><w:r><w:t xml:space="preserve">x</w:t></w:r></w:p></w:tc><w:tc><w:tcPr /><w:p><w:pPr><w:pStyle w:val="Compact" /></w:pPr><w:r><w:t xml:space="preserve">y</w:t></w:r></w:p></w:tc></w:tr><w:tr><w:tc><w:tcPr /><w:p><w:pPr><w:pStyle w:val="Compact" /></w:pPr><w:r><w:t xml:space="preserve">1</w:t></w:r></w:p></w:tc><w:tc><w:tcPr /><w:p><w:pPr><w:pStyle w:val="Compact" /></w:pPr><w:r><w:t xml:space="preserve">2</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
+    <w:bookmarkEnd w:id="15" />
+    <w:bookmarkEnd w:id="16" />
+    <w:bookmarkEnd w:id="17" />
+    <w:bookmarkStart w:id="21" w:name="参考文献" />
+    <w:p><w:pPr><w:pStyle w:val="Heading1" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">参考文献</w:t></w:r></w:p>
+    <w:bookmarkStart w:id="20" w:name="refs" />
+    <w:bookmarkStart w:id="18" w:name="ref-smith2003" />
+    <w:p><w:pPr><w:pStyle w:val="Bibliography" /></w:pPr><w:r><w:t xml:space="preserve">Smith, Jean-Paul, and Ann Doe. 2003.</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:t xml:space="preserve">“On Things.”</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:rPr><w:i /><w:iCs /></w:rPr><w:t xml:space="preserve">J. Of X</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:t xml:space="preserve">1: 1–2.</w:t></w:r></w:p>
+    <w:bookmarkEnd w:id="18" />
+    <w:bookmarkStart w:id="19" w:name="ref-sato2010" />
+    <w:p><w:pPr><w:pStyle w:val="Bibliography" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">佐藤花子（2010）『本』社.</w:t></w:r></w:p>
+    <w:bookmarkEnd w:id="19" />
+    <w:bookmarkEnd w:id="20" />
+    <w:bookmarkEnd w:id="21" />
+    <w:bookmarkStart w:id="23" w:name="sec-app" />
+    <w:p><w:pPr><w:pStyle w:val="Heading1" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">付録A．付録</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="FirstParagraph" /></w:pPr><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">式(A.1)</w:t></w:r><w:r><w:t xml:space="preserve"> と</w:t></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r><w:hyperlink w:anchor="sec-app"><w:r><w:rPr><w:rStyle w:val="Hyperlink" /><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">付録A</w:t></w:r></w:hyperlink><w:r><w:t xml:space="preserve"> </w:t></w:r><w:r><w:t xml:space="preserve">を。</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="BodyText" /></w:pPr><m:oMathPara><m:oMathParaPr><m:jc m:val="center" /></m:oMathParaPr><m:oMath><m:r><m:t>c</m:t></m:r><m:r><m:rPr><m:sty m:val="p" /></m:rPr><m:t>=</m:t></m:r><m:r><m:t>d</m:t></m:r><m:r><m:t>  </m:t></m:r><m:r><m:rPr><m:sty m:val="p" /></m:rPr><m:t>(</m:t></m:r><m:r><m:t>A</m:t></m:r><m:r><m:t>.1</m:t></m:r><m:r><m:rPr><m:sty m:val="p" /></m:rPr><m:t>)</m:t></m:r></m:oMath></m:oMathPara></w:p>
+    <w:bookmarkStart w:id="22" w:name="a.1-付録の節" />
+    <w:p><w:pPr><w:pStyle w:val="Heading2" /></w:pPr><w:r><w:t xml:space="preserve">A.1　</w:t></w:r><w:r><w:rPr><w:rFonts w:hint="eastAsia" /></w:rPr><w:t xml:space="preserve">付録の節</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="FirstParagraph" /></w:pPr><w:r><w:t xml:space="preserve">おわり。</w:t></w:r></w:p>
+    <w:bookmarkEnd w:id="22" />
+    <w:bookmarkEnd w:id="23" />
+    <w:sectPr>
+      <w:footnotePr>
+        
+                
+        <w:numRestart w:val="eachSect" />
+        
+              
+      </w:footnotePr>
+    </w:sectPr>
+  </w:body>
+</w:document>

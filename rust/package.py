@@ -51,9 +51,9 @@ def exe_name(target: str) -> str:
 def build(target: str, out: Path) -> Path:
     rust, _ = TARGETS[target]
     if 'linux' in rust:
-        cmd = ['cargo', 'zigbuild', '--release', '--locked', '--target', f'{rust}.{GLIBC}']
+        cmd = ['cargo', 'zigbuild', '--profile', 'dist', '--locked', '--target', f'{rust}.{GLIBC}']
     else:
-        cmd = ['cargo', 'build', '--release', '--locked', '--target', rust]
+        cmd = ['cargo', 'build', '--profile', 'dist', '--locked', '--target', rust]
     env = dict(os.environ)
     if 'apple' in rust:
         env.setdefault('MACOSX_DEPLOYMENT_TARGET', '11.0' if rust.startswith('aarch64') else '10.12')
@@ -61,7 +61,7 @@ def build(target: str, out: Path) -> Path:
     subprocess.run(cmd, cwd=RUST, check=True, env=env)
     out.mkdir(parents=True, exist_ok=True)
     exe = exe_name(target)
-    shutil.copy2(RUST / 'target' / rust / 'release' / exe, out / exe)
+    shutil.copy2(RUST / 'target' / rust / 'dist' / exe, out / exe)
     (out / NOTICE).write_text(notice(rust), encoding='utf-8', newline='\n')
     return out / exe
 

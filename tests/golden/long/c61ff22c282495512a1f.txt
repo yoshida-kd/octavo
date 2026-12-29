@@ -1,0 +1,64 @@
+pandoc 3.11 / CSL 
+working in: <tmp>/selftest
+
+== latex  (LaTeX (LuaLaTeX))
+   [ok] the analysis values are filled in
+   [ok] citations are resolved
+   [ok] the bibliography is there
+   [ok] cross-references are \ref
+   [ok] the figure is in, with its label
+   [ok] the labelled equation is numbered
+   -> <tmp>/selftest/build/tex/paper/body.tex  (2,054 bytes)
+
+== typst  (Typst)
+   [ok] the analysis values are filled in
+   [ok] citations are resolved by CSL
+   [ok] cross-references are #ref(<label>)
+   [ok] the figure, table and equation carry their labels
+   -> <tmp>/selftest/build/pdf/paper/body.typ  (1,683 bytes)
+
+== beamer  (Beamer slides)
+   [ok] the analysis values are filled in
+   [ok] frames are created
+   [ok] citations are resolved
+   -> <tmp>/selftest/build/beamer/paper.tex  (9,507 bytes)
+
+== typst-slides  (Typst slides)
+   [ok] the analysis values are filled in
+   [ok] citations are resolved by CSL
+   [ok] the layout template is included
+   [ok] the speaker notes are dropped
+   -> <tmp>/selftest/build/slides/paper.typ  (28,193 bytes)
+
+== typst-slides-handout  (Typst slides (handout))
+   -> <tmp>/selftest/build/slides-handout/paper-handout.typ  (28,201 bytes)
+
+== typst-notes  (Typst speaker script)
+   [ok] the layout template is included
+   [ok] the slides are placed as pictures
+   [ok] the speaker notes are kept
+   -> <tmp>/selftest/build/script/paper-notes.typ  (23,000 bytes)
+
+== typst-poster  (Typst poster)
+   -> <tmp>/selftest/build/poster/paper.typ  (23,284 bytes)
+
+== docx  (Word (.docx))
+   [ok] the analysis values are filled in
+   [ok] citations are resolved
+   [ok] the bibliography is there
+   [ok] the Japanese text is there
+   [ok] numbers are written in (Word does not number)
+   -> <tmp>/selftest/build/word/paper.docx  (N bytes)
+
+== How the citations read (CSL , as typeset)
+   In the text:
+     引用が組めているかを見るための短い要旨。Smith and Taylor (2003) を1つだけ引く。
+     地の文の引用は 山田・田中 (2020) のように書く。括弧に入れるなら (Smith and Taylor 2003; Example Organization 2011)
+       とする。所有格は Smith・Taylor(2003)の議論、日本語なら山田・田中(2020)の指摘、のように書く。
+   Bibliography:
+     Example Organization. 2011. An Example Report. Example Organization.
+     Smith, Alice, and Bob Taylor. 2003. “An Example Article.” Journal of Examples 13 (4):
+       441–68. https://doi.org/10.1093/jopart/mug030.
+     山田太郎・田中花子（2020）「日本語文献の組み方」『見本学会誌』12: 1–20.
+
+nothing wrong

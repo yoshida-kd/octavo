@@ -436,6 +436,15 @@ export function fromWslPath(p: string): string | undefined {
     return `${m[1].toUpperCase()}:\\${m[2].replace(/\//g, '\\')}`;
 }
 
+/** Show a file in VS Code's own Explorer: over Remote-SSH the system's file manager cannot reach it (and from there it can
+ *  be downloaded). */
+export async function showInExplorer(toolPath: string): Promise<void> {
+    const uri = resolvePathFromTool(toolPath);
+    if (uri) {
+        await vscode.commands.executeCommand('revealInExplorer', uri);
+    }
+}
+
 /**
  * `octavo` の出力に出てくるパス（実行環境側の絶対パス）を、VS Code が
  * `vscode.Uri.file()` で開ける形に変換する。

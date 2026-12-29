@@ -1,0 +1,336 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  11pt,
+  a4paper]{ltjsarticle}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+% =====================================================================
+%  A4 プリント（profile: handout）用の追加プリアンブル。
+%  pandoc の --standalone に --include-in-header で足される。
+%  自分のものに差し替えるなら、このファイルをプロジェクトにコピーして直す:
+%      octavo template copy handout/handout-header.tex
+% =====================================================================
+
+% ---- 日本語 -----------------------------------------------------------
+% documentclass が ltjsarticle なら luatexja は既に読まれている。
+% article（lang: 'en'）のときだけ luatexja-preset で和文を足す。
+% texlive-lang-japanese が入っていない環境でも（日本語は化けるが）止まらない。
+\makeatletter
+\@ifpackageloaded{luatexja}
+  {\IfFileExists{luatexja-fontspec.sty}{\usepackage{luatexja-fontspec}}{}}
+  {\IfFileExists{luatexja-preset.sty}
+     {\usepackage[haranoaji]{luatexja-preset}}
+     {\PackageWarningNoLine{octavo}{luatexja が見つからない。日本語は組めない。
+       sudo apt install texlive-lang-japanese (macOS: MacTeX)}}}
+\makeatother
+
+% ---- 版面 -------------------------------------------------------------
+\usepackage[margin=22mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.6em}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{1.2\baselineskip}{0.4\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.9\baselineskip}{0.3\baselineskip}
+
+% タイトル部分を詰める（プリントは1行目から本文に入りたい）
+\usepackage{titling}
+\setlength{\droptitle}{-2.2\baselineskip}
+\pretitle{\begin{center}\large\bfseries}
+\posttitle{\end{center}\vspace{-0.6\baselineskip}}
+\postauthor{\end{tabular}\par\end{center}\vspace{-0.8\baselineskip}}
+\postdate{\end{center}\vspace{-0.6\baselineskip}}
+
+% ---- 図表 -------------------------------------------------------------
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\usepackage{adjustbox}
+% 縮めるのは表の浮動体（table）の中だけ。全体で包むと、表題の著者欄（ltjsarticle は tabular で組む）が壊れる
+\usepackage{etoolbox}
+\AtBeginEnvironment{table}{%
+  \let\oldtabular\tabular
+  \let\endoldtabular\endtabular
+  \renewenvironment{tabular}{\adjustbox{max width=\linewidth}\bgroup\oldtabular}
+                            {\endoldtabular\egroup}}
+\newcommand{\inputtable}[1]{\IfFileExists{#1.tex}{\input{#1}}{\textbf{[表が見つからない: #1]}}}
+
+% ---- 書き込み欄 -------------------------------------------------------
+% 原稿で \fillin あるいは \fillin[8] と書くと下線が引ける（穴埋めプリント用）。
+\newcommand{\fillin}[1][4]{\underline{\hspace{#1\zw}}}
+% \zw がない環境（article + luatexja-preset）向けの保険
+\providecommand{\zw}{em}
+% octavo build が毎回書き換える。手で直さない（振り方は crossref_numbering）。
+\usepackage{amsmath}
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\numberwithin{equation}{section}
+\usepackage{amsthm}
+\theoremstyle{definition}
+\makeatletter
+\@ifundefined{case}{\newtheorem{case}{事例}[section]}{}
+\@ifundefined{question}{\newtheorem{question}[case]{論点}}{}
+\@ifundefined{aside}{\newtheorem*{aside}{余談}}{}
+\@ifundefined{nb}{\newtheorem*{nb}{注意}}{}
+\@ifundefined{memo}{\newtheorem*{memo}{付記}}{}
+\@ifundefined{theorem}{\newtheorem{theorem}{定理}[section]}{}
+\@ifundefined{lemma}{\newtheorem{lemma}[theorem]{補題}}{}
+\@ifundefined{proposition}{\newtheorem{proposition}[theorem]{命題}}{}
+\@ifundefined{corollary}{\newtheorem{corollary}[theorem]{系}}{}
+\@ifundefined{definition}{\newtheorem{definition}[theorem]{定義}}{}
+\@ifundefined{example}{\newtheorem{example}[theorem]{例}}{}
+\@ifundefined{remark}{\newtheorem*{remark}{注}}{}
+\makeatother
+\let\octavosection\section
+\renewcommand{\section}{\clearpage\octavosection}
+
+% ---- 図の出典・注（`::: {.figure-note}`）-------------------------------------------
+% latex/figure-note.lua が注を図（figure 環境）の中に \octavofigurenote{…} として入れる。
+% ここで覚えておいて、図の終わり（題の下）に小さい字で出す。注の字の形は \octavofigurenotestyle。
+\makeatletter
+\RequirePackage{etoolbox}
+\providecommand{\octavofigurenotestyle}{\footnotesize
+  \@ifpackageloaded{xcolor}{\color[gray]{0.235}}{}}
+\let\octavo@fignote\@empty
+\providecommand{\octavofigurenote}[1]{\long\gdef\octavo@fignote{#1}}
+\AtEndEnvironment{figure}{%
+  \ifx\octavo@fignote\@empty\else
+    % 図の \centering を外して、左寄せ・字下げなし（Typst と同じ）
+    \par\begingroup\leftskip\z@\rightskip\z@\parfillskip\z@\@plus1fil\parindent\z@
+    \octavofigurenotestyle\octavo@fignote\par\endgroup
+    \global\let\octavo@fignote\@empty
+  \fi}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={題 \& ``quote''},
+  pdfauthor={佐藤 花子},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{題 \& ``quote''}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{Sub}
+\author{佐藤 花子}
+\date{2026年10月14日}
+
+\begin{document}
+\maketitle
+
+\section{はじめに}\label{sec-intro}
+
+本文 (\citeproc{ref-smith2003}{Smith and Doe 2003}; \citeproc{ref-sato2010}{佐藤 2010, 3}) と Smith・Doe(\citeproc{ref-smith2003}{2003})。図\ref{fig-a} と \ref{fig-a}、表\ref{tbl-t}、式\eqref{eq-e}、論点\ref{question-q}、
+第\ref{sec-more}節 を参照。値は 1,523。
+
+\begin{figure}
+\centering
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio,alt={図の題 100\% \& x}]{../../assets/figures/fig-a.pdf}\octavofigurenote{出典: 何か。}
+\caption{図の題 100\% \& \emph{x}}\label{fig-a}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\linewidth,height=\textheight,keepaspectratio,alt={二つ目}]{../../assets/figures/none.pdf}
+\caption{二つ目}\label{fig-b}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{表の題 \$x\$ \& y}\label{tbl-t}
+\inputtable{../../assets/tables/t}
+\end{table}
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{無い表}\label{tbl-gone}\tabularnewline
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 2 \\
+\end{longtable}
+
+: 手で書いた表 \{\#tbl-hand\}
+
+\par\begingroup\octavofigurenotestyle
+
+注。
+
+\par\endgroup
+
+\begin{equation} E = mc^2  \label{eq-e} \end{equation}
+
+\[ a = b \]
+
+\begin{question}[問い 50\%]\label{question-q}
+
+答えは何か。
+
+\end{question}
+
+\begin{aside}
+
+\begin{itemize}
+\tightlist
+\item
+  箇条から始まる
+\end{itemize}
+
+\end{aside}
+
+\clearpage
+
+\subsection{深い見出し}\label{sec-more}
+
+謝辞。
+
+\par\medskip\noindent\textbf{論点\ref{question-q}}（問い 50\%）\quad
+
+答えは何か。
+
+\par\medskip
+
+\par\noindent\textbf{論点\ref{question-q}}\quad （問い 50\%）\dotfill p.~\pageref{question-q}\par
+
+\subsubsection{さらに}\label{ux3055ux3089ux306b}
+
+\(\mathbb{R}\) と続く。\footnote{脚注。}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+x & y \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 2 \\
+\end{longtable}
+\addtocounter{table}{-1}
+}
+
+\section*{参考文献}\label{bibliography}
+\addcontentsline{toc}{section}{参考文献}
+
+\protect\phantomsection\label{refs}
+\begin{CSLReferences}{1}{1}
+\bibitem[\citeproctext]{ref-smith2003}
+Smith, Jean-Paul, and Ann Doe. 2003. {``On Things.''} \emph{J. Of X} 1: 1--2.
+
+\bibitem[\citeproctext]{ref-sato2010}
+佐藤花子（2010）『本』社.
+
+\end{CSLReferences}
+
+\end{document}

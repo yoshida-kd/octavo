@@ -1,0 +1,10 @@
+[
+ [
+  0,
+  "Wrote look.docx. Open it in Word, set up the styles (Heading 1, Body Text, Table Caption and so on), then write this in octavo.toml:\n  docx_reference = \"look.docx\"\n",
+  "",
+  [
+   "look.docx"
+  ]
+ ]
+]

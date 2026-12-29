@@ -3,6 +3,18 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.8.11
+
+- **Make the Files…** in the "…" menu at the top right of a manuscript: tick the forms (PDF, slides, Word …) and they are made;
+  those the manuscript asks for are ticked. The notice at the end opens the PDF or shows the files in the Explorer, which
+  also works over Remote-SSH (the session handouts' button did not).
+- **Update the Project** shows what would change in the editor, not in the output panel at the bottom, which looked like a
+  terminal.
+- The Octavo inside is 12% smaller (65 to 58 MB on disk), as fast as before.
+- **The last version with the Python command line in it.** From the next one `octavo` is the Rust program alone, installed the
+  same way. If your project still has an `octavo.config.py`, run `octavo migrate --toml` with this version. Analyses in Python
+  are not affected.
+
 ## 0.8.10
 
 - **Word files named the machine they were made on**: their properties held the path of the citation style, with the user's

@@ -1,0 +1,264 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  ignorenonframetext,
+  aspectratio=169,
+  american,
+]{beamer}
+\newif\ifbibliography
+\usepackage{pgfpages}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{caption label separator}{: }
+\setbeamercolor{caption name}{fg=normal text.fg}
+\beamertemplatenavigationsymbolsempty
+% remove section numbering
+\setbeamertemplate{part page}{
+  \centering
+  \begin{beamercolorbox}[sep=16pt,center]{part title}
+    \usebeamerfont{part title}\insertpart\par
+  \end{beamercolorbox}
+}
+\setbeamertemplate{section page}{
+  \centering
+  \begin{beamercolorbox}[sep=12pt,center]{section title}
+    \usebeamerfont{section title}\insertsection\par
+  \end{beamercolorbox}
+}
+\setbeamertemplate{subsection page}{
+  \centering
+  \begin{beamercolorbox}[sep=8pt,center]{subsection title}
+    \usebeamerfont{subsection title}\insertsubsection\par
+  \end{beamercolorbox}
+}
+% Prevent slide breaks in the middle of a paragraph
+\widowpenalties 1 10000
+\raggedbottom
+\AtBeginPart{
+  \frame{\partpage}
+}
+\AtBeginSection{
+  \ifbibliography
+  \else
+    \frame{\sectionpage}
+  \fi
+}
+\AtBeginSubsection{
+  \frame{\subsectionpage}
+}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\usetheme[]{default}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+\usepackage{caption}
+% Make caption package work with longtable
+\makeatletter
+\def\fnum@table{\tablename~\thetable}
+\makeatother
+\ifLuaTeX
+\usepackage[bidi=basic,shorthands=off]{babel}
+\else
+\usepackage[bidi=default,shorthands=off]{babel}
+\fi
+\ifLuaTeX
+  \usepackage{selnolig} % disable illegal ligatures
+\fi
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+% =====================================================================
+%  English slides (Beamer + LuaLaTeX). Added via --include-in-header.
+%  To change it, copy it into your project and edit the copy:
+%      octavo template copy slides/beamer-header-en.tex
+% =====================================================================
+
+% Occasional CJK on English slides (names, sources).
+% Skipped (with a warning) when texlive-lang-japanese is not installed.
+\IfFileExists{luatexja-preset.sty}
+  {\usepackage[haranoaji]{luatexja-preset}}
+  {\PackageWarningNoLine{octavo}{luatexja not found; CJK will not typeset.
+    sudo apt install texlive-lang-japanese (macOS: MacTeX)}}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[page number]  % show page numbers (handy to reference "slide n" later)
+\setbeamertemplate{caption}{\insertcaption}
+\setbeamerfont{frametitle}{size=\large}
+\setbeamerfont{footnote}{size=\scriptsize}
+\addtobeamertemplate{itemize/enumerate body begin}{\setlength{\itemsep}{0.5em}}{}
+
+% Show the current section above the frame title, in small gray text, so a
+% long deck stays orientable. Sources just write "## Heading" as usual —
+% \insertsection is filled in automatically by beamer.
+\addtobeamertemplate{frametitle}{%
+  {\color{gray}\fontsize{10pt}{12pt}\selectfont\insertsection\par}%
+}{}
+
+\usepackage{adjustbox}
+\let\oldtabular\tabular
+\let\endoldtabular\endtabular
+\renewenvironment{tabular}{\adjustbox{max width=\linewidth,max height=0.62\textheight}%
+                           \bgroup\oldtabular}
+                          {\endoldtabular\egroup}
+
+\newcommand{\source}[1]{\par\vspace{0.3em}{\scriptsize\raggedleft Source: #1\par}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={題 \& ``quote''},
+  pdflang={en-US},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{\texorpdfstring{題 \& ``quote''}{題 \& ``quote''}}
+\subtitle{\texorpdfstring{Sub}{Sub}}
+\author{\texorpdfstring{}{}}
+\date{October 14, 2026}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}
+\end{frame}
+
+\section{はじめに}\label{sec-intro}
+
+\begin{frame}{はじめに}
+本文 (Smith and Doe 2003; 佐藤 2010, 3) と Smith and Doe's (2003)。Figure~\ref{fig-a} と \ref{fig-a}、Table~\ref{tbl-t}、Equation~\eqref{eq-e}、Question~\ref{question-q}、
+Section~\ref{sec-more} を参照。値は 1,523。
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{../../assets/figures/fig-a.pdf}
+\end{center}
+
+\par\begingroup\footnotesize
+
+出典: 何か。
+
+\par\endgroup
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{../../assets/figures/none.pdf}
+\end{center}
+
+\begin{table}
+\centering
+\caption{表の題 \$x\$ \& y}\label{tbl-t}
+\IfFileExists{../../assets/tables/t.tex}{\input{../../assets/tables/t}}{[t.tex ?]}
+\end{table}
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{無い表}\label{tbl-gone}\tabularnewline
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endhead
+1 & 2 \\
+\bottomrule\noalign{}
+\end{longtable}
+
+: 手で書いた表 \{\#tbl-hand\}
+
+\par\begingroup\footnotesize
+
+注。
+
+\par\endgroup
+
+\begin{equation} E = mc^2  \label{eq-e} \end{equation}
+
+\[ a = b \]
+
+\protect\phantomsection\label{question-q}
+\textbf{Question 1} (問い 50\%). 答えは何か。
+
+\textbf{Aside}
+
+\begin{itemize}
+\tightlist
+\item
+  箇条から始まる
+\end{itemize}
+\end{frame}
+
+\begin{frame}{深い見出し}
+\protect\phantomsection\label{sec-more}
+スライドだけ。
+
+\note{話すこと。}
+
+\textbf{Question 1} (問い 50\%). 答えは何か。
+
+\textbf{Question 1} 問い 50\%
+
+\begin{block}{さらに}
+\protect\phantomsection\label{ux3055ux3089ux306b}
+\(\mathbb{R}\) と続く。\footnote<\value{beamerpauses}->[frame]{脚注。}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+x & y \\
+\midrule\noalign{}
+\endhead
+1 & 2 \\
+\bottomrule\noalign{}
+\end{longtable}
+}
+\end{block}
+\end{frame}
+
+\section{付録}\label{sec-app}
+
+\begin{frame}{付録}
+Equation~\eqref{eq-f} と Appendix~\ref{sec-app} を。
+
+\begin{equation} c = d  \label{eq-f} \end{equation}
+\end{frame}
+
+\begin{frame}{付録の節}
+\protect\phantomsection\label{ux4ed8ux9332ux306eux7bc0}
+おわり。
+\end{frame}
+
+\end{document}

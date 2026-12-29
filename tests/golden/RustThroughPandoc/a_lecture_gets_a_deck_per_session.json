@@ -1,0 +1,48 @@
+[
+ {
+  "build/beamer/d-slides-w1.tex": {
+   "long": "381cbf4cb505d26037a5.txt"
+  },
+  "build/beamer/d-slides-w2.tex": {
+   "long": "3e268a1b8c8d424a98d0.txt"
+  },
+  "build/tex/d-crossref.tex": {
+   "long": "c642104a966a58d8e15f.txt"
+  },
+  "build/tex/d.tex": {
+   "long": "db2cecf27123336a266c.txt"
+  },
+  "build/word/d.docx![Content_Types].xml": {
+   "long": "2c35a968fb01f63a9196.txt"
+  },
+  "build/word/d.docx!_rels/.rels": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\" /><Relationship Id=\"rId4\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties\" Target=\"docProps/app.xml\" /><Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\" /><Relationship Id=\"rId5\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties\" Target=\"docProps/custom.xml\" /></Relationships>",
+  "build/word/d.docx!docProps/app.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\">\n  <Words>83</Words>\n  <SharedDoc>false</SharedDoc>\n  <HyperlinksChanged>false</HyperlinksChanged>\n  <Lines>12</Lines>\n  <AppVersion>12.0000</AppVersion>\n  <LinksUpToDate>false</LinksUpToDate>\n  <Application>Microsoft Word 12.0.0</Application>\n  <CharactersWithSpaces>583</CharactersWithSpaces>\n  <Template>Normal.dotm</Template>\n  <DocSecurity>0</DocSecurity>\n  <TotalTime>6</TotalTime>\n  <ScaleCrop>false</ScaleCrop>\n  <Characters>475</Characters>\n  <Paragraphs>8</Paragraphs>\n  <Pages>1</Pages>\n</Properties>",
+  "build/word/d.docx!docProps/core.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:dcmitype=\"http://purl.org/dc/dcmitype/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><dc:title>講義</dc:title><dc:creator>著者名</dc:creator><dc:language></dc:language><cp:keywords></cp:keywords></dcterms:created></dcterms:modified></cp:coreProperties>",
+  "build/word/d.docx!docProps/custom.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/custom-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\"><property fmtid=\"{D5CDD505-2E9C-101B-9397-08002B2CF9AE}\" pid=\"2\" name=\"references\"><vt:lpwstr></vt:lpwstr></property></Properties>",
+  "build/word/d.docx!word/_rels/document.xml.rels": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering\" Id=\"rId8\" Target=\"numbering.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Id=\"rId7\" Target=\"styles.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings\" Id=\"rId6\" Target=\"settings.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/webSettings\" Id=\"rId5\" Target=\"webSettings.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable\" Id=\"rId4\" Target=\"fontTable.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Id=\"rId3\" Target=\"theme/theme1.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes\" Id=\"rId2\" Target=\"footnotes.xml\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments\" Id=\"rId1\" Target=\"comments.xml\" /></Relationships>",
+  "build/word/d.docx!word/_rels/footnotes.xml.rels": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\" />",
+  "build/word/d.docx!word/comments.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><w:comments xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" />",
+  "build/word/d.docx!word/document.xml": {
+   "long": "f3ee3b030f40f719f2cf.txt"
+  },
+  "build/word/d.docx!word/fontTable.xml": {
+   "long": "855d35ae8c32c3d32406.txt"
+  },
+  "build/word/d.docx!word/footnotes.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><w:footnotes xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\"><w:footnote w:type=\"continuationSeparator\" w:id=\"0\"><w:p><w:r><w:continuationSeparator /></w:r></w:p></w:footnote><w:footnote w:type=\"separator\" w:id=\"-1\"><w:p><w:r><w:separator /></w:r></w:p></w:footnote></w:footnotes>",
+  "build/word/d.docx!word/numbering.xml": {
+   "long": "5003fd8a53f09f609a26.txt"
+  },
+  "build/word/d.docx!word/settings.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><w:settings xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:sl=\"http://schemas.openxmlformats.org/schemaLibrary/2006/main\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\"><w:zoom w:percent=\"100\" /><w:embedSystemFonts /><w:proofState w:grammar=\"clean\" w:spelling=\"clean\" /><w:stylePaneFormatFilter w:val=\"0004\" /><w:doNotTrackMoves /><w:defaultTabStop w:val=\"720\" /><w:drawingGridHorizontalSpacing w:val=\"360\" /><w:drawingGridVerticalSpacing w:val=\"360\" /><w:displayHorizontalDrawingGridEvery w:val=\"0\" /><w:displayVerticalDrawingGridEvery w:val=\"0\" /><w:characterSpacingControl w:val=\"doNotCompress\" /><w:savePreviewPicture /><w:rsids>\n  </w:rsids><w:themeFontLang w:val=\"en-US\" /><w:clrSchemeMapping w:accent1=\"accent1\" w:accent2=\"accent2\" w:accent3=\"accent3\" w:accent4=\"accent4\" w:accent5=\"accent5\" w:accent6=\"accent6\" w:bg1=\"light1\" w:bg2=\"light2\" w:followedHyperlink=\"followedHyperlink\" w:hyperlink=\"hyperlink\" w:t1=\"dark1\" w:t2=\"dark2\" /><w:decimalSymbol w:val=\".\" /><w:listSeparator w:val=\",\" /></w:settings>",
+  "build/word/d.docx!word/styles.xml": {
+   "long": "8fc76d8c8597eee4a3d9.txt"
+  },
+  "build/word/d.docx!word/theme/theme1.xml": {
+   "long": "287e41f62eb4a943f333.txt"
+  },
+  "build/word/d.docx!word/webSettings.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ns0:webSettings xmlns:ns0=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n  <ns0:allowPNG />\n  <ns0:doNotSaveAsSingleFile />\n</ns0:webSettings>",
+  "stderr": "",
+  "stdout": {
+   "long": "0ea90d8ae69a0ac8b5e2.txt"
+  }
+ }
+]

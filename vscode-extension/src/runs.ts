@@ -7,7 +7,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { manuscriptPlace } from './linemap';
 import { NO_PYTHON_EXIT, neededTools, offerTool } from './needs';
-import { resolvePathFromTool, runJsonStreaming, runStreaming } from './runner';
+import { resolvePathFromTool, runJsonStreaming, runStreaming, showInExplorer } from './runner';
 
 export interface RunBuildOne { doc: string; target: string; ok: boolean; outputs: string[];
                                compiled: string | null; report: string[] }
@@ -154,12 +154,16 @@ export class Runs implements vscode.Disposable {
             return false;
         }
         const open = vscode.l10n.t('Open the PDF');
-        const buttons = pdfs.length ? [open, show] : [show];
+        const folder = vscode.l10n.t('Open the folder');
+        const made = report.results.filter((x) => x.ok).map((x) => x.compiled ?? x.outputs[0]).find((x) => x);
+        const buttons = [...(pdfs.length ? [open] : []), ...(made ? [folder] : []), show];
         void vscode.window.showInformationMessage(
             name ? vscode.l10n.t('Octavo: built {0}.', name) : vscode.l10n.t('Octavo: the build finished.'), ...buttons)
             .then(async (p) => {
                 if (p === open) {
                     await this.openPdf(pdfs);
+                } else if (p === folder && made) {
+                    await showInExplorer(made);
                 } else {
                     this.pick(p, show, problems);
                 }

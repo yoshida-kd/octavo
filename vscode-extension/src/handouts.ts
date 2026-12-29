@@ -9,7 +9,7 @@
 import * as vscode from 'vscode';
 import { autoSaved } from './autoSave';
 import { DocInfo, editorPath, PreviewManager, samePath } from './preview';
-import { dirOf, findConfig, resolvePathFromTool, runCapture, runStreaming } from './runner';
+import { dirOf, findConfig, runCapture, runStreaming, showInExplorer } from './runner';
 
 interface ExtractReport { ok?: boolean; error?: string; made?: { key: string; pdf: string }[] }
 
@@ -87,9 +87,8 @@ export class HandoutManager implements vscode.Disposable {
         const open = vscode.l10n.t('Open the folder');
         const picked = await vscode.window.showInformationMessage(
             vscode.l10n.t('Octavo: made {0} session handouts in build/handouts/.', made.length), open);
-        const first = made.length ? resolvePathFromTool(made[0].pdf) : undefined;
-        if (picked === open && first) {
-            await vscode.commands.executeCommand('revealFileInOS', first);
+        if (picked === open && made.length) {
+            await showInExplorer(made[0].pdf);
         }
     }
 

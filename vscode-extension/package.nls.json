@@ -1,5 +1,6 @@
 {
   "extension.description": "Write papers, slides and handouts in Markdown with a live PDF preview: Typst, Word, LaTeX and Beamer from one source, with citation completion and diagnostics, driven by the octavo CLI.",
+  "command.export.title": "Make the Files (PDF, Slides, Word…)…",
   "command.build.title": "Build…",
   "command.buildAll.title": "Build Every Available Format",
   "command.watch.title": "Watch and Rebuild (watch)",

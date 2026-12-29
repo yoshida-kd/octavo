@@ -1,0 +1,36 @@
+[
+ {
+  "en/build/pdf/paper/abstract.typ": "Write the abstract here.\nA `# Abstract` section is split off from the body: it becomes abstract.typ / abstract.tex for Typst and LaTeX, and the opening section in Word.\n",
+  "en/build/pdf/paper/appendix.typ": "= Additional analyses\n<sec-extra>\n= Variable definitions\n<sec-definitions>\n#figure(\n  align(center)[#table(\n    columns: 3,\n    align: (auto,auto,auto,),\n    table.header([Variable], [Definition], [Source],),\n    table.hline(),\n    [x], [an example variable], [data/raw/…],\n  )]\n  , caption: [Variable definitions]\n  , kind: table\n  )\n<tbl-definitions>\n",
+  "en/build/pdf/paper/article.typ": {
+   "long": "20a6e627e69b5fbf7e70.txt"
+  },
+  "en/build/pdf/paper/body.typ": "= Introduction\n<sec-intro>\nYamada (#link(<ref-yamada2020>)[2020]) argued that … The same point is made elsewhere \\(#link(<ref-tanaka2019>)[Tanaka 2019]).\nThis paper follows Yamada's \\(#link(<ref-yamada2020>)[2020]) framework.\n\n= Analysis\n<sec-analysis>\nAs stated in #ref(<sec-intro>), the sample has 1,523 cases.\nWe estimate #ref(<eq-model>)\\; the coefficient on x is 0.342 (#emph[p] \\< \\.001).\n#ref(<tbl-summary>) reports descriptive statistics and #ref(<fig-trend>) the trend.\n\n$ y_i = beta_0 + beta_1 x_i + epsilon_i $<eq-model>\n\n#figure(\n  include \"../../../assets/tables/summary.typ\",\n  caption: [Descriptive statistics],\n  kind: table,\n) <tbl-summary>\n#figure(image(\"../../../assets/figures/trend.pdf\", width: 100.0%, alt: \"Trend\"),\n  caption: [\n    Trend\n  ]\n)\n<fig-trend>\n\n= Conclusion\n<sec-conclusion>\n#heading(level: 1, numbering: none)[References]\n<bibliography>\n#block[\n#block[\nTanaka, Hanako. 2019. #emph[An Example Book]. Example University Press.\n\n] <ref-tanaka2019>\n#block[\nYamada, Taro. 2020. “An Example Article.” #emph[Journal of Examples] 12: 1--20.\n\n] <ref-yamada2020>\n] <refs>\n",
+  "en/build/pdf/paper/crossref.typ": {
+   "long": "39aa04b999ebd9d11d09.txt"
+  },
+  "en/build/pdf/paper/flags.typ": "// octavo build が毎回書き換える。手で直さない。\n#let anonymous = false\n",
+  "en/build/pdf/paper/main.typ": {
+   "long": "25ab15f386f1a64ad30f.txt"
+  },
+  "en/build/slides/talk.typ": {
+   "long": "18257848a8ec938b1c78.txt"
+  },
+  "ja/build/pdf/paper/abstract.typ": "ここに要旨を書く。\n`# Abstract` か `# 要旨` の節は本文から切り離され、Typst / LaTeX では abstract.typ / abstract.tex に、Word では冒頭の節になる。\n",
+  "ja/build/pdf/paper/appendix.typ": "= 追加の分析\n<sec-extra>\n= 変数の定義\n<sec-definitions>\n#figure(\n  align(center)[#table(\n    columns: 3,\n    align: (auto,auto,auto,),\n    table.header([変数], [定義], [出所],),\n    table.hline(),\n    [x], [見本の変数], [data/raw/…],\n  )]\n  , caption: [変数の定義]\n  , kind: table\n  )\n<tbl-definitions>\n",
+  "ja/build/pdf/paper/article.typ": {
+   "long": "9edf532d5b334efffa33.txt"
+  },
+  "ja/build/pdf/paper/body.typ": "= はじめに\n<sec-intro>\n山田 (#link(<ref-yamada2020>)[2020]) は…と論じた。同じ論点は他にもある\\(#link(<ref-tanaka2019>)[Tanaka 2019])。本稿は山田\\(#link(<ref-yamada2020>)[2020])の枠組みを用いる。\n\n= 分析\n<sec-analysis>\n#ref(<sec-intro>)で述べたとおり、標本は 1,523 件である。推定したのは#ref(<eq-model>)で、x の係数は 0.342（#emph[p] \\< \\.001）だった。記述統計を#ref(<tbl-summary>)に、推移を#ref(<fig-trend>)に示す。\n\n$ y_i = beta_0 + beta_1 x_i + epsilon_i $<eq-model>\n\n#figure(\n  include \"../../../assets/tables/summary.typ\",\n  caption: [記述統計],\n  kind: table,\n) <tbl-summary>\n#figure(image(\"../../../assets/figures/trend.pdf\", width: 100.0%, alt: \"推移\"),\n  caption: [\n    推移\n  ]\n)\n<fig-trend>\n\n= おわりに\n<sec-conclusion>\n#heading(level: 1, numbering: none)[参考文献]\n<bibliography>\n#block[\n#block[\nTanaka, Hanako. 2019. #emph[An Example Book]. Example University Press.\n\n] <ref-tanaka2019>\n#block[\n山田太郎（2020）「日本語論文の例」『見本学会誌』12: 1--20.\n\n] <ref-yamada2020>\n] <refs>\n",
+  "ja/build/pdf/paper/crossref.typ": {
+   "long": "2f26428d8f3fd39a746d.txt"
+  },
+  "ja/build/pdf/paper/flags.typ": "// octavo build が毎回書き換える。手で直さない。\n#let anonymous = false\n",
+  "ja/build/pdf/paper/main.typ": {
+   "long": "3718557bc132d581a904.txt"
+  },
+  "ja/build/slides/talk.typ": {
+   "long": "ced54476fbfcd58f89c3.txt"
+  }
+ }
+]

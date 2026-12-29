@@ -1,0 +1,16 @@
+[
+ [
+  0,
+  {
+   "long": "e18ee27020a11611d9a0.txt"
+  }
+ ],
+ [
+  0,
+  "{\"root\": \"<d>/p\", \"config\": \"<d>/p/octavo.toml\", \"documents\": [{\"name\": \"pp\", \"src\": \"<d>/p/docs/pp/pp.md\", \"rel\": \"docs/pp/pp.md\", \"appendix\": null, \"profile\": \"paper\", \"targets\": [\"typst\"], \"outputs\": [\"pdf\"], \"sessions\": false, \"layout\": \"own\", \"split_slides\": false, \"exists\": true, \"parts\": [], \"handouts\": false, \"translation_of\": null, \"lang\": \"ja\", \"hidden\": {\"latex\": [], \"typst\": [], \"beamer\": [], \"typst-slides\": [], \"typst-slides-handout\": [], \"typst-notes\": [], \"typst-poster\": [], \"docx\": []}}]}\n"
+ ],
+ [
+  0,
+  "{\"id\": 1, \"ok\": false, \"results\": [], \"error\": \"no document called nosuchdoc\\n  documents: pp\"}\n"
+ ]
+]

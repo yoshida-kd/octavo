@@ -1,0 +1,41 @@
+% octavo build が毎回書き換える。手で直さない（振り方は crossref_numbering）。
+\usepackage{amsmath}
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\numberwithin{equation}{section}
+\usepackage{amsthm}
+\theoremstyle{definition}
+\makeatletter
+\@ifundefined{case}{\newtheorem{case}{事例}[section]}{}
+\@ifundefined{question}{\newtheorem{question}[case]{論点}}{}
+\@ifundefined{aside}{\newtheorem*{aside}{余談}}{}
+\@ifundefined{nb}{\newtheorem*{nb}{注意}}{}
+\@ifundefined{memo}{\newtheorem*{memo}{付記}}{}
+\@ifundefined{theorem}{\newtheorem{theorem}{定理}[section]}{}
+\@ifundefined{lemma}{\newtheorem{lemma}[theorem]{補題}}{}
+\@ifundefined{proposition}{\newtheorem{proposition}[theorem]{命題}}{}
+\@ifundefined{corollary}{\newtheorem{corollary}[theorem]{系}}{}
+\@ifundefined{definition}{\newtheorem{definition}[theorem]{定義}}{}
+\@ifundefined{example}{\newtheorem{example}[theorem]{例}}{}
+\@ifundefined{remark}{\newtheorem*{remark}{注}}{}
+\makeatother
+\let\octavosection\section
+\renewcommand{\section}{\clearpage\octavosection}
+
+% ---- 図の出典・注（`::: {.figure-note}`）-------------------------------------------
+% latex/figure-note.lua が注を図（figure 環境）の中に \octavofigurenote{…} として入れる。
+% ここで覚えておいて、図の終わり（題の下）に小さい字で出す。注の字の形は \octavofigurenotestyle。
+\makeatletter
+\RequirePackage{etoolbox}
+\providecommand{\octavofigurenotestyle}{\footnotesize
+  \@ifpackageloaded{xcolor}{\color[gray]{0.235}}{}}
+\let\octavo@fignote\@empty
+\providecommand{\octavofigurenote}[1]{\long\gdef\octavo@fignote{#1}}
+\AtEndEnvironment{figure}{%
+  \ifx\octavo@fignote\@empty\else
+    % 図の \centering を外して、左寄せ・字下げなし（Typst と同じ）
+    \par\begingroup\leftskip\z@\rightskip\z@\parfillskip\z@\@plus1fil\parindent\z@
+    \octavofigurenotestyle\octavo@fignote\par\endgroup
+    \global\let\octavo@fignote\@empty
+  \fi}
+\makeatother

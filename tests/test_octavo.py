@@ -4373,24 +4373,31 @@ class RustBinary(unittest.TestCase):
             cls._built = found or (cls.RUST / 'target' / 'debug' / exe)
         return cls._built
 
-    def run_both(self, args, cwd):
-        env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_PYTHON_CLI='')
-        rust = subprocess.run([str(self.binary()), *args], cwd=cwd, capture_output=True,
-                              text=True, encoding='utf-8', env=env)
-        py = subprocess.run([sys.executable, str(ROOT / 'bin' / 'octavo'), *args], cwd=cwd,
-                            capture_output=True, text=True, encoding='utf-8', env=env)
-        return rust, py
+    def same(self, args, cwd, places=(), lang='en', data=False, python_cli='', tools=None, **kw):
+        """What the Rust octavo answers, held against the record (tests/twin.py). `data`: as JSON.
+        `tools`: a folder found before the rest of PATH."""
+        def one(mode: str) -> tuple:
+            env = dict(os.environ, OCTAVO_LANG=lang, OCTAVO_PYTHON_CLI=python_cli)
+            if tools:
+                env['PATH'] = f'{tools}{os.pathsep}{env["PATH"]}'
+            argv = [str(self.binary())]
+            if mode == 'python':
+                argv, env['OCTAVO_RUST'] = [sys.executable, str(ROOT / 'bin' / 'octavo')], 'off'
+            r = subprocess.run([*argv, *args], cwd=cwd, capture_output=True, text=True, encoding='utf-8',
+                               timeout=120, env=env, **kw)
+            self.assertTrue(r.stdout.strip(), (args, r.stderr))
+            return r.returncode, json.loads(r.stdout) if data else r.stdout
+        return twin.check(self, one('rust'), lambda: one('python'), places)
 
     @unittest.skipUnless(shutil.which('cargo'), 'cargo がない')
     def test_version_is_answered_like_the_python_cli(self):
-        rust, py = self.run_both(['--version'], ROOT)
-        self.assertEqual(rust.stdout, py.stdout)
+        self.same(['--version'], ROOT)
 
     @unittest.skipUnless(shutil.which('cargo'), 'cargo がない')
     def test_the_json_the_extension_reads_is_answered_like_the_python_cli(self):
         # documents / config / values --json are answered by the Rust octavo itself; its copies of
         # the setting list and the Japanese messages must stay equal to Python's, in both languages
-        d = Path(tempfile.mkdtemp())
+        d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         root = make_project(d / 'p', docs=(('paper', 'pp'), ('lecture', 'notes')), legacy=False,
                             example=True)
@@ -4420,24 +4427,20 @@ class RustBinary(unittest.TestCase):
         cases = [['documents', '--json'], ['config', '--json'], ['values', '--json'],
                  ['analysis', '--json'], ['checkbib', '--json'], ['migrate', '--json']]
         cases += [['config', '--doc', n, '--json'] for n in ('pp', 'notes')]
+        # analysis --json says which quarto there is: the same one on every machine
+        (d / 'bin').mkdir()
+        (d / 'bin' / 'quarto').write_text('#!/bin/sh\necho 9.9.9\n', encoding='utf-8')
+        (d / 'bin' / 'quarto').chmod(0o755)
         for lang in ('en', 'ja'):
-            env = dict(os.environ, OCTAVO_LANG=lang, OCTAVO_PYTHON_CLI='')
             for args in cases:
-                rust = subprocess.run([str(self.binary()), *args], cwd=root, capture_output=True,
-                                      text=True, encoding='utf-8', env=env)
-                py = subprocess.run([sys.executable, str(ROOT / 'bin' / 'octavo'), *args], cwd=root,
-                                    capture_output=True, text=True, encoding='utf-8',
-                                    env=dict(env, OCTAVO_RUST='off'))
-                self.assertTrue(py.stdout.strip(), (args, py.stderr))
                 # values --json lists the referenced names from a set: compare as data
-                self.assertEqual((rust.returncode, json.loads(rust.stdout)),
-                                 (py.returncode, json.loads(py.stdout)), (lang, args))
+                self.same(args, root, [(d, '<d>')], lang, data=True, tools=d / 'bin')
 
     @unittest.skipUnless(shutil.which('cargo'), 'cargo がない')
     def test_the_checks_the_rust_octavo_answers_print_what_python_prints(self):
         # check (whole and its parts) and lint are answered by the Rust octavo itself. The Python
         # CLI it would hand them to is replaced by a script that leaves a mark: no mark = native
-        d = Path(tempfile.mkdtemp())
+        d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         root = make_project(d / 'p', docs=(('paper', 'pp'), ('lecture', 'notes')), legacy=False,
                             example=True)
@@ -4448,33 +4451,20 @@ class RustBinary(unittest.TestCase):
         cases = [['check'], ['check', '--json'], ['check', '--strict'], ['check', '--verbose'],
                  ['check', '--anonymous'], ['check', 'values'], ['check', 'cites'], ['check', 'lint']]
         for lang in ('en', 'ja'):
-            env = dict(os.environ, OCTAVO_LANG=lang, OCTAVO_PYTHON_CLI=f'{sys.executable} {fake}')
             for args in cases:
-                rust = subprocess.run([str(self.binary()), *args], cwd=root, capture_output=True,
-                                      text=True, encoding='utf-8', env=env)
-                self.assertFalse(mark.exists(), (lang, args, rust.stderr))
-                py = subprocess.run([sys.executable, str(ROOT / 'bin' / 'octavo'), *args], cwd=root,
-                                    capture_output=True, text=True, encoding='utf-8',
-                                    env=dict(env, OCTAVO_RUST='off'))
-                self.assertTrue(py.stdout.strip(), (args, py.stderr))
-                self.assertEqual((rust.returncode, rust.stdout), (py.returncode, py.stdout), (lang, args))
+                self.same(args, root, [(d, '<d>')], lang, python_cli=f'{sys.executable} {fake}')
+                self.assertFalse(mark.exists(), (lang, args))
 
     @unittest.skipUnless(shutil.which('cargo'), 'cargo がない')
-    def test_other_commands_reach_the_python_cli_unchanged(self):
-        d = Path(tempfile.mkdtemp())
+    def test_small_answers_and_the_preview_server(self):
+        d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         make_project(d / 'p', docs=(('paper', 'pp'),), legacy=False, example=False)
-        for args in (['config', '--json'], ['documents', '--json'], ['build', 'nosuchdoc']):
-            rust, py = self.run_both(args, d / 'p')
-            self.assertEqual((rust.returncode, rust.stdout), (py.returncode, py.stdout), args)
-        # 標準入力と標準出力もそのまま（プレビューの常駐は1行ずつやりとりする）
-        ask = '{"id": 1, "doc": "nosuchdoc", "to": "pdf"}\n{"quit": true}\n'
-        got = [subprocess.run(cmd + ['preview-server'], input=ask, cwd=d / 'p', capture_output=True,
-                              text=True, encoding='utf-8', timeout=120,
-                              env=dict(os.environ, OCTAVO_LANG='en')) for cmd in
-               ([str(self.binary())], [sys.executable, str(ROOT / 'bin' / 'octavo')])]
-        self.assertTrue(got[1].stdout.strip(), got[1].stderr)
-        self.assertEqual([(r.returncode, r.stdout) for r in got][0], (got[1].returncode, got[1].stdout))
+        for args in (['config', '--json'], ['documents', '--json']):
+            self.same(args, d / 'p', [(d, '<d>')])
+        # プレビューの常駐は1行ずつやりとりする
+        self.same(['preview-server'], d / 'p', [(d, '<d>')],
+                  input='{"id": 1, "doc": "nosuchdoc", "to": "pdf"}\n{"quit": true}\n')
 
     @unittest.skipUnless(shutil.which('cargo'), 'cargo がない')
     def test_the_rust_unit_tests_pass(self):
@@ -4696,9 +4686,7 @@ class EmptySections(unittest.TestCase):
         'dropped': ('# A\n\n### S\n\n- x\n\n## H\n\n::: {.pdf-only}\nx\n:::\n\n::: {.pdf-only}\n## I\n:::\n', ['S']),
         'code': ('# A\n\n### S\n\n```\n# no\n# no\n```\n', ['S'])}
 
-    def titles(self, extra: str = '', rust: bool = True) -> dict:
-        if not HAVE_PANDOC:
-            self.skipTest('pandoc が要る（Python の版）')
+    def titles(self, extra: str = '', mode: str = 'rust') -> dict:
         d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         make_project(d / 'p', docs=(), example=False, analysis=False, legacy=False)
@@ -4706,35 +4694,49 @@ class EmptySections(unittest.TestCase):
         md.parent.mkdir(parents=True)
         md.write_text('---\ntitle: T\noutputs: [pdf, slides]\nsessions: true\n' + extra + '---\n\n' + ''.join(
             f'\\session{{{k}}} {{#{k}}}\n\n{text}\n' for k, (text, _) in self.SESSIONS.items()), encoding='utf-8')
-        env = {'OCTAVO_RUST': str(RustBinary.binary()) if rust else 'off'}
-        with unittest.mock.patch.dict(os.environ, env), contextlib.redirect_stdout(io.StringIO()):
-            res = build.run(config.load(d / 'p' / 'octavo.toml'), targets=['typst-slides'], offline=True, citations=False)
-        self.assertTrue(all(r.ok for r in res), [r.report for r in res])
-        self.out = d / 'p' / 'build' / 'slides'
+        self.root, self.out = d / 'p', d / 'p' / 'build' / 'slides'
+        self.build(mode)
         self.texts = {k: (self.out / f'lec-slides-{k}.typ').read_text(encoding='utf-8') for k in self.SESSIONS}
         return {k: re.findall(r'(?m)^=== (.+)$', t) for k, t in self.texts.items()}
 
+    def build(self, mode: str) -> None:
+        env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_PYTHON_CLI='none')
+        if mode == 'python':
+            argv, env['OCTAVO_RUST'] = [sys.executable, str(ROOT / 'bin' / 'octavo')], 'off'
+        else:
+            argv = [str(RustBinary.binary())]
+        r = subprocess.run([*argv, 'build', '--to', 'typst-slides', '--offline', '--no-citations', '--no-analysis'],
+                           cwd=self.root, capture_output=True, text=True, encoding='utf-8', env=env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    @staticmethod
+    def modes() -> list:
+        """The Python version converts with pandoc here."""
+        return [*(['rust'] if shutil.which('cargo') else []), *(['python'] if twin.LIVE and HAVE_PANDOC else [])]
+
     def test_a_section_with_nothing_in_it_is_a_slide(self):
         want = {k: titles for k, (_, titles) in self.SESSIONS.items()}
-        self.assertEqual(self.titles(rust=False), want)
-        python = self.texts
-        if shutil.which('cargo'):
-            self.assertEqual(self.titles(), want)
-            self.assertEqual(self.texts, python)
+
+        def one(mode: str) -> dict:
+            self.assertEqual(self.titles(mode=mode), want)
+            return self.texts
+        if not shutil.which('cargo') or twin.LIVE and not HAVE_PANDOC:
+            self.skipTest('cargo が要る（Python の版と比べるときは pandoc も）')
+        twin.check(self, one('rust'), lambda: one('python'))
 
     def test_with_section_slides_the_section_is_there_already(self):
-        for rust in (False, True) if shutil.which('cargo') else (False,):
-            got = self.titles('slides_section_slides: true\n', rust)
+        for mode in self.modes():
+            got = self.titles('slides_section_slides: true\n', mode)
             self.assertEqual(got['outline'], [])
             self.assertNotIn('octavo-empty-section', self.texts['outline'])
 
     def test_the_remembered_cuts_stay(self):
-        self.titles(rust=False)
-        cfg = config.load(self.out.parents[1] / 'octavo.toml')
-        for name in ('lec-slides-one.octavo-cuts.json', 'lec-slides-gone.octavo-cuts.json'):
-            (self.out / name).write_text('{}', encoding='utf-8')
-        gone = build.clear_old_sessions(cfg, cfg.document('lec'), 'typst-slides', [f'lec-{k}' for k in self.SESSIONS])
-        self.assertEqual(gone, ['lec-slides-gone.octavo-cuts.json'])
+        for mode in self.modes():
+            self.titles(mode=mode)
+            for name in ('lec-slides-one.octavo-cuts.json', 'lec-slides-gone.octavo-cuts.json'):
+                (self.out / name).write_text('{}', encoding='utf-8')
+            self.build(mode)
+            self.assertEqual([p.name for p in self.out.glob('*.octavo-cuts.json')], ['lec-slides-one.octavo-cuts.json'])
 
 
 class RustBuild(unittest.TestCase):
@@ -4784,6 +4786,9 @@ slides_bibliography: both
 """
 
     def test_the_same_files_either_way(self):
+        # the Python CLI with and without the Rust octavo; the Rust octavo alone: RustBuildCommand
+        if not twin.LIVE:
+            self.skipTest('OCTAVO_TWIN=live')
         if not (shutil.which('cargo') and HAVE_PANDOC and shutil.which('typst')):
             self.skipTest('cargo, pandoc と typst が要る')
         exe = RustBinary.binary()
@@ -4895,13 +4900,14 @@ End.
         exe = str(RustBinary.binary()) if shutil.which('cargo') else None
         cli = [sys.executable, str(ROOT / 'bin' / 'octavo')]
         out = {}
-        if HAVE_PANDOC and shutil.which('typst'):
+        if twin.LIVE and HAVE_PANDOC and shutil.which('typst'):
             out['python'] = (cli, 'off')
         if exe:
-            out['both'] = (cli, exe)
+            if twin.LIVE:
+                out['both'] = (cli, exe)
             out['rust'] = ([exe], exe)
         if not out:
-            self.skipTest('cargo, または pandoc と typst が要る')
+            self.skipTest('cargo が要る')
         return out
 
     def build(self, way: tuple, root: Path) -> str:
@@ -4957,15 +4963,16 @@ End.
     def test_the_preview_writes_them_and_still_shows_a_split_slide(self):
         # the notes' pages are read after the screen was told: read before, the split (which moves
         # the last note to the next page) would no longer be seen as a change
-        if not (shutil.which('cargo') and HAVE_PANDOC and shutil.which('pdftotext')):
-            self.skipTest('cargo, pandoc と pdftotext が要る')
+        if not (shutil.which('cargo') and shutil.which('pdftotext')):
+            self.skipTest('cargo と pdftotext が要る')
         exe = str(RustBinary.binary())
+        python = twin.LIVE and HAVE_PANDOC
         text = ('---\ntitle: Talk\nlang: en\noutputs: [slides]\n---\n\n## Long\n\n::: notes\nat the top\n:::\n\n'
                 + '\n'.join(f'- item {i}' for i in range(30)) + '\n\n::: notes\nat the end\n:::\n\nLast.\n')
         ask = json.dumps({'id': 1, 'doc': 'talk', 'to': 'typst-slides'}) + '\n{"quit": true}\n'
         for name, argv, more in (
                 ('rust', [exe], {}),
-                ('python', [sys.executable, str(ROOT / 'bin' / 'octavo')], {'OCTAVO_PREVIEW_PYTHON': '1'})):
+                ('python', [sys.executable, str(ROOT / 'bin' / 'octavo')], {'OCTAVO_PREVIEW_PYTHON': '1'}))[:1 + python]:
             with self.subTest(server=name):
                 root = self.project('talk', text)
                 r = subprocess.run([*argv, 'preview-server'], input=ask, cwd=root, capture_output=True,
@@ -5065,9 +5072,7 @@ More text, see @sec-intro.
             if p.suffix == '.typ' or p.name.endswith(('.octavo-cuts.json', '.notes.json', '.pdfpc')):
                 files[rel] = p.read_text(encoding='utf-8')
             elif p.suffix == '.pdf':
-                txt = subprocess.run(['pdftotext', '-enc', 'UTF-8', str(p), '-'], capture_output=True,
-                                     text=True, encoding='utf-8').stdout
-                files[rel] = txt
+                files[rel] = twin.words(pdf_words(p))
         return files
 
     def test_the_same_results_files_and_pdfs_as_python(self):
@@ -5078,8 +5083,8 @@ More text, see @sec-intro.
         self.same_as_python('ja')
 
     def same_as_python(self, lang: str):
-        if not (shutil.which('cargo') and HAVE_PANDOC and shutil.which('pdftotext')):
-            self.skipTest('cargo, pandoc と pdftotext が要る')
+        if not (shutil.which('cargo') and HAVE_PANDOC):
+            self.skipTest('cargo と pandoc が要る')
         if os.name == 'nt':
             self.skipTest('the fake Python CLI is a shell script')
         exe = RustBinary.binary()
@@ -5089,10 +5094,10 @@ More text, see @sec-intro.
         fake.write_text('#!/bin/sh\necho "handed to python: $*" >&2\nexit 7\n', encoding='utf-8')
         fake.chmod(0o755)
         args = ['build', '--compile', '--json', '--no-analysis', '--offline']
-        got = {}
-        for mode in ('python', 'rust'):
+
+        def one(mode: str) -> tuple:
             root = self.project(d / mode)
-            env = dict(os.environ, OCTAVO_RUST=str(exe), OCTAVO_LANG=lang)
+            env = dict(os.environ, OCTAVO_RUST=str(exe), OCTAVO_LANG=lang, TYPST_IGNORE_SYSTEM_FONTS='1')
             if mode == 'python':
                 argv = [sys.executable, str(ROOT / 'bin' / 'octavo'), *args]
             else:
@@ -5102,14 +5107,10 @@ More text, see @sec-intro.
                 code, out, err = self.run_build(argv, root, env)
                 self.assertNotIn('handed to python', err)
                 self.assertEqual(code, 0, out + err)
-            got[mode] = (json.loads(out), self.snapshot(root))
-        (pj, pf), (rj, rf) = got['python'], got['rust']
-        self.assertEqual(rj, pj)
-        self.assertIn('build/slides/lec-slides-w1.pdf', rf)
-        self.assertIn('build/pdf/paper.pdf', rf)
-        self.assertEqual(sorted(rf), sorted(pf))
-        for name in rf:
-            self.assertEqual(rf[name], pf[name], name)
+            return json.loads(out), self.snapshot(root)
+        _, files = twin.check(self, one('rust'), lambda: one('python'), [(d, '<d>')])
+        self.assertIn('build/slides/lec-slides-w1.pdf', files)
+        self.assertIn('build/pdf/paper.pdf', files)
 
     def test_what_it_cannot_do_goes_to_the_python_cli(self):
         if not shutil.which('cargo'):
@@ -5299,10 +5300,10 @@ $$ c = d $$ {#eq-f}
 
     def compare(self, *args, display: str = 'en', code: int = 0, json_out: bool = True,
                 path: str | None = None, **kw) -> dict:
-        got = {}
         failing = self.stand_in('python-cli', 'echo "handed to python: $*" >&2\nexit 7\n')
         search = path or f'{self.bin}{os.pathsep}{os.environ["PATH"]}'
-        for mode in ('python', 'rust'):
+
+        def one(mode: str) -> dict:
             root = self.project(self.dir / mode / 'project', **kw)
             env = dict(os.environ, OCTAVO_LANG=display, PATH=search)
             if mode == 'python':
@@ -5314,16 +5315,17 @@ $$ c = d $$ {#eq-f}
             r = subprocess.run([*argv, 'build', '--no-analysis', '--offline', *(['--json'] if json_out else []), *args],
                                cwd=root, capture_output=True, text=True, encoding='utf-8', env=env)
             self.assertEqual(r.returncode, code, r.stdout + r.stderr)
-            got[mode] = {'stdout': r.stdout.replace(str(root), '<root>'),
-                         'stderr': r.stderr.replace(str(root), '<root>'), **self.snapshot(root)}
+            got = {'stdout': r.stdout.replace(str(root), '<root>'),
+                   'stderr': r.stderr.replace(str(root), '<root>'), **self.snapshot(root)}
             shutil.rmtree(root)
-        self.assertEqual(sorted(got['rust']), sorted(got['python']))
-        for name in got['rust']:
-            self.assertEqual(got['rust'][name], got['python'][name], name)
-            # a Word file says nothing of the machine it was made on, in its properties neither
-            for word in (str(ROOT), str(self.dir), str(Path.home()), 'octavo-', '.csl') if '.docx!' in name else ():
-                self.assertNotIn(word.encode(), got['rust'][name], name)
-        return got['rust']
+            return got
+        got = one('rust')
+        # a Word file says nothing of the machine it was made on, in its properties neither
+        for name in got:
+            if '.docx!' in name:
+                for word in (str(ROOT), str(self.dir), str(Path.home()), 'octavo-', '.csl'):
+                    self.assertNotIn(word.encode(), got[name], name)
+        return twin.check(self, got, lambda: one('python'), [(self.dir, '<d>')])
 
     def test_a_handout_a_deck_and_a_word_file(self):
         got = self.compare()
@@ -5392,13 +5394,14 @@ class RustSelftest(unittest.TestCase):
                            ('values.json', selftest.VALUES)):
             self.assertEqual((here / name).read_text(encoding='utf-8'), text, name)
 
-    def both(self, *args, lang: str = 'en') -> tuple:
+    def said(self, *args, lang: str = 'en') -> tuple:
         if not (shutil.which('cargo') and HAVE_PANDOC):
             self.skipTest('cargo と pandoc が要る')
         exe, d = RustBinary.binary(), Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
-        out = []
-        for mode, argv in (('python', [sys.executable, str(ROOT / 'bin' / 'octavo')]), ('rust', [str(exe)])):
+
+        def one(mode: str) -> tuple:
+            argv = [str(exe)] if mode == 'rust' else [sys.executable, str(ROOT / 'bin' / 'octavo')]
             cwd = d / mode
             cwd.mkdir()
             env = dict(os.environ, OCTAVO_LANG=lang, OCTAVO_RUST=str(exe),
@@ -5406,22 +5409,18 @@ class RustSelftest(unittest.TestCase):
             r = subprocess.run([*argv, *args], cwd=cwd, capture_output=True, text=True, encoding='utf-8', env=env)
             said = re.sub(r'\S*octavo-selftest-[^\s/\\]+', '<tmp>', r.stdout)
             said = re.sub(r'(\.docx  \()[\d,]+', r'\1N', said)           # the size: the time in it is packed
-            out.append((r.returncode, said, r.stderr, sorted(p.name for p in cwd.iterdir())))
-        return tuple(out)
+            return r.returncode, said, r.stderr, sorted(p.name for p in cwd.iterdir())
+        return twin.check(self, one('rust'), lambda: one('python'), [(d, '<d>')])
 
     def test_selftest(self):
         for lang in ('en', 'ja'):
-            py, rust = self.both('selftest', '--offline', '--csl', '', lang=lang)
-            self.assertEqual(rust, py)
+            rust = self.said('selftest', '--offline', '--csl', '', lang=lang)
             self.assertIn('[ok]', rust[1])
             self.assertNotIn('[NG]', rust[1])
-        py, rust = self.both('selftest', '--offline', '--csl', '', '--to', 'word,pdf')
-        self.assertEqual(rust, py)
+        self.said('selftest', '--offline', '--csl', '', '--to', 'word,pdf')
 
     def test_reference_docx(self):
-        py, rust = self.both('reference-docx', 'look.docx')
-        self.assertEqual(rust, py)
-        self.assertEqual(rust[3], ['look.docx'])
+        self.assertEqual(self.said('reference-docx', 'look.docx')[3], ['look.docx'])
 
 
 class PreviewBeforeSaving(unittest.TestCase):
@@ -6734,11 +6733,12 @@ See @fig-dag and @tbl-one.
         fake = d / 'python-cli'
         fake.write_text('#!/bin/sh\nexit 7\n', encoding='utf-8')
         fake.chmod(0o755)
-        got = {}
-        for mode in ('python', 'rust'):
+
+        def one(mode: str) -> tuple:
             root = d / mode
             self.project(root, {}, files=self.files())
-            env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off', OCTAVO_RUST=str(self.exe))
+            env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off', OCTAVO_RUST=str(self.exe),
+                       TYPST_IGNORE_SYSTEM_FONTS='1')
             if mode == 'python':
                 env['OCTAVO_PREVIEW_PYTHON'] = '1'
                 argv = [sys.executable, str(ROOT / 'bin' / 'octavo'), 'preview-server']
@@ -6771,10 +6771,11 @@ See @fig-dag and @tbl-one.
             proc.stdin.write('{"quit": true}\n')
             proc.stdin.flush()
             self.assertEqual(proc.wait(20), 0)
-            got[mode] = ([(a.get('ok'), a.get('error', '').replace(str(root), '<root>')) for a in answers], words, words2)
-        self.assertEqual(got['rust'], got['python'])
-        self.assertEqual([a[0] for a in got['rust'][0]], [True, True, False])
-        self.assertIn('gamma', got['rust'][2])
+            return ([[a.get('ok'), a.get('error', '').replace(str(root), '<root>')] for a in answers],
+                    twin.words(words), twin.words(words2))
+        got = twin.check(self, one('rust'), lambda: one('python'), [(d, '<d>')])
+        self.assertEqual([a[0] for a in got[0]], [True, True, False])
+        self.assertIn('gamma', got[2])
 
 
 class RustPoster(RustPlay):
@@ -6882,13 +6883,14 @@ x = 1
     def test_the_preview(self):
         d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
-        got = {}
-        for mode in ('python', 'rust'):
+
+        def one(mode: str) -> str:
             root = d / mode
             self.project(root, {}, 'bib_file = "l.bib"\n', files={
                 'docs/paper/paper.md': self.HEAD.replace('{more}', '') + self.BODY, 'l.bib': self.BIB,
                 'figures/dag.typ': 'A drawing\n', 'tables/one.csv': 'n,v\na,1\n'})
-            env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off', OCTAVO_RUST=str(self.exe))
+            env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off', OCTAVO_RUST=str(self.exe),
+                       TYPST_IGNORE_SYSTEM_FONTS='1')
             argv = [sys.executable, str(ROOT / 'bin' / 'octavo'), 'preview-server']
             if mode == 'python':
                 env['OCTAVO_PREVIEW_PYTHON'] = '1'
@@ -6899,8 +6901,8 @@ x = 1
                                timeout=120)
             a = next(x for x in map(json.loads, r.stdout.splitlines()) if x.get('id') == 1 and 'results' in x)
             self.assertTrue(a['ok'], a)
-            got[mode] = pdf_words(Path(a['results'][0]['compiled']))
-        self.assertEqual(got['rust'], got['python'])
+            return twin.words(pdf_words(Path(a['results'][0]['compiled'])))
+        self.assertIn('Results', twin.check(self, one('rust'), lambda: one('python')))
 
 
 class RustDoctor(unittest.TestCase):
@@ -6955,8 +6957,9 @@ esac
         e = {'PATH': str(d / 'bin'), 'HOME': str(d / 'home'), 'OCTAVO_LANG': lang, 'OCTAVO_RUST': str(self.exe),
              'REFOLIO_CONFIG': str(cfg), 'OCTAVO_FONTS_FETCH': 'off', 'OCTAVO_PYTHON_CLI': shutil.which('false'),
              'LANG': 'en_US.UTF-8', **(env or {})}
-        seen = {}
-        for who, argv in (('python', [sys.executable, str(ROOT / 'bin' / 'octavo')]), ('rust', [str(self.exe)])):
+
+        def one(who: str) -> tuple:
+            argv = [str(self.exe)] if who == 'rust' else [sys.executable, str(ROOT / 'bin' / 'octavo')]
             j = subprocess.run([*argv, 'doctor', '--json'], cwd=d, env=e, capture_output=True, text=True, encoding='utf-8')
             r = subprocess.run([*argv, 'doctor'], cwd=d, env=e, capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(j.returncode, 0, who + j.stderr)
@@ -6968,11 +6971,9 @@ esac
             self.assertEqual('python' in data['tools'], who == 'python')
             data['tools'].pop('python', None)
             data['tools']['csl'] = None                   # a clone keeps its styles in its own folder
-            text = [x for x in r.stdout.splitlines() if not re.match(r'\[.*?\] (Python|CSL cache|CSL のキャッシュ) ', x)]
-            seen[who] = (data, list(data['tools']), r.returncode, text, j.stderr, r.stderr)
-        for got, want in zip(seen['rust'], seen['python']):
-            self.assertEqual(got, want)
-        return seen['rust']
+            text = [x for x in r.stdout.splitlines() if not re.match(r'\[.*?\] (Python|CSL cache|CSL キャッシュ) ', x)]
+            return data, list(data['tools']), r.returncode, text, j.stderr, r.stderr
+        return twin.check(self, one('rust'), lambda: one('python'), [(d, '<d>'), (ROOT, '<repo>')])
 
     def test_everything_there(self):
         for lang in ('en', 'ja'):
@@ -7023,27 +7024,25 @@ class ReferencesOnANewPage(RustPlay):
             self.skipTest('pdftotext が要る')
 
     def pages(self, body: str, head: str | None = None) -> list:
-        """What each page says, from both CLIs (they must agree)."""
-        got = {}
-        for mode in ('python', 'rust'):
+        """What each page says; those of an appendix apart are in self.appendix."""
+        def one(mode: str) -> tuple:
             d = Path(tempfile.mkdtemp()).resolve()
             self.addCleanup(shutil.rmtree, d, ignore_errors=True)
             root = d / 'p'
             self.project(root, {}, 'bib_file = "l.bib"\n', files={
                 'docs/lec/lec.md': (self.HEAD if head is None else head) + body, 'l.bib': self.BIB})
-            env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off', OCTAVO_RUST=str(self.exe))
+            env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off', OCTAVO_RUST=str(self.exe),
+                       TYPST_IGNORE_SYSTEM_FONTS='1')
             argv = [sys.executable, str(ROOT / 'bin' / 'octavo')]
             if mode == 'rust':
                 argv, env['OCTAVO_PYTHON_CLI'] = [str(self.exe)], shutil.which('false')
             r = subprocess.run([*argv, 'build', 'lec', '--compile', '--json'], cwd=root, env=env, capture_output=True,
                                text=True, encoding='utf-8')
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            got[mode] = [' '.join(p.split()) for p in pdf_words(root / 'build/pdf/lec.pdf').split('\f')[:-1]]
-            apart = root / 'build/pdf/lec-appendix.pdf'
-            self.appendix = [' '.join(p.split()) for p in pdf_words(apart).split('\f')[:-1]] if apart.exists() else []
-        self.assertEqual(got['rust'], got['python'])
-        self.made = got['rust']
-        return got['rust']
+            return tuple([' '.join(p.split()) for p in pdf_words(f).split('\f')[:-1]] if f.exists() else []
+                         for f in (root / 'build/pdf/lec.pdf', root / 'build/pdf/lec-appendix.pdf'))
+        self.made, self.appendix = twin.check(self, one('rust'), lambda: one('python'))
+        return self.made
 
     def test_it_starts_on_a_new_page(self):
         body = ('\\session{One} {#w1}\n\n# Alpha\n\nText [@a2020].\n\n'
@@ -7169,44 +7168,38 @@ class RustConversion(unittest.TestCase):
         self.assertEqual(mdconvert._put('a\n\ue000end\ue001\n', ['= R']), 'a\n= R\n')
 
     def test_builds_give_pandocs_text(self):
+        """The Rust octavo's .typ files, and those of the Python version with whole documents through pandoc."""
         if not shutil.which('cargo'):
             self.skipTest('cargo がない')
-        if RustMarkdown.pandoc_version() != RustMarkdown.pinned_pandoc():
+        if twin.LIVE and RustMarkdown.pandoc_version() != RustMarkdown.pinned_pandoc():
             self.skipTest('pandoc が setup.sh の版でない')
-        from octavo import mdconvert
         exe = RustBinary.binary()
-        d = Path(tempfile.mkdtemp())
+        d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
-        seen = []
-        real = mdconvert.run
 
-        def both(md, args, cwd, store=None):
-            got = real(md, args, cwd, store)
-            want = pandocrun.run(md, args, cwd=cwd, quiet=True)
-            seen.append((got is not None, got == want, cwd))
-            return got
-        with unittest.mock.patch.dict(os.environ, {"OCTAVO_RUST": str(exe)}), \
-                unittest.mock.patch.object(mdconvert, "run", both):
-            mdconvert.binary.cache_clear()
-            mdconvert.cite_binary.cache_clear()
-            self.addCleanup(mdconvert.binary.cache_clear)
-            self.addCleanup(mdconvert.cite_binary.cache_clear)
+        def one(mode: str) -> dict:
+            files = {}
             for lang in ('ja', 'en'):
-                root = make_project(d / lang, docs=(('paper', 'paper'), ('slides', 'talk')),
+                root = make_project(d / mode / lang, docs=(('paper', 'paper'), ('slides', 'talk')),
                                     lang=lang, legacy=False)
                 src = root / 'docs' / 'talk' / 'talk.md'
                 # 冒頭の nocite: は本文の末尾の YAML ブロックになる（書誌は pandoc が足す）
                 src.write_text(src.read_text(encoding='utf-8').replace(
                     '---\n', '---\nnocite: "@yamada2020"\n', 1), encoding='utf-8')
-                cfg = config.load(root / 'octavo.toml')
-                for name, to in (('paper', 'typst'), ('talk', 'typst-slides')):
-                    for _ in range(2):          # 2回目は取っておいた引用を使う
-                        r = build.build_one(cfg, cfg.document(name), to, citations=True,
-                                            offline=True)
-                        self.assertTrue(r.ok, '\n'.join(r.report))
-        self.assertTrue(seen)
-        self.assertTrue(all(used for used, _, _ in seen), seen)
-        self.assertEqual([c for _, same, c in seen if not same], [])
+                env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_PYTHON_CLI='none')
+                argv = [str(exe)]
+                if mode == 'python':
+                    argv, env['OCTAVO_RUST'] = [sys.executable, str(ROOT / 'bin' / 'octavo')], 'off'
+                for _ in range(2):          # 2回目は取っておいた引用を使う
+                    r = subprocess.run([*argv, 'build', '--offline', '--no-analysis'], cwd=root,
+                                       capture_output=True, text=True, encoding='utf-8', env=env)
+                    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                files.update({f'{lang}/{p.relative_to(root).as_posix()}': p.read_text(encoding='utf-8')
+                              for p in (root / 'build').rglob('*.typ')})
+            return files
+        files = twin.check(self, one('rust'), lambda: one('python'), [(d, '<d>')])
+        self.assertIn('ja/build/pdf/paper/body.typ', files)
+        self.assertIn('en/build/slides/talk.typ', files)
 
 
 class MacrosAndHtmlWithoutPandoc(unittest.TestCase):
@@ -7249,13 +7242,13 @@ Say $\E{Z}$.
 """
 
     def test_the_same_typst_as_with_pandoc(self):
-        if not (shutil.which('cargo') and HAVE_PANDOC):
-            self.skipTest('cargo と pandoc が要る')
+        if not shutil.which('cargo') or twin.LIVE and not HAVE_PANDOC:
+            self.skipTest('cargo が要る（Python の版と比べるときは pandoc も）')
         if os.name == 'nt':
             self.skipTest('PATH の差し替えにシンボリックリンクを使う')
         exe = str(RustBinary.binary())
-        got = {}
-        for name in ('pandoc', 'rust'):
+
+        def one(name: str) -> dict:
             d = Path(tempfile.mkdtemp()).resolve()
             self.addCleanup(shutil.rmtree, d, ignore_errors=True)
             root = make_project(d / 'p', docs=(), analysis=False, legacy=False, example=True)
@@ -7273,13 +7266,14 @@ Say $\E{Z}$.
                     encoding='utf-8', env=env)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue(json.loads(r.stdout)['ok'], r.stdout)
-            got[name] = {p.relative_to(root).as_posix(): p.read_text(encoding='utf-8')
-                         for p in (root / 'build').rglob('*.typ')}
+            files = {p.relative_to(root).as_posix(): p.read_text(encoding='utf-8')
+                     for p in (root / 'build').rglob('*.typ')}
             if name == 'rust':
                 self.assertTrue((root / 'build' / 'slides' / 'm.pdf').is_file())
-        self.assertEqual(sorted(got['rust']), ['build/pdf/m.typ', 'build/slides/m.typ'])
-        self.assertEqual(got['rust'], got['pandoc'])
-        text = got['rust']['build/pdf/m.typ']
+            return files
+        got = twin.check(self, one('rust'), lambda: one('pandoc'))
+        self.assertEqual(sorted(got), ['build/pdf/m.typ', 'build/slides/m.typ'])
+        text = got['build/pdf/m.typ']
         self.assertIn('The mean $bb(E) [Y]$ &', text)       # the words after a comment are kept
         self.assertNotIn('expectation', text)               # the remark behind a definition is not
 
@@ -7432,111 +7426,58 @@ class TypstWithoutPandoc(unittest.TestCase):
             self.assertEqual(bad_flag.returncode, 3)
 
     def test_typst_builds_without_pandoc_match_pandoc(self):
-        if not (shutil.which('cargo') and HAVE_PANDOC):
-            self.skipTest('cargo と pandoc が要る')
+        if not shutil.which('cargo'):
+            self.skipTest('cargo が要る')
         if os.name == 'nt':
             self.skipTest('PATH の差し替えにシンボリックリンクを使う')
-        if RustMarkdown.pandoc_version() != RustMarkdown.pinned_pandoc():
-            self.skipTest('pandoc が setup.sh の版でない')
+        if twin.LIVE and (RustMarkdown.pandoc_version() != RustMarkdown.pinned_pandoc() or not shutil.which('typst')):
+            self.skipTest('setup.sh の版の pandoc と typst が要る')
         exe = RustBinary.binary()
-        can_pdf = bool(shutil.which('typst') and shutil.which('pdftotext'))
         d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        python = [sys.executable, str(ROOT / 'bin' / 'octavo')]
+        opts = dict(capture_output=True, text=True, encoding='utf-8')
 
-        cases = [
-            ('en', 'en', False),
-            ('ja-with-lua', 'ja', True),
-            ('ja-no-lua', 'ja', False),
-        ]
-        for label, lang, ja_filter in cases:
-            with self.subTest(case=label):
-                got = {}
-                for mode in ('pandoc', 'no-pandoc'):
-                    root = self._setup_project(d / f'{label}-{mode}' / 'proj', lang, ja_filter=ja_filter)
-                    cmd = [sys.executable, str(ROOT / 'bin' / 'octavo'), 'build',
-                           '--no-analysis', '--offline']
-                    if can_pdf:
-                        cmd.append('--compile')
-                    if mode == 'pandoc':
-                        env = dict(os.environ, OCTAVO_RUST='off', OCTAVO_LANG='en')
-                        r = subprocess.run(cmd, cwd=root, capture_output=True, text=True,
-                                           encoding='utf-8', env=env)
-                    else:
-                        env = dict(os.environ, OCTAVO_RUST=str(exe), OCTAVO_LANG='en')
-                        r = self._without_pandoc(cmd, cwd=root, capture_output=True, text=True,
-                                                 encoding='utf-8', env=env)
-                    self.assertEqual(r.returncode, 0, f'{label}/{mode}:\n{r.stdout}\n{r.stderr}')
-                    typs = {
-                        p.relative_to(root).as_posix(): p.read_text(encoding='utf-8')
-                        for p in sorted((root / 'build').rglob('*.typ'))
-                    }
-                    pdfs = {}
-                    if can_pdf:
-                        for p in sorted((root / 'build').rglob('*.pdf')):
-                            pt = subprocess.run(['pdftotext', str(p), '-'], capture_output=True,
-                                                text=True, encoding='utf-8')
-                            self.assertEqual(pt.returncode, 0, pt.stderr)
-                            pdfs[p.relative_to(root).as_posix()] = pt.stdout
-                    kept_keys = {
-                        p.relative_to(root).as_posix(): json.loads(p.read_text(encoding='utf-8'))['key']
-                        for p in sorted((root / 'build').rglob('.*.octavo-md2typst.json'))
-                    }
-                    got[mode] = (typs, pdfs, kept_keys, root)
+        for label, lang, ja_filter in (('en', 'en', False), ('ja-with-lua', 'ja', True), ('ja-no-lua', 'ja', False)):
+            def one(mode: str) -> dict:
+                root = self._setup_project(d / f'{label}-{mode}' / 'proj', lang, ja_filter=ja_filter)
+                cmd = ['build', '--no-analysis', '--offline', '--compile']
+                env = dict(os.environ, OCTAVO_LANG='en', TYPST_IGNORE_SYSTEM_FONTS='1', OCTAVO_PYTHON_CLI='none')
+                if mode == 'python':
+                    # the `typst` command takes only true / false
+                    env.update(OCTAVO_RUST='off', TYPST_IGNORE_SYSTEM_FONTS='true')
+                    r = subprocess.run([*python, *cmd], cwd=root, env=env, **opts)
+                else:
+                    r = self._without_pandoc([str(exe), *cmd], cwd=root, env=env, **opts)
+                self.assertEqual(r.returncode, 0, f'{label}/{mode}:\n{r.stdout}\n{r.stderr}')
+                return {p.relative_to(root).as_posix():
+                        p.read_text(encoding='utf-8') if p.suffix == '.typ' else twin.words(pdf_words(p))
+                        for p in sorted((root / 'build').rglob('*')) if p.suffix in ('.typ', '.pdf')}
+            files = twin.check(self, one('rust'), lambda: one('python'), [(d, '<d>')])
+            self.assertIn('build/pdf/paper/main.pdf', files)
 
-                p_typs, p_pdfs, _, _ = got['pandoc']
-                r_typs, r_pdfs, py_keys, _ = got['no-pandoc']
-                self.assertTrue(p_typs)
-                self.assertEqual(sorted(r_typs), sorted(p_typs))
-                for rel in p_typs:
-                    self.assertEqual(r_typs[rel], p_typs[rel], f'{label}: {rel}')
-                if can_pdf:
-                    self.assertTrue(p_pdfs)
-                    self.assertEqual(sorted(r_pdfs), sorted(p_pdfs))
-                    for rel in p_pdfs:
-                        self.assertEqual(r_pdfs[rel], p_pdfs[rel], f'{label} pdf text: {rel}')
-
-                # Rust `build-typst` with pandoc hidden writes the same .typ files AND same cache key
-                bt_root = self._setup_project(d / f'{label}-build-typst' / 'proj', lang, ja_filter=ja_filter)
-                bt_env = dict(os.environ, OCTAVO_LANG='en')
-                bt = self._without_pandoc(
-                    [str(exe), 'build-typst', str(bt_root / 'octavo.toml'), 'paper', 'typst',
-                     '--offline'],
-                    cwd=bt_root, capture_output=True, text=True, encoding='utf-8', env=bt_env,
-                )
-                self.assertEqual(bt.returncode, 0, bt.stderr)
-                bt_ans = json.loads(bt.stdout)
-                self.assertTrue(bt_ans.get('ok'), bt_ans)
-                for rel in ('build/pdf/paper/body.typ', 'build/pdf/paper/abstract.typ'):
-                    self.assertEqual(
-                        (bt_root / rel).read_text(encoding='utf-8'),
-                        p_typs[rel],
-                        f'{label} build-typst: {rel}',
-                    )
-                # Cache key match: re-run Python build on the SAME directory (so paths in args match)
-                py_key_check = self._without_pandoc(
-                    [sys.executable, str(ROOT / 'bin' / 'octavo'), 'build', 'paper',
-                     '--to', 'typst', '--no-analysis', '--offline'],
-                    cwd=bt_root, capture_output=True, text=True, encoding='utf-8',
-                    env=dict(os.environ, OCTAVO_RUST=str(exe), OCTAVO_LANG='en'),
-                )
-                self.assertEqual(py_key_check.returncode, 0, py_key_check.stdout + py_key_check.stderr)
-                rust_store = bt_root / 'build' / 'pdf' / 'paper' / '.body.octavo-md2typst.json'
-                rust_key = json.loads(rust_store.read_text(encoding='utf-8'))['key']
-                # Poison the stored result and rebuild in Python -> must hit the same key
-                rust_store.write_text(
-                    rust_store.read_text(encoding='utf-8').replace('2020', '2999'),
-                    encoding='utf-8',
-                )
-                py_hit = self._without_pandoc(
-                    [sys.executable, str(ROOT / 'bin' / 'octavo'), 'build', 'paper',
-                     '--to', 'typst', '--no-analysis', '--offline'],
-                    cwd=bt_root, capture_output=True, text=True, encoding='utf-8',
-                    env=dict(os.environ, OCTAVO_RUST=str(exe), OCTAVO_LANG='en'),
-                )
-                self.assertEqual(py_hit.returncode, 0, py_hit.stdout + py_hit.stderr)
-                self.assertEqual(json.loads(rust_store.read_text(encoding='utf-8'))['key'], rust_key)
-                self.assertIn('2999', (bt_root / 'build' / 'pdf' / 'paper' / 'body.typ').read_text(encoding='utf-8'))
-                self.assertTrue(py_keys)
+            # `build-typst` with pandoc hidden writes the same .typ files
+            root = self._setup_project(d / f'{label}-build-typst' / 'proj', lang, ja_filter=ja_filter)
+            r = self._without_pandoc([str(exe), 'build-typst', str(root / 'octavo.toml'), 'paper', 'typst', '--offline'],
+                                     cwd=root, env=dict(os.environ, OCTAVO_LANG='en'), **opts)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertTrue(json.loads(r.stdout).get('ok'), r.stdout)
+            for rel in ('build/pdf/paper/body.typ', 'build/pdf/paper/abstract.typ'):
+                self.assertEqual((root / rel).read_text(encoding='utf-8'), files[rel], f'{label} build-typst: {rel}')
+            if not twin.LIVE:
+                continue
+            # the Python CLI beside it finds what the Rust octavo kept under the same key (in the same
+            # folder: the paths are in the key): what is changed in the store shows in its output
+            store = root / 'build' / 'pdf' / 'paper' / '.body.octavo-md2typst.json'
+            key = json.loads(store.read_text(encoding='utf-8'))['key']
+            for poison in (False, True):
+                if poison:
+                    store.write_text(store.read_text(encoding='utf-8').replace('2020', '2999'), encoding='utf-8')
+                r = self._without_pandoc([*python, 'build', 'paper', '--to', 'typst', '--no-analysis', '--offline'], cwd=root,
+                                         env=dict(os.environ, OCTAVO_RUST=str(exe), OCTAVO_LANG='en'), **opts)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertEqual(json.loads(store.read_text(encoding='utf-8'))['key'], key)
+            self.assertIn('2999', (root / 'build' / 'pdf' / 'paper' / 'body.typ').read_text(encoding='utf-8'))
 
         # Rust `preview-server` with pandoc hidden builds and compiles a Typst paper with citations
         pv_root = self._setup_project(d / 'preview-ja', 'ja', ja_filter=True)
@@ -7557,53 +7498,38 @@ class TypstWithoutPandoc(unittest.TestCase):
             self.skipTest('cargo がない')
         if os.name == 'nt':
             self.skipTest('PATH の差し替えにシンボリックリンクを使う')
-        exe = RustBinary.binary()
-        d = Path(tempfile.mkdtemp()).resolve()
-        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
-        env = dict(os.environ, OCTAVO_RUST=str(exe), OCTAVO_LANG='en')
+        exe = str(RustBinary.binary())
+        python = [sys.executable, str(ROOT / 'bin' / 'octavo')]
+        for argv in ([exe], python) if twin.LIVE else ([exe],):
+            d = Path(tempfile.mkdtemp()).resolve()
+            self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+            env = dict(os.environ, OCTAVO_RUST=exe, OCTAVO_LANG='en', OCTAVO_PYTHON_CLI='none')
 
-        # doctor --json reports Typst targets ready without pandoc, but Word / LaTeX / Beamer not
-        doc_r = self._without_pandoc(
-            [sys.executable, str(ROOT / 'bin' / 'octavo'), 'doctor', '--json'],
-            cwd=d, capture_output=True, text=True, encoding='utf-8', env=env,
-        )
-        self.assertEqual(doc_r.returncode, 0, doc_r.stderr)
-        report = json.loads(doc_r.stdout)
-        self.assertFalse(report['tools']['pandoc']['ok'])
-        if report['tools']['typst_cjk']['ok']:
-            for tname in ('typst', 'typst-slides', 'typst-slides-handout', 'typst-notes', 'typst-poster'):
-                self.assertTrue(report['formats'][tname], (tname, report['formats']))
-        for tname in ('docx', 'latex', 'beamer'):
-            self.assertFalse(report['formats'][tname], (tname, report['formats']))
+            def run(*args, cwd):
+                return self._without_pandoc([*argv, *args], cwd=cwd, capture_output=True, text=True,
+                                            encoding='utf-8', env=env)
+            # doctor --json reports Typst targets ready without pandoc, but Word / LaTeX / Beamer not
+            r = run('doctor', '--json', cwd=d)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            report = json.loads(r.stdout)
+            self.assertFalse(report['tools']['pandoc']['ok'])
+            if report['tools']['typst_cjk']['ok']:
+                for tname in ('typst', 'typst-slides', 'typst-slides-handout', 'typst-notes', 'typst-poster'):
+                    self.assertTrue(report['formats'][tname], (tname, report['formats']))
+            for tname in ('docx', 'latex', 'beamer'):
+                self.assertFalse(report['formats'][tname], (tname, report['formats']))
 
-        # Word / LaTeX / whole-document fallback report "pandoc not found"
-        root = self._setup_project(d / 'fallback', 'en', ja_filter=False)
-        for target in ('docx', 'latex'):
-            r = self._without_pandoc(
-                [sys.executable, str(ROOT / 'bin' / 'octavo'), 'build', 'paper',
-                 '--to', target, '--no-analysis', '--offline'],
-                cwd=root, capture_output=True, text=True, encoding='utf-8', env=env,
-            )
-            self.assertNotEqual(r.returncode, 0)
-            self.assertIn('pandoc not found', r.stdout + r.stderr)
-
-        # Whole-document fallback (a formula md2typst refuses) on Typst -> "pandoc not found"
-        paper = root / 'docs' / 'paper' / 'paper.md'
-        paper.write_text(
-            paper.read_text(encoding='utf-8').replace(
-                '# Conclusion {#sec-conclusion}\n',
-                '# Conclusion {#sec-conclusion}\n\n$\\unknowncommand{x}$\n',
-                1,
-            ),
-            encoding='utf-8',
-        )
-        r = self._without_pandoc(
-            [sys.executable, str(ROOT / 'bin' / 'octavo'), 'build', 'paper',
-             '--to', 'typst', '--no-analysis', '--offline'],
-            cwd=root, capture_output=True, text=True, encoding='utf-8', env=env,
-        )
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn('pandoc not found', r.stdout + r.stderr)
+            # Word / LaTeX, and a formula md2typst refuses in a Typst output: "pandoc not found"
+            root = self._setup_project(d / 'fallback', 'en', ja_filter=False)
+            paper = root / 'docs' / 'paper' / 'paper.md'
+            for target in ('docx', 'latex', 'typst'):
+                if target == 'typst':
+                    paper.write_text(paper.read_text(encoding='utf-8').replace(
+                        '# Conclusion {#sec-conclusion}\n',
+                        '# Conclusion {#sec-conclusion}\n\n$\\unknowncommand{x}$\n', 1), encoding='utf-8')
+                r = run('build', 'paper', '--to', target, '--no-analysis', '--offline', cwd=root)
+                self.assertNotEqual(r.returncode, 0, (argv, target))
+                self.assertIn('pandoc not found', r.stdout + r.stderr, (argv, target))
 
 
 # =====================================================================
@@ -12293,9 +12219,9 @@ class Locks(unittest.TestCase):
 
     def test_the_others_leave_it_alone(self):
         self.lock('--line', self.line('二つめ'))
-        # check says so in both CLIs; a revision proposes nothing for it
+        # check says so; a revision proposes nothing for it
         for lang, head in (('en', 'locked text'), ('ja', 'ロックした文章')):
-            for argv in ([str(self.exe)], [sys.executable, str(ROOT / 'bin' / 'octavo')]):
+            for argv in ([str(self.exe)], [sys.executable, str(ROOT / 'bin' / 'octavo')])[:1 + twin.LIVE]:
                 r = subprocess.run([*argv, 'check', '--json'], cwd=self.d, capture_output=True, text=True, encoding='utf-8',
                                    env={**os.environ, 'OCTAVO_LANG': lang, 'OCTAVO_RUST': str(self.exe)})
                 item = next(i for i in json.loads(r.stdout)['items'] if i['label'] == head)
@@ -15438,12 +15364,11 @@ class ToolSetup(unittest.TestCase):
             r = subprocess.run([*argv, 'setup', *flags], env=env, capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(r.returncode, 3, r.stderr)
             return r.stdout.split()
-        py = said([sys.executable, str(ROOT / 'bin' / 'octavo')])
-        self.assertEqual(said([str(exe)]), py)
+        beside = twin.check(self, said([str(exe)]), lambda: said([sys.executable, str(ROOT / 'bin' / 'octavo')]))
         alone = d / 'octavo'
         shutil.copy(exe, alone)
         script, *rest = said([str(alone)])
-        self.assertEqual(rest, [*py[1:], '--octavo-version', octavo.__version__])
+        self.assertEqual(rest, [*beside[1:], '--octavo-version', octavo.__version__])
         self.assertEqual(Path(script).read_bytes(), self.SETUP.read_bytes())
 
     def test_the_wheel_carries_setup_sh(self):

@@ -1,0 +1,10 @@
+[
+ [
+  "<repo>/setup.sh",
+  "--with-pandoc",
+  "--with-tex",
+  "--no-quarto",
+  "--no-r",
+  "--check"
+ ]
+]

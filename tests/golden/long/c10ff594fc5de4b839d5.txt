@@ -1,0 +1,109 @@
+\section{はじめに}\label{sec-intro}
+
+本文 (\citeproc{ref-smith2003}{Smith and Doe 2003}; \citeproc{ref-sato2010}{佐藤 2010, 3}) と Smith・Doe(\citeproc{ref-smith2003}{2003})。図\ref{fig-a} と \ref{fig-a}、表\ref{tbl-t}、式\eqref{eq-e}、論点\ref{question-q}、
+第\ref{sec-more}節 を参照。値は 1,523。
+
+\begin{figure}
+\centering
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio,alt={図の題 100\% \& x}]{../../../assets/figures/fig-a.pdf}\octavofigurenote{出典: 何か。}
+\caption{図の題 100\% \& \emph{x}}\label{fig-a}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.5\linewidth,height=\textheight,keepaspectratio,alt={二つ目}]{../../../assets/figures/none.pdf}
+\caption{二つ目}\label{fig-b}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{表の題 \$x\$ \& y}\label{tbl-t}
+\inputtable{../../../assets/tables/t}
+\end{table}
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{無い表}\label{tbl-gone}\tabularnewline
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+a & b \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 2 \\
+\end{longtable}
+
+: 手で書いた表 \{\#tbl-hand\}
+
+\par\begingroup\octavofigurenotestyle
+
+注。
+
+\par\endgroup
+
+\begin{equation} E = mc^2  \label{eq-e} \end{equation}
+
+\[ a = b \]
+
+\begin{question}[問い 50\%]\label{question-q}
+
+答えは何か。
+
+\end{question}
+
+\begin{aside}
+
+\begin{itemize}
+\tightlist
+\item
+  箇条から始まる
+\end{itemize}
+
+\end{aside}
+
+\clearpage
+
+\subsection{深い見出し}\label{sec-more}
+
+謝辞。
+
+\par\medskip\noindent\textbf{論点\ref{question-q}}（問い 50\%）\quad
+
+答えは何か。
+
+\par\medskip
+
+\par\noindent\textbf{論点\ref{question-q}}\quad （問い 50\%）\dotfill p.~\pageref{question-q}\par
+
+\subsubsection{さらに}\label{ux3055ux3089ux306b}
+
+\(\mathbb{R}\) と続く。\footnote{脚注。}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+x & y \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 2 \\
+\end{longtable}
+\addtocounter{table}{-1}
+}
+
+\section*{参考文献}\label{bibliography}
+\addcontentsline{toc}{section}{参考文献}
+
+\protect\phantomsection\label{refs}
+\begin{CSLReferences}{1}{1}
+\bibitem[\citeproctext]{ref-smith2003}
+Smith, Jean-Paul, and Ann Doe. 2003. {``On Things.''} \emph{J. Of X} 1: 1--2.
+
+\bibitem[\citeproctext]{ref-sato2010}
+佐藤花子（2010）『本』社.
+
+\end{CSLReferences}

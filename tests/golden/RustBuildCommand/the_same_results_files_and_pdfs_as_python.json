@@ -1,0 +1,168 @@
+[
+ [
+  {
+   "ok": true,
+   "results": [
+    {
+     "compiled": "<root>/build/pdf/lec.pdf",
+     "doc": "lec",
+     "ok": true,
+     "outputs": [
+      "<root>/build/pdf/lec.typ"
+     ],
+     "report": [
+      "[settings] from the manuscript: outputs: pdf, slides, script, slides_bibliography: both",
+      "[conditional] dropped 2 blocks that do not belong in this output",
+      "[bib] literature.bib + <the usual style>",
+      "[warning] not in the .bib, shown as \"key?\" (the PDF is made anyway; octavo check cites lists them): smith2003",
+      "[CJK] 50 lines of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)",
+      "[wrote] <root>/build/pdf/lec.typ",
+      "[typeset] typst compile --root ../.. lec.typ",
+      "[typeset] made <root>/build/pdf/lec.pdf"
+     ],
+     "target": "typst"
+    },
+    {
+     "compiled": "<root>/build/slides/lec-slides-w1.pdf",
+     "doc": "lec-w1",
+     "ok": true,
+     "outputs": [
+      "<root>/build/slides/lec-slides-w1.typ",
+      "<root>/build/slides/lec-slides-w1-references.pdf"
+     ],
+     "report": [
+      "[settings] from the manuscript: outputs: pdf, slides, script, slides_bibliography: both",
+      "[split] building only session w1 of lec.md",
+      "[bib] literature.bib + <the usual style>",
+      "[warning] not in the .bib, shown as \"key?\" (the PDF is made anyway; octavo check cites lists them): smith2003",
+      "[CJK] 45 lines of text / 0 table files — the CJK font in slides_font must be installed (check with: octavo doctor)",
+      "[slides] 5 slides (title and section slides not counted)",
+      "[wrote] <root>/build/slides/lec-slides-w1.typ",
+      "[typeset] typst compile --root ../.. lec-slides-w1.typ",
+      "[typeset] made <root>/build/slides/lec-slides-w1.pdf",
+      "[slides] the slide \"長い\" did not fit, so it goes on over a slide titled \"長い（続き）\" (add a \\newslide to choose where it breaks)",
+      "[notes] speaker notes for presenter programs: build/slides/lec-slides-w1.pdfpc",
+      "[typeset] typst compile --root ../.. lec-slides-w1-references.typ",
+      "[typeset] made <root>/build/slides/lec-slides-w1-references.pdf"
+     ],
+     "target": "typst-slides"
+    },
+    {
+     "compiled": "<root>/build/slides/lec-slides-w2.pdf",
+     "doc": "lec-w2",
+     "ok": true,
+     "outputs": [
+      "<root>/build/slides/lec-slides-w2.typ"
+     ],
+     "report": [
+      "[settings] from the manuscript: outputs: pdf, slides, script, slides_bibliography: both",
+      "[split] building only session w2 of lec.md",
+      "[bib] literature.bib + <the usual style>",
+      "[CJK] 8 lines of text / 0 table files — the CJK font in slides_font must be installed (check with: octavo doctor)",
+      "[slides] 1 slide (title and section slides not counted)",
+      "[wrote] <root>/build/slides/lec-slides-w2.typ",
+      "[typeset] typst compile --root ../.. lec-slides-w2.typ",
+      "[typeset] made <root>/build/slides/lec-slides-w2.pdf",
+      "[notes] speaker notes for presenter programs: build/slides/lec-slides-w2.pdfpc"
+     ],
+     "target": "typst-slides"
+    },
+    {
+     "compiled": "<root>/build/script/lec-notes-w1.pdf",
+     "doc": "lec-w1",
+     "ok": true,
+     "outputs": [
+      "<root>/build/script/lec-notes-w1.typ"
+     ],
+     "report": [
+      "[settings] from the manuscript: outputs: pdf, slides, script, slides_bibliography: both",
+      "[split] building only session w1 of lec.md",
+      "[bib] literature.bib + <the usual style>",
+      "[script] 1 note under the slides of build/slides/lec-slides-w1.pdf",
+      "[CJK] 5 lines of text / 0 table files — the CJK font in slides_font must be installed (check with: octavo doctor)",
+      "[wrote] <root>/build/script/lec-notes-w1.typ",
+      "[script] 6 slides from build/slides/lec-slides-w1.pdf",
+      "[typeset] typst compile --root ../.. lec-notes-w1.typ",
+      "[typeset] made <root>/build/script/lec-notes-w1.pdf"
+     ],
+     "target": "typst-notes"
+    },
+    {
+     "compiled": "<root>/build/script/lec-notes-w2.pdf",
+     "doc": "lec-w2",
+     "ok": true,
+     "outputs": [
+      "<root>/build/script/lec-notes-w2.typ"
+     ],
+     "report": [
+      "[settings] from the manuscript: outputs: pdf, slides, script, slides_bibliography: both",
+      "[split] building only session w2 of lec.md",
+      "[bib] literature.bib + <the usual style>",
+      "[script] 1 note under the slides of build/slides/lec-slides-w2.pdf",
+      "[CJK] 4 lines of text / 0 table files — the CJK font in slides_font must be installed (check with: octavo doctor)",
+      "[wrote] <root>/build/script/lec-notes-w2.typ",
+      "[script] 2 slides from build/slides/lec-slides-w2.pdf",
+      "[typeset] typst compile --root ../.. lec-notes-w2.typ",
+      "[typeset] made <root>/build/script/lec-notes-w2.pdf"
+     ],
+     "target": "typst-notes"
+    },
+    {
+     "compiled": "<root>/build/pdf/paper.pdf",
+     "doc": "paper",
+     "ok": true,
+     "outputs": [
+      "<root>/build/pdf/paper.typ"
+     ],
+     "report": [
+      "[settings] from the manuscript: outputs: pdf",
+      "[bib] literature.bib + <the usual style>",
+      "[warning] not in the .bib, shown as \"key?\" (the PDF is made anyway; octavo check cites lists them): smith2003",
+      "[CJK] 1 line of text / 0 table files — main.typ must set a CJK font (check it is installed with: octavo doctor)",
+      "[wrote] <root>/build/pdf/paper.typ",
+      "[typeset] typst compile --root ../.. paper.typ",
+      "[typeset] made <root>/build/pdf/paper.pdf"
+     ],
+     "target": "typst"
+    }
+   ]
+  },
+  {
+   "build/pdf/lec.pdf": {
+    "long": "2c1a6349ed024a347119.txt"
+   },
+   "build/pdf/lec.typ": {
+    "long": "bd4039559d3a677ea2ea.txt"
+   },
+   "build/pdf/paper.pdf": "PDF: Paper\n者名\n\n\f1 Intro\nText (smith2003?) and 第 2 節.\n\n1\n\n\f2 More\nDone.\n\n2\n\n\f",
+   "build/pdf/paper.typ": {
+    "long": "270dab9222d1eaca25de.txt"
+   },
+   "build/script/lec-notes-w1.pdf": "PDF: 1 回 — 発表者用の台本。投影する PDF とは別。\n1\n\n1回\n講義\n著者名\n\n2\n導入\n\n一枚目\n▶ 一つ (smith2003?)\n\n2/6\n\nート\n\nここで話す。\n▶ 箇条\n\n1/3\n\n\f1回\n3\n導入\n\n長い\n▶ 項目 0\n▶ 項目 1\n▶ 項目 2\n▶ 項目 3\n▶ 項目 4\n▶ 項目 5\n▶ 項目 6\n▶ 項目 7\n▶ 項目 8\n▶ 項目 9\n3/6\n\n4\n導入\n\n長い（続き）\n▶ 項目 10\n▶ 項目 11\n▶ 項目 12\n▶ 項目 13\n▶ 項目 14\n▶ 項目 15\n▶ 項目 16\n▶ 項目 17\n▶ 項目 18\n▶ 項目 19\n4/6\n\n2/3\n\n\f1回\n5\n導入\n\n長い（続き）\n▶ 項目 20\n▶ 項目 21\n▶ 項目 22\n▶ 項目 23\n▶ 項目 24\n▶ 項目 25\n▶ 項目 26\n▶ 項目 27\n▶ 項目 28\n▶ 項目 29\n5/6\n\n6\n導入\n\n長い（続き）\n点 1.1（問い）\n\n本文\n\n6/6\n\n3/3\n\n\f",
+   "build/script/lec-notes-w1.typ": {
+    "long": "3a15b3a731874e283982.txt"
+   },
+   "build/script/lec-notes-w2.pdf": "PDF: 2 回 — 発表者用の台本。投影する PDF とは別。\n1\n\n2回\n講義\n著者名\n\n2\n続き\n\n参照\n論点 1.1 を見る。\n\n2/2\n\nート\n\n二つ目のノート\n\n1/1\n\n\f",
+   "build/script/lec-notes-w2.typ": {
+    "long": "e69de05e899377d379ee.txt"
+   },
+   "build/script/lec-w1.notes.json": "{\"count\": 6, \"pages\": [2]}\n",
+   "build/script/lec-w2.notes.json": "{\"count\": 2, \"pages\": [2]}\n",
+   "build/slides/lec-slides-w1-references.pdf": "PDF: 考文献 — 第 1 回\n\n1\n\n\f",
+   "build/slides/lec-slides-w1-references.typ": {
+    "long": "d635cdc62569a550d932.txt"
+   },
+   "build/slides/lec-slides-w1.octavo-cuts.json": "{\n\"39cf9001747da176f7efe588386b670fd53912671cf4dd89db03935709105e84\": 10,\n\"42f252fd9489ed4c35eb635021df57e4ecca248e99764c3de8625be9337bb19e\": 10,\n\"b892b24b9289cef0780736fd0c0d7eaa5656f6987ee77b79d39ac67c27fd9ebf\": 10\n}",
+   "build/slides/lec-slides-w1.pdf": "PDF: 1回\n講義\n著者名\n\n\f導入\n\n一枚目\n▶ 一つ (smith2003?)\n\n2/6\n\n\f導入\n\n長い\n▶ 項目 0\n▶ 項目 1\n▶ 項目 2\n▶ 項目 3\n▶ 項目 4\n▶ 項目 5\n▶ 項目 6\n▶ 項目 7\n▶ 項目 8\n▶ 項目 9\n3/6\n\n\f導入\n\n長い（続き）\n▶ 項目 10\n▶ 項目 11\n▶ 項目 12\n▶ 項目 13\n▶ 項目 14\n▶ 項目 15\n▶ 項目 16\n▶ 項目 17\n▶ 項目 18\n▶ 項目 19\n4/6\n\n\f導入\n\n長い（続き）\n▶ 項目 20\n▶ 項目 21\n▶ 項目 22\n▶ 項目 23\n▶ 項目 24\n▶ 項目 25\n▶ 項目 26\n▶ 項目 27\n▶ 項目 28\n▶ 項目 29\n5/6\n\n\f導入\n\n長い（続き）\n点 1.1（問い）\n\n本文\n\n6/6\n\n\f",
+   "build/slides/lec-slides-w1.pdfpc": "{\n  \"pdfpcFormat\": 2,\n  \"disableMarkdown\": false,\n  \"pages\": [\n    {\n      \"idx\": 1,\n      \"label\": \"2\",\n      \"overlay\": 0,\n      \"note\": \"ここで話す。\\n\\n- 箇条\"\n    }\n  ]\n}\n",
+   "build/slides/lec-slides-w1.typ": {
+    "long": "9ed8989777eb2c2855f1.txt"
+   },
+   "build/slides/lec-slides-w2.pdf": "PDF: 2回\n講義\n著者名\n\n\f続き\n\n参照\n論点 1.1 を見る。\n\n2/2\n\n\f",
+   "build/slides/lec-slides-w2.pdfpc": "{\n  \"pdfpcFormat\": 2,\n  \"disableMarkdown\": false,\n  \"pages\": [\n    {\n      \"idx\": 1,\n      \"label\": \"2\",\n      \"overlay\": 0,\n      \"note\": \"二つ目のノート\"\n    }\n  ]\n}\n",
+   "build/slides/lec-slides-w2.typ": {
+    "long": "9e7b24d6d80d9ca8e7f0.txt"
+   }
+  }
+ ]
+]

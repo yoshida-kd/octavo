@@ -1,0 +1,20 @@
+[
+ [
+  [
+   [
+    true,
+    ""
+   ],
+   [
+    true,
+    ""
+   ],
+   [
+    false,
+    "a figure or table could not be made (octavo build says why)"
+   ]
+  ],
+  "PDF: Paper\n\n\f1 Intro\n\nX\n\n果\n\nFigure 1.1. A figure\nSee Figure 1.1 and Table 1.1.\nTable 1.1. A table\nname\n\nn\n\nalpha\n\n1\n\nbeta\n\n2,000\n\n1\n\n\f",
+  "PDF: Paper\n\n\f1 Intro\n\nX\n\n果\n\nFigure 1.1. A figure\nSee Figure 1.1 and Table 1.1.\nTable 1.1. A table\nname\n\nn\n\nalpha\n\n1\n\nbeta\n\n2,000\n\ngamma\n\n1\n\n3\n\n\f"
+ ]
+]

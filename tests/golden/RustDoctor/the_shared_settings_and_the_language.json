@@ -1,0 +1,2098 @@
+[
+ [
+  {
+   "analysis": {
+    "R": true,
+    "quarto": true,
+    "r_syslibs": true,
+    "renv": true,
+    "uv": true
+   },
+   "formats": {
+    "beamer": true,
+    "docx": true,
+    "latex": true,
+    "typst": true,
+    "typst-notes": true,
+    "typst-poster": true,
+    "typst-slides": true,
+    "typst-slides-handout": true
+   },
+   "missing": [],
+   "r_editor": {
+    "languageserver": true,
+    "library": "/home/u/R/lib"
+   },
+   "ready": true,
+   "shared": {
+    "ai": {
+     "AI_ALLOW": false,
+     "AI_MODEL": false,
+     "AI_TIMEOUT": false,
+     "AI_URL": true
+    },
+    "exists": true,
+    "loose": false,
+    "path": "<d>/shared.env",
+    "refolio": "<d>/bin/refolio",
+    "zotero": {
+     "ZOTERO_API_KEY": "file",
+     "ZOTERO_USER_ID": "file"
+    }
+   },
+   "tools": {
+    "R": {
+     "detail": "Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+     "ok": true
+    },
+    "biber": {
+     "detail": "<d>/bin/biber",
+     "ok": true
+    },
+    "cjkfonts": {
+     "detail": "5 families  e.g. A, B, BIZ UDGothic, IPAGothic",
+     "ok": true
+    },
+    "csl": null,
+    "fc-list": {
+     "detail": "<d>/bin/fc-list",
+     "ok": true
+    },
+    "git": {
+     "detail": "<d>/bin/git",
+     "ok": true
+    },
+    "lang": {
+     "detail": "en  (OCTAVO_LANG)  — set OCTAVO_LANG=ja for Japanese",
+     "ok": true
+    },
+    "languageserver": {
+     "detail": "installed (for VS Code's R extension)",
+     "ok": true
+    },
+    "latexmk": {
+     "detail": "<d>/bin/latexmk",
+     "ok": true
+    },
+    "lualatex": {
+     "detail": "This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+     "ok": true
+    },
+    "pandoc": {
+     "detail": "3.11  (<d>/bin/pandoc)",
+     "ok": true
+    },
+    "pandoc_citeproc": {
+     "detail": "CSL citations (--citeproc built in)",
+     "ok": true
+    },
+    "pandoc_typst": {
+     "detail": "Typst output (-t typst)",
+     "ok": true
+    },
+    "quarto": {
+     "detail": "1.10.18  (<d>/bin/quarto)",
+     "ok": true
+    },
+    "r_packages": {
+     "detail": "all load",
+     "ok": true
+    },
+    "r_quarto": {
+     "detail": "installed",
+     "ok": true
+    },
+    "r_repos": {
+     "detail": "not set (Octavo takes ready-made packages from Posit Package Manager)",
+     "ok": true
+    },
+    "r_syslibs": {
+     "detail": "present",
+     "ok": true
+    },
+    "renv": {
+     "detail": "installed",
+     "ok": true
+    },
+    "rust": {
+     "detail": "octavo <version>  (<repo>/rust/target/debug/octavo)",
+     "ok": true
+    },
+    "rust_cite": {
+     "detail": "built into the Rust octavo",
+     "ok": true
+    },
+    "tex:beamer.cls": {
+     "detail": "Beamer",
+     "ok": true
+    },
+    "tex:beamerthememetropolis.sty": {
+     "detail": "Beamer theme metropolis",
+     "ok": true
+    },
+    "tex:haranoaji.sty": {
+     "detail": "Harano Aji fonts (for LaTeX)",
+     "ok": true
+    },
+    "tex:ltjsarticle.cls": {
+     "detail": "Japanese document class ltjsarticle",
+     "ok": true
+    },
+    "tex:luatexja.sty": {
+     "detail": "luatexja",
+     "ok": true
+    },
+    "typst": {
+     "detail": "typst 0.15.1 (abc)  (<d>/bin/typst)",
+     "ok": true
+    },
+    "typst_0_14": {
+     "detail": "typst 0.15.1 (abc)",
+     "ok": true
+    },
+    "typst_cjk": {
+     "detail": "1 found  e.g. Noto Sans CJK JP",
+     "ok": true
+    },
+    "typst_default_fonts": {
+     "detail": "missing: BIZ UDGothic, BIZ UDMincho, Libertinus Serif (a fallback font is used instead)",
+     "ok": false
+    },
+    "uv": {
+     "detail": "uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+     "ok": true
+    },
+    "wsl": {
+     "detail": "Linux",
+     "ok": true
+    }
+   }
+  },
+  [
+   "pandoc",
+   "pandoc_citeproc",
+   "pandoc_typst",
+   "lualatex",
+   "latexmk",
+   "typst_0_14",
+   "typst",
+   "biber",
+   "fc-list",
+   "git",
+   "rust",
+   "rust_cite",
+   "quarto",
+   "R",
+   "renv",
+   "languageserver",
+   "r_quarto",
+   "r_repos",
+   "r_syslibs",
+   "r_packages",
+   "uv",
+   "tex:ltjsarticle.cls",
+   "tex:luatexja.sty",
+   "tex:beamer.cls",
+   "tex:beamerthememetropolis.sty",
+   "tex:haranoaji.sty",
+   "cjkfonts",
+   "typst_cjk",
+   "typst_default_fonts",
+   "lang",
+   "csl",
+   "wsl"
+  ],
+  0,
+  [
+   "== Tools =================================================",
+   "[  ok  ] how it runs            Linux",
+   "[  ok  ] pandoc                 3.11  (<d>/bin/pandoc)",
+   "[  ok  ]   └ CSL citations      CSL citations (--citeproc built in)",
+   "[  ok  ]   └ Typst output       Typst output (-t typst)",
+   "[  ok  ] Typst                  typst 0.15.1 (abc)  (<d>/bin/typst)",
+   "[  ok  ]   └ Rust octavo        octavo <version>  (<repo>/rust/target/debug/octavo)",
+   "[  ok  ]   └ visible to Typst   1 found  e.g. Noto Sans CJK JP",
+   "[ note ]   └ default typefaces  missing: BIZ UDGothic, BIZ UDMincho, Libertinus Serif (a fallback font is used instead)",
+   "[  ok  ] display language       en  (OCTAVO_LANG)  — set OCTAVO_LANG=ja for Japanese",
+   "",
+   "== Analysis (only when you use a .qmd) ===================",
+   "[  ok  ] Quarto                 1.10.18  (<d>/bin/quarto)",
+   "[  ok  ]   └ R (Rscript)        Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+   "[  ok  ]       └ renv           installed",
+   "[  ok  ]       └ knitr, rmarkdown installed",
+   "[  ok  ]       └ languageserver installed (for VS Code's R extension)",
+   "[  ok  ]       └ packages       all load",
+   "[  ok  ]       └ package source not set (Octavo takes ready-made packages from Posit Package Manager)",
+   "[  ok  ]       └ system libraries present",
+   "[  ok  ]   └ uv (Python)        uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+   "",
+   "== TeX (only when you use LaTeX / Beamer) ================",
+   "[  ok  ] LuaLaTeX               This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+   "[  ok  ] latexmk                <d>/bin/latexmk",
+   "[  ok  ] biber                  <d>/bin/biber",
+   "[  ok  ] CJK fonts              5 families  e.g. A, B, BIZ UDGothic, IPAGothic",
+   "[  ok  ] Beamer",
+   "[  ok  ] Beamer theme metropolis",
+   "[  ok  ] Harano Aji fonts (for LaTeX)",
+   "[  ok  ] Japanese document class ltjsarticle",
+   "[  ok  ] luatexja",
+   "",
+   "== Formats you can produce ===============================",
+   "[  ok  ] typst",
+   "[  ok  ] typst-slides",
+   "[  ok  ] typst-slides-handout",
+   "[  ok  ] typst-notes",
+   "[  ok  ] typst-poster",
+   "[  ok  ] docx",
+   "[  ok  ] latex",
+   "[  ok  ] beamer",
+   "",
+   "== Settings shared with Priorwork and Refolio ============",
+   "  file: <d>/shared.env (mode 600)",
+   "  ZOTERO_API_KEY: the shared file",
+   "  ZOTERO_USER_ID: the shared file",
+   "  AI in the file: AI_URL (octavo.toml and OCTAVO_AI_* come first)",
+   "  refolio (text from scanned PDFs): <d>/bin/refolio",
+   "",
+   "  For the default typefaces: sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter (then fc-cache -f)",
+   "",
+   "  Every common format (typst / docx) works."
+  ],
+  "",
+  ""
+ ],
+ [
+  {
+   "analysis": {
+    "R": true,
+    "quarto": true,
+    "r_syslibs": true,
+    "renv": true,
+    "uv": true
+   },
+   "formats": {
+    "beamer": true,
+    "docx": true,
+    "latex": true,
+    "typst": true,
+    "typst-notes": true,
+    "typst-poster": true,
+    "typst-slides": true,
+    "typst-slides-handout": true
+   },
+   "missing": [],
+   "r_editor": {
+    "languageserver": true,
+    "library": "/home/u/R/lib"
+   },
+   "ready": true,
+   "shared": {
+    "ai": {
+     "AI_ALLOW": false,
+     "AI_MODEL": false,
+     "AI_TIMEOUT": false,
+     "AI_URL": true
+    },
+    "exists": true,
+    "loose": false,
+    "path": "<d>/shared.env",
+    "refolio": "<d>/bin/refolio",
+    "zotero": {
+     "ZOTERO_API_KEY": "file",
+     "ZOTERO_USER_ID": "file"
+    }
+   },
+   "tools": {
+    "R": {
+     "detail": "Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+     "ok": true
+    },
+    "biber": {
+     "detail": "<d>/bin/biber",
+     "ok": true
+    },
+    "cjkfonts": {
+     "detail": "5 系統  例: A, B, BIZ UDGothic, IPAGothic",
+     "ok": true
+    },
+    "csl": null,
+    "fc-list": {
+     "detail": "<d>/bin/fc-list",
+     "ok": true
+    },
+    "git": {
+     "detail": "<d>/bin/git",
+     "ok": true
+    },
+    "lang": {
+     "detail": "ja  (OCTAVO_LANG)",
+     "ok": true
+    },
+    "languageserver": {
+     "detail": "入っている（VS Code の R 拡張機能用）",
+     "ok": true
+    },
+    "latexmk": {
+     "detail": "<d>/bin/latexmk",
+     "ok": true
+    },
+    "lualatex": {
+     "detail": "This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+     "ok": true
+    },
+    "pandoc": {
+     "detail": "3.11  (<d>/bin/pandoc)",
+     "ok": true
+    },
+    "pandoc_citeproc": {
+     "detail": "CSL 引用（--citeproc 内蔵）",
+     "ok": true
+    },
+    "pandoc_typst": {
+     "detail": "Typst 出力（-t typst）",
+     "ok": true
+    },
+    "quarto": {
+     "detail": "1.10.18  (<d>/bin/quarto)",
+     "ok": true
+    },
+    "r_packages": {
+     "detail": "すべて読み込める",
+     "ok": true
+    },
+    "r_quarto": {
+     "detail": "入っている",
+     "ok": true
+    },
+    "r_repos": {
+     "detail": "未設定（Octavo は Posit Package Manager のビルド済みを使う）",
+     "ok": true
+    },
+    "r_syslibs": {
+     "detail": "ある",
+     "ok": true
+    },
+    "renv": {
+     "detail": "入っている",
+     "ok": true
+    },
+    "rust": {
+     "detail": "octavo <version>  (<repo>/rust/target/debug/octavo)",
+     "ok": true
+    },
+    "rust_cite": {
+     "detail": "Rust 版の octavo に内蔵",
+     "ok": true
+    },
+    "tex:beamer.cls": {
+     "detail": "Beamer",
+     "ok": true
+    },
+    "tex:beamerthememetropolis.sty": {
+     "detail": "Beamer テーマ metropolis",
+     "ok": true
+    },
+    "tex:haranoaji.sty": {
+     "detail": "原ノ味フォント（LaTeX 用）",
+     "ok": true
+    },
+    "tex:ltjsarticle.cls": {
+     "detail": "日本語文書クラス ltjsarticle",
+     "ok": true
+    },
+    "tex:luatexja.sty": {
+     "detail": "luatexja",
+     "ok": true
+    },
+    "typst": {
+     "detail": "typst 0.15.1 (abc)  (<d>/bin/typst)",
+     "ok": true
+    },
+    "typst_0_14": {
+     "detail": "typst 0.15.1 (abc)",
+     "ok": true
+    },
+    "typst_cjk": {
+     "detail": "1 件  例: Noto Sans CJK JP",
+     "ok": true
+    },
+    "typst_default_fonts": {
+     "detail": "ない: BIZ UDGothic, BIZ UDMincho, Libertinus Serif（代わりのフォントで組む）",
+     "ok": false
+    },
+    "uv": {
+     "detail": "uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+     "ok": true
+    },
+    "wsl": {
+     "detail": "Linux",
+     "ok": true
+    }
+   }
+  },
+  [
+   "pandoc",
+   "pandoc_citeproc",
+   "pandoc_typst",
+   "lualatex",
+   "latexmk",
+   "typst_0_14",
+   "typst",
+   "biber",
+   "fc-list",
+   "git",
+   "rust",
+   "rust_cite",
+   "quarto",
+   "R",
+   "renv",
+   "languageserver",
+   "r_quarto",
+   "r_repos",
+   "r_syslibs",
+   "r_packages",
+   "uv",
+   "tex:ltjsarticle.cls",
+   "tex:luatexja.sty",
+   "tex:beamer.cls",
+   "tex:beamerthememetropolis.sty",
+   "tex:haranoaji.sty",
+   "cjkfonts",
+   "typst_cjk",
+   "typst_default_fonts",
+   "lang",
+   "csl",
+   "wsl"
+  ],
+  0,
+  [
+   "== ツール ===================================================",
+   "[  ok  ] 実行環境                   Linux",
+   "[  ok  ] pandoc                 3.11  (<d>/bin/pandoc)",
+   "[  ok  ]   └ CSL 引用             CSL 引用（--citeproc 内蔵）",
+   "[  ok  ]   └ Typst 出力           Typst 出力（-t typst）",
+   "[  ok  ] Typst                  typst 0.15.1 (abc)  (<d>/bin/typst)",
+   "[  ok  ]   └ Rust 版の octavo     octavo <version>  (<repo>/rust/target/debug/octavo)",
+   "[  ok  ]   └ Typst から見えるか       1 件  例: Noto Sans CJK JP",
+   "[ 注意 ]   └ 既定の書体              ない: BIZ UDGothic, BIZ UDMincho, Libertinus Serif（代わりのフォントで組む）",
+   "[  ok  ] 表示言語                   ja  (OCTAVO_LANG)",
+   "",
+   "== 分析（.qmd を使うときだけ） ======================================",
+   "[  ok  ] Quarto                 1.10.18  (<d>/bin/quarto)",
+   "[  ok  ]   └ R (Rscript)        Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+   "[  ok  ]       └ renv           入っている",
+   "[  ok  ]       └ knitr・rmarkdown 入っている",
+   "[  ok  ]       └ languageserver 入っている（VS Code の R 拡張機能用）",
+   "[  ok  ]       └ パッケージ          すべて読み込める",
+   "[  ok  ]       └ パッケージの取得先      未設定（Octavo は Posit Package Manager のビルド済みを使う）",
+   "[  ok  ]       └ システムのライブラリ     ある",
+   "[  ok  ]   └ uv（Python）         uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+   "",
+   "== TeX（LaTeX / Beamer を使うときだけ） ===========================",
+   "[  ok  ] LuaLaTeX               This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+   "[  ok  ] latexmk                <d>/bin/latexmk",
+   "[  ok  ] biber                  <d>/bin/biber",
+   "[  ok  ] 日本語フォント                5 系統  例: A, B, BIZ UDGothic, IPAGothic",
+   "[  ok  ] Beamer",
+   "[  ok  ] Beamer テーマ metropolis",
+   "[  ok  ] 原ノ味フォント（LaTeX 用）",
+   "[  ok  ] 日本語文書クラス ltjsarticle",
+   "[  ok  ] luatexja",
+   "",
+   "== 出力できる形式 ===============================================",
+   "[  ok  ] typst",
+   "[  ok  ] typst-slides",
+   "[  ok  ] typst-slides-handout",
+   "[  ok  ] typst-notes",
+   "[  ok  ] typst-poster",
+   "[  ok  ] docx",
+   "[  ok  ] latex",
+   "[  ok  ] beamer",
+   "",
+   "== Priorwork・Refolio と共通の設定 ==============================",
+   "  ファイル: <d>/shared.env（権限 600）",
+   "  ZOTERO_API_KEY: 共通の設定ファイル",
+   "  ZOTERO_USER_ID: 共通の設定ファイル",
+   "  ファイルの AI の設定: AI_URL（octavo.toml と OCTAVO_AI_* が先）",
+   "  refolio（スキャンした PDF の文字）: <d>/bin/refolio",
+   "",
+   "  既定の書体を入れるなら: sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter（入れた後 fc-cache -f）",
+   "",
+   "  通常使う形式（typst / docx）はすべて出力できる。"
+  ],
+  "",
+  ""
+ ],
+ [
+  {
+   "analysis": {
+    "R": true,
+    "quarto": true,
+    "r_syslibs": true,
+    "renv": true,
+    "uv": true
+   },
+   "formats": {
+    "beamer": true,
+    "docx": true,
+    "latex": true,
+    "typst": true,
+    "typst-notes": true,
+    "typst-poster": true,
+    "typst-slides": true,
+    "typst-slides-handout": true
+   },
+   "missing": [],
+   "r_editor": {
+    "languageserver": true,
+    "library": "/home/u/R/lib"
+   },
+   "ready": true,
+   "shared": {
+    "ai": {
+     "AI_ALLOW": false,
+     "AI_MODEL": false,
+     "AI_TIMEOUT": false,
+     "AI_URL": true
+    },
+    "exists": true,
+    "loose": true,
+    "path": "<d>/shared.env",
+    "refolio": "<d>/bin/refolio",
+    "zotero": {
+     "ZOTERO_API_KEY": "file",
+     "ZOTERO_USER_ID": "file"
+    }
+   },
+   "tools": {
+    "R": {
+     "detail": "Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+     "ok": true
+    },
+    "biber": {
+     "detail": "<d>/bin/biber",
+     "ok": true
+    },
+    "cjkfonts": {
+     "detail": "5 families  e.g. A, B, BIZ UDGothic, IPAGothic",
+     "ok": true
+    },
+    "csl": null,
+    "fc-list": {
+     "detail": "<d>/bin/fc-list",
+     "ok": true
+    },
+    "git": {
+     "detail": "<d>/bin/git",
+     "ok": true
+    },
+    "lang": {
+     "detail": "en  (OCTAVO_LANG)  — set OCTAVO_LANG=ja for Japanese",
+     "ok": true
+    },
+    "languageserver": {
+     "detail": "installed (for VS Code's R extension)",
+     "ok": true
+    },
+    "latexmk": {
+     "detail": "<d>/bin/latexmk",
+     "ok": true
+    },
+    "lualatex": {
+     "detail": "This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+     "ok": true
+    },
+    "pandoc": {
+     "detail": "3.11  (<d>/bin/pandoc)",
+     "ok": true
+    },
+    "pandoc_citeproc": {
+     "detail": "CSL citations (--citeproc built in)",
+     "ok": true
+    },
+    "pandoc_typst": {
+     "detail": "Typst output (-t typst)",
+     "ok": true
+    },
+    "quarto": {
+     "detail": "1.10.18  (<d>/bin/quarto)",
+     "ok": true
+    },
+    "r_packages": {
+     "detail": "all load",
+     "ok": true
+    },
+    "r_quarto": {
+     "detail": "installed",
+     "ok": true
+    },
+    "r_repos": {
+     "detail": "not set (Octavo takes ready-made packages from Posit Package Manager)",
+     "ok": true
+    },
+    "r_syslibs": {
+     "detail": "present",
+     "ok": true
+    },
+    "renv": {
+     "detail": "installed",
+     "ok": true
+    },
+    "rust": {
+     "detail": "octavo <version>  (<repo>/rust/target/debug/octavo)",
+     "ok": true
+    },
+    "rust_cite": {
+     "detail": "built into the Rust octavo",
+     "ok": true
+    },
+    "tex:beamer.cls": {
+     "detail": "Beamer",
+     "ok": true
+    },
+    "tex:beamerthememetropolis.sty": {
+     "detail": "Beamer theme metropolis",
+     "ok": true
+    },
+    "tex:haranoaji.sty": {
+     "detail": "Harano Aji fonts (for LaTeX)",
+     "ok": true
+    },
+    "tex:ltjsarticle.cls": {
+     "detail": "Japanese document class ltjsarticle",
+     "ok": true
+    },
+    "tex:luatexja.sty": {
+     "detail": "luatexja",
+     "ok": true
+    },
+    "typst": {
+     "detail": "typst 0.15.1 (abc)  (<d>/bin/typst)",
+     "ok": true
+    },
+    "typst_0_14": {
+     "detail": "typst 0.15.1 (abc)",
+     "ok": true
+    },
+    "typst_cjk": {
+     "detail": "1 found  e.g. Noto Sans CJK JP",
+     "ok": true
+    },
+    "typst_default_fonts": {
+     "detail": "missing: BIZ UDGothic, BIZ UDMincho, Libertinus Serif (a fallback font is used instead)",
+     "ok": false
+    },
+    "uv": {
+     "detail": "uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+     "ok": true
+    },
+    "wsl": {
+     "detail": "Linux",
+     "ok": true
+    }
+   }
+  },
+  [
+   "pandoc",
+   "pandoc_citeproc",
+   "pandoc_typst",
+   "lualatex",
+   "latexmk",
+   "typst_0_14",
+   "typst",
+   "biber",
+   "fc-list",
+   "git",
+   "rust",
+   "rust_cite",
+   "quarto",
+   "R",
+   "renv",
+   "languageserver",
+   "r_quarto",
+   "r_repos",
+   "r_syslibs",
+   "r_packages",
+   "uv",
+   "tex:ltjsarticle.cls",
+   "tex:luatexja.sty",
+   "tex:beamer.cls",
+   "tex:beamerthememetropolis.sty",
+   "tex:haranoaji.sty",
+   "cjkfonts",
+   "typst_cjk",
+   "typst_default_fonts",
+   "lang",
+   "csl",
+   "wsl"
+  ],
+  0,
+  [
+   "== Tools =================================================",
+   "[  ok  ] how it runs            Linux",
+   "[  ok  ] pandoc                 3.11  (<d>/bin/pandoc)",
+   "[  ok  ]   └ CSL citations      CSL citations (--citeproc built in)",
+   "[  ok  ]   └ Typst output       Typst output (-t typst)",
+   "[  ok  ] Typst                  typst 0.15.1 (abc)  (<d>/bin/typst)",
+   "[  ok  ]   └ Rust octavo        octavo <version>  (<repo>/rust/target/debug/octavo)",
+   "[  ok  ]   └ visible to Typst   1 found  e.g. Noto Sans CJK JP",
+   "[ note ]   └ default typefaces  missing: BIZ UDGothic, BIZ UDMincho, Libertinus Serif (a fallback font is used instead)",
+   "[  ok  ] display language       en  (OCTAVO_LANG)  — set OCTAVO_LANG=ja for Japanese",
+   "",
+   "== Analysis (only when you use a .qmd) ===================",
+   "[  ok  ] Quarto                 1.10.18  (<d>/bin/quarto)",
+   "[  ok  ]   └ R (Rscript)        Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+   "[  ok  ]       └ renv           installed",
+   "[  ok  ]       └ knitr, rmarkdown installed",
+   "[  ok  ]       └ languageserver installed (for VS Code's R extension)",
+   "[  ok  ]       └ packages       all load",
+   "[  ok  ]       └ package source not set (Octavo takes ready-made packages from Posit Package Manager)",
+   "[  ok  ]       └ system libraries present",
+   "[  ok  ]   └ uv (Python)        uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+   "",
+   "== TeX (only when you use LaTeX / Beamer) ================",
+   "[  ok  ] LuaLaTeX               This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+   "[  ok  ] latexmk                <d>/bin/latexmk",
+   "[  ok  ] biber                  <d>/bin/biber",
+   "[  ok  ] CJK fonts              5 families  e.g. A, B, BIZ UDGothic, IPAGothic",
+   "[  ok  ] Beamer",
+   "[  ok  ] Beamer theme metropolis",
+   "[  ok  ] Harano Aji fonts (for LaTeX)",
+   "[  ok  ] Japanese document class ltjsarticle",
+   "[  ok  ] luatexja",
+   "",
+   "== Formats you can produce ===============================",
+   "[  ok  ] typst",
+   "[  ok  ] typst-slides",
+   "[  ok  ] typst-slides-handout",
+   "[  ok  ] typst-notes",
+   "[  ok  ] typst-poster",
+   "[  ok  ] docx",
+   "[  ok  ] latex",
+   "[  ok  ] beamer",
+   "",
+   "== Settings shared with Priorwork and Refolio ============",
+   "  file: <d>/shared.env (can be read by other users (chmod 600))",
+   "  ZOTERO_API_KEY: the shared file",
+   "  ZOTERO_USER_ID: the shared file",
+   "  AI in the file: AI_URL (octavo.toml and OCTAVO_AI_* come first)",
+   "  refolio (text from scanned PDFs): <d>/bin/refolio",
+   "",
+   "  For the default typefaces: sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter (then fc-cache -f)",
+   "",
+   "  Every common format (typst / docx) works."
+  ],
+  "<d>/shared.env can be read by other users; it should be mode 600 (chmod 600 <d>/shared.env)\n",
+  "<d>/shared.env can be read by other users; it should be mode 600 (chmod 600 <d>/shared.env)\n"
+ ],
+ [
+  {
+   "analysis": {
+    "R": true,
+    "quarto": true,
+    "r_syslibs": true,
+    "renv": true,
+    "uv": true
+   },
+   "formats": {
+    "beamer": true,
+    "docx": true,
+    "latex": true,
+    "typst": true,
+    "typst-notes": true,
+    "typst-poster": true,
+    "typst-slides": true,
+    "typst-slides-handout": true
+   },
+   "missing": [],
+   "r_editor": {
+    "languageserver": true,
+    "library": "/home/u/R/lib"
+   },
+   "ready": true,
+   "shared": {
+    "ai": {
+     "AI_ALLOW": false,
+     "AI_MODEL": false,
+     "AI_TIMEOUT": false,
+     "AI_URL": true
+    },
+    "exists": true,
+    "loose": true,
+    "path": "<d>/shared.env",
+    "refolio": "<d>/bin/refolio",
+    "zotero": {
+     "ZOTERO_API_KEY": "file",
+     "ZOTERO_USER_ID": "file"
+    }
+   },
+   "tools": {
+    "R": {
+     "detail": "Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+     "ok": true
+    },
+    "biber": {
+     "detail": "<d>/bin/biber",
+     "ok": true
+    },
+    "cjkfonts": {
+     "detail": "5 系統  例: A, B, BIZ UDGothic, IPAGothic",
+     "ok": true
+    },
+    "csl": null,
+    "fc-list": {
+     "detail": "<d>/bin/fc-list",
+     "ok": true
+    },
+    "git": {
+     "detail": "<d>/bin/git",
+     "ok": true
+    },
+    "lang": {
+     "detail": "ja  (OCTAVO_LANG)",
+     "ok": true
+    },
+    "languageserver": {
+     "detail": "入っている（VS Code の R 拡張機能用）",
+     "ok": true
+    },
+    "latexmk": {
+     "detail": "<d>/bin/latexmk",
+     "ok": true
+    },
+    "lualatex": {
+     "detail": "This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+     "ok": true
+    },
+    "pandoc": {
+     "detail": "3.11  (<d>/bin/pandoc)",
+     "ok": true
+    },
+    "pandoc_citeproc": {
+     "detail": "CSL 引用（--citeproc 内蔵）",
+     "ok": true
+    },
+    "pandoc_typst": {
+     "detail": "Typst 出力（-t typst）",
+     "ok": true
+    },
+    "quarto": {
+     "detail": "1.10.18  (<d>/bin/quarto)",
+     "ok": true
+    },
+    "r_packages": {
+     "detail": "すべて読み込める",
+     "ok": true
+    },
+    "r_quarto": {
+     "detail": "入っている",
+     "ok": true
+    },
+    "r_repos": {
+     "detail": "未設定（Octavo は Posit Package Manager のビルド済みを使う）",
+     "ok": true
+    },
+    "r_syslibs": {
+     "detail": "ある",
+     "ok": true
+    },
+    "renv": {
+     "detail": "入っている",
+     "ok": true
+    },
+    "rust": {
+     "detail": "octavo <version>  (<repo>/rust/target/debug/octavo)",
+     "ok": true
+    },
+    "rust_cite": {
+     "detail": "Rust 版の octavo に内蔵",
+     "ok": true
+    },
+    "tex:beamer.cls": {
+     "detail": "Beamer",
+     "ok": true
+    },
+    "tex:beamerthememetropolis.sty": {
+     "detail": "Beamer テーマ metropolis",
+     "ok": true
+    },
+    "tex:haranoaji.sty": {
+     "detail": "原ノ味フォント（LaTeX 用）",
+     "ok": true
+    },
+    "tex:ltjsarticle.cls": {
+     "detail": "日本語文書クラス ltjsarticle",
+     "ok": true
+    },
+    "tex:luatexja.sty": {
+     "detail": "luatexja",
+     "ok": true
+    },
+    "typst": {
+     "detail": "typst 0.15.1 (abc)  (<d>/bin/typst)",
+     "ok": true
+    },
+    "typst_0_14": {
+     "detail": "typst 0.15.1 (abc)",
+     "ok": true
+    },
+    "typst_cjk": {
+     "detail": "1 件  例: Noto Sans CJK JP",
+     "ok": true
+    },
+    "typst_default_fonts": {
+     "detail": "ない: BIZ UDGothic, BIZ UDMincho, Libertinus Serif（代わりのフォントで組む）",
+     "ok": false
+    },
+    "uv": {
+     "detail": "uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+     "ok": true
+    },
+    "wsl": {
+     "detail": "Linux",
+     "ok": true
+    }
+   }
+  },
+  [
+   "pandoc",
+   "pandoc_citeproc",
+   "pandoc_typst",
+   "lualatex",
+   "latexmk",
+   "typst_0_14",
+   "typst",
+   "biber",
+   "fc-list",
+   "git",
+   "rust",
+   "rust_cite",
+   "quarto",
+   "R",
+   "renv",
+   "languageserver",
+   "r_quarto",
+   "r_repos",
+   "r_syslibs",
+   "r_packages",
+   "uv",
+   "tex:ltjsarticle.cls",
+   "tex:luatexja.sty",
+   "tex:beamer.cls",
+   "tex:beamerthememetropolis.sty",
+   "tex:haranoaji.sty",
+   "cjkfonts",
+   "typst_cjk",
+   "typst_default_fonts",
+   "lang",
+   "csl",
+   "wsl"
+  ],
+  0,
+  [
+   "== ツール ===================================================",
+   "[  ok  ] 実行環境                   Linux",
+   "[  ok  ] pandoc                 3.11  (<d>/bin/pandoc)",
+   "[  ok  ]   └ CSL 引用             CSL 引用（--citeproc 内蔵）",
+   "[  ok  ]   └ Typst 出力           Typst 出力（-t typst）",
+   "[  ok  ] Typst                  typst 0.15.1 (abc)  (<d>/bin/typst)",
+   "[  ok  ]   └ Rust 版の octavo     octavo <version>  (<repo>/rust/target/debug/octavo)",
+   "[  ok  ]   └ Typst から見えるか       1 件  例: Noto Sans CJK JP",
+   "[ 注意 ]   └ 既定の書体              ない: BIZ UDGothic, BIZ UDMincho, Libertinus Serif（代わりのフォントで組む）",
+   "[  ok  ] 表示言語                   ja  (OCTAVO_LANG)",
+   "",
+   "== 分析（.qmd を使うときだけ） ======================================",
+   "[  ok  ] Quarto                 1.10.18  (<d>/bin/quarto)",
+   "[  ok  ]   └ R (Rscript)        Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+   "[  ok  ]       └ renv           入っている",
+   "[  ok  ]       └ knitr・rmarkdown 入っている",
+   "[  ok  ]       └ languageserver 入っている（VS Code の R 拡張機能用）",
+   "[  ok  ]       └ パッケージ          すべて読み込める",
+   "[  ok  ]       └ パッケージの取得先      未設定（Octavo は Posit Package Manager のビルド済みを使う）",
+   "[  ok  ]       └ システムのライブラリ     ある",
+   "[  ok  ]   └ uv（Python）         uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+   "",
+   "== TeX（LaTeX / Beamer を使うときだけ） ===========================",
+   "[  ok  ] LuaLaTeX               This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+   "[  ok  ] latexmk                <d>/bin/latexmk",
+   "[  ok  ] biber                  <d>/bin/biber",
+   "[  ok  ] 日本語フォント                5 系統  例: A, B, BIZ UDGothic, IPAGothic",
+   "[  ok  ] Beamer",
+   "[  ok  ] Beamer テーマ metropolis",
+   "[  ok  ] 原ノ味フォント（LaTeX 用）",
+   "[  ok  ] 日本語文書クラス ltjsarticle",
+   "[  ok  ] luatexja",
+   "",
+   "== 出力できる形式 ===============================================",
+   "[  ok  ] typst",
+   "[  ok  ] typst-slides",
+   "[  ok  ] typst-slides-handout",
+   "[  ok  ] typst-notes",
+   "[  ok  ] typst-poster",
+   "[  ok  ] docx",
+   "[  ok  ] latex",
+   "[  ok  ] beamer",
+   "",
+   "== Priorwork・Refolio と共通の設定 ==============================",
+   "  ファイル: <d>/shared.env（ほかの利用者にも読める（chmod 600 にする））",
+   "  ZOTERO_API_KEY: 共通の設定ファイル",
+   "  ZOTERO_USER_ID: 共通の設定ファイル",
+   "  ファイルの AI の設定: AI_URL（octavo.toml と OCTAVO_AI_* が先）",
+   "  refolio（スキャンした PDF の文字）: <d>/bin/refolio",
+   "",
+   "  既定の書体を入れるなら: sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter（入れた後 fc-cache -f）",
+   "",
+   "  通常使う形式（typst / docx）はすべて出力できる。"
+  ],
+  "<d>/shared.env はほかの利用者にも読める。権限は 600 にする（chmod 600 <d>/shared.env）\n",
+  "<d>/shared.env はほかの利用者にも読める。権限は 600 にする（chmod 600 <d>/shared.env）\n"
+ ],
+ [
+  {
+   "analysis": {
+    "R": true,
+    "quarto": true,
+    "r_syslibs": true,
+    "renv": true,
+    "uv": true
+   },
+   "formats": {
+    "beamer": true,
+    "docx": true,
+    "latex": true,
+    "typst": true,
+    "typst-notes": true,
+    "typst-poster": true,
+    "typst-slides": true,
+    "typst-slides-handout": true
+   },
+   "missing": [],
+   "r_editor": {
+    "languageserver": true,
+    "library": "/home/u/R/lib"
+   },
+   "ready": true,
+   "shared": {
+    "ai": {
+     "AI_ALLOW": false,
+     "AI_MODEL": false,
+     "AI_TIMEOUT": false,
+     "AI_URL": true
+    },
+    "exists": true,
+    "loose": false,
+    "path": "<d>/shared.env",
+    "refolio": "<d>/bin/refolio",
+    "zotero": {
+     "ZOTERO_API_KEY": "env",
+     "ZOTERO_USER_ID": "file"
+    }
+   },
+   "tools": {
+    "R": {
+     "detail": "Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+     "ok": true
+    },
+    "biber": {
+     "detail": "<d>/bin/biber",
+     "ok": true
+    },
+    "cjkfonts": {
+     "detail": "5 families  e.g. A, B, BIZ UDGothic, IPAGothic",
+     "ok": true
+    },
+    "csl": null,
+    "fc-list": {
+     "detail": "<d>/bin/fc-list",
+     "ok": true
+    },
+    "git": {
+     "detail": "<d>/bin/git",
+     "ok": true
+    },
+    "lang": {
+     "detail": "en  (OCTAVO_LANG)  — set OCTAVO_LANG=ja for Japanese",
+     "ok": true
+    },
+    "languageserver": {
+     "detail": "installed (for VS Code's R extension)",
+     "ok": true
+    },
+    "latexmk": {
+     "detail": "<d>/bin/latexmk",
+     "ok": true
+    },
+    "lualatex": {
+     "detail": "This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+     "ok": true
+    },
+    "pandoc": {
+     "detail": "3.11  (<d>/bin/pandoc)",
+     "ok": true
+    },
+    "pandoc_citeproc": {
+     "detail": "CSL citations (--citeproc built in)",
+     "ok": true
+    },
+    "pandoc_typst": {
+     "detail": "Typst output (-t typst)",
+     "ok": true
+    },
+    "quarto": {
+     "detail": "1.10.18  (<d>/bin/quarto)",
+     "ok": true
+    },
+    "r_packages": {
+     "detail": "all load",
+     "ok": true
+    },
+    "r_quarto": {
+     "detail": "installed",
+     "ok": true
+    },
+    "r_repos": {
+     "detail": "not set (Octavo takes ready-made packages from Posit Package Manager)",
+     "ok": true
+    },
+    "r_syslibs": {
+     "detail": "present",
+     "ok": true
+    },
+    "renv": {
+     "detail": "installed",
+     "ok": true
+    },
+    "rust": {
+     "detail": "octavo <version>  (<repo>/rust/target/debug/octavo)",
+     "ok": true
+    },
+    "rust_cite": {
+     "detail": "built into the Rust octavo",
+     "ok": true
+    },
+    "tex:beamer.cls": {
+     "detail": "Beamer",
+     "ok": true
+    },
+    "tex:beamerthememetropolis.sty": {
+     "detail": "Beamer theme metropolis",
+     "ok": true
+    },
+    "tex:haranoaji.sty": {
+     "detail": "Harano Aji fonts (for LaTeX)",
+     "ok": true
+    },
+    "tex:ltjsarticle.cls": {
+     "detail": "Japanese document class ltjsarticle",
+     "ok": true
+    },
+    "tex:luatexja.sty": {
+     "detail": "luatexja",
+     "ok": true
+    },
+    "typst": {
+     "detail": "typst 0.15.1 (abc)  (<d>/bin/typst)",
+     "ok": true
+    },
+    "typst_0_14": {
+     "detail": "typst 0.15.1 (abc)",
+     "ok": true
+    },
+    "typst_cjk": {
+     "detail": "1 found  e.g. Noto Sans CJK JP",
+     "ok": true
+    },
+    "typst_default_fonts": {
+     "detail": "missing: BIZ UDGothic, BIZ UDMincho, Libertinus Serif (a fallback font is used instead)",
+     "ok": false
+    },
+    "uv": {
+     "detail": "uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+     "ok": true
+    },
+    "wsl": {
+     "detail": "Linux",
+     "ok": true
+    }
+   }
+  },
+  [
+   "pandoc",
+   "pandoc_citeproc",
+   "pandoc_typst",
+   "lualatex",
+   "latexmk",
+   "typst_0_14",
+   "typst",
+   "biber",
+   "fc-list",
+   "git",
+   "rust",
+   "rust_cite",
+   "quarto",
+   "R",
+   "renv",
+   "languageserver",
+   "r_quarto",
+   "r_repos",
+   "r_syslibs",
+   "r_packages",
+   "uv",
+   "tex:ltjsarticle.cls",
+   "tex:luatexja.sty",
+   "tex:beamer.cls",
+   "tex:beamerthememetropolis.sty",
+   "tex:haranoaji.sty",
+   "cjkfonts",
+   "typst_cjk",
+   "typst_default_fonts",
+   "lang",
+   "csl",
+   "wsl"
+  ],
+  0,
+  [
+   "== Tools =================================================",
+   "[  ok  ] how it runs            Linux",
+   "[  ok  ] pandoc                 3.11  (<d>/bin/pandoc)",
+   "[  ok  ]   └ CSL citations      CSL citations (--citeproc built in)",
+   "[  ok  ]   └ Typst output       Typst output (-t typst)",
+   "[  ok  ] Typst                  typst 0.15.1 (abc)  (<d>/bin/typst)",
+   "[  ok  ]   └ Rust octavo        octavo <version>  (<repo>/rust/target/debug/octavo)",
+   "[  ok  ]   └ visible to Typst   1 found  e.g. Noto Sans CJK JP",
+   "[ note ]   └ default typefaces  missing: BIZ UDGothic, BIZ UDMincho, Libertinus Serif (a fallback font is used instead)",
+   "[  ok  ] display language       en  (OCTAVO_LANG)  — set OCTAVO_LANG=ja for Japanese",
+   "",
+   "== Analysis (only when you use a .qmd) ===================",
+   "[  ok  ] Quarto                 1.10.18  (<d>/bin/quarto)",
+   "[  ok  ]   └ R (Rscript)        Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+   "[  ok  ]       └ renv           installed",
+   "[  ok  ]       └ knitr, rmarkdown installed",
+   "[  ok  ]       └ languageserver installed (for VS Code's R extension)",
+   "[  ok  ]       └ packages       all load",
+   "[  ok  ]       └ package source not set (Octavo takes ready-made packages from Posit Package Manager)",
+   "[  ok  ]       └ system libraries present",
+   "[  ok  ]   └ uv (Python)        uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+   "",
+   "== TeX (only when you use LaTeX / Beamer) ================",
+   "[  ok  ] LuaLaTeX               This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+   "[  ok  ] latexmk                <d>/bin/latexmk",
+   "[  ok  ] biber                  <d>/bin/biber",
+   "[  ok  ] CJK fonts              5 families  e.g. A, B, BIZ UDGothic, IPAGothic",
+   "[  ok  ] Beamer",
+   "[  ok  ] Beamer theme metropolis",
+   "[  ok  ] Harano Aji fonts (for LaTeX)",
+   "[  ok  ] Japanese document class ltjsarticle",
+   "[  ok  ] luatexja",
+   "",
+   "== Formats you can produce ===============================",
+   "[  ok  ] typst",
+   "[  ok  ] typst-slides",
+   "[  ok  ] typst-slides-handout",
+   "[  ok  ] typst-notes",
+   "[  ok  ] typst-poster",
+   "[  ok  ] docx",
+   "[  ok  ] latex",
+   "[  ok  ] beamer",
+   "",
+   "== Settings shared with Priorwork and Refolio ============",
+   "  file: <d>/shared.env (mode 600)",
+   "  ZOTERO_API_KEY: environment variable",
+   "  ZOTERO_USER_ID: the shared file",
+   "  AI in the file: AI_URL (octavo.toml and OCTAVO_AI_* come first)",
+   "  refolio (text from scanned PDFs): <d>/bin/refolio",
+   "",
+   "  For the default typefaces: sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter (then fc-cache -f)",
+   "",
+   "  Every common format (typst / docx) works."
+  ],
+  "",
+  ""
+ ],
+ [
+  {
+   "analysis": {
+    "R": true,
+    "quarto": true,
+    "r_syslibs": true,
+    "renv": true,
+    "uv": true
+   },
+   "formats": {
+    "beamer": true,
+    "docx": true,
+    "latex": true,
+    "typst": true,
+    "typst-notes": true,
+    "typst-poster": true,
+    "typst-slides": true,
+    "typst-slides-handout": true
+   },
+   "missing": [],
+   "r_editor": {
+    "languageserver": true,
+    "library": "/home/u/R/lib"
+   },
+   "ready": true,
+   "shared": {
+    "ai": {
+     "AI_ALLOW": false,
+     "AI_MODEL": false,
+     "AI_TIMEOUT": false,
+     "AI_URL": false
+    },
+    "exists": false,
+    "loose": false,
+    "path": "<d>/shared.env",
+    "refolio": "<d>/bin/refolio",
+    "zotero": {
+     "ZOTERO_API_KEY": null,
+     "ZOTERO_USER_ID": null
+    }
+   },
+   "tools": {
+    "R": {
+     "detail": "Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+     "ok": true
+    },
+    "biber": {
+     "detail": "<d>/bin/biber",
+     "ok": true
+    },
+    "cjkfonts": {
+     "detail": "5 系統  例: A, B, BIZ UDGothic, IPAGothic",
+     "ok": true
+    },
+    "csl": null,
+    "fc-list": {
+     "detail": "<d>/bin/fc-list",
+     "ok": true
+    },
+    "git": {
+     "detail": "<d>/bin/git",
+     "ok": true
+    },
+    "lang": {
+     "detail": "ja  (LANG)",
+     "ok": true
+    },
+    "languageserver": {
+     "detail": "入っている（VS Code の R 拡張機能用）",
+     "ok": true
+    },
+    "latexmk": {
+     "detail": "<d>/bin/latexmk",
+     "ok": true
+    },
+    "lualatex": {
+     "detail": "This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+     "ok": true
+    },
+    "pandoc": {
+     "detail": "3.11  (<d>/bin/pandoc)",
+     "ok": true
+    },
+    "pandoc_citeproc": {
+     "detail": "CSL 引用（--citeproc 内蔵）",
+     "ok": true
+    },
+    "pandoc_typst": {
+     "detail": "Typst 出力（-t typst）",
+     "ok": true
+    },
+    "quarto": {
+     "detail": "1.10.18  (<d>/bin/quarto)",
+     "ok": true
+    },
+    "r_packages": {
+     "detail": "すべて読み込める",
+     "ok": true
+    },
+    "r_quarto": {
+     "detail": "入っている",
+     "ok": true
+    },
+    "r_repos": {
+     "detail": "未設定（Octavo は Posit Package Manager のビルド済みを使う）",
+     "ok": true
+    },
+    "r_syslibs": {
+     "detail": "ある",
+     "ok": true
+    },
+    "renv": {
+     "detail": "入っている",
+     "ok": true
+    },
+    "rust": {
+     "detail": "octavo <version>  (<repo>/rust/target/debug/octavo)",
+     "ok": true
+    },
+    "rust_cite": {
+     "detail": "Rust 版の octavo に内蔵",
+     "ok": true
+    },
+    "tex:beamer.cls": {
+     "detail": "Beamer",
+     "ok": true
+    },
+    "tex:beamerthememetropolis.sty": {
+     "detail": "Beamer テーマ metropolis",
+     "ok": true
+    },
+    "tex:haranoaji.sty": {
+     "detail": "原ノ味フォント（LaTeX 用）",
+     "ok": true
+    },
+    "tex:ltjsarticle.cls": {
+     "detail": "日本語文書クラス ltjsarticle",
+     "ok": true
+    },
+    "tex:luatexja.sty": {
+     "detail": "luatexja",
+     "ok": true
+    },
+    "typst": {
+     "detail": "typst 0.15.1 (abc)  (<d>/bin/typst)",
+     "ok": true
+    },
+    "typst_0_14": {
+     "detail": "typst 0.15.1 (abc)",
+     "ok": true
+    },
+    "typst_cjk": {
+     "detail": "1 件  例: Noto Sans CJK JP",
+     "ok": true
+    },
+    "typst_default_fonts": {
+     "detail": "ない: BIZ UDGothic, BIZ UDMincho, Libertinus Serif（代わりのフォントで組む）",
+     "ok": false
+    },
+    "uv": {
+     "detail": "uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+     "ok": true
+    },
+    "wsl": {
+     "detail": "Linux",
+     "ok": true
+    }
+   }
+  },
+  [
+   "pandoc",
+   "pandoc_citeproc",
+   "pandoc_typst",
+   "lualatex",
+   "latexmk",
+   "typst_0_14",
+   "typst",
+   "biber",
+   "fc-list",
+   "git",
+   "rust",
+   "rust_cite",
+   "quarto",
+   "R",
+   "renv",
+   "languageserver",
+   "r_quarto",
+   "r_repos",
+   "r_syslibs",
+   "r_packages",
+   "uv",
+   "tex:ltjsarticle.cls",
+   "tex:luatexja.sty",
+   "tex:beamer.cls",
+   "tex:beamerthememetropolis.sty",
+   "tex:haranoaji.sty",
+   "cjkfonts",
+   "typst_cjk",
+   "typst_default_fonts",
+   "lang",
+   "csl",
+   "wsl"
+  ],
+  0,
+  [
+   "== ツール ===================================================",
+   "[  ok  ] 実行環境                   Linux",
+   "[  ok  ] pandoc                 3.11  (<d>/bin/pandoc)",
+   "[  ok  ]   └ CSL 引用             CSL 引用（--citeproc 内蔵）",
+   "[  ok  ]   └ Typst 出力           Typst 出力（-t typst）",
+   "[  ok  ] Typst                  typst 0.15.1 (abc)  (<d>/bin/typst)",
+   "[  ok  ]   └ Rust 版の octavo     octavo <version>  (<repo>/rust/target/debug/octavo)",
+   "[  ok  ]   └ Typst から見えるか       1 件  例: Noto Sans CJK JP",
+   "[ 注意 ]   └ 既定の書体              ない: BIZ UDGothic, BIZ UDMincho, Libertinus Serif（代わりのフォントで組む）",
+   "[  ok  ] 表示言語                   ja  (LANG)",
+   "",
+   "== 分析（.qmd を使うときだけ） ======================================",
+   "[  ok  ] Quarto                 1.10.18  (<d>/bin/quarto)",
+   "[  ok  ]   └ R (Rscript)        Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+   "[  ok  ]       └ renv           入っている",
+   "[  ok  ]       └ knitr・rmarkdown 入っている",
+   "[  ok  ]       └ languageserver 入っている（VS Code の R 拡張機能用）",
+   "[  ok  ]       └ パッケージ          すべて読み込める",
+   "[  ok  ]       └ パッケージの取得先      未設定（Octavo は Posit Package Manager のビルド済みを使う）",
+   "[  ok  ]       └ システムのライブラリ     ある",
+   "[  ok  ]   └ uv（Python）         uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+   "",
+   "== TeX（LaTeX / Beamer を使うときだけ） ===========================",
+   "[  ok  ] LuaLaTeX               This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+   "[  ok  ] latexmk                <d>/bin/latexmk",
+   "[  ok  ] biber                  <d>/bin/biber",
+   "[  ok  ] 日本語フォント                5 系統  例: A, B, BIZ UDGothic, IPAGothic",
+   "[  ok  ] Beamer",
+   "[  ok  ] Beamer テーマ metropolis",
+   "[  ok  ] 原ノ味フォント（LaTeX 用）",
+   "[  ok  ] 日本語文書クラス ltjsarticle",
+   "[  ok  ] luatexja",
+   "",
+   "== 出力できる形式 ===============================================",
+   "[  ok  ] typst",
+   "[  ok  ] typst-slides",
+   "[  ok  ] typst-slides-handout",
+   "[  ok  ] typst-notes",
+   "[  ok  ] typst-poster",
+   "[  ok  ] docx",
+   "[  ok  ] latex",
+   "[  ok  ] beamer",
+   "",
+   "== Priorwork・Refolio と共通の設定 ==============================",
+   "  ファイル: <d>/shared.env（ない）",
+   "  ZOTERO_API_KEY: 設定されていない",
+   "  ZOTERO_USER_ID: 設定されていない",
+   "  ファイルの AI の設定: なし（octavo.toml と OCTAVO_AI_* が先）",
+   "  refolio（スキャンした PDF の文字）: <d>/bin/refolio",
+   "",
+   "  既定の書体を入れるなら: sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter（入れた後 fc-cache -f）",
+   "",
+   "  通常使う形式（typst / docx）はすべて出力できる。"
+  ],
+  "",
+  ""
+ ],
+ [
+  {
+   "analysis": {
+    "R": true,
+    "quarto": true,
+    "r_syslibs": true,
+    "renv": true,
+    "uv": true
+   },
+   "formats": {
+    "beamer": true,
+    "docx": true,
+    "latex": true,
+    "typst": true,
+    "typst-notes": true,
+    "typst-poster": true,
+    "typst-slides": true,
+    "typst-slides-handout": true
+   },
+   "missing": [],
+   "r_editor": {
+    "languageserver": true,
+    "library": "/home/u/R/lib"
+   },
+   "ready": true,
+   "shared": {
+    "ai": {
+     "AI_ALLOW": false,
+     "AI_MODEL": false,
+     "AI_TIMEOUT": false,
+     "AI_URL": false
+    },
+    "exists": false,
+    "loose": false,
+    "path": "<d>/shared.env",
+    "refolio": "<d>/bin/refolio",
+    "zotero": {
+     "ZOTERO_API_KEY": null,
+     "ZOTERO_USER_ID": null
+    }
+   },
+   "tools": {
+    "R": {
+     "detail": "Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+     "ok": true
+    },
+    "biber": {
+     "detail": "<d>/bin/biber",
+     "ok": true
+    },
+    "cjkfonts": {
+     "detail": "5 families  e.g. A, B, BIZ UDGothic, IPAGothic",
+     "ok": true
+    },
+    "csl": null,
+    "fc-list": {
+     "detail": "<d>/bin/fc-list",
+     "ok": true
+    },
+    "git": {
+     "detail": "<d>/bin/git",
+     "ok": true
+    },
+    "lang": {
+     "detail": "en  (LC_ALL)  — set OCTAVO_LANG=ja for Japanese",
+     "ok": true
+    },
+    "languageserver": {
+     "detail": "installed (for VS Code's R extension)",
+     "ok": true
+    },
+    "latexmk": {
+     "detail": "<d>/bin/latexmk",
+     "ok": true
+    },
+    "lualatex": {
+     "detail": "This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+     "ok": true
+    },
+    "pandoc": {
+     "detail": "3.11  (<d>/bin/pandoc)",
+     "ok": true
+    },
+    "pandoc_citeproc": {
+     "detail": "CSL citations (--citeproc built in)",
+     "ok": true
+    },
+    "pandoc_typst": {
+     "detail": "Typst output (-t typst)",
+     "ok": true
+    },
+    "quarto": {
+     "detail": "1.10.18  (<d>/bin/quarto)",
+     "ok": true
+    },
+    "r_packages": {
+     "detail": "all load",
+     "ok": true
+    },
+    "r_quarto": {
+     "detail": "installed",
+     "ok": true
+    },
+    "r_repos": {
+     "detail": "not set (Octavo takes ready-made packages from Posit Package Manager)",
+     "ok": true
+    },
+    "r_syslibs": {
+     "detail": "present",
+     "ok": true
+    },
+    "renv": {
+     "detail": "installed",
+     "ok": true
+    },
+    "rust": {
+     "detail": "octavo <version>  (<repo>/rust/target/debug/octavo)",
+     "ok": true
+    },
+    "rust_cite": {
+     "detail": "built into the Rust octavo",
+     "ok": true
+    },
+    "tex:beamer.cls": {
+     "detail": "Beamer",
+     "ok": true
+    },
+    "tex:beamerthememetropolis.sty": {
+     "detail": "Beamer theme metropolis",
+     "ok": true
+    },
+    "tex:haranoaji.sty": {
+     "detail": "Harano Aji fonts (for LaTeX)",
+     "ok": true
+    },
+    "tex:ltjsarticle.cls": {
+     "detail": "Japanese document class ltjsarticle",
+     "ok": true
+    },
+    "tex:luatexja.sty": {
+     "detail": "luatexja",
+     "ok": true
+    },
+    "typst": {
+     "detail": "typst 0.15.1 (abc)  (<d>/bin/typst)",
+     "ok": true
+    },
+    "typst_0_14": {
+     "detail": "typst 0.15.1 (abc)",
+     "ok": true
+    },
+    "typst_cjk": {
+     "detail": "1 found  e.g. Noto Sans CJK JP",
+     "ok": true
+    },
+    "typst_default_fonts": {
+     "detail": "missing: BIZ UDGothic, BIZ UDMincho, Libertinus Serif (a fallback font is used instead)",
+     "ok": false
+    },
+    "uv": {
+     "detail": "uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+     "ok": true
+    },
+    "wsl": {
+     "detail": "Linux",
+     "ok": true
+    }
+   }
+  },
+  [
+   "pandoc",
+   "pandoc_citeproc",
+   "pandoc_typst",
+   "lualatex",
+   "latexmk",
+   "typst_0_14",
+   "typst",
+   "biber",
+   "fc-list",
+   "git",
+   "rust",
+   "rust_cite",
+   "quarto",
+   "R",
+   "renv",
+   "languageserver",
+   "r_quarto",
+   "r_repos",
+   "r_syslibs",
+   "r_packages",
+   "uv",
+   "tex:ltjsarticle.cls",
+   "tex:luatexja.sty",
+   "tex:beamer.cls",
+   "tex:beamerthememetropolis.sty",
+   "tex:haranoaji.sty",
+   "cjkfonts",
+   "typst_cjk",
+   "typst_default_fonts",
+   "lang",
+   "csl",
+   "wsl"
+  ],
+  0,
+  [
+   "== Tools =================================================",
+   "[  ok  ] how it runs            Linux",
+   "[  ok  ] pandoc                 3.11  (<d>/bin/pandoc)",
+   "[  ok  ]   └ CSL citations      CSL citations (--citeproc built in)",
+   "[  ok  ]   └ Typst output       Typst output (-t typst)",
+   "[  ok  ] Typst                  typst 0.15.1 (abc)  (<d>/bin/typst)",
+   "[  ok  ]   └ Rust octavo        octavo <version>  (<repo>/rust/target/debug/octavo)",
+   "[  ok  ]   └ visible to Typst   1 found  e.g. Noto Sans CJK JP",
+   "[ note ]   └ default typefaces  missing: BIZ UDGothic, BIZ UDMincho, Libertinus Serif (a fallback font is used instead)",
+   "[  ok  ] display language       en  (LC_ALL)  — set OCTAVO_LANG=ja for Japanese",
+   "",
+   "== Analysis (only when you use a .qmd) ===================",
+   "[  ok  ] Quarto                 1.10.18  (<d>/bin/quarto)",
+   "[  ok  ]   └ R (Rscript)        Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+   "[  ok  ]       └ renv           installed",
+   "[  ok  ]       └ knitr, rmarkdown installed",
+   "[  ok  ]       └ languageserver installed (for VS Code's R extension)",
+   "[  ok  ]       └ packages       all load",
+   "[  ok  ]       └ package source not set (Octavo takes ready-made packages from Posit Package Manager)",
+   "[  ok  ]       └ system libraries present",
+   "[  ok  ]   └ uv (Python)        uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+   "",
+   "== TeX (only when you use LaTeX / Beamer) ================",
+   "[  ok  ] LuaLaTeX               This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+   "[  ok  ] latexmk                <d>/bin/latexmk",
+   "[  ok  ] biber                  <d>/bin/biber",
+   "[  ok  ] CJK fonts              5 families  e.g. A, B, BIZ UDGothic, IPAGothic",
+   "[  ok  ] Beamer",
+   "[  ok  ] Beamer theme metropolis",
+   "[  ok  ] Harano Aji fonts (for LaTeX)",
+   "[  ok  ] Japanese document class ltjsarticle",
+   "[  ok  ] luatexja",
+   "",
+   "== Formats you can produce ===============================",
+   "[  ok  ] typst",
+   "[  ok  ] typst-slides",
+   "[  ok  ] typst-slides-handout",
+   "[  ok  ] typst-notes",
+   "[  ok  ] typst-poster",
+   "[  ok  ] docx",
+   "[  ok  ] latex",
+   "[  ok  ] beamer",
+   "",
+   "== Settings shared with Priorwork and Refolio ============",
+   "  file: <d>/shared.env (not there)",
+   "  ZOTERO_API_KEY: not set",
+   "  ZOTERO_USER_ID: not set",
+   "  AI in the file: none (octavo.toml and OCTAVO_AI_* come first)",
+   "  refolio (text from scanned PDFs): <d>/bin/refolio",
+   "",
+   "  For the default typefaces: sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter (then fc-cache -f)",
+   "",
+   "  Every common format (typst / docx) works."
+  ],
+  "",
+  ""
+ ],
+ [
+  {
+   "analysis": {
+    "R": true,
+    "quarto": true,
+    "r_syslibs": true,
+    "renv": true,
+    "uv": true
+   },
+   "formats": {
+    "beamer": true,
+    "docx": true,
+    "latex": true,
+    "typst": true,
+    "typst-notes": true,
+    "typst-poster": true,
+    "typst-slides": true,
+    "typst-slides-handout": true
+   },
+   "missing": [],
+   "r_editor": {
+    "languageserver": true,
+    "library": "/home/u/R/lib"
+   },
+   "ready": true,
+   "shared": {
+    "ai": {
+     "AI_ALLOW": false,
+     "AI_MODEL": false,
+     "AI_TIMEOUT": false,
+     "AI_URL": false
+    },
+    "exists": false,
+    "loose": false,
+    "path": "<d>/shared.env",
+    "refolio": "<d>/bin/refolio",
+    "zotero": {
+     "ZOTERO_API_KEY": null,
+     "ZOTERO_USER_ID": null
+    }
+   },
+   "tools": {
+    "R": {
+     "detail": "Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+     "ok": true
+    },
+    "biber": {
+     "detail": "<d>/bin/biber",
+     "ok": true
+    },
+    "cjkfonts": {
+     "detail": "5 families  e.g. A, B, BIZ UDGothic, IPAGothic",
+     "ok": true
+    },
+    "csl": null,
+    "fc-list": {
+     "detail": "<d>/bin/fc-list",
+     "ok": true
+    },
+    "git": {
+     "detail": "<d>/bin/git",
+     "ok": true
+    },
+    "lang": {
+     "detail": "en  (no locale set)  — set OCTAVO_LANG=ja for Japanese",
+     "ok": true
+    },
+    "languageserver": {
+     "detail": "installed (for VS Code's R extension)",
+     "ok": true
+    },
+    "latexmk": {
+     "detail": "<d>/bin/latexmk",
+     "ok": true
+    },
+    "lualatex": {
+     "detail": "This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+     "ok": true
+    },
+    "pandoc": {
+     "detail": "3.11  (<d>/bin/pandoc)",
+     "ok": true
+    },
+    "pandoc_citeproc": {
+     "detail": "CSL citations (--citeproc built in)",
+     "ok": true
+    },
+    "pandoc_typst": {
+     "detail": "Typst output (-t typst)",
+     "ok": true
+    },
+    "quarto": {
+     "detail": "1.10.18  (<d>/bin/quarto)",
+     "ok": true
+    },
+    "r_packages": {
+     "detail": "all load",
+     "ok": true
+    },
+    "r_quarto": {
+     "detail": "installed",
+     "ok": true
+    },
+    "r_repos": {
+     "detail": "not set (Octavo takes ready-made packages from Posit Package Manager)",
+     "ok": true
+    },
+    "r_syslibs": {
+     "detail": "present",
+     "ok": true
+    },
+    "renv": {
+     "detail": "installed",
+     "ok": true
+    },
+    "rust": {
+     "detail": "octavo <version>  (<repo>/rust/target/debug/octavo)",
+     "ok": true
+    },
+    "rust_cite": {
+     "detail": "built into the Rust octavo",
+     "ok": true
+    },
+    "tex:beamer.cls": {
+     "detail": "Beamer",
+     "ok": true
+    },
+    "tex:beamerthememetropolis.sty": {
+     "detail": "Beamer theme metropolis",
+     "ok": true
+    },
+    "tex:haranoaji.sty": {
+     "detail": "Harano Aji fonts (for LaTeX)",
+     "ok": true
+    },
+    "tex:ltjsarticle.cls": {
+     "detail": "Japanese document class ltjsarticle",
+     "ok": true
+    },
+    "tex:luatexja.sty": {
+     "detail": "luatexja",
+     "ok": true
+    },
+    "typst": {
+     "detail": "typst 0.15.1 (abc)  (<d>/bin/typst)",
+     "ok": true
+    },
+    "typst_0_14": {
+     "detail": "typst 0.15.1 (abc)",
+     "ok": true
+    },
+    "typst_cjk": {
+     "detail": "1 found  e.g. Noto Sans CJK JP",
+     "ok": true
+    },
+    "typst_default_fonts": {
+     "detail": "missing: BIZ UDGothic, BIZ UDMincho, Libertinus Serif (a fallback font is used instead)",
+     "ok": false
+    },
+    "uv": {
+     "detail": "uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+     "ok": true
+    },
+    "wsl": {
+     "detail": "Linux",
+     "ok": true
+    }
+   }
+  },
+  [
+   "pandoc",
+   "pandoc_citeproc",
+   "pandoc_typst",
+   "lualatex",
+   "latexmk",
+   "typst_0_14",
+   "typst",
+   "biber",
+   "fc-list",
+   "git",
+   "rust",
+   "rust_cite",
+   "quarto",
+   "R",
+   "renv",
+   "languageserver",
+   "r_quarto",
+   "r_repos",
+   "r_syslibs",
+   "r_packages",
+   "uv",
+   "tex:ltjsarticle.cls",
+   "tex:luatexja.sty",
+   "tex:beamer.cls",
+   "tex:beamerthememetropolis.sty",
+   "tex:haranoaji.sty",
+   "cjkfonts",
+   "typst_cjk",
+   "typst_default_fonts",
+   "lang",
+   "csl",
+   "wsl"
+  ],
+  0,
+  [
+   "== Tools =================================================",
+   "[  ok  ] how it runs            Linux",
+   "[  ok  ] pandoc                 3.11  (<d>/bin/pandoc)",
+   "[  ok  ]   └ CSL citations      CSL citations (--citeproc built in)",
+   "[  ok  ]   └ Typst output       Typst output (-t typst)",
+   "[  ok  ] Typst                  typst 0.15.1 (abc)  (<d>/bin/typst)",
+   "[  ok  ]   └ Rust octavo        octavo <version>  (<repo>/rust/target/debug/octavo)",
+   "[  ok  ]   └ visible to Typst   1 found  e.g. Noto Sans CJK JP",
+   "[ note ]   └ default typefaces  missing: BIZ UDGothic, BIZ UDMincho, Libertinus Serif (a fallback font is used instead)",
+   "[  ok  ] display language       en  (no locale set)  — set OCTAVO_LANG=ja for Japanese",
+   "",
+   "== Analysis (only when you use a .qmd) ===================",
+   "[  ok  ] Quarto                 1.10.18  (<d>/bin/quarto)",
+   "[  ok  ]   └ R (Rscript)        Rscript (R) version 4.6.2 (2026-10-31)  (<d>/bin/Rscript)",
+   "[  ok  ]       └ renv           installed",
+   "[  ok  ]       └ knitr, rmarkdown installed",
+   "[  ok  ]       └ languageserver installed (for VS Code's R extension)",
+   "[  ok  ]       └ packages       all load",
+   "[  ok  ]       └ package source not set (Octavo takes ready-made packages from Posit Package Manager)",
+   "[  ok  ]       └ system libraries present",
+   "[  ok  ]   └ uv (Python)        uv 0.12.18 (x86_64)  (<d>/bin/uv)",
+   "",
+   "== TeX (only when you use LaTeX / Beamer) ================",
+   "[  ok  ] LuaLaTeX               This is LuaHBTeX, Version 1.17.0 (TeX Live 2023)  (<d>/bin/lualatex)",
+   "[  ok  ] latexmk                <d>/bin/latexmk",
+   "[  ok  ] biber                  <d>/bin/biber",
+   "[  ok  ] CJK fonts              5 families  e.g. A, B, BIZ UDGothic, IPAGothic",
+   "[  ok  ] Beamer",
+   "[  ok  ] Beamer theme metropolis",
+   "[  ok  ] Harano Aji fonts (for LaTeX)",
+   "[  ok  ] Japanese document class ltjsarticle",
+   "[  ok  ] luatexja",
+   "",
+   "== Formats you can produce ===============================",
+   "[  ok  ] typst",
+   "[  ok  ] typst-slides",
+   "[  ok  ] typst-slides-handout",
+   "[  ok  ] typst-notes",
+   "[  ok  ] typst-poster",
+   "[  ok  ] docx",
+   "[  ok  ] latex",
+   "[  ok  ] beamer",
+   "",
+   "== Settings shared with Priorwork and Refolio ============",
+   "  file: <d>/shared.env (not there)",
+   "  ZOTERO_API_KEY: not set",
+   "  ZOTERO_USER_ID: not set",
+   "  AI in the file: none (octavo.toml and OCTAVO_AI_* come first)",
+   "  refolio (text from scanned PDFs): <d>/bin/refolio",
+   "",
+   "  For the default typefaces: sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter (then fc-cache -f)",
+   "",
+   "  Every common format (typst / docx) works."
+  ],
+  "",
+  ""
+ ]
+]

@@ -1,0 +1,3124 @@
+[
+ [
+  0,
+  {
+   "config": "<d>/p/octavo.toml",
+   "documents": [
+    {
+     "appendix": null,
+     "exists": true,
+     "handouts": false,
+     "hidden": {
+      "beamer": [
+       [
+        29,
+        34
+       ],
+       [
+        62,
+        64
+       ],
+       [
+        68,
+        70
+       ],
+       [
+        81,
+        82
+       ]
+      ],
+      "docx": [
+       [
+        36,
+        39
+       ],
+       [
+        67,
+        71
+       ],
+       [
+        77,
+        79
+       ],
+       [
+        81,
+        82
+       ]
+      ],
+      "latex": [
+       [
+        36,
+        39
+       ],
+       [
+        67,
+        71
+       ],
+       [
+        77,
+        79
+       ],
+       [
+        81,
+        82
+       ]
+      ],
+      "typst": [
+       [
+        36,
+        39
+       ],
+       [
+        67,
+        71
+       ],
+       [
+        77,
+        79
+       ],
+       [
+        81,
+        82
+       ]
+      ],
+      "typst-notes": [
+       [
+        29,
+        34
+       ],
+       [
+        62,
+        64
+       ],
+       [
+        68,
+        70
+       ]
+      ],
+      "typst-poster": [
+       [
+        36,
+        39
+       ],
+       [
+        67,
+        71
+       ],
+       [
+        77,
+        79
+       ],
+       [
+        81,
+        82
+       ]
+      ],
+      "typst-slides": [
+       [
+        29,
+        34
+       ],
+       [
+        62,
+        64
+       ],
+       [
+        68,
+        70
+       ],
+       [
+        77,
+        79
+       ],
+       [
+        81,
+        82
+       ]
+      ],
+      "typst-slides-handout": [
+       [
+        29,
+        34
+       ],
+       [
+        62,
+        64
+       ],
+       [
+        68,
+        70
+       ],
+       [
+        77,
+        79
+       ],
+       [
+        81,
+        82
+       ]
+      ]
+     },
+     "lang": "ja",
+     "layout": "builtin",
+     "name": "notes",
+     "outputs": [
+      "pdf",
+      "slides"
+     ],
+     "parts": [
+      {
+       "end_line": 47,
+       "key": "01",
+       "name": "notes-01",
+       "start_line": 20,
+       "title": "第1回 タイトル（見本）"
+      },
+      {
+       "end_line": 82,
+       "key": "02",
+       "name": "notes-02",
+       "start_line": 48,
+       "title": "第2回 タイトル（見本）"
+      }
+     ],
+     "profile": "handout",
+     "rel": "docs/notes/notes.md",
+     "sessions": true,
+     "split_slides": true,
+     "src": "<d>/p/docs/notes/notes.md",
+     "targets": [
+      "typst",
+      "typst-slides"
+     ],
+     "translation_of": null
+    },
+    {
+     "appendix": "<d>/p/docs/pp/appendix.md",
+     "exists": true,
+     "handouts": false,
+     "hidden": {
+      "beamer": [],
+      "docx": [],
+      "latex": [],
+      "typst": [],
+      "typst-notes": [],
+      "typst-poster": [],
+      "typst-slides": [],
+      "typst-slides-handout": []
+     },
+     "lang": "ja",
+     "layout": "own",
+     "name": "pp",
+     "outputs": [
+      "pdf"
+     ],
+     "parts": [],
+     "profile": "paper",
+     "rel": "docs/pp/pp.md",
+     "sessions": false,
+     "split_slides": false,
+     "src": "<d>/p/docs/pp/pp.md",
+     "targets": [
+      "typst"
+     ],
+     "translation_of": null
+    }
+   ],
+   "root": "<d>/p"
+  }
+ ],
+ [
+  0,
+  {
+   "config": "<d>/p/octavo.toml",
+   "document": null,
+   "settings": [
+    {
+     "choices": [
+      "ja",
+      "en"
+     ],
+     "default": "ja",
+     "explicit": true,
+     "key": "lang",
+     "kind": "choice",
+     "label": "Language of the documents",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": "ja"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "reference_section_title",
+     "kind": "text",
+     "label": "Heading of the reference list",
+     "samples": [],
+     "section": "citations",
+     "section_label": "Citations",
+     "value": "参考文献"
+    },
+    {
+     "choices": [
+      "chicago-author-date",
+      "apa",
+      "american-political-science-association",
+      "american-sociological-association",
+      "modern-language-association",
+      "chicago-note-bibliography",
+      "american-medical-association",
+      "ieee",
+      "vancouver",
+      "nature"
+     ],
+     "default": "chicago-author-date",
+     "explicit": true,
+     "key": "csl",
+     "kind": "suggest",
+     "label": "Citation style (CSL)",
+     "samples": [],
+     "section": "citations",
+     "section_label": "Citations",
+     "value": "chicago-author-date"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "zotero_collection",
+     "kind": "collections",
+     "label": "Main Zotero collection (the .bib)",
+     "samples": [],
+     "section": "literature",
+     "section_label": "Zotero",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "zotero_linked",
+     "kind": "collections",
+     "label": "Linked Zotero collections (surveys)",
+     "samples": [],
+     "section": "literature",
+     "section_label": "Zotero",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": false,
+     "explicit": false,
+     "key": "zotero_write",
+     "kind": "bool",
+     "label": "Let octavo bib tidy change the Zotero collection",
+     "samples": [],
+     "section": "literature",
+     "section_label": "Zotero",
+     "value": false
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "ai_url",
+     "kind": "text",
+     "label": "AI address (OpenAI-compatible, e.g. http://localhost:11434/v1)",
+     "samples": [],
+     "section": "ai",
+     "section_label": "AI",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "ai_model",
+     "kind": "text",
+     "label": "AI model",
+     "samples": [],
+     "section": "ai",
+     "section_label": "AI",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "writing",
+     "kind": "packs",
+     "label": "Writing rule packs (general first)",
+     "samples": [],
+     "section": "writing",
+     "section_label": "Writing",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": [],
+     "explicit": false,
+     "key": "writing_off",
+     "kind": "list",
+     "label": "Writing rules turned off",
+     "samples": [],
+     "section": "writing",
+     "section_label": "Writing",
+     "value": []
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "appendix_separate",
+     "kind": "bool",
+     "label": "Appendix as a separate PDF",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": true
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "appendix_after_references",
+     "kind": "bool",
+     "label": "Appendix after the reference list",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": true
+    },
+    {
+     "choices": [
+      null,
+      "document",
+      "section"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "crossref_numbering",
+     "kind": "choice",
+     "label": "Numbers of figures and tables",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": null
+    },
+    {
+     "choices": [
+      null,
+      "slide",
+      "sheet",
+      "both",
+      "off"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "slides_bibliography",
+     "kind": "choice",
+     "label": "References of the slides",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": null
+    },
+    {
+     "choices": [
+      "16-9",
+      "4-3"
+     ],
+     "default": "16-9",
+     "explicit": true,
+     "key": "slides_aspect",
+     "kind": "choice",
+     "label": "Aspect ratio",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": "16-9"
+    },
+    {
+     "choices": [],
+     "default": "#0e2f92",
+     "explicit": false,
+     "key": "slides_accent",
+     "kind": "color",
+     "label": "Accent colour",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": "#0e2f92"
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "slides_running_header",
+     "kind": "bool",
+     "label": "Section name in the top-left corner",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": true
+    },
+    {
+     "choices": [],
+     "default": false,
+     "explicit": false,
+     "key": "slides_section_slides",
+     "kind": "bool",
+     "label": "Divider slide for each section",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": false
+    },
+    {
+     "choices": [
+      null,
+      "1.",
+      "1.1"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "slides_numbering",
+     "kind": "choice",
+     "label": "Heading numbers",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "slide_level",
+     "kind": "int",
+     "label": "Heading level of one slide (# count; empty = from the manuscript)",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": null
+    },
+    {
+     "choices": [
+      "subheading",
+      "slide"
+     ],
+     "default": "subheading",
+     "explicit": false,
+     "key": "slide_deeper_headings",
+     "kind": "choice",
+     "label": "Headings deeper than a slide (subheading = inside it, slide = one each)",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": "subheading"
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "citations_by_language",
+     "kind": "bool",
+     "label": "Japanese and English works in their own forms",
+     "samples": [],
+     "section": "citations",
+     "section_label": "Citations",
+     "value": true
+    },
+    {
+     "choices": [
+      "standard",
+      "fullwidth",
+      "period"
+     ],
+     "default": "standard",
+     "explicit": false,
+     "key": "japanese_citation_form",
+     "kind": "choice",
+     "label": "Form of Japanese works",
+     "samples": [
+      "山田太郎・田中花子（2020）「題」『誌名』12（3）: 1–20.",
+      "山田太郎・田中花子（2020）「題」『誌名』12巻3号、1–20頁。",
+      "山田太郎・田中花子．2020．「題」『誌名』12巻3号、1–20頁。"
+     ],
+     "section": "citations",
+     "section_label": "Citations",
+     "value": "standard"
+    },
+    {
+     "choices": [
+      "%Y年%-m月%-d日",
+      "%Y-%m-%d",
+      "%B %-d, %Y",
+      "%-d %B %Y"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "date_format",
+     "kind": "suggest",
+     "label": "Date format",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": 1,
+     "explicit": false,
+     "key": "first_section",
+     "kind": "int",
+     "label": "Number of the first section",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF (built-in layout)",
+     "value": 1
+    },
+    {
+     "choices": [
+      "session",
+      "section",
+      null
+     ],
+     "default": "session",
+     "explicit": false,
+     "key": "pagebreak",
+     "kind": "choice",
+     "label": "New page at",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF (built-in layout)",
+     "value": "session"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "font",
+     "kind": "text",
+     "label": "Body font",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF (built-in layout)",
+     "value": null
+    },
+    {
+     "choices": [
+      "10pt",
+      "10.5pt",
+      "11pt",
+      "12pt"
+     ],
+     "default": "11pt",
+     "explicit": false,
+     "key": "fontsize",
+     "kind": "choice",
+     "label": "Font size",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF (built-in layout)",
+     "value": "11pt"
+    },
+    {
+     "choices": [
+      "a0",
+      "a1",
+      "a2",
+      "b0",
+      "b1"
+     ],
+     "default": "a0",
+     "explicit": false,
+     "key": "poster_size",
+     "kind": "suggest",
+     "label": "Paper size",
+     "samples": [],
+     "section": "poster",
+     "section_label": "Poster",
+     "value": "a0"
+    },
+    {
+     "choices": [
+      "portrait",
+      "landscape"
+     ],
+     "default": "portrait",
+     "explicit": false,
+     "key": "poster_orientation",
+     "kind": "choice",
+     "label": "Orientation",
+     "samples": [],
+     "section": "poster",
+     "section_label": "Poster",
+     "value": "portrait"
+    },
+    {
+     "choices": [
+      "2x3",
+      "3x2",
+      "3x3",
+      "2x4"
+     ],
+     "default": "2x3",
+     "explicit": false,
+     "key": "poster_grid",
+     "kind": "suggest",
+     "label": "Grid (columns x rows)",
+     "samples": [],
+     "section": "poster",
+     "section_label": "Poster",
+     "value": "2x3"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "word_limit",
+     "kind": "int",
+     "label": "Word limit (text)",
+     "samples": [],
+     "section": "limits",
+     "section_label": "Submission limits",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "char_limit",
+     "kind": "int",
+     "label": "Character limit (text)",
+     "samples": [],
+     "section": "limits",
+     "section_label": "Submission limits",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "abstract_word_limit",
+     "kind": "int",
+     "label": "Word limit (abstract)",
+     "samples": [],
+     "section": "limits",
+     "section_label": "Submission limits",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "abstract_char_limit",
+     "kind": "int",
+     "label": "Character limit (abstract)",
+     "samples": [],
+     "section": "limits",
+     "section_label": "Submission limits",
+     "value": null
+    }
+   ]
+  }
+ ],
+ [
+  0,
+  {
+   "missing": [],
+   "orphans": [
+    "more.json"
+   ],
+   "placeholder": [
+    "analysis.json"
+   ],
+   "referenced": {
+    "coef_x": [
+     "pp"
+    ],
+    "n_obs": [
+     "notes",
+     "pp"
+    ],
+    "p_x": [
+     "pp"
+    ]
+   },
+   "unused": [
+    "big",
+    "se_x",
+    "share"
+   ],
+   "values": {
+    "big": {
+     "note": "",
+     "source": "more.json",
+     "text": "1523.000"
+    },
+    "coef_x": {
+     "note": "",
+     "source": "analysis.json",
+     "text": "0.342"
+    },
+    "n_obs": {
+     "note": "",
+     "source": "more.json",
+     "text": "12"
+    },
+    "p_x": {
+     "note": "",
+     "source": "analysis.json",
+     "text": "< .001"
+    },
+    "se_x": {
+     "note": "",
+     "source": "analysis.json",
+     "text": "0.081"
+    },
+    "share": {
+     "note": "",
+     "source": "more.json",
+     "text": "0.250"
+    }
+   },
+   "values_dir": "<d>/p/assets/values",
+   "warnings": [
+    "[values][warning] n_obs is in both analysis.json and more.json (more.json wins)"
+   ]
+  }
+ ],
+ [
+  0,
+  {
+   "quarto": "9.9.9",
+   "stale": 1,
+   "units": [
+    {
+     "deps": 1,
+     "engine": "r",
+     "exists": true,
+     "key": "analysis/analysis.qmd",
+     "manual": false,
+     "rendered_at": null,
+     "src": "<d>/p/analysis/analysis.qmd",
+     "stale": true,
+     "unmatched": []
+    }
+   ]
+  }
+ ],
+ [
+  0,
+  {
+   "accepted": [],
+   "bib_file": "<d>/p/literature/literature.bib",
+   "cited": [
+    "tanaka2019",
+    "yamada2020"
+   ],
+   "cited_by_doc": {
+    "docs/notes/notes.md": [
+     "yamada2020"
+    ],
+    "docs/pp/appendix.md": [],
+    "docs/pp/pp.md": [
+     "tanaka2019",
+     "yamada2020"
+    ]
+   },
+   "duplicates": [],
+   "entries": {
+    "tanaka2019": {
+     "authors": "Tanaka",
+     "key": "tanaka2019",
+     "title": "An Example Book",
+     "type": "book",
+     "year": "2019"
+    },
+    "yamada2020": {
+     "authors": "山田",
+     "key": "yamada2020",
+     "title": "日本語論文の例",
+     "type": "article",
+     "year": "2020"
+    }
+   },
+   "entry_count": 2,
+   "missing": [],
+   "priorwork": [],
+   "problems": [],
+   "suggestions": {},
+   "unchecked": [],
+   "unused": []
+  }
+ ],
+ [
+  0,
+  {
+   "notes": [],
+   "updates": []
+  }
+ ],
+ [
+  0,
+  {
+   "config": "<d>/p/docs/pp/pp.md",
+   "document": "pp",
+   "settings": [
+    {
+     "choices": [
+      "ja",
+      "en"
+     ],
+     "default": "ja",
+     "explicit": false,
+     "key": "lang",
+     "kind": "choice",
+     "label": "Language of the documents",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": "ja"
+    },
+    {
+     "choices": [],
+     "default": "参考文献",
+     "explicit": false,
+     "key": "reference_section_title",
+     "kind": "text",
+     "label": "Heading of the reference list",
+     "samples": [],
+     "section": "citations",
+     "section_label": "Citations",
+     "value": "参考文献"
+    },
+    {
+     "choices": [
+      "chicago-author-date",
+      "apa",
+      "american-political-science-association",
+      "american-sociological-association",
+      "modern-language-association",
+      "chicago-note-bibliography",
+      "american-medical-association",
+      "ieee",
+      "vancouver",
+      "nature"
+     ],
+     "default": "chicago-author-date",
+     "explicit": false,
+     "key": "csl",
+     "kind": "suggest",
+     "label": "Citation style (CSL)",
+     "samples": [],
+     "section": "citations",
+     "section_label": "Citations",
+     "value": "chicago-author-date"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "writing",
+     "kind": "packs",
+     "label": "Writing rule packs (general first)",
+     "samples": [],
+     "section": "writing",
+     "section_label": "Writing",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": [],
+     "explicit": false,
+     "key": "writing_off",
+     "kind": "list",
+     "label": "Writing rules turned off",
+     "samples": [],
+     "section": "writing",
+     "section_label": "Writing",
+     "value": []
+    },
+    {
+     "choices": [
+      "pdf",
+      "word",
+      "tex",
+      "slides",
+      "slides-handout",
+      "beamer",
+      "script",
+      "poster"
+     ],
+     "default": [
+      "pdf"
+     ],
+     "explicit": true,
+     "key": "outputs",
+     "kind": "multi",
+     "label": "What to make",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": [
+      "pdf"
+     ]
+    },
+    {
+     "choices": [],
+     "default": false,
+     "explicit": false,
+     "key": "sessions",
+     "kind": "bool",
+     "label": "Made of sessions (one deck each)",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": false
+    },
+    {
+     "choices": [
+      "all",
+      "marked"
+     ],
+     "default": "all",
+     "explicit": false,
+     "key": "slides_select",
+     "kind": "choice",
+     "label": "What goes on the slides",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": "all"
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "appendix_separate",
+     "kind": "bool",
+     "label": "Appendix as a separate PDF",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": true
+    },
+    {
+     "choices": [
+      null,
+      "document",
+      "section"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "crossref_numbering",
+     "kind": "choice",
+     "label": "Numbers of figures and tables",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": null
+    },
+    {
+     "choices": [
+      null,
+      "slide",
+      "sheet",
+      "both",
+      "off"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "slides_bibliography",
+     "kind": "choice",
+     "label": "References of the slides",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "citations_by_language",
+     "kind": "bool",
+     "label": "Japanese and English works in their own forms",
+     "samples": [],
+     "section": "citations",
+     "section_label": "Citations",
+     "value": true
+    },
+    {
+     "choices": [
+      "standard",
+      "fullwidth",
+      "period"
+     ],
+     "default": "standard",
+     "explicit": false,
+     "key": "japanese_citation_form",
+     "kind": "choice",
+     "label": "Form of Japanese works",
+     "samples": [
+      "山田太郎・田中花子（2020）「題」『誌名』12（3）: 1–20.",
+      "山田太郎・田中花子（2020）「題」『誌名』12巻3号、1–20頁。",
+      "山田太郎・田中花子．2020．「題」『誌名』12巻3号、1–20頁。"
+     ],
+     "section": "citations",
+     "section_label": "Citations",
+     "value": "standard"
+    },
+    {
+     "choices": [
+      "all",
+      "marked"
+     ],
+     "default": "all",
+     "explicit": false,
+     "key": "poster_select",
+     "kind": "choice",
+     "label": "What goes on the poster",
+     "samples": [],
+     "section": "poster",
+     "section_label": "Poster",
+     "value": "all"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "word_limit",
+     "kind": "int",
+     "label": "Word limit (text)",
+     "samples": [],
+     "section": "limits",
+     "section_label": "Submission limits",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "char_limit",
+     "kind": "int",
+     "label": "Character limit (text)",
+     "samples": [],
+     "section": "limits",
+     "section_label": "Submission limits",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "abstract_word_limit",
+     "kind": "int",
+     "label": "Word limit (abstract)",
+     "samples": [],
+     "section": "limits",
+     "section_label": "Submission limits",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "abstract_char_limit",
+     "kind": "int",
+     "label": "Character limit (abstract)",
+     "samples": [],
+     "section": "limits",
+     "section_label": "Submission limits",
+     "value": null
+    }
+   ]
+  }
+ ],
+ [
+  0,
+  {
+   "config": "<d>/p/docs/notes/notes.md",
+   "document": "notes",
+   "settings": [
+    {
+     "choices": [
+      "ja",
+      "en"
+     ],
+     "default": "ja",
+     "explicit": false,
+     "key": "lang",
+     "kind": "choice",
+     "label": "Language of the documents",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": "ja"
+    },
+    {
+     "choices": [],
+     "default": "参考文献",
+     "explicit": false,
+     "key": "reference_section_title",
+     "kind": "text",
+     "label": "Heading of the reference list",
+     "samples": [],
+     "section": "citations",
+     "section_label": "Citations",
+     "value": "参考文献"
+    },
+    {
+     "choices": [
+      "chicago-author-date",
+      "apa",
+      "american-political-science-association",
+      "american-sociological-association",
+      "modern-language-association",
+      "chicago-note-bibliography",
+      "american-medical-association",
+      "ieee",
+      "vancouver",
+      "nature"
+     ],
+     "default": "chicago-author-date",
+     "explicit": false,
+     "key": "csl",
+     "kind": "suggest",
+     "label": "Citation style (CSL)",
+     "samples": [],
+     "section": "citations",
+     "section_label": "Citations",
+     "value": "chicago-author-date"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "writing",
+     "kind": "packs",
+     "label": "Writing rule packs (general first)",
+     "samples": [],
+     "section": "writing",
+     "section_label": "Writing",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": [],
+     "explicit": false,
+     "key": "writing_off",
+     "kind": "list",
+     "label": "Writing rules turned off",
+     "samples": [],
+     "section": "writing",
+     "section_label": "Writing",
+     "value": []
+    },
+    {
+     "choices": [
+      "pdf",
+      "word",
+      "tex",
+      "slides",
+      "slides-handout",
+      "beamer",
+      "script",
+      "poster"
+     ],
+     "default": [
+      "pdf"
+     ],
+     "explicit": true,
+     "key": "outputs",
+     "kind": "multi",
+     "label": "What to make",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": [
+      "pdf",
+      "slides"
+     ]
+    },
+    {
+     "choices": [],
+     "default": false,
+     "explicit": true,
+     "key": "sessions",
+     "kind": "bool",
+     "label": "Made of sessions (one deck each)",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": true
+    },
+    {
+     "choices": [
+      "all",
+      "marked"
+     ],
+     "default": "all",
+     "explicit": false,
+     "key": "slides_select",
+     "kind": "choice",
+     "label": "What goes on the slides",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": "all"
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "appendix_separate",
+     "kind": "bool",
+     "label": "Appendix as a separate PDF",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": true
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "appendix_after_references",
+     "kind": "bool",
+     "label": "Appendix after the reference list",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": true
+    },
+    {
+     "choices": [
+      null,
+      "document",
+      "section"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "crossref_numbering",
+     "kind": "choice",
+     "label": "Numbers of figures and tables",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": null
+    },
+    {
+     "choices": [
+      null,
+      "slide",
+      "sheet",
+      "both",
+      "off"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "slides_bibliography",
+     "kind": "choice",
+     "label": "References of the slides",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": null
+    },
+    {
+     "choices": [
+      "16-9",
+      "4-3"
+     ],
+     "default": "16-9",
+     "explicit": false,
+     "key": "slides_aspect",
+     "kind": "choice",
+     "label": "Aspect ratio",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": "16-9"
+    },
+    {
+     "choices": [],
+     "default": "#0e2f92",
+     "explicit": false,
+     "key": "slides_accent",
+     "kind": "color",
+     "label": "Accent colour",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": "#0e2f92"
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "slides_running_header",
+     "kind": "bool",
+     "label": "Section name in the top-left corner",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": true
+    },
+    {
+     "choices": [],
+     "default": false,
+     "explicit": false,
+     "key": "slides_section_slides",
+     "kind": "bool",
+     "label": "Divider slide for each section",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": false
+    },
+    {
+     "choices": [
+      null,
+      "1.",
+      "1.1"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "slides_numbering",
+     "kind": "choice",
+     "label": "Heading numbers",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "slide_level",
+     "kind": "int",
+     "label": "Heading level of one slide (# count; empty = from the manuscript)",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": null
+    },
+    {
+     "choices": [
+      "subheading",
+      "slide"
+     ],
+     "default": "subheading",
+     "explicit": false,
+     "key": "slide_deeper_headings",
+     "kind": "choice",
+     "label": "Headings deeper than a slide (subheading = inside it, slide = one each)",
+     "samples": [],
+     "section": "slides",
+     "section_label": "Slides",
+     "value": "subheading"
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "citations_by_language",
+     "kind": "bool",
+     "label": "Japanese and English works in their own forms",
+     "samples": [],
+     "section": "citations",
+     "section_label": "Citations",
+     "value": true
+    },
+    {
+     "choices": [
+      "standard",
+      "fullwidth",
+      "period"
+     ],
+     "default": "standard",
+     "explicit": false,
+     "key": "japanese_citation_form",
+     "kind": "choice",
+     "label": "Form of Japanese works",
+     "samples": [
+      "山田太郎・田中花子（2020）「題」『誌名』12（3）: 1–20.",
+      "山田太郎・田中花子（2020）「題」『誌名』12巻3号、1–20頁。",
+      "山田太郎・田中花子．2020．「題」『誌名』12巻3号、1–20頁。"
+     ],
+     "section": "citations",
+     "section_label": "Citations",
+     "value": "standard"
+    },
+    {
+     "choices": [
+      "%Y年%-m月%-d日",
+      "%Y-%m-%d",
+      "%B %-d, %Y",
+      "%-d %B %Y"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "date_format",
+     "kind": "suggest",
+     "label": "Date format",
+     "samples": [],
+     "section": "document",
+     "section_label": "Documents",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": 1,
+     "explicit": false,
+     "key": "first_section",
+     "kind": "int",
+     "label": "Number of the first section",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF (built-in layout)",
+     "value": 1
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "toc",
+     "kind": "bool",
+     "label": "Table of contents",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF (built-in layout)",
+     "value": true
+    },
+    {
+     "choices": [
+      "session",
+      "section",
+      null
+     ],
+     "default": "session",
+     "explicit": false,
+     "key": "pagebreak",
+     "kind": "choice",
+     "label": "New page at",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF (built-in layout)",
+     "value": "session"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "font",
+     "kind": "text",
+     "label": "Body font",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF (built-in layout)",
+     "value": null
+    },
+    {
+     "choices": [
+      "10pt",
+      "10.5pt",
+      "11pt",
+      "12pt"
+     ],
+     "default": "11pt",
+     "explicit": false,
+     "key": "fontsize",
+     "kind": "choice",
+     "label": "Font size",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF (built-in layout)",
+     "value": "11pt"
+    },
+    {
+     "choices": [
+      "all",
+      "marked"
+     ],
+     "default": "all",
+     "explicit": false,
+     "key": "poster_select",
+     "kind": "choice",
+     "label": "What goes on the poster",
+     "samples": [],
+     "section": "poster",
+     "section_label": "Poster",
+     "value": "all"
+    }
+   ]
+  }
+ ],
+ [
+  0,
+  {
+   "config": "<d>/p/octavo.toml",
+   "documents": [
+    {
+     "appendix": null,
+     "exists": true,
+     "handouts": false,
+     "hidden": {
+      "beamer": [
+       [
+        29,
+        34
+       ],
+       [
+        62,
+        64
+       ],
+       [
+        68,
+        70
+       ],
+       [
+        81,
+        82
+       ]
+      ],
+      "docx": [
+       [
+        36,
+        39
+       ],
+       [
+        67,
+        71
+       ],
+       [
+        77,
+        79
+       ],
+       [
+        81,
+        82
+       ]
+      ],
+      "latex": [
+       [
+        36,
+        39
+       ],
+       [
+        67,
+        71
+       ],
+       [
+        77,
+        79
+       ],
+       [
+        81,
+        82
+       ]
+      ],
+      "typst": [
+       [
+        36,
+        39
+       ],
+       [
+        67,
+        71
+       ],
+       [
+        77,
+        79
+       ],
+       [
+        81,
+        82
+       ]
+      ],
+      "typst-notes": [
+       [
+        29,
+        34
+       ],
+       [
+        62,
+        64
+       ],
+       [
+        68,
+        70
+       ]
+      ],
+      "typst-poster": [
+       [
+        36,
+        39
+       ],
+       [
+        67,
+        71
+       ],
+       [
+        77,
+        79
+       ],
+       [
+        81,
+        82
+       ]
+      ],
+      "typst-slides": [
+       [
+        29,
+        34
+       ],
+       [
+        62,
+        64
+       ],
+       [
+        68,
+        70
+       ],
+       [
+        77,
+        79
+       ],
+       [
+        81,
+        82
+       ]
+      ],
+      "typst-slides-handout": [
+       [
+        29,
+        34
+       ],
+       [
+        62,
+        64
+       ],
+       [
+        68,
+        70
+       ],
+       [
+        77,
+        79
+       ],
+       [
+        81,
+        82
+       ]
+      ]
+     },
+     "lang": "ja",
+     "layout": "builtin",
+     "name": "notes",
+     "outputs": [
+      "pdf",
+      "slides"
+     ],
+     "parts": [
+      {
+       "end_line": 47,
+       "key": "01",
+       "name": "notes-01",
+       "start_line": 20,
+       "title": "第1回 タイトル（見本）"
+      },
+      {
+       "end_line": 82,
+       "key": "02",
+       "name": "notes-02",
+       "start_line": 48,
+       "title": "第2回 タイトル（見本）"
+      }
+     ],
+     "profile": "handout",
+     "rel": "docs/notes/notes.md",
+     "sessions": true,
+     "split_slides": true,
+     "src": "<d>/p/docs/notes/notes.md",
+     "targets": [
+      "typst",
+      "typst-slides"
+     ],
+     "translation_of": null
+    },
+    {
+     "appendix": "<d>/p/docs/pp/appendix.md",
+     "exists": true,
+     "handouts": false,
+     "hidden": {
+      "beamer": [],
+      "docx": [],
+      "latex": [],
+      "typst": [],
+      "typst-notes": [],
+      "typst-poster": [],
+      "typst-slides": [],
+      "typst-slides-handout": []
+     },
+     "lang": "ja",
+     "layout": "own",
+     "name": "pp",
+     "outputs": [
+      "pdf"
+     ],
+     "parts": [],
+     "profile": "paper",
+     "rel": "docs/pp/pp.md",
+     "sessions": false,
+     "split_slides": false,
+     "src": "<d>/p/docs/pp/pp.md",
+     "targets": [
+      "typst"
+     ],
+     "translation_of": null
+    }
+   ],
+   "root": "<d>/p"
+  }
+ ],
+ [
+  0,
+  {
+   "config": "<d>/p/octavo.toml",
+   "document": null,
+   "settings": [
+    {
+     "choices": [
+      "ja",
+      "en"
+     ],
+     "default": "ja",
+     "explicit": true,
+     "key": "lang",
+     "kind": "choice",
+     "label": "文書の言語",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": "ja"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "reference_section_title",
+     "kind": "text",
+     "label": "参考文献一覧の見出し",
+     "samples": [],
+     "section": "citations",
+     "section_label": "引用",
+     "value": "参考文献"
+    },
+    {
+     "choices": [
+      "chicago-author-date",
+      "apa",
+      "american-political-science-association",
+      "american-sociological-association",
+      "modern-language-association",
+      "chicago-note-bibliography",
+      "american-medical-association",
+      "ieee",
+      "vancouver",
+      "nature"
+     ],
+     "default": "chicago-author-date",
+     "explicit": true,
+     "key": "csl",
+     "kind": "suggest",
+     "label": "引用の書式（CSL）",
+     "samples": [],
+     "section": "citations",
+     "section_label": "引用",
+     "value": "chicago-author-date"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "zotero_collection",
+     "kind": "collections",
+     "label": "メインの Zotero コレクション（.bib になる）",
+     "samples": [],
+     "section": "literature",
+     "section_label": "Zotero",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "zotero_linked",
+     "kind": "collections",
+     "label": "関連の Zotero コレクション（調査など）",
+     "samples": [],
+     "section": "literature",
+     "section_label": "Zotero",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": false,
+     "explicit": false,
+     "key": "zotero_write",
+     "kind": "bool",
+     "label": "octavo bib tidy に Zotero のコレクションの書き換えを許す",
+     "samples": [],
+     "section": "literature",
+     "section_label": "Zotero",
+     "value": false
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "ai_url",
+     "kind": "text",
+     "label": "AI のアドレス（OpenAI 互換。例: http://localhost:11434/v1）",
+     "samples": [],
+     "section": "ai",
+     "section_label": "AI",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "ai_model",
+     "kind": "text",
+     "label": "AI のモデル",
+     "samples": [],
+     "section": "ai",
+     "section_label": "AI",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "writing",
+     "kind": "packs",
+     "label": "文章のルールのパック（一般的なものから）",
+     "samples": [],
+     "section": "writing",
+     "section_label": "書き方",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": [],
+     "explicit": false,
+     "key": "writing_off",
+     "kind": "list",
+     "label": "使わない文章のルール",
+     "samples": [],
+     "section": "writing",
+     "section_label": "書き方",
+     "value": []
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "appendix_separate",
+     "kind": "bool",
+     "label": "付録を別の PDF にする",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": true
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "appendix_after_references",
+     "kind": "bool",
+     "label": "付録を参考文献一覧の後ろに置く",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": true
+    },
+    {
+     "choices": [
+      null,
+      "document",
+      "section"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "crossref_numbering",
+     "kind": "choice",
+     "label": "図表・式の番号の振り方",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": null
+    },
+    {
+     "choices": [
+      null,
+      "slide",
+      "sheet",
+      "both",
+      "off"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "slides_bibliography",
+     "kind": "choice",
+     "label": "スライドの参考文献",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": null
+    },
+    {
+     "choices": [
+      "16-9",
+      "4-3"
+     ],
+     "default": "16-9",
+     "explicit": true,
+     "key": "slides_aspect",
+     "kind": "choice",
+     "label": "縦横比",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": "16-9"
+    },
+    {
+     "choices": [],
+     "default": "#0e2f92",
+     "explicit": false,
+     "key": "slides_accent",
+     "kind": "color",
+     "label": "アクセントカラー",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": "#0e2f92"
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "slides_running_header",
+     "kind": "bool",
+     "label": "左上の節名",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": true
+    },
+    {
+     "choices": [],
+     "default": false,
+     "explicit": false,
+     "key": "slides_section_slides",
+     "kind": "bool",
+     "label": "節ごとの区切りスライド",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": false
+    },
+    {
+     "choices": [
+      null,
+      "1.",
+      "1.1"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "slides_numbering",
+     "kind": "choice",
+     "label": "見出しの番号",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "slide_level",
+     "kind": "int",
+     "label": "1枚のスライドになる見出しの段（# の数。空なら原稿から決める）",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": null
+    },
+    {
+     "choices": [
+      "subheading",
+      "slide"
+     ],
+     "default": "subheading",
+     "explicit": false,
+     "key": "slide_deeper_headings",
+     "kind": "choice",
+     "label": "それより深い見出し（subheading = 1枚の中の小見出し、slide = それぞれ1枚）",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": "subheading"
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "citations_by_language",
+     "kind": "bool",
+     "label": "日本語と英語の文献を別の形で組む",
+     "samples": [],
+     "section": "citations",
+     "section_label": "引用",
+     "value": true
+    },
+    {
+     "choices": [
+      "standard",
+      "fullwidth",
+      "period"
+     ],
+     "default": "standard",
+     "explicit": false,
+     "key": "japanese_citation_form",
+     "kind": "choice",
+     "label": "日本語の文献の形",
+     "samples": [
+      "山田太郎・田中花子（2020）「題」『誌名』12（3）: 1–20.",
+      "山田太郎・田中花子（2020）「題」『誌名』12巻3号、1–20頁。",
+      "山田太郎・田中花子．2020．「題」『誌名』12巻3号、1–20頁。"
+     ],
+     "section": "citations",
+     "section_label": "引用",
+     "value": "standard"
+    },
+    {
+     "choices": [
+      "%Y年%-m月%-d日",
+      "%Y-%m-%d",
+      "%B %-d, %Y",
+      "%-d %B %Y"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "date_format",
+     "kind": "suggest",
+     "label": "日付の書式",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": 1,
+     "explicit": false,
+     "key": "first_section",
+     "kind": "int",
+     "label": "最初の節の番号",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF（組み込みの体裁）",
+     "value": 1
+    },
+    {
+     "choices": [
+      "session",
+      "section",
+      null
+     ],
+     "default": "session",
+     "explicit": false,
+     "key": "pagebreak",
+     "kind": "choice",
+     "label": "改ページする位置",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF（組み込みの体裁）",
+     "value": "session"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "font",
+     "kind": "text",
+     "label": "本文の書体",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF（組み込みの体裁）",
+     "value": null
+    },
+    {
+     "choices": [
+      "10pt",
+      "10.5pt",
+      "11pt",
+      "12pt"
+     ],
+     "default": "11pt",
+     "explicit": false,
+     "key": "fontsize",
+     "kind": "choice",
+     "label": "文字の大きさ",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF（組み込みの体裁）",
+     "value": "11pt"
+    },
+    {
+     "choices": [
+      "a0",
+      "a1",
+      "a2",
+      "b0",
+      "b1"
+     ],
+     "default": "a0",
+     "explicit": false,
+     "key": "poster_size",
+     "kind": "suggest",
+     "label": "判型",
+     "samples": [],
+     "section": "poster",
+     "section_label": "ポスター",
+     "value": "a0"
+    },
+    {
+     "choices": [
+      "portrait",
+      "landscape"
+     ],
+     "default": "portrait",
+     "explicit": false,
+     "key": "poster_orientation",
+     "kind": "choice",
+     "label": "向き",
+     "samples": [],
+     "section": "poster",
+     "section_label": "ポスター",
+     "value": "portrait"
+    },
+    {
+     "choices": [
+      "2x3",
+      "3x2",
+      "3x3",
+      "2x4"
+     ],
+     "default": "2x3",
+     "explicit": false,
+     "key": "poster_grid",
+     "kind": "suggest",
+     "label": "マスの格子（列×行）",
+     "samples": [],
+     "section": "poster",
+     "section_label": "ポスター",
+     "value": "2x3"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "word_limit",
+     "kind": "int",
+     "label": "語数の上限（本文）",
+     "samples": [],
+     "section": "limits",
+     "section_label": "投稿規定",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "char_limit",
+     "kind": "int",
+     "label": "文字数の上限（本文）",
+     "samples": [],
+     "section": "limits",
+     "section_label": "投稿規定",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "abstract_word_limit",
+     "kind": "int",
+     "label": "語数の上限（要旨）",
+     "samples": [],
+     "section": "limits",
+     "section_label": "投稿規定",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "abstract_char_limit",
+     "kind": "int",
+     "label": "文字数の上限（要旨）",
+     "samples": [],
+     "section": "limits",
+     "section_label": "投稿規定",
+     "value": null
+    }
+   ]
+  }
+ ],
+ [
+  0,
+  {
+   "missing": [],
+   "orphans": [
+    "more.json"
+   ],
+   "placeholder": [
+    "analysis.json"
+   ],
+   "referenced": {
+    "coef_x": [
+     "pp"
+    ],
+    "n_obs": [
+     "notes",
+     "pp"
+    ],
+    "p_x": [
+     "pp"
+    ]
+   },
+   "unused": [
+    "big",
+    "se_x",
+    "share"
+   ],
+   "values": {
+    "big": {
+     "note": "",
+     "source": "more.json",
+     "text": "1523.000"
+    },
+    "coef_x": {
+     "note": "",
+     "source": "analysis.json",
+     "text": "0.342"
+    },
+    "n_obs": {
+     "note": "",
+     "source": "more.json",
+     "text": "12"
+    },
+    "p_x": {
+     "note": "",
+     "source": "analysis.json",
+     "text": "< .001"
+    },
+    "se_x": {
+     "note": "",
+     "source": "analysis.json",
+     "text": "0.081"
+    },
+    "share": {
+     "note": "",
+     "source": "more.json",
+     "text": "0.250"
+    }
+   },
+   "values_dir": "<d>/p/assets/values",
+   "warnings": [
+    "[値][警告] n_obs が analysis.json と more.json の両方にある（more.json を採る）"
+   ]
+  }
+ ],
+ [
+  0,
+  {
+   "quarto": "9.9.9",
+   "stale": 1,
+   "units": [
+    {
+     "deps": 1,
+     "engine": "r",
+     "exists": true,
+     "key": "analysis/analysis.qmd",
+     "manual": false,
+     "rendered_at": null,
+     "src": "<d>/p/analysis/analysis.qmd",
+     "stale": true,
+     "unmatched": []
+    }
+   ]
+  }
+ ],
+ [
+  0,
+  {
+   "accepted": [],
+   "bib_file": "<d>/p/literature/literature.bib",
+   "cited": [
+    "tanaka2019",
+    "yamada2020"
+   ],
+   "cited_by_doc": {
+    "docs/notes/notes.md": [
+     "yamada2020"
+    ],
+    "docs/pp/appendix.md": [],
+    "docs/pp/pp.md": [
+     "tanaka2019",
+     "yamada2020"
+    ]
+   },
+   "duplicates": [],
+   "entries": {
+    "tanaka2019": {
+     "authors": "Tanaka",
+     "key": "tanaka2019",
+     "title": "An Example Book",
+     "type": "book",
+     "year": "2019"
+    },
+    "yamada2020": {
+     "authors": "山田",
+     "key": "yamada2020",
+     "title": "日本語論文の例",
+     "type": "article",
+     "year": "2020"
+    }
+   },
+   "entry_count": 2,
+   "missing": [],
+   "priorwork": [],
+   "problems": [],
+   "suggestions": {},
+   "unchecked": [],
+   "unused": []
+  }
+ ],
+ [
+  0,
+  {
+   "notes": [],
+   "updates": []
+  }
+ ],
+ [
+  0,
+  {
+   "config": "<d>/p/docs/pp/pp.md",
+   "document": "pp",
+   "settings": [
+    {
+     "choices": [
+      "ja",
+      "en"
+     ],
+     "default": "ja",
+     "explicit": false,
+     "key": "lang",
+     "kind": "choice",
+     "label": "文書の言語",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": "ja"
+    },
+    {
+     "choices": [],
+     "default": "参考文献",
+     "explicit": false,
+     "key": "reference_section_title",
+     "kind": "text",
+     "label": "参考文献一覧の見出し",
+     "samples": [],
+     "section": "citations",
+     "section_label": "引用",
+     "value": "参考文献"
+    },
+    {
+     "choices": [
+      "chicago-author-date",
+      "apa",
+      "american-political-science-association",
+      "american-sociological-association",
+      "modern-language-association",
+      "chicago-note-bibliography",
+      "american-medical-association",
+      "ieee",
+      "vancouver",
+      "nature"
+     ],
+     "default": "chicago-author-date",
+     "explicit": false,
+     "key": "csl",
+     "kind": "suggest",
+     "label": "引用の書式（CSL）",
+     "samples": [],
+     "section": "citations",
+     "section_label": "引用",
+     "value": "chicago-author-date"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "writing",
+     "kind": "packs",
+     "label": "文章のルールのパック（一般的なものから）",
+     "samples": [],
+     "section": "writing",
+     "section_label": "書き方",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": [],
+     "explicit": false,
+     "key": "writing_off",
+     "kind": "list",
+     "label": "使わない文章のルール",
+     "samples": [],
+     "section": "writing",
+     "section_label": "書き方",
+     "value": []
+    },
+    {
+     "choices": [
+      "pdf",
+      "word",
+      "tex",
+      "slides",
+      "slides-handout",
+      "beamer",
+      "script",
+      "poster"
+     ],
+     "default": [
+      "pdf"
+     ],
+     "explicit": true,
+     "key": "outputs",
+     "kind": "multi",
+     "label": "作るもの",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": [
+      "pdf"
+     ]
+    },
+    {
+     "choices": [],
+     "default": false,
+     "explicit": false,
+     "key": "sessions",
+     "kind": "bool",
+     "label": "回でできている（回ごとのスライド）",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": false
+    },
+    {
+     "choices": [
+      "all",
+      "marked"
+     ],
+     "default": "all",
+     "explicit": false,
+     "key": "slides_select",
+     "kind": "choice",
+     "label": "スライドに出すもの",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": "all"
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "appendix_separate",
+     "kind": "bool",
+     "label": "付録を別の PDF にする",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": true
+    },
+    {
+     "choices": [
+      null,
+      "document",
+      "section"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "crossref_numbering",
+     "kind": "choice",
+     "label": "図表・式の番号の振り方",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": null
+    },
+    {
+     "choices": [
+      null,
+      "slide",
+      "sheet",
+      "both",
+      "off"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "slides_bibliography",
+     "kind": "choice",
+     "label": "スライドの参考文献",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "citations_by_language",
+     "kind": "bool",
+     "label": "日本語と英語の文献を別の形で組む",
+     "samples": [],
+     "section": "citations",
+     "section_label": "引用",
+     "value": true
+    },
+    {
+     "choices": [
+      "standard",
+      "fullwidth",
+      "period"
+     ],
+     "default": "standard",
+     "explicit": false,
+     "key": "japanese_citation_form",
+     "kind": "choice",
+     "label": "日本語の文献の形",
+     "samples": [
+      "山田太郎・田中花子（2020）「題」『誌名』12（3）: 1–20.",
+      "山田太郎・田中花子（2020）「題」『誌名』12巻3号、1–20頁。",
+      "山田太郎・田中花子．2020．「題」『誌名』12巻3号、1–20頁。"
+     ],
+     "section": "citations",
+     "section_label": "引用",
+     "value": "standard"
+    },
+    {
+     "choices": [
+      "all",
+      "marked"
+     ],
+     "default": "all",
+     "explicit": false,
+     "key": "poster_select",
+     "kind": "choice",
+     "label": "ポスターに出すもの",
+     "samples": [],
+     "section": "poster",
+     "section_label": "ポスター",
+     "value": "all"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "word_limit",
+     "kind": "int",
+     "label": "語数の上限（本文）",
+     "samples": [],
+     "section": "limits",
+     "section_label": "投稿規定",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "char_limit",
+     "kind": "int",
+     "label": "文字数の上限（本文）",
+     "samples": [],
+     "section": "limits",
+     "section_label": "投稿規定",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "abstract_word_limit",
+     "kind": "int",
+     "label": "語数の上限（要旨）",
+     "samples": [],
+     "section": "limits",
+     "section_label": "投稿規定",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "abstract_char_limit",
+     "kind": "int",
+     "label": "文字数の上限（要旨）",
+     "samples": [],
+     "section": "limits",
+     "section_label": "投稿規定",
+     "value": null
+    }
+   ]
+  }
+ ],
+ [
+  0,
+  {
+   "config": "<d>/p/docs/notes/notes.md",
+   "document": "notes",
+   "settings": [
+    {
+     "choices": [
+      "ja",
+      "en"
+     ],
+     "default": "ja",
+     "explicit": false,
+     "key": "lang",
+     "kind": "choice",
+     "label": "文書の言語",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": "ja"
+    },
+    {
+     "choices": [],
+     "default": "参考文献",
+     "explicit": false,
+     "key": "reference_section_title",
+     "kind": "text",
+     "label": "参考文献一覧の見出し",
+     "samples": [],
+     "section": "citations",
+     "section_label": "引用",
+     "value": "参考文献"
+    },
+    {
+     "choices": [
+      "chicago-author-date",
+      "apa",
+      "american-political-science-association",
+      "american-sociological-association",
+      "modern-language-association",
+      "chicago-note-bibliography",
+      "american-medical-association",
+      "ieee",
+      "vancouver",
+      "nature"
+     ],
+     "default": "chicago-author-date",
+     "explicit": false,
+     "key": "csl",
+     "kind": "suggest",
+     "label": "引用の書式（CSL）",
+     "samples": [],
+     "section": "citations",
+     "section_label": "引用",
+     "value": "chicago-author-date"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "writing",
+     "kind": "packs",
+     "label": "文章のルールのパック（一般的なものから）",
+     "samples": [],
+     "section": "writing",
+     "section_label": "書き方",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": [],
+     "explicit": false,
+     "key": "writing_off",
+     "kind": "list",
+     "label": "使わない文章のルール",
+     "samples": [],
+     "section": "writing",
+     "section_label": "書き方",
+     "value": []
+    },
+    {
+     "choices": [
+      "pdf",
+      "word",
+      "tex",
+      "slides",
+      "slides-handout",
+      "beamer",
+      "script",
+      "poster"
+     ],
+     "default": [
+      "pdf"
+     ],
+     "explicit": true,
+     "key": "outputs",
+     "kind": "multi",
+     "label": "作るもの",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": [
+      "pdf",
+      "slides"
+     ]
+    },
+    {
+     "choices": [],
+     "default": false,
+     "explicit": true,
+     "key": "sessions",
+     "kind": "bool",
+     "label": "回でできている（回ごとのスライド）",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": true
+    },
+    {
+     "choices": [
+      "all",
+      "marked"
+     ],
+     "default": "all",
+     "explicit": false,
+     "key": "slides_select",
+     "kind": "choice",
+     "label": "スライドに出すもの",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": "all"
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "appendix_separate",
+     "kind": "bool",
+     "label": "付録を別の PDF にする",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": true
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "appendix_after_references",
+     "kind": "bool",
+     "label": "付録を参考文献一覧の後ろに置く",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": true
+    },
+    {
+     "choices": [
+      null,
+      "document",
+      "section"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "crossref_numbering",
+     "kind": "choice",
+     "label": "図表・式の番号の振り方",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": null
+    },
+    {
+     "choices": [
+      null,
+      "slide",
+      "sheet",
+      "both",
+      "off"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "slides_bibliography",
+     "kind": "choice",
+     "label": "スライドの参考文献",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": null
+    },
+    {
+     "choices": [
+      "16-9",
+      "4-3"
+     ],
+     "default": "16-9",
+     "explicit": false,
+     "key": "slides_aspect",
+     "kind": "choice",
+     "label": "縦横比",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": "16-9"
+    },
+    {
+     "choices": [],
+     "default": "#0e2f92",
+     "explicit": false,
+     "key": "slides_accent",
+     "kind": "color",
+     "label": "アクセントカラー",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": "#0e2f92"
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "slides_running_header",
+     "kind": "bool",
+     "label": "左上の節名",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": true
+    },
+    {
+     "choices": [],
+     "default": false,
+     "explicit": false,
+     "key": "slides_section_slides",
+     "kind": "bool",
+     "label": "節ごとの区切りスライド",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": false
+    },
+    {
+     "choices": [
+      null,
+      "1.",
+      "1.1"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "slides_numbering",
+     "kind": "choice",
+     "label": "見出しの番号",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "slide_level",
+     "kind": "int",
+     "label": "1枚のスライドになる見出しの段（# の数。空なら原稿から決める）",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": null
+    },
+    {
+     "choices": [
+      "subheading",
+      "slide"
+     ],
+     "default": "subheading",
+     "explicit": false,
+     "key": "slide_deeper_headings",
+     "kind": "choice",
+     "label": "それより深い見出し（subheading = 1枚の中の小見出し、slide = それぞれ1枚）",
+     "samples": [],
+     "section": "slides",
+     "section_label": "スライド",
+     "value": "subheading"
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "citations_by_language",
+     "kind": "bool",
+     "label": "日本語と英語の文献を別の形で組む",
+     "samples": [],
+     "section": "citations",
+     "section_label": "引用",
+     "value": true
+    },
+    {
+     "choices": [
+      "standard",
+      "fullwidth",
+      "period"
+     ],
+     "default": "standard",
+     "explicit": false,
+     "key": "japanese_citation_form",
+     "kind": "choice",
+     "label": "日本語の文献の形",
+     "samples": [
+      "山田太郎・田中花子（2020）「題」『誌名』12（3）: 1–20.",
+      "山田太郎・田中花子（2020）「題」『誌名』12巻3号、1–20頁。",
+      "山田太郎・田中花子．2020．「題」『誌名』12巻3号、1–20頁。"
+     ],
+     "section": "citations",
+     "section_label": "引用",
+     "value": "standard"
+    },
+    {
+     "choices": [
+      "%Y年%-m月%-d日",
+      "%Y-%m-%d",
+      "%B %-d, %Y",
+      "%-d %B %Y"
+     ],
+     "default": null,
+     "explicit": false,
+     "key": "date_format",
+     "kind": "suggest",
+     "label": "日付の書式",
+     "samples": [],
+     "section": "document",
+     "section_label": "原稿全般",
+     "value": null
+    },
+    {
+     "choices": [],
+     "default": 1,
+     "explicit": false,
+     "key": "first_section",
+     "kind": "int",
+     "label": "最初の節の番号",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF（組み込みの体裁）",
+     "value": 1
+    },
+    {
+     "choices": [],
+     "default": true,
+     "explicit": false,
+     "key": "toc",
+     "kind": "bool",
+     "label": "目次",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF（組み込みの体裁）",
+     "value": true
+    },
+    {
+     "choices": [
+      "session",
+      "section",
+      null
+     ],
+     "default": "session",
+     "explicit": false,
+     "key": "pagebreak",
+     "kind": "choice",
+     "label": "改ページする位置",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF（組み込みの体裁）",
+     "value": "session"
+    },
+    {
+     "choices": [],
+     "default": null,
+     "explicit": false,
+     "key": "font",
+     "kind": "text",
+     "label": "本文の書体",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF（組み込みの体裁）",
+     "value": null
+    },
+    {
+     "choices": [
+      "10pt",
+      "10.5pt",
+      "11pt",
+      "12pt"
+     ],
+     "default": "11pt",
+     "explicit": false,
+     "key": "fontsize",
+     "kind": "choice",
+     "label": "文字の大きさ",
+     "samples": [],
+     "section": "handout",
+     "section_label": "PDF（組み込みの体裁）",
+     "value": "11pt"
+    },
+    {
+     "choices": [
+      "all",
+      "marked"
+     ],
+     "default": "all",
+     "explicit": false,
+     "key": "poster_select",
+     "kind": "choice",
+     "label": "ポスターに出すもの",
+     "samples": [],
+     "section": "poster",
+     "section_label": "ポスター",
+     "value": "all"
+    }
+   ]
+  }
+ ]
+]

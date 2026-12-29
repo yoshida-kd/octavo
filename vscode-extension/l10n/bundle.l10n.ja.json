@@ -414,7 +414,7 @@
   "Octavo: the update was stopped, or could not be started.": "Octavo: 更新は中止されたか、開始できませんでした。",
   "Octavo: could not work out what would change (see the output).": "Octavo: 何が変わるかを調べられませんでした（出力パネルを確認してください）。",
   "Update": "更新する",
-  "What would change is in the output panel. Go ahead?": "変わるところを出力パネルに表示しました。実行しますか？",
+  "{0}: what would change is in the editor. Go ahead?": "{0}: 何が変わるかをエディタに出しました。更新しますか？",
   "Octavo: updating the project": "Octavo: プロジェクトを更新しています",
   "Octavo: updated ({0}).": "Octavo: 更新しました（{0}）。",
   "Octavo: the update did not go through. The output says why (for example, changes that are not committed yet).": "Octavo: 更新できませんでした。理由は出力パネルに表示されています（コミットしていない変更がある、など）。",
@@ -638,5 +638,9 @@
   "What to put side by side, from the left": "並べるもの（左から）",
   "That is all": "これで全部",
   "Column {0}": "{0} 列目",
-  "Put at least one manuscript side by side.": "原稿を1つ以上入れてください。"
+  "Put at least one manuscript side by side.": "原稿を1つ以上入れてください。",
+  "Which manuscript?": "どの原稿ですか？",
+  "Octavo: found no manuscript in this project.": "Octavo: このプロジェクトに原稿が見つかりません。",
+  "Make the files of {0}": "{0} を書き出す",
+  "Tick the forms to make (into build/)": "作る形式に印を付けてください（build/ にできます）"
 }
