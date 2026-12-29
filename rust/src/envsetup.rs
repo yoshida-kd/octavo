@@ -107,7 +107,7 @@ fn installer() -> Option<(PathBuf, bool)> {
         let script = root.join(SCRIPT.0);
         // (not the folder it was compiled in, once the binary has been moved elsewhere)
         if exe.starts_with(&root) && script.is_file() {
-            return Some((script, root.join("octavo").join("cli.py").is_file()));
+            return Some((script, root.join("rust").join("Cargo.toml").is_file()));
         }
     }
     templates::materialize_embedded(SCRIPT.0, SCRIPT.1).map(|p| (p, false))
@@ -345,7 +345,7 @@ fn r_editor(lang: &str) -> Result<ExitCode, &'static str> {
     Ok(if ok { ExitCode::SUCCESS } else { ExitCode::from(1) })
 }
 
-/// `Err` only before anything ran, so that the command can be handed to Python.
+/// `Err` only before anything ran.
 pub fn run(cmd: &Command) -> Result<ExitCode, &'static str> {
     let lang = i18n::language();
     match cmd {

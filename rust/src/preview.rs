@@ -7,23 +7,21 @@
 //! {"id": 1, "doc": "<name>", "to": "<target>"}
 //!   -> {"id": 1, "ok": ..., "results": [...]}
 //!   -> later (if a post-typeset step rewrote the .typ): {"event": "updated", "id": 1, "compiled": "<pdf>"}
-//! {"quit": true} or EOF -> stop any fallback child and exit 0
+//! {"quit": true} or EOF -> exit 0
 //! ```
 //!
 //! Typst targets (`typst`, `typst-slides`, `typst-slides-handout`, `typst-notes`, `typst-poster`)
 //! are built with `crate::build` and typeset in-process with `crate::typeset` (keeping one `Doc`
 //! per document as `typst-server` does), after remaking any stale `figures/*.typ` and
-//! `tables/*.csv` in-process. Any request Rust cannot answer identically (non-Typst targets, or
-//! any config/build refusal) is transparently relayed to a lazily-started Python `preview-server`
-//! child with `OCTAVO_PREVIEW_PYTHON=1`.
+//! `tables/*.csv` in-process. A request that cannot be answered gets an error with its reason.
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::io::{BufRead, BufReader, Stdout, Write};
+use std::io::{BufRead, Stdout, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdin, ExitCode};
+use std::process::ExitCode;
 use std::sync::{Arc, Mutex, mpsc};
-use std::thread::{self, JoinHandle};
+use std::thread;
 use std::time::{Duration, Instant};
 
 use fancy_regex::Regex as FancyRegex;
@@ -34,19 +32,16 @@ use crate::argparse;
 use crate::build::{self, BuildRefused, CompileInfo};
 use crate::config::{self, BackendAttrs, Config, Document, py_resolve};
 use crate::handmade;
-use crate::handoff;
 use crate::i18n;
 use crate::prepare::pdfpc::{self, Written};
 use crate::prepare::{deck, md};
+use crate::refused;
 use crate::prepare::preprocess::{py_strip, py_truthy};
 use crate::slidecuts::{self, CutRequest};
 use crate::typeset::{self, Doc, Export, Key, Request};
 
 /// Printed by `octavo preview-server --probe`.
 pub const PROBE: &str = "octavo preview-server 1";
-
-/// Env var that disables the native Rust preview server and hands off to Python.
-pub const FORCE_PYTHON_VAR: &str = "OCTAVO_PREVIEW_PYTHON";
 
 /// Idle time before running deferred idle jobs (seconds; matches `preview_server.IDLE`).
 const IDLE_SECS: f64 = 1.5;
@@ -55,8 +50,7 @@ const IDLE_SECS: f64 = 1.5;
 const REST_SECS: u64 = 600;
 
 /// Parse `preview-server` CLI arguments (`--config` / `-c`, matching `cli.py::with_config`).
-/// Returns `None` for `--help`, unknown flags, missing option values, or positional arguments
-/// (so `main.rs` hands them off to Python's argparse).
+/// Returns `None` for `--help`, unknown flags, missing option values, or positional arguments.
 pub fn parse_args(args: &[String]) -> Option<Option<PathBuf>> {
     Some(argparse::of("preview-server", args)?.config().map(Path::to_path_buf))
 }
@@ -1488,92 +1482,6 @@ fn run_one_target(
     Ok(results)
 }
 
-// ---------------------------------------------------------------- Python fallback child
-
-struct PythonFallback {
-    child: Child,
-    stdin: Option<ChildStdin>,
-    answer_rx: mpsc::Receiver<()>,
-    reader: Option<JoinHandle<()>>,
-}
-
-impl PythonFallback {
-    fn start(
-        config_path: Option<&Path>,
-        out: Arc<Mutex<Stdout>>,
-    ) -> Result<Self, String> {
-        let mut args = vec!["preview-server".to_string()];
-        if let Some(p) = config_path {
-            args.push("--config".to_string());
-            args.push(p.to_string_lossy().into_owned());
-        }
-        let mut child = handoff::spawn_python_cli(&args, &[(FORCE_PYTHON_VAR, "1")])?;
-        let stdin = child.stdin.take();
-        let stdout = child
-            .stdout
-            .take()
-            .ok_or_else(|| "fallback preview-server had no stdout".to_string())?;
-        let (answer_tx, answer_rx) = mpsc::channel();
-        let reader = thread::spawn(move || {
-            let buf = BufReader::new(stdout);
-            for line in buf.lines() {
-                let Ok(line) = line else { break };
-                let is_event = serde_json::from_str::<Value>(&line)
-                    .ok()
-                    .and_then(|v| v.get("event").cloned())
-                    .is_some();
-                write_line(&out, &line);
-                if !is_event {
-                    let _ = answer_tx.send(());
-                }
-            }
-        });
-        Ok(Self {
-            child,
-            stdin,
-            answer_rx,
-            reader: Some(reader),
-        })
-    }
-
-    fn alive(&mut self) -> bool {
-        matches!(self.child.try_wait(), Ok(None))
-    }
-
-    fn relay(&mut self, raw_line: &str) -> Result<(), String> {
-        let Some(stdin) = self.stdin.as_mut() else {
-            return Err("fallback preview-server stdin closed".to_string());
-        };
-        writeln!(stdin, "{raw_line}").map_err(|e| e.to_string())?;
-        stdin.flush().map_err(|e| e.to_string())?;
-        self.answer_rx
-            .recv()
-            .map_err(|_| "fallback preview-server stopped".to_string())
-    }
-
-    fn stop(mut self) {
-        if let Some(mut stdin) = self.stdin.take() {
-            let _ = writeln!(stdin, "{{\"quit\": true}}");
-            let _ = stdin.flush();
-        }
-        let deadline = Instant::now() + Duration::from_secs(5);
-        loop {
-            match self.child.try_wait() {
-                Ok(Some(_)) => break,
-                Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(10)),
-                _ => {
-                    let _ = self.child.kill();
-                    let _ = self.child.wait();
-                    break;
-                }
-            }
-        }
-        if let Some(handle) = self.reader.take() {
-            let _ = handle.join();
-        }
-    }
-}
-
 fn write_line(out: &Arc<Mutex<Stdout>>, line: &str) {
     let mut guard = out.lock().unwrap();
     let _ = writeln!(guard, "{line}");
@@ -1586,57 +1494,22 @@ fn send_json(out: &Arc<Mutex<Stdout>>, val: &Value) {
     }
 }
 
-fn relay_fallback(
-    fallback: &mut Option<PythonFallback>,
-    config_path: Option<&Path>,
-    out: &Arc<Mutex<Stdout>>,
-    raw_line: &str,
-    rid: &Value,
-) {
-    let need_start = match fallback.as_mut() {
-        Some(f) => !f.alive(),
-        None => true,
-    };
-    if need_start {
-        if let Some(old) = fallback.take() {
-            old.stop();
-        }
-        match PythonFallback::start(config_path, Arc::clone(out)) {
-            Ok(child) => *fallback = Some(child),
-            Err(e) => {
-                send_json(
-                    out,
-                    &json!({"id": rid, "ok": false, "results": [], "error": e}),
-                );
-                return;
-            }
-        }
-    }
-    if let Some(f) = fallback.as_mut()
-        && let Err(e) = f.relay(raw_line)
-    {
-        send_json(
-            out,
-            &json!({"id": rid, "ok": false, "results": [], "error": e}),
-        );
-    }
-}
-
 // ---------------------------------------------------------------- main server loop
 
 enum InboxMsg {
-    Request(String, Value),
+    Request(Value),
     Quit,
 }
 
 enum NativeOutcome {
     Answered(Vec<PreviewResult>),
+    /// What stands in place of the preview (a failing figure or table, wrong settings).
     Error(String),
-    Fallback,
+    /// Not done, and why, in short.
+    Refused(&'static str),
 }
 
-/// Try to handle a request natively in Rust: returns results, a direct JSON error (e.g. a
-/// failing figure or table), or `Fallback` to relay to the Python preview server.
+/// Answer one request.
 fn try_native(
     state: &mut PreviewState,
     config_path: Option<&Path>,
@@ -1648,7 +1521,7 @@ fn try_native(
     state.cache.end_request();
     match (res, config::take_said()) {
         // the settings are wrong: shown in place of the preview
-        (NativeOutcome::Fallback, Some(why)) => NativeOutcome::Error(why),
+        (NativeOutcome::Refused(_), Some(why)) => NativeOutcome::Error(why),
         (res, _) => res,
     }
 }
@@ -1661,13 +1534,13 @@ fn try_native_inner(
     let timing = std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some();
     let t0 = timing.then(Instant::now);
     let Some(doc_name) = req.get("doc").and_then(Value::as_str) else {
-        return NativeOutcome::Fallback;
+        return NativeOutcome::Refused("no document in the request");
     };
     let Some(target) = req.get("to").and_then(Value::as_str) else {
-        return NativeOutcome::Fallback;
+        return NativeOutcome::Refused("no output in the request");
     };
     let Ok(base_cfg) = state.cache.load_config(config_path) else {
-        return NativeOutcome::Fallback;
+        return NativeOutcome::Refused("the settings cannot be read");
     };
     let t_cfg = timing.then(Instant::now);
     if let Err(err) = handmade::run_for_preview(
@@ -1680,7 +1553,10 @@ fn try_native_inner(
     }
     let t_stale = timing.then(Instant::now);
     let Ok(doc) = state.cache.document(&base_cfg, doc_name) else {
-        return NativeOutcome::Fallback;
+        return match crate::confedit::document(&base_cfg, doc_name, i18n::language()) {
+            Ok(_) => NativeOutcome::Refused("the document cannot be read"),
+            Err(why) => NativeOutcome::Error(why),
+        };
     };
     let t_doc = timing.then(Instant::now);
     if let (Some(t0), Some(t_cfg), Some(t_stale), Some(t_doc)) = (t0, t_cfg, t_stale, t_doc) {
@@ -1696,10 +1572,10 @@ fn try_native_inner(
     let saved_touched = state.touched.len();
     match run_one_target(state, &base_cfg, &doc, target, &today) {
         Ok(results) => NativeOutcome::Answered(results),
-        Err(_) => {
+        Err(BuildRefused(why)) => {
             state.now.truncate(saved_now);
             state.touched.truncate(saved_touched);
-            NativeOutcome::Fallback
+            NativeOutcome::Refused(why)
         }
     }
 }
@@ -1758,7 +1634,7 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
             }
             match serde_json::from_str::<Value>(trimmed) {
                 Ok(val) => {
-                    if tx.send(InboxMsg::Request(trimmed.to_string(), val)).is_err() {
+                    if tx.send(InboxMsg::Request(val)).is_err() {
                         return;
                     }
                 }
@@ -1776,7 +1652,6 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
 
     let fonts = Arc::new(typeset::fonts());
     let mut state = PreviewState::new(fonts);
-    let mut fallback: Option<PythonFallback> = None;
     let mut last_busy = Instant::now();
 
     loop {
@@ -1811,10 +1686,7 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
             Err(mpsc::RecvTimeoutError::Disconnected) => break,
         };
 
-        let (raw_line, req) = match msg {
-            InboxMsg::Quit => break,
-            InboxMsg::Request(raw, val) => (raw, val),
-        };
+        let InboxMsg::Request(req) = msg else { break };
         if req.get("quit").is_some_and(py_truthy) {
             break;
         }
@@ -1830,10 +1702,6 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
         build::set_unsaved(texts);
         typeset::set_first(first_pages(&req, &rid, &out));
         match try_native(&mut state, config_path.as_deref(), &req) {
-            // only the file on disk can be handed to Python: the editor asks again once it is saved
-            NativeOutcome::Fallback if draft => {
-                send_json(&out, &json!({"id": rid, "ok": false, "results": [], "draft": false}));
-            }
             NativeOutcome::Answered(results) => {
                 let t_before_send = timing.then(Instant::now);
                 let mut said = json!({"id": rid});
@@ -1893,17 +1761,19 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
                     &json!({"id": rid, "ok": false, "results": [], "error": err}),
                 );
             }
-            NativeOutcome::Fallback => {
-                relay_fallback(&mut fallback, config_path.as_deref(), &out, &raw_line, &rid);
+            // half-written text: the editor asks again once it is saved
+            NativeOutcome::Refused(_) if draft => {
+                send_json(&out, &json!({"id": rid, "ok": false, "results": [], "draft": false}));
+            }
+            NativeOutcome::Refused(why) => {
+                let err = refused::why("preview", why);
+                send_json(&out, &json!({"id": rid, "ok": false, "results": [], "error": err}));
             }
         }
 
         last_busy = Instant::now();
     }
 
-    if let Some(child) = fallback {
-        child.stop();
-    }
     ExitCode::SUCCESS
 }
 

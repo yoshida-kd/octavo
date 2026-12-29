@@ -20,7 +20,7 @@ import { AnalysisReport, fetchAnalysis } from './analysis';
 import { LARGEST, delta } from './pdfDelta';
 import { dirOf, findConfig, readToolFile, resolvePathFromTool, runCapture, spawnTool } from './runner';
 import * as cp from 'child_process';
-import { NO_PYTHON_EXIT, neededTools, offerTool } from './needs';
+import { neededTools, offerTool } from './needs';
 import { showIfOldCli } from './setup';
 
 export interface Part {
@@ -1171,10 +1171,8 @@ export class PreviewManager implements vscode.Disposable {
             got = lastJson<BuildReport>(r.stdout);
         }
         panel.busy(false);
-        // 足りない道具（pandoc、Octavo の Python の部分）は、入れるかを聞いて、入れたら組み直す
-        if (this.output && !got && r.code === NO_PYTHON_EXIT) {
-            void offerTool('octavo-kit', this.output, () => this.rebuildIfOpen());
-        } else if (this.output && got && neededTools(got).length) {
+        // 足りない道具（pandoc）は、入れるかを聞いて、入れたら組み直す
+        if (this.output && got && neededTools(got).length) {
             void offerTool('pandoc', this.output, () => this.rebuildIfOpen());
         }
         if (!got) {

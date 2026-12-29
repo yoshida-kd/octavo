@@ -7,7 +7,7 @@
 // ボタン1つで済む（clone も pip も要らない）。
 import * as os from 'os';
 import * as vscode from 'vscode';
-import { fetchTool, NO_PYTHON_EXIT, offerTool } from './needs';
+import { fetchTool, offerTool } from './needs';
 import { Askpass } from './askpass';
 import { usesR } from './rproject';
 import { bundledRustPath, canSetupInBackground, isWindowsNative, onPath, spawnSetupScript, refreshWindowsPath, runCapture, runCliUpdate, runSetupScript, runStreaming, SetupParts } from './runner';
@@ -23,7 +23,6 @@ export interface DoctorReport {
     /** 出力の形式ごとに、作れるか（latex など）。古い CLI にはない。 */
     formats?: Record<string, boolean>;
     /** 同梱の octavo が答えた（Python の octavo コマンドは無い）。 */
-    native?: boolean;
     /** VS Code の R 拡張機能用（R がなければ null、古い CLI にはない）。 */
     r_editor?: REditor | null;
 }
@@ -78,7 +77,6 @@ export type ToolState =
     | { kind: 'no-cli' }
     // Python の octavo は無いが、同梱の Rust の octavo で PDF とプレビューは足りる。
     // 起動時には何も言わず、Word・分析など要るときに入れるかを聞く（needs.ts）
-    | { kind: 'core'; report?: DoctorReport }
     | { kind: 'outdated'; have: string; clone?: string; report?: DoctorReport }
     | { kind: 'incomplete'; report: DoctorReport; lacks: string[] };
 
@@ -132,9 +130,6 @@ export class SetupManager {
         const at = text.lastIndexOf('\n{');
         try {
             const report = JSON.parse(at >= 0 ? text.slice(at + 1) : text) as DoctorReport;
-            if (report.native) {
-                return { kind: 'core', report };
-            }
             if (compareVersions(report.version, this.version) < 0) {
                 return { kind: 'outdated', have: report.version, clone: report.clone ?? undefined, report };
             }
@@ -151,14 +146,13 @@ export class SetupManager {
             if (m) {
                 return { kind: 'outdated', have: m[1] };
             }
-            return bundledRustPath() ? { kind: 'core' } : { kind: 'no-cli' };
+            return { kind: 'no-cli' };
         }
     }
 
     private describe(state: ToolState): string {
         switch (state.kind) {
             case 'no-cli':
-            case 'core':
                 return vscode.l10n.t('Octavo: the tools it needs (Typst, Quarto, R, …) are not installed yet.');
             case 'outdated':
                 if (state.clone) {
@@ -187,8 +181,8 @@ export class SetupManager {
             await this.remember('octavo.setupDone');
             return;
         }
-        if (state.kind === 'core') {
-            return;
+        if (state.kind === 'incomplete' && bundledRustPath()) {
+            return;         // PDF はもう作れる。ほかの道具は、要るときに聞く（needs.ts）
         }
         const later = vscode.l10n.t('Not now');
         const never = vscode.l10n.t('Don\'t ask again');
@@ -552,9 +546,6 @@ export class SetupManager {
             void vscode.window.showInformationMessage(vscode.l10n.t(
                 'Octavo: the analysis environment is ready. Commit the records: requirements.txt, and renv.lock if you use R.'));
             return true;
-        }
-        if (code === NO_PYTHON_EXIT) {      // 同梱の octavo が読めない設定のとき
-            return offerTool('octavo-kit', this.output, () => this.setupProjectEnv(cwd));
         }
         const show = vscode.l10n.t('Show the output');
         void vscode.window.showErrorMessage(

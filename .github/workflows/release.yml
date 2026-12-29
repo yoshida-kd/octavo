@@ -2,8 +2,8 @@ name: release
 
 # 公開用リポジトリ（yoshida-kd/octavo）に v<版> のタグが push されたら、
 # CLI を PyPI に、拡張を VS Code Marketplace に出し、GitHub Release を作る。
-# Rust の octavo は5つの環境向けに組み（rust/package.py）、環境別の wheel と .vsix に入れ、
-# Release にも単体で添える。ほかの環境には、入っていない wheel と .vsix が当たる（Python だけで動く）。
+# octavo は6つの環境向けに組み（rust/package.py）、環境別の wheel と .vsix に入れ、
+# Release にも単体で添える。ほかの環境では、uv と pip は 0.8.11（Python 版の入った最後の版）を選ぶ。
 # タグは octavo-dev 側の tools/release.py が作る（1版＝1コミット）。
 #
 # 開発用の octavo-dev でも同じファイルが動くが、repository の条件で何もしない。
@@ -40,16 +40,15 @@ jobs:
         with:
           ref: ${{ inputs.tag || github.ref }}
       - id: v
-        name: The tag, the CLI and the extension name the same version
+        name: The tag, octavo and the extension name the same version
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          py=$(sed -n "s/^__version__ = '\(.*\)'/\1/p" octavo/__init__.py)
           ext=$(node -p "require('./vscode-extension/package.json').version")
           rs=$(sed -n 's/^version = "\(.*\)"/\1/p' rust/Cargo.toml | head -1)
           tag="${TAG#v}"
-          echo "tag=$tag octavo=$py extension=$ext rust=$rs"
-          test "$tag" = "$py" && test "$tag" = "$ext" && test "$tag" = "$rs"
+          echo "tag=$tag extension=$ext rust=$rs"
+          test "$tag" = "$ext" && test "$tag" = "$rs"
           echo "version=$tag" >> "$GITHUB_OUTPUT"
 
   binaries:
@@ -105,17 +104,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
-      - run: python3 -m pip install --quiet build && python3 -m build
       - uses: actions/download-artifact@v4
         with:
           pattern: bin-*
           path: rust-bin
-      # the pure wheel stays for other platforms; one wheel per platform with the binary inside
-      - name: Platform wheels
+      # one wheel per platform, with the binary and nothing else; no sdist, or the installers would try to build it
+      - name: Wheels
         run: |
           for d in rust-bin/bin-*; do
             t=${d#rust-bin/bin-}
-            python3 rust/package.py wheel "$t" dist/octavo_kit-*-py3-none-any.whl "$d" --out dist
+            python3 rust/package.py wheel "$t" "$d" --out dist
           done
           ls -la dist
       - uses: pypa/gh-action-pypi-publish@release/v1
@@ -208,7 +206,7 @@ jobs:
           github-token: ${{ github.token }}
       # 本文は CHANGELOG のその版の節（公開側の履歴は版ごとの1コミットなので、
       # コミットから自動で作ると中身がない）
-      - name: Create the release with the wheels, sdist, .vsix files and binaries attached
+      - name: Create the release with the wheels, .vsix files and binaries attached
         env:
           GH_TOKEN: ${{ github.token }}
           V: ${{ needs.check.outputs.version }}

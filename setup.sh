@@ -129,20 +129,13 @@ brew_tool() {  # brew_tool <コマンド> <固定の版> <formula|--cask> <名�
   fi
 }
 
-# clone から実行しているか（clone の octavo へのリンクを張る。Typst のコマンドも入れる）
-is_clone() { [ -f "$1/bin/octavo" ] && [ -f "$1/setup.sh" ] && [ -d "$1/octavo" ]; }
+# Octavo のソース（clone）か。そこで組んだ octavo（cargo build --release）があれば、入れる代わりにリンクを張る
+is_clone() { [ -f "$1/rust/Cargo.toml" ] && [ -f "$1/setup.sh" ]; }
 
-# PyPI の octavo-kit は Linux x64/arm64・macOS では Typst を組み込んだ Rust の octavo を持っている
-# （octavo/bin/）。それが動くなら Typst のコマンドは要らない。octavo を入れたあとで確かめる
-TYPST_LATER=0
-PANDOC_LATER=0
+# octavo は Typst を組み込んでいて、PDF を自分で組む。それが動くなら Typst のコマンドも pandoc も要らない
+# （ビルド済みのものが無い環境では、前の版の octavo が入る）。octavo を入れたあとで確かめる
 typst_built_in() {
-  D="$(uv tool dir 2>/dev/null || true)"
-  [ -n "$D" ] || return 1
-  for f in "$D"/octavo-kit/lib/python*/site-packages/octavo/bin/octavo; do
-    [ -x "$f" ] && [ "$("$f" typst-server --probe 2>/dev/null)" = "octavo typst-server 1" ] && return 0
-  done
-  return 1
+  [ "$("$BIN/octavo" typst-server --probe 2>/dev/null)" = "octavo typst-server 1" ]
 }
 
 # Typst のコマンド。macOS は Homebrew、Linux は GitHub の配布物（musl のビルド）
@@ -228,16 +221,7 @@ install_macos() {
       "Homebrew is missing. Install it with the one line at https://brew.sh, then run this again"
     echo; exit 1; }
 
-  if [ "$WITH_PANDOC" = 1 ] || is_clone "$HERE"; then
-    install_pandoc
-  else
-    PANDOC_LATER=1
-  fi
-  if [ "$WITH_TYPST" = 1 ] && ! is_clone "$HERE"; then
-    TYPST_LATER=1
-  elif [ "$WITH_TYPST" = 1 ]; then
-    install_typst
-  fi
+  [ "$WITH_PANDOC" = 1 ] && install_pandoc
   if [ "$WITH_CJK" = 1 ]; then
     # 既定の書体（octavo/backends/typst.py の FONTS）。どれもなくても、
     # macOS に最初からあるヒラギノに落ちるので組版は止まらない。
@@ -323,18 +307,7 @@ info "${PKGS[*]}"
 run $SUDO apt-get install -y --no-install-recommends "${PKGS[@]}"
 
 # ---------------------------------------------------------------------
-if [ "$WITH_PANDOC" = 1 ] || is_clone "$HERE"; then
-  install_pandoc
-else
-  PANDOC_LATER=1
-fi
-
-# ---------------------------------------------------------------------
-if [ "$WITH_TYPST" = 1 ] && ! is_clone "$HERE"; then
-  TYPST_LATER=1
-elif [ "$WITH_TYPST" = 1 ]; then
-  install_typst
-fi
+[ "$WITH_PANDOC" = 1 ] && install_pandoc
 
 # ---------------------------------------------------------------------
 say "フォントの登録" "Registering fonts"
@@ -569,21 +542,23 @@ else
 fi
 
 # ---------------------------------------------------------------------
-# octavo 本体。clone から実行したらそのシンボリックリンク、そうでなければ
-# （拡張機能・octavo setup）PyPI の octavo-kit を uv で入れる。
+# octavo 本体。clone で組んだものがあればそれへのシンボリックリンク、そうでなければ
+# PyPI の octavo-kit（中身は octavo の実行ファイルだけ）を uv で入れる。
 # clone へのリンクが既にあるなら上書きしない（開発している人の環境を壊さない）。
 say "octavo コマンド" "The octavo command"
 run mkdir -p "$BIN"
 LINKED=""
 if [ -L "$BIN/octavo" ]; then
-  LINKED="$(cd "$(dirname "$(readlink -f "$BIN/octavo")")/.." 2>/dev/null && pwd || true)"
+  LINKED="$(readlink -f "$BIN/octavo" || true)"
+  [ -x "$LINKED" ] || LINKED=""                 # 先が無くなったリンクは入れ直す
+  while [ -n "$LINKED" ] && [ "$LINKED" != / ] && ! is_clone "$LINKED"; do
+    LINKED="$(dirname "$LINKED")"
+  done
 fi
-if is_clone "$HERE"; then
-  run chmod +x "$HERE/bin/octavo" "$HERE/setup.sh"
-  if [ "$DRY" = 0 ]; then
-    ln -sf "$HERE/bin/octavo" "$BIN/octavo"
-    info "$BIN/octavo -> $HERE/bin/octavo"
-  fi
+BUILT="$HERE/rust/target/release/octavo"
+if is_clone "$HERE" && [ -x "$BUILT" ]; then
+  run ln -sf "$BUILT" "$BIN/octavo"
+  info "$BIN/octavo -> $BUILT"
 elif [ -n "$LINKED" ] && is_clone "$LINKED"; then
   msg "clone を使っているので入れ替えない: $BIN/octavo -> $LINKED" \
       "left alone, it points at a clone: $BIN/octavo -> $LINKED"
@@ -614,7 +589,7 @@ if [ "$DRY" = 0 ]; then
 fi
 
 # ---------------------------------------------------------------------
-if [ "$PANDOC_LATER" = 1 ]; then
+if [ "$WITH_PANDOC" = 0 ]; then
   if [ "$DRY" = 0 ] && typst_built_in; then
     say "pandoc" "pandoc"
     msg "octavo が PDF を自分で組むので入れない（Word / LaTeX に使うなら bash setup.sh --with-pandoc。VS Code は要るときに取ってくる）" \
@@ -624,7 +599,7 @@ if [ "$PANDOC_LATER" = 1 ]; then
   fi
 fi
 
-if [ "$TYPST_LATER" = 1 ]; then
+if [ "$WITH_TYPST" = 1 ]; then
   if [ "$DRY" = 0 ] && typst_built_in; then
     say "Typst" "Typst"
     msg "octavo に組み込まれているので、Typst のコマンドは入れない" \

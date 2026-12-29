@@ -7,7 +7,7 @@
 //! example `²`), and `\s` does not match `\x1c`-`\x1f` in `regex`; those are the known gaps.
 //!
 //! Anything `run` would print that this module cannot reproduce makes `run_text` return
-//! `Err`, so `main.rs` hands the command to Python.
+//! `Err`.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -762,7 +762,7 @@ pub(crate) fn hard_break(line: &str) -> bool {
 }
 
 /// `lint.py::run` without `--json`: the text report, and its exit code (1 when anything is
-/// reported). `Err` hands the command to Python.
+/// reported). `Err`: why it cannot be done.
 pub fn run_text(
     config_arg: Option<&Path>,
     cwd: Option<&Path>,

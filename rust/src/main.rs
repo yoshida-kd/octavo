@@ -1,9 +1,7 @@
 //! Octavo's command, in Rust.
 //!
-//! Octavo is moving from Python to one Rust binary. Until a command has been ported, this binary
-//! hands it, unchanged, to the Python `octavo` (see `handoff`): the same arguments, the same
-//! standard input and output, the same exit code. So the binary can replace `octavo` on PATH, or
-//! in the editor extension, at any step of the move.
+//! One binary with everything in it: Typst, the templates, the documentation. A command that cannot
+//! be done says why and ends (`refused.rs`).
 
 mod ai;
 mod analysis;
@@ -38,7 +36,6 @@ mod linemap;
 mod standalone;
 mod syncmarks;
 mod handmade;
-mod handoff;
 mod i18n;
 mod inputs;
 mod jaforms;
@@ -71,6 +68,7 @@ mod smallcmds;
 mod toolget;
 mod translation;
 mod translate;
+mod refused;
 mod relayout;
 mod typeset;
 mod values;
@@ -84,10 +82,10 @@ mod zipfile;
 
 use std::process::ExitCode;
 
-/// The version, the same as the Python package's (`octavo/__init__.py`).
+/// The version, from Cargo.toml.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// What this binary does itself; everything else is handed to the Python `octavo`.
+/// The commands with arguments of their own; the others are in `ported.rs`.
 #[derive(Debug, PartialEq, Eq)]
 enum Native {
     /// Typst kept running for the preview (`typeset.rs`); internal, not in `octavo --help`.
@@ -147,14 +145,8 @@ fn internal(args: &[String]) -> bool {
     }
 }
 
-/// Which command the arguments ask for, if this binary has it. Options before the command are
-/// left to the Python CLI (it knows which of them take a value).
+/// Which command the arguments ask for (`None`: one of `ported.rs`).
 fn native(args: &[String]) -> Option<Native> {
-    let force_python = std::env::var_os(preview::FORCE_PYTHON_VAR).is_some_and(|v| !v.is_empty());
-    native_with(args, force_python)
-}
-
-fn native_with(args: &[String], force_python_preview: bool) -> Option<Native> {
     match args.first().map(String::as_str) {
         Some("typst-server") if args.len() == 1 => Some(Native::TypstServer),
         Some("typst-server") if args.len() == 2 && args[1] == "--probe" => Some(Native::TypstServerProbe),
@@ -171,7 +163,7 @@ fn native_with(args: &[String], force_python_preview: bool) -> Option<Native> {
         Some("args-dump") => Some(Native::ArgsDump),
         Some("build-typst") => Some(Native::BuildTypst),
         Some("build") => build::command::parse_args(&args[1..]).map(Native::Build),
-        Some("preview-server") if !force_python_preview => {
+        Some("preview-server") => {
             if args.len() == 2 && args[1] == "--probe" {
                 Some(Native::PreviewServerProbe)
             } else {
@@ -235,16 +227,7 @@ fn main() -> ExitCode {
                 print!("{out}");
                 code
             }
-            Err(handoff) => {
-                handoff::explain(handoff.reason);
-                let mut args = args;
-                if handoff.analysis_done {
-                    // What just ran must not run a second time
-                    args.retain(|a| a != "--force-analysis");
-                    args.push("--no-analysis".to_string());
-                }
-                handoff::run(&args)
-            }
+            Err(why) => refused::end(&args, why),
         },
         Some(Native::PreviewServer(cfg)) => preview::serve(cfg),
         Some(Native::PreviewServerProbe) => {
@@ -256,26 +239,16 @@ fn main() -> ExitCode {
                 print!("{out}");
                 code
             }
-            Err(why) => {
-                // OCTAVO_RUST_WHY=1 says why the Rust octavo handed the command to Python
-                handoff::explain(why);
-                handoff::run(&args)
-            }
+            Err(why) => refused::end(&args, why),
         },
         Some(Native::Analysis(ref cmd)) => match analysis::run(cmd) {
             Ok(code) => code,
-            Err(why) => {
-                handoff::explain(why);
-                handoff::run(&args)
-            }
+            Err(why) => refused::end(&args, why),
         },
         Some(Native::Doctor(ref cmd)) => doctor::run(cmd),
         Some(Native::EnvSetup(ref cmd)) => match envsetup::run(cmd) {
             Ok(code) => code,
-            Err(why) => {
-                handoff::explain(why);
-                handoff::run(&args)
-            }
+            Err(why) => refused::end(&args, why),
         },
         Some(Native::Scaffold(ref cmd)) => match scaffold::run(cmd) {
             Ok(out) => {
@@ -286,20 +259,17 @@ fn main() -> ExitCode {
                         println!();
                         let after = vec!["env".to_string(), format!("--config={}", project.display())];
                         envsetup::run(&envsetup::Command::Env { config: Some(project) })
-                            .unwrap_or_else(|_| handoff::run(&after))
+                            .unwrap_or_else(|why| refused::end(&after, why))
                     }
                     None => ExitCode::from(out.code),
                 }
             }
-            Err(_) => handoff::run(&args),
+            Err(why) => refused::end(&args, why),
         },
         None => match ported::find(&args).map(|run| run(&args)) {
             Some(Ok(code)) => code,
-            Some(Err(why)) => {
-                handoff::explain(&why);
-                handoff::run(&args)
-            }
-            None => handoff::run(&args),
+            Some(Err(why)) => refused::end(&args, &why),
+            None => refused::end(&args, "no such command"),
         },
     }
 }
@@ -343,24 +313,22 @@ mod tests {
             Some(Native::BuildTypst)
         );
         assert_eq!(
-            native_with(&v(&["preview-server"]), false),
+            native(&v(&["preview-server"])),
             Some(Native::PreviewServer(None))
         );
         assert_eq!(
-            native_with(&v(&["preview-server", "--config", "octavo.toml"]), false),
+            native(&v(&["preview-server", "--config", "octavo.toml"])),
             Some(Native::PreviewServer(Some(std::path::PathBuf::from("octavo.toml"))))
         );
         assert_eq!(
-            native_with(&v(&["preview-server", "-c", "sub"]), false),
+            native(&v(&["preview-server", "-c", "sub"])),
             Some(Native::PreviewServer(Some(std::path::PathBuf::from("sub"))))
         );
         assert_eq!(
-            native_with(&v(&["preview-server", "--probe"]), false),
+            native(&v(&["preview-server", "--probe"])),
             Some(Native::PreviewServerProbe)
         );
-        assert_eq!(native_with(&v(&["preview-server", "--help"]), false), None);
-        assert_eq!(native_with(&v(&["preview-server"]), true), None);
-        assert_eq!(native_with(&v(&["preview-server", "--probe"]), true), None);
+        assert_eq!(native(&v(&["preview-server", "--help"])), None);
         assert_eq!(
             native(&v(&["documents", "--json"])),
             Some(Native::JsonQuery(cli_json::Command::Documents { config: None }))

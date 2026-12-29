@@ -166,7 +166,7 @@ fn cut(cfg: &Config, doc: &Document, state: &mut PreviewState, o: &Opts) -> Resu
     }
     let args = Args { offline: o.offline, citations: true, ..Args::default() };
     let docs = std::slice::from_ref(doc);
-    let built = build_docs(cfg, docs, Some(&["typst"]), &args, state.fonts.clone(), 0).map_err(|h| refused(h.reason))?;
+    let built = build_docs(cfg, docs, Some(&["typst"]), &args, state.fonts.clone()).map_err(refused)?;
     let built = built.into_iter().next().ok_or(refused("nothing was built"))?;
     let mut report = built.report;
     if !built.ok {

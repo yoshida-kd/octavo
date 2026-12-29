@@ -396,7 +396,7 @@ fn path_str(p: &Path) -> String {
 // ---------------------------------------------------------------- execution entry points
 
 /// Execute a parsed native `--json` command using the current working directory and environment
-/// language. Returns `Ok((stdout, exit_code))` or `Err(reason)` to hand off to Python.
+/// language. Returns `Ok((stdout, exit_code))` or `Err(reason)`.
 pub fn run(cmd: &Command) -> Result<(String, ExitCode), &'static str> {
     let lang = crate::i18n::language();
     let (out, code) = run_with(cmd, None, lang)?;

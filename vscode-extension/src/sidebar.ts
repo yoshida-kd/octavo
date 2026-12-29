@@ -15,7 +15,7 @@ import * as vscode from 'vscode';
 import { AnalysisReport, AnalysisUnit, fetchAnalysis } from './analysis';
 import { priorworkWorkspace } from './literature';
 import { DocInfo, Part } from './preview';
-import { dirOf, findConfig, isConfigFile, resolvePathFromTool, runCapture } from './runner';
+import { dirOf, findConfig, isConfigFile, resolvePathFromTool, runCapture, terminalVersion } from './runner';
 import { MigrateReport, fetchUpdates } from './migrate';
 import { usesR } from './rproject';
 import { fetchRevise, findingIcon, ReviseFinding, ReviseReport } from './revise';
@@ -88,7 +88,6 @@ type Node =
 /** `octavo doctor --json` のうち、環境の確認に使うところ。 */
 interface DoctorJson {
     version: string;
-    native?: boolean;        // 同梱の octavo が答えた（Python の octavo コマンドは無い）
     clone: string | null;
     analysis?: Record<string, boolean>;
     formats?: Record<string, boolean>;
@@ -287,7 +286,7 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
     /**
      * 環境の確認: `octavo doctor --json` を、一行ずつの ✓ / ⚠ にする。足りないものには、その場で
      * 直すボタン（pandoc・Quarto・uv・octavo コマンドは取ってくる、R などは環境の更新）。詳しい報告は
-     * 最後の行から出力パネルへ。Python の部分が無ければ、同梱の octavo が調べて答える。
+     * 最後の行から出力パネルへ。
      */
     private async envRows(): Promise<Node[]> {
         if (this.env) {
@@ -303,24 +302,25 @@ export class OctavoTree implements vscode.TreeDataProvider<Node>, vscode.Disposa
         const d = lastJson<DoctorJson>(r.stdout);
         const rows: Node[] = [];
         if (!d) {
-            rows.push(ok(vscode.l10n.t('PDF, slides and the preview'), vscode.l10n.t('built into the extension')),
-                      bad(vscode.l10n.t('The Python part of Octavo'),
-                          vscode.l10n.t('missing: needed for Word and these checks'),
-                          'octavo.fetchTool', ['octavo-kit']));
+            rows.push(bad(vscode.l10n.t('The octavo command'), vscode.l10n.t('did not answer; click to set up'), 'octavo.setup'));
             this.env = rows;
             return rows;
         }
         const detail = (k: string) => d.tools?.[k]?.detail?.replace(/\s{2,}\(.*\)$/, '');       // 後ろの「  (置き場)」だけ
         const mine = String(vscode.extensions.getExtension('yoshida-kd.octavo')?.packageJSON?.version ?? '');
-        if (d.native) {
-            rows.push(bad(vscode.l10n.t('The Python part of Octavo'),
-                          vscode.l10n.t('missing: needed for Word, LaTeX, Zotero, writing support and bundles; click to install it'),
-                          'octavo.fetchTool', ['octavo-kit']));
-        } else if (mine && older(d.version, mine) && !d.clone) {
+        const terminal = await terminalVersion();
+        if (mine && older(d.version, mine) && !d.clone) {
             rows.push(bad(vscode.l10n.t('The octavo command'), vscode.l10n.t('{0}, older than the extension ({1})', d.version, mine),
                           'octavo.updateCli'));
         } else {
             rows.push(ok(vscode.l10n.t('The octavo command'), d.clone ? `${d.version} (git clone)` : d.version));
+        }
+        if (terminal && mine && older(terminal, mine)) {
+            rows.push(optional(vscode.l10n.t('octavo in the terminal'),
+                               vscode.l10n.t('{0}, older than the extension ({1})', terminal, mine), 'octavo.updateCli', []));
+        } else if (terminal === null) {
+            rows.push(optional(vscode.l10n.t('octavo in the terminal'),
+                               vscode.l10n.t('only if you use a terminal; click to install it'), 'octavo.fetchTool', ['octavo-kit']));
         }
         const f = d.formats ?? {};
         const typst = ['typst', 'typst-slides', 'typst-notes'].every((k) => f[k] !== false);

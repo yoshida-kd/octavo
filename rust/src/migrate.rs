@@ -4,7 +4,7 @@
 //! (`--json`) is found in `cli_json.rs`, with the same functions.
 //!
 //! `--toml` is in `configmove.rs`. A project still on the old settings file is read only for it (and for
-//! `--json`); the other moves go to the Python CLI there.
+//! `--json`); the other moves are refused there.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
@@ -741,7 +741,7 @@ pub(crate) fn plan_all<'a>(cfg: &'a Config, lang: &str) -> Result<Vec<(&'a Docum
 fn build(cfg: &Config, name: &str, fonts: &Arc<typst_kit::fonts::FontStore>) -> Result<BTreeMap<PathBuf, Vec<u8>>, String> {
     let doc = cfg.document(name).map_err(|_| "the document after the rewrite")?;
     let args = Args { appendix: doc.appendix.is_some(), offline: true, ..Args::default() };
-    let results = build_docs(cfg, &[doc], None, &args, fonts.clone(), 0).map_err(|h| h.reason)?;
+    let results = build_docs(cfg, &[doc], None, &args, fonts.clone())?;
     let files = results.into_iter().flat_map(|r| r.outputs).filter(|p| p.is_file());
     files.map(|p| fs::read(&p).map(|b| (p, b)).map_err(|e| e.to_string())).collect()
 }
@@ -800,7 +800,7 @@ fn syntax(cfg: &Config, dry_run: bool, allow_dirty: bool, lang: &str) -> Result<
         }
     }
     // Whether Rust can build every document shows only as it does: nothing is said until the end, and
-    // a refusal puts every manuscript back, so that the Python CLI can begin from the start.
+    // a refusal puts every manuscript back, so that nothing is half moved.
     let mut originals: Vec<(PathBuf, Vec<u8>)> = Vec::new();
     let held = crate::locks::hold(cfg);
     match rewrite_all(cfg, &plans, &mut out, &mut originals, lang) {

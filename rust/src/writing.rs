@@ -24,7 +24,7 @@ use crate::prepare::md;
 use crate::prepare::preprocess::{is_py_ws, py_str, py_strip};
 use crate::pyre::{PY_WORD, PyRe, PyReError};
 
-/// `Err`: why the command is left to Python.
+/// `Err`: why the command is refused.
 pub(crate) type Res<T> = Result<T, String>;
 
 const KINDS: [&str; 2] = ["rules", "phrases"];

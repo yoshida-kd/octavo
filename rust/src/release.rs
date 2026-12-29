@@ -173,9 +173,9 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
         anonymous: a.has("--anonymous"),
         ..Args::default()
     };
-    // only build/ is written so far: what Rust cannot typeset, the Python CLI begins again
-    let results = build_docs(&cfg, &[doc], targets.as_deref(), &ask, Arc::new(typeset::fonts()), 0)
-        .map_err(|h| h.reason.to_string())?;
+    // only build/ is written so far
+    let results = build_docs(&cfg, &[doc], targets.as_deref(), &ask, Arc::new(typeset::fonts()))
+        .map_err(str::to_string)?;
     if results.iter().any(|r| !r.ok) {
         for r in results.iter().filter(|r| !r.ok) {
             eprintln!("== {} -> {}", r.doc, r.target);

@@ -298,18 +298,14 @@ if (-not $Check -and -not (($user -split ';') -contains $BIN)) {
 Update-Path
 
 # ---------------------------------------------------------------------
-# Typst. The octavo-kit wheels for Windows (x64, ARM) carry the Rust octavo with Typst built in
-# (octavo\bin\octavo.exe): when it runs, the Typst command is not needed.
+# Typst is built into octavo: when it runs, the Typst command is not needed.
 Say 'Typst' 'Typst'
 $builtIn = $false
 if (-not $Check) {
-    $toolDir = (& uv tool dir 2>$null)
-    if ($toolDir) {
-        $exe = Join-Path $toolDir 'octavo-kit\Lib\site-packages\octavo\bin\octavo.exe'
-        if (Test-Path $exe) {
-            $probe = (& $exe typst-server --probe 2>$null)
-            $builtIn = ($probe -eq 'octavo typst-server 1')
-        }
+    $exe = Join-Path $BIN 'octavo.exe'
+    if (Test-Path $exe) {
+        $probe = (& $exe typst-server --probe 2>$null)
+        $builtIn = ($probe -eq 'octavo typst-server 1')
     }
 }
 if ($builtIn) {

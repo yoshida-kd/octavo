@@ -1,17 +1,13 @@
-// needs.ts — 組むのに足りない道具（pandoc、Octavo の Python の部分）を、要るときに入れるかを聞く。
+// needs.ts — 足りない道具（pandoc・Quarto・uv）を、要るときに入れるかを聞く。
 //
-// セットアップは最初からは入れない（PDF は同梱の Rust の octavo が組む）。Word・LaTeX を組もうとして
-// pandoc が無いと分かったとき（build --json の needs）、Rust の octavo に無いコマンドを Python の CLI に
-// 渡せなかったとき（終了コード NO_PYTHON_EXIT）に聞く。入れるのは `octavo tool-get`
+// セットアップは最初からは入れない（PDF は octavo が自分で組む）。Word・LaTeX を組もうとして pandoc が
+// 無いと分かったとき（build --json の needs）などに聞く。入れるのは `octavo tool-get`
 // （管理者の権限なしで ~/.local/bin に入れる。ターミナルは開かない）。
 
 import * as os from 'os';
 import * as vscode from 'vscode';
 import { runJsonStreaming } from './runner';
 import { lastJsonOf } from './runs';
-
-/** Rust の octavo が、渡す先の Python の octavo を見つけられなかったときの終了コード（handoff.rs）。 */
-export const NO_PYTHON_EXIT = 69;
 
 export type Tool = 'pandoc' | 'octavo-kit' | 'quarto' | 'uv';
 
@@ -45,8 +41,8 @@ export async function offerTool(tool: Tool, output: vscode.OutputChannel,
                 : tool === 'uv'
                     ? vscode.l10n.t('Octavo: the analysis environment needs uv, which is not installed. Fetch it now? '
                         + '(into your own folder ~/.local/bin; no administrator rights)')
-                : vscode.l10n.t('Octavo: this needs the Python part of Octavo (octavo-kit), which is not '
-                    + 'installed. Install it now? (with uv, into your own folders; no administrator rights)');
+                    : vscode.l10n.t('Octavo: install the octavo command for the terminal? '
+                        + '(with uv, into your own folders; no administrator rights)');
         const picked = await vscode.window.showWarningMessage(msg, act, vscode.l10n.t('Not now'));
         if (picked !== act) {
             return false;
@@ -68,7 +64,7 @@ export async function fetchTool(tool: Tool, output: vscode.OutputChannel, update
         : tool === 'pandoc' ? vscode.l10n.t('Octavo: fetching pandoc')
             : tool === 'quarto' ? vscode.l10n.t('Octavo: fetching Quarto')
                 : tool === 'uv' ? vscode.l10n.t('Octavo: fetching uv')
-                    : vscode.l10n.t('Octavo: installing the Python part of Octavo');
+                    : vscode.l10n.t('Octavo: installing the octavo command');
     output.appendLine(`\n== ${title}`);
     const r = await vscode.window.withProgress(
         { location: vscode.ProgressLocation.Notification, title, cancellable: true },
@@ -87,7 +83,7 @@ export async function fetchTool(tool: Tool, output: vscode.OutputChannel, update
                 ? vscode.l10n.t('Octavo: pandoc is ready.')
                 : tool === 'quarto' ? vscode.l10n.t('Octavo: Quarto is ready.')
                     : tool === 'uv' ? vscode.l10n.t('Octavo: uv is ready.')
-                        : vscode.l10n.t('Octavo: the Python part of Octavo is ready.'));
+                        : vscode.l10n.t('Octavo: the octavo command is ready.'));
         }
         return true;
     }
@@ -99,7 +95,7 @@ export async function fetchTool(tool: Tool, output: vscode.OutputChannel, update
         : tool === 'pandoc' ? vscode.l10n.t('Octavo: could not fetch pandoc.')
             : tool === 'quarto' ? vscode.l10n.t('Octavo: could not fetch Quarto.')
                 : tool === 'uv' ? vscode.l10n.t('Octavo: could not fetch uv.')
-                    : vscode.l10n.t('Octavo: could not install the Python part of Octavo.'), show)
+                    : vscode.l10n.t('Octavo: could not install the octavo command.'), show)
         .then((p) => { if (p === show) { output.show(); } });
     return false;
 }

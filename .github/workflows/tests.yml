@@ -52,9 +52,8 @@ jobs:
       - name: Run unit tests
         run: python3 tests/test_octavo.py
 
-  # pip で入れたときに同梱物（templates/）が付いてくるか。wheel の中では
-  # octavo/templates/ に入るので、リポジトリを触らない場所で init から
-  # 組版まで通して初めて確かめられる（paths.py の分岐がここで効く）。
+  # 配る wheel（中身は octavo の実行ファイルだけ）を入れて、リポジトリの外で init から組版まで。
+  # pandoc も Typst も入れない: PDF は octavo が自分で組む。
   package:
     if: github.repository == 'yoshida-kd/octavo' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -65,26 +64,14 @@ jobs:
         with:
           python-version: '3.14'
 
-      - name: Install pandoc
-        run: |
-          V=$(sed -n 's/^PANDOC_VER="\(.*\)".*/\1/p' setup.sh)
-          curl -fsSL -o pandoc.deb "https://github.com/jgm/pandoc/releases/download/${V}/pandoc-${V}-1-amd64.deb"
-          sudo apt-get install -y ./pandoc.deb
-
-      - name: Install Typst
-        run: |
-          V=$(sed -n 's/^TYPST_VER="\(.*\)".*/\1/p' setup.sh)
-          curl -sSL "https://github.com/typst/typst/releases/download/v${V}/typst-x86_64-unknown-linux-musl.tar.xz" | tar xJ
-          sudo install -m 0755 typst-x86_64-unknown-linux-musl/typst /usr/local/bin/typst
-
       - name: Build the wheel
         run: |
-          python3 -m pip install --quiet build
-          python3 -m build
+          python3 -m pip install --quiet cargo-zigbuild ziglang
+          python3 rust/package.py build linux-x64 --out rust-bin
+          python3 rust/package.py wheel linux-x64 rust-bin --out dist
           ls -l dist
 
-      # リポジトリの外で実行する。中だと repo 直下の templates/ を拾って
-      # しまい、wheel に入っていなくても通ってしまう。
+      # リポジトリの外で実行する。中だと repo 直下の templates/ を拾ってしまう。
       - name: Install it and build a project from scratch
         run: |
           python3 -m venv /tmp/venv
@@ -95,7 +82,7 @@ jobs:
           octavo doctor || true
           # 拡張機能が読む形。version と、準備が要るかの判断に使う項目
           octavo doctor --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['version'] and 'ready' in d and 'analysis' in d, d"
-          # setup.sh は wheel の中から走る（--check なので何も入れない）
+          # setup.sh は octavo の中のものが走る（--check なので何も入れない）
           octavo setup --check --no-r
           octavo init proj
           cd proj
@@ -142,17 +129,12 @@ jobs:
           OCTAVO_LANG=en bash /tmp/ext/setup.sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      # setup.sh は PyPI の公開版を入れる。以下はこのブランチの octavo で確かめる。公開版の
-      # wheel には Rust の octavo が入っている（だから setup.sh は Typst のコマンドを入れない）が、
-      # ソースから入れたこのブランチには入らないので、公開版のものを OCTAVO_RUST で渡す
+      # setup.sh は PyPI の公開版を入れる。以下はこのブランチの octavo で確かめる
       - name: This branch's octavo
         run: |
-          rust="$(find "$HOME/.local/share/uv/tools/octavo-kit" -path '*/octavo/bin/octavo' -type f | head -1)"
-          if [ -n "$rust" ]; then
-            cp "$rust" "$RUNNER_TEMP/octavo-rust"
-            echo "OCTAVO_RUST=$RUNNER_TEMP/octavo-rust" >> "$GITHUB_ENV"
-          fi
-          uv tool install --force .
+          (cd rust && cargo build --release --locked)
+          python3 rust/package.py wheel linux-x64 rust/target/release --out dist
+          uv tool install --force dist/*.whl
 
       - name: Everything the extension asks about is there
         run: |
@@ -210,17 +192,13 @@ jobs:
       - name: R packages for the knitr engine
         run: Rscript -e 'install.packages(c("knitr", "rmarkdown"), lib = Sys.getenv("R_LIBS_USER"), repos = "https://cloud.r-project.org")'
 
-      # 公開版の wheel の Rust の octavo を、ソースから入れるこのブランチに OCTAVO_RUST で渡す
-      # （setup.ps1 はそれがあるので Typst のコマンドを入れない）
+      # setup.ps1 は PyPI の公開版を入れる。以下はこのブランチの octavo で確かめる
       - name: This branch's octavo
         run: |
-          $rust = Get-ChildItem -Recurse -File -Filter octavo.exe "$env:APPDATA\uv\tools\octavo-kit", "$HOME\AppData\Roaming\uv\tools\octavo-kit" -ErrorAction SilentlyContinue |
-            Where-Object { $_.Directory.Name -eq 'bin' -and $_.Directory.Parent.Name -eq 'octavo' } | Select-Object -First 1
-          if ($rust) {
-            Copy-Item $rust.FullName "$env:RUNNER_TEMP\octavo-rust.exe"
-            "OCTAVO_RUST=$env:RUNNER_TEMP\octavo-rust.exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
-          }
-          uv tool install --force .
+          Push-Location rust; cargo build --release --locked; Pop-Location
+          python rust/package.py wheel win32-x64 rust/target/release --out dist
+          uv tool install --force (Get-Item dist\*.whl).FullName
+          "OCTAVO_RUST=$PWD\rust\target\release\octavo.exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
       - name: Everything the extension asks about is there
         run: |
@@ -254,8 +232,8 @@ jobs:
           if (-not (Test-Path build\pdf\smoke\main.pdf)) { throw 'no PDF' }
           if (-not (Test-Path build\slides\deck.typ)) { throw 'no deck' }
 
-  # macOS。setup.sh の Homebrew の道をそのまま実行し（pandoc・Typst・Quarto・
-  # フォント）、テスト一式と、wheel からの init → 組版をリポジトリの外で通す。
+  # macOS。setup.sh の Homebrew の道をそのまま実行し（Quarto・
+  # フォント）、テスト一式と、入れた wheel での init → 組版をリポジトリの外で通す。
   # 書体の名前（typst.FONTS）が Mac で本当にその名前で見えるかもここで確かめる。
   macos:
     if: github.repository == 'yoshida-kd/octavo' || github.event_name == 'workflow_dispatch'
@@ -275,10 +253,18 @@ jobs:
         run: |
           Rscript -e 'lib <- Sys.getenv("R_LIBS_USER"); dir.create(lib, recursive = TRUE, showWarnings = FALSE); install.packages(c("knitr", "rmarkdown"), lib = lib, repos = "https://cloud.r-project.org")'
 
+      - name: This branch's octavo
+        run: |
+          (cd rust && cargo build --release --locked)
+          python3 rust/package.py wheel darwin-arm64 rust/target/release --out dist
+          export PATH="$HOME/.local/bin:$PATH"
+          uv tool install --force dist/*.whl
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
       # 既定の書体とヒラギノ（最後の受け皿）が、書いてある名前で Typst に見えること
       - name: Fonts are visible to Typst under the names octavo uses
         run: |
-          typst fonts > /tmp/fonts.txt
+          octavo typst-fonts > /tmp/fonts.txt
           python3 - <<'PY'
           import sys
           sys.path.insert(0, '.')
@@ -293,19 +279,14 @@ jobs:
 
       - name: doctor gives Homebrew hints, not apt
         run: |
-          python3 bin/octavo doctor | tee /tmp/doctor.txt || true
+          octavo doctor | tee /tmp/doctor.txt || true
           ! grep -q 'apt ' /tmp/doctor.txt
 
       - name: Run unit tests
         run: python3 tests/test_octavo.py
 
-      - name: Build the wheel, and a project from scratch outside the repo
+      - name: A project from scratch outside the repo
         run: |
-          python3 -m pip install --quiet build
-          python3 -m build --wheel
-          python3 -m venv /tmp/venv
-          /tmp/venv/bin/pip install --quiet dist/*.whl
-          export PATH=/tmp/venv/bin:$PATH
           cd /tmp
           # 部品を init でまとめて置く道（--with）も通す
           octavo init proj --with analysis,paper=smoke,slides=deck,lecture=course
@@ -345,8 +326,7 @@ jobs:
           name: octavo-vsix
           path: vscode-extension/octavo.vsix
 
-  # Rust の octavo（rust/）。まだないコマンドを Python 版に渡す部分は OS で分かれる（Unix は exec、
-  # Windows は子プロセス）ので、3つの OS で単体テストと clippy を通す。
+  # octavo 本体（rust/）。OS で分かれる所があるので、3つの OS で単体テストと clippy を通す。
   rust:
     if: github.repository == 'yoshida-kd/octavo' || github.event_name == 'workflow_dispatch'
     strategy:

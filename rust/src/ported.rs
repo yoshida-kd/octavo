@@ -1,12 +1,11 @@
-//! Commands moved whole from the Python CLI. Each module's `run` gets the arguments, the command's
-//! name first, and answers them, or says why it cannot (nothing written or printed yet): the
-//! Python CLI then runs the command.
+//! The commands by name. Each module's `run` gets the arguments, the command's name first, and
+//! answers them, or says why it cannot (nothing written or printed yet).
 
 use std::process::ExitCode;
 
 use crate::{confedit, extract, migrate, smallcmds, watch};
 
-/// `Err`: the reason (`OCTAVO_RUST_WHY=1` prints it).
+/// `Err`: the reason.
 pub type Run = fn(&[String]) -> Result<ExitCode, String>;
 
 /// The commands, by the name they are called with.

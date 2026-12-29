@@ -4,15 +4,15 @@ Issues and pull requests are welcome, in English or Japanese.
 
 ## Setup
 
-No install step beyond Python itself — `octavo` is intentionally
-stdlib-only. Installing it as a user is in [the guide](https://yoshida-kd.github.io/octavo/install/). For the full toolchain
-(pandoc/Typst) needed to actually build output, run `bash setup.sh`
-(add `--with-tex` for LaTeX/Beamer).
+Octavo is one Rust binary: `cd rust && cargo build --release`, then `bash ../setup.sh` links it as `octavo` and installs
+the tools around it (Quarto, R, fonts; `--with-pandoc` for Word, `--with-tex` for LaTeX/Beamer). Installing it as
+a user is in [the guide](https://yoshida-kd.github.io/octavo/install/).
 
 ## Running tests
 
 ```bash
-python3 tests/test_octavo.py
+cd rust && cargo test && cargo clippy --all-targets -- -D warnings
+python3 tests/test_octavo.py        # runs the binary on whole projects (Python 3.11 or later)
 ```
 
 Tests run with citations off and skip anything that needs a pandoc/TeX/Typst
@@ -24,17 +24,15 @@ suite across Python 3.11–3.14 on every push and pull request.
 
 ```
 octavo/
-  bin/octavo               entry point (put this on your PATH)
-  pyproject.toml           packaging (pip install; distribution octavo-kit, command octavo)
+  pyproject.toml           what PyPI is told about octavo-kit (the wheels: rust/package.py)
   setup.sh                 installs the tools on Linux / WSL2 (apt) and macOS (Homebrew);
                            octavo setup and the extension's "Set up" both run it
   setup.ps1                the same for Windows itself (winget)
   config.example.toml      every setting, with what it does (English)
   config.example.ja.toml   the same in Japanese — keep the two in key-for-key sync
-  rust/                    the Rust octavo (cargo build; cargo test). Octavo is moving to one Rust
-                           binary; a command it does not have yet is handed, unchanged, to the
-                           Python octavo (src/handoff.rs). Its version is the package's
-  octavo/
+  rust/                    Octavo itself (src/main.rs: the commands; package.py: what is shipped)
+  octavo/                  the Python version Octavo was ported from: neither shipped nor developed any more;
+                           tests compare with it until they are moved
     cli.py                 subcommands
     config.py              loads octavo.toml (or the old octavo.config.py) and defines defaults
     md.py                  format-agnostic preprocessing (headings, tables, figures, conditional blocks)

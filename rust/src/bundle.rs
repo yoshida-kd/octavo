@@ -33,7 +33,7 @@ use crate::replication;
 use crate::watch;
 use crate::zipfile;
 
-/// Why a bundle is not made: said to the reader (exit 1), or left to the Python CLI.
+/// Why a bundle is not made: said to the reader, or a short reason.
 pub enum Stop {
     Said(String),
     Python(String),
@@ -471,7 +471,7 @@ fn make(cfg: &Config, a: &Given, target: &'static str, lang: &str) -> Result<Exi
         }
     };
 
-    // from here on things are said, so nothing is left to Python
+    // from here on things are said, so nothing is refused
     for line in &res.report {
         println!("  {line}");
     }

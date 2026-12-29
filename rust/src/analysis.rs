@@ -5,7 +5,7 @@
 //! `run_analysis`), `octavo/envsetup.py` (`install_missing`, `missing_packages`,
 //! `_installed_lines`), `octavo/values.py::snapshot`, and `octavo/inputs.py::env`.
 //!
-//! Every refusal (hand-off to Python) is decided before any external tool is started or any file
+//! Every refusal is decided before any external tool is started or any file
 //! is written. Once quarto or Rscript starts, this module finishes the command itself.
 
 use std::collections::{HashMap, HashSet};
@@ -141,7 +141,7 @@ pub enum Command {
 
 /// Parse arguments after `analysis`. Options may appear before or after the action and names, as
 /// Python's argparse allows. Unknown options, `status`, invalid actions, or flag combinations
-/// Python treats differently return `None` to hand off to Python.
+/// Python treats differently return `None`.
 pub fn parse_args(args: &[String]) -> Option<Command> {
     let a = argparse::of("analysis", args)?;
     let config = a.config().map(Path::to_path_buf);
@@ -1675,7 +1675,7 @@ fn print_no_analysis(cfg: &Config, lang: &str) {
 // ---------------------------------------------------------------- public entry points
 
 /// Execute a parsed `octavo analysis` command. Returns `Err(reason)` only before anything is run
-/// or written, so `main.rs` can hand the command unchanged to Python.
+/// or written, so nothing is half done.
 pub fn run(cmd: &Command) -> Result<ExitCode, &'static str> {
     let lang = i18n::language();
     let cwd = env::current_dir().map_err(|_| "cannot read current working directory")?;

@@ -1,7 +1,7 @@
 """Package the Rust octavo for a release (stdlib only; run by .github/workflows/release.yml).
 
     python3 rust/package.py build   TARGET [--out DIR]     the binary + its third-party notice
-    python3 rust/package.py wheel   TARGET WHEEL BINDIR --out DIR   a platform wheel from the pure one
+    python3 rust/package.py wheel   TARGET BINDIR --out DIR   the wheel of octavo-kit (PyPI)
     python3 rust/package.py vsix    TARGET BINDIR          the binary into vscode-extension/bin/
     python3 rust/package.py archive TARGET BINDIR VERSION --out DIR   the GitHub Release file
 
@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -54,7 +55,9 @@ def build(target: str, out: Path) -> Path:
         cmd = ['cargo', 'zigbuild', '--profile', 'dist', '--locked', '--target', f'{rust}.{GLIBC}']
     else:
         cmd = ['cargo', 'build', '--profile', 'dist', '--locked', '--target', rust]
-    env = dict(os.environ)
+    # fewer copies of what is called from many places: 3 MB less, the preview as fast (at 5: 6 MB less, but 5 % slower)
+    flags = '-C llvm-args=--inline-threshold=100'
+    env = {**os.environ, 'RUSTFLAGS': f"{os.environ.get('RUSTFLAGS', '')} {flags}".strip()}
     if 'apple' in rust:
         env.setdefault('MACOSX_DEPLOYMENT_TARGET', '11.0' if rust.startswith('aarch64') else '10.12')
     subprocess.run(['rustup', 'target', 'add', rust], cwd=RUST, check=True)
@@ -136,53 +139,57 @@ def notice(rust_target: str) -> str:
     return '\n'.join(parts)
 
 
-# ------------------------------------------------------------------ platform wheel
+# ------------------------------------------------------------------ the wheel
 
 def _record_hash(data: bytes) -> str:
     return 'sha256=' + base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b'=').decode()
 
 
-def platform_wheel(target: str, pure: Path, bindir: Path, out: Path) -> Path:
-    """The pure wheel (py3-none-any) with the binary at octavo/bin/, tagged for the platform."""
+def metadata() -> tuple[str, str, str]:
+    """(name, version, the METADATA file) of octavo-kit: pyproject.toml's [project], the version of Cargo.toml,
+    README.md as the description."""
+    project = tomllib.loads((REPO / 'pyproject.toml').read_text(encoding='utf-8'))['project']
+    version = tomllib.loads((RUST / 'Cargo.toml').read_text(encoding='utf-8'))['package']['version']
+    rows = [('Metadata-Version', '2.4'), ('Name', project['name']), ('Version', version),
+            ('Summary', project['description']),
+            *(('Project-URL', f'{k}, {v}') for k, v in project['urls'].items()),
+            *(('Author', a['name']) for a in project['authors']),
+            ('License-Expression', 'MIT'), ('License-File', 'LICENSE'), ('License-File', NOTICE),
+            ('Keywords', ','.join(project['keywords'])),
+            *(('Classifier', c) for c in project['classifiers']),
+            ('Requires-Python', project['requires-python']),
+            ('Description-Content-Type', 'text/markdown')]
+    text = ''.join(f'{k}: {v}\n' for k, v in rows) + '\n' + (REPO / 'README.md').read_text(encoding='utf-8')
+    return project['name'], version, text
+
+
+def wheel(target: str, bindir: Path, out: Path) -> Path:
+    """The wheel of octavo-kit for one platform: the binary as the `octavo` command, and nothing in Python."""
     _, plat = TARGETS[target]
-    m = re.match(r'^(?P<name>[^-]+)-(?P<ver>[^-]+)-py3-none-any\.whl$', pure.name)
-    if not m:
-        raise SystemExit(f'not a pure wheel: {pure.name}')
-    name, ver = m['name'], m['ver']
-    dist_info = f'{name}-{ver}.dist-info'
+    name, ver, meta = metadata()
+    stem = f"{name.replace('-', '_')}-{ver}"
+    info, tag = f'{stem}.dist-info', f'py3-none-{plat}'
     exe = exe_name(target)
-    add = {f'octavo/bin/{exe}': (bindir / exe).read_bytes(),
-           f'octavo/bin/{NOTICE}': (bindir / NOTICE).read_bytes()}
+    third = (bindir / NOTICE).read_bytes() if (bindir / NOTICE).is_file() else notice(TARGETS[target][0]).encode('utf-8')
+    files = [(f'{stem}.data/scripts/{exe}', (bindir / exe).read_bytes(), 0o755),
+             (f'{info}/METADATA', meta.encode('utf-8'), 0o644),
+             (f'{info}/WHEEL', ('Wheel-Version: 1.0\nGenerator: octavo rust/package.py\n'
+                               f'Root-Is-Purelib: false\nTag: {tag}\n').encode(), 0o644),
+             (f'{info}/licenses/LICENSE', (REPO / 'LICENSE').read_bytes(), 0o644),
+             (f'{info}/licenses/{NOTICE}', third, 0o644)]
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator='\n')
+    w.writerows((arc, _record_hash(data), str(len(data))) for arc, data, _ in files)
+    w.writerow((f'{info}/RECORD', '', ''))
+    files.append((f'{info}/RECORD', buf.getvalue().encode('utf-8'), 0o644))
     out.mkdir(parents=True, exist_ok=True)
-    dest = out / f'{name}-{ver}-py3-none-{plat}.whl'
-    rows = []
-    with zipfile.ZipFile(pure) as src, zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as zw:
-        def put(arc: str, data: bytes, mode: int = 0o644) -> None:
-            info = zipfile.ZipInfo(arc, date_time=(2020, 1, 1, 0, 0, 0))
-            info.external_attr = (0o100000 | mode) << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
-            zw.writestr(info, data)
-            rows.append((arc, _record_hash(data), str(len(data))))
-        for item in src.infolist():
-            if item.filename in (f'{dist_info}/RECORD',) or item.is_dir():
-                continue
-            data = src.read(item)
-            if item.filename == f'{dist_info}/WHEEL':
-                text = data.decode('utf-8')
-                text = re.sub(r'(?m)^Root-Is-Purelib: .*$', 'Root-Is-Purelib: false', text)
-                text = re.sub(r'(?m)^Tag: .*$', f'Tag: py3-none-{plat}', text)
-                data = text.encode('utf-8')
-            put(item.filename, data, (item.external_attr >> 16) & 0o777 or 0o644)
-        for arc, data in add.items():
-            put(arc, data, 0o755 if arc.endswith(exe) else 0o644)
-        buf = io.StringIO()
-        w = csv.writer(buf, lineterminator='\n')
-        w.writerows(rows)
-        w.writerow((f'{dist_info}/RECORD', '', ''))
-        info = zipfile.ZipInfo(f'{dist_info}/RECORD', date_time=(2020, 1, 1, 0, 0, 0))
-        info.external_attr = (0o100000 | 0o644) << 16
-        info.compress_type = zipfile.ZIP_DEFLATED
-        zw.writestr(info, buf.getvalue())
+    dest = out / f'{stem}-{tag}.whl'
+    with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zw:
+        for arc, data, mode in files:
+            entry = zipfile.ZipInfo(arc, date_time=(2020, 1, 1, 0, 0, 0))
+            entry.external_attr = (0o100000 | mode) << 16
+            entry.compress_type = zipfile.ZIP_DEFLATED
+            zw.writestr(entry, data)
     return dest
 
 
@@ -209,7 +216,7 @@ def archive(target: str, bindir: Path, version: str, out: Path) -> Path:
     files = {exe: bindir / exe, NOTICE: bindir / NOTICE, 'LICENSE': REPO / 'LICENSE'}
     if target.startswith('win32'):
         dest = out / f'{top}.zip'
-        with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as z:
+        with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             for arc, p in files.items():
                 z.write(p, f'{top}/{arc}')
     else:
@@ -233,7 +240,6 @@ def main(argv=None) -> int:
     p.add_argument('--out', type=Path, default=RUST / 'dist')
     p = sub.add_parser('wheel')
     p.add_argument('target', choices=TARGETS)
-    p.add_argument('wheel', type=Path)
     p.add_argument('bindir', type=Path)
     p.add_argument('--out', type=Path, required=True)
     p = sub.add_parser('vsix')
@@ -248,7 +254,7 @@ def main(argv=None) -> int:
     if a.cmd == 'build':
         print(build(a.target, a.out))
     elif a.cmd == 'wheel':
-        print(platform_wheel(a.target, a.wheel, a.bindir, a.out))
+        print(wheel(a.target, a.bindir, a.out))
     elif a.cmd == 'vsix':
         print(into_vsix(a.target, a.bindir))
     else:

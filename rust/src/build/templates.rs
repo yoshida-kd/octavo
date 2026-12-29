@@ -75,17 +75,10 @@ pub(crate) fn repo_roots() -> Vec<PathBuf> {
     let mut out = Vec::new();
     if let Ok(exe) = env::current_exe() {
         for dir in exe.parent().into_iter().flat_map(Path::ancestors) {
-            if dir.join("templates").is_dir() && dir.join("octavo").join("cli.py").is_file() {
+            if dir.join("templates").is_dir() && dir.join("rust").join("Cargo.toml").is_file() {
                 out.push(dir.to_path_buf());
                 break;
             }
-        }
-        // Platform wheel layout: octavo/bin/octavo -> octavo/templates
-        if let Some(pkg) = exe.parent().and_then(Path::parent)
-            && pkg.join("templates").is_dir()
-            && !out.contains(&pkg.to_path_buf())
-        {
-            out.push(pkg.to_path_buf());
         }
     }
     // Compile-time worktree / repo root (works even when Cargo uses an external target-dir).
@@ -552,7 +545,7 @@ impl FetchFailed {
 pub(crate) fn csl_write_dir() -> Option<PathBuf> {
     if let Ok(exe) = env::current_exe() {
         for dir in exe.parent().into_iter().flat_map(Path::ancestors) {
-            if dir.join("templates").is_dir() && dir.join("octavo").join("cli.py").is_file() {
+            if dir.join("templates").is_dir() && dir.join("rust").join("Cargo.toml").is_file() {
                 return Some(dir.join("csl"));
             }
         }

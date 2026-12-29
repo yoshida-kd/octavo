@@ -1,4 +1,4 @@
-//! Messages in English or Japanese, chosen as the Python CLI does (`octavo/i18n.py`):
+//! Messages in English or Japanese, chosen by
 //! OCTAVO_LANG first, then LC_ALL / LC_MESSAGES / LANG; Japanese when the value starts with `ja`.
 //!
 //! Every message is English source text; `JA` gives its Japanese. Slots are `{name}`.
@@ -23,14 +23,6 @@ pub fn language() -> &'static str {
 
 /// English source -> Japanese. Keep each English text identical to the one passed to `t`.
 const JA: &[(&str, &str)] = &[
-    (
-        "`octavo {command}` is not in this octavo yet, and the Python octavo that has it was not found.",
-        "`octavo {command}` はこの octavo にまだなく、それを持つ Python 版の octavo が見つからない。",
-    ),
-    (
-        "Install it with: {install}   (or set OCTAVO_PYTHON_CLI to its command)",
-        "入れるには: {install}   （または OCTAVO_PYTHON_CLI にそのコマンドを書く）",
-    ),
     ("could not run {command}: {error}", "{command} を実行できなかった: {error}"),
     // octavo tool-get（toolget.rs）。拡張機能の出力パネルに出る
     ("Extracting {tool} {version}...", "{tool} {version} を展開している…"),
@@ -82,7 +74,7 @@ mod tests {
     #[test]
     fn every_translated_message_is_used() {
         let sources =
-            [include_str!("main.rs"), include_str!("handoff.rs"), include_str!("toolget.rs")].concat();
+            [include_str!("main.rs"), include_str!("refused.rs"), include_str!("toolget.rs")].concat();
         for (en, _) in JA {
             assert!(sources.contains(&format!("{en:?}")), "unused: {en}");
         }

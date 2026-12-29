@@ -4,10 +4,10 @@
 //! Uses `crate::build::templates` (project -> user -> bundled disk/embedded) for all template
 //! files, `crate::cli_json` (`tr`, `tr_pairs`, `py_json_dumps`, `analysis_units`,
 //! `analysis_engines`, `instruction_file`) for messages and `--json` output, and
-//! `crate::config::load` (projects on the old `octavo.config.py` are left to Python).
+//! `crate::config::load` (projects on the old `octavo.config.py` are refused).
 //!
 //! Refuses `--env`, old `octavo.config.py` projects, and any unported options or situations so
-//! `main.rs` hands them unchanged to Python.
+//! `main.rs` ends the command with the reason.
 
 use std::collections::{HashMap, HashSet};
 use std::env;
@@ -697,7 +697,7 @@ fn load_config(config_arg: Option<&Path>, cwd: Option<&Path>) -> Result<Config, 
     };
     let cfg = config::load(target).map_err(|_| "config::load refused")?;
     if cfg.in_old_file() {
-        return Err("a project on octavo.config.py");
+        return Err("the settings are still in octavo.config.py");
     }
     Ok(cfg)
 }

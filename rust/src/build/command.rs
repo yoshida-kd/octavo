@@ -1,9 +1,9 @@
 //! `octavo build` in Rust, for a person and with `--json` (ported from `octavo/cli.py::cmd_build`,
 //! `octavo/build.py::run`, and `octavo/fontfetch.py::ensure`).
 //!
-//! Answers every output without starting Python (LaTeX, Beamer and Word through pandoc), running
+//! Answers every output (LaTeX, Beamer and Word through pandoc), running
 //! any stale `.qmd` analysis units, `figures/*.typ`, and `tables/*.csv` first. What it cannot
-//! answer identically (refused settings, or any `Refused` / `BuildRefused` during the build) returns `Err` so `main.rs` hands the command to the Python CLI.
+//! answer identically (refused settings, or any `Refused` / `BuildRefused` during the build) returns `Err` with the reason.
 
 use std::collections::HashSet;
 use std::env;
@@ -27,24 +27,6 @@ use crate::prepare::preprocess::{py_str, py_truthy};
 use crate::preview::{self, BuildOpts, PreviewResult, PreviewState};
 use crate::typeset;
 use crate::watch;
-
-/// Reason `build/command.rs` handed a build to Python.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Handoff {
-    pub reason: &'static str,
-    /// Analysis already ran and Python will find it up to date; omit `--force-analysis` on
-    /// hand-off so Python does not run quarto a second time.
-    pub analysis_done: bool,
-}
-
-impl Handoff {
-    fn before(reason: &'static str) -> Self {
-        Self {
-            reason,
-            analysis_done: false,
-        }
-    }
-}
 
 /// Values of `OCTAVO_FONTS_FETCH` that disable automatic font fetching (`fontfetch.OFF`).
 const FONTS_FETCH_OFF: &[&str] = &["off", "0", "no", "false"];
@@ -137,14 +119,6 @@ fn ensure_fonts(offline: bool, quiet: bool) -> Arc<FontStore> {
     Arc::new(fonts)
 }
 
-/// Hand a build refused at this point to Python. An analysis that has just run is not run again.
-fn refuse_after_analysis(ran_analysis: usize, reason: &'static str) -> Handoff {
-    Handoff {
-        reason,
-        analysis_done: ran_analysis > 0,
-    }
-}
-
 /// A name in `--to` that is no output: what the Python CLI says (`backends.get`).
 pub(crate) fn unknown_target(spec: &str, lang: &str) -> Option<String> {
     if matches!(spec, "all" | "ALL" | "print") {
@@ -205,10 +179,10 @@ fn sessions(
 
 /// Execute `octavo build`.
 ///
-/// Returns `Ok((stdout, exit_code))` when handled natively, or `Err(handoff)` to hand off to the
-/// Python CLI (having printed nothing to stdout but, for a person, how the analysis went).
-pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
-    let cfg = config::load(args.config.as_deref()).map_err(|_| Handoff::before("config::load refused"))?;
+/// Returns `Ok((stdout, exit_code))`, or `Err(reason)` (having printed nothing to stdout but, for a
+/// person, how the analysis went).
+pub fn run(args: &Args) -> Result<(String, ExitCode), &'static str> {
+    let cfg = config::load(args.config.as_deref()).map_err(|_| "config::load refused")?;
 
     // Check every reason to refuse that can be known beforehand before running any analysis.
     let lang = i18n::language();
@@ -228,23 +202,23 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
         return stop(&why);
     }
     let explicit_targets = match args.to.as_deref() {
-        Some(spec) => Some(watch::targets(spec).map_err(|_| Handoff::before("empty target spec"))?),
+        Some(spec) => Some(watch::targets(spec).map_err(|_| "empty target spec")?),
         None => None,
     };
     if explicit_targets.is_none() {
         for doc in &docs {
             for t in &doc.targets {
-                config::backend_of(t).ok_or(Handoff::before("unknown document target"))?;
+                config::backend_of(t).ok_or("unknown document target")?;
             }
         }
     }
 
     for doc in &docs {
         cfg.for_document(doc)
-            .map_err(|_| Handoff::before("for_document refused"))?;
+            .map_err(|_| "for_document refused")?;
         if doc.sessions && doc.part.is_none() {
             cfg.parts(doc)
-                .map_err(|_| Handoff::before("config::parts failed"))?;
+                .map_err(|_| "config::parts failed")?;
         }
     }
 
@@ -253,15 +227,15 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
         && (cfg.values.get("analysis_auto").is_some_and(py_truthy) || args.force_analysis);
     let analysis_setup = if analysis_enabled {
         let cwd = env::current_dir()
-            .map_err(|_| Handoff::before("cannot read current working directory"))?;
-        let plan = analysis::validate_config(&cfg).map_err(Handoff::before)?;
+            .map_err(|_| "cannot read current working directory")?;
+        let plan = analysis::validate_config(&cfg)?;
         Some((cwd, plan))
     } else {
         None
     };
 
     // Run stale (or forced) analysis units before reading values or building manuscripts.
-    let ran_analysis = if let Some((cwd, plan)) = analysis_setup {
+    if let Some((cwd, plan)) = analysis_setup {
         let ran = if args.json {
             analysis::run_for_build(&cfg, &plan, &cwd, args.force_analysis, lang).map_err(|why| eprint!("{why}")).ok()
         } else {
@@ -281,7 +255,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
         return Ok((String::new(), ExitCode::from(1)));
     }
     if docs.is_empty() {
-        let units = cli_json::analysis_units(&cfg).map_err(|why| refuse_after_analysis(ran_analysis, why))?;
+        let units = cli_json::analysis_units(&cfg)?;
         if units.is_empty() {
             if args.to.is_none() && !args.json {
                 print!("{}", describe(&cfg, lang));
@@ -300,7 +274,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
         return Ok((out + "\n", ExitCode::SUCCESS));
     }
 
-    let results = build_docs(&cfg, &docs, explicit_targets.as_deref(), args, fonts.clone(), ran_analysis)?;
+    let results = build_docs(&cfg, &docs, explicit_targets.as_deref(), args, fonts.clone())?;
     let all_ok = results.iter().all(|r| r.ok);
     let mut out = if args.json {
         cli_json::py_json_dumps(&preview::answer(&results)) + "\n"
@@ -313,7 +287,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), Handoff> {
             if std::env::var_os("OCTAVO_RUST_WHY").is_some() {
                 eprintln!("octavo (rust): {why}");
             }
-            refuse_after_analysis(ran_analysis, "the handouts per session")
+            "the handouts per session"
         })?
     } else {
         true
@@ -333,8 +307,7 @@ pub(crate) fn build_docs(
     explicit_targets: Option<&[&'static str]>,
     args: &Args,
     fonts: Arc<FontStore>,
-    ran_analysis: usize,
-) -> Result<Vec<PreviewResult>, Handoff> {
+) -> Result<Vec<PreviewResult>, &'static str> {
     let mut state = PreviewState::new(fonts);
     let today = chrono::Local::now().format("%Y-%m-%d").to_string();
     let opts = BuildOpts {
@@ -352,15 +325,12 @@ pub(crate) fn build_docs(
                 .iter()
                 .map(|t| config::backend_of(t).ok_or("unknown document target"))
                 .collect::<Result<Vec<_>, _>>()
-                .map_err(|why| Handoff {
-                    reason: why,
-                    analysis_done: ran_analysis > 0,
-                })?,
+                ?,
         };
         let parts = if doc.sessions && doc.part.is_none() {
             match cfg.parts(doc) {
                 Ok(p) => Some(p),
-                Err(_) => return Err(refuse_after_analysis(ran_analysis, "config::parts failed")),
+                Err(_) => return Err("config::parts failed"),
             }
         } else {
             None
@@ -369,13 +339,13 @@ pub(crate) fn build_docs(
 
         for tgt in tgts {
             let Some(backend) = config::backend_attrs(tgt) else {
-                return Err(refuse_after_analysis(ran_analysis, "unknown backend"));
+                return Err("unknown backend");
             };
             let defer = if with_appendix && doc.profile == "paper" {
                 let doc_cfg = match cfg.for_document(doc) {
                     Ok(c) => c,
                     Err(_) => {
-                        return Err(refuse_after_analysis(ran_analysis, "for_document refused"));
+                        return Err("for_document refused");
                     }
                 };
                 !super::appendix_apart(&doc_cfg, doc, backend)
@@ -413,7 +383,7 @@ pub(crate) fn build_docs(
                 let doc_cfg = match cfg.for_document(doc) {
                     Ok(c) => c,
                     Err(_) => {
-                        return Err(refuse_after_analysis(ran_analysis, "for_document refused"));
+                        return Err("for_document refused");
                     }
                 };
                 let sel_mark = preview::marked_only(&doc_cfg, backend);
@@ -477,7 +447,7 @@ pub(crate) fn build_docs(
                         &today,
                     ) {
                         Ok(r) => r,
-                        Err(e) => return Err(refuse_after_analysis(ran_analysis, e.0)),
+                        Err(e) => return Err(e.0),
                     };
                     results.push(r);
                 }
@@ -507,7 +477,7 @@ pub(crate) fn build_docs(
                 &today,
             ) {
                 Ok(r) => r,
-                Err(e) => return Err(refuse_after_analysis(ran_analysis, e.0)),
+                Err(e) => return Err(e.0),
             };
             results.push(r);
 
@@ -524,7 +494,7 @@ pub(crate) fn build_docs(
                     &today,
                 ) {
                     Ok(r) => r,
-                    Err(e) => return Err(refuse_after_analysis(ran_analysis, e.0)),
+                    Err(e) => return Err(e.0),
                 };
                 results.push(r);
             }

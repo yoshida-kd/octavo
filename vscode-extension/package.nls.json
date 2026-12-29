@@ -23,7 +23,7 @@
   "config.executionMode.local": "Run octavo directly on this machine (Linux, macOS, inside Remote-WSL, or Windows itself)",
   "config.executionMode.wsl": "Run octavo inside WSL from Windows, through wsl.exe",
   "config.wslDistro.description": "Distribution name to pass to wsl.exe (for example Ubuntu). Empty uses the default distribution. Only used when executionMode is wsl.",
-  "config.command.description": "The command to run. Leave it as 'octavo' if it is on your PATH; a full path works too (for example /home/you/octavo/bin/octavo).",
+  "config.command.description": "The octavo command to run in place of the one inside the extension (a full path works, for example /home/you/octavo/rust/target/release/octavo). Leave it as 'octavo' to use the one inside. In WSL it is the command there.",
   "config.configPath.description": "Where the settings file (octavo.toml) is, relative to the workspace root. Empty searches the workspace for it.",
   "config.diagnosticsOnSave.description": "Run checkbib every time a Markdown or .bib file is saved, and underline citation keys that do not exist.",
   "config.defaultTargets.description": "Formats to build without being asked every time by \"Build…\" (for example [\"latex\", \"docx\"]). Empty asks each time.",

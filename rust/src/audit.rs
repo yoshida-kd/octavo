@@ -4,8 +4,7 @@
 //!
 //! Everything is collected before any output is formatted; any unsupported feature (config
 //! refusal, unreadable value JSON, a Flag/Count that `pyre.rs` is not
-//! sure of) returns `Err(reason)` so `main.rs` hands the command
-//! unchanged to Python.
+//! sure of) returns `Err(reason)`.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::ffi::OsString;

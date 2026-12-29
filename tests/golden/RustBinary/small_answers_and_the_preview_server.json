@@ -11,6 +11,11 @@
  ],
  [
   0,
-  "{\"id\": 1, \"ok\": false, \"results\": [], \"error\": \"no document called nosuchdoc\\n  documents: pp\"}\n"
+  {
+   "error": "no document called nosuchdoc\n  documents: pp",
+   "id": 1,
+   "ok": false,
+   "results": []
+  }
  ]
 ]

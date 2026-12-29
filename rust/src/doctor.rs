@@ -36,7 +36,7 @@ pub struct Args {
     pub json: bool,
 }
 
-/// Parse arguments after `doctor`. Anything beyond `--verbose`/`-v` and `--json` goes to Python.
+/// Parse arguments after `doctor`. `None` for anything beyond `--verbose`/`-v` and `--json`.
 pub fn parse_args(args: &[String]) -> Option<Args> {
     let a = argparse::of("doctor", args)?;
     Some(Args { verbose: a.has("--verbose"), json: a.has("--json") })
@@ -1604,7 +1604,6 @@ fn as_json(lang: &str) -> Value {
     root.insert("formats".into(), Value::Object(formats));
     root.insert("tools".into(), Value::Object(tools));
     root.insert("shared".into(), shared_to_json(&shared));
-    root.insert("native".into(), Value::Bool(true));
     Value::Object(root)
 }
 

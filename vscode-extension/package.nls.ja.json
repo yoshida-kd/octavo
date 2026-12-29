@@ -23,7 +23,7 @@
   "config.executionMode.local": "octavo コマンドをこのマシン上で直接実行します（Linux / macOS、Remote-WSL 内、または Windows 上）",
   "config.executionMode.wsl": "Windows から wsl.exe 経由で、WSL 内の octavo コマンドを実行します",
   "config.wslDistro.description": "wsl.exe に渡すディストリビューション名（例: Ubuntu）。空の場合は既定のディストリビューションを使います。executionMode が wsl のときだけ使われます。",
-  "config.command.description": "実行するコマンド。PATH に通っていれば 'octavo' のままで構いません。フルパスも指定できます（例: /home/you/octavo/bin/octavo）。",
+  "config.command.description": "拡張機能に入っている octavo の代わりに実行するコマンド（フルパスも指定できます。例: /home/you/octavo/rust/target/release/octavo）。'octavo' のままなら、入っているものを使います。WSL では、その中のコマンドです。",
   "config.configPath.description": "設定ファイル octavo.toml の場所（ワークスペースのルートからの相対パス）。空の場合はワークスペース内から自動で探します。",
   "config.diagnosticsOnSave.description": "Markdown や .bib ファイルを保存するたびに checkbib を実行し、存在しない引用キーに波線を表示します。",
   "config.defaultTargets.description": "「変換…」で毎回選ばずに済むよう、既定で変換する形式を指定します（例: [\"latex\", \"docx\"]）。空の場合は毎回選択します。",

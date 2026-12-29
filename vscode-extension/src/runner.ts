@@ -135,11 +135,10 @@ export function refreshWindowsPath(): Promise<void> {
     });
 }
 
-// この環境向けの .vsix に入っている Rust の octavo（`bin/octavo[.exe]`、rust/package.py が入れる）。
-// CLI はこれで組版の文字の処理とプレビューの Typst を速くする（OCTAVO_RUST で渡す）
+// この環境向けの .vsix に入っている octavo（`bin/octavo[.exe]`、rust/package.py が入れる）
 let bundledRust: string | undefined;
 
-/** 拡張の置き場から、同梱の Rust の octavo を探しておく（activate で一度）。 */
+/** 拡張の置き場から、同梱の octavo を探しておく（activate で一度）。 */
 export function findBundledRust(extensionPath: string): void {
     const exe = path.join(extensionPath, 'bin', process.platform === 'win32' ? 'octavo.exe' : 'octavo');
     if (!fs.existsSync(exe)) {
@@ -151,34 +150,23 @@ export function findBundledRust(extensionPath: string): void {
         try {
             fs.chmodSync(exe, 0o755);
         } catch {
-            // 書けない場所: そのまま（動かなければ CLI が Python だけで続ける）
+            // 書けない場所: そのまま
         }
     }
     bundledRust = exe;
 }
 
-/** 同梱の Rust の octavo（無ければ undefined）。 */
+/** 同梱の octavo（無ければ undefined）。 */
 export function bundledRustPath(): string | undefined {
     return bundledRust;
 }
 
-/** 子プロセスに渡す環境（表示の言語と、足りない PATH、同梱の Rust の octavo）。 */
+/** 子プロセスに渡す環境（表示の言語と、足りない PATH）。 */
 function childEnv(): NodeJS.ProcessEnv {
     const env: NodeJS.ProcessEnv = { ...process.env, OCTAVO_LANG: octavoLang() };
     env[pathKey(env)] = [...extraPathDirs(), currentPath()].join(path.delimiter);
-    // 利用者が OCTAVO_RUST を決めていればそちら（off も含めて）。WSL の中の CLI には渡さない
-    // （この .vsix は Windows 用。WSL の CLI は wheel の中のものを使う）
-    if (bundledRust && !env.OCTAVO_RUST) {
-        env.OCTAVO_RUST = bundledRust;
-    }
     return env;
 }
-
-// 同梱の Rust の octavo が自分で答えるコマンド（できないものは Python の CLI に渡す）。
-// ほかのコマンド（--version・doctor など、CLI の版を見るもの）は octavo.command を呼ぶ。それが無ければ、
-// どれも同梱の octavo に渡す（答えられないものは NO_PYTHON_EXIT で返り、Python の部分を入れるかを聞ける）
-const RUST_FIRST = new Set(['documents', 'config', 'values', 'analysis', 'checkbib', 'migrate', 'new', 'build',
-                            'check', 'preview-server', 'tool-get', 'env', 'setup', 'lock']);
 
 /** その名前のプログラムが、octavo に渡す PATH にあるか（この機械で動かすときだけ分かる。ほかは undefined）。 */
 export function onPath(name: string): boolean | undefined {
@@ -191,17 +179,26 @@ export function onPath(name: string): boolean | undefined {
         .some((d) => d !== '' && names.some((n) => fs.existsSync(path.join(d, n))));
 }
 
-/** 呼ぶもの: 同梱の Rust の octavo（Python の CLI は OCTAVO_PYTHON_CLI で渡す）か、octavo.command。 */
-function localCommand(command: string, args: string[], env: NodeJS.ProcessEnv): string {
-    const there = path.isAbsolute(command) ? fs.existsSync(command) : onPath(command);
-    if (!bundledRust || (there && !RUST_FIRST.has(args[0] ?? ''))
-        || (env.OCTAVO_RUST ?? '').trim().toLowerCase() === 'off') {
-        return command;
+/** 設定 octavo.command の既定。利用者が書いたものと見分けるため。 */
+const DEFAULT_COMMAND = 'octavo';
+
+/** 呼ぶもの: 設定 octavo.command に何か書いてあればそれ、無ければ同梱の octavo、それも無ければ PATH の octavo。 */
+function localCommand(command: string): string {
+    const gone = path.isAbsolute(command) && !fs.existsSync(command);       // 前の版の clone の bin/octavo など
+    return bundledRust && (command === DEFAULT_COMMAND || gone) ? bundledRust : command;
+}
+
+/** ターミナルで使う octavo の版（PATH にあるもの）。無ければ null、分からなければ（WSL）undefined。 */
+export function terminalVersion(): Promise<string | null | undefined> {
+    const there = onPath('octavo');
+    if (!there) {
+        return Promise.resolve(there === undefined ? undefined : null);
     }
-    if (!env.OCTAVO_PYTHON_CLI) {
-        env.OCTAVO_PYTHON_CLI = command;
-    }
-    return bundledRust;
+    return new Promise((resolve) => {
+        // Windows の .cmd も PATH から見つけるため、そこだけシェルを通す（引数は決まったもの）
+        cp.execFile('octavo', ['--version'], { env: childEnv(), timeout: 20000, shell: process.platform === 'win32' },
+            (_err, stdout) => resolve(/octavo (\S+)/.exec(stdout)?.[1] ?? null));
+    });
 }
 
 /** wsl.exe の bash -lc に渡す1行。~/.local/bin はログインシェルでも入っていないことがある。 */
@@ -257,7 +254,7 @@ export function runCapture(cwd: string, args: string[], timeoutMs = 20000): Prom
             resolve({ code, stdout, stderr });
         };
         if (target.mode === 'local') {
-            cp.execFile(localCommand(command, args, execOpts.env), args,
+            cp.execFile(localCommand(command), args,
                         { ...execOpts, cwd: target.resolvedCwd }, done);
         } else {
             cp.execFile('wsl.exe', wslArgs(wslInner(target.resolvedCwd, command, args)),
@@ -296,8 +293,7 @@ export function runStreaming(cwd: string, args: string[], onText: (s: string) =>
     const env = childEnv();
     let child: cp.ChildProcess;
     if (target.mode === 'local') {
-        // 同梱の octavo が答えるもの（答えられなければ Python の CLI に渡す。それも無ければ終了コード 69）
-        child = cp.spawn(localCommand(command, args, env), args,
+        child = cp.spawn(localCommand(command), args,
                          { cwd: target.resolvedCwd, env, detached: OWN_GROUP });
     } else {
         child = cp.spawn('wsl.exe', wslArgs(wslInner(target.resolvedCwd, command, args)), { env });
@@ -313,7 +309,7 @@ export function runStreaming(cwd: string, args: string[], onText: (s: string) =>
 
 /**
  * --json のコマンドを、標準エラーを流しながら実行する（ビルドのように長いもの向け）。
- * 標準出力は最後にまとめて返す（JSON を読むため）。同梱の Rust の octavo が答えるものはそちらから。
+ * 標準出力は最後にまとめて返す（JSON を読むため）。
  */
 export function runJsonStreaming(cwd: string, args: string[], onText: (s: string) => void,
                                  token?: vscode.CancellationToken): Promise<{ code: number | null; stdout: string }> {
@@ -321,7 +317,7 @@ export function runJsonStreaming(cwd: string, args: string[], onText: (s: string
     const target = resolveTarget(cwd);
     const env = childEnv();
     const child = target.mode === 'local'
-        ? cp.spawn(localCommand(command, args, env), args, { cwd: target.resolvedCwd, env, detached: OWN_GROUP })
+        ? cp.spawn(localCommand(command), args, { cwd: target.resolvedCwd, env, detached: OWN_GROUP })
         : cp.spawn('wsl.exe', wslArgs(wslInner(target.resolvedCwd, command, args)), { env });
     const out: Buffer[] = [];
     child.stdout?.on('data', (b: Buffer) => out.push(b));
@@ -342,7 +338,7 @@ export function spawnTool(cwd: string, args: string[]): cp.ChildProcess {
     const target = resolveTarget(cwd);
     const env = childEnv();
     if (target.mode === 'local') {
-        return cp.spawn(localCommand(command, args, env), args, { cwd: target.resolvedCwd, env });
+        return cp.spawn(localCommand(command), args, { cwd: target.resolvedCwd, env });
     }
     return cp.spawn('wsl.exe', wslArgs(wslInner(target.resolvedCwd, command, args)), { env });
 }

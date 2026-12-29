@@ -1,84 +1,33 @@
-# octavo を pip で入れられるようにするための設定。
+# What PyPI is told about octavo-kit. The wheels are made by rust/package.py: one for each platform, with the
+# octavo binary as the `octavo` command and nothing in Python (the name `octavo` is not allowed on PyPI).
 #
-# 配布名だけが octavo-kit（PyPI が octavo という名前を許さないため）。
-# コマンドとパッケージ（octavo/）の名前は octavo。
+#   uv tool install octavo-kit    ->  the `octavo` command (pipx and pip work too)
 #
-#   uv tool install octavo-kit    ->  octavo コマンドが入る（pipx でも同じ）
-#
-# clone して setup.sh でシンボリックリンクを張る従来のやり方も変わらない。
-# どちらで入れても同梱物の場所は octavo/paths.py が吸収する。
-
-[build-system]
-requires = ["hatchling>=1.21"]
-build-backend = "hatchling.build"
+# There is no pure wheel and no sdist: on a platform without a binary, uv and pip take 0.8.11, the last
+# version with a Python part.
 
 [project]
 name = "octavo-kit"
-dynamic = ["version"]
+dynamic = ["version"]        # rust/Cargo.toml
 description = "Build papers, handouts, slides and Word files from one Markdown source, with unified citations and no hand-typed results."
 readme = "README.md"
-requires-python = ">=3.11"
-license = { file = "LICENSE" }
+requires-python = ">=3.8"    # whatever Python the installer runs on; octavo itself needs none
+license = "MIT"
 authors = [{ name = "Takahiro Yoshida" }]
 keywords = ["pandoc", "typst", "latex", "beamer", "quarto", "citation", "markdown", "academic-writing"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Natural Language :: English",
     "Natural Language :: Japanese",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Rust",
     "Topic :: Text Processing :: Markup",
 ]
-# 依存パッケージは**入れない**。octavo は標準ライブラリだけで動く
-# （外部の道具は pandoc / Typst / LaTeX / Quarto で、pip の管轄外）。
-dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/yoshida-kd/octavo"
 Repository = "https://github.com/yoshida-kd/octavo"
 
-[project.scripts]
-octavo = "octavo.cli:main"
-
-[tool.hatch.version]
-path = "octavo/__init__.py"
-
-[tool.hatch.build.targets.wheel]
-packages = ["octavo"]
-
-# リポジトリではルートに置いてある同梱物を、wheel の中ではパッケージの
-# 下に入れる。**ファイルは動かさない**（clone して使う側の paths は
-# 今までどおり）。paths.py が「repo 直下になければパッケージの中」で拾う。
-[tool.hatch.build.targets.wheel.force-include]
-"templates" = "octavo/templates"
-"config.example.toml" = "octavo/config.example.toml"
-"config.example.ja.toml" = "octavo/config.example.ja.toml"
-"setup.sh" = "octavo/setup.sh"
-"setup.ps1" = "octavo/setup.ps1"
-"docs/reference.md" = "octavo/docs/reference.md"
-"docs/reference.ja.md" = "octavo/docs/reference.ja.md"
-
-[tool.hatch.build.targets.sdist]
-include = [
-    "octavo",
-    "templates",
-    "tests",
-    "config.example.toml",
-    "config.example.ja.toml",
-    "bin",
-    "setup.sh",
-    "setup.ps1",
-    "docs/reference.md",
-    "docs/reference.ja.md",
-    "README.md",
-    "README.ja.md",
-    "CONTRIBUTING.md",
-    "LICENSE",
-    "pyproject.toml",
-]
+[tool.uv]
+package = false             # not built from here (rust/package.py makes the wheels)

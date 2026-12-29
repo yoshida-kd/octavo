@@ -44,7 +44,7 @@ impl From<String> for AiError {
     }
 }
 
-/// Before anything was printed: `Python` leaves the command to the Python CLI.
+/// Before anything was printed: `Python` refuses the command.
 enum Stop {
     Ai(AiError),
     Python(String),

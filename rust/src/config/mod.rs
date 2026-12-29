@@ -23,7 +23,7 @@ use crate::prepare::md as mdlib;
 mod cases;
 
 /// The settings cannot be used. The reason, where there is one to tell, is kept by `refuse`; without
-/// one the command is handed to Python.
+/// one the command is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Refused;
 
@@ -1076,7 +1076,7 @@ thread_local! {
     static WARNED: RefCell<HashSet<String>> = RefCell::new(HashSet::new());
 }
 
-/// A refusal with its reason in the user's words. The command stops with it (`handoff::run`).
+/// A refusal with its reason in the user's words. The command stops with it (`refused::end`).
 pub fn refuse(why: String) -> Refused {
     SAID.with_borrow_mut(|s| *s = Some(why));
     Refused
@@ -1085,10 +1085,6 @@ pub fn refuse(why: String) -> Refused {
 /// The reason of the last refusal, if it gave one.
 pub fn take_said() -> Option<String> {
     SAID.take()
-}
-
-pub fn has_said() -> bool {
-    SAID.with_borrow(Option::is_some)
 }
 
 /// On standard error, once.
@@ -1875,7 +1871,7 @@ fn with_lang_suffix(apx: &Path, lg: &str) -> PathBuf {
 
 /// Load a project configuration from `path` (file or folder), or refuse. What the settings have wrong
 /// is kept (`take_said`): the command ends with it. An old `octavo.config.py` is read when it holds plain
-/// values; one that computes them is refused without a word, for Python can still read it.
+/// values; one that computes them is refused (`refused::hint` says what to do).
 pub fn load(path: Option<&Path>) -> Result<Config, Refused> {
     take_said();
     let p = resolve(path)?;
@@ -1889,12 +1885,12 @@ pub fn load(path: Option<&Path>) -> Result<Config, Refused> {
     if p.extension().and_then(|e| e.to_str()) != Some("toml") {
         let path = p.to_string_lossy();
         let Some(old) = crate::configmove::load(Some(&p)).ok().flatten() else {
-            let text = "{path} is the old settings file, and it computes its values (or imports them), which this octavo does not do: write the values out, then octavo migrate --toml turns it into octavo.toml";
-            crate::handoff::hint(say(text, &[("path", &path)]));
+            let text = "{path} is the old settings file, and it computes its values (or imports them), which this octavo does not do: write the values out, or run `uvx --from octavo-kit==0.8.11 octavo migrate --toml` here, which turns it into octavo.toml";
+            crate::refused::hint(say(text, &[("path", &path)]));
             return Err(Refused);
         };
         let text = "{path} is the old settings file, which this octavo reads but does not change: octavo migrate --toml turns it into octavo.toml; then try again";
-        crate::handoff::hint(say(text, &[("path", &path)]));
+        crate::refused::hint(say(text, &[("path", &path)]));
         old.note(crate::i18n::language());
         return Ok(old.cfg);
     }

@@ -6,7 +6,7 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { manuscriptPlace } from './linemap';
-import { NO_PYTHON_EXIT, neededTools, offerTool } from './needs';
+import { neededTools, offerTool } from './needs';
 import { resolvePathFromTool, runJsonStreaming, runStreaming, showInExplorer } from './runner';
 
 export interface RunBuildOne { doc: string; target: string; ok: boolean; outputs: string[];
@@ -96,11 +96,6 @@ export class Runs implements vscode.Disposable {
             this.output.appendLine(before.trimEnd());
         }
         const show = vscode.l10n.t('Show the output');
-        if (!report && r.code === NO_PYTHON_EXIT) {
-            // Rust の octavo に無いもの（Word、分析など）を渡す先の Python の octavo が無い
-            void offerTool('octavo-kit', this.output, () => this.build(cwd, args, name));
-            return false;
-        }
         if (!report) {
             void vscode.window.showErrorMessage(
                 r.code === null ? vscode.l10n.t('Octavo: the build was stopped, or could not be started.')
@@ -204,10 +199,6 @@ export class Runs implements vscode.Disposable {
             this.output.appendLine(before.trimEnd());
         }
         const show = vscode.l10n.t('Show the output');
-        if (!report && r.code === NO_PYTHON_EXIT) {
-            void offerTool('octavo-kit', this.output, () => this.check(cwd));
-            return undefined;
-        }
         if (!report) {
             void vscode.window.showErrorMessage(vscode.l10n.t('Octavo: the check could not run.'), show)
                 .then((p) => p === show && this.output.show());
@@ -251,9 +242,6 @@ export class Runs implements vscode.Disposable {
         const code = await vscode.window.withProgress(
             { location: vscode.ProgressLocation.Notification, title, cancellable: true },
             (_progress, token) => runStreaming(cwd, args, (text) => this.output.append(text), token));
-        if (code === NO_PYTHON_EXIT) {
-            void offerTool('octavo-kit', this.output, () => this.text(cwd, args, title));
-        }
         return code;
     }
 }

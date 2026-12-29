@@ -3,6 +3,18 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.9.0
+
+- **Octavo is one program now, with no Python in it.** `uv tool install octavo-kit` installs it as before, and the extension
+  carries it: nothing needs installing for PDFs, slides, the checks, Zotero or the writing support (Word and LaTeX need
+  pandoc, analyses Quarto, as before). Analyses in Python and in R work as they did.
+- An `octavo.config.py` that computes its settings is not read any more: write the values out, or run `octavo migrate --toml` with
+  0.8.11 (`uvx --from octavo-kit==0.8.11 octavo migrate --toml`). One with plain values is still read.
+- What cannot be done now says why; it was handed to the Python version before.
+- `octavo.command`: when set, it is what the extension runs for everything; when not, the Octavo inside the extension.
+- On a system there is no Octavo program for (Linux on musl, FreeBSD, 32 bits), `uv` and `pip` install 0.8.11.
+- Smaller: the program is 51 MB on disk (58 before), as fast.
+
 ## 0.8.11
 
 - **Make the Files…** in the "…" menu at the top right of a manuscript: tick the forms (PDF, slides, Word …) and they are made;

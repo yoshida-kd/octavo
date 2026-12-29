@@ -1562,13 +1562,7 @@ class Registry(unittest.TestCase):
 
 # =====================================================================
 class Packaging(unittest.TestCase):
-    """clone して使っても pip で入れても、同梱物が見つかること。
-
-    wheel では `templates/` と `config.example*.toml` が
-    `octavo/` の下に取り込まれる（pyproject.toml の force-include）。
-    ルート直下に同梱物を足したら、そこにも足すこと——
-    `test_every_bundled_resource_is_in_the_wheel` がそれを見張る。
-    """
+    """同梱物が見つかること。"""
 
     def pyproject(self) -> dict:
         with open(ROOT / 'pyproject.toml', 'rb') as fh:
@@ -1600,27 +1594,11 @@ class Packaging(unittest.TestCase):
                 self.assertEqual(paths.csl_cache_dir(),
                                  Path(tmp) / 'c' / 'octavo' / 'csl')
 
-    def test_console_script_and_version(self):
+    def test_the_installer_needs_no_python_of_the_day(self):
         proj = self.pyproject()['project']
-        self.assertEqual(proj['scripts'], {'octavo': 'octavo.cli:main'})
-        import octavo
-        self.assertEqual(self.pyproject()['tool']['hatch']['version']['path'],
-                         'octavo/__init__.py')
-        self.assertTrue(octavo.__version__)
-
-    def test_no_runtime_dependencies(self):
-        """標準ライブラリだけで動かす（最初に決めた制約）。"""
-        self.assertEqual(self.pyproject()['project']['dependencies'], [])
-
-    def test_every_bundled_resource_is_in_the_wheel(self):
-        inc = (self.pyproject()['tool']['hatch']['build']['targets']
-               ['wheel']['force-include'])
-        for src, dest in inc.items():
-            self.assertTrue((ROOT / src).exists(), f'{src} がない')
-            self.assertTrue(dest.startswith('octavo/'),
-                            f'{dest} はパッケージの外')
-        for name in ('templates', 'config.example.toml', 'config.example.ja.toml'):
-            self.assertIn(name, inc, f'{name} が wheel に入らない')
+        self.assertNotIn('scripts', proj)             # the command is the binary itself (rust/package.py)
+        self.assertNotIn('dependencies', proj)
+        self.assertEqual(proj['requires-python'], '>=3.8')
 
 
 # =====================================================================
@@ -4467,7 +4445,7 @@ class RustBinary(unittest.TestCase):
         for args in (['config', '--json'], ['documents', '--json']):
             self.same(args, d / 'p', [(d, '<d>')])
         # プレビューの常駐は1行ずつやりとりする
-        self.same(['preview-server'], d / 'p', [(d, '<d>')],
+        self.same(['preview-server'], d / 'p', [(d, '<d>')], data=True,
                   input='{"id": 1, "doc": "nosuchdoc", "to": "pdf"}\n{"quit": true}\n')
 
     @unittest.skipUnless(shutil.which('cargo'), 'cargo がない')
@@ -4557,7 +4535,7 @@ class RustPackaging(unittest.TestCase):
         (b / 'octavo-THIRD-PARTY.txt').write_text('notices\n', encoding='utf-8')
         return b
 
-    def test_a_platform_wheel_carries_the_binary_and_a_valid_record(self):
+    def test_a_wheel_is_the_binary_and_a_valid_record(self):
         import base64
         import csv
         import hashlib
@@ -4565,23 +4543,22 @@ class RustPackaging(unittest.TestCase):
         pkg = self.package()
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
-        pure = d / 'octavo_kit-9.9.9-py3-none-any.whl'
-        with zipfile.ZipFile(pure, 'w') as z:
-            z.writestr('octavo/__init__.py', "__version__ = '9.9.9'\n")
-            z.writestr('octavo_kit-9.9.9.dist-info/WHEEL',
-                       'Wheel-Version: 1.0\nGenerator: x\nRoot-Is-Purelib: true\nTag: py3-none-any\n')
-            z.writestr('octavo_kit-9.9.9.dist-info/RECORD', 'stale\n')
-        whl = pkg.platform_wheel('linux-x64', pure, self.bindir(d), d / 'out')
-        self.assertEqual(whl.name, 'octavo_kit-9.9.9-py3-none-manylinux_2_28_x86_64.whl')
+        v = octavo.__version__
+        whl = pkg.wheel('linux-x64', self.bindir(d), d / 'out')
+        self.assertEqual(whl.name, f'octavo_kit-{v}-py3-none-manylinux_2_28_x86_64.whl')
+        info, command = f'octavo_kit-{v}.dist-info', f'octavo_kit-{v}.data/scripts/octavo'
         with zipfile.ZipFile(whl) as z:
             names = z.namelist()
-            self.assertIn('octavo/bin/octavo', names)
-            self.assertIn('octavo/bin/octavo-THIRD-PARTY.txt', names)
-            self.assertEqual((z.getinfo('octavo/bin/octavo').external_attr >> 16) & 0o777, 0o755)
-            wheel = z.read('octavo_kit-9.9.9.dist-info/WHEEL').decode()
+            self.assertEqual([n for n in names if not n.startswith(info)], [command])       # nothing in Python
+            self.assertIn(f'{info}/licenses/octavo-THIRD-PARTY.txt', names)
+            self.assertEqual((z.getinfo(command).external_attr >> 16) & 0o777, 0o755)
+            wheel = z.read(f'{info}/WHEEL').decode()
             self.assertIn('Root-Is-Purelib: false', wheel)
             self.assertIn('Tag: py3-none-manylinux_2_28_x86_64', wheel)
-            rows = list(csv.reader(z.read('octavo_kit-9.9.9.dist-info/RECORD').decode().splitlines()))
+            meta = z.read(f'{info}/METADATA').decode('utf-8')
+            self.assertIn(f'\nName: octavo-kit\nVersion: {v}\n', meta)
+            self.assertIn((ROOT / 'README.md').read_text(encoding='utf-8'), meta)
+            rows = list(csv.reader(z.read(f'{info}/RECORD').decode().splitlines()))
             self.assertEqual(sorted(r[0] for r in rows), sorted(names))
             for name, digest, size in rows:
                 if name.endswith('RECORD'):
@@ -5116,27 +5093,20 @@ More text, see @sec-intro.
         self.assertIn('build/slides/lec-slides-w1.pdf', files)
         self.assertIn('build/pdf/paper.pdf', files)
 
-    def test_what_it_cannot_do_goes_to_the_python_cli(self):
+    def test_settings_that_are_computed_are_refused_with_what_to_do(self):
         if not shutil.which('cargo'):
             self.skipTest('cargo が要る')
-        if os.name == 'nt':
-            self.skipTest('the fake Python CLI is a shell script')
         exe = RustBinary.binary()
         d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
-        fake = d / 'fake-python-cli'
-        fake.write_text('#!/bin/sh\necho "handed to python: $*" >&2\nexit 7\n', encoding='utf-8')
-        fake.chmod(0o755)
         root = self.project(d / 'p')
-        env = dict(os.environ, OCTAVO_RUST=str(exe), OCTAVO_LANG='en', OCTAVO_PYTHON_CLI=str(fake))
-        # settings that are computed: only Python runs them
         (root / 'octavo.toml').unlink()
         (root / 'octavo.config.py').write_text("CONFIG = dict(lang='en')\n", encoding='utf-8')
         for extra in ([], ['--json'], ['--to', 'word']):
             argv = [str(exe), 'build', '--compile', '--no-analysis', '--offline', *extra]
-            code, _, err = self.run_build(argv, root, env)
-            self.assertEqual(code, 7, extra)
-            self.assertIn('handed to python: build', err)
+            code, _, err = self.run_build(argv, root, dict(os.environ, OCTAVO_LANG='en'))
+            self.assertEqual(code, 1, extra)
+            self.assertIn('write the values out', err)
 
 
 class RustThroughPandoc(unittest.TestCase):
@@ -5904,9 +5874,8 @@ class RustAnalysis(RustPlay):
                       qmds={'a.qmd': 'FAIL-ALWAYS'}, files={'assets/values/a.json': '{"a_n": 1}'})
             self.assertEqual(self.last[0][0][1], 1)
 
-    def test_a_build_handed_over_after_the_analysis_does_not_run_it_again(self):
-        # a template that is not UTF-8: the Rust octavo finds that out only after the analysis ran, and passes the
-        # build on without the analysis
+    def test_a_build_that_stops_after_the_analysis_says_why(self):
+        # a template that is not UTF-8: the Rust octavo finds that out only after the analysis ran
         d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         root = d / 'project'
@@ -5914,14 +5883,13 @@ class RustAnalysis(RustPlay):
                      files={'docs/paper/paper.md': '---\ntitle: P\noutputs: [pdf]\n---\n\nx\n',
                             'templates/typst/crossref.typ': b'\xff'})
         (d / 'quarto').write_text(self.QUARTO, encoding='utf-8')
-        (d / 'python-cli').write_text('#!/bin/sh\necho "handed: $*"\n', encoding='utf-8')
-        for name in ('quarto', 'python-cli'):
-            (d / name).chmod(0o755)
+        (d / 'quarto').chmod(0o755)
         env = dict(os.environ, PATH=f'{d}{os.pathsep}{os.environ["PATH"]}', FAKE_LOG=str(d / 'log'),
-                   OCTAVO_PYTHON_CLI=str(d / 'python-cli'), OCTAVO_FONTS_FETCH='off')
+                   OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off')
         r = subprocess.run([str(self.exe), 'build', '--json', '--force-analysis', '--offline'], cwd=root,
                            capture_output=True, text=True, encoding='utf-8', env=env)
-        self.assertEqual(r.stdout, 'handed: build --json --offline --no-analysis\n', r.stderr)
+        self.assertEqual((r.returncode, r.stdout), (1, ''), r.stderr)
+        self.assertIn('crossref.typ', r.stderr)
         self.assertEqual((d / 'log').read_text(encoding='utf-8').count('quarto render'), 1)
 
     @unittest.skipIf(hasattr(os, 'geteuid') and os.geteuid() == 0, 'root may write anywhere')
@@ -6912,7 +6880,7 @@ x = 1
 class RustDoctor(unittest.TestCase):
     """`octavo doctor` and `doctor --json` from the Rust octavo (asked by the extension where there is no Python
     octavo): the same findings and words as Python's, for the same stand-in tools. It leaves out what is about
-    the Python octavo itself (the `python` line, a clone's folder), and says so with "native": true."""
+    the Python octavo itself (the `python` line, a clone's folder), the only differences."""
 
     RSCRIPT = r'''#!/bin/sh
 case "$*" in
@@ -6970,7 +6938,7 @@ esac
             self.assertEqual(j.returncode, 0, who + j.stderr)
             data = json.loads(j.stdout)
             self.assertEqual(data.pop('version'), octavo.__version__)
-            self.assertEqual(data.pop('native', False), who == 'rust')
+            data.pop('native', None)                      # Python's, for extensions before 0.9.0
             clone = data.pop('clone')
             self.assertEqual(clone, None if who == 'rust' else str(ROOT))
             self.assertEqual('python' in data['tools'], who == 'python')
@@ -7575,7 +7543,7 @@ class RustWriting(RustPlay):
         return step
 
     def play(self, steps: list, lang: str = 'en', env: dict | None = None, files: dict | None = None,
-             config: str = '', home: dict | None = None, tools=('git',), handed: bool = False) -> list:
+             config: str = '', home: dict | None = None, tools=('git',), refused: bool = False) -> list:
         """As in RustPlay. A step may be (folder, [arguments]). Dates of today are masked, and the files
         under the home folder (what is written there too) are compared."""
         d = Path(tempfile.mkdtemp()).resolve()
@@ -7621,10 +7589,11 @@ class RustWriting(RustPlay):
                      for p in sorted(top.rglob('*')) if p.is_file() and '.git' not in p.relative_to(top).parts}
             return out, wrote
 
-        if handed:
+        if refused:
             self.last = one('rust')
             for step in self.last[0]:
-                self.assertIn('handed to python', step[3])
+                self.assertEqual((step[1], step[2]), (1, ''))
+                self.assertIn('could not be done', step[3])
         else:
             self.last = twin.check(self, one('rust'), lambda: one('python'), [(d, '<d>')])
         return self.last[0]
@@ -7661,7 +7630,7 @@ class RustFmtAndOutline(RustWriting):
         self.play([['fmt'], ['fmt', '--no-split']], files={self.PAPER: '# H\n\n' + body})
 
     def test_fmt_without_git(self):
-        self.play([['fmt', '--apply']], tools=(), files={self.PAPER: self.BROKEN}, handed=True)
+        self.play([['fmt', '--apply']], tools=(), files={self.PAPER: self.BROKEN}, refused=True)
         self.play([['fmt']], tools=(), files={self.PAPER: self.BROKEN})
 
     PLAN = ('---\ntitle: P\noutputs: [pdf]\n---\n\nBefore any heading we show that it grows.\n\n# Introduction {#sec-intro}\n\n'
@@ -7742,10 +7711,10 @@ class RustTranslation(RustWriting):
         self.play([[*self.T, 'paper'], [*self.T, 'paper', '--mark']],
                   files={k: v.replace('\n', '\r\n') for k, v in self.FILES.items()})
 
-    def test_what_is_left_to_python(self):
+    def test_what_is_refused(self):
         files = {**self.FILES, 'docs/paper/paper.md': '---\ntitle: [a, b]\n---\n\n# A\n'}
         self.play([[*self.T, 'paper'], [*self.T, 'paper', '--mark']],
-                  files=files, handed=True)
+                  files=files, refused=True)
 
 
 class RustWritingPacks(RustWriting):
@@ -7879,7 +7848,7 @@ class RustWritingPacks(RustWriting):
                                text=True, encoding='utf-8')
             self.assertIn('Octavo does not read it', r.stdout + r.stderr, flag)
             self.assertIn('Two', r.stdout, r.stderr)
-        self.play([[*self.W, '--section', '']], handed=True)
+        self.play([[*self.W, '--section', '']], refused=True)
 
 
 class RustRevise(RustWriting):
@@ -7981,13 +7950,13 @@ class RustRevise(RustWriting):
         name = 'docs/paper/revise.json'
         for text in ('', '{}', '{"paper": {}, "other": {"x": [1.50, null, "é"]}}', '{"paper": {"passes": [], "verdicts": {"k": {"verdict": "fine", "check": "ai", "para": "p"}}}}', '{"pa'):
             self.play([self.R, ['writing', '--stats']], files={**self.FILES, name: text}, config=self.CONFIG)
-        self.play([self.R], files={**self.FILES, name: '[]'}, handed=True)
+        self.play([self.R], files={**self.FILES, name: '[]'}, refused=True)
         self.play([self.R, [*self.R, '--print']], files={k: v.replace('\n', '\r\n') for k, v in self.FILES.items()},
                   config='revise_sentence_words = 5\nrevise_sentence_chars = 0\n')
 
-    def test_what_is_left_to_python(self):
+    def test_what_is_refused(self):
         for args in ([*self.R, '--fine', ''],):
-            self.play([args], files=self.FILES, handed=True)
+            self.play([args], files=self.FILES, refused=True)
 
 
 class Messages(unittest.TestCase):
@@ -11529,7 +11498,7 @@ class RustSettingsWords(RustMoved):
                                  ("CONFIG = dict(lang='en')\n", ['documents'], 'write the values out')):
             (d / 'octavo.config.py').write_text(text, encoding='utf-8')
             r = subprocess.run([str(exe), *args], cwd=d, env=env, capture_output=True, text=True, encoding='utf-8')
-            self.assertEqual(r.returncode, 69, r.stderr)
+            self.assertEqual(r.returncode, 1, r.stderr)
             self.assertIn(said, r.stderr)
 
     def test_what_is_no_toml(self):
@@ -14509,16 +14478,15 @@ class RustReview(RustSubmitPlay):
         self.assertIn('田中', self.last[0][0][2])
         self.assertEqual(self.last[0][3][1], 0)
 
-    def test_what_it_cannot_read_is_left_to_python(self):
+    def test_what_it_cannot_read_is_refused(self):
         d = self.folder()
         good = self.docx(self.BODY, how=0)
         for name, data in (('xml', self.docx('<w:p>')), ('crc', good.replace(b'untouched', b'untouchxd'))):
             (d / 'x.docx').write_bytes(data)
-            (d / 'py').write_text('#!/bin/sh\necho "handed: $*"\n', encoding='utf-8')
-            (d / 'py').chmod(0o755)
             r = subprocess.run([str(self.exe), 'review', 'x.docx'], cwd=d, capture_output=True, text=True,
-                               encoding='utf-8', env=dict(os.environ, OCTAVO_PYTHON_CLI=str(d / 'py')))
-            self.assertEqual(r.stdout, 'handed: review x.docx\n', name)
+                               encoding='utf-8', env=dict(os.environ, OCTAVO_LANG='en'))
+            self.assertEqual((r.returncode, r.stdout), (1, ''), name)
+            self.assertIn('could not be done', r.stderr)
 
 
 class RustAI(RustSubmitPlay):
@@ -14713,16 +14681,15 @@ echo '{"event": "result", "engines": {"1": "layer", "2": "ndlocr", "3": "layer"}
         self.ask([self.run_('summarize', 'refs/private/s.md')])
         self.assertEqual(len(self.sent), 1)
 
-    def test_an_address_read_two_ways_is_left_to_python(self):
+    def test_an_address_read_two_ways_is_refused(self):
         d = self.folder()
         self.project(d / 'p', {}, files=self.FILES)
-        (d / 'py').write_text('#!/bin/sh\necho "handed: $*"\n', encoding='utf-8')
-        (d / 'py').chmod(0o755)
         for more in ({'OCTAVO_AI_URL': 'http://localhost@ai.invalid/v1'}, {'OCTAVO_AI_KEY': 'a b'}):
-            env = {**os.environ, **self.env, 'OCTAVO_PYTHON_CLI': str(d / 'py'), 'OCTAVO_RUST_WHY': '1', **more}
+            env = {**os.environ, **self.env, 'OCTAVO_LANG': 'en', **more}
             r = subprocess.run([str(self.exe), *self.run_('summarize', 'refs/private/s.md')], cwd=d / 'p', env=env,
                                capture_output=True, text=True, encoding='utf-8')
-            self.assertEqual(r.stdout, 'handed: ai run summarize refs/private/s.md\n')
+            self.assertEqual((r.returncode, r.stdout), (1, ''))
+            self.assertIn('could not be done', r.stderr)
             self.assertNotIn('a b', r.stderr)
         self.assertEqual(self.seen, [])
 
@@ -15094,12 +15061,11 @@ exit 0
         self.assertIn('Line 0 of prose', self.last[2]['replication.zip.txt'])
         d = self.folder()
         self.project(d / 'p', {'a.qmd': self.A}, files={**self.FILES, 'analysis/replication/a.en.json': '{'})
-        (d / 'py').write_text('#!/bin/sh\necho "handed: $*"\n', encoding='utf-8')
-        (d / 'py').chmod(0o755)
-        for more in ([], ['--dir']):                      # a broken translation file: Python says what is wrong with it
+        for more in ([], ['--dir']):                      # a broken translation file
             r = subprocess.run([str(self.exe), *self.R, *more], cwd=d / 'p', capture_output=True, text=True, encoding='utf-8',
-                               env={**os.environ, 'OCTAVO_PYTHON_CLI': str(d / 'py')})
-            self.assertEqual(r.stdout, f'handed: {" ".join([*self.R, *more])}\n')
+                               env={**os.environ, 'OCTAVO_LANG': 'en'})
+            self.assertEqual((r.returncode, r.stdout), (1, ''))
+            self.assertIn('could not be done', r.stderr)
             self.assertFalse((d / 'p/replication').exists())
 
     # ---- without the helper
@@ -15293,10 +15259,10 @@ class ToolSetup(unittest.TestCase):
             d = Path(d).resolve()
             home, clone = d / 'home', d / 'clone'
             (home / '.local' / 'bin').mkdir(parents=True)
-            (clone / 'bin').mkdir(parents=True)
-            (clone / 'octavo').mkdir()
-            (clone / 'setup.sh').write_text('', encoding='utf-8')
-            fake = clone / 'bin' / 'octavo'
+            fake = clone / 'rust' / 'target' / 'release' / 'octavo'
+            fake.parent.mkdir(parents=True)
+            for name in ('setup.sh', 'rust/Cargo.toml'):
+                (clone / name).write_text('', encoding='utf-8')
             fake.write_text('#!/bin/sh\necho "octavo 0.1.0"\n', encoding='utf-8')
             fake.chmod(0o755)
             (home / '.local' / 'bin' / 'octavo').symlink_to(fake)
@@ -15375,15 +15341,6 @@ class ToolSetup(unittest.TestCase):
         script, *rest = said([str(alone)])
         self.assertEqual(rest, [*beside[1:], '--octavo-version', octavo.__version__])
         self.assertEqual(Path(script).read_bytes(), self.SETUP.read_bytes())
-
-    def test_the_wheel_carries_setup_sh(self):
-        text = (ROOT / 'pyproject.toml').read_text(encoding='utf-8')
-        self.assertIn('"setup.sh" = "octavo/setup.sh"', text)
-        # wheel の中の setup.sh があっても clone 扱いにはしない（CSL を site-packages に書かない）
-        with tempfile.TemporaryDirectory() as tmp:
-            with unittest.mock.patch.object(paths, 'REPO', Path(tmp)):
-                self.assertFalse(paths.is_clone())
-                self.assertNotEqual(paths.csl_cache_dir().parent, paths.PKG)
 
     def test_the_extension_ships_the_same_setup_sh(self):
         pkg = json.loads((self.EXT / 'package.json').read_text(encoding='utf-8'))
@@ -16174,10 +16131,8 @@ class ReferenceDocs(unittest.TestCase):
             code = cli.main(['docs', *args])
         return code, out.getvalue()
 
-    def test_it_ships_in_the_wheel(self):
-        text = (ROOT / 'pyproject.toml').read_text(encoding='utf-8')
+    def test_it_is_found(self):
         for name in ('reference.md', 'reference.ja.md'):
-            self.assertIn(f'"docs/{name}" = "octavo/docs/{name}"', text)
             self.assertTrue(paths.reference_doc('ja' if 'ja' in name else 'en').exists())
 
     def test_list_number_words_and_search(self):

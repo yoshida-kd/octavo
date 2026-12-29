@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
+use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
@@ -18,7 +18,7 @@ use typst_kit::fonts::FontStore;
 
 use crate::analysis;
 use crate::build::command::{Args, build_docs};
-use crate::argparse::{self, Given};
+use crate::argparse;
 use crate::cli_json::{self, analysis_units, slot_map, tr, tr_pairs, tr_slots};
 use crate::confedit;
 use crate::config::{self, Config, Document};
@@ -162,7 +162,7 @@ pub(crate) fn results_text(results: &[PreviewResult], hints: bool, lang: &str) -
 
 impl Job<'_> {
     /// `Err`: the command cannot go on, and why.
-    fn build(&self, a: &Given) -> Result<(), String> {
+    fn build(&self) -> Result<(), String> {
         if let Some(plan) = &self.plan
             && analysis::run_and_say(self.cfg, plan, &self.cwd, false, self.lang).is_none()
         {
@@ -179,29 +179,12 @@ impl Job<'_> {
             )
             .to_string());
         }
-        match build_docs(self.cfg, &docs, self.targets.as_deref(), &self.args, self.fonts.clone(), 0) {
+        match build_docs(self.cfg, &docs, self.targets.as_deref(), &self.args, self.fonts.clone()) {
             Ok(results) => {
                 print!("{}", results_text(&results, false, self.lang));
                 return Ok(());
             }
-            Err(h) => crate::handoff::explain(h.reason),
-        }
-        // the documents by name: without any, `octavo build` begins with a line about the project
-        let mut cmd = Command::new(std::env::current_exe().map_err(|e| e.to_string())?);
-        cmd.arg("build").args(docs.iter().map(|d| &d.name)).args(["--offline", "--no-analysis"]);
-        for flag in ["--appendix", "--compile", "--no-citations"] {
-            if a.has(flag) {
-                cmd.arg(flag);
-            }
-        }
-        for name in ["--to", "--config"] {
-            if let Some(v) = a.value(name) {
-                cmd.arg(format!("{name}={v}"));
-            }
-        }
-        let _ = io::stdout().flush();
-        if let Err(e) = cmd.status() {
-            eprintln!("{e}");
+            Err(why) => eprintln!("{}", crate::refused::why("build", why)),
         }
         Ok(())
     }
@@ -260,7 +243,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
         last = now;
         println!("\n--- {} {}", tr("something changed, rebuilding", lang), chrono::Local::now().format("%H:%M:%S"));
         let _ = io::stdout().flush();
-        if let Err(why) = job.build(&a) {
+        if let Err(why) = job.build() {
             return stop(why);
         }
         let _ = io::stdout().flush();

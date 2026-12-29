@@ -10,7 +10,7 @@ use serde_json::{Map, Value};
 use crate::cli_json::{py_json_dumps, tr, tr_slots};
 use crate::config::{Config, Document};
 
-/// What a command prints. Kept until the command is done, so that it can still be left to Python.
+/// What a command prints. Kept until the command is done, so that a refusal prints nothing else.
 #[derive(Default)]
 pub(crate) struct Said {
     pub out: String,
