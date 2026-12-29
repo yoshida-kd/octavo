@@ -12,15 +12,19 @@
     "beamer": false,
     "docx": false,
     "latex": false,
-    "typst": true,
-    "typst-notes": true,
-    "typst-poster": true,
-    "typst-slides": true,
-    "typst-slides-handout": true
+    "typst": false,
+    "typst-notes": false,
+    "typst-poster": false,
+    "typst-slides": false,
+    "typst-slides-handout": false
    },
-   "missing": [],
+   "missing": [
+    "a CJK font for Typst",
+    "pandoc",
+    "pandoc 2.11+ (CSL citations)"
+   ],
    "r_editor": null,
-   "ready": true,
+   "ready": false,
    "shared": {
     "ai": {
      "AI_ALLOW": false,
@@ -128,12 +132,12 @@
      "ok": true
     },
     "typst_cjk": {
-     "detail": "21 found  e.g. IPAexGothic",
-     "ok": true
+     "detail": "Typst can see no CJK font",
+     "ok": false
     },
     "typst_default_fonts": {
-     "detail": "all there: BIZ UDGothic, BIZ UDMincho, Inter, Libertinus Serif",
-     "ok": true
+     "detail": "missing: BIZ UDGothic, BIZ UDMincho, Inter (a fallback font is used instead)",
+     "ok": false
     },
     "uv": {
      "detail": "not found (sets up .venv for a Python .qmd)",
@@ -174,17 +178,17 @@
    "csl",
    "wsl"
   ],
-  0,
+  1,
   [
    "== Tools =================================================",
    "[  ok  ] how it runs            Linux",
-   "[ note ] pandoc                 not found (only needed for Word and LaTeX: octavo tool-get pandoc)",
-   "[ note ]   └ CSL citations      —",
+   "[ none ] pandoc                 not found",
+   "[ none ]   └ CSL citations      —",
    "[  ok  ]   └ Typst output       built into the Rust octavo",
    "[  ok  ] Typst                  Typst 0.15.1, built into the Rust octavo",
    "[  ok  ]   └ Rust octavo        octavo <version>  (<repo>/rust/target/debug/octavo)",
-   "[  ok  ]   └ visible to Typst   21 found  e.g. IPAexGothic",
-   "[  ok  ]   └ default typefaces  all there: BIZ UDGothic, BIZ UDMincho, Inter, Libertinus Serif",
+   "[ none ]   └ visible to Typst   Typst can see no CJK font",
+   "[ note ]   └ default typefaces  missing: BIZ UDGothic, BIZ UDMincho, Inter (a fallback font is used instead)",
    "[  ok  ] display language       en  (OCTAVO_LANG)  — set OCTAVO_LANG=ja for Japanese",
    "",
    "== Analysis (only when you use a .qmd) ===================",
@@ -205,12 +209,12 @@
    "[ note ] luatexja",
    "",
    "== Formats you can produce ===============================",
-   "[  ok  ] typst",
-   "[  ok  ] typst-slides",
-   "[  ok  ] typst-slides-handout",
-   "[  ok  ] typst-notes",
-   "[  ok  ] typst-poster",
-   "[ note ] docx          install pandoc to use this (missing: pandoc, pandoc 2.11+ (CSL citations))",
+   "[ none ] typst         missing: a CJK font for Typst",
+   "[ none ] typst-slides  missing: a CJK font for Typst",
+   "[ none ] typst-slides-handout missing: a CJK font for Typst",
+   "[ none ] typst-notes   missing: a CJK font for Typst",
+   "[ none ] typst-poster  missing: a CJK font for Typst",
+   "[ none ] docx          missing: pandoc, pandoc 2.11+ (CSL citations)",
    "[ note ] latex         install TeX to use this (missing: LuaLaTeX, ltjsarticle (texlive-lang-japanese))",
    "[ note ] beamer        install TeX to use this (missing: LuaLaTeX, beamer)",
    "",
@@ -223,9 +227,16 @@
    "",
    "  For the analysis (Quarto, R (Rscript), renv, uv (Python)): octavo setup",
    "",
+   "  For the default typefaces: sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter (then fc-cache -f)",
+   "",
    "  For LaTeX / Beamer too: octavo setup --with-tex",
    "",
-   "  Every common format (typst / docx) works."
+   "== What to add ===========================================",
+   "  sudo apt install fonts-noto-cjk (then fc-cache -f). For a font kept elsewhere, point TYPST_FONT_PATHS at its folder",
+   "  sudo apt install pandoc (if it is old, take the .deb from GitHub)",
+   "  upgrade to pandoc 2.11 or newer (CSL citations need it)",
+   "",
+   "  To install them all: octavo setup"
   ],
   "",
   ""
@@ -243,15 +254,19 @@
     "beamer": false,
     "docx": false,
     "latex": false,
-    "typst": true,
-    "typst-notes": true,
-    "typst-poster": true,
-    "typst-slides": true,
-    "typst-slides-handout": true
+    "typst": false,
+    "typst-notes": false,
+    "typst-poster": false,
+    "typst-slides": false,
+    "typst-slides-handout": false
    },
-   "missing": [],
+   "missing": [
+    "Typst 用の日本語フォント",
+    "pandoc",
+    "pandoc 2.11+（CSL 引用）"
+   ],
    "r_editor": null,
-   "ready": true,
+   "ready": false,
    "shared": {
     "ai": {
      "AI_ALLOW": false,
@@ -359,12 +374,12 @@
      "ok": true
     },
     "typst_cjk": {
-     "detail": "21 件  例: IPAexGothic",
-     "ok": true
+     "detail": "Typst から見える日本語フォントがない",
+     "ok": false
     },
     "typst_default_fonts": {
-     "detail": "揃っている: BIZ UDGothic, BIZ UDMincho, Inter, Libertinus Serif",
-     "ok": true
+     "detail": "ない: BIZ UDGothic, BIZ UDMincho, Inter（代わりのフォントで組む）",
+     "ok": false
     },
     "uv": {
      "detail": "ない（Python の .qmd に使う .venv を作る）",
@@ -405,17 +420,17 @@
    "csl",
    "wsl"
   ],
-  0,
+  1,
   [
    "== ツール ===================================================",
    "[  ok  ] 実行環境                   Linux",
-   "[ 注意 ] pandoc                 なし（Word と LaTeX にだけ要る: octavo tool-get pandoc）",
-   "[ 注意 ]   └ CSL 引用             —",
+   "[ 不足 ] pandoc                 見つからない",
+   "[ 不足 ]   └ CSL 引用             —",
    "[  ok  ]   └ Typst 出力           Rust 版の octavo に内蔵",
    "[  ok  ] Typst                  Typst 0.15.1（Rust 版の octavo に内蔵）",
    "[  ok  ]   └ Rust 版の octavo     octavo <version>  (<repo>/rust/target/debug/octavo)",
-   "[  ok  ]   └ Typst から見えるか       21 件  例: IPAexGothic",
-   "[  ok  ]   └ 既定の書体              揃っている: BIZ UDGothic, BIZ UDMincho, Inter, Libertinus Serif",
+   "[ 不足 ]   └ Typst から見えるか       Typst から見える日本語フォントがない",
+   "[ 注意 ]   └ 既定の書体              ない: BIZ UDGothic, BIZ UDMincho, Inter（代わりのフォントで組む）",
    "[  ok  ] 表示言語                   ja  (OCTAVO_LANG)",
    "",
    "== 分析（.qmd を使うときだけ） ======================================",
@@ -436,12 +451,12 @@
    "[ 注意 ] luatexja",
    "",
    "== 出力できる形式 ===============================================",
-   "[  ok  ] typst",
-   "[  ok  ] typst-slides",
-   "[  ok  ] typst-slides-handout",
-   "[  ok  ] typst-notes",
-   "[  ok  ] typst-poster",
-   "[ 注意 ] docx          pandoc を入れれば出力できる（足りない: pandoc, pandoc 2.11+（CSL 引用））",
+   "[ 不足 ] typst         足りない: Typst 用の日本語フォント",
+   "[ 不足 ] typst-slides  足りない: Typst 用の日本語フォント",
+   "[ 不足 ] typst-slides-handout 足りない: Typst 用の日本語フォント",
+   "[ 不足 ] typst-notes   足りない: Typst 用の日本語フォント",
+   "[ 不足 ] typst-poster  足りない: Typst 用の日本語フォント",
+   "[ 不足 ] docx          足りない: pandoc, pandoc 2.11+（CSL 引用）",
    "[ 注意 ] latex         TeX を入れれば出力できる（足りない: LuaLaTeX, ltjsarticle（texlive-lang-japanese））",
    "[ 注意 ] beamer        TeX を入れれば出力できる（足りない: LuaLaTeX, beamer）",
    "",
@@ -454,9 +469,16 @@
    "",
    "  分析に使うもの（Quarto, R (Rscript), renv, uv（Python））: octavo setup",
    "",
+   "  既定の書体を入れるなら: sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter（入れた後 fc-cache -f）",
+   "",
    "  LaTeX / Beamer も使うなら: octavo setup --with-tex",
    "",
-   "  通常使う形式（typst / docx）はすべて出力できる。"
+   "== 足すもの ==================================================",
+   "  sudo apt install fonts-noto-cjk（入れた後 fc-cache -f）。別の場所のフォントなら TYPST_FONT_PATHS でそのフォルダを指す",
+   "  sudo apt install pandoc（古ければ GitHub の .deb を入れる）",
+   "  pandoc 2.11 以上に更新する（CSL 引用に必要）",
+   "",
+   "  まとめて入れるなら: octavo setup"
   ],
   "",
   ""

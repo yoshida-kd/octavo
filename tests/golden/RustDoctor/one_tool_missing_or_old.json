@@ -274,18 +274,20 @@
     "beamer": true,
     "docx": true,
     "latex": true,
-    "typst": true,
-    "typst-notes": true,
-    "typst-poster": true,
-    "typst-slides": true,
-    "typst-slides-handout": true
+    "typst": false,
+    "typst-notes": false,
+    "typst-poster": false,
+    "typst-slides": false,
+    "typst-slides-handout": false
    },
-   "missing": [],
+   "missing": [
+    "Typst 用の日本語フォント"
+   ],
    "r_editor": {
     "languageserver": true,
     "library": "/home/u/R/lib"
    },
-   "ready": true,
+   "ready": false,
    "shared": {
     "ai": {
      "AI_ALLOW": false,
@@ -413,12 +415,12 @@
      "ok": true
     },
     "typst_cjk": {
-     "detail": "21 件  例: IPAexGothic",
-     "ok": true
+     "detail": "Typst から見える日本語フォントがない",
+     "ok": false
     },
     "typst_default_fonts": {
-     "detail": "揃っている: BIZ UDGothic, BIZ UDMincho, Inter, Libertinus Serif",
-     "ok": true
+     "detail": "ない: BIZ UDGothic, BIZ UDMincho, Inter（代わりのフォントで組む）",
+     "ok": false
     },
     "uv": {
      "detail": "uv 0.12.18 (x86_64)  (<d>/bin/uv)",
@@ -464,7 +466,7 @@
    "csl",
    "wsl"
   ],
-  0,
+  1,
   [
    "== ツール ===================================================",
    "[  ok  ] 実行環境                   Linux",
@@ -473,8 +475,8 @@
    "[  ok  ]   └ Typst 出力           Typst 出力（-t typst）",
    "[  ok  ] Typst                  Typst 0.15.1（Rust 版の octavo に内蔵）",
    "[  ok  ]   └ Rust 版の octavo     octavo <version>  (<repo>/rust/target/debug/octavo)",
-   "[  ok  ]   └ Typst から見えるか       21 件  例: IPAexGothic",
-   "[  ok  ]   └ 既定の書体              揃っている: BIZ UDGothic, BIZ UDMincho, Inter, Libertinus Serif",
+   "[ 不足 ]   └ Typst から見えるか       Typst から見える日本語フォントがない",
+   "[ 注意 ]   └ 既定の書体              ない: BIZ UDGothic, BIZ UDMincho, Inter（代わりのフォントで組む）",
    "[  ok  ] 表示言語                   ja  (OCTAVO_LANG)",
    "",
    "== 分析（.qmd を使うときだけ） ======================================",
@@ -500,11 +502,11 @@
    "[  ok  ] luatexja",
    "",
    "== 出力できる形式 ===============================================",
-   "[  ok  ] typst",
-   "[  ok  ] typst-slides",
-   "[  ok  ] typst-slides-handout",
-   "[  ok  ] typst-notes",
-   "[  ok  ] typst-poster",
+   "[ 不足 ] typst         足りない: Typst 用の日本語フォント",
+   "[ 不足 ] typst-slides  足りない: Typst 用の日本語フォント",
+   "[ 不足 ] typst-slides-handout 足りない: Typst 用の日本語フォント",
+   "[ 不足 ] typst-notes   足りない: Typst 用の日本語フォント",
+   "[ 不足 ] typst-poster  足りない: Typst 用の日本語フォント",
    "[  ok  ] docx",
    "[  ok  ] latex",
    "[  ok  ] beamer",
@@ -516,7 +518,12 @@
    "  ファイルの AI の設定: なし（octavo.toml と OCTAVO_AI_* が先）",
    "  refolio（スキャンした PDF の文字）: <d>/bin/refolio",
    "",
-   "  通常使う形式（typst / docx）はすべて出力できる。"
+   "  既定の書体を入れるなら: sudo apt install fonts-morisawa-bizud-gothic fonts-morisawa-bizud-mincho fonts-inter（入れた後 fc-cache -f）",
+   "",
+   "== 足すもの ==================================================",
+   "  sudo apt install fonts-noto-cjk（入れた後 fc-cache -f）。別の場所のフォントなら TYPST_FONT_PATHS でそのフォルダを指す",
+   "",
+   "  まとめて入れるなら: octavo setup"
   ],
   "",
   ""

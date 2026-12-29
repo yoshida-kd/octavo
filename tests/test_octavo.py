@@ -9,6 +9,7 @@ pandoc が要るテストは、なければ自動で飛ばす。CSL 引用（pan
 """
 from __future__ import annotations
 
+import atexit
 import ast
 import argparse
 import contextlib
@@ -45,6 +46,9 @@ os.environ['XDG_CACHE_HOME'] = tempfile.mkdtemp(prefix='octavo-test-cache-')
 os.environ['REFOLIO_CONFIG'] = str(Path(tempfile.mkdtemp(prefix='octavo-test-shared-')) / 'env')
 # 組むたびにフォントを取りに行かない（取得そのものは FontFetch が偽の octavo で確かめる）
 os.environ['OCTAVO_FONTS_FETCH'] = 'off'
+# they go with the tests: uv alone leaves some 70 MB in the cache each time
+for _d in (os.environ['XDG_CONFIG_HOME'], os.environ['XDG_CACHE_HOME'], os.path.dirname(os.environ['REFOLIO_CONFIG'])):
+    atexit.register(shutil.rmtree, _d, ignore_errors=True)
 # the records (tests/golden/) hold the modes and the local times of files: the same on every machine
 os.umask(0o022)
 if hasattr(time, 'tzset'):
@@ -6956,7 +6960,8 @@ esac
             cfg.chmod(mode)
         e = {'PATH': str(d / 'bin'), 'HOME': str(d / 'home'), 'OCTAVO_LANG': lang, 'OCTAVO_RUST': str(self.exe),
              'REFOLIO_CONFIG': str(cfg), 'OCTAVO_FONTS_FETCH': 'off', 'OCTAVO_PYTHON_CLI': shutil.which('false'),
-             'LANG': 'en_US.UTF-8', **(env or {})}
+             # where there is no `typst`, the Rust octavo's own is asked: not for the fonts of this machine
+             'TYPST_IGNORE_SYSTEM_FONTS': 'true', 'LANG': 'en_US.UTF-8', **(env or {})}
 
         def one(who: str) -> tuple:
             argv = [str(self.exe)] if who == 'rust' else [sys.executable, str(ROOT / 'bin' / 'octavo')]
