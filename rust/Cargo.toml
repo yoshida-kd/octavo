@@ -1,7 +1,7 @@
 [package]
 name = "octavo"
 # Octavo の版
-version = "0.9.0"
+version = "0.9.1"
 edition = "2024"
 description = "Octavo: one Markdown manuscript to PDF, slides and Word, with the paper's numbers from the analysis"
 license = "MIT"
@@ -17,15 +17,16 @@ typst = "=0.15.1"
 typst-pdf = "=0.15.1"
 typst-layout = "=0.15.1"
 typst-eval = "=0.15.1"
-typst-kit = { version = "=0.15.1", default-features = false, features = ["scan-fonts", "embedded-fonts", "system-files", "emit-diagnostics", "datetime"] }
+typst-kit = { version = "=0.15.1", default-features = false, features = ["scan-fonts", "system-files", "emit-diagnostics", "datetime"] }
 comemo = "0.5"
+rayon = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 toml = { version = "0.8", features = ["preserve_order"] }
 # the Markdown preprocessing (prepare/), ported from octavo/md.py etc., keeps their regular expressions
 regex = "1"
-fancy-regex = "0.14"
+fancy-regex = "0.16"
 # the remembered slide cuts are keyed by SHA-256, as Python keys them (octavo-cuts.json is shared)
 sha2 = "0.10"
 typst-render = "=0.15.1"

@@ -1,0 +1,36 @@
+{"args": {"accepted": {}, "key": "a", "issue": "Japanese name without a comma (the given name is read as the family name)"}, "result": null, "calls": {}}
+{"args": {"accepted": {"yamada2020": {"no page range or DOI": "紀要"}}, "key": "exampleorg2011", "issue": "contains Japanese but has no langid"}, "result": null, "calls": {}}
+{"args": {"accepted": {"yamada2020": {"no page range or DOI": "紀要"}}, "key": "noyear", "issue": "no year (shows as [n.d.])"}, "result": null, "calls": {}}
+{"args": {"accepted": {"yamada2020": {"no page range or DOI": "紀要"}}, "key": "noyear", "issue": "no page range or DOI"}, "result": null, "calls": {}}
+{"args": {"accepted": {"yamada2020": {"no page range or DOI": "紀要"}}, "key": "yamada2020", "issue": "Japanese name without a comma (the given name is read as the family name)"}, "result": null, "calls": {}}
+{"args": {"accepted": {"yamada2020": {"no page range or DOI": "紀要"}}, "key": "yamada2020", "issue": "no page range or DOI"}, "result": "紀要", "calls": {}}
+{"args": {"accepted": {"yamada2020": {"ページも DOI もない": "紀要"}}, "key": "exampleorg2011", "issue": "contains Japanese but has no langid"}, "result": null, "calls": {}}
+{"args": {"accepted": {"yamada2020": {"ページも DOI もない": "紀要"}}, "key": "noyear", "issue": "no year (shows as [n.d.])"}, "result": null, "calls": {}}
+{"args": {"accepted": {"yamada2020": {"ページも DOI もない": "紀要"}}, "key": "noyear", "issue": "no page range or DOI"}, "result": null, "calls": {}}
+{"args": {"accepted": {"yamada2020": {"ページも DOI もない": "紀要"}}, "key": "yamada2020", "issue": "Japanese name without a comma (the given name is read as the family name)"}, "result": null, "calls": {}}
+{"args": {"accepted": {"yamada2020": {"ページも DOI もない": "紀要"}}, "key": "yamada2020", "issue": "no page range or DOI"}, "result": "紀要", "calls": {}}
+{"args": {"accepted": {"yamada2020": "紀要"}, "key": "exampleorg2011", "issue": "contains Japanese but has no langid"}, "result": null, "calls": {}}
+{"args": {"accepted": {"yamada2020": "紀要"}, "key": "noyear", "issue": "no year (shows as [n.d.])"}, "result": null, "calls": {}}
+{"args": {"accepted": {"yamada2020": "紀要"}, "key": "noyear", "issue": "no page range or DOI"}, "result": null, "calls": {}}
+{"args": {"accepted": {"yamada2020": "紀要"}, "key": "yamada2020", "issue": "Japanese name without a comma (the given name is read as the family name)"}, "result": "紀要", "calls": {}}
+{"args": {"accepted": {"yamada2020": "紀要"}, "key": "yamada2020", "issue": "no page range or DOI"}, "result": "紀要", "calls": {}}
+{"args": {"accepted": {"('yamada2020', 'no page range or DOI')": "紀要"}, "key": "exampleorg2011", "issue": "contains Japanese but has no langid"}, "result": null, "calls": {}}
+{"args": {"accepted": {"('yamada2020', 'no page range or DOI')": "紀要"}, "key": "noyear", "issue": "no year (shows as [n.d.])"}, "result": null, "calls": {}}
+{"args": {"accepted": {"('yamada2020', 'no page range or DOI')": "紀要"}, "key": "noyear", "issue": "no page range or DOI"}, "result": null, "calls": {}}
+{"args": {"accepted": {"('yamada2020', 'no page range or DOI')": "紀要"}, "key": "yamada2020", "issue": "Japanese name without a comma (the given name is read as the family name)"}, "result": null, "calls": {}}
+{"args": {"accepted": {"('yamada2020', 'no page range or DOI')": "紀要"}, "key": "yamada2020", "issue": "no page range or DOI"}, "result": "紀要", "calls": {}}
+{"args": {"accepted": {"('yamada2020', 'ページも DOI もない')": "紀要"}, "key": "exampleorg2011", "issue": "contains Japanese but has no langid"}, "result": null, "calls": {}}
+{"args": {"accepted": {"('yamada2020', 'ページも DOI もない')": "紀要"}, "key": "noyear", "issue": "no year (shows as [n.d.])"}, "result": null, "calls": {}}
+{"args": {"accepted": {"('yamada2020', 'ページも DOI もない')": "紀要"}, "key": "noyear", "issue": "no page range or DOI"}, "result": null, "calls": {}}
+{"args": {"accepted": {"('yamada2020', 'ページも DOI もない')": "紀要"}, "key": "yamada2020", "issue": "Japanese name without a comma (the given name is read as the family name)"}, "result": null, "calls": {}}
+{"args": {"accepted": {"('yamada2020', 'ページも DOI もない')": "紀要"}, "key": "yamada2020", "issue": "no page range or DOI"}, "result": "紀要", "calls": {}}
+{"args": {"accepted": {"('noyear', '年がない（[n.d.] と出る）')": "刊行年不明の資料"}, "key": "exampleorg2011", "issue": "contains Japanese but has no langid"}, "result": null, "calls": {}}
+{"args": {"accepted": {"('noyear', '年がない（[n.d.] と出る）')": "刊行年不明の資料"}, "key": "noyear", "issue": "no year (shows as [n.d.])"}, "result": "刊行年不明の資料", "calls": {}}
+{"args": {"accepted": {"('noyear', '年がない（[n.d.] と出る）')": "刊行年不明の資料"}, "key": "noyear", "issue": "no page range or DOI"}, "result": null, "calls": {}}
+{"args": {"accepted": {"('noyear', '年がない（[n.d.] と出る）')": "刊行年不明の資料"}, "key": "yamada2020", "issue": "Japanese name without a comma (the given name is read as the family name)"}, "result": null, "calls": {}}
+{"args": {"accepted": {"('noyear', '年がない（[n.d.] と出る）')": "刊行年不明の資料"}, "key": "yamada2020", "issue": "no page range or DOI"}, "result": null, "calls": {}}
+{"args": {"accepted": {}, "key": "exampleorg2011", "issue": "contains Japanese but has no langid"}, "result": null, "calls": {}}
+{"args": {"accepted": {}, "key": "noyear", "issue": "no year (shows as [n.d.])"}, "result": null, "calls": {}}
+{"args": {"accepted": {}, "key": "noyear", "issue": "no page range or DOI"}, "result": null, "calls": {}}
+{"args": {"accepted": {}, "key": "yamada2020", "issue": "Japanese name without a comma (the given name is read as the family name)"}, "result": null, "calls": {}}
+{"args": {"accepted": {}, "key": "yamada2020", "issue": "no page range or DOI"}, "result": null, "calls": {}}

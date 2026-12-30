@@ -120,7 +120,8 @@ export function activate(context: vscode.ExtensionContext): void {
     context.subscriptions.push(new BothLanguages(preview, (line) => output.appendLine(line)));
     context.subscriptions.push(new Locks(context, (line) => output.appendLine(line)));
     const qmdPreview = new QmdPreview((line) => output.appendLine(line), () => analysisRunning);
-    context.subscriptions.push(new AutoSave((d) => preview.shows(d), (d) => preview.draft(d), (line) => output.appendLine(line)));
+    context.subscriptions.push(new AutoSave((d) => preview.shows(d), (d, early) => preview.draft(d, early), (d) => preview.quick(d),
+                                               (line) => output.appendLine(line)));
     const handouts = new HandoutManager(preview, (line) => output.appendLine(line));
     const rPackages = new RPackageCheck((line) => output.appendLine(line));
     const tree = new OctavoTree((line) => output.appendLine(line));

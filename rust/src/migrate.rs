@@ -877,3 +877,35 @@ fn rewrite_all(
     }
     Ok(failed)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::prepare::cases::{check, s};
+    use serde_json::json;
+
+    #[test]
+    fn plan_as_python() {
+        check("syntax.plan", |r| {
+            let args = &r["args"];
+            let handout_ok = args["handout_ok"].as_bool().unwrap();
+            let keep_handout = if handout_ok {
+                None
+            } else {
+                Some(s(r, "handout_why"))
+            };
+            let pl = plan_syntax(Path::new(s(r, "path")), s(r, "text"), keep_handout, "en");
+            let changes: Vec<serde_json::Value> = pl
+                .changes
+                .into_iter()
+                .map(|(line, old, new)| json!({"line": line, "old": old, "new": new}))
+                .collect();
+            json!({
+                "path": pl.path.to_string_lossy(),
+                "text": pl.text,
+                "changes": changes,
+                "left": pl.left,
+            })
+        });
+    }
+}

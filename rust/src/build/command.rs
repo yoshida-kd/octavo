@@ -5,7 +5,6 @@
 //! any stale `.qmd` analysis units, `figures/*.typ`, and `tables/*.csv` first. What it cannot
 //! answer identically (refused settings, or any `Refused` / `BuildRefused` during the build) returns `Err` with the reason.
 
-use std::collections::HashSet;
 use std::env;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -70,19 +69,14 @@ pub fn parse_args(args: &[String]) -> Option<Args> {
 
 /// Port of `octavo/fontfetch.py::ensure`: fetch any missing layout fonts before typesetting,
 /// returning a `FontStore` that sees the fetched fonts.
-fn ensure_fonts(offline: bool, quiet: bool) -> Arc<FontStore> {
+fn ensure_fonts(cfg: &config::Config, offline: bool, quiet: bool) -> Arc<FontStore> {
     let disabled = offline
         || std::env::var("OCTAVO_FONTS_FETCH")
             .ok()
             .is_some_and(|v| FONTS_FETCH_OFF.contains(&v.trim().to_lowercase().as_str()));
     let mut fonts = typeset::fonts();
     if !disabled {
-        let seen: HashSet<String> = fonts
-            .book()
-            .families()
-            .map(|(f, _)| f.to_lowercase())
-            .collect();
-        let missing = fontget::missing(&seen);
+        let missing = fontget::missing(&fontget::seen_in(&fonts), &fontget::Wants::project(cfg));
         if !missing.is_empty() {
             let names = missing.join(", ");
             if !quiet {
@@ -250,7 +244,7 @@ pub fn run(args: &Args) -> Result<(String, ExitCode), &'static str> {
     };
 
     // Fetch layout fonts before drawing figures/*.typ (they use them too).
-    let fonts = ensure_fonts(args.offline, args.json);
+    let fonts = ensure_fonts(&cfg, args.offline, args.json);
     if !handmade::run_and_say(&cfg, &fonts, args.json, lang) {
         return Ok((String::new(), ExitCode::from(1)));
     }

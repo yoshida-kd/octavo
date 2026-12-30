@@ -1,19 +1,51 @@
-//! The fonts Octavo's layouts name first (`octavo/backends/typst.py::FONTS`: Inter, BIZ UDGothic,
-//! BIZ UDMincho), fetched into the user's cache when the system lacks them, so a PDF is set the
-//! same on every machine without installing anything (no package manager, no administrator).
+//! Fonts: those inside the binary (`embedded`), and those fetched into the user's cache when the system lacks them, so a
+//! PDF is set the same on every machine without installing anything (no package manager, no administrator).
+//!
+//! What is fetched is what the project needs (`Wants`): Inter always (the layouts' Latin sans), BIZ UDGothic and BIZ UDMincho when
+//! there is Japanese in it, the rest of Typst's own set when a document asks for it. `octavo tool-get fonts-ja` and the like
+//! fetch them ahead, before going offline.
 //!
 //! Each file is pinned by URL and SHA-256 (the releases the Debian / Ubuntu packages carry, whose
 //! glyph metrics give the same pages). `typeset::fonts()` reads the folder after the system's
 //! fonts, so an installed copy still wins. Internal command:
-//! `octavo font-cache [--get]` prints one JSON line `{dir, missing, got, error}`.
+//! `octavo font-cache [--get]` prints one JSON line `{dir, missing, got, error}` for the project it is run in.
 
 use std::collections::HashSet;
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
+use regex::Regex;
 use serde_json::json;
 use sha2::{Digest, Sha256};
+use typst::foundations::Bytes;
+use typst::text::{Font, FontInfo};
+use typst_kit::fonts::FontStore;
+
+use crate::config::{self, Config};
+
+/// The fonts of Typst's own set (typst-assets 0.15.1, see its NOTICE) that Octavo carries: the text and math that nothing
+/// else can stand in for, and code. The others are fetched when a document asks for them (`FAMILIES`).
+const CARRIED: [&[u8]; 10] = [
+    include_bytes!("fonts/LibertinusSerif-Regular.otf"),
+    include_bytes!("fonts/LibertinusSerif-Bold.otf"),
+    include_bytes!("fonts/LibertinusSerif-Italic.otf"),
+    include_bytes!("fonts/LibertinusSerif-BoldItalic.otf"),
+    include_bytes!("fonts/NewCMMath-Book.otf"),
+    include_bytes!("fonts/NewCMMath-Bold.otf"),
+    include_bytes!("fonts/DejaVuSansMono.ttf"),
+    include_bytes!("fonts/DejaVuSansMono-Bold.ttf"),
+    include_bytes!("fonts/DejaVuSansMono-Oblique.ttf"),
+    include_bytes!("fonts/DejaVuSansMono-BoldOblique.ttf"),
+];
+
+pub fn embedded() -> impl Iterator<Item = (Font, FontInfo)> {
+    CARRIED.into_iter().flat_map(|data| Font::iter(Bytes::new(data))).map(|font| {
+        let info = font.info().clone();
+        (font, info)
+    })
+}
 
 /// Bump when the set changes: a new folder, so an old set is never mixed with a new one.
 const SET: &str = "1";
@@ -36,14 +68,31 @@ enum Source {
     Zip { url: &'static str, sha256: &'static str, members: &'static [Member] },
 }
 
+/// What makes a project need a font.
+#[derive(PartialEq, Debug, Clone, Copy)]
+enum When {
+    Always,
+    Japanese,
+    /// It is named, or a weight only it has is asked for.
+    Asked,
+}
+
 struct Family {
+    /// As it is told to the user.
+    name: &'static str,
+    /// What Typst must see: a family (lower case), and one weight of it if the family is there without.
     family: &'static str,
+    weight: Option<u16>,
+    when: When,
     source: Source,
 }
 
 const FAMILIES: &[Family] = &[
     Family {
-        family: "Inter",
+        name: "Inter",
+        family: "inter",
+        weight: None,
+        when: When::Always,
         source: Source::Zip {
             url: "https://github.com/rsms/inter/releases/download/v4.0/Inter-4.0.zip",
             sha256: "ff970a5d4561a04f102a7cb781adbd6ac4e9b6c460914c7a101f15acb7f7d1a4",
@@ -62,7 +111,10 @@ const FAMILIES: &[Family] = &[
         },
     },
     Family {
-        family: "BIZ UDGothic",
+        name: "BIZ UDGothic",
+        family: "biz udgothic",
+        weight: None,
+        when: When::Japanese,
         source: Source::Files(&[
             Single { url: "https://github.com/googlefonts/morisawa-biz-ud-gothic/releases/download/v1.05/BIZUDGothic-Regular.ttf",
                      name: "BIZUDGothic-Regular.ttf",
@@ -76,7 +128,10 @@ const FAMILIES: &[Family] = &[
         ]),
     },
     Family {
-        family: "BIZ UDMincho",
+        name: "BIZ UDMincho",
+        family: "biz udmincho",
+        weight: None,
+        when: When::Japanese,
         source: Source::Files(&[
             Single { url: "https://github.com/googlefonts/morisawa-biz-ud-mincho/releases/download/v1.05/BIZUDMincho-Regular.ttf",
                      name: "BIZUDMincho-Regular.ttf",
@@ -86,6 +141,51 @@ const FAMILIES: &[Family] = &[
                      sha256: "ef0ed524b3bd012f37015e986809eed6f67905456ebfc1ebd7fcc2765282ee01" },
         ]),
     },
+    Family {
+        name: "New Computer Modern",
+        family: "new computer modern",
+        weight: None,
+        when: When::Asked,
+        source: Source::Files(&[
+            Single { url: concat!("https://raw.githubusercontent.com/typst/typst-assets/v0.15.1/files/fonts/", "NewCM10-Regular.otf"),
+                     name: "NewCM10-Regular.otf",
+                     sha256: "328698d764ccdf7acf6bc1088aefd83a237f6a1d8b812de1e77ac5e4483bf3d1" },
+            Single { url: concat!("https://raw.githubusercontent.com/typst/typst-assets/v0.15.1/files/fonts/", "NewCM10-Bold.otf"),
+                     name: "NewCM10-Bold.otf",
+                     sha256: "40b0b32b63655fe802679ee4a14adb29c762a4712095d9c84cf7df7852b5152e" },
+            Single { url: concat!("https://raw.githubusercontent.com/typst/typst-assets/v0.15.1/files/fonts/", "NewCM10-Italic.otf"),
+                     name: "NewCM10-Italic.otf",
+                     sha256: "a55d07607eec48889b6e7e7d51d7703c3beb915a39690f34fe01b4e2a744a9d6" },
+            Single { url: concat!("https://raw.githubusercontent.com/typst/typst-assets/v0.15.1/files/fonts/", "NewCM10-BoldItalic.otf"),
+                     name: "NewCM10-BoldItalic.otf",
+                     sha256: "fb53f43500c8ffbcc6dfdea5a519961d475543174ea2a0dcbe16c08510299fdf" },
+        ]),
+    },
+    Family {
+        name: "New Computer Modern Math Regular",
+        family: "new computer modern math",
+        weight: Some(400),
+        when: When::Asked,
+        source: Source::Files(&[
+            Single { url: concat!("https://raw.githubusercontent.com/typst/typst-assets/v0.15.1/files/fonts/", "NewCMMath-Regular.otf"),
+                     name: "NewCMMath-Regular.otf",
+                     sha256: "d66ac1cc91c55c24d3636ae2df1238076debdff51841f9893fc5419cc2df3df7" },
+        ]),
+    },
+    Family {
+        name: "Libertinus Serif Semibold",
+        family: "libertinus serif",
+        weight: Some(600),
+        when: When::Asked,
+        source: Source::Files(&[
+            Single { url: concat!("https://raw.githubusercontent.com/typst/typst-assets/v0.15.1/files/fonts/", "LibertinusSerif-Semibold.otf"),
+                     name: "LibertinusSerif-Semibold.otf",
+                     sha256: "a4b3f28e85881db34695c1f005e4c79233a6caf3a2bd286c9b418c025fb99308" },
+            Single { url: concat!("https://raw.githubusercontent.com/typst/typst-assets/v0.15.1/files/fonts/", "LibertinusSerif-SemiboldItalic.otf"),
+                     name: "LibertinusSerif-SemiboldItalic.otf",
+                     sha256: "397f0d7aba35ae6a988948ae046c14c6b1e0d270fcc6e292b8bc29fd625c6101" },
+        ]),
+    },
 ];
 
 /// The folder the fonts are kept in: `<cache>/octavo/fonts/<SET>`.
@@ -93,13 +193,118 @@ pub fn dir() -> PathBuf {
     crate::build::templates::cache_base_dir().join("fonts").join(SET)
 }
 
-/// The families of the set that Typst cannot see (system, `TYPST_FONT_PATHS`, the cache).
-pub fn missing(seen: &HashSet<String>) -> Vec<&'static str> {
-    FAMILIES
-        .iter()
-        .filter(|f| !seen.contains(&f.family.to_lowercase()))
-        .map(|f| f.family)
-        .collect()
+/// What a project asks for, from its settings, manuscripts, references and Typst files.
+pub struct Wants {
+    japanese: bool,
+    /// The settings and manuscripts: a font named here is chosen (the layouts name BIZ UD as what to fall back on).
+    chosen: String,
+    /// The Typst files.
+    typst: String,
+}
+
+/// A weight of 600, and the usual weight in formulas (Typst sets them a little heavier, in a file of its own).
+static SEMIBOLD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#""semibold"|weight:\s*600"#).expect("valid"));
+static MATH_REGULAR: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"equation[^\n]*weight:\s*("regular"|400)"#).expect("valid"));
+static NEW_CM: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)new computer modern(\s*math)?").expect("valid"));
+
+impl Wants {
+    /// Every layout as it comes, in a language or in both.
+    pub fn language(japanese: bool) -> Wants {
+        Wants { japanese, chosen: String::new(), typst: String::new() }
+    }
+
+    pub fn project(cfg: &Config) -> Wants {
+        let mut files: Vec<PathBuf> = cfg.source.iter().cloned().collect();
+        files.extend(cfg.sources().into_iter().map(|(_, p, _)| p));
+        if let Some(bib) = cfg.values.get("bib_file").and_then(|v| v.as_str()) {
+            files.push(cfg.root.join(bib));
+        }
+        let mut own = Vec::new();
+        typst_files(&cfg.root, &mut own);
+        if let Some(dir) = crate::build::templates::user_templates_dir() {
+            typst_files(&dir, &mut own);
+        }
+        let read = |files: &[PathBuf]| -> String {
+            files.iter().filter_map(|p| fs::read(p).ok()).map(|b| String::from_utf8_lossy(&b).into_owned() + "\n").collect()
+        };
+        // (a layout copied from Octavo's has the words of both languages in it)
+        let (layouts, drawn): (Vec<_>, Vec<_>) = own.into_iter().partition(|p| p.components().any(|c| c.as_os_str() == "templates"));
+        let (chosen, drawn) = (read(&files), read(&drawn));
+        let kana = |t: &str| {
+            t.chars().any(|c| matches!(c, '\u{3040}'..='\u{30ff}' | '\u{3400}'..='\u{9fff}' | '\u{ff00}'..='\u{ffef}'))
+        };
+        let ja = |c: &Config| c.values.get("lang").and_then(|v| v.as_str()) == Some("ja");
+        let japanese = ja(cfg)
+            || cfg.documents.iter().any(|d| cfg.for_document(d).is_ok_and(|c| ja(&c)))
+            || kana(&chosen)
+            || kana(&drawn);
+        Wants { japanese, chosen, typst: drawn + &read(&layouts) }
+    }
+
+    fn asks(&self, re: &Regex) -> bool {
+        re.is_match(&self.typst) || re.is_match(&self.chosen)
+    }
+
+    fn want(&self, f: &Family) -> bool {
+        match f.when {
+            When::Always => true,
+            When::Japanese => self.japanese || self.chosen.contains(f.name),
+            When::Asked if f.weight == Some(600) => self.asks(&SEMIBOLD),
+            When::Asked if f.weight == Some(400) => self.asks(&MATH_REGULAR),
+            When::Asked => [&self.typst, &self.chosen].iter().any(|t| NEW_CM.captures_iter(t).any(|c| c.get(1).is_none())),
+        }
+    }
+}
+
+/// The Typst files the user wrote (not what a build made, nor packages).
+fn typst_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = fs::read_dir(dir) else { return };
+    for e in entries.flatten() {
+        let (name, path) = (e.file_name().to_string_lossy().into_owned(), e.path());
+        if e.file_type().is_ok_and(|t| t.is_dir()) {
+            if !name.starts_with('.') && !["build", "data", "assets", "renv", "node_modules"].contains(&name.as_str()) {
+                typst_files(&path, out);
+            }
+        } else if name.ends_with(".typ") {
+            out.push(path);
+        }
+    }
+}
+
+/// The families, and each with its weights (`family@600`), in lower case.
+pub fn seen_in(fonts: &FontStore) -> HashSet<String> {
+    let mut out = HashSet::new();
+    for (family, infos) in fonts.book().families() {
+        let family = family.to_lowercase();
+        out.extend(infos.filter_map(|i| fonts.book().info(i)).map(|i| format!("{family}@{}", i.variant.weight.to_number())));
+        out.insert(family);
+    }
+    out
+}
+
+/// The fonts `wants` asks for that Typst cannot see (system, `TYPST_FONT_PATHS`, the cache, its own).
+pub fn missing(seen: &HashSet<String>, wants: &Wants) -> Vec<&'static str> {
+    let has = |f: &Family| match f.weight {
+        None => seen.contains(f.family),
+        Some(w) => seen.contains(&format!("{}@{w}", f.family)),
+    };
+    FAMILIES.iter().filter(|f| wants.want(f) && !has(f)).map(|f| f.name).collect()
+}
+
+/// `octavo tool-get fonts|fonts-ja|fonts-en`: ahead of going offline. The folder, and whether nothing was missing.
+pub fn ahead(which: &str) -> Result<(PathBuf, bool), String> {
+    let seen = seen_in(&crate::typeset::fonts());
+    let wants = match which {
+        "fonts" => Wants { typst: "New Computer Modern\n\"semibold\"\nequation weight: 400".into(), ..Wants::language(true) },
+        _ => Wants::language(which == "fonts-ja"),
+    };
+    let missing = missing(&seen, &wants);
+    match get(&missing) {
+        (_, Some(why)) => Err(why),
+        (got, None) => Ok((dir(), got.is_empty())),
+    }
 }
 
 pub(crate) fn sha_hex(data: &[u8]) -> String {
@@ -227,18 +432,13 @@ pub fn get(missing: &[&str]) -> (Vec<String>, Option<String>) {
         return (Vec::new(), Some(format!("{}: {e}", dir.display())));
     }
     let mut got = Vec::new();
-    for fam in FAMILIES.iter().filter(|f| missing.contains(&f.family)) {
+    for fam in FAMILIES.iter().filter(|f| missing.contains(&f.name)) {
         if let Err(e) = get_family(fam, &dir) {
             return (got, Some(e));
         }
-        got.push(fam.family.to_string());
+        got.push(fam.name.to_string());
     }
     (got, None)
-}
-
-/// The families Typst sees, lower-cased.
-pub fn seen() -> HashSet<String> {
-    crate::typeset::fonts().book().families().map(|(f, _)| f.to_lowercase()).collect()
 }
 
 /// `octavo font-cache [--get]`.
@@ -251,7 +451,9 @@ pub fn command(args: &[String]) -> std::process::ExitCode {
             return std::process::ExitCode::from(2);
         }
     };
-    let missing = missing(&seen());
+    // outside a project: all the layouts use
+    let wants = config::load(None).map_or_else(|_| Wants::language(true), |cfg| Wants::project(&cfg));
+    let missing = missing(&seen_in(&crate::typeset::fonts()), &wants);
     let (got, error) = if want_get && !missing.is_empty() { get(&missing) } else { (Vec::new(), None) };
     let still: Vec<&str> = missing.iter().copied().filter(|f| !got.iter().any(|g| g == f)).collect();
     println!(
@@ -265,17 +467,46 @@ pub fn command(args: &[String]) -> std::process::ExitCode {
 mod tests {
     use super::*;
 
-    #[test]
-    fn every_family_of_the_layouts_is_in_the_set() {
-        // octavo/backends/typst.py::FONTS names these first (Latin, then Japanese)
-        let names: Vec<&str> = FAMILIES.iter().map(|f| f.family).collect();
-        assert_eq!(names, ["Inter", "BIZ UDGothic", "BIZ UDMincho"]);
+    fn wants(japanese: bool, text: &str) -> Vec<&'static str> {
+        missing(&seen_in(&own()), &Wants { typst: text.into(), ..Wants::language(japanese) })
+    }
+
+    /// A system without any font: only those inside the binary.
+    fn own() -> FontStore {
+        let mut store = FontStore::new();
+        store.extend(embedded());
+        store
     }
 
     #[test]
-    fn a_family_typst_sees_is_not_missing() {
-        let seen: HashSet<String> = ["inter".to_string(), "biz udgothic".to_string()].into();
-        assert_eq!(missing(&seen), ["BIZ UDMincho"]);
+    fn a_project_gets_the_fonts_of_its_language_and_those_it_names() {
+        assert_eq!(wants(false, ""), ["Inter"]);
+        assert_eq!(wants(true, ""), ["Inter", "BIZ UDGothic", "BIZ UDMincho"]);
+        // named by a layout, to fall back on; chosen in the settings
+        assert_eq!(wants(false, "font: (\"Libertinus Serif\", \"BIZ UDMincho\")"), ["Inter"]);
+        let w = Wants { chosen: "font = \"BIZ UDGothic\"".into(), ..Wants::language(false) };
+        assert_eq!(missing(&seen_in(&own()), &w), ["Inter", "BIZ UDGothic"]);
+        assert_eq!(wants(false, "#set text(font: \"New Computer Modern\")"), ["Inter", "New Computer Modern"]);
+        assert_eq!(wants(false, "#show math.equation: set text(font: \"New Computer Modern Math\")"), ["Inter"]);
+        assert_eq!(wants(false, "#show math.equation: set text(weight: \"regular\")"),
+                   ["Inter", "New Computer Modern Math Regular"]);
+        assert_eq!(wants(false, "#text(weight: 600)[x]"), ["Inter", "Libertinus Serif Semibold"]);
+    }
+
+    #[test]
+    fn what_typst_sees_is_not_missing() {
+        let seen: HashSet<String> = ["inter".to_string(), "biz udgothic".to_string(), "libertinus serif@600".to_string()].into();
+        let w = Wants { typst: "\"semibold\"".into(), ..Wants::language(true) };
+        assert_eq!(missing(&seen, &w), ["BIZ UDMincho"]);
+    }
+
+    #[test]
+    fn the_layouts_own_fonts_are_carried() {
+        let seen = seen_in(&own());
+        for f in ["libertinus serif@400", "libertinus serif@700", "new computer modern math@450", "new computer modern math@700",
+                  "dejavu sans mono@400", "dejavu sans mono@700"] {
+            assert!(seen.contains(f), "{f}: {seen:?}");
+        }
     }
 
     #[test]
@@ -283,7 +514,7 @@ mod tests {
         for fam in FAMILIES {
             if let Source::Files(files) = &fam.source {
                 for s in files.iter() {
-                    assert!(s.url.starts_with("https://") && s.url.contains("/v1.05/"), "{}", s.name);
+                    assert!(s.url.starts_with("https://") && (s.url.contains("/v1.05/") || s.url.contains("/v0.15.1/")), "{}", s.name);
                 }
             }
         }

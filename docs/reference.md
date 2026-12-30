@@ -1438,7 +1438,11 @@ copy replaces the whole file.
 | `claude/<lang>/*.md` | the sections of AGENTS.md |
 
 Fonts: papers BIZ UDMincho + Libertinus Serif, handouts and slides BIZ UDGothic + Inter
-(Noto CJK, Hiragino or Yu as fallbacks).
+(Noto CJK, Hiragino or Yu as fallbacks). What the system lacks is fetched once, before a build or when VS Code opens the
+project, into the user's cache: Inter for every project, BIZ UD only where there is Japanese (`lang: ja`, or Japanese in the
+manuscripts or the .bib). Libertinus Serif, the math font and DejaVu Sans Mono are inside Octavo; New Computer Modern, a
+semibold Libertinus and the math font's regular weight are fetched when a Typst file or the settings ask for them. Before going
+offline: `octavo tool-get fonts-en`, `octavo tool-get fonts-ja`, or `octavo tool-get fonts` for all of them.
 
 ---
 
@@ -1478,7 +1482,7 @@ octavo new paper|slides|lecture|poster|analysis|figure|table <name> [--lang ja|e
 octavo template list|copy|diff [name] [--user]
 octavo migrate [--docs|--syntax|--rules|--helper] [--dry-run] [--allow-dirty] [--json]
 octavo setup [--with-pandoc] [--with-tex] [--check] [--r-editor]
-octavo tool-get pandoc|uv|quarto|octavo-kit
+octavo tool-get pandoc|uv|quarto|octavo-kit|fonts|fonts-ja|fonts-en
 octavo doctor [--json]
 octavo selftest
 octavo docs [section] [--search WORD] [--all] [--lang ja|en]

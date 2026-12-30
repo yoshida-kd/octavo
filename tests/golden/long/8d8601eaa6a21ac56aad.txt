@@ -1,3 +1,25 @@
+# Octavo reference
+
+
+This page is written for **AI assistants** working in an Octavo project, and for anyone who
+wants every detail. People who use Octavo from VS Code should read the
+[guide](https://yoshida-kd.github.io/octavo/guide/) instead.
+
+The same text comes with Octavo, matching the installed version:
+
+```bash
+octavo docs                       # the list of sections
+octavo docs 3.8                   # one section, by number
+octavo docs posters               # or by words from its heading
+octavo docs --search slides_select   # every section that mentions a word
+octavo docs --all                 # everything
+```
+
+`--lang ja` gives the Japanese text. The project's `AGENTS.md` holds the rules for this
+project; this page is how Octavo works.
+
+---
+
 ## 1. What to keep to
 
 ### 1.1 The rules
@@ -33,6 +55,8 @@ octavo doctor --json          # what is installed
 ```
 
 ---
+
+## 2. Projects
 
 ### 2.1 What is in a project
 
@@ -461,6 +485,43 @@ fatal); `octavo revise` and the `octavo ai` tasks that revise propose nothing fo
 
 ---
 
+## 4. Outputs
+
+### 4.1 Outputs
+
+| Output | Makes | Lands in |
+|---|---|---|
+| `pdf` | a PDF: a paper's layout if `main.typ` is beside the manuscript, otherwise the built-in A4 handout | `build/pdf/<name>.pdf` (a paper: `build/pdf/<name>/main.pdf` and a copy at `build/pdf/<name>.pdf`) |
+| `slides` | slides (one deck per session) | `build/slides/<name>.pdf`, `<name>-slides-<session>.pdf`; with `::: notes`, a `.pdfpc` beside each |
+| `slides-handout` | the decks without `.screen-only`, with `.no-screen` | `build/slides-handout/` |
+| `script` | each slide shrunk, with its `::: notes` (A4) | `build/script/<name>-notes.pdf`, `<name>-notes-<session>.pdf` |
+| `poster` | a poster | `build/poster/<name>.pdf` |
+| `word` | Word | `build/word/<name>.docx` |
+| `tex` | LaTeX source (`main.tex` beside the manuscript if any); needs TeX to compile | `build/tex/` |
+| `beamer` | LaTeX slides | `build/beamer/` |
+
+```bash
+octavo build                          # every document, every output it names
+octavo build my-paper --to word       # one document, one output
+octavo build --compile                # typeset to PDF as well
+octavo build course-third --to slides # one session's deck
+octavo build --to all --compile
+octavo targets                        # the output names
+```
+
+- Without `outputs:`, a document makes `pdf`. The older names (`typst`, `typst-slides`,
+  `typst-notes`, `docx`, `latex`) and `targets:` are read the same way.
+- `--no-analysis` builds without running the analysis; `--json` reports where each output
+  landed (`compiled`).
+- `octavo watch` rebuilds on every save.
+- `octavo preview-server` is what the VS Code preview runs: it stays running, builds when asked
+  (JSON lines on stdin/stdout) and keeps Typst running, so a save shows in about 0.1 s. The finished files in `build/` are the same as `octavo build`'s; a handout whose
+  appendix is a PDF of its own is previewed whole (`<name>.preview.pdf`).
+- Citations are processed again only when they change: the result is kept beside the output
+  (`.<name>.octavo-cites.json`) and reused while the citations, the `.bib`, the CSL and the
+  metadata stay the same. Where a slide was split into "(cont.)" slides is kept the same way
+  (`<deck>.octavo-cuts.json`).
+
 ### 4.2 Papers
 
 - `main.typ` beside the manuscript is the layout the user keeps by hand. A current one is
@@ -506,6 +567,62 @@ octavo extract course --pages 12-19                # by printed page numbers
 The sections (`#`) of the appendix are cut too: `course-report.pdf` for `# Report {.appendix #report}`, else
 `course-A.pdf`, `course-B.pdf` (`--session report`).
 
+### 4.4 Slides
+
+| Key | Default | What |
+|---|---|---|
+| `slides_aspect` | `"16-9"` | `"4-3"` |
+| `slides_accent` | `"#0e2f92"` | `"none"`: black only |
+| `slides_numbering` | `"none"` | heading numbers (`"1."`, `"1.1"`) |
+| `slides_section_slides` | `false` | a divider slide per `#` section |
+| `slide_level` | `"none"` | the heading level of one slide (`3` = `###`); `"none"` = from the manuscript (lecture notes `###`, other decks one below the shallowest). Beamer too. In Typst decks a higher heading with nothing under it in the manuscript is a slide with its title alone |
+| `slide_deeper_headings` | `"subheading"` | headings deeper than that: `"subheading"` inside the slide, `"slide"` a slide each |
+| `slides_running_header` | `true` | the section in the top-left corner |
+| `slides_font` | BIZ UDGothic + Inter | |
+| `slides_bibliography` | lecture decks `slide`, talks `off` | `slide`, `off`, `sheet` (an A4 `<deck>-references.pdf`), `both` |
+| `slides_select` | `all` | `marked`: only `.on-slides` content and the headings above it |
+
+The older names `typst_slides_*` are read too. Figures fill the room left on their slide.
+
+### 4.5 Posters
+
+```markdown
+---
+title: Counting how policy is made
+author: [Author One, Author Two]
+institute: Example University
+event: Example Conference 2026
+date: 2026-10-14
+logo: ../../figures/logo.png
+qr: https://example.org/paper
+qr_label: The paper
+outputs: [poster]
+poster_grid: 3x2
+poster_rows: [2, 1]
+---
+
+# Question
+
+# Results {span=2}
+
+# Notes {cell="3,2"}
+```
+
+| Write | Means |
+|---|---|
+| each `#` heading | one cell, filling the grid from the top left |
+| `{span=2}` / `{rows=2}` | two columns wide / two rows high |
+| `{cell="3,2"}` | column 3, row 2 (from 1) |
+| `poster_size` | `a0` (default), `a1`, `a2`, `b0`, `b1` (JIS B), or `1189x841mm` |
+| `poster_orientation` | `portrait` (default), `landscape` |
+| `poster_grid`, `poster_rows` | columns x rows (`2x3`), the rows' height ratios |
+| `logo`, `qr`, `qr_label` | logos on the left of the title band, a QR code on the right |
+| `poster_select: marked` | only `.on-poster` content (a poster from a paper: `outputs: [pdf, poster]`) |
+| `poster_font` | the typeface |
+
+Content that does not fit its cell is reported when building and marked in red. A cell that
+cannot be placed stops the build.
+
 ### 4.6 Word and LaTeX
 
 - Word gets numbers written into headings, captions and equations, and references as links.
@@ -515,6 +632,8 @@ The sections (`#`) of the appendix are cut too: `course-report.pdf` for `# Repor
   layout; Octavo never runs latexmk on it. Nothing in Octavo's tests compiles LaTeX.
 
 ---
+
+## 5. Settings
 
 ### 5.1 octavo.toml
 
@@ -550,6 +669,18 @@ and `octavo migrate --toml` turns it into `octavo.toml` ([2.4](#24-projects-from
 | `replication_exclude` | left out of the replication package |
 | `inputs`, `data_hash_derived` | data in other projects and folders; whether `HASHES.json` records derived data ([6.8](#68-data)) |
 | `out_dirs` | where outputs land |
+
+### 5.2 Settings for one document
+
+These keys can also go in a manuscript's front matter, and then apply to it alone (the same
+names as in the config): `outputs`, `sessions`, `lang`, `csl`, `csl_locale`,
+`reference_section_title`, `japanese_citation_form`, `citations_by_language`,
+`crossref_numbering`, `word_limit`, `char_limit`, `abstract_word_limit`,
+`abstract_char_limit`, `slides_*`, `slide_level`, `slide_deeper_headings`, `poster_*`,
+`first_section`, `pagebreak`, `font`,
+`fontsize`, `toc`, `date_format`, `appendix_separate`, `appendix_after_references`,
+`writing`, `writing_off`. A misspelt key is reported when building. A build prints
+`[settings] from the manuscript: …`.
 
 ### 5.3 Changing settings from the command line
 
@@ -1306,7 +1437,11 @@ copy replaces the whole file.
 | `claude/<lang>/*.md` | the sections of AGENTS.md |
 
 Fonts: papers BIZ UDMincho + Libertinus Serif, handouts and slides BIZ UDGothic + Inter
-(Noto CJK, Hiragino or Yu as fallbacks).
+(Noto CJK, Hiragino or Yu as fallbacks). What the system lacks is fetched once, before a build or when VS Code opens the
+project, into the user's cache: Inter for every project, BIZ UD only where there is Japanese (`lang: ja`, or Japanese in the
+manuscripts or the .bib). Libertinus Serif, the math font and DejaVu Sans Mono are inside Octavo; New Computer Modern, a
+semibold Libertinus and the math font's regular weight are fetched when a Typst file or the settings ask for them. Before going
+offline: `octavo tool-get fonts-en`, `octavo tool-get fonts-ja`, or `octavo tool-get fonts` for all of them.
 
 ---
 
@@ -1346,7 +1481,7 @@ octavo new paper|slides|lecture|poster|analysis|figure|table <name> [--lang ja|e
 octavo template list|copy|diff [name] [--user]
 octavo migrate [--docs|--syntax|--rules|--helper] [--dry-run] [--allow-dirty] [--json]
 octavo setup [--with-pandoc] [--with-tex] [--check] [--r-editor]
-octavo tool-get pandoc|uv|quarto|octavo-kit
+octavo tool-get pandoc|uv|quarto|octavo-kit|fonts|fonts-ja|fonts-en
 octavo doctor [--json]
 octavo selftest
 octavo docs [section] [--search WORD] [--all] [--lang ja|en]
@@ -1356,4 +1491,24 @@ The older names `octavo values`, `octavo checkbib`, `octavo lint` and `octavo re
 still work. Messages follow `OCTAVO_LANG` (`ja` / `en`), else the system's language.
 
 ---
+
+## 12. When something goes wrong
+
+- **A tool is missing**: `octavo doctor` names it and the command that installs it;
+  `octavo setup` installs or updates them all. pandoc is needed only for Word and LaTeX:
+  `octavo tool-get pandoc` puts it in `~/.local/bin` without administrator rights (the VS Code
+  extension offers this when a build needs it).
+- **"there is no package called …"** running a `.qmd` from Quarto's Preview: run it through
+  Octavo (`octavo analysis run <qmd>`), or `octavo analysis install <qmd>`.
+- **"cannot open file 'octavo.R'"** when a chunk runs on its own: the `.qmd` loads it with
+  `source("octavo.R")`; use the line in [6.2](#62-the-r-helper-octavor).
+- **A package installs but does not load** ("cannot open shared object file"): a system
+  library is missing; `octavo doctor` shows the apt line.
+- **A label does not resolve, a figure is missing**: `octavo check` says which and where.
+- **A number in the PDF is wrong**: rerun the analysis (`octavo analysis run`); never type it.
+- **A slide overflows**: the build names it; add `\newslide`, cut, or shrink a figure.
+- **Citations look wrong**: `octavo selftest` prints them as typeset; check the `.bib` entry
+  with `octavo check cites`.
+- **A cited key is not in the `.bib` yet**: the PDF is still made, with the key shown as
+  `key?`; the build warns and `octavo check` counts it as an error until the entry arrives.
 

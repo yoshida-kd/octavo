@@ -1008,7 +1008,7 @@ MESSAGES: dict = {
     'For the analysis ({what}): {cmd}': '分析に使うもの（{what}）: {cmd}',
     'install the tools (Typst, quarto, R, uv, fonts; pandoc only if needed)': 'ツールを入れる（Typst・Quarto・R・uv・フォント。pandoc は要るときだけ）',
     'pandoc too (for Word and LaTeX)': 'pandoc も（Word と LaTeX に要る）',
-    'put pandoc, uv, quarto or the Python part of Octavo (octavo-kit) in ~/.local/bin, without administrator rights': 'pandoc・uv・quarto・Octavo の Python の部分（octavo-kit）を、管理者の権限なしで ~/.local/bin に入れる',
+    'put pandoc, uv, quarto or octavo itself (octavo-kit) in ~/.local/bin, or fetch the fonts ahead (all, or those of one language), without administrator rights': 'pandoc・uv・quarto・octavo 本体（octavo-kit）を ~/.local/bin に入れるか、書体を先に取り寄せる（全部か、言語ごと）。管理者の権限は要らない',
     'this needs the Rust octavo (in the octavo-kit wheel for Linux, macOS and Windows, or the VS Code extension); install {tool} yourself instead': 'これには Rust の octavo（Linux・macOS・Windows 用の octavo-kit の wheel か、VS Code の拡張機能に入っている）が要る。代わりに {tool} を自分で入れること',
     "set up this project's R and Python packages for the analysis (.venv and renv)":
         'このプロジェクトの分析で使う R と Python のパッケージを整える（.venv と renv）',

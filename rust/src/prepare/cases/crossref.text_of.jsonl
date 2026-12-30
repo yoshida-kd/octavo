@@ -1,0 +1,7 @@
+{"args": {"item": {"kind": "sec", "label": "sec-analysis", "number": "B", "line": 12, "appendix": true, "level": 1, "external": false, "word": "", "title": ""}, "lang": "ja"}, "result": "付録B", "calls": {}}
+{"args": {"item": {"kind": "sec", "label": "sec-analysis", "number": "B", "line": 12, "appendix": true, "level": 1, "external": false, "word": "", "title": ""}, "lang": "en"}, "result": "Appendix B", "calls": {}}
+{"args": {"item": {"kind": "sec", "label": "sec-analysis", "number": "2", "line": 12, "appendix": false, "level": 1, "external": false, "word": "", "title": ""}, "lang": "ja", "short": false}, "result": "第2節", "calls": {}}
+{"args": {"item": {"kind": "fig", "label": "fig-trend", "number": "1.1", "line": 4, "appendix": false, "level": 0, "external": false, "word": "", "title": ""}, "lang": "ja", "short": false}, "result": "図1.1", "calls": {}}
+{"args": {"item": {"kind": "eq", "label": "eq-model", "number": "2.1", "line": 26, "appendix": false, "level": 0, "external": false, "word": "", "title": ""}, "lang": "ja", "short": true}, "result": "(2.1)", "calls": {}}
+{"args": {"item": {"kind": "fig", "label": "fig-trend", "number": "1", "line": 4, "appendix": false, "level": 0, "external": false, "word": "", "title": ""}, "lang": "ja", "short": false}, "result": "図1", "calls": {}}
+{"args": {"item": {"kind": "eq", "label": "eq-model", "number": "1", "line": 26, "appendix": false, "level": 0, "external": false, "word": "", "title": ""}, "lang": "ja", "short": true}, "result": "(1)", "calls": {}}

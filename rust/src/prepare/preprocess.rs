@@ -1681,4 +1681,15 @@ mod tests {
         let m3 = json!({"tag": "warning", "text": r"\poscite{{{key}}}: no such key in the .bib", "slots": {"key": "smith"}});
         assert_eq!(render_report_line(&m3), r"[warning] \poscite{{{key}}}: no such key in the .bib");
     }
+
+    #[test]
+    fn display_date_as_python() {
+        use crate::prepare::cases::s;
+        check("build.display_date", |r| {
+            let args = &r["args"];
+            let fmt = args.get("fmt").and_then(|v| v.as_str());
+            let today = r.get("today").and_then(|v| v.as_str()).unwrap_or("");
+            json!(display_date(&args["value"], fmt, s(r, "lang"), today))
+        });
+    }
 }

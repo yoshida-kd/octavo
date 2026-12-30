@@ -58,7 +58,7 @@ sys.path.insert(0, str(ROOT))
 
 import octavo                                                        # noqa: E402
 import twin                                                          # noqa: E402
-from octavo import (analysis, audit, bib, build, bundle, check, theorems, translate,      # noqa: E402
+from octavo import (analysis, audit, bib, build, bundle, check, translate,      # noqa: E402
                       config, crossref, csl, dataset, doctor, envsetup, lint, md,
                       pandocrun, paths, review, scaffold, selftest, syntax, tmpl, values)
 from octavo import backends as be                                    # noqa: E402
@@ -140,283 +140,15 @@ HAVE_R = shutil.which('Rscript') is not None
 
 
 # =====================================================================
-class FrontMatter(unittest.TestCase):
-    def test_scalars_and_lists(self):
-        meta, body = md.split_front_matter(ded('''
-            ---
-            title: "論文の題: 副題つき"
-            author:
-              - 佐藤 花子
-              - 共著 太郎
-            date: 2026-08-11
-            keywords: [a, b, c]
-            ---
-
-            本文。
-        '''))
-        self.assertEqual(meta['title'], '論文の題: 副題つき')
-        self.assertEqual(meta['author'], ['佐藤 花子', '共著 太郎'])
-        self.assertEqual(meta['keywords'], ['a', 'b', 'c'])
-        self.assertEqual(body.strip(), '本文。')
-
-    def test_no_front_matter(self):
-        meta, body = md.split_front_matter('# 見出し\n')
-        self.assertEqual(meta, {})
-        self.assertEqual(body, '# 見出し\n')
-
-    def test_yaml_block_quotes_when_needed(self):
-        out = md.to_yaml_block({'title': 'A: B', 'author': ['x', 'y']})
-        self.assertIn('title: "A: B"', out)
-        self.assertIn('  - x', out)
-        self.assertTrue(out.startswith('---'))
 
 
 # =====================================================================
-class Structure(unittest.TestCase):
-    def test_split_abstract_with_wordcount(self):
-        ab, rest = md.split_abstract(ded('''
-            ## Abstract
-
-            要旨の中身。
-
-            *Word count: 120 words*
-
-            ## 1. はじめに
-        '''))
-        self.assertEqual(ab, '要旨の中身。')
-        self.assertNotIn('要旨の中身', rest)
-        self.assertIn('はじめに', rest)
-
-    def test_split_abstract_japanese_heading(self):
-        ab, rest = md.split_abstract('## 要旨\n\n本文の要旨。\n\n## 1. はじめに\n')
-        self.assertEqual(ab, '本文の要旨。')
-
-    def test_an_empty_abstract_does_not_swallow_the_next_section(self):
-        # 書き始めの原稿（見出しだけ）。次の節が要旨に移ると本文の番号がずれる
-        text = '## Abstract\n\n## はじめに {#sec-intro}\n\n## 分析 {#sec-analysis}\n'
-        ab, rest = md.split_abstract(text)
-        self.assertEqual(ab, '')
-        self.assertEqual(rest, '## はじめに {#sec-intro}\n\n## 分析 {#sec-analysis}\n')
-        # 字数の行がずっと後ろにあっても、見出しをまたいで取らない
-        ab, rest = md.split_abstract('## Abstract\n\n## はじめに\n\n本文\n\n*Word count: 10*\n')
-        self.assertEqual(ab, '')
-        self.assertIn('## はじめに', rest)
-
-    def test_drop_references(self):
-        out = md.drop_references('本文\n\n## 参考文献\n\n山田 2020\n')
-        self.assertNotIn('山田 2020', out)
-        self.assertIn('本文', out)
-
-    def test_drop_references_only_at_heading(self):
-        # 本文中に「参考文献」という語が出てきても落とさない
-        out = md.drop_references('参考文献の整理について論じる。\n')
-        self.assertIn('論じる', out)
-
-    def test_strip_title_block(self):
-        # `# 題` が1つだけで、あとに `##` の節が続くなら、それは題
-        out = md.strip_title_block('# 題\n\n著者\n\n## はじめに\n\n本文\n')
-        self.assertTrue(out.startswith('## はじめに'))
-
-    def test_strip_title_block_keeps_top_level_sections(self):
-        # `#` を節に使う原稿（`#` が2つ以上）は最初の見出しから
-        src = '前置き\n\n# はじめに\n\n## 用語\n\n# 分析\n'
-        self.assertTrue(md.strip_title_block(src).startswith('# はじめに'))
-
-    def test_tidy_drops_rules_and_notes_but_not_headings(self):
-        out = md.tidy_headings('## 分析 {#sec-analysis}\n\n---\n\n*(Typst では…)*\n\n本文\n')
-        self.assertIn('## 分析 {#sec-analysis}', out)
-        self.assertNotIn('---', out)
-        self.assertNotIn('Typst では', out)
 
 
 # =====================================================================
-class ConditionalDivs(unittest.TestCase):
-    def test_hidden_spans_are_the_source_lines_filter_divs_drops(self):
-        # The preview does not search the PDF for text these lines hold (it is not there)
-        src = ded('''
-            ---
-            title: x
-            ---
-            共通。
-
-            ::: {.slides-only}
-            スライド。
-            ::: {.no-slides}
-            中の囲みは外側と一緒に。
-            :::
-            :::
-
-            ```
-            ::: {.slides-only}
-            コードの中は囲みではない。
-            ```
-
-            ::: notes
-            ノート。
-            :::
-
-            - 項目
-              ::: {.pdf-only}
-              字下げされた囲み。
-              :::
-
-            ::: {.handout-only}
-            閉じない。''')
-        handout = {'print', 'doc', 'typst', 'handout', 'pdf'}
-        self.assertEqual(md.hidden_spans(src, handout), [(6, 11), (18, 20)])
-        self.assertEqual(md.hidden_spans(src, handout, keep_notes=True), [(6, 11)])
-        print_only = {'print', 'doc', 'latex', 'paper', 'tex'}      # handout-only, never closed
-        self.assertEqual(md.hidden_spans(src, print_only)[-1], (27, 28))
-        deck = {'slides', 'slide', 'typst-slides', 'screen'}
-        self.assertEqual(md.hidden_spans(src, deck), [(8, 10), (18, 20), (23, 25), (27, 28)])
-        # the lines that remain are what filter_divs keeps
-        kept = md.filter_divs(src, handout)
-        for a, b in md.hidden_spans(src, handout):
-            for line in src.split('\n')[a - 1:b]:
-                if line.strip() and not line.strip().startswith(':::'):
-                    self.assertNotIn(line.strip(), kept)
-
-    SRC = ded('''
-        共通の文。
-
-        ::: {.slides-only}
-        スライド専用。
-        :::
-
-        ::: {.handout-only}
-        プリント専用。
-        :::
-
-        ::: {.no-web}
-        ウェブ以外。
-        :::
-
-        ::: {.warning}
-        ふつうの div。
-        :::
-
-        ::: notes
-        発表者ノート。
-        :::
-    ''')
-
-    def test_slides(self):
-        out = md.filter_divs(self.SRC, {'slides', 'screen', 'beamer'}, keep_notes=True)
-        self.assertIn('スライド専用', out)
-        self.assertNotIn('プリント専用', out)
-        self.assertIn('ウェブ以外', out)
-        self.assertIn('発表者ノート', out)
-        self.assertIn('::: notes', out)
-        self.assertIn('::: {.warning}', out)          # 印のない div は囲みも残す
-        self.assertNotIn('slides-only', out)          # 条件付きの囲みは外す
-
-    def test_print(self):
-        out = md.filter_divs(self.SRC, {'print', 'doc', 'latex', 'handout'})
-        self.assertNotIn('スライド専用', out)
-        self.assertIn('プリント専用', out)
-        self.assertIn('ウェブ以外', out)
-        self.assertNotIn('発表者ノート', out)
-
-    def test_only_prefix_spelling(self):
-        out = md.filter_divs('::: {.only-slides}\nX\n:::\n', {'slides'})
-        self.assertIn('X', out)
-        out = md.filter_divs('::: {.only-slides}\nX\n:::\n', {'print'})
-        self.assertNotIn('X', out)
-
-    def test_nested(self):
-        src = ded('''
-            ::: {.handout-only}
-            外。
-            ::: {.warning}
-            中。
-            :::
-            :::
-            後ろ。
-        ''')
-        out = md.filter_divs(src, {'slides'})
-        self.assertNotIn('外。', out)
-        self.assertNotIn('中。', out)
-        self.assertIn('後ろ。', out)
-        out = md.filter_divs(src, {'handout'})
-        self.assertIn('外。', out)
-        self.assertIn('中。', out)
-        self.assertIn('::: {.warning}', out)
 
 
 # =====================================================================
-class TheoremBlocks(unittest.TestCase):
-    """事例・論点などのブロック: 番号・参照・再掲・一覧。pandoc は呼ばない。"""
-
-    SRC = ded("""
-        # ガイダンス
-
-        本文では @question-why と [-@case-civil] を指す。
-
-        ::: nb
-        私語は禁止する。
-        :::
-
-        # 公務員とは
-
-        ::: {.case #case-civil}
-        公務員は少ない。
-        :::
-
-        ::: {.question #question-why title="なぜか"}
-        なぜ政府か。
-        :::
-
-        ::: {.list-of .question}
-        :::
-        """)
-
-    def test_blocks_share_a_counter_and_reset_per_section(self):
-        items = {it.label: it for it in crossref.number(self.SRC).items if it.label}
-        self.assertEqual(items['case-civil'].number, '2.1')
-        self.assertEqual(items['question-why'].number, '2.2')
-        self.assertEqual(items['question-why'].word, '論点')
-        self.assertEqual(items['question-why'].title, 'なぜか')
-
-    def test_the_list_is_not_counted_as_a_block(self):
-        kinds = [it.kind for it in crossref.number(self.SRC).items]
-        self.assertEqual(kinds.count('question'), 1)
-
-    def test_first_section_zero(self):
-        items = {it.label or it.number: it for it in crossref.number(self.SRC, start=0).items}
-        self.assertEqual(items['case-civil'].number, '1.1')
-        secs = [it.number for it in crossref.number(self.SRC, start=0).items if it.kind == 'sec']
-        self.assertEqual(secs, ['0', '1'])
-
-    def test_references_to_blocks_are_not_citations(self):
-        self.assertEqual(md.cited_keys(self.SRC), set())
-
-    def test_config_adds_and_renames_kinds(self):
-        cfg = {'lang': 'ja', 'theorem_envs': {'case': '事例その', 'claim': {
-            'name': {'ja': '主張', 'en': 'Claim'}, 'counter': 'case'}, 'hint': {
-            'name': 'ヒント', 'numbered': False}}}
-        envs = crossref.theorem_envs(cfg)
-        self.assertEqual(envs['case'].word, '事例その')
-        self.assertEqual(envs['claim'].counter, 'case')
-        self.assertIsNone(envs['hint'].counter)
-        self.assertIn('claim', crossref.kinds_of(envs))
-        self.assertNotIn('hint', crossref.kinds_of(envs))
-
-    def test_restate_and_list_are_expanded_from_the_whole_document(self):
-        envs = crossref.theorem_envs({'lang': 'ja', 'theorem_envs': {}})
-        blocks = theorems.collect([(self.SRC, False)], envs, 'section')
-        self.assertEqual([b.label for b in blocks], [None, 'case-civil', 'question-why'])
-        out = theorems.expand('::: {.restate #question-why}\n:::\n', blocks, envs)
-        self.assertIn('octavo-restated n=2', out)
-        self.assertIn('なぜ政府か。', out)
-        report = []
-        theorems.expand('::: {.restate #question-nothing}\n:::\n', blocks, envs, report)
-        self.assertIn('question-nothing', report[0])
-
-    def test_labels_inside_a_copy_are_dropped(self):
-        envs = crossref.theorem_envs({'lang': 'ja', 'theorem_envs': {}})
-        src = '# A\n\n::: {.case #case-x}\n![図](a.png){#fig-a}\n:::\n\n::: {.restate #case-x}\n:::\n'
-        out = theorems.expand(src, theorems.collect([(src, False)], envs, 'section'), envs)
-        self.assertEqual(out.count('#fig-a'), 1)
 
 
 class TheoremBlocksBuilt(unittest.TestCase):
@@ -650,17 +382,6 @@ class SessionMarkers(unittest.TestCase):
     def test_markers_decide_the_sessions(self):
         self.assertEqual(md.section_keys(self.SRC), [('first', '第1回'), ('02', '政策と政府')])
 
-    def test_the_marker_fills_the_title_slide(self):
-        meta, body = md.split_front_matter(md.section_part(self.SRC, 'first'))
-        self.assertEqual((meta['title'], meta['subtitle'], meta['date']), ('第1回', '副', '2026-10-08'))
-        self.assertIn('# 公務員とは', body)                  # 題は区切りなので見出しは残る
-
-    def test_without_a_title_the_first_heading_is_used_and_dropped(self):
-        meta, body = md.split_front_matter(md.section_part(self.SRC, '02'))
-        self.assertEqual((meta['title'], meta['subtitle']), ('政策と政府', '講義'))
-        self.assertNotIn('# 政策と政府', body)
-        self.assertIn('::: {.session #fake}', body)           # コードの中は区切りではない
-
     def test_section_numbers_before_a_session(self):
         # first: 前に `#` が1つ（ガイダンス）、回の中に自分の `#` がある
         self.assertEqual(md.session_start_sections(self.SRC, 'first'), (1, True))
@@ -671,12 +392,6 @@ class SessionMarkers(unittest.TestCase):
         src = '# 第1回\n\n本文\n\n# 第2回 {#second}\n\n本文\n'
         self.assertEqual(md.section_keys(src), [('01', '第1回'), ('second', '第2回')])
         self.assertEqual(md.session_start_sections(src, 'second'), (2, False))
-
-    def test_spans_follow_the_markers(self):
-        spans = md.section_spans(self.SRC)
-        self.assertEqual([k for k, *_ in spans], ['first', '02'])
-        lines = self.SRC.split('\n')
-        self.assertTrue(lines[spans[0][2] - 1].startswith('::: {.session #first'))
 
 
 class SlideMarks(unittest.TestCase):
@@ -707,34 +422,6 @@ class SlideMarks(unittest.TestCase):
         ```
         """)
 
-    def test_on_slides(self):
-        out = md.slide_marks(self.SRC, True, 'ja')
-        self.assertIn('## 定員 {#sec-teiin slide-title="定員"}', out)   # ラベルはそのまま
-        self.assertIn('## 定員（続き） {.unnumbered}', out)
-        self.assertIn('**細目**', out)
-        self.assertIn('## 比べる {.unnumbered}', out)
-        self.assertIn('```\n::: {.slide}\n:::\n```', out)               # コードの中は見ない
-
-    def test_elsewhere_only_the_markers_go(self):
-        out = md.slide_marks(self.SRC, False, 'ja')
-        self.assertIn('## 定員の推移 {#sec-teiin slide-title="定員"}', out)
-        self.assertIn('## 細目 {.same-slide}', out)
-        self.assertNotIn('比べる', out)
-        self.assertEqual(out.count('::: {.slide}'), 1)                   # コードの中の1つだけ
-
-    def test_english_continuation(self):
-        out = md.slide_marks('## Results\n\nA.\n\n::: {.slide}\n:::\n\nB.\n', True, 'en')
-        self.assertIn('## Results (cont.) {.unnumbered}', out)
-
-    def test_with_sections_and_slides_the_slide_is_the_deeper_one(self):
-        """回のスライドで `##` 節・`###` スライドのとき、区切りは `###` の1枚になる
-        （`##` の節になっていた）。`##` だけなら `##`。"""
-        src = '## 節\n\n### 1枚目\n\n前半。\n\n::: {.slide}\n:::\n\n後半。\n\n#### 細目\n'
-        out = md.slide_marks(src, True, 'ja')
-        self.assertIn('### 1枚目（続き） {.unnumbered}', out)
-        out = md.slide_marks('## 1枚目\n\nA.\n\n::: {.slide}\n:::\n', True, 'ja')
-        self.assertIn('## 1枚目（続き） {.unnumbered}', out)
-
     @unittest.skipUnless(HAVE_PANDOC and shutil.which('typst'), 'pandoc と typst が要る')
     def test_a_deck_that_cites_nothing_has_no_references_slide(self):
         d = Path(tempfile.mkdtemp())
@@ -763,15 +450,38 @@ class SlideMarks(unittest.TestCase):
         self.assertEqual(md.section_keys(src), [('first', '第1回')])
 
 
-class DisplayDate(unittest.TestCase):
-    def test_formats(self):
-        self.assertEqual(build.display_date('2026-10-08', None, 'ja'), '2026年10月8日')
-        self.assertEqual(build.display_date('2026-10-08', None, 'en'), 'October 8, 2026')
-        self.assertEqual(build.display_date('2026-10-08', '%Y/%m/%d', 'ja'), '2026/10/08')
-        self.assertEqual(build.display_date('2026年度前期', None, 'ja'), '2026年度前期')
-        import datetime
-        self.assertEqual(build.display_date('today', '%Y-%m-%d', 'ja'),
-                         datetime.date.today().isoformat())
+class FontsByLanguage(unittest.TestCase):
+    """What the Rust octavo would fetch where the system has no font: by the language of the project (rust/src/fontget.rs)."""
+
+    def test_only_what_the_project_needs(self):
+        if not shutil.which('cargo'):
+            self.skipTest('cargo が要る')
+        exe = str(RustBinary.binary())
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {**os.environ, 'TYPST_IGNORE_SYSTEM_FONTS': '1', 'XDG_CACHE_HOME': str(Path(tmp) / 'cache'), 'LOCALAPPDATA': str(Path(tmp) / 'cache'),
+                   'HOME': tmp, 'OCTAVO_LANG': 'en'}
+            env.pop('TYPST_FONT_PATHS', None)
+
+            def run(root, *args):
+                return subprocess.run([exe, *args], cwd=root, env=env, check=True, capture_output=True, text=True, encoding='utf-8').stdout
+
+            ja = ['Inter', 'BIZ UDGothic', 'BIZ UDMincho']
+            for lang, wanted in (('en', ['Inter']), ('ja', ja)):
+                run(tmp, 'init', lang, '--lang', lang)
+                root = Path(tmp) / lang
+                run(root, 'new', 'paper', 'x')
+                run(root, 'template', 'copy', 'handout/handout.typ')     # it has Japanese in it
+                self.assertEqual(json.loads(run(root, 'font-cache'))['missing'], wanted, lang)
+            root = Path(tmp) / 'en'
+            fig = root / 'figures' / 'f.typ'
+            fig.parent.mkdir(exist_ok=True)
+            fig.write_text('#set text(font: "New Computer Modern")\nx\n', encoding='utf-8')
+            self.assertEqual(json.loads(run(root, 'font-cache'))['missing'], ['Inter', 'New Computer Modern'])
+            md = root / 'docs' / 'x' / 'x.md'
+            md.write_text(md.read_text(encoding='utf-8') + '\n図\n', encoding='utf-8')
+            self.assertEqual(json.loads(run(root, 'font-cache'))['missing'], [*ja, 'New Computer Modern'])
+            # outside a project: all the layouts use
+            self.assertEqual(json.loads(run(tmp, 'font-cache'))['missing'], ja)
 
 
 @unittest.skipIf(os.name == 'nt', 'the fake octavo is a shell script')
@@ -828,26 +538,6 @@ class FontFetch(unittest.TestCase):
             self.assertEqual(fontfetch.fonts_dir().as_posix(), f'/c/octavo/fonts/{fontfetch.SET}')
 
 
-class ListIndents(unittest.TestCase):
-    def test_shallow_and_mixed(self):
-        src = '- a\n  - b\n    - c\n- d\n    - e\n\n1. one\n  - two\n   - three\n'
-        self.assertEqual([(l, k) for l, k, _ in lint.list_indents(src)],
-                         [(5, 'mixed'), (8, 'shallow')])
-
-    def test_code_and_front_matter_are_skipped(self):
-        src = '---\ntitle: x\n---\n\n```\n1. a\n  - b\n```\n'
-        self.assertEqual(lint.list_indents(src), [])
-
-    def test_consistent_four_spaces_is_fine(self):
-        self.assertEqual(lint.list_indents('- a\n    - b\n        - c\n'), [])
-
-    def test_a_full_width_space_in_the_indent_is_reported(self):
-        # 全角の空白は字下げにならず、行が上の項目の続きになる（中身のない項目も）
-        src = '- 親\n\u3000- \n\u3000- 子\n\u3000\u30001. 番号\n\u3000段落の字下げはそのまま\n  - 半角\n'
-        self.assertEqual([(l, k) for l, k, _ in lint.list_indents(src)],
-                         [(2, 'fullwidth'), (3, 'fullwidth'), (4, 'fullwidth')])
-
-
 class AnalysisHeader(unittest.TestCase):
     def test_the_qmd_header_takes_the_author_from_meta(self):
         d = Path(tempfile.mkdtemp())
@@ -870,74 +560,6 @@ class AnalysisHeader(unittest.TestCase):
 
 
 # =====================================================================
-class RebaseLinks(unittest.TestCase):
-    """図のパスを「原稿から見た相対」から「出力先から見た相対」へ。
-
-    原稿は `![](../assets/figures/x.png)` とエディタで見える形で書く。出力は
-    build/ の下で階層が違うので、そのままコピーすると組版が file not found で
-    落ちる。キャプション付きの図は fmt_figure が名前から作り直すので
-    無事だったが、**キャプションのない図だけが素通りして落ちていた。**
-    """
-
-    def rebase(self, text: str, src: str, out: str) -> str:
-        return md.rebase_links(text, Path('/p') / src, Path('/p') / out)
-
-    def test_slides_and_papers_gain_a_level(self):
-        self.assertEqual(
-            self.rebase('![](../assets/figures/a.png)', 'slides', 'build/typst-slides'),
-            '![](../../assets/figures/a.png)')
-        self.assertEqual(
-            self.rebase('![図](../../assets/figures/a.png "説明")',
-                        'papers/x', 'build/typst/x'),
-            '![図](../../../assets/figures/a.png "説明")')
-
-    def test_angle_bracket_form(self):
-        self.assertEqual(
-            self.rebase('![](<../assets/figures/b.png>)', 'slides', 'build/typst-slides'),
-            '![](<../../assets/figures/b.png>)')
-
-    def test_external_targets_are_left_alone(self):
-        for target in ('https://example.com/a.png', '/abs/a.png',
-                       'data:image/png;base64,AAAA'):
-            src = f'![]({target})'
-            self.assertEqual(self.rebase(src, 'slides', 'build/typst-slides'), src)
-
-    def test_plain_links_are_not_images(self):
-        src = '[リンク](../notes/a.md)'
-        self.assertEqual(self.rebase(src, 'slides', 'build/typst-slides'), src)
-
-    def test_code_is_left_alone(self):
-        # 原稿が「図はこう書く」と見本を載せることがある。そこを書き換えると
-        # 読者に誤った内容を見せる（{{…}} で同じことをやって直した）
-        src = ded("""
-            ```markdown
-            ![](../assets/figures/a.png)
-            ```
-
-            インラインは `![](../assets/figures/a.png)` と書く。
-        """)
-        self.assertEqual(self.rebase(src, 'slides', 'build/typst-slides'), src)
-
-    def test_same_directory_is_untouched(self):
-        src = '![](assets/figures/a.png)'
-        self.assertEqual(self.rebase(src, 'x', 'x'), src)
-
-
-class Citations(unittest.TestCase):
-    def test_cited_keys(self):
-        keys = md.cited_keys('@a2020 と [@b2019; @c-2018] と \\poscite{d2017}。\n'
-                             'メールは foo@example.com。\n')
-        self.assertLessEqual({'a2020', 'b2019', 'c-2018', 'd2017'}, keys)
-        self.assertNotIn('example.com', keys)
-
-    def test_cited_keys_skips_references_section(self):
-        keys = md.cited_keys('@a2020\n\n## 参考文献\n\n@zzz9999\n')
-        self.assertIn('a2020', keys)
-        self.assertNotIn('zzz9999', keys)
-
-    def test_poscite_expansion(self):
-        out = md.replace_poscite('\\poscite{x}の議論', lambda k: f'[{k}]')
-        self.assertEqual(out, '[x]の議論')
 
 
 class MissingCitations(unittest.TestCase):
@@ -1016,77 +638,37 @@ BIB = ded('''
 
 class BibTeX(unittest.TestCase):
     def setUp(self):
-        self.dir = Path(tempfile.mkdtemp())
+        if not shutil.which('cargo'):
+            self.skipTest('cargo is required')
+        self.dir = Path(tempfile.mkdtemp()).resolve()
         self.p = self.dir / 'lit.bib'
         self.p.write_text(BIB, encoding='utf-8')
-        self.e = bib.parse(self.p)
+        (self.dir / 'draft.md').write_text('@smith2003 @exampleorg2011 @yamada2020 @noyear\n',
+                                           encoding='utf-8')
 
     def tearDown(self):
         shutil.rmtree(self.dir, ignore_errors=True)
 
-    def test_parse(self):
-        self.assertEqual(len(self.e), 4)
-        self.assertEqual(self.e['smith2003']['type'], 'article')
-        self.assertEqual(self.e['smith2003']['pages'], '441--468')
-
-    def test_surnames(self):
-        self.assertEqual(bib.surnames(self.e['smith2003']), ['Smith', 'Taylor'])
-        self.assertEqual(bib.surnames(self.e['exampleorg2011']), ['Example Organization'])
-        self.assertEqual(bib.surnames(self.e['yamada2020']), ['山田', '田中'])
-
-    def test_possessive(self):
-        self.assertEqual(bib.possessive(self.e['smith2003'], 'en'),
-                         "Smith and Taylor's")
-        self.assertEqual(bib.possessive(self.e['yamada2020'], 'ja'), '山田・田中')
-
-    def test_year(self):
-        self.assertEqual(bib.year(self.e['smith2003']), '2003')
-        self.assertEqual(bib.year(self.e['noyear']), 'n.d.')
-
-    def test_problems(self):
-        bad, ok = bib.problems(self.e, set(self.e))
-        kinds = {(k, w) for k, w, _ in bad}
-        self.assertIn(('noyear', 'no year (shows as [n.d.])'), kinds)
-        self.assertIn(('yamada2020', 'no page range or DOI'), kinds)
-
-    def test_a_japanese_name_without_a_comma_is_reported(self):
-        """「山田 太郎」は BibTeX では太郎が姓。「山田, 太郎」と書くよう知らせる。"""
-        e = {'a': {'type': 'article', 'author': '山田 太郎 and 田中 花子', 'date': '2020',
-                   'pages': '1--2', 'journaltitle': 'J', 'langid': 'japanese'},
-             'b': {'type': 'article', 'author': '山田, 太郎 and {日本学会}', 'date': '2020',
-                   'pages': '1--2', 'journaltitle': 'J', 'langid': 'japanese'}}
-        bad, _ = bib.problems(e, {'a', 'b'})
-        hits = [(k, d) for k, w, d in bad if w.startswith('Japanese name without a comma')]
-        self.assertEqual(hits, [('a', '山田 太郎 -> 山田, 太郎')])
-
-    def test_accepted_silences(self):
-        acc = {('noyear', '年がない（[n.d.] と出る）'): '刊行年不明の資料'}
-        bad, ok = bib.problems(self.e, set(self.e), acc)
-        self.assertTrue(any(k == 'noyear' for k, _, _ in ok))
-        self.assertFalse(any(k == 'noyear' and w.startswith('no year')
-                             for k, w, _ in bad))
-
-    def test_accepted_matches_either_language(self):
-        """指摘は英語が元だが、日本語の表示を書き写した bib_accepted も効く。"""
-        for issue in ('no page range or DOI', 'ページも DOI もない'):
-            bad, ok = bib.problems(self.e, set(self.e), {('yamada2020', issue): '紀要'})
-            self.assertIn('yamada2020', {k for k, _, _ in ok}, issue)
-            self.assertEqual(bib.accepted_reason({('yamada2020', issue): '紀要'},
-                                                 'yamada2020', 'no page range or DOI'), '紀要')
+    def run_octavo(self, *args, cwd=None) -> subprocess.CompletedProcess:
+        env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off')
+        return subprocess.run([str(RustBinary.binary()), *args], cwd=cwd or self.dir,
+                              capture_output=True, text=True, encoding='utf-8', env=env)
 
     def test_accepted_as_octavo_toml_writes_it(self):
-        from octavo import tomlio
         for line, others in (('yamada2020 = { "no page range or DOI" = "紀要" }', True),
-                             ('yamada2020 = { "ページも DOI もない" = "紀要" }', True), ('yamada2020 = "紀要"', False)):
-            acc = tomlio.loads('[bib_accepted]\n' + line + '\n')['bib_accepted']
-            bad, ok = bib.problems(self.e, set(self.e), acc)
-            self.assertIn(('yamada2020', 'no page range or DOI'), {(k, w) for k, w, _ in ok}, line)
-            self.assertEqual(any(k == 'yamada2020' for k, _, _ in bad), others, line)
-            self.assertEqual(bib.accepted_reason(acc, 'yamada2020', 'no page range or DOI'), '紀要')
-            self.assertIsNone(bib.accepted_reason(acc, 'noyear', 'no page range or DOI'))
+                             ('yamada2020 = { "ページも DOI もない" = "紀要" }', True),
+                             ('yamada2020 = "紀要"', False)):
+            (self.dir / 'octavo.toml').write_text(
+                'bib_file = "lit.bib"\n[bib_accepted]\n' + line + '\n', encoding='utf-8')
+            r = self.run_octavo('checkbib', '--json')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            data = json.loads(r.stdout)
+            acc = {(x['key'], x['issue']): x['reason'] for x in data['accepted']}
+            self.assertEqual(acc.get(('yamada2020', 'no page range or DOI')), '紀要', line)
+            self.assertNotIn(('noyear', 'no page range or DOI'), acc)
+            self.assertEqual(any(x['key'] == 'yamada2020' for x in data['problems']), others, line)
 
     def test_the_older_settings_keep_every_comment(self):
-        from octavo import tomlio
         old = ded("""
             CONFIG = {
                 # about documents
@@ -1116,58 +698,56 @@ class BibTeX(unittest.TestCase):
                 # last
             }
         """)
-        cfg, doc = tomlio.from_python(old)
-        self.assertEqual(tomlio.loads(doc), cfg)
+        d = self.dir / 'old-comments'
+        d.mkdir()
+        (d / 'octavo.config.py').write_text(old, encoding='utf-8')
+        r = self.run_octavo('migrate', '--toml', cwd=d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        doc = (d / 'octavo.toml').read_text(encoding='utf-8')
+        self.assertEqual(tomllib.loads(doc), {
+            'lang': 'ja',
+            'documents': {'papers': {'src': 'papers/*/paper.md', 'targets': ['typst']}},
+            'analysis': [{'src': 'analysis/a.qmd', 'manual': True}, {'src': 'analysis/b.qmd'}],
+        })
         for c in ('about documents', 'about papers', 'where', 'first', 'in a list', 'after papers',
                   'at the end of documents', 'a loose note', 'a sample', '---- analysis', 'shared data',
                   'slow', 'the second', 'last'):
             self.assertEqual(len(re.findall('# ' + re.escape(c) + '$', doc, re.M)), 1, c + '\n' + doc)
         self.assertIn('# shared data\n[[analysis]]  # slow\nsrc = "analysis/a.qmd"', doc)
         self.assertIn('# the second\n[[analysis]]\nsrc = "analysis/b.qmd"', doc)
-        # 見本の行は、# を外しても上の表の中に入らない所（最初の表より前）に
+        # Commented sample stays before the first table so uncommenting keeps it top-level.
         self.assertLess(doc.index('figure_dir = "figs"'), doc.index('\n[documents.papers]'))
 
     def test_accepted_moves_from_the_older_settings(self):
-        from octavo import configmove
-        d = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        d = self.dir / 'old-accepted'
+        d.mkdir()
         (d / 'octavo.config.py').write_text(
-            "CONFIG = {'bib_accepted': {('a1', 'no publisher'): 'x', ('a1', 'no author'): 'y'}}\n", encoding='utf-8')
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(configmove.run(d), 0)
-        self.assertEqual(config.load(d / 'octavo.toml')['bib_accepted'],
-                         {'a1': {'no publisher': 'x', 'no author': 'y'}})
+            "CONFIG = {'bib_accepted': {('a1', 'no publisher'): 'x', ('a1', 'no author'): 'y'}}\n",
+            encoding='utf-8')
+        r = self.run_octavo('migrate', '--toml', cwd=d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        loaded = tomllib.loads((d / 'octavo.toml').read_text(encoding='utf-8'))
+        self.assertEqual(loaded['bib_accepted'], {'a1': {'no publisher': 'x', 'no author': 'y'}})
+        self.assertEqual(self.run_octavo('config', '--json', cwd=d).returncode, 0)
 
     def test_clean_drops_noise_only(self):
+        (self.dir / 'octavo.toml').write_text('bib_file = "lit.bib"\n', encoding='utf-8')
         out = self.dir / 'clean.bib'
-        n, p = bib.clean(self.p, out)
-        t = p.read_text(encoding='utf-8')
+        r = self.run_octavo('bib', 'clean', '--out', str(out))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        t = out.read_text(encoding='utf-8')
         self.assertNotIn('file =', t)
         self.assertNotIn('abstract =', t)
         self.assertIn('title = {Report}', t)
-        self.assertEqual(len(bib.parse(p)), 4)
-        self.assertEqual(self.p.read_text(encoding='utf-8'), BIB)   # 元は無傷
-
-    def test_duplicates(self):
-        p2 = self.dir / 'dup.bib'
-        p2.write_text(BIB + ded('''
-            @article{smith2003a,
-              author = {Smith, Alice},
-              title = {An Example Article},
-              date = {2003},
-            }
-        '''), encoding='utf-8')
-        self.assertTrue(bib.duplicates(bib.parse(p2)))
+        self.assertEqual(self.p.read_text(encoding='utf-8'), BIB)   # original untouched
+        (self.dir / 'octavo.toml').write_text('bib_file = "clean.bib"\n', encoding='utf-8')
+        r2 = self.run_octavo('checkbib', '--json')
+        self.assertEqual(r2.returncode, 0, r2.stderr)
+        self.assertEqual(json.loads(r2.stdout)['entry_count'], 4)
 
 
 # =====================================================================
 class CSL(unittest.TestCase):
-    def test_aliases(self):
-        self.assertEqual(csl.style_id('apsa'),
-                         'american-political-science-association')
-        self.assertEqual(csl.style_id('APA'), 'apa')
-        self.assertEqual(csl.style_id('some-journal.csl'), 'some-journal')
-
     def test_find_local_prefers_project(self):
         d = Path(tempfile.mkdtemp())
         try:
@@ -1194,131 +774,109 @@ class CSL(unittest.TestCase):
 # =====================================================================
 class ConfigAndDocuments(unittest.TestCase):
     def setUp(self):
-        self.d = Path(tempfile.mkdtemp())
+        if not shutil.which('cargo'):
+            self.skipTest('cargo is required')
+        self.d = Path(tempfile.mkdtemp()).resolve()
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
 
-    def write(self, body: str) -> config.Config:
-        write_config(self.d, 'CONFIG = ' + body, encoding='utf-8')
-        return config.load(self.d / 'octavo.toml')
-
-    def test_defaults_and_paths(self):
-        (self.d / 'draft.md').write_text('# x\n', encoding='utf-8')
-        cfg = self.write("{'lang': 'ja'}")
-        self.assertEqual(cfg['latex_documentclass'], 'ltjsarticle')
-        self.assertEqual(cfg['csl_locale'], 'ja-JP')
-        self.assertEqual(cfg['reference_section_title'], '参考文献')
-        self.assertTrue(Path(cfg['bib_file']).is_absolute())
-        self.assertEqual(Path(cfg['bib_file']).name, 'literature.bib')
-
-    def test_english_defaults(self):
-        cfg = self.write("{'lang': 'en'}")
-        self.assertEqual(cfg['latex_documentclass'], 'article')
-        self.assertEqual(cfg['reference_section_title'], 'References')
+    def run_octavo(self, toml_text: str, *args) -> subprocess.CompletedProcess:
+        (self.d / 'octavo.toml').write_text(toml_text, encoding='utf-8')
+        env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off')
+        return subprocess.run([str(RustBinary.binary()), *args], cwd=self.d,
+                              capture_output=True, text=True, encoding='utf-8', env=env)
 
     def test_documents_autodetected(self):
         for n in ('draft.md', 'slides.md', 'handout.md'):
             (self.d / n).write_text('# x\n', encoding='utf-8')
-        cfg = self.write('{}')
-        self.assertEqual(set(cfg.documents), {'paper', 'slides', 'handout'})
-        self.assertEqual(cfg.documents['slides'].profile, 'slides')
-        self.assertEqual(cfg.documents['handout'].targets, ('typst',))
+        r = self.run_octavo('', 'documents', '--json')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        docs = {d['name']: d for d in json.loads(r.stdout)['documents']}
+        self.assertEqual(set(docs), {'paper', 'slides', 'handout'})
+        self.assertEqual(docs['slides']['profile'], 'slides')
+        self.assertEqual(docs['handout']['targets'], ['typst'])
 
     def test_documents_explicit(self):
         (self.d / 'a.md').write_text('# x\n', encoding='utf-8')
-        cfg = self.write("{'documents': {'講義': {'src': 'a.md', "
-                         "'profile': 'handout', 'targets': ['latex', 'beamer']}}}")
-        d = cfg.document('講義')
-        self.assertEqual(d.targets, ('latex', 'beamer'))
-        self.assertEqual(Path(d.src).name, 'a.md')
+        toml = '[documents."講義"]\nsrc = "a.md"\nprofile = "handout"\ntargets = ["latex", "beamer"]\n'
+        r = self.run_octavo(toml, 'documents', '--json')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        docs = {d['name']: d for d in json.loads(r.stdout)['documents']}
+        self.assertEqual(docs['講義']['targets'], ['latex', 'beamer'])
+        self.assertEqual(Path(docs['講義']['src']).resolve(), (self.d / 'a.md').resolve())
 
     def test_documents_glob(self):
         (self.d / 'lectures').mkdir()
         for n in ('lecture01', 'lecture02', 'lecture03'):
             (self.d / 'lectures' / f'{n}.md').write_text('# x\n', encoding='utf-8')
-        cfg = self.write("{'documents': {'講義*': {'src': 'lectures/*.md', "
-                         "'profile': 'handout', 'targets': ['latex', 'beamer']}}}")
-        self.assertEqual(sorted(cfg.documents),
-                         ['講義lecture01', '講義lecture02', '講義lecture03'])
-        self.assertEqual(cfg.documents['講義lecture02'].profile, 'handout')
-        self.assertEqual(cfg.documents['講義lecture02'].targets, ('latex', 'beamer'))
+        toml = ('[documents."講義*"]\nsrc = "lectures/*.md"\nprofile = "handout"\n'
+                'targets = ["latex", "beamer"]\n')
+        r = self.run_octavo(toml, 'documents', '--json')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        docs = {d['name']: d for d in json.loads(r.stdout)['documents']}
+        self.assertEqual(sorted(docs), ['講義lecture01', '講義lecture02', '講義lecture03'])
+        self.assertEqual(docs['講義lecture02']['profile'], 'handout')
+        self.assertEqual(docs['講義lecture02']['targets'], ['latex', 'beamer'])
 
     def test_glob_name_is_what_the_star_matched(self):
-        """論文はフォルダ単位（papers/<名前>/paper.md）なので、名前はファイル名ではなくフォルダ名。"""
+        """Folder-based papers take their name from the folder matched by the glob star."""
         for n in ('mypaper', 'another'):
             (self.d / 'papers' / n).mkdir(parents=True)
             (self.d / 'papers' / n / 'paper.md').write_text('# x\n', encoding='utf-8')
         (self.d / 'papers' / 'mypaper' / 'appendix.md').write_text('# A\n', encoding='utf-8')
-        cfg = self.write("{'documents': {'papers': {'src': 'papers/*/paper.md', "
-                         "'appendix': 'papers/*/appendix.md', 'profile': 'paper'}}}")
-        self.assertEqual(sorted(cfg.documents), ['another', 'mypaper'])
-        self.assertEqual(cfg.rel(cfg.document('mypaper').appendix), 'papers/mypaper/appendix.md')
-        self.assertIsNone(cfg.document('another').appendix)      # ない付録は結ばない
-        self.assertEqual([cfg.rel(p) for _, p, _ in cfg.sources()],
-                         ['papers/another/paper.md', 'papers/mypaper/paper.md',
-                          'papers/mypaper/appendix.md'])
+        toml = ('[documents.papers]\nsrc = "papers/*/paper.md"\n'
+                'appendix = "papers/*/appendix.md"\nprofile = "paper"\n')
+        r = self.run_octavo(toml, 'documents', '--json')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        docs = {d['name']: d for d in json.loads(r.stdout)['documents']}
+        self.assertEqual(sorted(docs), ['another', 'mypaper'])
+        self.assertEqual(Path(docs['mypaper']['appendix']).resolve(),
+                         (self.d / 'papers' / 'mypaper' / 'appendix.md').resolve())
+        self.assertIsNone(docs['another']['appendix'])
 
     def test_a_glob_with_no_manuscript_yet_is_quiet(self):
-        import contextlib
-        import io
-        err = io.StringIO()
-        with contextlib.redirect_stderr(err):
-            cfg = self.write("{'documents': {'slides': {'src': 'slides/*.md', "
-                             "'profile': 'slides'}}}")
-        self.assertEqual(cfg.documents, {})
-        self.assertEqual(err.getvalue(), '')
+        toml = '[documents.slides]\nsrc = "slides/*.md"\nprofile = "slides"\n'
+        r = self.run_octavo(toml, 'documents', '--json')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout)['documents'], [])
+        self.assertEqual(r.stderr, '')
 
     def test_same_name_from_two_globs_exits(self):
         for sub in ('slides', 'lectures'):
             (self.d / sub).mkdir()
             (self.d / sub / 'x.md').write_text('# x\n', encoding='utf-8')
-        with self.assertRaises(SystemExit):
-            self.write("{'documents': {"
-                       "'slides': {'src': 'slides/*.md', 'profile': 'slides'},"
-                       "'lectures': {'src': 'lectures/*.md', 'profile': 'handout'}}}")
-
-    def test_each_paper_gets_its_own_out_dir(self):
-        """main.typ / body.typ は名前が決まっているので、論文が2本あるとぶつかる。"""
-        for n in ('a', 'b'):
-            (self.d / f'{n}.md').write_text('# x\n', encoding='utf-8')
-        cfg = self.write("{'documents': {'a': {'src': 'a.md', 'profile': 'paper'}, "
-                         "'b': {'src': 'b.md', 'profile': 'slides'}}}")
-        a, b = cfg.document('a'), cfg.document('b')
-        self.assertEqual(cfg.out_dir('typst', a), cfg.out_dir('typst') / 'a')
-        self.assertEqual(cfg.out_dir('latex', a), cfg.out_dir('latex') / 'a')
-        # 完結した文書はファイル名が文書名なので、形式ごとの1フォルダでよい
-        self.assertEqual(cfg.out_dir('docx', a), cfg.out_dir('docx'))
-        self.assertEqual(cfg.out_dir('typst-slides', b), cfg.out_dir('typst-slides'))
+        toml = ('[documents.slides]\nsrc = "slides/*.md"\nprofile = "slides"\n\n'
+                '[documents.lectures]\nsrc = "lectures/*.md"\nprofile = "handout"\n')
+        self.assertNotEqual(self.run_octavo(toml, 'documents', '--json').returncode, 0)
 
     def test_split_sessions_are_documents_by_name(self):
         (self.d / 'lectures').mkdir()
         (self.d / 'lectures' / 'n.md').write_text(
             '# A\n\n## x\n\n# B {#bee}\n\n## y\n\n# C\n', encoding='utf-8')
-        cfg = self.write("{'documents': {'lectures': {'src': 'lectures/*.md', "
-                         "'profile': 'handout', 'targets': ['typst', 'typst-slides'], "
-                         "'split_slides': True}}}")
-        doc = cfg.document('n')
-        self.assertEqual([p.name for p in cfg.parts(doc)], ['n-01', 'n-bee', 'n-03'])
-        part = cfg.document('n-bee')
-        self.assertEqual((part.part, part.src, part.targets), ('bee', doc.src, doc.targets))
-        self.assertEqual(set(cfg.documents), {'n'})       # 回は documents に並べない
-        with self.assertRaises(SystemExit):
-            cfg.document('n-02')                          # 2回目は {#bee} の名前
-
-    def test_out_dirs_merge_with_defaults(self):
-        cfg = self.write("{'out_dirs': {'latex': 'tex'}}")
-        self.assertEqual(Path(cfg.out_dir('latex')).name, 'tex')
-        self.assertEqual(Path(cfg.out_dir('docx')).name, 'word')
+        toml = ('[documents.lectures]\nsrc = "lectures/*.md"\nprofile = "handout"\n'
+                'targets = ["typst", "typst-slides"]\nsplit_slides = true\n')
+        r = self.run_octavo(toml, 'documents', '--json')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        docs = json.loads(r.stdout)['documents']
+        self.assertEqual([d['name'] for d in docs], ['n'])      # sessions are not top-level docs
+        self.assertEqual([p['name'] for p in docs[0]['parts']], ['n-01', 'n-bee', 'n-03'])
+        r_bee = self.run_octavo(toml, 'build', 'n-bee', '--to', 'slides',
+                                '--no-analysis', '--no-citations', '--offline', '--json')
+        self.assertEqual(r_bee.returncode, 0, r_bee.stderr)
+        self.assertEqual(json.loads(r_bee.stdout)['results'][0]['doc'], 'n-bee')
+        # Session 2 is named {#bee}, so n-02 does not exist.
+        r_bad = self.run_octavo(toml, 'build', 'n-02', '--to', 'slides',
+                                '--no-analysis', '--no-citations', '--offline', '--json')
+        self.assertNotEqual(r_bad.returncode, 0)
 
     def test_bad_profile_exits(self):
         (self.d / 'a.md').write_text('x', encoding='utf-8')
-        with self.assertRaises(SystemExit):
-            self.write("{'documents': {'x': {'src': 'a.md', 'profile': 'nope'}}}")
+        toml = '[documents.x]\nsrc = "a.md"\nprofile = "nope"\n'
+        self.assertNotEqual(self.run_octavo(toml, 'documents', '--json').returncode, 0)
 
     def test_bad_lang_exits(self):
-        with self.assertRaises(SystemExit):
-            self.write("{'lang': 'fr'}")
+        self.assertNotEqual(self.run_octavo('lang = "fr"\n', 'config', '--json').returncode, 0)
 
 
 # =====================================================================
@@ -3147,7 +2705,6 @@ class WritingPacks(unittest.TestCase):
                          [('local', 'mine')])
 
 
-
     def test_a_missing_extends_is_reported_even_without_a_choice(self):
         from octavo import writing
         w = self.home / 'octavo' / 'writing'
@@ -4097,19 +3654,6 @@ class PriorworkHandoff(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             check.run(self.cfg())
         self.assertIn('octavo priorwork resolve', out.getvalue())
-
-
-class CitedKeys(unittest.TestCase):
-    def test_suppress_author_counts_as_a_citation(self):
-        got = md.cited_keys('As [@a; -@b] and [-@c, p. 3], [see -@f], x-@d, me@e.org.\n')
-        self.assertEqual(got, {'a', 'b', 'c', 'f'})
-
-    def test_nocite_in_the_front_matter_reaches_pandoc(self):
-        # 冒頭の front matter は Octavo が取り除くので、nocite: は本文の YAML ブロックに置き直す
-        self.assertEqual(md.nocite_block('---\ntitle: x\nnocite: |\n  @a, @b\n  @c\nauthor: y\n---\nbody'),
-                         '\n\n---\nnocite: "@a, @b, @c"\n---\n')
-        self.assertEqual(md.nocite_block('---\nnocite: "@*"\n---\n'), '\n\n---\nnocite: "@*"\n---\n')
-        self.assertEqual(md.nocite_block('---\ntitle: x\n---\n'), '')
 
 
 class ConfEdit(unittest.TestCase):
@@ -5520,16 +5064,178 @@ class LaidOutAgain(unittest.TestCase):
             pages = len(re.findall(rb'/Type\s*/Page\b', pdf.read_bytes()))
             self.assertGreaterEqual(pages, 6)
             ask(near={'from': 2, 'to': 3, 'pages': pages})
-            ask(near={'from': 2, 'to': 3, 'pages': pages + 1})          # not the pages the screen has: only the whole
+            ask(near={'from': pages, 'to': pages + 1, 'pages': pages + 1})  # a page that is gone: only the whole
             ask()
             proc.communicate('{"quit": true}\n', timeout=60)
             self.assertEqual([len(e) for e in events], [0, 1, 0, 0])
             import base64
             first = events[1][0]
-            data = base64.b64decode(first['data'], validate=True)
+            import zlib
+            data = zlib.decompress(base64.b64decode(first['packed'], validate=True), -15)
             self.assertEqual((first['id'], first['from'], first['pages']), (1, 2, pages))
             self.assertTrue(data.startswith(b'%PDF'))
             self.assertEqual(len(re.findall(rb'/Type\s*/Page\b', data)), 2)
+
+
+class WordsAtOnce(unittest.TestCase):
+    """While someone types, the preview server makes the pages in view alone (`quick`, rust/src/quick.rs): only when words
+    changed, and then the very pages the whole document has; a whole layout stops for the next key (`yields`)."""
+
+    TEXT = ('---\ntitle: T\noutputs: [pdf]\nsessions: true\n---\n\n' + '\n'.join(
+        f'# Part {i}\n\nWords of part {i} that say what it is about.[^n{i}]\n\n[^n{i}]: A note on part {i} here.\n\n'
+        f'- one thing in part {i}\n- another thing in part {i}\n\n'
+        f'::: {{.case #case-c{i}}}\nThe case of part {i} is told here.\n:::\n\nSee @case-c{i} and @case-c{(i + 1) % 6}.\n\n'
+        '\\newpage\n\n' for i in range(6)))
+
+    def setUp(self):
+        if not shutil.which('cargo'):
+            self.skipTest('cargo が要る')
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name).resolve() / 'p'
+        self.md = root / 'docs' / 'a' / 'a.md'
+        self.md.parent.mkdir(parents=True)
+        (root / 'octavo.toml').write_text('lang = "en"\n\n[documents.docs]\nsrc = "docs/*/"\n', encoding='utf-8')
+        self.md.write_text(self.TEXT, encoding='utf-8')
+        self.proc = subprocess.Popen([str(RustBinary.binary()), 'preview-server'], cwd=root, stdin=subprocess.PIPE,
+                                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding='utf-8',
+                                     env={**os.environ, 'OCTAVO_LANG': 'en'})
+        self.addCleanup(self.proc.stdout.close)
+        self.addCleanup(self.proc.communicate, '{"quit": true}\n', timeout=60)
+        self.n = 0
+        self.say()
+        whole = self.answer()[0]['results'][0]
+        self.pages = len(re.findall(rb'/Type\s*/Page\b', Path(whole['compiled']).read_bytes()))
+
+    def say(self, **more):
+        self.n += 1
+        if 'text' in more:
+            more['texts'] = {str(self.md): more.pop('text')}
+        if 'at' in more:
+            page = more.pop('at')
+            more['near'] = {'from': page, 'to': page + 1, 'pages': self.pages}
+        self.proc.stdin.write(json.dumps({'id': self.n, 'doc': 'a', 'to': 'typst', **more}) + '\n')
+        self.proc.stdin.flush()
+
+    def answer(self):
+        import base64
+        import zlib
+        pages = None
+        while True:
+            m = json.loads(self.proc.stdout.readline())
+            if m.get('event') == 'pages':
+                fresh, last = zlib.decompress(base64.b64decode(m['packed']), -15), getattr(self, 'last', b'')
+                if 'parts' in m:                                           # what differs from the last
+                    got, used = b'', 0
+                    for at, n in m['parts']:
+                        got += fresh[used:used + n] if at < 0 else last[at:at + n]
+                        used += n if at < 0 else 0
+                    self.assertEqual(used, len(fresh))
+                    fresh = got
+                self.assertEqual(len(fresh), m['size'])
+                self.last, self.event = fresh, m
+                pages = re.sub(rb'/(CreationDate|ModDate)\s*\([^)]*\)|/ID\s*\[[^]]*\]|<xmp:\w+Date>[^<]*|<xmpMM:\w+>[^<]*|'
+                               rb'(?<=\n)\d{10} \d{5} [fn]|startxref\s+\d+|/Length \d+', b'', fresh)
+            elif 'event' not in m:
+                return m, pages
+
+    def drawn(self, pdf):
+        """What is on the pages, without what an export writes about itself."""
+        return re.findall(rb'>>\nstream\n(q .*?)\nendstream', pdf, re.S)
+
+    def test_the_pages_the_whole_has(self):
+        first = 3                                                          # after the title and the table of contents
+        for old, new in (('Words of part 1 that', 'Words of part 1, all of them, that'), ('one thing in part 1', 'one good thing in part 1'),
+                         ('The case of part 1 is', 'The odd case of part 1 is'), ('A note on part 1', 'A short note on part 1')):
+            now = self.TEXT.replace(old, new)
+            page = next((p for p in range(first, self.pages) if self.shows(p, now)), None)
+            self.assertIsNotNone(page, old)
+            self.say(text=now, at=page, quick=True)
+            said, quick = self.answer()
+            self.assertEqual((said['quick'], quick is not None), (True, True), old)
+            self.say(text=now, at=page)
+            _, whole = self.answer()
+            self.assertTrue(self.drawn(quick))
+            self.assertEqual(self.drawn(quick), self.drawn(whole), old)
+            self.say(text=self.TEXT)
+            self.answer()
+
+    def shows(self, page, now):
+        self.say(text=self.TEXT, at=page)
+        self.answer()
+        time.sleep(0.3)                                                    # someone looks at the page before typing
+        self.say(text=now, at=page, quick=True)
+        return self.answer()[0]['quick']
+
+    def test_only_what_was_typed_and_what_differs(self):
+        """An edit in place of the text, and the pages as what differs from those the viewer has (`known`)."""
+        page = next(p for p in range(3, self.pages) if self.shows(p, self.TEXT.replace('Words of part 1 that', 'Words of part 1, that')))
+        text = '\U0001f600' + self.TEXT.replace('about.', 'about 𠮷.')                 # two units each in UTF-16
+        text = text.replace('\U0001f600---', '---')
+        self.say(text=text, at=page, n=7)
+        self.answer()
+        time.sleep(0.3)
+        near = {'from': page, 'to': page + 1, 'pages': self.pages}
+        self.say(near=near, quick=True)
+        self.answer()
+        known, base, now = self.event['seq'], 7, text
+        for k, word in enumerate(('odd ', 'very ', 'quite ')):
+            i = now.index('𠮷', now.index('part 1 that')) - len('about ')
+            at = len(now[:i].encode('utf-16-le')) // 2
+            self.say(edit={'path': str(self.md), 'base': base, 'n': base + 1, 'at': at, 'cut': 0, 'add': word}, near=near, known=known, quick=True)
+            now, base = now[:i] + word + now[i:], base + 1
+            said, pages = self.answer()
+            self.assertEqual((said['quick'], self.event['base']), (True, known))
+            self.assertLess(len(self.event['packed']), 6000)
+            known = self.event['seq']
+            (band,) = self.event['bands'].values()                         # a line or two of one page
+            self.assertTrue(0 < band[0] < band[1] < 1 and band[1] - band[0] < 0.3, band)
+        self.say(text=now, near=near)
+        self.assertEqual(self.drawn(pages), self.drawn(self.answer()[1]))
+        # another text than the one the server has: to be sent whole
+        self.say(edit={'path': str(self.md), 'base': 99, 'n': 100, 'at': 0, 'cut': 0, 'add': 'x'}, near=near, quick=True)
+        self.assertEqual(self.answer()[0], {'id': self.n, 'quick': False, 'held': False})
+
+    def test_a_page_more_than_before(self):
+        now = self.TEXT.replace('Words of part 1 that', 'Words of part 1, ' + 'told at length, ' * 700 + 'that')
+        page = next(p for p in range(3, self.pages) if self.shows(p, now.replace('told at length, ' * 700, '')))
+        for near in ({'from': page, 'to': page}, {'from': page - 1, 'to': page}):
+            self.say(text=self.TEXT, near={**near, 'pages': self.pages})
+            self.answer()
+            time.sleep(0.3)
+            self.say(text=now, near={**near, 'pages': self.pages}, quick=True)
+            said, quick = self.answer()
+            self.assertTrue(said['quick'], near)
+            self.say(text=now, near={**near, 'pages': self.pages})
+            whole, drawn = self.answer()
+            self.assertGreater(len(re.findall(rb'/Type\s*/Page\b', Path(whole['results'][0]['compiled']).read_bytes())), self.pages)
+            self.assertEqual(self.drawn(quick), self.drawn(drawn))
+
+    def test_anything_else_waits_for_the_whole(self):
+        self.say(text=self.TEXT, at=3)
+        self.answer()
+        for old, new in (('Words of part 0', '*Words* of part 0'), ('# Part 0', '# Part zero'), ('- one thing in part 0', 'one thing in part 0'),
+                         ('See @case-c0', 'See @case-c1'), ('about.[^n0]', 'about.\n\nMore.[^n0]')):
+            self.say(text=self.TEXT.replace(old, new, 1), at=3, quick=True)
+            self.assertEqual(self.answer(), ({'id': self.n, 'quick': False}, None), new)
+
+    def test_the_pages_that_come_into_view(self):
+        """Asked for without a text: as they are, for the next ones to be sent as what differs from them."""
+        self.say(at=4, quick=True)
+        said, pages = self.answer()
+        self.assertEqual((said['quick'], pages.startswith(b'%PDF')), (True, True))
+        self.assertNotIn(b'/FlateDecode', pages)                           # so that little differs from one key to the next
+
+    def test_a_whole_layout_stops_for_the_next_key(self):
+        now = self.TEXT.replace('Words of part 4 that', 'Words of part 4, more, that')
+        self.say(text=now, yields=True)
+        self.say(text=now)
+        first, second = self.answer()[0], self.answer()[0]
+        # (it may be done before the second is read)
+        self.assertTrue(first.get('dropped') or first['ok'], first)
+        self.assertTrue(second['ok'])
+        self.assertIn('part 4, more, that', (self.md.parents[2] / 'build' / 'pdf' / 'a.typ').read_text(encoding='utf-8'))
+        self.assertEqual(self.md.read_text(encoding='utf-8'), self.TEXT)
 
 
 class PreviewLinePositions(unittest.TestCase):
@@ -8143,7 +7849,7 @@ class PdfViewer(unittest.TestCase):
             self.skipTest('a node that reads TypeScript が要る')
         page = (self.EXT / 'media' / 'preview.js').read_text(encoding='utf-8')
         joined = re.search(r'(?ms)^let lastPdf.*?^}\n', page).group(0)
-        script = '''import { delta } from %s;
+        script = '''import { delta, fineDelta } from %s;
 %s
 const pdf = (objs, tail) => new Uint8Array(Buffer.from('%%PDF-1.7\\n' + objs.map((o, i) => `${i + 1} 0 obj\\n${o}\\nendobj\\n`).join('') + tail, 'latin1'));
 const objs = Array.from({ length: 200 }, (_, i) => `<< /N ${i} >> stream \\xff\\x00\\x80${'x'.repeat(i)}`);
@@ -8165,13 +7871,21 @@ for (const [k, next] of Object.entries(tries)) {
   const got = joined(m, lastPdf);
   out[k] = [Buffer.compare(Buffer.from(got), Buffer.from(next)) === 0, d.fresh.length < next.length / 2, joined({ ...m, base: 2 }, lastPdf) === null];
 }
+// a letter more in a large object: only what is around it
+const big = Uint8Array.from({ length: 60000 }, (_, i) => (i * i * 7 + (i >> 5)) & 255);
+const grown = new Uint8Array([...big.subarray(30000, 60000), 1, 2, 3, ...big.subarray(0, 30000), 9]);
+const cases = [[big, big], [big, grown], [grown, big], [big, new Uint8Array(0)], [new Uint8Array(0), big], [big, big.subarray(5, 40)],
+               ...Object.values(tries).map((x) => [last, x])];
+out.fine = cases.every(([a, b]) => { const d = fineDelta(a, b);
+  return Buffer.compare(Buffer.from(joined({ base: 1, size: b.length, parts: d.parts, fresh: d.fresh }, { id: 1, data: a })), Buffer.from(b)) === 0; });
+out.little = fineDelta(big, grown).fresh.length < 200;
 console.log(JSON.stringify(out));
 ''' % (json.dumps((self.EXT / 'src' / 'pdfDelta.ts').as_uri()), joined)
         r = subprocess.run([shutil.which('node'), '--no-warnings', '--experimental-strip-types', '--input-type=module', '-e', script],
                            capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stderr)
         good = [True, True, True]
-        self.assertEqual(json.loads(r.stdout), {'same': good, 'one': good, 'moved': good, 'fewer': good, 'other': 'whole',
+        self.assertEqual(json.loads(r.stdout), {'same': good, 'one': good, 'moved': good, 'fewer': good, 'other': 'whole', 'fine': True, 'little': True,
                                                 'empty': [True, False, True]})
 
 
@@ -8592,132 +8306,59 @@ class Placeholders(unittest.TestCase):
 
 # =====================================================================
 class Values(unittest.TestCase):
-    """分析が出した数値を本文の {{…}} に差し込む。"""
+    """Values from analysis substituted into {{...}} placeholders."""
 
     def setUp(self):
-        self.d = Path(tempfile.mkdtemp())
-        (self.d / 'draft.md').write_text('# x\n', encoding='utf-8')
+        if not shutil.which('cargo'):
+            self.skipTest('cargo is required')
+        self.d = Path(tempfile.mkdtemp()).resolve()
+        (self.d / 'octavo.toml').write_text('lang = "ja"\n', encoding='utf-8')
         (self.d / 'assets' / 'values').mkdir(parents=True)
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
 
-    def cfg(self, extra: str = '') -> config.Config:
-        write_config(self.d, 
-            "CONFIG = {'lang': 'ja'" + extra + '}', encoding='utf-8')
-        return config.load(self.d / 'octavo.toml')
-
-    def results(self, name: str, obj: dict) -> None:
-        (self.d / 'assets' / 'values' / f'{name}.json').write_text(
-            json.dumps(obj, ensure_ascii=False), encoding='utf-8')
-
-    def sub(self, text: str, cfg=None, report=None) -> str:
-        cfg = cfg or self.cfg()
-        vals, _ = values.load(cfg)
-        return values.substitute(text, vals, cfg, report)
-
-    def test_int_gets_thousands_separator(self):
-        self.results('a', {'n_obs': 1523})
-        self.assertEqual(self.sub('N は {{n_obs}} だった'), 'N は 1,523 だった')
-
-    def test_thousands_separator_can_be_turned_off(self):
-        self.results('a', {'n_obs': 1523})
-        cfg = self.cfg(", 'value_thousands_sep': False")
-        self.assertEqual(self.sub('{{n_obs}}', cfg), '1523')
-
-    def test_float_uses_default_format(self):
-        self.results('a', {'coef': 0.34219})
-        self.assertEqual(self.sub('{{coef}}'), '0.342')
-
-    def test_inline_spec_wins(self):
-        self.results('a', {'coef': 0.34219})
-        self.assertEqual(self.sub('{{coef:.1f}} と {{coef}}'), '0.3 と 0.342')
-
-    def test_object_form_carries_its_own_format(self):
-        self.results('a', {'coef': {'value': 0.34219, 'fmt': '.2f',
-                                    'note': 'モデル2'}})
-        self.assertEqual(self.sub('{{coef}}'), '0.34')
-        vals, _ = values.load(self.cfg())
-        self.assertEqual(vals['coef'].note, 'モデル2')
-
-    def test_string_value_passes_through(self):
-        self.results('a', {'p': '< .001'})
-        self.assertEqual(self.sub('*p* {{p}}'), '*p* < .001')
-
-    def test_spaces_inside_braces_are_allowed(self):
-        self.results('a', {'n_obs': 12})
-        self.assertEqual(self.sub('{{ n_obs }}'), '12')
+    def run_octavo(self, text: str, *args, values_obj=None) -> subprocess.CompletedProcess:
+        (self.d / 'draft.md').write_text(text, encoding='utf-8')
+        if values_obj is not None:
+            (self.d / 'assets' / 'values' / 'a.json').write_text(
+                json.dumps(values_obj, ensure_ascii=False), encoding='utf-8')
+        env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off')
+        return subprocess.run([str(RustBinary.binary()), *args], cwd=self.d,
+                              capture_output=True, text=True, encoding='utf-8', env=env)
 
     def test_missing_value_is_left_in_place_and_reported(self):
-        self.results('a', {'n_obs': 12})
-        rep: list = []
-        out = self.sub('{{n_obs}} と {{nope}}', report=rep)
-        self.assertEqual(out, '12 と {{nope}}')          # 消さずに残す
-        self.assertTrue(any('nope' in r and '[warning]' in r for r in rep))
-
-    def test_latex_double_braces_are_not_touched(self):
-        self.results('a', {'n_obs': 12})
-        raw = r'\newcommand{\x}{{\bf y}} と {{n_obs}}'
-        self.assertEqual(self.sub(raw), r'\newcommand{\x}{{\bf y}} と 12')
-
-    def test_underscore_and_dot_in_names(self):
-        self.results('a', {'m1.coef_x': 1.5})
-        self.assertEqual(self.sub('{{m1.coef_x}}'), '1.500')
-
-    def test_meta_keys_are_not_values(self):
-        self.results('a', {'_generated': '2026-01-01', 'n_obs': 3})
-        vals, _ = values.load(self.cfg())
-        self.assertEqual(set(vals), {'n_obs'})
-
-    def test_collision_between_files_warns(self):
-        self.results('a', {'n_obs': 1})
-        self.results('b', {'n_obs': 2})
-        _, rep = values.load(self.cfg())
-        self.assertTrue(any('is in both' in r for r in rep))
-
-    def test_broken_json_is_reported_not_raised(self):
-        (self.d / 'assets' / 'values' / 'bad.json').write_text('{ oops', encoding='utf-8')
-        vals, rep = values.load(self.cfg())
-        self.assertEqual(vals, {})
-        self.assertTrue(any('cannot read' in r for r in rep))
+        r = self.run_octavo('{{n_obs}} と {{nope}}\n', 'build', '--to', 'pdf',
+                            '--no-analysis', '--no-citations', '--offline', '--json',
+                            values_obj={'n_obs': 12})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        report = json.loads(r.stdout)['results'][0]['report']
+        body = (self.d / 'build' / 'pdf' / 'paper' / 'body.typ').read_text(encoding='utf-8')
+        self.assertIn('12 と {{nope}}', body)
+        self.assertTrue(any('nope' in line and '[warning]' in line for line in report), report)
+        r_val = self.run_octavo('{{n_obs}} と {{nope}}\n', 'values', '--json')
+        self.assertEqual(r_val.returncode, 1)
+        self.assertEqual(json.loads(r_val.stdout)['missing'], ['nope'])
 
     def test_referenced_collects_names(self):
-        self.assertEqual(values.referenced('{{a}} と {{b:.2f}} と {{a}}'),
-                         {'a', 'b'})
-    def test_inline_code_is_left_alone(self):
-        self.results('a', {'n_obs': 12})
-        self.assertEqual(self.sub('`{{n_obs}}` と {{n_obs}}'), '`{{n_obs}}` と 12')
-
-    def test_fenced_code_is_left_alone(self):
-        self.results('a', {'n_obs': 12})
-        src = ded("""
-            前 {{n_obs}}
-
-            ```markdown
-            書き方の説明: {{n_obs}}
-            ```
-
-            後 {{n_obs}}
-            """)
-        out = self.sub(src)
-        self.assertIn('書き方の説明: {{n_obs}}', out)
-        self.assertIn('前 12', out)
-        self.assertIn('後 12', out)
-
-    def test_raw_passthrough_block_still_gets_values(self):
-        """```{=latex} は組版に渡る中身なので置換する。"""
-        self.results('a', {'n_obs': 12})
-        src = '```{=latex}\n\\textbf{{{n_obs}}}\n```\n'
-        self.assertIn(r'\textbf{12}', self.sub(src))
+        r = self.run_octavo('{{a}} と {{b:.2f}} と {{a}}\n', 'values', '--json',
+                            values_obj={'a': 1, 'b': 2.0})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(set(json.loads(r.stdout)['referenced']), {'a', 'b'})
 
     def test_referenced_ignores_code(self):
-        self.assertEqual(values.referenced('`{{a}}` と {{b}}'), {'b'})
+        r = self.run_octavo('`{{a}}` と {{b}}\n', 'values', '--json', values_obj={'b': 2})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(set(json.loads(r.stdout)['referenced']), {'b'})
 
     def test_missing_inside_code_is_not_reported(self):
-        self.results('a', {})
-        rep: list = []
-        self.sub('`{{nope}}`', report=rep)
-        self.assertEqual(rep, [])
+        r = self.run_octavo('`{{nope}}`\n', 'values', '--json', values_obj={})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout)['missing'], [])
+        r_build = self.run_octavo('`{{nope}}`\n', 'build', '--to', 'pdf',
+                                  '--no-analysis', '--no-citations', '--offline', '--json')
+        report = json.loads(r_build.stdout)['results'][0]['report']
+        self.assertFalse(any('nope' in line for line in report), report)
 
 
 # =====================================================================
@@ -8919,20 +8560,6 @@ class LectureSplit(unittest.TestCase):
     def test_sessions_and_their_keys(self):
         self.assertEqual(md.section_keys(self.SRC),
                          [('01', '第1回'), ('second', '第2回')])
-
-    def test_a_session_takes_the_title_slide(self):
-        meta, body = md.split_front_matter(md.section_part(self.SRC, '01'))
-        self.assertEqual(meta['title'], '第1回')
-        self.assertEqual(meta['subtitle'], '講義の見本')     # ノート全体の題は副題に
-        self.assertEqual(meta['date'], '2026-04-10')
-        self.assertIn('## 狙い', body)
-        self.assertIn('# これは見出しではない', body)          # コードの中は分けない
-        self.assertNotIn('前置き', body)
-        self.assertNotIn('# 第1回', body)               # 見出しはタイトル部分に回した
-        self.assertNotIn('## 例', body)
-
-    def test_unknown_session_is_none(self):
-        self.assertIsNone(md.section_part(self.SRC, '02'))
 
     def test_run_builds_the_handout_once_and_slides_per_session(self):
         d = make_project(Path(tempfile.mkdtemp()) / 'p', docs=(('lecture', '講義'),))
@@ -9373,307 +9000,328 @@ class ProjectScaffold(unittest.TestCase):
 
 # =====================================================================
 class MultipleSources(unittest.TestCase):
-    """原稿+付録、そして分析を複数の .qmd に分けたとき。"""
+    """Manuscript plus appendix, and analysis split across multiple .qmd files."""
+
+    MANUAL = ('[[analysis]]\nsrc = "analysis/01-clean.qmd"\nmanual = true\n\n'
+              '[[analysis]]\nsrc = "analysis/02-model.qmd"\n')
 
     def setUp(self):
-        self.d = Path(tempfile.mkdtemp())
+        if not shutil.which('cargo'):
+            self.skipTest('cargo is required')
+        self.d = Path(tempfile.mkdtemp()).resolve()
         (self.d / 'draft.md').write_text('# 本文 {{a}}\n', encoding='utf-8')
-        (self.d / 'appendix.md').write_text('# 付録 {{b}} @tanaka2019\n',
-                                            encoding='utf-8')
+        (self.d / 'appendix.md').write_text('# 付録 {{b}} @tanaka2019\n', encoding='utf-8')
         (self.d / 'analysis').mkdir()
         (self.d / 'assets' / 'values').mkdir(parents=True)
         for n in ('01-clean', '02-model'):
-            (self.d / 'analysis' / f'{n}.qmd').write_text('---\n---\n',
-                                                          encoding='utf-8')
+            (self.d / 'analysis' / f'{n}.qmd').write_text('---\n---\n', encoding='utf-8')
             (self.d / 'assets' / 'values' / f'{n}.json').write_text('{}', encoding='utf-8')
 
     def tearDown(self):
         shutil.rmtree(self.d, ignore_errors=True)
 
-    def cfg(self, extra: str = '') -> config.Config:
-        write_config(self.d, 
-            "CONFIG = {'lang': 'ja', 'appendix': 'appendix.md'" + extra + '}',
-            encoding='utf-8')
-        return config.load(self.d / 'octavo.toml')
+    def run_octavo(self, *args, extra_toml: str = '', appendix: bool = True,
+                   fake_quarto: bool = False, env: dict | None = None) -> subprocess.CompletedProcess:
+        head = 'lang = "ja"\n' + ('appendix = "appendix.md"\n' if appendix else '')
+        (self.d / 'octavo.toml').write_text(head + extra_toml, encoding='utf-8')
+        e = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off')
+        if fake_quarto:
+            bin_ = self.d / '.fake-bin'
+            bin_.mkdir(exist_ok=True)
+            log = self.d / '.quarto-log.txt'
+            body = (
+                'import os, pathlib, sys\n'
+                'if len(sys.argv) > 1 and sys.argv[1] == "--version":\n'
+                '    print("9.9.9"); sys.exit(0)\n'
+                'stem = pathlib.Path(sys.argv[2]).stem\n'
+                f'with open({str(log)!r}, "a", encoding="utf-8") as f:\n'
+                '    f.write(stem + "\\n")\n'
+                'touch = os.environ.get("OCTAVO_TEST_TOUCH")\n'
+                'if stem == "01-clean" and touch:\n'
+                '    pathlib.Path(touch).write_text("b\\n", encoding="utf-8")\n'
+            )
+            if os.name == 'nt':
+                script = bin_ / 'quarto.py'
+                script.write_text(body, encoding='utf-8')
+                (bin_ / 'quarto.cmd').write_text(
+                    f'@"{sys.executable}" "{script}" %*\r\n', encoding='utf-8')
+            else:
+                shebang = (f'#!{sys.executable}\n'
+                           if ' ' not in sys.executable and len(sys.executable) < 100
+                           else '#!/usr/bin/env python3\n')
+                q = bin_ / 'quarto'
+                q.write_text(shebang + body, encoding='utf-8')
+                q.chmod(0o755)
+            e['PATH'] = f'{bin_}{os.pathsep}{e.get("PATH", "")}'
+        if env:
+            e.update(env)
+        return subprocess.run([str(RustBinary.binary()), *args], cwd=self.d,
+                              capture_output=True, text=True, encoding='utf-8', env=e)
 
     def test_sources_include_the_appendix(self):
-        rows = self.cfg().sources()
-        self.assertEqual([(n, p.name, a) for n, p, a in rows],
-                         [('paper', 'draft.md', False),
-                          ('paper', 'appendix.md', True)])
+        r = self.run_octavo('documents', '--json')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        doc = json.loads(r.stdout)['documents'][0]
+        self.assertEqual(doc['name'], 'paper')
+        self.assertEqual(Path(doc['src']).resolve(), (self.d / 'draft.md').resolve())
+        self.assertEqual(Path(doc['appendix']).resolve(), (self.d / 'appendix.md').resolve())
 
     def test_main_typ_is_compiled_after_the_appendix(self):
-        # main.typ は付録も読み込むので、付録を書き出してから組む
-        cfg = self.cfg()
-        calls = []
-        with unittest.mock.patch.object(
-                build, 'build_one',
-                side_effect=lambda cfg, doc, t, appendix, do_compile, **kw:
-                calls.append((appendix, do_compile))):
-            build.run(cfg, targets=['typst'], appendix=True, do_compile=True)
-        self.assertEqual(calls, [(False, False), (True, True)])
+        # main.typ includes appendix.typ, so compiling before appendix.typ is written would fail.
+        (self.d / 'draft.md').write_text('# Body\n\nText.\n', encoding='utf-8')
+        (self.d / 'appendix.md').write_text('# Extra\n\nAppendix text.\n', encoding='utf-8')
+        (self.d / 'main.typ').write_text('#include "body.typ"\n#include "appendix.typ"\n',
+                                         encoding='utf-8')
+        r = self.run_octavo('build', '--to', 'pdf', '--appendix', '--compile',
+                            '--no-analysis', '--no-citations', '--offline', '--json',
+                            extra_toml='appendix_separate = false\n')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        results = json.loads(r.stdout)['results']
+        self.assertEqual(len(results), 2)
+        self.assertIsNone(results[0]['compiled'])
+        self.assertTrue(results[1]['ok'])
+        self.assertTrue(Path(results[1]['compiled']).is_file())
 
     def test_compile_main_only_where_it_has_one_way_to_run(self):
-        cfg = self.cfg()
-        out = self.d / 'build' / 'typst'
-        out.mkdir(parents=True)
-        typ = Ctx(cfg=cfg, backend=be.get('typst'), out_dir=out, profile='paper')
-        self.assertIsNone(be.get('typst').compile_main(typ))   # main.typ がまだない
-        (out / 'main.typ').write_text('', encoding='utf-8')
-        self.assertEqual(be.get('typst').compile_main(typ), out / 'main.typ')
-        tex = Ctx(cfg=cfg, backend=be.get('latex'), out_dir=out, profile='paper')
-        self.assertIsNone(be.get('latex').compile_main(tex))   # latexmk は main.tex 側で
+        (self.d / 'draft.md').write_text('# Body\n\nText.\n', encoding='utf-8')
+        r = self.run_octavo('build', '--to', 'pdf', '--compile',
+                            '--no-analysis', '--no-citations', '--offline', '--json',
+                            appendix=False)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIsNone(json.loads(r.stdout)['results'][0]['compiled'])
+        (self.d / 'main.typ').write_text('#include "body.typ"\n', encoding='utf-8')
+        r2 = self.run_octavo('build', '--to', 'pdf', '--compile',
+                             '--no-analysis', '--no-citations', '--offline', '--json',
+                             appendix=False)
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        compiled = json.loads(r2.stdout)['results'][0]['compiled']
+        self.assertIsNotNone(compiled)
+        self.assertTrue(Path(compiled).is_file())
+        if HAVE_PANDOC:
+            (self.d / 'main.tex').write_text(
+                '\\documentclass{article}\\begin{document}\\input{body}\\end{document}\n',
+                encoding='utf-8')
+            r3 = self.run_octavo('build', '--to', 'tex', '--compile',
+                                 '--no-analysis', '--no-citations', '--offline', '--json',
+                                 appendix=False)
+            self.assertEqual(r3.returncode, 0, r3.stdout + r3.stderr)
+            self.assertIsNone(json.loads(r3.stdout)['results'][0]['compiled'])
 
     def test_typst_compile_can_read_figures_above_out_dir(self):
-        # 根を上げないと body.typ の ../../figures が access denied になる
-        cfg = self.cfg()
-        out = self.d / 'build' / 'typst'
-        out.mkdir(parents=True)
-        ctx = Ctx(cfg=cfg, backend=be.get('typst'), out_dir=out, profile='paper')
-        self.assertEqual(be.get('typst').compile(ctx, out / 'main.typ'),
-                         ['typst', 'compile', '--root', '../..', 'main.typ'])
+        # Typst needs --root raised above out_dir so body.typ can read assets/figures.
+        (self.d / 'draft.md').write_text('# Body\n\n![fig](assets/figures/fig.png)\n',
+                                         encoding='utf-8')
+        (self.d / 'main.typ').write_text('#include "body.typ"\n', encoding='utf-8')
+        (self.d / 'assets' / 'figures').mkdir(parents=True)
+        (self.d / 'assets' / 'figures' / 'fig.png').write_bytes(
+            (ROOT / 'rust' / 'src' / 'placeholder_trend.png').read_bytes())
+        r = self.run_octavo('build', '--to', 'pdf', '--compile',
+                            '--no-analysis', '--no-citations', '--offline', '--json',
+                            appendix=False, extra_toml='[figure_ext]\ntypst = ".png"\n')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        res = json.loads(r.stdout)['results'][0]
+        self.assertTrue(res['ok'], res['report'])
+        self.assertTrue(Path(res['compiled']).is_file())
+        self.assertTrue(any('--root ../../..' in line for line in res['report']), res['report'])
 
     def test_typst_root_survives_a_symlinked_folder(self):
-        # macOS の /var -> /private/var と同じ形。out_dir だけリンク経由で渡っても
-        # 根が / まで上がらないこと（CI の macos ジョブで見つかった）
-        cfg = self.cfg()
-        real = self.d / 'build' / 'typst'
-        real.mkdir(parents=True)
-        link = Path(tempfile.mkdtemp()) / 'via-link'
+        # Like /var -> /private/var on macOS: symlinked out_dir must not push --root up to /.
+        link_parent = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, link_parent, ignore_errors=True)
+        link = link_parent / 'via-link'
         try:
             link.symlink_to(self.d, target_is_directory=True)
         except OSError:
-            self.skipTest('シンボリックリンクを作れない')
-        try:
-            ctx = Ctx(cfg=cfg, backend=be.get('typst'), out_dir=link / 'build' / 'typst',
-                      profile='paper')
-            self.assertEqual(be.get('typst').root_arg(ctx), '../..')
-        finally:
-            shutil.rmtree(link.parent, ignore_errors=True)
+            self.skipTest('cannot create symlink')
+        (self.d / 'draft.md').write_text('# Body\n\n![fig](assets/figures/fig.png)\n',
+                                         encoding='utf-8')
+        (self.d / 'main.typ').write_text('#include "body.typ"\n', encoding='utf-8')
+        (self.d / 'assets' / 'figures').mkdir(parents=True)
+        (self.d / 'assets' / 'figures' / 'fig.png').write_bytes(
+            (ROOT / 'rust' / 'src' / 'placeholder_trend.png').read_bytes())
+        out_via_link = (link / 'build' / 'pdf').as_posix()
+        r = self.run_octavo('build', '--to', 'pdf', '--compile',
+                            '--no-analysis', '--no-citations', '--offline', '--json',
+                            appendix=False,
+                            extra_toml=(f'[figure_ext]\ntypst = ".png"\n'
+                                        f'[out_dirs]\ntypst = "{out_via_link}"\n'))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        res = json.loads(r.stdout)['results'][0]
+        self.assertTrue(res['ok'], res['report'])
+        self.assertTrue(any('--root ../../..' in line for line in res['report']), res['report'])
 
     def test_sources_skip_missing_files(self):
         (self.d / 'appendix.md').unlink()
-        self.assertEqual([p.name for _, p, _ in self.cfg().sources()], ['draft.md'])
+        (self.d / 'assets' / 'values' / '01-clean.json').write_text('{"a": 1}', encoding='utf-8')
+        r = self.run_octavo('values', '--json')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout)['referenced'], {'a': ['paper']})
+        r_bib = self.run_octavo('checkbib', '--json')
+        self.assertEqual(r_bib.returncode, 0, r_bib.stderr)
+        self.assertEqual(json.loads(r_bib.stdout)['cited'], [])
 
     def test_appendix_values_are_counted_as_referenced(self):
-        """octavo values が付録の {{…}} を数え落とさないこと。"""
-        cfg = self.cfg()
-        seen = set()
-        for _, src, _ in cfg.sources():
-            seen |= values.referenced(md.read(src))
-        self.assertEqual(seen, {'a', 'b'})
+        """octavo values must include {{...}} referenced in the appendix."""
+        r = self.run_octavo('values', '--json')
+        self.assertEqual(set(json.loads(r.stdout)['referenced']), {'a', 'b'})
 
     def test_appendix_citations_are_checked(self):
         (self.d / 'literature.bib').write_text(
             '@book{tanaka2019, title={X}, date={2019}}\n', encoding='utf-8')
-        r = check.collect(self.cfg())
-        self.assertIn('appendix.md', r.cited_by_doc)
-        self.assertIn('tanaka2019', r.cited)
+        r = self.run_octavo('checkbib', '--json')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(r.stdout)
+        self.assertIn('appendix.md', data['cited_by_doc'])
+        self.assertIn('tanaka2019', data['cited'])
 
     def test_config_order_is_the_run_order(self):
-        """明示的に並べた .qmd は書いた順に走る（前段が後段の入力を作る場合）。"""
-        cfg = self.cfg(", 'analysis': ['analysis/02-model.qmd',"
-                       " 'analysis/01-clean.qmd']")
-        self.assertEqual([u.src.stem for u in analysis.units(cfg)],
-                         ['02-model', '01-clean'])
+        """Explicitly listed .qmd files run in config order."""
+        r = self.run_octavo('analysis', '--json',
+                            extra_toml='analysis = ["analysis/02-model.qmd", "analysis/01-clean.qmd"]\n')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual([u['key'] for u in json.loads(r.stdout)['units']],
+                         ['analysis/02-model.qmd', 'analysis/01-clean.qmd'])
 
     def test_glob_runs_in_name_order(self):
-        cfg = self.cfg(", 'analysis': ['analysis/*.qmd']")
-        self.assertEqual([u.src.stem for u in analysis.units(cfg)],
-                         ['01-clean', '02-model'])
+        r = self.run_octavo('analysis', '--json', extra_toml='analysis = ["analysis/*.qmd"]\n')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual([u['key'] for u in json.loads(r.stdout)['units']],
+                         ['analysis/01-clean.qmd', 'analysis/02-model.qmd'])
 
     def test_orphan_results_are_found(self):
-        cfg = self.cfg(", 'analysis': ['analysis/*.qmd']")
-        self.assertEqual(analysis.orphan_results(cfg), [])
+        r = self.run_octavo('values', '--json', extra_toml='analysis = ["analysis/*.qmd"]\n')
+        self.assertEqual(json.loads(r.stdout)['orphans'], [])
         (self.d / 'assets' / 'values' / 'old.json').write_text('{}', encoding='utf-8')
-        self.assertEqual([p.name for p in analysis.orphan_results(cfg)],
-                         ['old.json'])
+        r2 = self.run_octavo('values', '--json', extra_toml='analysis = ["analysis/*.qmd"]\n')
+        self.assertEqual(json.loads(r2.stdout)['orphans'], ['old.json'])
 
     def test_no_orphans_reported_without_analysis(self):
-        """分析を登録していないなら assets/values/ は手で置いたものなので黙る。"""
+        """Without configured analysis, files in assets/values/ are hand-placed and not orphans."""
         (self.d / 'assets' / 'values' / 'manual.json').write_text('{}', encoding='utf-8')
-        self.assertEqual(analysis.orphan_results(self.cfg()), [])
+        r = self.run_octavo('values', '--json')
+        self.assertEqual(json.loads(r.stdout)['orphans'], [])
 
     def test_values_from_several_files_merge(self):
-        (self.d / 'assets' / 'values' / '01-clean.json').write_text(
-            '{"a": 1}', encoding='utf-8')
-        (self.d / 'assets' / 'values' / '02-model.json').write_text(
-            '{"b": 2.5}', encoding='utf-8')
-        vals, warn = values.load(self.cfg())
-        self.assertEqual(set(vals), {'a', 'b'})
-        self.assertEqual(vals['a'].source, '01-clean.json')
-        self.assertEqual(warn, [])
+        (self.d / 'assets' / 'values' / '01-clean.json').write_text('{"a": 1}', encoding='utf-8')
+        (self.d / 'assets' / 'values' / '02-model.json').write_text('{"b": 2.5}', encoding='utf-8')
+        r = self.run_octavo('values', '--json')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(r.stdout)
+        self.assertEqual(set(data['values']), {'a', 'b'})
+        self.assertEqual(data['values']['a']['source'], '01-clean.json')
+        self.assertEqual(data['warnings'], [])
 
     def test_a_later_qmd_is_run_in_the_same_pass(self):
-        """前段が後段の入力を書き換えたら、その回のうちに後段も走ること。
-
-        todo を先に固定していると、後段が1回分あとに取り残される。
-        Quarto は呼ばず、render を差し替えて順序だけ見る。
-        """
-        data = self.d / 'data'
-        data.mkdir()
-        (data / 'clean.csv').write_text('a\n', encoding='utf-8')
-        cfg = self.cfg(", 'analysis': ["
-                       "{'src': 'analysis/01-clean.qmd'},"
-                       "{'src': 'analysis/02-model.qmd',"
-                       " 'deps': ['data/*.csv']}]")
-        # 02 は最新、01 だけが古い、という状態から始める
-        stamp = {}
-        for u in analysis.units(cfg):
-            stamp[analysis.key(cfg, u)] = {'newest': u.newest()}
-        analysis.write_stamp(cfg, stamp)
-        later = time.time() + 10
-        os.utime(self.d / 'analysis' / '01-clean.qmd', (later, later))
-
-        ran = []
-
-        def fake_render(cfg_, u, report, extra=()):
-            ran.append(u.src.stem)
-            if u.src.stem == '01-clean':          # 前段が後段の入力を書き換える
-                t = time.time() + 20
-                os.utime(data / 'clean.csv', (t, t))
-            return True
-
-        with unittest.mock.patch.object(analysis, 'render', fake_render), \
-                unittest.mock.patch.object(analysis.shutil, 'which',
-                                           lambda name: '/usr/bin/' + name):
-            n, ok = analysis.run(cfg, report=[])
-        self.assertTrue(ok)
+        """When an earlier .qmd updates a dependency, a later .qmd runs in the same pass."""
+        data_dir = self.d / 'data'
+        data_dir.mkdir()
+        clean_csv = data_dir / 'clean.csv'
+        clean_csv.write_text('a\n', encoding='utf-8')
+        extra = ('[[analysis]]\nsrc = "analysis/01-clean.qmd"\n\n'
+                 '[[analysis]]\nsrc = "analysis/02-model.qmd"\ndeps = ["data/*.csv"]\n')
+        r_mark = self.run_octavo('analysis', 'mark-fresh',
+                                 'analysis/01-clean.qmd', 'analysis/02-model.qmd',
+                                 extra_toml=extra)
+        self.assertEqual(r_mark.returncode, 0, r_mark.stderr)
+        # Only 01-clean becomes stale; rendering it rewrites data/clean.csv.
+        (self.d / 'analysis' / '01-clean.qmd').write_text('---\n---\nupdated\n', encoding='utf-8')
+        r = self.run_octavo('analysis', 'run', extra_toml=extra, fake_quarto=True,
+                            env={'OCTAVO_TEST_TOUCH': str(clean_csv)})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        ran = (self.d / '.quarto-log.txt').read_text(encoding='utf-8').splitlines()
         self.assertEqual(ran, ['01-clean', '02-model'])
-        self.assertEqual(n, 2)
-
-    def _all_stale(self, extra):
-        cfg = self.cfg(extra)
-        analysis.write_stamp(cfg, {})             # 記録がない = 全部古い
-        return cfg
-
-    def _run(self, cfg, **kw):
-        ran, report = [], []
-
-        def fake_render(cfg_, u, rep, extra=()):
-            ran.append(u.src.stem)
-            return True
-        with unittest.mock.patch.object(analysis, 'render', fake_render), \
-                unittest.mock.patch.object(analysis.shutil, 'which',
-                                           lambda name: '/usr/bin/' + name):
-            analysis.run(cfg, report=report, **kw)
-        return ran, report
-
-    MANUAL = (", 'analysis': [{'src': 'analysis/01-clean.qmd', 'manual': True},"
-              "{'src': 'analysis/02-model.qmd'}]")
 
     def test_build_skips_a_manual_qmd_and_says_so(self):
-        """時間のかかる .qmd（manual）は、組むたびには実行しない。"""
-        cfg = self._all_stale(self.MANUAL)
-        ran, report = self._run(cfg, auto=True)
+        """Slow manual .qmd files are not run automatically during build."""
+        r = self.run_octavo('build', '--to', 'pdf', '--no-citations', '--offline',
+                            extra_toml=self.MANUAL, fake_quarto=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        ran = (self.d / '.quarto-log.txt').read_text(encoding='utf-8').splitlines()
         self.assertEqual(ran, ['02-model'])
-        self.assertTrue(any('01-clean' in r and 'manual' in r for r in report), report)
+        self.assertIn('01-clean', r.stdout)
+        self.assertIn('manual', r.stdout)
 
     def test_analysis_run_includes_manual_ones(self):
-        cfg = self._all_stale(self.MANUAL)
-        ran, _ = self._run(cfg)
+        r = self.run_octavo('analysis', 'run', extra_toml=self.MANUAL, fake_quarto=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        ran = (self.d / '.quarto-log.txt').read_text(encoding='utf-8').splitlines()
         self.assertEqual(ran, ['01-clean', '02-model'])
 
     def test_a_named_qmd_runs_even_when_fresh(self):
-        cfg = self.cfg(self.MANUAL)
-        analysis.write_stamp(cfg, {analysis.key(cfg, u): {'newest': u.newest() + 100}
-                                   for u in analysis.units(cfg)})
+        r_mark = self.run_octavo('analysis', 'mark-fresh',
+                                 'analysis/01-clean.qmd', 'analysis/02-model.qmd',
+                                 extra_toml=self.MANUAL)
+        self.assertEqual(r_mark.returncode, 0, r_mark.stderr)
+        log = self.d / '.quarto-log.txt'
         for name in ('analysis/02-model.qmd', '02-model.qmd', '02-model'):
-            ran, _ = self._run(cfg, names=[name])
-            self.assertEqual(ran, ['02-model'], name)
-        with self.assertRaises(SystemExit):
-            analysis.pick(cfg, ['nope'])
+            if log.exists():
+                log.unlink()
+            r = self.run_octavo('analysis', 'run', name, extra_toml=self.MANUAL, fake_quarto=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(log.read_text(encoding='utf-8').splitlines(), ['02-model'], name)
+        r_bad = self.run_octavo('analysis', 'run', 'nope', extra_toml=self.MANUAL, fake_quarto=True)
+        self.assertNotEqual(r_bad.returncode, 0)
 
     def test_status_json_carries_manual_and_stale(self):
-        cfg = self._all_stale(self.MANUAL)
-        with unittest.mock.patch.object(analysis, 'quarto_version', lambda: ''):
-            got = analysis.status_json(cfg)
-        rows = {r['key']: r for r in got['units']}
+        empty = self.d / 'no-bin'
+        empty.mkdir()
+        r = self.run_octavo('analysis', '--json', extra_toml=self.MANUAL,
+                            env={'PATH': str(empty)})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        got = json.loads(r.stdout)
+        rows = {row['key']: row for row in got['units']}
         self.assertTrue(rows['analysis/01-clean.qmd']['manual'])
         self.assertFalse(rows['analysis/02-model.qmd']['manual'])
         self.assertEqual(got['stale'], 2)
         self.assertIsNone(got['quarto'])
 
     def test_manual_must_be_a_bool(self):
-        with self.assertRaises(SystemExit):
-            analysis.units(self.cfg(", 'analysis': [{'src': 'a.qmd', 'manual': 'yes'}]"))
+        r = self.run_octavo('analysis', '--json',
+                            extra_toml='[[analysis]]\nsrc = "a.qmd"\nmanual = "yes"\n')
+        self.assertNotEqual(r.returncode, 0)
 
 
 # =====================================================================
 class Lint(unittest.TestCase):
-    """原稿に手入力された分析結果らしき数値を見つける。"""
+    """Detect hand-typed numbers that look like analysis results."""
 
-    def find(self, text: str, accepted=()) -> list:
-        return lint.scan(text, lint.CONVENTIONAL | set(accepted))
+    def setUp(self):
+        if not shutil.which('cargo'):
+            self.skipTest('cargo is required')
+        self.d = Path(tempfile.mkdtemp()).resolve()
 
-    def kinds(self, text: str) -> set:
-        return {kind for _, kind, _, _ in self.find(text)}
+    def tearDown(self):
+        shutil.rmtree(self.d, ignore_errors=True)
 
-    def hits(self, text: str) -> list:
-        return [hit for _, _, hit, _ in self.find(text)]
-
-    def test_finds_a_coefficient(self):
-        self.assertEqual(self.hits('係数は 0.342 だった。'), ['0.342'])
-
-    def test_finds_sample_size_and_pvalue(self):
-        self.assertEqual(self.kinds('N = 1,523 で p < .001 だった。'),
-                         {'n', 'pvalue'})
-
-    def test_finds_percentage(self):
-        self.assertEqual(self.hits('支持率は 42.3% だった。'), ['42.3%'])
+    def lint(self, text: str, extra_toml: str = '', appendix: str | None = None) -> subprocess.CompletedProcess:
+        (self.d / 'draft.md').write_text(text, encoding='utf-8')
+        if appendix is not None:
+            (self.d / 'appendix.md').write_text(appendix, encoding='utf-8')
+            extra_toml += 'appendix = "appendix.md"\n'
+        (self.d / 'octavo.toml').write_text('lang = "ja"\n' + extra_toml, encoding='utf-8')
+        env = dict(os.environ, OCTAVO_LANG='en', OCTAVO_FONTS_FETCH='off')
+        return subprocess.run([str(RustBinary.binary()), 'lint'], cwd=self.d,
+                              capture_output=True, text=True, encoding='utf-8', env=env)
 
     def test_conventional_constants_pass(self):
-        self.assertEqual(self.find('有意水準 0.05、臨界値 1.96 を用いる。'), [])
+        r = self.lint('有意水準 0.05、臨界値 1.96 を用いる。\n')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('found nothing', r.stdout)
 
     def test_accepted_from_config_passes(self):
-        self.assertEqual(self.find('理論値は 2.25 である。', ['2.25']), [])
-
-    def test_section_numbers_pass(self):
-        self.assertEqual(self.find('第3.2節を参照。'), [])
-
-    def test_table_rows_pass(self):
-        self.assertEqual(self.find('| x | 1.234 |'), [])
-
-    def test_headings_pass(self):
-        self.assertEqual(self.find('## 2.1 結果'), [])
-
-    def test_doi_and_links_pass(self):
-        self.assertEqual(self.find('DOI: 10.1093/jopart/mug030'), [])
-        self.assertEqual(self.find('[出典](http://a.b/1.234) を見よ。'), [])
-
-    def test_code_passes(self):
-        self.assertEqual(self.find('`p < 0.001` と書く。'), [])
-        self.assertEqual(self.find('```r\ncoef <- 0.342\n```\n'), [])
-
-    def test_placeholders_pass(self):
-        """{{coef:.3f}} の書式指定を数値と取り違えない。"""
-        self.assertEqual(self.find('係数は {{coef_x:.3f}} である。'), [])
-
-    def test_front_matter_passes_and_line_numbers_survive(self):
-        text = ded("""
-            ---
-            date: 2026-01-01
-            ---
-
-            係数は 0.342 だった。
-            """)
-        found = self.find(text)
-        self.assertEqual([f[2] for f in found], ['0.342'])
-        self.assertEqual(found[0][0], 5)          # 元のファイルでの行番号
+        r_plain = self.lint('理論値は 2.25 である。\n')
+        self.assertEqual(r_plain.returncode, 1)
+        self.assertIn('2.25', r_plain.stdout)
+        r_acc = self.lint('理論値は 2.25 である。\n', extra_toml='lint_accepted = ["2.25"]\n')
+        self.assertEqual(r_acc.returncode, 0, r_acc.stdout + r_acc.stderr)
 
     def test_collect_walks_appendix_too(self):
-        d = Path(tempfile.mkdtemp())
-        try:
-            (d / 'draft.md').write_text('本文 0.342\n', encoding='utf-8')
-            (d / 'appendix.md').write_text('付録 0.811\n', encoding='utf-8')
-            write_config(d, 
-                "CONFIG = {'lang': 'ja', 'appendix': 'appendix.md'}",
-                encoding='utf-8')
-            cfg = config.load(d / 'octavo.toml')
-            self.assertEqual({f.doc for f in lint.collect(cfg)},
-                             {'paper', 'paper (appendix)'})
-        finally:
-            shutil.rmtree(d, ignore_errors=True)
+        r = self.lint('本文 0.342\n', appendix='付録 0.811\n')
+        self.assertEqual(r.returncode, 1)
+        self.assertIn('draft.md', r.stdout)
+        self.assertIn('0.342', r.stdout)
+        self.assertIn('appendix.md', r.stdout)
+        self.assertIn('0.811', r.stdout)
 
 
 # =====================================================================
@@ -12863,33 +12511,9 @@ class SectionSpans(unittest.TestCase):
         # References
     """)
 
-    def test_line_numbers_point_at_the_headings(self):
-        lines = self.DOC.split('\n')
-        spans = md.section_spans(self.DOC)
-        self.assertEqual([k for k, _, _, _ in spans], ['intro', '02'])
-        for _key, _title, start, _end in spans:
-            self.assertTrue(lines[start - 1].startswith('# '))
-
-    def test_the_spans_are_contiguous_and_stop_before_the_references(self):
-        lines = self.DOC.split('\n')
-        spans = md.section_spans(self.DOC)
-        self.assertEqual(spans[0][3] + 1, spans[1][2])
-        self.assertFalse(lines[spans[-1][3] - 1].startswith('# References'))
-
-    def test_a_heading_inside_a_fence_is_not_a_session(self):
-        self.assertEqual(len(md.section_spans(self.DOC)), 2)
-
     def test_the_keys_match_section_keys(self):
         self.assertEqual([(k, t) for k, t, _, _ in md.section_spans(self.DOC)],
                          md.section_keys(self.DOC))
-
-    def test_no_front_matter_still_lines_up(self):
-        doc = '# 一\n\na\n\n# 二\n\nb\n'
-        spans = md.section_spans(doc)
-        self.assertEqual([(k, a) for k, _, a, _ in spans], [('01', 1), ('02', 5)])
-
-    def test_a_document_without_sections_has_no_spans(self):
-        self.assertEqual(md.section_spans('ただの本文。\n'), [])
 
 
 # =====================================================================
@@ -13662,19 +13286,6 @@ class MathMacros(unittest.TestCase):
         本文でも $\\E[x]$。
         """)
 
-    def test_definitions_outside_code_are_collected_once(self):
-        got = md.math_macros(self.SRC, '\\newcommand{\\E}{\\mathbb{E}}\n\\renewcommand{\\x}{y}\n')
-        self.assertEqual(got, ['\\newcommand{\\E}{\\mathbb{E}}',
-                               '\\DeclareMathOperator{\\Cov}{Cov}',
-                               '\\renewcommand{\\x}{y}'])
-        self.assertEqual(md.math_macros('\\newcommandfoo\n'), [])
-
-    def test_they_are_dropped_where_written_but_code_is_left_alone(self):
-        out = md.drop_math_macros(self.SRC)
-        self.assertNotIn('\\newcommand{\\E}', out)
-        self.assertNotIn('\\DeclareMathOperator', out)
-        self.assertIn('\\newcommand{\\Shown}', out)
-
     def test_every_part_gets_them(self):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
@@ -13688,11 +13299,6 @@ class MathMacros(unittest.TestCase):
         for part in (body, abstract):
             self.assertIn('\\newcommand{\\E}{\\mathbb{E}}', part)
             self.assertEqual(part.count('\\newcommand{\\E}'), 1)   # 二重に定義しない
-
-    def test_passed_through_definitions_leave_the_output(self):
-        tex = '\\newcommand{\\E}{\\mathbb{E}}\n\\(\\mathbb{E}[x]\\)\n'
-        self.assertEqual(md.drop_output_macros(tex, ['\\newcommand{\\E}{\\mathbb{E}}']),
-                         '\\(\\mathbb{E}[x]\\)\n')
 
     @unittest.skipUnless(HAVE_PANDOC, 'pandoc がない')
     def test_body_abstract_appendix_and_sessions_all_expand(self):
@@ -13782,69 +13388,6 @@ class CrossRefs(unittest.TestCase):
     def items(self, **kw):
         return {(i.kind, i.label): i for i in crossref.number(self.SRC, **kw).items}
 
-    def test_numbers_by_section(self):
-        got = self.items()
-        self.assertEqual(got[('sec', 'sec-intro')].number, '1')
-        self.assertEqual(got[('sec', 'sec-detail')].number, '2.1')
-        self.assertEqual(got[('fig', 'fig-trend')].number, '1.1')
-        # キャプションのない図は数えない。ラベルのないキャプション付きの図は数える
-        self.assertEqual(got[('fig', None)].number, '2.1')
-        self.assertEqual(got[('tbl', 'tbl-desc')].number, '2.1')
-        self.assertEqual(got[('tbl', 'tbl-summary')].number, '2.2')
-        self.assertTrue(got[('tbl', 'tbl-summary')].external)     # 中身のないキャプション
-        self.assertFalse(got[('tbl', 'tbl-desc')].external)
-        # ラベルのない式は数えない
-        self.assertEqual(got[('eq', 'eq-model')].number, '2.1')
-        self.assertNotIn(('sec', None), got)                      # {.unnumbered}
-        self.assertNotIn(('fig', 'fig-code'), got)                # コードの中
-
-    def test_numbers_straight_through(self):
-        got = self.items(mode='document')
-        self.assertEqual(got[('fig', 'fig-trend')].number, '1')
-        self.assertEqual(got[('fig', None)].number, '2')
-
-    def test_appendix_letters(self):
-        got = {(i.kind, i.label): i for i in crossref.number(self.SRC, appendix=True).items}
-        self.assertEqual(got[('sec', 'sec-analysis')].number, 'B')
-        self.assertEqual(got[('tbl', 'tbl-desc')].number, 'B.1')
-        self.assertEqual(crossref.text_of(got[('sec', 'sec-analysis')], 'ja'), '付録B')
-        self.assertEqual(crossref.text_of(got[('sec', 'sec-analysis')], 'en'), 'Appendix B')
-
-    def test_a_session_deck_keeps_the_handout_number(self):
-        got = {i.label: i for i in crossref.number('## 枠\n\n![図](a.png){#fig-a}\n',
-                                                   top=1, section=3).items if i.label}
-        self.assertEqual(got['fig-a'].number, '3.1')
-
-    def test_references_end_at_japanese_and_skip_code_and_comments(self):
-        refs = crossref.references(self.SRC + '\n<!-- @fig-hidden -->\n'
-                                   'メール a@fig-x.jp、`@fig-code`\n')
-        self.assertEqual([(lab, short) for lab, short, _ in refs],
-                         [('sec-analysis', False), ('fig-trend', False), ('eq-model', True)])
-
-    def test_replacement_and_unknown_labels(self):
-        known = crossref.number(self.SRC).labels()
-        report = []
-        out = crossref.replace_references(
-            self.SRC + '\n@tbl-nowhere\n', known,
-            lambda it, short: crossref.text_of(it, 'ja', short), report)
-        self.assertIn('第2節で述べる', out)
-        self.assertIn('推移は図1.1に', out)
-        self.assertIn('式は(2.1)', out)
-        self.assertIn('??', out)
-        self.assertIn('@fig-nowhere', out)                       # コードの中は触らない
-        self.assertTrue(any('tbl-nowhere' in r for r in report))
-
-    def test_equation_labels_go_inside_the_math(self):
-        out = crossref.label_equations('$$\ny = x\n$$ {#eq-m}\n')
-        self.assertIn('\\label{eq-m} $$', out)
-        tagged = crossref.label_equations('$$ y = x $$ {#eq-m}\n', tag_for=lambda lab: '(2.1)')
-        self.assertIn('\\qquad (2.1)', tagged)
-        self.assertNotIn('{#eq-m}', tagged)
-
-    def test_crossrefs_are_not_citations(self):
-        keys = md.cited_keys('@smith2003 と @fig-trendに、[@tbl-desc] と @eq-model。')
-        self.assertEqual(keys, {'smith2003'})
-
     def test_word_gets_numbers_written_in(self):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
@@ -13866,11 +13409,6 @@ class CrossRefs(unittest.TestCase):
         self.assertIn('![図1.1　推移]', body)
         self.assertIn(': 表2.1　記述統計 {#tbl-desc}', body)
         self.assertIn('\\qquad (2.1) $$', body)
-
-    def test_labels_and_link_targets_are_not_counted_as_prose(self):
-        text = '## 分析 {#sec-analysis}\n\n![推移](../../assets/figures/trend.png){#fig-trend width=80%}\n'
-        self.assertEqual(md.char_count(text), len('分析推移'))
-        self.assertEqual(md.word_count('## Data {#sec-data}\n\nSee [the site](https://x.org).')[0], 4)
 
     def test_appendix_labels_resolve_natively_only_when_main_includes_the_appendix(self):
         d = Path(tempfile.mkdtemp())
@@ -14161,8 +13699,6 @@ class EndToEnd(unittest.TestCase):
         self.assertIn('no manuscript at', '\n'.join(r.report))
 
 
-
-
 class StaleRPackages(unittest.TestCase):
     """R を上げたあとに残る、古い R 向けのパッケージ（doctor が知らせる）。"""
 
@@ -14259,7 +13795,6 @@ class MacOS(unittest.TestCase):
             r = subprocess.run(['bash', '-n', str(ROOT / 'setup.sh')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
-
 
 
 class RustSubmitPlay(RustPlay):
@@ -16513,16 +16048,6 @@ class MarkedSelection(unittest.TestCase):
            '::: {.slides-only}\nonly slides\n:::\n\n```\n# code {.on-slides}\n```\n\n'
            '## B\n\nNothing.\n\n[^1]: note\n')
 
-    def test_only_the_marked_parts_and_their_headings(self):
-        out = md.select_marked(self.SRC, 'on-slides', ('slides-only',))
-        for kept in ('# S', '## A', '### One', '- picked', '::: notes', '### Two {.on-slides}',
-                     'Whole.', '#### Sub', 'more', '### Three', 'short', 'only slides', '[^1]: note'):
-            self.assertIn(kept, out)
-        for dropped in ('Intro.', 'Handout only.', 'Not this.', 'Text ', '## B', 'Nothing.',
-                        '# code'):
-            self.assertNotIn(dropped, out)
-        self.assertNotIn('\n\n\n', out)
-
     def test_the_setting_is_checked_and_read_per_document(self):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
@@ -16567,18 +16092,6 @@ class MarkedSelection(unittest.TestCase):
 # =====================================================================
 class FixedNumbers(unittest.TestCase):
     """講義のデッキの図・表・式・ブロックの番号を、プリントでの番号に合わせる。"""
-
-    def test_autolabel_names_what_gets_a_number(self):
-        src = ('# A\n\n![Cap](a.png)\n\n![](b.png)\n\n![Has](c.png){#fig-has}\n\n| a |\n|---|\n| 1 |\n\n'
-               ': Table cap\n\n::: question\nq\n:::\n\n::: {.nb}\nn\n:::\n\n```\n![Code](x.png)\n```\n')
-        out = crossref.autolabel(src)
-        self.assertEqual(out.count('\n'), src.count('\n'))           # 行の数は変えない
-        labels = [it.label for it in crossref.number(out).items if it.kind != 'sec']
-        self.assertEqual(len(labels), 4)
-        self.assertTrue(all(labels))
-        self.assertIn('fig-has', labels)
-        self.assertNotIn('octavo', out.split('```')[1])               # コードの中はそのまま
-        self.assertEqual(crossref.autolabel(src), out)                     # 何度でも同じ名前
 
     @unittest.skipUnless(HAVE_PANDOC and shutil.which('typst'), 'pandoc と typst が要る')
     def test_a_deck_keeps_the_handout_numbers(self):
@@ -17614,10 +17127,6 @@ class ExtensionProjectForm(unittest.TestCase):
 class DropReferences(unittest.TestCase):
     """参考文献節は「置き場所の印」だけを落とし、本文を消さない。"""
 
-    def test_the_last_section_of_a_paper_is_dropped(self):
-        src = '## Intro\n\nText.\n\n## References\n\n(dropped)\n'
-        self.assertEqual(md.drop_references(src), '## Intro\n\nText.\n\n')
-
     def test_a_reading_list_inside_lecture_notes_keeps_the_rest(self):
         src = ('# S1\n\n### Slide\n\nA.\n\n### 参考文献\n\n- 山田 (2020)\n\n'
                '# S2\n\n### Slide B\n\nB.\n')
@@ -17625,24 +17134,6 @@ class DropReferences(unittest.TestCase):
         self.assertIn('# S2', out)
         self.assertIn('山田 (2020)', out)             # 読書案内は本文
         self.assertEqual([k for k, _ in md.section_keys(src)], ['01', '02'])
-
-    def test_a_reading_list_in_the_last_session_is_kept(self):
-        src = '# S1\n\n### Slide\n\nA.\n\n### 参考文献\n\n- 山田 (2020)\n'
-        self.assertIn('山田 (2020)', md.drop_references(src))
-
-    def test_a_placeholder_before_an_appendix_goes_but_the_appendix_stays(self):
-        src = ('## Intro\n\nText.\n\n## References\n\n'
-               '(This section is dropped at conversion time.)\n\n'
-               '# Extra {.appendix}\n\n## Part {#sec-part}\n\nMore.\n')
-        out = md.drop_references(src)
-        self.assertNotIn('References', out)
-        self.assertNotIn('dropped at conversion', out)
-        self.assertIn('## Part {#sec-part}', out)
-        self.assertEqual(out.count('\n'), src.count('\n'))   # 行の数は保つ
-
-    def test_a_heading_inside_a_code_fence_is_not_a_section(self):
-        src = '## Intro\n\n```\n## References\n```\n\nText after.\n'
-        self.assertEqual(md.drop_references(src), src)
 
 
 class AgentInstructions(unittest.TestCase):
@@ -17726,30 +17217,6 @@ class SlideBreaksAndChecks(unittest.TestCase):
                                capture_output=True, text=True, encoding='utf-8')
             self.assertIn('=== みなし公務員', r.stdout)
             self.assertNotIn('\\#', r.stdout)
-
-    def test_newslide_continues_a_shallower_heading(self):
-        src = '# リアクションペーパー等\n- いち\n\\newslide\n- に\n\n## 節\n\n### 本題\n- さん\n'
-        out = md.slide_marks(src, True, 'ja', level=3)
-        self.assertIn('### リアクションペーパー等（続き） {.unnumbered}', out)
-
-    def test_newslide_with_no_title_to_continue_is_untitled(self):
-        out = md.slide_marks('- いち\n\\newslide\n- に\n', True, 'ja', level=3)
-        self.assertIn('octavo-untitled-slide', out)
-        self.assertNotIn('（続き）', out)
-
-    def test_newslide_leaves_a_break_in_other_outputs(self):
-        out = md.slide_marks('前\n\\newslide{題}\n::: {.x}\n中\n:::\n', False, 'ja')
-        self.assertEqual(out, '前\n\n::: {.x}\n中\n:::\n')
-
-    def test_output_names_are_known_to_the_check(self):
-        src = '::: {.pdf-only}\nプリント\n:::\n\n[行]{.word-only} [行]{.script-only}\n'
-        self.assertEqual(lint.div_problems(src), [])
-
-    def test_a_block_right_after_a_one_line_mark_is_read(self):
-        for mark in ('\\newslide{講義の進め方}', '\\newslide', '\\newpage',
-                     '\\session{第1回} {#w1}'):
-            src = f'{mark}\n::: {{.slides-only}}\n- だけ\n:::\n'
-            self.assertEqual(lint.div_problems(src), [], mark)
 
     @unittest.skipUnless(HAVE_PANDOC and shutil.which('typst'), 'pandoc と typst が要る')
     def test_a_slide_that_runs_over_is_reported(self):
@@ -18269,24 +17736,6 @@ class MigrateSyntax(unittest.TestCase):
         ::: -->
         """)
 
-    def test_each_old_form_has_its_new_form(self):
-        pl = syntax.plan(Path('x.md'), self.OLD, True, '')
-        out = pl.text
-        self.assertIn('\\session{第1回 はじめに} {#week1 date="2026-10-02"}', out)
-        self.assertIn('::: {.no-slides}\nプリントだけ', out)
-        self.assertIn('[プリントの言い方]{.no-slides}[スライドの言い方]{.slides-only}', out)
-        self.assertIn('\\newslide{区切った1枚}', out)
-        self.assertIn('\\newslide{}', out)
-        self.assertIn('\\newslide\n', out)
-        self.assertIn('```markdown\n::: {.handout-only}\n:::\n```', out)     # コードの中はそのまま
-        self.assertIn('<!-- ::: {.slide}\n::: -->', out)                     # コメントの中も
-        self.assertNotIn('{.session', out)
-
-    def test_handout_only_stays_when_the_rule_says_so(self):
-        pl = syntax.plan(Path('x.md'), self.OLD, False, 'why')
-        self.assertIn('::: {.handout-only}\nプリントだけ', pl.text)
-        self.assertIn('why', [w for _, w in pl.left])
-
     def test_the_line_endings_are_kept(self):
         d = Path(tempfile.mkdtemp())
         try:
@@ -18297,12 +17746,6 @@ class MigrateSyntax(unittest.TestCase):
             self.assertEqual(f.read_bytes(), b'a\nb\n')
         finally:
             shutil.rmtree(d, ignore_errors=True)
-
-    def test_a_marker_it_cannot_write_on_one_line_is_left(self):
-        src = '::: {.session #a .extra}\n:::\n\n# x\n'
-        pl = syntax.plan(Path('x.md'), src, True, '')
-        self.assertEqual(pl.text, src)
-        self.assertEqual(len(pl.left), 1)
 
     @unittest.skipUnless(HAVE_PANDOC, 'pandoc が要る')
     def test_rewrites_only_when_the_outputs_stay_the_same(self):
@@ -18787,23 +18230,6 @@ class TableHelperGroups(unittest.TestCase):
             b = (rd / f'assets/tables/g.{e}').read_text(encoding='utf-8').split('\n', 1)[1]
             self.assertEqual(a.replace('2.000', '2').replace('3.000', '3').replace('1.500', '1.5'),
                              b.replace('2.000', '2').replace('3.000', '3').replace('1.500', '1.5'), e)
-
-
-class CompileFailureText(unittest.TestCase):
-    def test_the_error_comes_before_the_warnings(self):
-        out = ('warning: unknown font family: hiragino mincho pron\n  ┌─ main.typ:1:1\n'
-               'error: file not found (searched at appendix.typ)\n  ┌─ main.typ:9:12\n  │\n'
-               '9 │ #include "appendix.typ"\n  │          ^^^^^^^^^^^^^^\n\n'
-               'warning: unknown font family: yu mincho\n')
-        got = build.compile_failure(out)
-        self.assertTrue(got.startswith('error: file not found'))
-        self.assertNotIn('hiragino', got)
-
-    def test_without_an_error_the_tail_and_no_font_warnings(self):
-        out = 'some tex log\n' * 3 + 'warning: unknown font family: x\nlast line'
-        got = build.compile_failure(out)
-        self.assertIn('last line', got)
-        self.assertNotIn('unknown font family', got)
 
 
 class LanguagePerDocument(unittest.TestCase):

@@ -1,0 +1,14 @@
+{"args": {"meta": {"title": "A: B", "author": ["x", "y"]}}, "result": "---\ntitle: \"A: B\"\nauthor:\n  - x\n  - y\n---\n", "calls": {}}
+{"args": {"meta": {"title": "第1回", "date": "2026-10-08", "subtitle": "副"}}, "result": "---\ntitle: 第1回\ndate: 2026-10-08\nsubtitle: 副\n---\n", "calls": {}}
+{"args": {"meta": {"title": "政策と政府", "date": "2026-04-01", "subtitle": "講義"}}, "result": "---\ntitle: 政策と政府\ndate: 2026-04-01\nsubtitle: 講義\n---\n", "calls": {}}
+{"args": {"meta": {"title": "第1回"}}, "result": "---\ntitle: 第1回\n---\n", "calls": {}}
+{"args": {"meta": {"title": "第1回", "author": "著者名", "lang": "ja-JP"}}, "result": "---\ntitle: 第1回\nauthor: 著者名\nlang: ja-JP\n---\n", "calls": {}}
+{"args": {"meta": {"title": "第1回", "date": "2026-04-10", "subtitle": "講義の見本"}}, "result": "---\ntitle: 第1回\ndate: 2026-04-10\nsubtitle: 講義の見本\n---\n", "calls": {}}
+{"args": {"meta": {"title": "第1回 タイトル（見本）", "author": "著者名", "date": "2026-04-10", "subtitle": "講義の見本"}}, "result": "---\ntitle: 第1回 タイトル（見本）\nauthor: 著者名\ndate: 2026-04-10\nsubtitle: 講義の見本\n---\n", "calls": {}}
+{"args": {"meta": {"title": "第1回 タイトル（見本）", "author": "著者名", "date": "2026年4月10日", "subtitle": "講義の見本", "lang": "ja-JP"}}, "result": "---\ntitle: 第1回 タイトル（見本）\nauthor: 著者名\ndate: 2026年4月10日\nsubtitle: 講義の見本\nlang: ja-JP\n---\n", "calls": {}}
+{"args": {"meta": {"title": "第2回 タイトル（見本）", "author": "著者名", "date": "2026-04-10", "subtitle": "講義の見本"}}, "result": "---\ntitle: 第2回 タイトル（見本）\nauthor: 著者名\ndate: 2026-04-10\nsubtitle: 講義の見本\n---\n", "calls": {}}
+{"args": {"meta": {"title": "第2回 タイトル（見本）", "author": "著者名", "date": "2026年4月10日", "subtitle": "講義の見本", "lang": "ja-JP"}}, "result": "---\ntitle: 第2回 タイトル（見本）\nauthor: 著者名\ndate: 2026年4月10日\nsubtitle: 講義の見本\nlang: ja-JP\n---\n", "calls": {}}
+{"args": {"meta": {"title": "p", "author": "著者名", "lang": "ja-JP"}}, "result": "---\ntitle: p\nauthor: 著者名\nlang: ja-JP\n---\n", "calls": {}}
+{"args": {"meta": {"outputs": ["pdf", "slides"], "sessions": "true", "title": "W"}}, "result": "---\noutputs:\n  - pdf\n  - slides\nsessions: true\ntitle: W\n---\n", "calls": {}}
+{"args": {"meta": {"title": "W", "author": "著者名", "lang": "ja-JP"}}, "result": "---\ntitle: W\nauthor: 著者名\nlang: ja-JP\n---\n", "calls": {}}
+{"args": {"meta": {"title": "題", "author": "著者名", "lang": "ja-JP"}}, "result": "---\ntitle: 題\nauthor: 著者名\nlang: ja-JP\n---\n", "calls": {}}

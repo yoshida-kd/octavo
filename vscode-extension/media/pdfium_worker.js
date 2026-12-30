@@ -346,14 +346,16 @@ function joins(run, c) {
   return run.v ? down : across;
 }
 
-function render(d, index, w, h) {
+// the page w x h pixels large; band: [y, n], only n rows of it from y
+function render(d, index, w, full, band) {
+  const [y0, h] = band || [0, full];
   const page = openPage(d, index);
   if (!page) throw new Error('page ' + index);
   const bmp = M._FPDFBitmap_Create(w, h, 0);
   if (!bmp) throw new Error('no memory for ' + w + 'x' + h);
   M._FPDFBitmap_FillRect(bmp, 0, 0, w, h, 0xFFFFFFFF);
   // FPDF_ANNOT 0x01 | FPDF_REVERSE_BYTE_ORDER 0x10 (RGBA for ImageData)
-  M._FPDF_RenderPageBitmap(bmp, page, 0, 0, w, h, 0, 0x01 | 0x10);
+  M._FPDF_RenderPageBitmap(bmp, page, 0, -y0, w, full, 0, 0x01 | 0x10);
   let out = null;
   if (!cur.missed.size) {
     const ptr = M._FPDFBitmap_GetBuffer(bmp), stride = M._FPDFBitmap_GetStride(bmp);
@@ -435,7 +437,7 @@ async function handle(m) {
       cur.checked.add(m.page);
       if (await withDoc((d) => needsFonts(d, m.page))) return { fonts: true };   // the page sends the font, asks again
     }
-    const pixels = await withDoc((d) => render(d, m.page, m.w, m.h));
+    const pixels = await withDoc((d) => render(d, m.page, m.w, m.h, m.band));
     return { pixels, w: m.w, h: m.h, transfer: [pixels.buffer] };
   }
   if (m.type === 'text') return { runs: await withDoc((d) => text(d, m.page)) };

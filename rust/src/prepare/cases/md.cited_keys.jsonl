@@ -1,0 +1,6 @@
+{"args": {"md": "# ガイダンス\n\n本文では @question-why と [-@case-civil] を指す。\n\n::: nb\n私語は禁止する。\n:::\n\n# 公務員とは\n\n::: {.case #case-civil}\n公務員は少ない。\n:::\n\n::: {.question #question-why title=\"なぜか\"}\nなぜ政府か。\n:::\n\n::: {.list-of .question}\n:::\n"}, "result": [], "calls": {}}
+{"args": {"md": "---\ntitle: 第1回\nauthor: 著者名\nlang: ja-JP\n---\n## 節\n\n### 1枚目\n\n本文。\n", "kinds": ["fig", "tbl", "eq", "sec", "case", "question", "theorem", "lemma", "proposition", "corollary", "definition", "example"]}, "result": [], "calls": {}}
+{"args": {"md": "@a2020 と [@b2019; @c-2018] と \\poscite{d2017}。\nメールは foo@example.com。\n"}, "result": ["a2020", "b2019", "c-2018", "d2017"], "calls": {}}
+{"args": {"md": "@a2020\n\n## 参考文献\n\n@zzz9999\n"}, "result": ["a2020"], "calls": {}}
+{"args": {"md": "As [@a; -@b] and [-@c, p. 3], [see -@f], x-@d, me@e.org.\n"}, "result": ["a", "b", "c", "f"], "calls": {}}
+{"args": {"md": "@smith2003 と @fig-trendに、[@tbl-desc] と @eq-model。"}, "result": ["smith2003"], "calls": {}}

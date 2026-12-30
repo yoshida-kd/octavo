@@ -17,19 +17,56 @@ use typst::introspection::Introspector;
 use typst::utils::Protected;
 use typst_layout::PagedDocument;
 
+/// What came of it: a layout or its errors, or nothing, as something newer is waiting.
+pub type Laid = Option<Warned<SourceResult<PagedDocument>>>;
+
 /// As many rounds as Typst allows itself.
 const ROUNDS: usize = 5;
 
-pub fn compile(world: &dyn World, last: Option<PagedDocument>) -> Warned<SourceResult<PagedDocument>> {
-    match last.and_then(|doc| settle(world, doc)) {
-        Some((doc, warnings)) => Warned { output: Ok(doc), warnings },
-        None => typst::compile::<PagedDocument>(world),
+/// `first` is shown each round's pages with the layout they asked for their numbers (which may still be the last ones);
+/// `stop` is asked between the rounds whether something newer is waiting.
+pub fn compile(
+    world: &dyn World,
+    last: Option<PagedDocument>,
+    first: &dyn Fn(&PagedDocument, &PagedDocument),
+    stop: &dyn Fn() -> bool,
+) -> Laid {
+    match last.map(|doc| settle(world, doc, first, stop)) {
+        Some(Settled::Yes(doc, warnings)) => Some(Warned { output: Ok(doc), warnings }),
+        Some(Settled::Stopped) => None,
+        Some(Settled::No) | None => Some(typst::compile::<PagedDocument>(world)),
     }
+}
+
+enum Settled {
+    Yes(PagedDocument, typst::ecow::EcoVec<typst::diag::SourceDiagnostic>),
+    No,
+    Stopped,
 }
 
 fn settle(
     world: &dyn World,
+    last: PagedDocument,
+    first: &dyn Fn(&PagedDocument, &PagedDocument),
+    stop: &dyn Fn() -> bool,
+) -> Settled {
+    let mut stopped = false;
+    let done = rounds(world, last, first, &mut || {
+        stopped = stop();
+        stopped
+    });
+    match done {
+        _ if stopped => Settled::Stopped,
+        Some((doc, warnings)) => Settled::Yes(doc, warnings),
+        None => Settled::No,
+    }
+}
+
+fn rounds(
+    world: &dyn World,
     mut last: PagedDocument,
+    first: &dyn Fn(&PagedDocument, &PagedDocument),
+    stop: &mut dyn FnMut() -> bool,
 ) -> Option<(PagedDocument, typst::ecow::EcoVec<typst::diag::SourceDiagnostic>)> {
     let world = world.track();
     let library = world.library();
@@ -66,6 +103,12 @@ fn settle(
                 return None;
             }
             return Some((doc, sink.warnings()));
+        }
+        if subsink.delayed().is_empty() {
+            first(&doc, &last);
+        }
+        if stop() {
+            return None;
         }
         last = doc;
     }

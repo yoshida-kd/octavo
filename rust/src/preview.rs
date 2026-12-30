@@ -20,8 +20,9 @@ use std::fs;
 use std::io::{BufRead, Stdout, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use std::sync::{Arc, Mutex, mpsc};
+use std::sync::{Arc, LazyLock, Mutex, mpsc};
 use std::thread;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use fancy_regex::Regex as FancyRegex;
@@ -275,6 +276,34 @@ pub(crate) struct PreviewState {
     last: Vec<(CompileInfo, PathBuf)>,
     cache: build::cache::PreviewCache,
     foreign_tables: handmade::ForeignCache,
+    /// The document of the last request and the manuscript it was made from.
+    built: Option<Built>,
+    /// What the next words are shown from (`quick.rs`), by document and output.
+    quick: HashMap<(String, String), Quick>,
+    /// The pages last said to be in view, by document and output.
+    near: HashMap<(String, String), (usize, usize, usize)>,
+    held: Option<Held>,
+    /// The pages the viewer was sent last.
+    sent: Arc<Mutex<Option<crate::quick::Sent>>>,
+}
+
+/// The editor's text as it was last sent, for the next to be sent as what was typed.
+struct Held {
+    name: String,
+    path: PathBuf,
+    text: String,
+    n: u64,
+}
+
+struct Built {
+    name: (String, String),
+    texts: Vec<(PathBuf, String)>,
+}
+
+struct Quick {
+    texts: Vec<(PathBuf, String)>,
+    key: Key,
+    base: crate::quick::Base,
 }
 
 impl PreviewState {
@@ -289,7 +318,113 @@ impl PreviewState {
             last: Vec::new(),
             cache: build::cache::PreviewCache::new(),
             foreign_tables: HashMap::new(),
+            built: None,
+            quick: HashMap::new(),
+            near: HashMap::new(),
+            held: None,
+            sent: Arc::new(Mutex::new(None)),
         }
+    }
+
+    /// What follows a layout (slides cut again, the appendix apart …), and the layout of what that changed: its lines, if
+    /// it changed anything. `key`: the document that was laid out.
+    fn settle(&mut self, key: &mut Option<Key>) -> Option<Option<Value>> {
+        for (_, job) in std::mem::take(&mut self.now) {
+            let _ = after_typeset(
+                self,
+                &job.info,
+                &job.compile_path,
+                Some(&job.final_pdf),
+                true,
+                job.offline,
+                &job.today,
+                None,
+            );
+        }
+        let touched = std::mem::take(&mut self.touched);
+        *key = touched.first().map(typeset::key_of);
+        for req in touched {
+            let ans = typeset::compile_in(&mut self.docs, &req, &self.fonts);
+            if ans.changed {
+                return Some(ans.lines);
+            }
+        }
+        None
+    }
+
+    /// The editor's text of a request: whole (`texts`, one file, with its number `n`), or what was typed since the number
+    /// `base`: `"edit": {"path", "base", "n", "at", "cut", "add"}`, in UTF-16 units as an editor counts. False if that is not the
+    /// text held here: then it is to be sent whole.
+    fn hold(&mut self, req: &Value) -> bool {
+        if let Some(e) = req.get("edit") {
+            let n = |k: &str| e.get(k).and_then(Value::as_u64);
+            let (Some(name), Some(add)) = (e.get("path").and_then(Value::as_str), e.get("add").and_then(Value::as_str)) else {
+                return false;
+            };
+            let Some(h) = self.held.as_mut().filter(|h| h.name == name && Some(h.n) == n("base")) else { return false };
+            let (Some(at), Some(cut), Some(next)) = (n("at"), n("cut"), n("n")) else { return false };
+            let (Some(from), Some(to)) = (utf16_at(&h.text, at as usize), utf16_at(&h.text, (at + cut) as usize)) else {
+                self.held = None;
+                return false;
+            };
+            h.text.replace_range(from..to, add);
+            h.n = next;
+            return true;
+        }
+        let mut texts = req.get("texts").and_then(Value::as_object).into_iter().flatten();
+        if let (Some((name, text)), None) = (texts.next(), texts.next())
+            && let (Ok(path), Some(text)) = (std::fs::canonicalize(name), text.as_str())
+        {
+            let n = req.get("n").and_then(Value::as_u64).unwrap_or(0);
+            self.held = Some(Held { name: name.clone(), path, text: text.to_string(), n });
+        }
+        true
+    }
+
+    /// Keep what the next words are shown from, after a whole layout.
+    fn remember(&mut self, results: &[PreviewResult], key: Option<Key>) {
+        let Some(built) = self.built.take() else { return };
+        let before = self.quick.remove(&built.name);
+        let [one] = results else { return };
+        let Some(key) = key.filter(|_| one.ok) else { return };
+        let Some(doc) = self.docs.get(&key).filter(|d| d.laid().is_some()) else { return };
+        if let Some(mut base) = crate::quick::Base::new(doc) {
+            base.stand_as(before.as_ref().map(|b| &b.base));
+            self.quick.insert(built.name, Quick { texts: built.texts, key, base });
+        }
+    }
+
+    /// Get ready for the next words on the pages in view, until someone is waiting.
+    fn prepare(&mut self, req: &Value, stop: &dyn Fn() -> bool) {
+        let Some(name) = quick_name(req) else { return };
+        let Some(near) = near_of(req).or_else(|| self.near.get(&name).copied()) else { return };
+        self.near.insert(name.clone(), near);
+        let Some(q) = self.quick.get_mut(&name) else { return };
+        let Some(doc) = self.docs.get(&q.key) else { return };
+        let Some(last) = doc.laid().filter(|l| l.pages().len() >= near.1) else { return };
+        q.base.prepare(doc, last, (near.0 - 1, near.1 - 1), stop);
+    }
+
+    fn pages_as_they_are(&self, req: &Value) -> Option<Vec<typst_layout::Page>> {
+        let near = near_of(req)?;
+        let last = self.docs.get(&self.quick.get(&quick_name(req)?)?.key)?.laid()?;
+        last.pages().get(near.0 - 1..near.1).map(<[_]>::to_vec)
+    }
+
+    /// The pages in view with the words changed since the last whole layout.
+    fn pages_now(&self, req: &Value) -> Option<Vec<typst_layout::Page>> {
+        let near = near_of(req)?;
+        let q = self.quick.get(&quick_name(req)?)?;
+        let doc = self.docs.get(&q.key)?;
+        let last = doc.laid().filter(|l| l.pages().len() >= near.1)?;
+        let (path, text) = self.held.as_ref().map(|h| (&h.path, &h.text))?;
+        let was = &q.texts.iter().find(|(p, _)| p == path)?.1;
+        let (old, new) = if text.contains('\r') {
+            crate::quick::changed(was, &text.replace("\r\n", "\n"))?
+        } else {
+            crate::quick::changed(was, text)?
+        };
+        q.base.pages(doc, last, (near.0 - 1, near.1 - 1), &old, &new)
     }
 
     fn later(&mut self, key: String, job: AfterJob, now: bool) {
@@ -314,6 +449,7 @@ impl PreviewState {
         self.docs.clear();
         self.cache.clear();
         self.foreign_tables.clear();
+        self.quick.clear();
         comemo::evict(0);
         self.resting = true;
     }
@@ -1571,7 +1707,16 @@ fn try_native_inner(
     let saved_now = state.now.len();
     let saved_touched = state.touched.len();
     match run_one_target(state, &base_cfg, &doc, target, &today) {
-        Ok(results) => NativeOutcome::Answered(results),
+        Ok(results) => {
+            let mut texts = Vec::new();
+            for p in [Some(&doc.src), doc.appendix.as_ref()].into_iter().flatten() {
+                if let (Ok(full), Ok(text)) = (std::fs::canonicalize(p), state.cache.read_md_arc(p)) {
+                    texts.push((full, text.replace("\r\n", "\n")));
+                }
+            }
+            state.built = Some(Built { name: (doc_name.to_string(), target.to_string()), texts });
+            NativeOutcome::Answered(results)
+        }
         Err(BuildRefused(why)) => {
             state.now.truncate(saved_now);
             state.touched.truncate(saved_touched);
@@ -1580,23 +1725,57 @@ fn try_native_inner(
     }
 }
 
-/// `{"near": {"from": 12, "to": 13, "pages": 67}}`: these pages (from 1) first, in an event before the answer:
-/// `{"event": "pages", "id", "from", "pages", "data": <a PDF of them, base64>}`.
-fn first_pages(req: &Value, rid: &Value, out: &Arc<Mutex<Stdout>>) -> Option<typeset::First> {
+/// `(document, output)` of a request.
+fn quick_name(req: &Value) -> Option<(String, String)> {
+    let word = |k: &str| req.get(k).and_then(Value::as_str).map(str::to_string);
+    Some((word("doc")?, word("to")?))
+}
+
+/// `(from, to, pages)` of a request's `near`, from 1.
+fn near_of(req: &Value) -> Option<(usize, usize, usize)> {
     let near = req.get("near")?;
     let n = |k: &str| near.get(k).and_then(Value::as_u64).map(|n| n as usize);
-    let (from, pages, rid, out) = (n("from")?, n("pages")?, rid.clone(), Arc::clone(out));
+    let (from, to, pages) = (n("from")?, n("to")?, n("pages")?);
+    (from >= 1 && from <= to && to <= pages).then_some((from, to, pages))
+}
+
+/// Where pages go: the request, what the viewer has already (`known`, a `seq`), and what was sent last.
+struct Viewer {
+    out: Arc<Mutex<Stdout>>,
+    rid: Value,
+    near: (usize, usize, usize),
+    known: u64,
+    sent: Arc<Mutex<Option<crate::quick::Sent>>>,
+}
+
+impl Viewer {
+    fn show(&self, pdf: Vec<u8>, pages: Vec<typst_layout::Page>) {
+        let (from, _, count) = self.near;
+        let mut said = crate::quick::news(&mut self.sent.lock().unwrap(), self.known, from - 1, pdf, pages);
+        said.as_object_mut().unwrap().extend([
+            ("event".to_string(), json!("pages")),
+            ("id".to_string(), self.rid.clone()),
+            ("from".to_string(), json!(from)),
+            ("pages".to_string(), json!(count)),
+        ]);
+        send_json(&self.out, &said);
+    }
+}
+
+/// `{"near": {"from": 12, "to": 13, "pages": 67}, "known": 5}`: these pages (from 1) first, in an event before the answer:
+/// `{"event": "pages", "id", "from", "pages", "seq", "size", "packed": <a PDF of them, deflated, base64>}`; for a viewer that has
+/// the one with seq 5, `packed` is what that did not have, with `base`, `parts` and `bands` (`quick::news`).
+fn first_pages(viewer: Option<Viewer>) -> Option<typeset::First> {
+    let viewer = viewer?;
     Some(typeset::First {
-        from,
-        to: n("to")?,
-        pages,
-        send: Box::new(move |pdf| {
-            send_json(&out, &json!({"event": "pages", "id": rid, "from": from, "pages": pages, "data": base64(pdf)}));
-        }),
+        from: viewer.near.0,
+        to: viewer.near.1,
+        pages: viewer.near.2,
+        send: Box::new(move |pdf, pages| viewer.show(pdf, pages)),
     })
 }
 
-fn base64(bytes: &[u8]) -> String {
+pub(crate) fn base64(bytes: &[u8]) -> String {
     const SIGNS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for c in bytes.chunks(3) {
@@ -1606,6 +1785,29 @@ fn base64(bytes: &[u8]) -> String {
         }
     }
     out
+}
+
+/// Where in `text` its UTF-16 unit `at` begins.
+fn utf16_at(text: &str, at: usize) -> Option<usize> {
+    let mut units = 0;
+    for (i, c) in text.char_indices() {
+        if units >= at {
+            return (units == at).then_some(i);
+        }
+        units += c.len_utf16();
+    }
+    (units == at).then_some(text.len())
+}
+
+/// Run something small on one processor: Typst shares its work out, and those asleep since the last key take longer to wake than
+/// it takes to do.
+fn alone<T: Send>(work: impl FnOnce() -> T + Send) -> T {
+    static ONE: LazyLock<Option<rayon::ThreadPool>> =
+        LazyLock::new(|| rayon::ThreadPoolBuilder::new().num_threads(1).build().ok());
+    match ONE.as_ref() {
+        Some(pool) => pool.install(work),
+        None => work(),
+    }
 }
 
 fn unsaved_texts(req: &Value) -> Vec<(PathBuf, String)> {
@@ -1622,6 +1824,9 @@ fn unsaved_texts(req: &Value) -> Vec<(PathBuf, String)> {
 pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
     let out = Arc::new(Mutex::new(std::io::stdout()));
     let (tx, rx) = mpsc::channel::<InboxMsg>();
+    // requests read and not begun yet
+    let waiting = Arc::new(AtomicUsize::new(0));
+    let arrived = Arc::clone(&waiting);
 
     let reader_out = Arc::clone(&out);
     thread::spawn(move || {
@@ -1634,6 +1839,7 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
             }
             match serde_json::from_str::<Value>(trimmed) {
                 Ok(val) => {
+                    arrived.fetch_add(1, Ordering::Relaxed);
                     if tx.send(InboxMsg::Request(val)).is_err() {
                         return;
                     }
@@ -1687,6 +1893,8 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
         };
 
         let InboxMsg::Request(req) = msg else { break };
+        waiting.fetch_sub(1, Ordering::Relaxed);
+        let someone = || waiting.load(Ordering::Relaxed) > 0;
         if req.get("quit").is_some_and(py_truthy) {
             break;
         }
@@ -1694,15 +1902,74 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
         let timing = std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some();
         let req_start = timing.then(Instant::now);
         let rid = req.get("id").cloned().unwrap_or(Value::Null);
+        let viewer = near_of(&req).map(|near| Viewer {
+            out: Arc::clone(&out),
+            rid: rid.clone(),
+            near,
+            known: req.get("known").and_then(Value::as_u64).unwrap_or(0),
+            sent: Arc::clone(&state.sent),
+        });
+        // {"quick": true, "texts" or "edit", "near"}: the pages in view alone, if only words changed; says at once whether they were made
+        if req.get("quick").is_some_and(py_truthy) {
+            let typed = req.get("edit").is_some() || req.get("texts").and_then(Value::as_object).is_some_and(|t| !t.is_empty());
+            let held = state.hold(&req);
+            // no text: these pages came into view; get ready, and send them as they are, for the next to differ from
+            let pages = if typed {
+                if held { alone(|| state.pages_now(&req)) } else { None }
+            } else {
+                state.prepare(&req, &someone);
+                state.pages_as_they_are(&req)
+            };
+            let made = pages.and_then(|p| Some((alone(|| crate::quick::made_of(&p))?, p))).zip(viewer);
+            let mut said = json!({"id": rid, "quick": made.is_some()});
+            if !held {
+                said["held"] = json!(false);
+            }
+            if let Some(((pdf, pages), viewer)) = made {
+                viewer.show(pdf, pages);
+            }
+            send_json(&out, &said);
+            if let Some(t) = req_start {
+                eprintln!("octavo quick times: {:.2} ms, made {}", t.elapsed().as_secs_f64() * 1000.0, said["quick"]);
+            }
+            state.prepare(&req, &someone);
+            last_busy = Instant::now();
+            continue;
+        }
+        state.hold(&req);
         state.touched.clear();
+        state.built = None;
 
         // the text of the editor before it is saved: {"texts": {path: text}}
         let texts = unsaved_texts(&req);
         let draft = !texts.is_empty();
         build::set_unsaved(texts);
-        typeset::set_first(first_pages(&req, &rid, &out));
-        match try_native(&mut state, config_path.as_deref(), &req) {
-            NativeOutcome::Answered(results) => {
+        typeset::set_first(first_pages(viewer));
+        // {"yields": true}: stops for a newer request ("dropped": true in the answer)
+        if req.get("yields").is_some_and(py_truthy) {
+            let waiting = Arc::clone(&waiting);
+            typeset::set_waiting(Some(Box::new(move || waiting.load(Ordering::Relaxed) > 0)));
+        }
+        let outcome = try_native(&mut state, config_path.as_deref(), &req);
+        let dropped = typeset::gave_way();
+        typeset::set_waiting(None);
+        match outcome {
+            _ if dropped => {
+                state.now.clear();
+                state.touched.clear();
+                state.last.clear();
+                send_json(&out, &json!({"id": rid, "ok": false, "results": [], "draft": false, "dropped": true}));
+            }
+            NativeOutcome::Answered(mut results) => {
+                // {"settled": true}: the screen has these words already (`quick`), so slides are cut again before the
+                // answer, not shown uncut for a moment
+                let settled = req.get("settled").is_some_and(py_truthy);
+                let mut key = None;
+                if settled && let Some(lines) = state.settle(&mut key) {
+                    for r in results.iter_mut().filter(|r| r.compiled.is_some()) {
+                        r.lines = lines.clone();
+                    }
+                }
                 let t_before_send = timing.then(Instant::now);
                 let mut said = json!({"id": rid});
                 if draft {
@@ -1718,42 +1985,22 @@ pub fn serve(config_path: Option<PathBuf>) -> ExitCode {
                         (now - bs).as_secs_f64() * 1000.0,
                     );
                 }
-
-                let jobs = std::mem::take(&mut state.now);
-                for (_, job) in jobs {
-                    let _ = after_typeset(
-                        &mut state,
-                        &job.info,
-                        &job.compile_path,
-                        Some(&job.final_pdf),
-                        true,
-                        job.offline,
-                        &job.today,
-                        None,
-                    );
-                }
-
-                let touched = std::mem::take(&mut state.touched);
-                for t_req in touched {
-                    let ans = typeset::compile_in(&mut state.docs, &t_req, &state.fonts);
-                    if ans.changed {
-                        for r in &results {
-                            if let Some(ref compiled) = r.compiled {
-                                send_json(
-                                    &out,
-                                    &json!({
-                                        "event": "updated",
-                                        "id": rid,
-                                        "compiled": compiled.to_string_lossy(),
-                                        "lines": ans.lines,
-                                    }),
-                                );
-                            }
-                        }
-                        break;
+                if !settled && let Some(lines) = state.settle(&mut key) {
+                    for compiled in results.iter().filter_map(|r| r.compiled.as_ref()) {
+                        send_json(
+                            &out,
+                            &json!({
+                                "event": "updated",
+                                "id": rid,
+                                "compiled": compiled.to_string_lossy(),
+                                "lines": lines,
+                            }),
+                        );
                     }
                 }
                 state.finish();
+                state.remember(&results, key);
+                state.prepare(&req, &someone);
             }
             NativeOutcome::Error(err) => {
                 send_json(
@@ -1911,7 +2158,7 @@ mod tests {
 
         let cfg = config::load(Some(&dir.join("octavo.toml"))).unwrap();
         let mut store = FontStore::new();
-        store.extend(typst_kit::fonts::embedded());
+        store.extend(crate::fontget::embedded());
         let mut state = PreviewState::new(Arc::new(store));
 
         // 1. Speaker script (typst-notes): builds slides + writes notes.json + compiles script
@@ -1948,5 +2195,17 @@ mod tests {
         assert!(dir.join("build/pdf/note-appendix.pdf").is_file());
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn compile_failure_as_python() {
+        use crate::prepare::cases::{check, s};
+        check("build.compile_failure", |r| {
+            let limit = r["args"]
+                .get("limit")
+                .and_then(|v| v.as_u64())
+                .unwrap_or(25) as usize;
+            serde_json::json!(compile_failure(s(r, "output"), limit))
+        });
     }
 }

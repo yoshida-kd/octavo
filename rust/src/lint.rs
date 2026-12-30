@@ -990,11 +990,41 @@ pub fn run_text(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::prepare::cases::{check, s};
+    use serde_json::json;
 
     #[test]
     fn a_full_width_space_in_the_indent_is_reported() {
         let src = "- 親\n\u{3000}- \n\u{3000}- 子\n\u{3000}\u{3000}1. 番号\n\u{3000}段落\n  - 半角\n";
         let got: Vec<(usize, &str)> = list_indents(src).into_iter().map(|(l, k, _)| (l, k)).collect();
         assert_eq!(got, vec![(2, "fullwidth"), (3, "fullwidth"), (4, "fullwidth")]);
+    }
+
+    #[test]
+    fn list_indents_as_python() {
+        check("lint.list_indents", |r| json!(list_indents(s(r, "text"))));
+    }
+
+    #[test]
+    fn div_problems_as_python() {
+        check("lint.div_problems", |r| {
+            let known: Vec<&str> = match r["args"].get("known").and_then(|v| v.as_array()) {
+                Some(a) => a.iter().map(|x| x.as_str().unwrap()).collect(),
+                None => KNOWN_CONDITIONS.to_vec(),
+            };
+            json!(div_problems(s(r, "text"), &known))
+        });
+    }
+
+    #[test]
+    fn scan_as_python() {
+        check("lint.scan", |r| {
+            let accepted: HashSet<String> = r["args"]
+                .get("accepted")
+                .and_then(|v| v.as_array())
+                .map(|a| a.iter().map(|x| x.as_str().unwrap().to_string()).collect())
+                .unwrap_or_default();
+            json!(scan(s(r, "text"), &accepted))
+        });
     }
 }

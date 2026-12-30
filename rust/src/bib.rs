@@ -842,4 +842,139 @@ mod tests {
             wrong.iter().take(5).cloned().collect::<Vec<_>>().join("\n\n")
         );
     }
+
+    fn parse_accepted(v: Option<&Value>) -> HashMap<(String, String), String> {
+        let mut out = HashMap::new();
+        let Some(obj) = v.and_then(Value::as_object) else {
+            return out;
+        };
+        for (k, val) in obj {
+            if let Some(inner) = val.as_object() {
+                for (issue, why) in inner {
+                    out.insert(
+                        (k.clone(), issue.clone()),
+                        why.as_str().unwrap_or("").to_string(),
+                    );
+                }
+            } else if let Some(inner) = k.strip_prefix("('").and_then(|s| s.strip_suffix("')"))
+                && let Some((a, b)) = inner.split_once("', '")
+            {
+                out.insert(
+                    (a.to_string(), b.to_string()),
+                    val.as_str().unwrap_or("").to_string(),
+                );
+            } else {
+                out.insert(
+                    (k.clone(), String::new()),
+                    val.as_str().unwrap_or("").to_string(),
+                );
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn year_as_python() {
+        use crate::prepare::cases::check;
+        check("bib.year", |r| {
+            json!(year(r["args"]["entry"].as_object().unwrap()))
+        });
+    }
+
+    #[test]
+    fn surnames_as_python() {
+        use crate::prepare::cases::check;
+        check("bib.surnames", |r| {
+            json!(surnames(r["args"]["entry"].as_object().unwrap()))
+        });
+    }
+
+    #[test]
+    fn possessive_as_python() {
+        use crate::prepare::cases::check;
+        check("bib.possessive", |r| {
+            let entry = r["args"]["entry"].as_object().unwrap();
+            let lang = r["args"]
+                .get("lang")
+                .and_then(|v| v.as_str())
+                .unwrap_or("en");
+            json!(possessive(entry, lang))
+        });
+    }
+
+    #[test]
+    fn duplicates_as_python() {
+        use crate::prepare::cases::check;
+        check("bib.duplicates", |r| {
+            json!(duplicates(r["args"]["entries"].as_object().unwrap()))
+        });
+    }
+
+    #[test]
+    fn problems_as_python() {
+        use crate::prepare::cases::check;
+        check("bib.problems", |r| {
+            let args = &r["args"];
+            let entries = args["entries"].as_object().unwrap();
+            let keys: BTreeSet<String> = args["keys"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_str().unwrap().to_string())
+                .collect();
+            let accepted = parse_accepted(args.get("accepted"));
+            let (bad, ok) = problems(entries, &keys, &accepted, "en");
+            json!([bad, ok])
+        });
+    }
+
+    #[test]
+    fn parse_multiline_entries_and_fields() {
+        let src = "\
+@article{smith2003,
+  author = {Smith, Alice and Taylor, Bob},
+  title = {An Example Article},
+  journaltitle = {JPART},
+  date = {2003},
+  pages = {441--468},
+  langid = {english},
+}
+
+@book{exampleorg2011,
+  author = {{Example Organization}},
+  title = {Report},
+  publisher = {Example Organization},
+  date = {2011},
+  file = {/home/x/zotero/storage/ABC/report.pdf},
+  abstract = {長い要約が入っている},
+}
+
+@article{yamada2020,
+  author = {山田 太郎 and 田中 花子},
+  title = {日本語の論文},
+  journaltitle = {見本学会誌},
+  date = {2020},
+  langid = {japanese},
+}
+
+@article{noyear,
+  author = {Someone, A.},
+  title = {No Year},
+  journaltitle = {J},
+}
+";
+        let got = parse_str(src, "lit.bib");
+        assert_eq!(got.len(), 4);
+        assert_eq!(got["smith2003"]["type"], json!("article"));
+        assert_eq!(got["smith2003"]["pages"], json!("441--468"));
+    }
+
+    #[test]
+    fn accepted_reason_as_python() {
+        use crate::prepare::cases::{check, s};
+        check("bib.accepted_reason", |r| {
+            let accepted = parse_accepted(r["args"].get("accepted"));
+            json!(accepted_reason(&accepted, s(r, "key"), s(r, "issue")))
+        });
+    }
 }

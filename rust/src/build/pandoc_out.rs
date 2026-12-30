@@ -442,3 +442,23 @@ impl Latex {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn latex_main_layout_is_not_compiled() {
+        let tex = Latex {
+            out_dir: PathBuf::from("build/tex/paper"),
+            out_path: PathBuf::from("build/tex/paper/body.tex"),
+            standalone: false,
+            engine: "lualatex".to_string(),
+        };
+        let mut report = Vec::new();
+        let (ok, pdf) = tex.compile(&mut report);
+        assert!(ok);
+        assert!(pdf.is_none());
+        assert!(report.iter().any(|l| l.contains("main.tex")));
+    }
+}

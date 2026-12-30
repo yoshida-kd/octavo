@@ -69,6 +69,7 @@ mod toolget;
 mod translation;
 mod translate;
 mod refused;
+mod quick;
 mod relayout;
 mod typeset;
 mod values;

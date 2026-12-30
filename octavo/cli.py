@@ -2667,9 +2667,9 @@ def make_parser() -> argparse.ArgumentParser:
                           'Quarto, languageserver for VS Code\'s R extension) into your own R library'))
     p.set_defaults(func=cmd_setup)
 
-    p = sub.add_parser('tool-get', help=t('put pandoc, uv, quarto or the Python part of Octavo (octavo-kit) in '
-                                          '~/.local/bin, without administrator rights'))
-    p.add_argument('tool', choices=['pandoc', 'uv', 'quarto', 'octavo-kit'])
+    p = sub.add_parser('tool-get', help=t('put pandoc, uv, quarto or octavo itself (octavo-kit) in ~/.local/bin, or fetch the '
+                                          'fonts ahead (all, or those of one language), without administrator rights'))
+    p.add_argument('tool', choices=['pandoc', 'uv', 'quarto', 'octavo-kit', 'fonts', 'fonts-ja', 'fonts-en'])
     p.set_defaults(func=cmd_tool_get)
 
     p = with_config(sub.add_parser(

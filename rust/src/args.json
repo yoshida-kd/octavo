@@ -3542,8 +3542,8 @@
   {
    "name": "tool-get",
    "help": [
-    "put pandoc, uv, quarto or the Python part of Octavo (octavo-kit) in ~/.local/bin, without administrator rights",
-    "pandoc・uv・quarto・Octavo の Python の部分（octavo-kit）を、管理者の権限なしで ~/.local/bin に入れる"
+    "put pandoc, uv, quarto or octavo itself (octavo-kit) in ~/.local/bin, or fetch the fonts ahead (all, or those of one language), without administrator rights",
+    "pandoc・uv・quarto・octavo 本体（octavo-kit）を ~/.local/bin に入れるか、書体を先に取り寄せる（全部か、言語ごと）。管理者の権限は要らない"
    ],
    "arguments": [
     {
@@ -3572,7 +3572,10 @@
       "pandoc",
       "uv",
       "quarto",
-      "octavo-kit"
+      "octavo-kit",
+      "fonts",
+      "fonts-ja",
+      "fonts-en"
      ],
      "help": null,
      "required": true,

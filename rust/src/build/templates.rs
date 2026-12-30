@@ -838,4 +838,10 @@ mod tests {
 
         let _ = fs::remove_dir_all(&root);
     }
+
+    #[test]
+    fn style_id_as_python() {
+        use crate::prepare::cases::{check, s};
+        check("csl.style_id", |r| serde_json::json!(style_id(s(r, "name"))));
+    }
 }

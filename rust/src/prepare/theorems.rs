@@ -267,4 +267,23 @@ mod tests {
             json!(expand(s(r, "md"), &blocks, &envs, None))
         });
     }
+
+    #[test]
+    fn collect_as_python() {
+        check("theorems.collect", |r| {
+            let args = &r["args"];
+            let sources: Vec<(String, bool)> = args["sources"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|pair| {
+                    let a = pair.as_array().unwrap();
+                    (a[0].as_str().unwrap().to_string(), a[1].as_bool().unwrap())
+                })
+                .collect();
+            let envs = parse_envs(&args["envs"]);
+            let start = args.get("start").and_then(|v| v.as_i64()).unwrap_or(1);
+            json!(collect(&sources, &envs, s(r, "mode"), start))
+        });
+    }
 }

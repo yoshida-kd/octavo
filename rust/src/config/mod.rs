@@ -2296,5 +2296,83 @@ slides_bibliography: true
 
         let _ = fs::remove_dir_all(&dir);
     }
+
+    #[test]
+    fn japanese_defaults_and_paths() {
+        let dir = temp_dir("ja-defaults");
+        fs::write(dir.join("draft.md"), "# x\n").unwrap();
+        let toml_path = dir.join("octavo.toml");
+        fs::write(&toml_path, "lang = \"ja\"\n").unwrap();
+        let cfg = load(Some(&toml_path)).unwrap();
+        assert_eq!(cfg.values["latex_documentclass"], json!("ltjsarticle"));
+        assert_eq!(cfg.values["csl_locale"], json!("ja-JP"));
+        assert_eq!(cfg.values["reference_section_title"], json!("参考文献"));
+        let bib = Path::new(cfg.values["bib_file"].as_str().unwrap());
+        assert!(bib.is_absolute());
+        assert_eq!(bib.file_name().unwrap(), "literature.bib");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn english_defaults() {
+        let dir = temp_dir("en-defaults");
+        let toml_path = dir.join("octavo.toml");
+        fs::write(&toml_path, "lang = \"en\"\n").unwrap();
+        let cfg = load(Some(&toml_path)).unwrap();
+        assert_eq!(cfg.values["latex_documentclass"], json!("article"));
+        assert_eq!(cfg.values["reference_section_title"], json!("References"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn each_paper_gets_its_own_out_dir() {
+        let dir = temp_dir("paper-out-dir");
+        fs::write(dir.join("a.md"), "# x\n").unwrap();
+        fs::write(dir.join("b.md"), "# x\n").unwrap();
+        let toml_path = dir.join("octavo.toml");
+        fs::write(
+            &toml_path,
+            "[documents.a]\nsrc = \"a.md\"\nprofile = \"paper\"\n\n\
+             [documents.b]\nsrc = \"b.md\"\nprofile = \"slides\"\n",
+        )
+        .unwrap();
+        let cfg = load(Some(&toml_path)).unwrap();
+        let a = cfg.document("a").unwrap();
+        let b = cfg.document("b").unwrap();
+        assert_eq!(
+            cfg.out_dir("typst", Some(&a)).unwrap(),
+            cfg.out_dir("typst", None).unwrap().join("a")
+        );
+        assert_eq!(
+            cfg.out_dir("latex", Some(&a)).unwrap(),
+            cfg.out_dir("latex", None).unwrap().join("a")
+        );
+        assert_eq!(
+            cfg.out_dir("docx", Some(&a)).unwrap(),
+            cfg.out_dir("docx", None).unwrap()
+        );
+        assert_eq!(
+            cfg.out_dir("typst-slides", Some(&b)).unwrap(),
+            cfg.out_dir("typst-slides", None).unwrap()
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn out_dirs_merge_with_defaults() {
+        let dir = temp_dir("out-dirs-merge");
+        let toml_path = dir.join("octavo.toml");
+        fs::write(&toml_path, "[out_dirs]\nlatex = \"tex\"\n").unwrap();
+        let cfg = load(Some(&toml_path)).unwrap();
+        assert_eq!(
+            cfg.out_dir("latex", None).unwrap().file_name().unwrap(),
+            "tex"
+        );
+        assert_eq!(
+            cfg.out_dir("docx", None).unwrap().file_name().unwrap(),
+            "word"
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
 }
 

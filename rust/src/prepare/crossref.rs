@@ -1283,4 +1283,48 @@ mod tests {
             json!(res)
         });
     }
+
+    #[test]
+    fn theorem_envs_as_python() {
+        check("crossref.theorem_envs", |r| {
+            let args = &r["args"];
+            let cfg = args
+                .get("cfg")
+                .filter(|v| !v.is_null())
+                .map(|c| c.get("__config__").unwrap_or(c));
+            let lang = args
+                .get("lang")
+                .and_then(|v| v.as_str())
+                .or_else(|| cfg.and_then(|c| c.get("lang")).and_then(|v| v.as_str()))
+                .unwrap_or("ja");
+            let cfg_envs = cfg
+                .and_then(|c| c.get("theorem_envs"))
+                .and_then(|v| v.as_object());
+            let got = theorem_envs(cfg_envs, lang).unwrap();
+            let map: serde_json::Map<String, serde_json::Value> =
+                got.into_iter().map(|(k, v)| (k, json!(v))).collect();
+            serde_json::Value::Object(map)
+        });
+    }
+
+    #[test]
+    fn references_as_python() {
+        check("crossref.references", |r| {
+            let kinds: Option<Vec<&str>> = r["args"]
+                .get("kinds")
+                .and_then(|v| v.as_array())
+                .map(|a| a.iter().map(|x| x.as_str().unwrap()).collect());
+            json!(references(s(r, "md"), kinds.as_deref()))
+        });
+    }
+
+    #[test]
+    fn text_of_as_python() {
+        check("crossref.text_of", |r| {
+            let args = &r["args"];
+            let item: Item = serde_json::from_value(args["item"].clone()).unwrap();
+            let short = args.get("short").and_then(|v| v.as_bool()).unwrap_or(false);
+            json!(text_of(&item, s(r, "lang"), short))
+        });
+    }
 }

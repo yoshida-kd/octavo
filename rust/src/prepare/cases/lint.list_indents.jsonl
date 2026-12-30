@@ -1,0 +1,4 @@
+{"args": {"text": "- 親\n　- \n　- 子\n　　1. 番号\n　段落の字下げはそのまま\n  - 半角\n"}, "result": [[2, "fullwidth", "-"], [3, "fullwidth", "- 子"], [4, "fullwidth", "1. 番号"]], "calls": {}}
+{"args": {"text": "---\ntitle: x\n---\n\n```\n1. a\n  - b\n```\n"}, "result": [], "calls": {}}
+{"args": {"text": "- a\n    - b\n        - c\n"}, "result": [], "calls": {}}
+{"args": {"text": "- a\n  - b\n    - c\n- d\n    - e\n\n1. one\n  - two\n   - three\n"}, "result": [[5, "mixed", "- e"], [8, "shallow", "- two"]], "calls": {}}

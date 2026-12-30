@@ -1094,7 +1094,7 @@ octavo template diff slides/typst-slides.typ      # コピーしてから同梱�
 | `citations/citecache.lua`、`citations/citeproc.lua`、`citations/citefill.lua` | 引用の処理の使い回し |
 | `claude/<lang>/*.md` | AGENTS.md の節 |
 
-書体: 論文は BIZ UD明朝 + Libertinus Serif、プリントとスライドは BIZ UDゴシック + Inter（なければ Noto CJK、ヒラギノ、游）。
+書体: 論文は BIZ UD明朝 + Libertinus Serif、プリントとスライドは BIZ UDゴシック + Inter（なければ Noto CJK、ヒラギノ、游）。機械に無いものは、ビルドの前か VS Code でプロジェクトを開いたときに、一度だけ利用者のキャッシュに取り寄せる: Inter はどのプロジェクトにも、BIZ UD は日本語があるとき（`lang: ja`、または原稿か .bib に日本語があるとき）だけ。Libertinus Serif、数式の書体、DejaVu Sans Mono は Octavo に入っている。New Computer Modern、Libertinus の中太、数式の書体の標準の太さは、Typst のファイルか設定が求めたときに取り寄せる。オフラインになる前に入れておくには `octavo tool-get fonts-en`、`octavo tool-get fonts-ja`、全部なら `octavo tool-get fonts`。
 
 ---
 
@@ -1134,7 +1134,7 @@ octavo new paper|slides|lecture|poster|analysis|figure|table <name> [--lang ja|e
 octavo template list|copy|diff [name] [--user]
 octavo migrate [--docs|--syntax|--rules|--helper] [--dry-run] [--allow-dirty] [--json]
 octavo setup [--with-pandoc] [--with-tex] [--check] [--r-editor]
-octavo tool-get pandoc|uv|quarto|octavo-kit
+octavo tool-get pandoc|uv|quarto|octavo-kit|fonts|fonts-ja|fonts-en
 octavo doctor [--json]
 octavo selftest
 octavo docs [section] [--search WORD] [--all] [--lang ja|en]

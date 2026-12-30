@@ -1,0 +1,4 @@
+{"args": {"md": "---\ntitle: 講義\ndate: 2026-04-01\n---\n\n前置き\n\n# ガイダンス\n\n::: {.session #first title=\"第1回\" subtitle=\"副\" date=\"2026-10-08\"}\n:::\n\n# 公務員とは\n\n## 小節\n\n::: {.session}\n:::\n\n# 政策と政府\n\n本文\n\n```\n::: {.session #fake}\n:::\n```\n"}, "result": [["first", "第1回", 10, 16], ["02", "政策と政府", 17, 27]], "calls": {}}
+{"args": {"md": "ただの本文。\n"}, "result": [], "calls": {}}
+{"args": {"md": "---\ntitle: 講義ノート\n---\n\n前置き。どの回にも入らない。\n\n# 第1回 導入 {#intro}\n\n本文。\n\n```\n# これは見出しではない\n```\n\n# 第2回 理論\n\n本文2。\n\n# References\n"}, "result": [["intro", "第1回 導入", 7, 14], ["02", "第2回 理論", 15, 18]], "calls": {}}
+{"args": {"md": "# 一\n\na\n\n# 二\n\nb\n"}, "result": [["01", "一", 1, 4], ["02", "二", 5, 7]], "calls": {}}

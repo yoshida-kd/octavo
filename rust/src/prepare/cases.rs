@@ -1,6 +1,6 @@
-//! Recorded calls of the Python preprocessing (`tools/rust-compare/record_prepare.py`), replayed
-//! against the Rust port. The records are not in the repository (they hold whole manuscripts);
-//! without `OCTAVO_PREPARE_CASES` the tests say so and pass.
+//! Recorded calls of the Python version's text functions, replayed here: `cases/<module>.<function>.jsonl`, one call a
+//! line, made from the tests that held them (`tools/rust-compare/record_prepare.py`). `OCTAVO_PREPARE_CASES=<dir>` replays
+//! other records instead (whole manuscripts, which are not kept here, and the build's `build.*` / `deck.*`).
 
 use fancy_regex::Regex as FancyRegex;
 use serde_json::Value;
@@ -12,12 +12,11 @@ use super::preprocess::py_str;
 /// Every recorded call of `key` (`<module>.<function>`), with what `run` gives for it compared
 /// with what Python gave. `run` gets the record (`args`, `calls`) and returns the result as JSON.
 pub fn check(key: &str, mut run: impl FnMut(&Value) -> Value) {
-    let Ok(dir) = std::env::var("OCTAVO_PREPARE_CASES") else {
-        eprintln!("{key}: no OCTAVO_PREPARE_CASES, not checked");
-        return;
-    };
-    let path = std::path::Path::new(&dir).join(format!("{key}.jsonl"));
+    let other = std::env::var_os("OCTAVO_PREPARE_CASES").map(std::path::PathBuf::from);
+    let own = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/prepare/cases");
+    let path = other.as_ref().unwrap_or(&own).join(format!("{key}.jsonl"));
     let Ok(file) = std::fs::File::open(&path) else {
+        assert!(other.is_some() || key.starts_with("build.") || key.starts_with("deck."), "no records at {}", path.display());
         eprintln!("{key}: no records at {}", path.display());
         return;
     };

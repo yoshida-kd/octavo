@@ -1,0 +1,7 @@
+{"args": {"entry": {"type": "article", "_src": "dup.bib", "_order": 0, "author": "Smith, Alice and Taylor, Bob", "title": "An Example Article", "journaltitle": "JPART", "date": "2003", "pages": "441--468", "langid": "english"}}, "result": "2003", "calls": {}}
+{"args": {"entry": {"type": "book", "_src": "dup.bib", "_order": 1, "author": "{Example Organization}", "title": "Report", "publisher": "Example Organization", "date": "2011", "file": "/home/x/zotero/storage/ABC/report.pdf", "abstract": "長い要約が入っている"}}, "result": "2011", "calls": {}}
+{"args": {"entry": {"type": "article", "_src": "dup.bib", "_order": 2, "author": "山田 太郎 and 田中 花子", "title": "日本語の論文", "journaltitle": "見本学会誌", "date": "2020", "langid": "japanese"}}, "result": "2020", "calls": {}}
+{"args": {"entry": {"type": "article", "_src": "dup.bib", "_order": 3, "author": "Someone, A.", "title": "No Year", "journaltitle": "J"}}, "result": "n.d.", "calls": {}}
+{"args": {"entry": {"type": "article", "_src": "dup.bib", "_order": 4, "author": "Smith, Alice", "title": "An Example Article", "date": "2003"}}, "result": "2003", "calls": {}}
+{"args": {"entry": {"type": "article", "_src": "lit.bib", "_order": 0, "author": "Smith, Alice and Taylor, Bob", "title": "An Example Article", "journaltitle": "JPART", "date": "2003", "pages": "441--468", "langid": "english"}}, "result": "2003", "calls": {}}
+{"args": {"entry": {"type": "article", "_src": "lit.bib", "_order": 3, "author": "Someone, A.", "title": "No Year", "journaltitle": "J"}}, "result": "n.d.", "calls": {}}

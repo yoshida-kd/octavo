@@ -2308,5 +2308,45 @@ mod tests {
             json!(res)
         });
     }
+
+    #[test]
+    fn section_part_as_python() {
+        check("md.section_part", |r| {
+            json!(section_part(s(r, "md"), s(r, "key")))
+        });
+    }
+
+    #[test]
+    fn section_spans_as_python() {
+        check("md.section_spans", |r| json!(section_spans(s(r, "md"))));
+    }
+
+    #[test]
+    fn hidden_spans_as_python() {
+        check("md.hidden_spans", |r| {
+            let args = &r["args"];
+            let keep: HashSet<&str> = args["keep"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_str().unwrap())
+                .collect();
+            let keep_notes = args
+                .get("keep_notes")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            json!(hidden_spans(s(r, "md"), &keep, keep_notes))
+        });
+    }
+
+    #[test]
+    fn char_count_as_python() {
+        check("md.char_count", |r| json!(char_count(s(r, "md"))));
+    }
+
+    #[test]
+    fn word_count_as_python() {
+        check("md.word_count", |r| json!(word_count(s(r, "md"))));
+    }
 }
 

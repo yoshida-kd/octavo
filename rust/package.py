@@ -40,6 +40,8 @@ TARGETS = {
     'win32-arm64': ('aarch64-pc-windows-msvc', 'win_arm64'),
 }
 GLIBC = '2.28'
+# fewer copies of what is called from many places: 3 MB less, the preview as fast (at 5: 6 MB less, but 5 % slower)
+FLAGS = '-C llvm-args=--inline-threshold=100'
 NOTICE = 'octavo-THIRD-PARTY.txt'
 
 
@@ -55,9 +57,7 @@ def build(target: str, out: Path) -> Path:
         cmd = ['cargo', 'zigbuild', '--profile', 'dist', '--locked', '--target', f'{rust}.{GLIBC}']
     else:
         cmd = ['cargo', 'build', '--profile', 'dist', '--locked', '--target', rust]
-    # fewer copies of what is called from many places: 3 MB less, the preview as fast (at 5: 6 MB less, but 5 % slower)
-    flags = '-C llvm-args=--inline-threshold=100'
-    env = {**os.environ, 'RUSTFLAGS': f"{os.environ.get('RUSTFLAGS', '')} {flags}".strip()}
+    env = {**os.environ, 'RUSTFLAGS': f"{os.environ.get('RUSTFLAGS', '')} {FLAGS}".strip()}
     if 'apple' in rust:
         env.setdefault('MACOSX_DEPLOYMENT_TARGET', '11.0' if rust.startswith('aarch64') else '10.12')
     subprocess.run(['rustup', 'target', 'add', rust], cwd=RUST, check=True)

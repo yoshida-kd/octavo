@@ -89,16 +89,20 @@ export function createEngine({ onRead, onPassword }) {
   function makeDoc(gen, sizes, src) {
     const pages = sizes.map(([width, height], index) => ({
       index, width, height,
-      // draw into a canvas of w x h pixels; { promise, cancel }
-      render(canvas, w, h) {
+      // draw into a canvas of w x h pixels; { promise, cancel }. band: [y, n], only these rows of it, into the canvas as it is
+      render(canvas, w, h, band) {
         let c = null;
         let stop = false;
         const promise = (async () => {
           for (;;) {
-            c = call({ type: 'render', gen, page: index, w, h });
+            c = call({ type: 'render', gen, page: index, w, h, band });
             const r = await c.promise;
             if (r.cancelled || stop) throw Object.assign(new Error('cancelled'), { cancelled: true });
             if (r.fonts) { await sendFonts(); continue; }
+            if (band) {
+              canvas.getContext('2d').putImageData(new ImageData(r.pixels, w, band[1]), 0, band[0]);
+              return;
+            }
             canvas.width = w;
             canvas.height = h;
             canvas.getContext('2d').putImageData(new ImageData(r.pixels, w, h), 0, 0);

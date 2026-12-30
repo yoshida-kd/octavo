@@ -3,6 +3,22 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.9.1
+
+- **The preview follows every key** (with auto-save on: the button at the top right of the manuscript). When words change, the pages
+  you see are redrawn at once; the whole PDF follows when you pause. In a 67-page handout the change is made in about 0.01 s
+  (0.05 s before) and is on the screen in about 0.07 s over Remote-SSH at 20 Mbps (0.14 before). Numbers and references are those of the whole document.
+- On a slow line or a slow machine: a key sends about 1 KB (up to 270 KB before, when a new letter came in), and the whole PDF, which takes long to
+  open in a long document, waits until you stop for a moment. A page more or less while you type is no longer a halt: about 170 KB cross the line then, not the whole PDF.
+  Only the lines that changed are drawn again, which matters most on a fine screen.
+- Other edits (headings, lists, citations) show the pages in view sooner too, and a whole PDF being made gives way to the next key.
+- Slides that overflow into "(cont.)" slides no longer show uncut for a moment at each pause.
+- Smaller: the program is 46 MB on disk (51 before), 21 MB to download (24 before). Fonts hardly any document uses are no longer inside; one that asks for them (New Computer Modern
+  as the text, a semibold Libertinus) gets them fetched once. No PDF changes.
+- The Japanese fonts (BIZ UD, 15 MB) are fetched only for projects with Japanese in them. Before going offline: `octavo tool-get fonts-ja`,
+  `fonts-en`, or `fonts` for all.
+- Closing the slides beside the PDF leaves the manuscript and the PDF at the same width; it depended on how wide the columns had been.
+
 ## 0.9.0
 
 - **Octavo is one program now, with no Python in it.** `uv tool install octavo-kit` installs it as before, and the extension

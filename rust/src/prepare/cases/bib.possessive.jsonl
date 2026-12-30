@@ -1,0 +1,2 @@
+{"args": {"entry": {"type": "article", "_src": "lit.bib", "_order": 0, "author": "Smith, Alice and Taylor, Bob", "title": "An Example Article", "journaltitle": "JPART", "date": "2003", "pages": "441--468", "langid": "english"}, "lang": "en"}, "result": "Smith and Taylor's", "calls": {}}
+{"args": {"entry": {"type": "article", "_src": "lit.bib", "_order": 2, "author": "山田 太郎 and 田中 花子", "title": "日本語の論文", "journaltitle": "見本学会誌", "date": "2020", "langid": "japanese"}, "lang": "ja"}, "result": "山田・田中", "calls": {}}

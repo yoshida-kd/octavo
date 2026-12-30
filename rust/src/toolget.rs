@@ -1564,14 +1564,14 @@ fn emit_json(ok: bool, tool: &str, path: Option<&Path>, already: bool, error: Op
     );
 }
 
-/// `octavo tool-get [--probe | pandoc | uv | quarto | octavo-kit]`.
+/// `octavo tool-get [--probe | pandoc | uv | quarto | octavo-kit | fonts | fonts-ja | fonts-en]`.
 pub fn command(args: &[String]) -> ExitCode {
     if args.len() == 1 && args[0] == "--probe" {
         println!("{PROBE}");
         return ExitCode::SUCCESS;
     }
     let [tool] = args else {
-        eprintln!("usage: octavo tool-get [--probe | pandoc | uv | quarto | octavo-kit]");
+        eprintln!("usage: octavo tool-get [--probe | pandoc | uv | quarto | octavo-kit | fonts | fonts-ja | fonts-en]");
         return ExitCode::from(2);
     };
 
@@ -1628,6 +1628,17 @@ pub fn command(args: &[String]) -> ExitCode {
             Err(err) => {
                 eprintln!("{}", t("{tool}: {error}", &[("tool", "octavo-kit"), ("error", &err)]));
                 emit_json(false, "octavo-kit", None, false, Some(&err));
+                ExitCode::from(1)
+            }
+        },
+        "fonts" | "fonts-ja" | "fonts-en" => match fontget::ahead(tool) {
+            Ok((path, already)) => {
+                emit_json(true, tool, Some(&path), already, None);
+                ExitCode::SUCCESS
+            }
+            Err(err) => {
+                eprintln!("{}", t("{tool}: {error}", &[("tool", tool), ("error", &err)]));
+                emit_json(false, tool, None, false, Some(&err));
                 ExitCode::from(1)
             }
         },

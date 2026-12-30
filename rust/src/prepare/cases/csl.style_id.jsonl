@@ -1,0 +1,5 @@
+{"args": {"name": "apsa"}, "result": "american-political-science-association", "calls": {}}
+{"args": {"name": "APA"}, "result": "apa", "calls": {}}
+{"args": {"name": "some-journal.csl"}, "result": "some-journal", "calls": {}}
+{"args": {"name": "chicago-author-date"}, "result": "chicago-author-date", "calls": {}}
+{"args": {"name": "apa"}, "result": "apa", "calls": {}}

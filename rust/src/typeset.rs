@@ -22,6 +22,7 @@ use std::collections::HashMap;
 use std::io::{BufRead, Write};
 use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Instant, SystemTime};
 
@@ -331,6 +332,11 @@ impl Doc {
         }
     }
 
+    /// The last layout, if it is what the files say.
+    pub fn laid(&self) -> Option<&PagedDocument> {
+        self.laid.as_ref()
+    }
+
     /// Lay `text` out in place of the main file (nothing written) and read the marks of
     /// `labels`; None if it does not typeset. What is on disk is laid out again next time.
     pub fn measure(&mut self, req: &Request, text: &str, labels: &[&str]) -> Option<Marks> {
@@ -360,8 +366,18 @@ impl Doc {
         self.written.clear();
         let timing = std::env::var_os("OCTAVO_PREVIEW_TIMES").is_some();
         let t0 = Instant::now();
-        let result = crate::relayout::compile(&*self, last);
+        // not while a deck is measured (slidecuts.rs)
+        let shown = req.pdf.is_some();
+        let kept = last.clone();
+        let result = crate::relayout::compile(&*self, last, &|doc, last| if shown { send_first(doc, Some(last)) }, &|| shown && give_way());
         let t1 = Instant::now();
+        // the next key was pressed: what is on the screen stays, and what was read is laid out next time
+        let Some(result) = result.filter(|_| !(shown && give_way())) else {
+            self.laid = kept;
+            self.last = None;
+            GAVE_WAY.store(true, Ordering::Relaxed);
+            return;
+        };
         let mut diags: Vec<SourceDiagnostic> = Vec::new();
         let mut tail = String::new();
         match result.output {
@@ -391,8 +407,8 @@ impl Doc {
 }
 
 /// The pages on the screen, wanted before the whole PDF is made (the preview server's `near`): a long handout takes
-/// longer to write and to send than to lay out. For the next document laid out for a PDF, once; only if it still has as
-/// many pages as the screen shows.
+/// longer to write and to send than to lay out. For the next document laid out for a PDF, once; only if it still has
+/// those pages.
 pub struct First {
     pub from: usize,
     pub to: usize,
@@ -400,7 +416,7 @@ pub struct First {
     pub send: SendPages,
 }
 
-type SendPages = Box<dyn Fn(&[u8]) + Send>;
+type SendPages = Box<dyn Fn(Vec<u8>, Vec<typst_layout::Page>) + Send>;
 
 static FIRST: Mutex<Option<First>> = Mutex::new(None);
 
@@ -408,10 +424,37 @@ pub fn set_first(first: Option<First>) {
     *FIRST.lock().unwrap() = first;
 }
 
-fn send_first(doc: &PagedDocument) {
-    let Some(f) = FIRST.lock().unwrap().take() else { return };
+/// Is something newer waiting, so that a whole layout is to stop? Asked only once the pages in view were sent (or none
+/// were wanted): someone who never pauses still sees every step.
+pub type Waiting = Box<dyn Fn() -> bool + Send>;
+
+static WAITING: Mutex<Option<Waiting>> = Mutex::new(None);
+static GAVE_WAY: AtomicBool = AtomicBool::new(false);
+
+pub fn set_waiting(waiting: Option<Waiting>) {
+    GAVE_WAY.store(false, Ordering::Relaxed);
+    *WAITING.lock().unwrap() = waiting;
+}
+
+/// Did the last request stop for a newer one?
+pub fn gave_way() -> bool {
+    GAVE_WAY.load(Ordering::Relaxed)
+}
+
+fn give_way() -> bool {
+    FIRST.lock().unwrap().is_none() && WAITING.lock().unwrap().as_ref().is_some_and(|w| w())
+}
+
+/// `asked`: the layout its numbers come from, if it is not the final one; not sent while something on those pages has none.
+fn send_first(doc: &PagedDocument, asked: Option<&PagedDocument>) {
+    let mut held = FIRST.lock().unwrap();
+    let Some(f) = held.take_if(|f| {
+        let mut seen = doc.pages().iter().take(f.to).skip(f.from.saturating_sub(1));
+        doc.pages().len() >= f.to && asked.is_none_or(|last| seen.all(|p| crate::quick::known(&p.frame, last)))
+    }) else { return };
+    drop(held);
     let (Some(from), Some(to)) = (NonZeroUsize::new(f.from), NonZeroUsize::new(f.to.min(f.pages))) else { return };
-    if doc.pages().len() != f.pages || from > to {
+    if from > to {
         return;
     }
     let options = typst_pdf::PdfOptions {
@@ -421,12 +464,12 @@ fn send_first(doc: &PagedDocument) {
         ..Default::default()
     };
     if let Ok(bytes) = typst_pdf::pdf(doc, &options) {
-        (f.send)(&bytes);
+        (f.send)(crate::quick::loose(&bytes).unwrap_or(bytes), doc.pages()[from.get() - 1..to.get()].to_vec());
     }
 }
 
 fn first_then_bytes(doc: &PagedDocument, path: &Path, ppi: Option<f32>) -> Result<Vec<u8>, OutError> {
-    send_first(doc);
+    send_first(doc, None);
     out_bytes(doc, path, ppi)
 }
 
@@ -683,7 +726,7 @@ pub fn fonts() -> FontStore {
     if fetched.is_dir() && !named {
         store.extend(typst_kit::fonts::scan(&fetched));
     }
-    store.extend(typst_kit::fonts::embedded());
+    store.extend(crate::fontget::embedded());
     store
 }
 
@@ -711,13 +754,17 @@ pub const PROBE: &str = "octavo typst-server 1";
 /// A document being previewed: root, main file, inputs.
 pub type Key = (PathBuf, PathBuf, Vec<(String, String)>);
 
+pub fn key_of(req: &Request) -> Key {
+    let mut inputs: Vec<(String, String)> = req.inputs.clone().into_iter().collect();
+    inputs.sort();
+    (req.root.clone(), req.main.clone(), inputs)
+}
+
 /// The kept document for (root, main, inputs) of `req`, made if new (the oldest dropped past
 /// MAX_WORLDS).
 pub fn doc_for<'a>(docs: &'a mut HashMap<Key, Doc>, req: &Request, fonts: &Arc<FontStore>)
     -> Result<&'a mut Doc, String> {
-    let mut inputs: Vec<(String, String)> = req.inputs.clone().into_iter().collect();
-    inputs.sort();
-    let key = (req.root.clone(), req.main.clone(), inputs);
+    let key = key_of(req);
     if !docs.contains_key(&key) {
         if docs.len() >= MAX_WORLDS {
             let oldest = docs.iter().min_by_key(|(_, d)| d.used).map(|(k, _)| k.clone());
@@ -826,7 +873,7 @@ mod tests {
 
     fn embedded_fonts() -> Arc<FontStore> {
         let mut store = FontStore::new();
-        store.extend(typst_kit::fonts::embedded());
+        store.extend(crate::fontget::embedded());
         Arc::new(store)
     }
 

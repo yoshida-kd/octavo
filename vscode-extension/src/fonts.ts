@@ -2,6 +2,7 @@
 // 利用者のキャッシュへ取ってこさせる（`octavo font-cache --get`）。管理者の権限もターミナルも要らない。
 // 取れなくても組める（代わりのフォントになる）ので、知らせるだけ。
 import * as cp from 'child_process';
+import * as path from 'path';
 import * as vscode from 'vscode';
 import { CONFIG_GLOB, bundledRustPath } from './runner';
 
@@ -12,9 +13,9 @@ interface FontCache {
     error: string | null;
 }
 
-function ask(exe: string, args: string[], timeoutMs: number): Promise<FontCache | undefined> {
+function ask(exe: string, cwd: string, args: string[], timeoutMs: number): Promise<FontCache | undefined> {
     return new Promise((resolve) => {
-        cp.execFile(exe, ['font-cache', ...args], { timeout: timeoutMs, encoding: 'utf8' }, (err, stdout) => {
+        cp.execFile(exe, ['font-cache', ...args], { cwd, timeout: timeoutMs, encoding: 'utf8' }, (err, stdout) => {
             if (err) {
                 resolve(undefined);
                 return;
@@ -35,10 +36,13 @@ export async function fetchFonts(output: vscode.OutputChannel): Promise<void> {
     if (!exe || ['off', '0', 'no', 'false'].includes(off)) {
         return;
     }
-    if ((await vscode.workspace.findFiles(CONFIG_GLOB, '**/node_modules/**', 1)).length === 0) {
+    // 要るフォントはプロジェクトの言語と、そこで名指しされたものによる
+    const [config] = await vscode.workspace.findFiles(CONFIG_GLOB, '**/node_modules/**', 1);
+    if (!config) {
         return;
     }
-    const state = await ask(exe, [], 30_000);
+    const cwd = path.dirname(config.fsPath);
+    const state = await ask(exe, cwd, [], 30_000);
     if (!state || state.missing.length === 0) {
         return;
     }
@@ -46,7 +50,7 @@ export async function fetchFonts(output: vscode.OutputChannel): Promise<void> {
     const got = await vscode.window.withProgress(
         { location: vscode.ProgressLocation.Notification,
           title: vscode.l10n.t('Octavo: fetching the fonts the layouts use ({0}); only this once', names) },
-        () => ask(exe, ['--get'], 600_000));
+        () => ask(exe, cwd, ['--get'], 600_000));
     if (got && !got.error && got.missing.length === 0) {
         output.appendLine(vscode.l10n.t('Fonts fetched into {0}: {1}', got.dir, got.got.join(', ')));
         return;

@@ -601,6 +601,7 @@ function finish() {
   if (pending) { const b = pending; pending = null; render(b.src, b.timing); }
   else if (pendingLayout) { pendingLayout = false; relayout(); }
   else if (pendingSync) { const m = pendingSync; pendingSync = null; applySync(m); }
+  nearAgain();
 }
 
 // 同じ PDF を、いまの倍率で並べ直す（読み直さない）
@@ -800,7 +801,7 @@ async function render(src, timing) {
     message.classList.remove('on');
     report(true);
     buildOutline();
-    if (doc.numPages >= NEAR_FROM) whenIdle().then(nearReady);
+    whenIdle().then(nearReady);
     if (saved && saved.side && !sideOpen()) setSide(true, false); else buildSide();
     if (timing) vscode.postMessage({ type: 'timing', text: `${timing}; shown in ${Math.round(performance.now() - t0)} ms` });
   } catch (e) {
@@ -813,41 +814,99 @@ async function render(src, timing) {
 // ---- 長い文書では、見えている頁だけの小さな PDF（pages）が、まるごとの PDF より先に来る。見えている頁の絵だけを
 // 差し替える。頁数や頁の大きさが違うとき、まるごとの PDF がもう来ているときは何もしない（すぐ後に全部が来る）。
 // worker は PDF を1つしか開かないので、これには別のエンジンを使う（長い文書を開いたら、手の空いたときに用意しておく）
-let nearEngine = null, lastNear = null;
-const NEAR_FROM = 20;
+let nearEngine = null, lastNear = null, nearNext = null, nearLast = null, nearBusy = false;
 function nearReady() {
   if (!nearEngine) nearEngine = createEngine({ onRead: () => undefined, onPassword: async () => null });
   return nearEngine;
 }
-async function showPages(m) {
-  const data = m.parts ? joined(m, lastNear) : u8(m.data);
+// 差は前のものにつなぐので、来た順に。中身は縮めてある（deflate）
+let nearTurn = Promise.resolve(), pdfs = 0;       // pdfs: 届いたまるごとの PDF の数
+function showPages(m) {
+  const at = pdfs;
+  nearTurn = nearTurn.then(async () => takePages(m, await inflated(u8(m.packed)), at === pdfs)).catch(() => undefined);
+}
+async function inflated(b) {
+  return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+}
+// 頁ごとに、絵がまだ追いついていない帯 [上端, 下端]（割合）。飛ばした回の分も重ねておく
+const bands = new Map();
+function takePages(m, fresh, newest) {
+  const data = m.parts ? joined({ ...m, fresh }, lastNear) : fresh;
   lastNear = data ? { id: m.id, data } : null;
   if (!data) { vscode.postMessage({ type: 'pagesUnknown' }); return; }
-  const g = gen;
-  const same = () => g === gen && !rendering && doc && doc.numPages === m.pages;
+  if (m.bands) {
+    for (const [p, [top, bottom]] of Object.entries(m.bands)) {
+      const old = bands.get(+p);
+      bands.set(+p, old ? [Math.min(old[0], top), Math.max(old[1], bottom)] : [top, bottom]);
+    }
+  } else {
+    nearFrom++;                                                       // 前とのつながりが無い: 次は頁ごと描く
+    bands.clear();
+  }
+  if (m.prime) { nearReady().open({ data }).catch(() => undefined); return; }    // 差のもとと、エンジンの用意だけ
+  if (!newest) return;                       // 開いているうちに、まるごとの PDF が来た
+  nearNext = nearLast = { m, data };
+  drawNear();
+}
+let nearFrom = 0;          // 差のつながりの始まりの番号。絵（canvas.near）がこれと同じなら、帯だけを描けばよい
+// 打つたびに来るので、描いているあいだに来たものは最後のものだけを描く。まるごとの PDF を開いているあいだも描く
+// （その PDF のほうが古ければ、並べ終えてからもう一度: nearAgain）
+async function drawNear() {
+  if (nearBusy) return;
+  nearBusy = true;
+  try {
+    while (nearNext) {
+      const { m, data } = nearNext;
+      nearNext = null;
+      await drawPages(m, data);
+    }
+  } finally {
+    nearBusy = false;
+  }
+}
+function nearAgain() {
+  if (nearLast) { nearNext = nearLast; drawNear(); }
+}
+async function drawPages(m, data) {
+  const g = gen, from = nearFrom;
+  const same = () => g === gen && from === nearFrom && doc && slots.length === m.pages;
   if (!same()) return;
+  const t0 = performance.now();
   try {
     const part = await nearReady().open({ data });
-    const made = [];
-    for (const i of onScreen()) {
+    let shown = false;
+    // 直した頁から。描けた頁から出す
+    for (const i of onScreen().sort((a, b) => bands.has(b + 1) - bands.has(a + 1) || a - b)) {
       const page = part.pages[i - (m.from - 1)], slot = slots[i];
       if (!page || !slot || !slot.canvas) continue;
       if (Math.abs(page.width - slot.page.width) > 0.5 || Math.abs(page.height - slot.page.height) > 0.5) return;
-      const canvas = document.createElement('canvas');
-      canvas.style.cssText = slot.canvas.style.cssText;
-      await page.render(canvas, slot.canvas.width, slot.canvas.height).promise;
-      made.push([slot, canvas]);
+      const old = slot.canvas, band = bands.get(i + 1);
+      const { width: w, height: h } = old;
+      bands.delete(i + 1);
+      if (old.near === from) {
+        if (!band) continue;
+        const y = Math.max(0, Math.floor(band[0] * h)), n = Math.min(h, Math.ceil(band[1] * h)) - y;
+        if (n > 0) await page.render(old, w, h, [y, n]).promise;
+        if (!same()) return;
+        if (slot.canvas !== old) bands.set(i + 1, [0, 1]);
+      } else {
+        const canvas = document.createElement('canvas');
+        canvas.style.cssText = old.style.cssText;
+        await page.render(canvas, w, h).promise;
+        if (!same()) return;
+        if (slot.canvas !== old) { release(canvas); continue; }
+        canvas.near = from;
+        old.replaceWith(canvas);
+        slot.canvas = canvas;
+        release(old);
+      }
+      if (!shown) {
+        shown = true;
+        vscode.postMessage({ type: 'pagesShown', text: `${m.timing}, drawn in ${Math.round(performance.now() - t0)} ms`, at: m.at, drawn: Date.now() });
+      }
+      if (nearNext) return;                                           // 次の打鍵の分が来ている: 残りはそちらで
     }
-    if (!same()) return;                        // まるごとの PDF が先に着いた
-    for (const [slot, canvas] of made) {
-      if (!slot.canvas) continue;
-      const old = slot.canvas;
-      old.replaceWith(canvas);
-      slot.canvas = canvas;
-      release(old);
-    }
-    if (made.length) vscode.postMessage({ type: 'pagesShown', text: m.timing, at: m.at });
-  } catch (e) { /* まるごとの PDF が来る */ }
+  } catch (e) { bands.clear(); nearFrom++; /* まるごとの PDF が来る */ }
 }
 
 // ---- 原稿のカーソルに合わせてスクロールする（forward sync）
@@ -1021,7 +1080,10 @@ let scrollAt = 0, lastTop = 0;
 view.addEventListener('scroll', () => {
   if (view.scrollTop !== lastTop) { scrollDir = view.scrollTop > lastTop ? 1 : -1; lastTop = view.scrollTop; }
   if (scrollAt) return;
-  scrollAt = requestAnimationFrame(() => { scrollAt = 0; report(); });
+  // 描いていない画面（ほかの窓の後ろなど）では描画の合図が来ないので、時計でも
+  const go = () => { cancelAnimationFrame(scrollAt); clearTimeout(late); scrollAt = 0; report(); };
+  const late = setTimeout(go, 100);
+  scrollAt = requestAnimationFrame(go);
 }, { passive: true });
 pagesLabel.onclick = () => vscode.postMessage({ type: 'askPage' });
 
@@ -1056,6 +1118,8 @@ window.addEventListener('message', (ev) => {
   if (!m) return;
   if (m.type === 'pdf') {
     label.textContent = m.label || '';
+    pdfs++;
+    nearNext = nearLast = null;                 // これより前の頁は、この PDF に入っている
     // バイト列のまま届く（拡張機能は、ただの Uint8Array に写して送る。PdfPanel.show）
     lastPdf = { id: m.id, data: u8(m.data) };
     render({ data: lastPdf.data }, m.timing);
@@ -1063,6 +1127,8 @@ window.addEventListener('message', (ev) => {
     const data = joined(m, lastPdf);
     if (!data) { lastPdf = null; vscode.postMessage({ type: 'resend' }); return; }
     label.textContent = m.label || '';
+    pdfs++;
+    nearNext = nearLast = null;
     lastPdf = { id: m.id, data };
     render({ data }, m.timing);
   } else if (m.type === 'pages') {

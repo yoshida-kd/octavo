@@ -1,0 +1,5 @@
+{"args": {"text": "\\newslide{講義の進め方}\n::: {.slides-only}\n- だけ\n:::\n"}, "result": [], "calls": {}}
+{"args": {"text": "\\newslide\n::: {.slides-only}\n- だけ\n:::\n"}, "result": [], "calls": {}}
+{"args": {"text": "\\newpage\n::: {.slides-only}\n- だけ\n:::\n"}, "result": [], "calls": {}}
+{"args": {"text": "\\session{第1回} {#w1}\n::: {.slides-only}\n- だけ\n:::\n"}, "result": [], "calls": {}}
+{"args": {"text": "::: {.pdf-only}\nプリント\n:::\n\n[行]{.word-only} [行]{.script-only}\n"}, "result": [], "calls": {}}

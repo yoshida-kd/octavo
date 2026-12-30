@@ -8,8 +8,9 @@
 import * as vscode from 'vscode';
 
 const WAIT = 500;
-/** … and the PDF is made from the editor's text before that: a save over Remote-SSH takes 0.1 s and more by itself. */
-const DRAFT = 80;
+/** Every key: the pages in view at once, if only words changed (`quick`). The whole PDF, made from the editor's text, waits for
+ *  this pause (it would keep the next key waiting); not if something else changed. The save comes after: over Remote-SSH it takes 0.1 s and more by itself. */
+const DRAFT = 400;
 
 /** The last time each file was saved from here (path -> time). */
 const saved = new Map<string, number>();
@@ -32,9 +33,13 @@ export class AutoSave implements vscode.Disposable {
     /** A save that failed (the file changed on disk, is read-only …): not tried again until the user saved. */
     private readonly given = new Set<string>();
     private readonly subs: vscode.Disposable[] = [];
+    /** What `quick` is working on, and what was typed meanwhile (the last of it). */
+    private asking = false;
+    private next?: vscode.TextDocument;
 
     constructor(private readonly shows: (doc: vscode.TextDocument) => boolean,
-                private readonly draft: (doc: vscode.TextDocument) => void,
+                private readonly draft: (doc: vscode.TextDocument, early?: boolean) => void,
+                private readonly quick: (doc: vscode.TextDocument) => Promise<boolean>,
                 private readonly log: (s: string) => void) {
         this.subs.push(
             vscode.workspace.onDidChangeTextDocument((e) => {
@@ -76,7 +81,27 @@ export class AutoSave implements vscode.Disposable {
             || !this.shows(doc)) {
             return;
         }
+        void this.quickly(doc);
         this.timers.set(key, [setTimeout(() => this.draft(doc), DRAFT), setTimeout(() => void this.save(doc), WAIT)]);
+    }
+
+    private async quickly(doc: vscode.TextDocument): Promise<void> {
+        this.next = doc;
+        if (this.asking) {
+            return;
+        }
+        this.asking = true;
+        try {
+            while (this.next) {
+                const now = this.next;
+                this.next = undefined;
+                if (!await this.quick(now) && !this.next && !now.isClosed) {
+                    this.draft(now, true);
+                }
+            }
+        } finally {
+            this.asking = false;
+        }
     }
 
     private async save(doc: vscode.TextDocument): Promise<void> {
