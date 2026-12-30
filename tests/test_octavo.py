@@ -14722,16 +14722,20 @@ class ToolSetup(unittest.TestCase):
             self.skipTest('cargo is required')
         d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)
-        (d / 'bin').mkdir()
-        (d / 'bin' / 'powershell.cmd').write_text('@echo off\r\necho %*\r\nexit /b 3\r\n', encoding='utf-8')
+        # a program: a .cmd of this name is passed over for the real powershell.exe. Beside octavo.exe it is found first
+        (d / 'powershell.rs').write_text('fn main() { println!("{}", std::env::args().skip(1).collect::<Vec<_>>().join(" ")); '
+                                         'std::process::exit(3) }\n', encoding='utf-8')
+        made = subprocess.run(['rustc', '-o', str(d / 'powershell.exe'), str(d / 'powershell.rs')], capture_output=True, text=True,
+                              encoding='utf-8')
+        self.assertEqual(made.returncode, 0, made.stderr)
         alone = d / 'octavo.exe'
         shutil.copy2(RustBinary.binary(), alone)
         version = tomllib.loads((ROOT / 'rust' / 'Cargo.toml').read_text(encoding='utf-8'))['package']['version']
-        env = dict(os.environ, PATH=f'{d / "bin"}{os.pathsep}{os.environ["PATH"]}',
+        env = dict(os.environ, PATH=f'{d}{os.pathsep}{os.environ["PATH"]}',
                    XDG_CACHE_HOME=str(d / 'cache'), OCTAVO_LANG='en')
         r = subprocess.run([str(alone), 'setup', '--no-quarto', '--check'],
                            capture_output=True, text=True, encoding='utf-8', env=env)
-        self.assertEqual(r.returncode, 3, r.stderr)
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
         cmd = r.stdout.split()
         self.assertEqual(Path(cmd[cmd.index('-File') + 1]).name, 'setup.ps1')
         self.assertIn('-NoQuarto', cmd)

@@ -1784,7 +1784,7 @@ mod tests {
     #[test]
     fn setup_sh_checks_r_packages_the_same_way_as_doctor() {
         let repo = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
-        let text = fs::read_to_string(repo.join("setup.sh")).unwrap();
+        let text = fs::read_to_string(repo.join("setup.sh")).unwrap().replace("\r\n", "\n"); // (Windows checks it out so)
         let start = text.find("R_STALE='").expect("R_STALE in setup.sh") + "R_STALE='".len();
         let end = text[start..].find("'\n").expect("closing quote") + start;
         assert_eq!(text[start..end].trim(), R_STALE.trim());

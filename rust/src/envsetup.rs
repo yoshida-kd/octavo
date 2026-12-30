@@ -380,7 +380,7 @@ mod tests {
         let repo = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
         let full = format!("{R_REPOS}{R_EDITOR_SCRIPT_TAIL}");
         let code = full.trim();
-        let sh = std::fs::read_to_string(repo.join("setup.sh")).unwrap();
+        let sh = std::fs::read_to_string(repo.join("setup.sh")).unwrap().replace("\r\n", "\n"); // (Windows checks it out so)
         let sh_start = sh.find("R_EDITOR='").expect("R_EDITOR in setup.sh") + "R_EDITOR='".len();
         let sh_end = sh[sh_start..].find("'\n").expect("end of R_EDITOR") + sh_start;
         assert_eq!(sh[sh_start..sh_end].trim(), code);
