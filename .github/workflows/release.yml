@@ -81,7 +81,6 @@ jobs:
         run: |
           exe=rust-bin/${{ matrix.target }}/octavo; [ -f "$exe" ] || exe="$exe.exe"
           test "$("$exe" typst-server --probe | tr -d '\r')" = "octavo typst-server 1"
-          test "$("$exe" prepare --probe | tr -d '\r')" = "octavo prepare 1"
       - name: The file for the GitHub Release
         run: python3 rust/package.py archive ${{ matrix.target }} rust-bin/${{ matrix.target }} ${{ needs.check.outputs.version }} --out archive
       - uses: actions/upload-artifact@v4

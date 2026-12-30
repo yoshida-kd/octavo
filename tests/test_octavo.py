@@ -15368,6 +15368,19 @@ class DocumentedCommandsAreAnswered(unittest.TestCase):
                     unknown.append(line)
         self.assertEqual(unknown, [])
 
+    def test_what_the_workflows_ask_of_the_binary(self):
+        """release.yml runs only for a tag: what it asks there must be answered here first."""
+        if not shutil.which('cargo'):
+            self.skipTest('cargo is required')
+        asked = set()
+        for f in sorted((ROOT / '.github' / 'workflows').glob('*.yml')):
+            asked |= set(re.findall(r'"\$exe" ([^|)]+?) \|[^=]*= "([^"]+)"', f.read_text(encoding='utf-8')))
+            if f.name == 'release.yml':
+                self.assertTrue(asked)
+        for args, answer in asked:
+            r = subprocess.run([str(RustBinary.binary()), *args.split()], capture_output=True, text=True, encoding='utf-8')
+            self.assertEqual((r.returncode, r.stdout.strip()), (0, answer), args)
+
     def test_one_part_of_the_check_is_the_command_of_its_own(self):
         if not shutil.which('cargo'):
             self.skipTest('cargo is required')
