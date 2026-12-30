@@ -433,3 +433,16 @@ pub fn csl(args: &[String]) -> Result<ExitCode, String> {
     }
     Ok(ExitCode::SUCCESS)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn headings_inside_code_are_not_sections() {
+        let text = "# T\n\n## 1. A\n\n```bash\n## not a heading\n```\n\n### 1.1 B\n";
+        let lines: Vec<&str> = text.split('\n').collect();
+        let titles: Vec<&str> = sections(&lines).into_iter().map(|s| s.1).collect();
+        assert_eq!(titles, vec!["1. A", "1.1 B"]);
+    }
+}

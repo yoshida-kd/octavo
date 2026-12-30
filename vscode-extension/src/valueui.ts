@@ -1,7 +1,7 @@
 // valueui.ts — `{{名前}}` の補完・ホバー・赤波線。
 //
 // citations.ts が引用キーに対してやっていることを、分析が出した数値に
-// 対してやる。名前の文字集合は octavo/values.py の PLACEHOLDER と
+// 対してやる。名前の文字集合は rust/src/prepare/values.rs の PLACEHOLDER と
 // 揃えてある（`[A-Za-z_][\w.]*`）。判定は Python 側が持っているので、
 // ここは ValuesCache が持ってきた JSON を見せるだけ。
 

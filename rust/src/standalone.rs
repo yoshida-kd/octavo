@@ -1021,3 +1021,201 @@ pub fn convert(qmd: &str, dirs: &Dirs, up: usize, snippet: Snippet, shown_in: &s
 pub fn uses_helper(text: &str) -> bool {
     ANY_TOKEN.is_match(text) || HELPER_NAMED.is_match(text)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    fn repo_root() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf()
+    }
+
+    fn dirs() -> Dirs {
+        Dirs {
+            values: "assets/values".into(),
+            figures: "assets/figures".into(),
+            tables: "assets/tables".into(),
+        }
+    }
+
+    fn read_snippet(name: &str) -> Result<String, String> {
+        let p = repo_root().join("templates/replication/standalone").join(name);
+        std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))
+    }
+
+    fn conv(code: &str, lang: &str, up: usize) -> Converted {
+        let qmd = format!("---\ntitle: t\n---\n\n```{{{lang}}}\n{code}\n```\n");
+        convert(&qmd, &dirs(), up, &read_snippet, "en").unwrap()
+    }
+
+    #[test]
+    fn the_plain_calls_are_replaced_and_the_helper_is_not_loaded() {
+        let r = conv(
+            "source(if (file.exists(\"octavo.R\")) \"octavo.R\" else file.path(\"analysis\", \"octavo.R\"))\n\
+             d <- read.csv(file.path(ov_root(), \"data\", \"x.csv\"))\n\
+             ov_value(\"n_obs\", nrow(d))\n\
+             p <- ggplot(d) + geom_line()\n\
+             ov_figure(p, \"trend\", width = 5)\n\
+             ov_table(d, \"summary\", digits = 2)",
+            "r",
+            1,
+        );
+        assert!(r.left.is_empty());
+        assert!(r.keeps.is_empty());
+        assert!(!ANY_TOKEN.is_match(&r.text) && !r.text.contains("octavo"));
+        assert!(r.text.contains("file.path(\"..\", \"data\", \"x.csv\")"));
+        assert!(r.text.contains("cat(\"n_obs:\", format(nrow(d)), \"\\n\")"));
+        assert!(r.text.contains("ggplot2::ggsave(file.path(\"..\", \"assets\", \"figures\", \"trend.png\"), plot = p, width = 5"));
+        assert!(r.text.contains("write.csv(d, file.path(\"..\", \"assets\", \"tables\", \"summary.csv\"), row.names = FALSE)"));
+        assert!(r.text.contains("dir.create(file.path(\"..\", \"assets\", \"figures\")"));
+    }
+
+    #[test]
+    fn what_it_cannot_be_sure_of_is_listed_and_keeps_the_helper() {
+        let cases = [
+            "ov_figure(p, paste0(\"fig\", i))",
+            "for (i in 1:3) {\n  ov_value(\"x\", i)\n}",
+            "x <- ov_value(\"a\", 1)",
+            "d |>\n  ov_table(\"t\")",
+            "ov_figure(mystery, \"trend\")",
+            "ov_table(list(tex = \"x\"), \"t\")",
+            "ov_device(\"a.pdf\", \"pdf\", 1, 1, 1)",
+        ];
+        for code in cases {
+            let r = conv(&format!("source(\"octavo.R\")\n{code}"), "r", 1);
+            assert!(!r.left.is_empty(), "{code}");
+            assert_eq!(r.keeps, BTreeSet::from([Lang::R]), "{code}");
+            assert!(r.text.contains("source(\"octavo.R\")"), "{code}");
+            assert!(r.left[0].line > 0, "{code}");
+        }
+    }
+
+    #[test]
+    fn strings_and_comments_are_not_calls() {
+        let r = conv("source(\"octavo.R\")\nx <- \"ov_value(1)\"\ny <- 2  # see ov_table\nz <- oecd_gov_x", "r", 1);
+        assert!(r.left.is_empty());
+        assert!(r.keeps.is_empty());
+        assert!(r.text.contains("x <- \"ov_value(1)\""));
+        assert!(r.text.contains("y <- 2\n"));
+        assert!(r.text.contains("z <- oecd_gov_x"));
+    }
+
+    #[test]
+    fn a_comment_between_values_stays_out_of_the_call() {
+        let r = conv("ov_values(\n  a = 1, # first\n  # the second\n  b = 2 # last\n)", "r", 1);
+        assert!(r.left.is_empty());
+        assert!(r.text.contains("cat(\"a:\", format(1), \"\\n\")"));
+        assert!(r.text.contains("# the second\ncat(\"b:\", format(2), \"\\n\")"));
+    }
+
+    #[test]
+    fn a_figure_drawn_by_a_function() {
+        let r = conv("f <- function() {\n  plot(1)\n}\nov_figure(f, \"a\", formats = \"png\")", "r", 1);
+        assert!(r.left.is_empty());
+        assert!(r.text.contains(
+            "png(file.path(\"..\", \"assets\", \"figures\", \"a.png\"), width = 6, height = 4, units = \"in\", res = 300)\nf()\ninvisible(dev.off())"
+        ));
+    }
+
+    #[test]
+    fn a_function_that_returns_a_ggplot() {
+        let r = conv("g <- function(x) {\n  ggplot(x) + geom_line()\n}\nov_figure(g(1), \"a\")", "r", 1);
+        assert!(r.left.is_empty());
+        assert!(r.text.contains("plot = g(1)"));
+    }
+
+    #[test]
+    fn python_calls_are_replaced() {
+        let r = conv(
+            "import os, sys\nroot = os.environ.get(\"OCTAVO_ROOT\")\n\
+             sys.path.insert(0, os.path.join(root, \"analysis\") if root else \".\")\n\
+             from octavo_helper import *\nov_style()\n\
+             fig, ax = plt.subplots()\nov_value(\"n\", len(d), fmt=\".2f\")\n\
+             ov_figure(fig, \"trend\", formats=(\"png\",))\nov_table(df, \"s\")\n\
+             p = ov_pval(0.5)\nd = ov_root() / \"data\"",
+            "python",
+            1,
+        );
+        assert!(r.left.is_empty());
+        assert!(r.keeps.is_empty());
+        assert!(!ANY_TOKEN.is_match(&r.text));
+        assert!(!r.text.contains("octavo") && !r.text.contains("OCTAVO") && !r.text.contains("import os"));
+        assert!(r.text.contains("print(\"n:\", format(len(d), \".2f\"))"));
+        assert!(r.text.contains("fig.savefig(Path(\"..\") / \"assets\" / \"figures\" / \"trend.png\", dpi=300, format=\"png\")"));
+        assert!(r.text.contains("pd.DataFrame(df).to_csv(Path(\"..\") / \"assets\" / \"tables\" / \"s.csv\", index=False)"));
+        assert!(r.text.contains("from pathlib import Path"));
+        assert!(r.text.contains("import pandas as pd"));
+        assert!(r.text.contains("def format_p("));
+        assert!(r.text.contains("def setup_fonts("));
+    }
+
+    #[test]
+    fn the_path_follows_the_depth_of_the_qmd() {
+        let r = conv("x <- file.path(ov_root(), \"data\")", "r", 2);
+        assert!(r.text.contains("file.path(\"../..\", \"data\")"));
+    }
+
+    #[test]
+    fn octavo_marks_leave_the_prose_and_the_front_matter() {
+        let qmd = "---\ntitle: t\noctavo:\n  manual: true\nlang: ja\n---\n\n\
+                   <!-- octavo:example x -->\n\nBody <!-- keep -->\n\n```{r}\nx <- 1\n```\n";
+        let r = convert(qmd, &dirs(), 1, &read_snippet, "en").unwrap();
+        assert_eq!(r.text.matches("octavo").count(), 0);
+        assert!(r.text.contains("lang: ja"));
+        assert!(r.text.contains("<!-- keep -->"));
+    }
+
+    #[test]
+    fn inline_code_is_listed() {
+        let qmd = "Value `r ov_pval(p)` here.\n\n```{r}\nsource(\"octavo.R\")\n```\n";
+        let r = convert(qmd, &dirs(), 1, &read_snippet, "en").unwrap();
+        assert_eq!(r.keeps, BTreeSet::from([Lang::R]));
+        assert_eq!(r.left[0].line, 1);
+    }
+
+    #[test]
+    fn the_colours_match_both_helpers() {
+        let base = repo_root().join("templates/analysis");
+        let py = std::fs::read_to_string(base.join("python/analysis/octavo_helper.py")).unwrap();
+        let r = std::fs::read_to_string(base.join("common/analysis/octavo.R")).unwrap();
+        for (name, colour) in CUD {
+            assert!(py.contains(&format!("'{name}': '{colour}'")), "{name}");
+            assert!(r.contains(&format!("{name} = \"{colour}\"")), "{name}");
+        }
+        let order = format!("({})", CUD[..8].iter().map(|(n, _)| format!("'{n}'")).collect::<Vec<_>>().join(", "));
+        assert!(py.contains(&order), "{order}");
+    }
+
+    #[test]
+    fn standalone_reads_the_copy_by_a_plain_path() {
+        let empty = |_: &str| Ok(String::new());
+        let r = convert(
+            "---\ntitle: t\n---\n\n```{r}\nd <- read.csv(ov_input(\"prep\", \"data/derived/panel.csv\"))\n```\n",
+            &dirs(),
+            1,
+            &empty,
+            "en",
+        )
+        .unwrap();
+        assert!(r.text.contains("read.csv(file.path(\"..\", \"inputs\", \"prep\", \"data\", \"derived\", \"panel.csv\"))"));
+        let py = convert(
+            "---\ntitle: t\n---\n\n```{python}\nd = pd.read_csv(ov_input(\"prep\", \"x.csv\"))\n```\n",
+            &dirs(),
+            1,
+            &empty,
+            "en",
+        )
+        .unwrap();
+        assert!(py.text.contains("Path(\"..\") / \"inputs\" / \"prep\" / \"x.csv\""));
+        let dyn_call = convert(
+            "---\ntitle: t\n---\n\n```{r}\nd <- read.csv(ov_input(which, \"x.csv\"))\n```\n",
+            &dirs(),
+            1,
+            &empty,
+            "en",
+        )
+        .unwrap();
+        assert!(dyn_call.text.contains("ov_input(which, \"x.csv\")"));
+    }
+}

@@ -27,7 +27,7 @@ use crate::prepare::md;
 use crate::prepare::preprocess::{py_strip, py_truthy};
 use crate::prepare::values as pv;
 
-/// `lint.py::CONVENTIONAL`: values written as conventions; not results, so not reported.
+/// Values written as conventions; not results, so not reported.
 const CONVENTIONAL: &[&str] = &[
     "0.05", ".05", "0.01", ".01", "0.001", ".001", "0.10", ".10", "0.1", "1.96", "2.58", "1.645",
     "0.5", "95%", "99%", "90%",
@@ -90,7 +90,7 @@ static TEMPLATE_MARK: LazyLock<FancyRegex> =
 static LIST_ITEM: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^(?P<indent>[ \t]*)(?P<marker>[-*+]|\d+[.)])(?P<gap>[ \t]+)\S").unwrap()
 });
-/// `lint.py::FULLWIDTH_ITEM`: a list marker after a full-width space in the indent.
+/// A list marker after a full-width space in the indent.
 static FULLWIDTH_ITEM: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^[ \t]*\x{3000}[ \t\x{3000}]*(?:[-*+]|\d+[.)])(?:[ \t]|$)").unwrap()
 });
@@ -106,12 +106,14 @@ static TRAIL: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?:\s*(?:\[[^\]]*\]|\{[^}]*\}|\^\[[^\]]*\]))+\s*$").unwrap());
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)<!--.*?-->").unwrap());
 
-/// `rewrap.py`: the characters that end a sentence, and the closers that may follow it.
+/// The characters that end a sentence, and the closers that may follow it.
 const SENTENCE_END: &str = "。．.!?！？…";
 const CLOSERS: &str = "」』）)\"'”’】〕］]*_`~";
 
 /// One hand-typed-number finding (`lint.Finding`), as `run` prints it.
 pub(crate) struct Found {
+    doc: String,
+    appendix: bool,
     pub(crate) file: String,
     pub(crate) line: usize,
     pub(crate) kind: &'static str,
@@ -191,7 +193,7 @@ fn fancy_hits(re: &FancyRegex, text: &str) -> Vec<String> {
         .collect()
 }
 
-/// `lint.py::_scrub`: the parts of a line where numbers are expected are blanked.
+/// The parts of a line where numbers are expected are blanked.
 fn scrub(line: &str) -> String {
     let line = LINK.replace_all(line, " ");
     let line = DOI.replace_all(&line, " ");
@@ -314,10 +316,12 @@ pub(crate) fn collect(cfg: &Config) -> Result<Vec<Found>, &'static str> {
     let mut accepted: HashSet<String> = CONVENTIONAL.iter().map(|s| s.to_string()).collect();
     accepted.extend(lint_accepted(cfg)?);
     let mut out = Vec::new();
-    for (_name, src, _is_appendix) in cfg.sources() {
+    for (name, src, appendix) in cfg.sources() {
         let text = read_text_universal(&src)?;
         for (line, kind, hit, excerpt) in scan(&text, &accepted) {
             out.push(Found {
+                doc: name.clone(),
+                appendix,
                 file: cfg.rel(&src),
                 line,
                 kind,
@@ -383,7 +387,7 @@ pub(crate) struct Leftover {
     pub(crate) excerpt: String,
 }
 
-/// `lint.py::leftovers`: the example marks left in the manuscripts, appendices, analysis
+/// The example marks left in the manuscripts, appendices, analysis
 /// scripts, the bibliography and the figure sources.
 pub(crate) fn leftovers(cfg: &Config) -> Result<Vec<Leftover>, &'static str> {
     let mut targets: Vec<PathBuf> = cfg.sources().into_iter().map(|(_, p, _)| p).collect();
@@ -631,7 +635,7 @@ pub(crate) fn div_issues(cfg: &Config) -> Result<Vec<DivIssue>, &'static str> {
     Ok(out)
 }
 
-/// `lint.py::div_issue_text`: human-readable reason for a `DivIssue`.
+/// Human-readable reason for a `DivIssue`.
 pub(crate) fn div_issue_text(d: &DivIssue, lang: &str) -> String {
     if d.kind == "literal" {
         tr(
@@ -759,6 +763,17 @@ pub(crate) fn joinable(lines: &[&str], i: usize, frozen: &HashSet<usize>) -> boo
 /// `rewrap._hard_break`: the writer broke the line on purpose.
 pub(crate) fn hard_break(line: &str) -> bool {
     line.ends_with("  ") || line.trim_end().ends_with('\\')
+}
+
+/// `octavo lint --json` (and `check lint --json`): the results typed into the text, as a list.
+pub fn run_json(config_arg: Option<&Path>, cwd: Option<&Path>, lang: &str) -> Result<(String, u8), &'static str> {
+    let cfg = load_config(config_arg, cwd)?;
+    let rows = collect(&cfg)?.into_iter().map(|f| {
+        let doc = if f.appendix { format!("{} {}", f.doc, tr("(appendix)", lang)) } else { f.doc };
+        serde_json::json!({"doc": doc, "file": f.file, "line": f.line, "kind": f.kind, "text": f.text,
+                           "excerpt": f.excerpt, "label": kind_label(f.kind, lang)})
+    });
+    Ok((crate::cli_json::py_json_dumps(&Value::Array(rows.collect())) + "\n", 0))
 }
 
 /// `lint.py::run` without `--json`: the text report, and its exit code (1 when anything is

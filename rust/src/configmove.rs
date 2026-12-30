@@ -795,7 +795,11 @@ pub fn load(path: Option<&Path>) -> Result<Option<Old>, String> {
         return Ok(None);
     }
     let text = read_text_universal(&path)?;
-    let not_plain = |_| format!("{OLD} is more than plain values");
+    let not_plain = |_| {
+        let text = "{path} is the old settings file, and it computes its values (or imports them), which this octavo does not do: write the values out, or run `uvx --from octavo-kit==0.8.11 octavo migrate --toml` here, which turns it into octavo.toml";
+        crate::refused::hint(tr_pairs(text, crate::i18n::language(), &[("path", &path.to_string_lossy())]));
+        format!("{OLD} is more than plain values")
+    };
     let file = read_old(&text).map_err(not_plain)?;
     let values = settings(&file.entries).map_err(not_plain)?;
     let root = path.parent().ok_or("no folder")?.to_path_buf();
@@ -870,6 +874,7 @@ impl Old {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     fn converted(text: &str) -> String {
         let old = read_old(text).unwrap();
@@ -898,5 +903,32 @@ mod tests {
         ] {
             assert!(read_old(text).is_err(), "{text}");
         }
+    }
+
+    #[test]
+    fn none_is_the_string_none() {
+        let parsed = config::values_of("a = \"none\"\nb = [\"x\", \"None\"]\n").unwrap();
+        assert_eq!(parsed["a"], Value::Null);
+        assert_eq!(parsed["b"], json!(["x", null]));
+        assert_eq!(value(&Value::Null), "\"none\"");
+    }
+
+    #[test]
+    fn dumps_reads_back_the_same() {
+        let cfg = json!({
+            "lang": "ja",
+            "n": 3,
+            "x": 1.5,
+            "on": true,
+            "off": null,
+            "l": ["a", "b"],
+            "meta": {"title": "T", "inner": {"k": "v"}},
+            "documents": {"docs": {"src": "docs/*/"}, "old": {"src": "p/*.md", "targets": ["typst"]}},
+            "analysis": [{"src": "a.qmd", "deps": ["d/*"]}, {"src": "b.qmd", "manual": true}],
+            "odd key": "q\"uote",
+        });
+        let map = cfg.as_object().unwrap();
+        let text = dumps(map, &Comments::default());
+        assert_eq!(config::values_of(&text).unwrap(), *map);
     }
 }

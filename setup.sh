@@ -223,7 +223,7 @@ install_macos() {
 
   [ "$WITH_PANDOC" = 1 ] && install_pandoc
   if [ "$WITH_CJK" = 1 ]; then
-    # 既定の書体（octavo/backends/typst.py の FONTS）。どれもなくても、
+    # 既定の書体（rust/src/build/mod.rs の FONT_SERIF / FONT_SANS）。どれもなくても、
     # macOS に最初からあるヒラギノに落ちるので組版は止まらない。
     say "フォント" "Fonts"
     for c in font-biz-udmincho font-biz-udgothic font-inter \
@@ -284,7 +284,7 @@ PKGS=(fontconfig curl ca-certificates xz-utils)
 if [ "$WITH_CJK" = 1 ]; then
   PKGS+=(fonts-noto-cjk fonts-noto-cjk-extra)
 fi
-# 既定の書体（octavo/backends/typst.py の FONTS）。和文は等幅の BIZ UD、
+# 既定の書体（rust/src/build/mod.rs の FONT_SERIF / FONT_SANS）。和文は等幅の BIZ UD、
 # スライドの欧文は Inter。古い Ubuntu にはないパッケージもあるので、
 # apt が知っているものだけ足す（なければ Typst が Noto に落ちるので組版は止まらない）。
 OPTIONAL_FONTS=(fonts-inter)
@@ -431,7 +431,7 @@ if [ "$WITH_R" = 1 ] && command -v Rscript >/dev/null; then
   # プロジェクトの外で使う R のパッケージ（Quarto 用の knitr・rmarkdown、VS Code の R 拡張機能が
   # 使う languageserver）を、依存ごと利用者のライブラリに入れる。renv の
   # プロジェクトではプロジェクト専用のライブラリしか見えず、プロジェクトごとに「入れますか」と
-  # 聞かれ続けるため（拡張機能が r.libPaths にこのライブラリを足す）。octavo/envsetup.py の
+  # 聞かれ続けるため（拡張機能が r.libPaths にこのライブラリを足す）。rust/src/envsetup.rs の
   # R_EDITOR_SCRIPT と同じ中身。renv の外で実行する（ホームで）。
   R_EDITOR='octavo_repos <- function() {
   repos <- getOption("repos")
@@ -487,7 +487,7 @@ quit(save = "no", status = if (ok) 0 else 1)'
   # R を上げると、前の R 向けにビルドしたパッケージが残り、コンパイルした部分を
   # 持つものは読めなくなることがある。読めないものがあれば入れ直すコマンドを言う（入れ直しは
   # しない。何百個にもなり得るし、renv のプロジェクトには関係ない）。
-  # octavo doctor と同じ検査（octavo/doctor.py の R_STALE と同じ中身）。
+  # octavo doctor と同じ検査（rust/src/doctor.rs の R_STALE と同じ中身）。
   R_STALE='v <- paste(R.version$major, sub("[.].*", "", R.version$minor), sep = ".")
 ip <- installed.packages(fields = "NeedsCompilation")
 b <- sub("^R ([0-9]+[.][0-9]+).*", "\\1", ip[, "Built"])

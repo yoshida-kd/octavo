@@ -564,4 +564,15 @@ mod tests {
         assert_eq!(refs, ["a/body.typ", "../x/a b.png", "y.png"]);
         assert_eq!(flat, "// #include \"appendix.typ\"\n#include \"body.typ\"\n#image(\"a b.png\") image(\"y.png\")\nre-include \"z\"");
     }
+
+    #[test]
+    fn guard_detection_ignores_declaration_and_comments() {
+        let latex = backend_attrs("latex").unwrap();
+        assert!(!uses_guard(latex, "\\newif\\ifanonymous\\anonymousfalse\n"));
+        assert!(!uses_guard(latex, "% \\ifanonymous を使う\n"));
+        assert!(uses_guard(latex, "\\newif\\ifanonymous\n\\ifanonymous\\else\\author{X}\\fi\n"));
+        let typst = backend_attrs("typst").unwrap();
+        assert!(!uses_guard(typst, "// #if anonymous と書く\n"));
+        assert!(uses_guard(typst, "#if anonymous [A] else [B]\n"));
+    }
 }

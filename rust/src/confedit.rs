@@ -560,4 +560,38 @@ mod tests {
             assert_eq!(literal_list(unsure), Literal::Unsure, "{unsure}");
         }
     }
+
+    #[test]
+    fn aspect_16_9_is_not_arithmetic() {
+        let k = knob("slides_aspect", "en").ok().unwrap();
+        assert_eq!(parse_value(k, "16-9", "en").ok().unwrap(), json!("16-9"));
+    }
+
+    #[test]
+    fn every_offered_key_exists_in_the_defaults() {
+        let tables: Value = serde_json::from_str(include_str!("config/tables.json")).unwrap();
+        let defaults = tables["defaults"].as_object().unwrap();
+        let doc_keys: Vec<&str> = tables["doc_keys"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect();
+        for k in KNOBS {
+            if k.project {
+                assert!(defaults.contains_key(k.key), "missing project default: {}", k.key);
+            }
+            if !k.docs.is_empty() {
+                assert!(doc_keys.contains(&k.key), "missing doc key: {}", k.key);
+            }
+        }
+        let cfg = Config::from_values(std::env::temp_dir(), serde_json::Map::new()).unwrap();
+        let rows = cli_json::confedit_show(&cfg, None, "en").unwrap();
+        let shown: Vec<&str> = rows
+            .iter()
+            .map(|r| r["key"].as_str().unwrap())
+            .collect();
+        let expected: Vec<&str> = KNOBS.iter().filter(|k| k.project).map(|k| k.key).collect();
+        assert_eq!(shown, expected);
+    }
 }

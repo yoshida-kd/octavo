@@ -1583,27 +1583,6 @@ pub fn answer(req: &Value) -> Value {
     if req["stage"].as_str() == Some("session") { session(req) } else { preprocess(req) }
 }
 
-pub fn command() -> std::process::ExitCode {
-    use std::io::{Read, Write};
-    let mut input = String::new();
-    if std::io::stdin().read_to_string(&mut input).is_err() {
-        return std::process::ExitCode::FAILURE;
-    }
-    let req: Value = match serde_json::from_str(&input) {
-        Ok(v) => v,
-        Err(e) => {
-            eprintln!("octavo prepare: {e}");
-            return std::process::ExitCode::FAILURE;
-        }
-    };
-    let ans = answer(&req);
-    let mut out = std::io::stdout().lock();
-    if serde_json::to_writer(&mut out, &ans).is_err() || out.write_all(b"\n").is_err() {
-        return std::process::ExitCode::FAILURE;
-    }
-    std::process::ExitCode::SUCCESS
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

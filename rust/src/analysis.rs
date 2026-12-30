@@ -450,7 +450,7 @@ fn write_stamp(values_dir: &Path, stamp: &Map<String, Value>) -> bool {
 
 pub(crate) const SNAPSHOT_NAME: &str = ".values-prev.json";
 
-/// Port of `octavo/values.py::snapshot`: save the current values before running any analysis.
+/// Save the current values before running any analysis.
 fn snapshot_values(plan: &AnalysisPlan) {
     let vals = val_loader::load_ordered(&plan.values_dir);
     if vals.is_empty() {
@@ -486,7 +486,7 @@ fn snapshot_values(plan: &AnalysisPlan) {
     let _ = fs::write(p, text);
 }
 
-// ---------------------------------------------------------------- R package helpers (envsetup.py)
+// ---------------------------------------------------------------- R package helpers
 
 static SHARED_OBJECT_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(lib[\w+.-]+?\.so[.\d]*): cannot open shared object file").unwrap());
@@ -703,7 +703,6 @@ pub(crate) fn run_with_timeout(
     })
 }
 
-/// Port of `octavo/envsetup.py::missing_packages`.
 fn missing_packages(root: &Path, qmds: &[PathBuf]) -> Option<Vec<String>> {
     let rscript = which("Rscript")?;
     let paths = format_r_paths(qmds);
@@ -922,7 +921,6 @@ fn read_text_lossy(src: &Path) -> String {
     }
 }
 
-/// Port of `octavo/analysis.py::code_parts`.
 fn code_parts_str(raw: &str) -> Vec<String> {
     let mut text = raw.replace("\r\n", "\n").replace('\r', "\n");
     if text.starts_with('\u{feff}') {
@@ -2013,6 +2011,15 @@ mod tests {
             installed_lines(out),
             (vec!["pkgA".into(), "pkgB".into()], vec!["pkgC".into()])
         );
+        let ansi = "\x1b[?25l  (0/1) Downloading\x1b[?25h\nOCTAVO-INSTALLED: a b \nOCTAVO-FAILED: c \n";
+        assert_eq!(
+            installed_lines(ansi),
+            (vec!["a".into(), "b".into()], vec!["c".into()])
+        );
+        assert_eq!(
+            installed_lines("\x1b[?25hOCTAVO-INSTALLED: a\n"),
+            (vec!["a".into()], Vec::<String>::new())
+        );
         assert_eq!(
             installed_lines("nothing here"),
             (Vec::<String>::new(), Vec::<String>::new())
@@ -2045,5 +2052,60 @@ mod tests {
             py_json_dumps_indent(&Value::Object(root)),
             "{\n \"values\": {\n  \"raw\": 1523.0,\n  \"e\": 1e-07,\n  \"empty\": {},\n  \"名\": \"字\"\n }\n}"
         );
+    }
+
+    #[test]
+    fn setup_sh_installs_every_r_syslib() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+        let text = fs::read_to_string(repo.join("setup.sh")).unwrap();
+        let start = text.find("RPKGS=(r-base r-base-dev)").expect("RPKGS loop");
+        let after = &text[start..];
+        let end = after.find("done").expect("done");
+        let block = &after[..end];
+        for &(_, apt, _) in R_SYSLIBS {
+            assert!(block.contains(apt), "setup.sh missing {apt}");
+        }
+    }
+
+    #[test]
+    fn syslib_notes_names_the_apt_package() {
+        let out = "Error: package or namespace load failed for 'quanteda.textplots':\n\
+                   .onLoad failed in loadNamespace() for 'igraph', details:\n\
+                   unable to load shared object '/x/igraph/libs/igraph.so':\n\
+                   libglpk.so.40: cannot open shared object file: No such file or directory\n";
+        let notes = syslib_notes(out, "en");
+        if cfg!(target_os = "linux") {
+            assert_eq!(notes.len(), 1);
+            assert!(notes[0].contains("sudo apt install libglpk-dev"), "{}", notes[0]);
+            let other = syslib_notes("libfoo.so.3: cannot open shared object file", "en");
+            assert_eq!(other.len(), 1);
+            assert!(other[0].contains("apt-file search libfoo.so.3"), "{}", other[0]);
+            assert!(syslib_notes("Error: object x not found", "en").is_empty());
+        } else {
+            assert!(notes.is_empty());
+        }
+    }
+
+    #[test]
+    fn child_env_uses_project_venv_when_present() {
+        let dir = env::temp_dir().join(format!("octavo-analysis-venv-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("octavo.toml"), "lang = \"en\"\n").unwrap();
+        let cfg = config::load(Some(&dir.join("octavo.toml"))).unwrap();
+        let plan = validate_config(&cfg).unwrap();
+        let find_qp = |vars: &[(String, String)]| {
+            vars.iter().find(|(k, _)| k == "QUARTO_PYTHON").map(|(_, v)| v.clone())
+        };
+        assert!(find_qp(&child_env(&cfg, &plan)).is_none());
+
+        let py = venv_python(&cfg.root.join(".venv"));
+        fs::create_dir_all(py.parent().unwrap()).unwrap();
+        fs::write(&py, "").unwrap();
+        if env::var_os("QUARTO_PYTHON").is_none_or(|v| v.is_empty()) {
+            let got = find_qp(&child_env(&cfg, &plan)).expect("QUARTO_PYTHON set");
+            assert_eq!(PathBuf::from(got).canonicalize().unwrap(), py.canonicalize().unwrap());
+        }
+        let _ = fs::remove_dir_all(&dir);
     }
 }

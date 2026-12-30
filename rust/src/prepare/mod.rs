@@ -10,20 +10,6 @@
 
 use serde::{Deserialize, Serialize};
 
-/// What `octavo prepare --probe` prints: the version of the requests `octavo prepare`, `octavo
-/// deck` and `octavo slide-cuts` read (`octavo/prepare.py::PROBE`; change both together).
-pub const PROBE: &str = "octavo prepare 1";
-
-/// A request for `octavo <name>` answered in a process already running (the preview's
-/// `octavo typst-server`, `{"run": name, "request": …}`): the same answer as on stdin.
-pub fn run(name: &str, req: &serde_json::Value) -> serde_json::Value {
-    match name {
-        "prepare" => preprocess::answer(req),
-        "deck" => deck::deck(req),
-        _ => serde_json::json!({"ok": false, "error": format!("unknown command: {name}")}),
-    }
-}
-
 /// A regex built from a pattern made at run time (a key, a mark), compiled once per pattern:
 /// compiling one costs far more than matching a line, and the same few patterns recur.
 pub(crate) fn regex_for(pat: &str) -> std::sync::Arc<regex::Regex> {

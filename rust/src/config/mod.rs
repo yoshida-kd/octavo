@@ -1,4 +1,4 @@
-//! Port of Octavo's settings reading (`octavo/config.py::load`).
+//! Port of Octavo's settings reading.
 //!
 //! What is wrong with the settings is said here, in Python's words (`refuse`, `take_said`). Only an old
 //! `octavo.config.py` that is more than plain values is refused without a word, for Python to read.
@@ -9,7 +9,6 @@ use std::env;
 use std::ffi::OsString;
 use std::fs;
 use std::path::{Component, MAIN_SEPARATOR, Path, PathBuf};
-use std::process::ExitCode;
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -19,8 +18,6 @@ use serde_json::{Map, Value, json};
 use crate::confedit::py_repr;
 use crate::prepare::md as mdlib;
 
-#[cfg(test)]
-mod cases;
 
 /// The settings cannot be used. The reason, where there is one to tell, is kept by `refuse`; without
 /// one the command is refused.
@@ -199,7 +196,7 @@ pub fn backend_attrs(name: &str) -> Option<&'static BackendAttrs> {
     tables().raw.backend_attrs.get(name)
 }
 
-/// Crossref numbering mode (`octavo/config.py::numbering`).
+/// Crossref numbering mode.
 pub fn numbering(value: Option<&str>, profile: &str) -> String {
     match value {
         Some(s) if !s.is_empty() => s.to_string(),
@@ -370,7 +367,6 @@ pub fn doc_setting_typos_text(text: &str) -> Vec<(String, String)> {
     out
 }
 
-/// Port of `octavo/config.py::doc_setting_typos`.
 pub fn doc_setting_typos(src: &Path) -> Vec<(String, String)> {
     let Ok(Some(text)) = read_text_opt(src) else {
         return Vec::new();
@@ -1015,57 +1011,6 @@ impl Document {
             .iter()
             .map(|b| output_of(b).unwrap_or(b.as_str()).to_string())
             .collect()
-    }
-
-    fn to_fields_map(&self) -> Map<String, Value> {
-        let mut m = Map::new();
-        m.insert("name".into(), Value::String(self.name.clone()));
-        m.insert("src".into(), Value::String(self.src.to_string_lossy().into_owned()));
-        m.insert("profile".into(), Value::String(self.profile.clone()));
-        m.insert(
-            "targets".into(),
-            Value::Array(self.targets.iter().cloned().map(Value::String).collect()),
-        );
-        m.insert(
-            "appendix".into(),
-            self.appendix
-                .as_ref()
-                .map_or(Value::Null, |p| Value::String(p.to_string_lossy().into_owned())),
-        );
-        m.insert(
-            "out".into(),
-            self.out
-                .as_ref()
-                .map_or(Value::Null, |p| Value::String(p.to_string_lossy().into_owned())),
-        );
-        m.insert("meta".into(), Value::Object(self.meta.clone()));
-        m.insert("sessions".into(), Value::Bool(self.sessions));
-        m.insert(
-            "part".into(),
-            self.part.as_ref().map_or(Value::Null, |s| Value::String(s.clone())),
-        );
-        m.insert(
-            "config_targets".into(),
-            Value::Array(
-                self.config_targets
-                    .iter()
-                    .cloned()
-                    .map(Value::String)
-                    .collect(),
-            ),
-        );
-        m.insert("derived".into(), Value::Bool(self.derived));
-        m.insert(
-            "translation_of".into(),
-            self.translation_of
-                .as_ref()
-                .map_or(Value::Null, |s| Value::String(s.clone())),
-        );
-        m.insert(
-            "lang".into(),
-            self.lang.as_ref().map_or(Value::Null, |s| Value::String(s.clone())),
-        );
-        m
     }
 }
 
@@ -1885,9 +1830,7 @@ pub fn load(path: Option<&Path>) -> Result<Config, Refused> {
     if p.extension().and_then(|e| e.to_str()) != Some("toml") {
         let path = p.to_string_lossy();
         let Some(old) = crate::configmove::load(Some(&p)).ok().flatten() else {
-            let text = "{path} is the old settings file, and it computes its values (or imports them), which this octavo does not do: write the values out, or run `uvx --from octavo-kit==0.8.11 octavo migrate --toml` here, which turns it into octavo.toml";
-            crate::refused::hint(say(text, &[("path", &path)]));
-            return Err(Refused);
+            return Err(Refused); // (configmove said why)
         };
         let text = "{path} is the old settings file, which this octavo reads but does not change: octavo migrate --toml turns it into octavo.toml; then try again";
         crate::refused::hint(say(text, &[("path", &path)]));
@@ -1924,125 +1867,6 @@ pub fn from_text(p: &Path, text: &str) -> Result<Config, Refused> {
     let mut cfg = Config::from_values(root, raw)?;
     cfg.source = Some(p.to_path_buf());
     Ok(cfg)
-}
-
-fn encode_str(s: &str, root: &str) -> String {
-    if s == root {
-        "<root>".to_string()
-    } else if let Some(rest) = s.strip_prefix(root)
-        && rest.starts_with(MAIN_SEPARATOR)
-    {
-        format!("<root>{}", rest.replace(MAIN_SEPARATOR, "/"))
-    } else {
-        s.to_string()
-    }
-}
-
-fn encode_root(val: Value, root: &str) -> Value {
-    match val {
-        Value::String(s) => Value::String(encode_str(&s, root)),
-        Value::Array(arr) => Value::Array(arr.into_iter().map(|v| encode_root(v, root)).collect()),
-        Value::Object(map) => Value::Object(
-            map.into_iter()
-                .map(|(k, v)| (k, encode_root(v, root)))
-                .collect(),
-        ),
-        other => other,
-    }
-}
-
-/// Produce the exact JSON object that `tools/rust-compare/record_config.py::dump()` prints,
-/// or `{"refused": true}` under the refusal rule.
-pub fn dump(path: Option<&Path>) -> Value {
-    match dump_inner(path) {
-        Ok(val) => val,
-        Err(Refused) => json!({"refused": true}),
-    }
-}
-
-fn dump_inner(path: Option<&Path>) -> Result<Value, Refused> {
-    let cfg = load(path)?;
-    let root = cfg.root.to_string_lossy().into_owned();
-    let t = tables();
-
-    let mut docs = Vec::with_capacity(cfg.documents.len());
-    for d in &cfg.documents {
-        let mut entry = d.to_fields_map();
-        let parts = if d.sessions {
-            cfg.parts(d)?
-                .into_iter()
-                .map(|p| Value::Object(p.to_fields_map()))
-                .collect()
-        } else {
-            Vec::new()
-        };
-        entry.insert("parts".into(), Value::Array(parts));
-
-        let view = cfg.for_document(d)?;
-        let mut changed = Map::new();
-        for (k, v) in &view.values {
-            if cfg.values.get(k) != Some(v) {
-                changed.insert(k.clone(), v.clone());
-            }
-        }
-        let mut fd = Map::new();
-        fd.insert("changed".into(), Value::Object(changed));
-        fd.insert(
-            "explicit".into(),
-            Value::Array(
-                view.doc_explicit
-                    .iter()
-                    .cloned()
-                    .map(Value::String)
-                    .collect(),
-            ),
-        );
-        fd.insert("warnings".into(), Value::Array(Vec::new()));
-        entry.insert("for_document".into(), Value::Object(fd));
-
-        let mut out_dirs = Map::new();
-        for b in &t.raw.backends {
-            let od = view.out_dir(b, Some(d))?;
-            out_dirs.insert(b.clone(), Value::String(od.to_string_lossy().into_owned()));
-        }
-        entry.insert("out_dirs".into(), Value::Object(out_dirs));
-        docs.push(Value::Object(entry));
-    }
-
-    let sources: Vec<Value> = cfg
-        .sources()
-        .into_iter()
-        .map(|(n, p, a)| {
-            Value::Array(vec![
-                Value::String(n),
-                Value::String(p.to_string_lossy().into_owned()),
-                Value::Bool(a),
-            ])
-        })
-        .collect();
-
-    let mut top = Map::new();
-    top.insert("values".into(), Value::Object(cfg.values));
-    top.insert(
-        "explicit".into(),
-        Value::Array(cfg.explicit.into_iter().map(Value::String).collect()),
-    );
-    top.insert("warnings".into(), Value::Array(Vec::new()));
-    top.insert("documents".into(), Value::Array(docs));
-    top.insert("sources".into(), Value::Array(sources));
-
-    Ok(encode_root(Value::Object(top), &root))
-}
-
-/// Entry point for the internal `octavo config-dump [<path>]` command.
-pub fn command(args: &[String]) -> ExitCode {
-    let val = if args.len() > 1 {
-        json!({"refused": true})
-    } else {
-        dump(args.first().map(|s| Path::new(s.as_str())))
-    };
-    println!("{}", serde_json::to_string(&val).expect("serialize JSON"));
-    ExitCode::SUCCESS
 }
 
 #[cfg(test)]
@@ -2244,21 +2068,20 @@ slides_bibliography: true
         fs::write(&py_cfg, "CONFIG = {'lang': 'en'}\n").unwrap();
         assert!(load(Some(&py_cfg)).is_ok_and(|c| c.in_old_file()));
         fs::write(&py_cfg, "CONFIG = dict(lang='en')\n").unwrap();
-        assert_eq!(dump(Some(&py_cfg)), json!({"refused": true}));
+        assert!(load(Some(&py_cfg)).is_err());
         let _ = fs::remove_file(&py_cfg);
 
         // templates/citations/japanese-forms.json override triggers refusal
         let jf = dir.join("templates/citations/japanese-forms.json");
         fs::create_dir_all(jf.parent().unwrap()).unwrap();
         fs::write(&jf, "{}").unwrap();
-        assert_eq!(dump(Some(&toml_path)), json!({"refused": true}));
+        assert!(load(Some(&toml_path)).is_err());
         let _ = fs::remove_file(&jf);
 
         // Clean load succeeds once override is removed
-        let ok = dump(Some(&toml_path));
-        assert!(ok.get("refused").is_none());
-        assert_eq!(ok["values"]["lang"], json!("en"));
-        assert_eq!(ok["values"]["csl_locale"], json!("en-US"));
+        let ok = load(Some(&toml_path)).unwrap();
+        assert_eq!(ok.values["lang"], json!("en"));
+        assert_eq!(ok.values["csl_locale"], json!("en-US"));
 
         // hyphenated_initials and hyphenated_initials_by_entry validation
         fs::write(
@@ -2266,33 +2089,33 @@ slides_bibliography: true
             "lang = \"en\"\nhyphenated_initials = \"style\"\n[hyphenated_initials_by_entry]\nchen2020 = \"first\"\n",
         )
         .unwrap();
-        let ok = dump(Some(&toml_path));
-        assert_eq!(ok["values"]["hyphenated_initials"], json!("style"));
+        let ok = load(Some(&toml_path)).unwrap();
+        assert_eq!(ok.values["hyphenated_initials"], json!("style"));
         assert_eq!(
-            ok["values"]["hyphenated_initials_by_entry"],
+            ok.values["hyphenated_initials_by_entry"],
             json!({"chen2020": "first"})
         );
 
         fs::write(&toml_path, "lang = \"en\"\nhyphenated_initials = \"bogus\"\n").unwrap();
-        assert_eq!(dump(Some(&toml_path)), json!({"refused": true}));
+        assert!(load(Some(&toml_path)).is_err());
 
         fs::write(
             &toml_path,
             "lang = \"en\"\n[hyphenated_initials_by_entry]\nchen2020 = \"bogus\"\n",
         )
         .unwrap();
-        assert_eq!(dump(Some(&toml_path)), json!({"refused": true}));
+        assert!(load(Some(&toml_path)).is_err());
 
         fs::write(
             &toml_path,
             "lang = \"en\"\nhyphenated_initials_by_entry = [\"chen2020\"]\n",
         )
         .unwrap();
-        assert_eq!(dump(Some(&toml_path)), json!({"refused": true}));
+        assert!(load(Some(&toml_path)).is_err());
 
         // An unknown key is warned about, and no more
         fs::write(&toml_path, "unknown_setting = 1\n").unwrap();
-        assert_ne!(dump(Some(&toml_path)), json!({"refused": true}));
+        assert!(load(Some(&toml_path)).is_ok());
 
         let _ = fs::remove_dir_all(&dir);
     }
@@ -2372,6 +2195,51 @@ slides_bibliography: true
             cfg.out_dir("docx", None).unwrap().file_name().unwrap(),
             "word"
         );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn build_folders_match_output_names_and_aliases() {
+        let dir = temp_dir("out-names");
+        fs::create_dir_all(dir.join("docs/mine")).unwrap();
+        fs::write(dir.join("docs/mine/mine.md"), "# A\n").unwrap();
+        fs::write(dir.join("docs/mine/main.typ"), "").unwrap();
+        let toml_path = dir.join("octavo.toml");
+        fs::write(&toml_path, "[documents.docs]\nsrc = \"docs/*/\"\n").unwrap();
+        let cfg = load(Some(&toml_path)).unwrap();
+        let rel: HashMap<String, String> = tables()
+            .outputs
+            .iter()
+            .map(|(o, b)| (o.clone(), cfg.rel(&cfg.out_dir(b, None).unwrap())))
+            .collect();
+        let want: HashMap<String, String> = [
+            ("pdf", "build/pdf"),
+            ("word", "build/word"),
+            ("tex", "build/tex"),
+            ("slides", "build/slides"),
+            ("slides-handout", "build/slides-handout"),
+            ("beamer", "build/beamer"),
+            ("script", "build/script"),
+            ("poster", "build/poster"),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.into(), v.into()))
+        .collect();
+        assert_eq!(rel, want);
+        let mine = cfg.document("mine").unwrap();
+        assert_eq!(cfg.rel(&cfg.out_dir("typst", Some(&mine)).unwrap()), "build/pdf/mine");
+
+        fs::write(
+            &toml_path,
+            "[documents.docs]\nsrc = \"docs/*/\"\n\n\
+             [out_dirs]\npdf = \"out/p\"\ndocx = \"out/w\"\n\n\
+             [figure_ext]\nword = \".jpg\"\n",
+        )
+        .unwrap();
+        let cfg = load(Some(&toml_path)).unwrap();
+        assert_eq!(cfg.rel(&cfg.out_dir("typst", None).unwrap()), "out/p");
+        assert_eq!(cfg.rel(&cfg.out_dir("docx", None).unwrap()), "out/w");
+        assert_eq!(cfg.values["figure_ext"], json!({"docx": ".jpg"}));
         let _ = fs::remove_dir_all(&dir);
     }
 }

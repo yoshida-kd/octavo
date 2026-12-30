@@ -1044,4 +1044,37 @@ mod tests {
         }
         assert_eq!(base64(&[0xfb, 0xff, 0xfe]), "+//+");
     }
+
+    #[test]
+    fn refolio_engine_choice() {
+        let task = Task {
+            name: "ocr".into(),
+            title: "OCR".into(),
+            inputs: vec!["pdf-pages"],
+            output: "{dir}/{name}.md".into(),
+            prompt: String::new(),
+            layer: "bundled",
+            writing: None,
+            refolio: true,
+        };
+        let make_job = |private, scan| Job {
+            task: &task,
+            source: PathBuf::from("scan.pdf"),
+            kind: "pdf-pages",
+            text: None,
+            passes: Vec::new(),
+            lines: None,
+            section: None,
+            output: PathBuf::from("scan.md"),
+            private,
+            scan,
+        };
+        let far = Endpoint::new("https://api.example.org/v1", "m".into(), 10, None, vec![]).unwrap();
+        let local = Endpoint::new("http://127.0.0.1:11434/v1", "m".into(), 10, None, vec![]).unwrap();
+        assert_eq!(refolio_engine(&make_job(true, false), Some(&far)), Some("ndlocr"));
+        assert_eq!(refolio_engine(&make_job(false, false), Some(&far)), None);
+        assert_eq!(refolio_engine(&make_job(false, true), Some(&far)), Some("ndlocr"));
+        assert_eq!(refolio_engine(&make_job(false, false), Some(&local)), Some("auto"));
+        assert_eq!(refolio_engine(&make_job(false, false), None), Some("auto"));
+    }
 }

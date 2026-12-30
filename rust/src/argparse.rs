@@ -589,16 +589,6 @@ impl Given {
     }
 }
 
-/// `octavo args-dump …`: how the arguments after it are read, as JSON (internal, for the tests).
-pub fn dump(args: &[String], lang: &str) {
-    let out = match read(args, lang) {
-        Asked::Run(given) => serde_json::json!({"run": given.plain()}),
-        Asked::Print(s) => serde_json::json!({"print": s}),
-        Asked::Wrong(s) => serde_json::json!({"wrong": s}),
-    };
-    println!("{out}");
-}
-
 impl Parser<'_> {
     fn is_top(&self) -> bool {
         std::ptr::eq(self.arguments, &TABLES.arguments[..])

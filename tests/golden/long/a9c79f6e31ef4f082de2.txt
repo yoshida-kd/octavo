@@ -1,0 +1,119 @@
+watching: paper.md, 研究.md, literature.bib, a.qmd, _shared.typ, dag.typ, t.csv, octavo.toml
+  Ctrl-C to stop
+
+--- something changed, rebuilding T
+== Analysis ==================================================
+  [analysis] ran analysis/a.qmd (T s)
+== Figures drawn in Typst ====================================
+  [figure] drew figures/dag.typ -> .pdf, .png
+== Tables made by hand =======================================
+  [table] made tables/t.csv -> .typ, .tex, .md
+
+== paper -> Typst ============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] literature.bib + <the usual style>
+  [wrote] <root>/build/pdf/paper.typ
+
+== 研究 -> Typst ===============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] literature.bib + <the usual style>
+  [wrote] <root>/build/pdf/研究.typ
+
+made 2 files
+
+--- something changed, rebuilding T
+== Analysis ==================================================
+  [analysis] ran analysis/a.qmd (T s)
+
+== paper -> Typst ============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] literature.bib + <the usual style>
+  [wrote] <root>/build/pdf/paper.typ
+
+== 研究 -> Typst ===============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] literature.bib + <the usual style>
+  [wrote] <root>/build/pdf/研究.typ
+
+made 2 files
+
+--- something changed, rebuilding T
+== Analysis ==================================================
+  [analysis] the one is up to date (not running it)
+== Figures drawn in Typst ====================================
+  [figure] could not draw figures/dag.typ
+    error: unknown variable: nothing
+      ┌─ figures/dag.typ:1:1
+      │
+    1 │ #nothing()
+      │  ^^^^^^^
+
+--- something changed, rebuilding T
+== Analysis ==================================================
+  [analysis] the one is up to date (not running it)
+== Figures drawn in Typst ====================================
+  [figure] drew figures/dag.typ -> .pdf, .png
+
+== paper -> Typst ============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] literature.bib + <the usual style>
+  [wrote] <root>/build/pdf/paper.typ
+
+== 研究 -> Typst ===============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] literature.bib + <the usual style>
+  [wrote] <root>/build/pdf/研究.typ
+
+made 2 files
+
+--- something changed, rebuilding T
+== Analysis ==================================================
+  [analysis] the one is up to date (not running it)
+== Tables made by hand =======================================
+  [table] made tables/t.csv -> .typ, .tex, .md
+
+== paper -> Typst ============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] literature.bib + <the usual style>
+  [wrote] <root>/build/pdf/paper.typ
+
+== 研究 -> Typst ===============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] literature.bib + <the usual style>
+  [wrote] <root>/build/pdf/研究.typ
+
+made 2 files
+
+--- something changed, rebuilding T
+== Analysis ==================================================
+  [analysis] the one is up to date (not running it)
+== Tables made by hand =======================================
+  [table] made tables/t.csv -> .typ, .tex, .md
+
+== paper -> Typst ============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] literature.bib + <the usual style>
+  [wrote] <root>/build/pdf/paper.typ
+
+== 研究 -> Typst ===============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] literature.bib + <the usual style>
+  [wrote] <root>/build/pdf/研究.typ
+
+made 2 files
+
+--- something changed, rebuilding T
+== Analysis ==================================================
+  [analysis] the one is up to date (not running it)
+
+== paper -> Typst ============================================
+  [stopped] no manuscript at <root>/docs/paper/paper.md
+
+== 研究 -> Typst ===============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] literature.bib + <the usual style>
+  [wrote] <root>/build/pdf/研究.typ
+
+made 1 file / 1 failed
+
+stopped

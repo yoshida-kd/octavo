@@ -103,7 +103,7 @@ if (-not $NoQuarto) {
 }
 
 # ---------------------------------------------------------------------
-# 既定の書体（octavo/backends/typst.py の FONTS）。Windows にも BIZ UD は入っているが
+# 既定の書体（rust/src/build/mod.rs の FONT_SERIF / FONT_SANS）。Windows にも BIZ UD は入っているが
 # 名前が違う（「BIZ UDMincho Medium」）ので、Linux・Mac と同じ名前の Google Fonts 版を
 # 利用者のフォントとして入れる（管理者は要らない）。なくても游明朝・游ゴシックに落ちる。
 Say 'フォント' 'Fonts'
@@ -197,7 +197,7 @@ if (requireNamespace("renv", quietly = TRUE)) {
         & Rscript $rfile
         Remove-Item $rfile -ErrorAction SilentlyContinue
         # VS Code の R 拡張機能が使う languageserver を、依存ごと利用者のライブラリに入れる
-        # （renv のプロジェクトで毎回「入れますか」と聞かれないように。octavo/envsetup.py の
+        # （renv のプロジェクトで毎回「入れますか」と聞かれないように。rust/src/envsetup.rs の
         # R_EDITOR_SCRIPT と同じ中身）。renv の外（ホーム）で実行する。
         Say 'R のパッケージ（knitr・rmarkdown・languageserver）' 'R packages (knitr, rmarkdown, languageserver)'
         $lsfile = Join-Path ([IO.Path]::GetTempPath()) 'octavo-r-editor.R'

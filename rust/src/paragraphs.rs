@@ -1,4 +1,4 @@
-//! The plan of a manuscript's paragraphs (`octavo/paragraphs.py`): the marks `<!-- para: kind | claim -->`,
+//! The plan of a manuscript's paragraphs: the marks `<!-- para: kind | claim -->`,
 //! the entries of a phrase bank as kinds of paragraph, and `octavo outline` with and without `--paragraphs`.
 
 use std::collections::{HashMap, HashSet};
@@ -944,5 +944,70 @@ mod tests {
         assert!(hit("〈X〉 is 〈larger / smaller〉 than", "The gap is smaller than it was"));
         assert!(!hit("〈X〉 is 〈larger / smaller〉 than", "The gap is other than it was"));
         assert!(frame_pattern("〈X〉 is").unwrap().is_none());
+    }
+
+    #[test]
+    fn entry_fields_reads_contains_when_and_repeat() {
+        let got = entry_fields("## Main\n\nWhen: w\nContains: the estimate; its size\n- Open: x 〈y〉.\n");
+        assert_eq!(got.contains, "the estimate; its size");
+        assert_eq!(got.when, "w");
+        assert!(entry_fields("## X\n\n繰り返し: はい\n- a\n").repeat);
+        assert!(!entry_fields("## X\n\nRepeat: no\n- a\n").repeat);
+    }
+
+    #[test]
+    fn marks_are_read_with_their_paragraphs() {
+        let plan = "---\ntitle: T\nlang: en\n---\n\n# Results\n\n## Main table\n\n\
+                    <!-- para: polisci/results#effect | The effect is large -->\n\
+                    For example, the effect is large. It is e.g. bigger than X.\n\n\
+                    <!-- para: cases#picking |\n  We picked well -->\n\
+                    For example, we picked well.\n\
+                    <!-- para: results#efect | joined -->\nJoined text.\n\n\
+                    <!-- para: | a claim, no kind yet -->\n\n\
+                    Unmarked paragraph. Second.\n\n- a list item\n\n\
+                    ```\n<!-- para: x#y | in code -->\n```\n";
+        let got = parse(plan);
+        let rows: Vec<_> = got
+            .iter()
+            .map(|p| (p.kind.as_deref(), p.claim.as_deref(), p.body_line.is_some(), p.prose, p.joined))
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                (Some("polisci/results#effect"), Some("The effect is large"), true, true, false),
+                (Some("cases#picking"), Some("We picked well"), true, true, false),
+                (Some("results#efect"), Some("joined"), true, true, true),
+                (Some(""), Some("a claim, no kind yet"), false, false, false),
+                (None, None, true, true, false),
+                (None, None, true, false, false),
+                (None, None, true, false, false),
+            ]
+        );
+        assert_eq!(got[0].heading.as_deref(), Some("Main table"));
+        let lines: Vec<&str> = plan.split('\n').collect();
+        let n = lines.iter().position(|&l| l == "For example, we picked well.").unwrap() + 1;
+        assert_eq!(at_line(&got, n).and_then(|p| p.kind.as_deref()), Some("cases#picking"));
+        assert_eq!(first_sentence(&got[0].body), "For example, the effect is large.");
+        assert_eq!(first_sentence("It is e.g. bigger. Next."), "It is e.g. bigger.");
+        assert_eq!(first_sentence("日本語の文。次の文。"), "日本語の文。");
+    }
+
+    #[test]
+    fn frame_must_be_used_word_for_word() {
+        let hit = |frame: &str, s: &str| {
+            frame_pattern(frame).unwrap().is_some_and(|p| p.search(s).unwrap().is_some())
+        };
+        let robust = "The 〈results〉 〈hold / remain similar〉 when 〈X〉.";
+        assert!(!hit(robust, "The same pattern holds when we drop Tokyo."));
+        assert!(hit(robust, "The estimates remain similar when we drop Tokyo [@a]."));
+        let share = "Of the 〈N units〉, 〈P〉 percent 〈X〉.";
+        assert!(!hit(share, "The share averaged 30 of the units at 40 percent."));
+        assert!(hit(share, "Of the 52 divisions, 40 percent were redrawn."));
+        let finding = "The 〈results / findings〉 〈show / suggest / indicate〉 that 〈X〉.";
+        assert!(!hit(finding, "The data show that it holds."));
+        assert!(hit(finding, "The findings suggest that it holds."));
+        assert!(hit("In other words,", "In other words, it holds."));
+        assert!(frame_pattern("〈X〉, as 〈H1〉.").unwrap().is_none());
+        assert_eq!(sentences("It is e.g. bigger. Next one."), ["It is e.g. bigger.", "Next one."]);
     }
 }

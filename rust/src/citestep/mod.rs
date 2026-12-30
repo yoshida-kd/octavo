@@ -5,8 +5,6 @@
 //! and returns pandoc's exact stdout, or `Err(Refused)` for anything it does not reproduce.
 
 mod args;
-#[cfg(test)]
-mod cases;
 mod japanese;
 mod locators;
 mod meta;
@@ -30,8 +28,6 @@ use crate::markdown::{
 use args::FilterMode;
 use locators::LocatorMap;
 
-/// Printed by `octavo cite-format --probe` (checked by Python `octavo/mdconvert.py`).
-pub const PROBE: &str = "octavo cite-format 1";
 
 /// Why a citation run was left to pandoc.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -40,37 +36,6 @@ pub struct Refused(pub String);
 impl Refused {
     pub fn new(why: &str) -> Self {
         Self(why.to_string())
-    }
-}
-
-/// Internal CLI command: `octavo cite-format --probe` or
-/// `octavo cite-format <cwd> -- <pandoc args...>` (document on stdin, Typst on stdout;
-/// exit 3 = refused, as `md2typst` does).
-pub fn command(args: &[String]) -> std::process::ExitCode {
-    use std::io::{Read, Write};
-    if args.len() == 1 && args[0] == "--probe" {
-        println!("{PROBE}");
-        return std::process::ExitCode::SUCCESS;
-    }
-    if args.len() < 2 || args[1] != "--" {
-        eprintln!("octavo cite-format: expected `<cwd> -- <args...>`");
-        return std::process::ExitCode::from(3);
-    }
-    let cwd = Path::new(&args[0]);
-    let pandoc_args = &args[2..];
-    let mut doc = String::new();
-    if std::io::stdin().read_to_string(&mut doc).is_err() {
-        return std::process::ExitCode::FAILURE;
-    }
-    match run(&doc, pandoc_args, cwd) {
-        Ok(out) => {
-            let _ = std::io::stdout().write_all(out.as_bytes());
-            std::process::ExitCode::SUCCESS
-        }
-        Err(Refused(why)) => {
-            eprintln!("octavo cite-format: {why}");
-            std::process::ExitCode::from(3)
-        }
     }
 }
 

@@ -1674,9 +1674,16 @@ mod tests {
     fn r_parsers_and_hints_tables_are_consistent() {
         assert!(eval_r_repos(None, "en").0);
         assert!(eval_r_repos(Some("OCTAVO-REPOS: https://p3m.dev/cran/latest\n"), "en").0);
-        let (ok, _, url) = eval_r_repos(Some("OCTAVO-REPOS: https://cloud.r-project.org\n"), "en");
+        let (ok, _, url) = eval_r_repos(Some("OCTAVO-REPOS: https://packagemanager.posit.co/cran/latest\n"), "en");
+        assert!(ok);
+        assert!(url.is_none());
+        let (ok, _, url) = eval_r_repos(Some("OCTAVO-REPOS: @CRAN@\n"), "en");
+        assert!(ok);
+        assert!(url.is_none());
+        let (ok, detail, url) = eval_r_repos(Some("OCTAVO-REPOS: https://cloud.r-project.org\n"), "en");
         assert!(!ok);
         assert_eq!(url.as_deref(), Some("https://cloud.r-project.org"));
+        assert!(detail.contains("cloud.r-project.org"));
 
         let (ok, _, miss) = eval_r_syslibs(Some((0, "\tlibc.so.6 => /lib\n".into())), "en");
         assert!(!ok);
@@ -1693,6 +1700,94 @@ mod tests {
 
         assert!(lookup(HINTS_MACOS, "pandoc").is_some());
         assert!(lookup(HINTS_WINDOWS, "pandoc").is_some());
+    }
+
+    #[test]
+    fn doctor_knows_what_every_backend_needs() {
+        let all: HashSet<&str> = crate::config::backend_names().into_iter().collect();
+        let needs: HashSet<&str> = NEEDS.iter().map(|&(k, _)| k).collect();
+        assert_eq!(needs, all);
+        let tex: HashSet<&str> = TEX_TARGETS.iter().copied().collect();
+        assert_eq!(tex, HashSet::from(["latex", "beamer"]));
+    }
+
+    #[test]
+    fn doctor_finds_a_missing_library_and_not_checked_counts_as_fine() {
+        let out = "123 libs found in cache\n\
+                   \tlibxml2.so.2 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxml2.so.2\n";
+        let (ok, detail, missing) = eval_r_syslibs(Some((0, out.into())), "en");
+        assert!(!ok);
+        assert!(detail.contains("libglpk"), "{detail}");
+        assert!(detail.contains("igraph"), "{detail}");
+        let apts: Vec<&str> = missing.iter().map(|&(_, a, _)| a).collect();
+        assert_eq!(apts, vec!["libglpk-dev"]);
+
+        let with_glpk = format!(
+            "{out}\tlibglpk.so.40 (libc6,x86-64) => /lib/x86_64-linux-gnu/libglpk.so.40\n"
+        );
+        let (ok, _, missing) = eval_r_syslibs(Some((0, with_glpk)), "en");
+        assert!(ok);
+        assert!(missing.is_empty());
+
+        let mut f = Findings::new();
+        assert!(f.ok("r_syslibs"));
+        assert!(!f.ok("renv"));
+        f.set("r_syslibs", false, "");
+        assert!(!f.ok("r_syslibs"));
+    }
+
+    #[test]
+    fn stale_r_output_and_rebuild_command() {
+        let out = "/usr/local/lib/R/site-library\t51\t4.3\tFALSE\n\
+                   Warning: something R said\n\
+                   /usr/lib/R/library\t13\t4.2,4.3\tFALSE\n";
+        let rows = parse_stale_r(out);
+        assert_eq!(rows.len(), 2);
+        assert_eq!(
+            (&rows[0].lib[..], rows[0].count, &rows[0].versions[..], rows[0].writable),
+            ("/usr/local/lib/R/site-library", 51, "4.3", false)
+        );
+        assert_eq!(
+            (&rows[1].lib[..], rows[1].count, &rows[1].versions[..], rows[1].writable),
+            ("/usr/lib/R/library", 13, "4.2,4.3", false)
+        );
+
+        let site = rebuild_command("/usr/local/lib/R/site-library", false);
+        assert!(site.contains("lib.loc='/usr/local/lib/R/site-library', checkBuilt=TRUE"), "{site}");
+        let user = rebuild_command("/home/u/R/lib", true);
+        assert!(!user.starts_with("sudo"), "{user}");
+        #[cfg(target_os = "linux")]
+        {
+            assert_eq!(rebuild_command("/usr/lib/R/library", false), "sudo apt upgrade");
+            assert!(site.starts_with("sudo Rscript -e \"update.packages("), "{site}");
+        }
+        #[cfg(windows)]
+        {
+            assert!(!rebuild_command("C:/R/library", false).starts_with("sudo"));
+        }
+    }
+
+    #[test]
+    fn macos_hints_are_homebrew_and_valid() {
+        assert_eq!(lookup(HINTS_MACOS, "pandoc"), Some("brew install pandoc"));
+        assert!(lookup(HINTS_MACOS, "typst_default_fonts").unwrap().contains("brew"));
+        assert!(lookup(HINTS, "pandoc").unwrap().contains("apt"));
+        let hint_keys: HashSet<&str> = HINTS.iter().map(|&(k, _)| k).collect();
+        let mac_keys: HashSet<&str> = HINTS_MACOS.iter().map(|&(k, _)| k).collect();
+        assert!(mac_keys.is_subset(&hint_keys), "unknown macOS hint keys");
+        for &(key, fallback) in HINTS {
+            let eff = lookup(HINTS_MACOS, key).unwrap_or(fallback);
+            assert!(!eff.contains("apt "), "apt leaked on macOS for {key}: {eff}");
+        }
+    }
+
+    #[test]
+    fn setup_sh_checks_r_packages_the_same_way_as_doctor() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+        let text = fs::read_to_string(repo.join("setup.sh")).unwrap();
+        let start = text.find("R_STALE='").expect("R_STALE in setup.sh") + "R_STALE='".len();
+        let end = text[start..].find("'\n").expect("closing quote") + start;
+        assert_eq!(text[start..end].trim(), R_STALE.trim());
     }
 
     #[cfg(unix)]

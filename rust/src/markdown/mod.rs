@@ -573,7 +573,7 @@ pub fn command(args: &[String]) -> std::process::ExitCode {
 mod tests {
     use super::*;
 
-    /// Every case recorded from pandoc (`tools/markdown_cases.py`) gives pandoc's text.
+    /// Every case recorded from pandoc gives pandoc's text.
     #[test]
     fn the_recorded_cases_give_pandocs_text() {
         let data: serde_json::Value =

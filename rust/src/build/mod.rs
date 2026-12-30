@@ -6,7 +6,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
-use std::process::ExitCode;
 use std::sync::{Arc, LazyLock};
 
 use fancy_regex::Regex as FancyRegex;
@@ -65,11 +64,9 @@ pub(crate) fn keep_for(
 }
 
 #[cfg(test)]
-mod cases;
-#[cfg(test)]
 mod outputs;
 
-/// Backends that Python sends to `octavo prepare` (`octavo/prepare.py::RUST_BACKENDS`).
+/// Backends that Python sends to `octavo prepare`.
 pub const RUST_BACKENDS: &[&str] = &[
     "typst",
     "typst-slides",
@@ -82,7 +79,7 @@ pub const RUST_BACKENDS: &[&str] = &[
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BuildRefused(pub &'static str);
 
-/// Result of a Typst build without typesetting (`octavo/build.py::Result`).
+/// Result of a Typst build without typesetting.
 #[derive(Debug, Clone)]
 pub struct BuildResult {
     pub ok: bool,
@@ -154,7 +151,7 @@ pub(crate) struct PreparedBuild {
     pub needs: Vec<&'static str>,
 }
 
-/// Backends considered printed output when deciding `fixes_numbers` (`octavo/build.py::PRINTED`).
+/// Backends considered printed output when deciding `fixes_numbers`.
 const PRINTED: &[&str] = &["typst", "docx", "latex"];
 
 static POSCITE_RE: LazyLock<Regex> =
@@ -182,7 +179,7 @@ static SLOT_RE: LazyLock<FancyRegex> =
 static PLURAL_RE: LazyLock<FancyRegex> =
     LazyLock::new(|| FancyRegex::new(r"(?<!\{)\{(\w+)\|([^{}|]*)\|([^{}|]*)\}(?!\})").unwrap());
 
-/// Profile defaults (`octavo/backends/base.py::PROFILES`).
+/// Profile defaults.
 #[derive(Debug, Clone, Copy)]
 struct ProfileOpts {
     toc: bool,
@@ -240,7 +237,7 @@ pub(crate) fn read_md(path: &Path) -> Result<String, Refused> {
     Ok(s.replace("\r\n", "\n").replace('\r', "\n"))
 }
 
-/// Sorted list of file names in `dir` (`octavo/prepare.py::_names`).
+/// Sorted list of file names in `dir`.
 fn dir_file_names(dir: &Path) -> Vec<String> {
     if !dir.is_dir() {
         return Vec::new();
@@ -266,7 +263,7 @@ pub(crate) fn strip_typst_line_comments(layout: &str) -> String {
         .join("\n")
 }
 
-/// Layout file beside the manuscript (`octavo/build.py::_layout_text`).
+/// Layout file beside the manuscript.
 fn layout_text(doc: &Document, backend: &BackendAttrs) -> String {
     if backend.main_name.is_empty() {
         return String::new();
@@ -532,7 +529,6 @@ fn merge_crossrefs(dst: &mut Vec<(String, Item)>, src: Vec<(String, Item)>) {
     }
 }
 
-/// Port of `octavo/build.py::sibling_crossrefs`.
 fn sibling_crossrefs(ctx: &mut Ctx<'_>) -> Result<(), Refused> {
     let val_cfg = values_cfg(ctx.cfg)?;
     let keep_owned = ctx.keep_classes();
@@ -615,7 +611,6 @@ fn sibling_crossrefs(ctx: &mut Ctx<'_>) -> Result<(), Refused> {
     Ok(())
 }
 
-/// Port of `octavo/build.py::handout_numbers`.
 fn handout_numbers(ctx: &Ctx<'_>, envs: &[(String, Env)]) -> Result<Vec<(String, Item)>, Refused> {
     let whole = read_md(&ctx.doc.src)?;
     let (_, body) = md::split_front_matter(&whole);
@@ -638,7 +633,7 @@ fn handout_numbers(ctx: &Ctx<'_>, envs: &[(String, Env)]) -> Result<Vec<(String,
     )
 }
 
-/// Build the `octavo prepare` request JSON (`octavo/prepare.py::request`).
+/// Build the `octavo prepare` request JSON.
 fn build_request(ctx: &Ctx<'_>, raw: &str, today: &str) -> Result<Value, Refused> {
     let cfg = ctx.cfg;
     let doc = ctx.doc;
@@ -863,7 +858,7 @@ fn build_request(ctx: &Ctx<'_>, raw: &str, today: &str) -> Result<Value, Refused
     }))
 }
 
-/// Build the `stage: "session"` request JSON (`octavo/prepare.py::session_request`).
+/// Build the `stage: "session"` request JSON.
 fn build_session_request(ctx: &Ctx<'_>, whole: &str, today: &str) -> Result<Value, Refused> {
     let mut req = build_request(ctx, whole, today)?;
     let cfg = ctx.cfg;
@@ -910,7 +905,7 @@ fn build_session_request(ctx: &Ctx<'_>, whole: &str, today: &str) -> Result<Valu
 }
 
 /// Apply the in-process `session` stage answer to `ctx`, returning `raw`
-/// (`octavo/prepare.py::rust_session`).
+///.
 fn apply_session_answer(ctx: &mut Ctx<'_>, ans: &Value) -> Result<String, Refused> {
     let c = &ans["ctx"];
     ctx.slide_level = c["slide_level"].as_u64().map(|n| n as usize);
@@ -1147,7 +1142,7 @@ pub(crate) fn tag_for(name: &str, lang: &str) -> String {
     }
 }
 
-/// Report tag in the current display language (`octavo/i18n.py::tag`).
+/// Report tag in the current display language.
 pub(crate) fn tag(name: &str) -> String {
     tag_for(name, crate::i18n::language())
 }
@@ -1270,7 +1265,7 @@ fn py_display_val(v: &Value) -> String {
 
 // ---------------------------------------------------------------- filesystem & path helpers
 
-/// Write `text` atomically only when its content differs (`octavo/build.py::put_text`).
+/// Write `text` atomically only when its content differs.
 fn put_text(path: &Path, text: &str) -> std::io::Result<bool> {
     if let Ok(existing) = fs::read_to_string(path) {
         let norm = if existing.contains('\r') {
@@ -3550,78 +3545,6 @@ pub(crate) fn build_typst_doc(
     })
 }
 
-/// Internal CLI command:
-/// `octavo build-typst <config> <doc> <target> [--appendix] [--anonymous] [--no-citations] [--offline] [--today YYYY-MM-DD]`
-pub fn command(args: &[String]) -> ExitCode {
-    let mut pos: Vec<&str> = Vec::new();
-    let mut appendix = false;
-    let mut anonymous = false;
-    let mut citations = true;
-    let mut offline = false;
-    let mut today: Option<String> = None;
-
-    let mut i = 0;
-    while i < args.len() {
-        match args[i].as_str() {
-            "--appendix" => appendix = true,
-            "--anonymous" => anonymous = true,
-            "--no-citations" => citations = false,
-            "--offline" => offline = true,
-            "--today" => {
-                i += 1;
-                if let Some(val) = args.get(i) {
-                    today = Some(val.clone());
-                } else {
-                    println!("{}", json!({"refused": true}));
-                    return ExitCode::SUCCESS;
-                }
-            }
-            s if s.starts_with("--today=") => {
-                today = Some(s["--today=".len()..].to_string());
-            }
-            s if s.starts_with('-') => {
-                println!("{}", json!({"refused": true}));
-                return ExitCode::SUCCESS;
-            }
-            s => pos.push(s),
-        }
-        i += 1;
-    }
-
-    if pos.len() != 3 {
-        println!("{}", json!({"refused": true}));
-        return ExitCode::SUCCESS;
-    }
-
-    let today_str = today.unwrap_or_else(|| chrono::Local::now().format("%Y-%m-%d").to_string());
-    let out = match build_typst(
-        Path::new(pos[0]),
-        pos[1],
-        pos[2],
-        appendix,
-        anonymous,
-        citations,
-        offline,
-        &today_str,
-    ) {
-        Ok(res) => {
-            let outputs: Vec<String> = res
-                .outputs
-                .iter()
-                .map(|p| p.to_string_lossy().into_owned())
-                .collect();
-            json!({
-                "ok": res.ok,
-                "outputs": outputs,
-                "report": res.report,
-            })
-        }
-        Err(BuildRefused(reason)) => json!({"refused": true, "reason": reason}),
-    };
-    println!("{}", serde_json::to_string(&out).expect("serialize JSON"));
-    ExitCode::SUCCESS
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -4149,6 +4072,103 @@ Speaker note line.
         lookup(&r_notes_err.outputs[0], "Speaker note line.", talk_notes_err, &talk_src);
         lookup(&r_notes_err.outputs[0], "#note_nosuchfunc()", talk_notes_err, &talk_src);
 
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn fonts_have_no_proportional_bizud_and_end_with_platform_fallbacks() {
+        let mut names: Vec<String> = FONTS
+            .iter()
+            .flat_map(|(latin, cjk)| std::iter::once(*latin).chain(cjk.iter().copied()))
+            .map(str::to_string)
+            .collect();
+        let re = Regex::new(r#""(BIZ [^"]+)""#).unwrap();
+        for tmpl in [
+            "paper/ja/main.typ",
+            "paper/en/main.typ",
+            "slides/typst-slides.typ",
+            "slides/typst-notes.typ",
+        ] {
+            let text = templates::read_template(tmpl, None).unwrap();
+            for cap in re.captures_iter(&text) {
+                names.push(cap[1].to_string());
+            }
+        }
+        assert!(names.iter().any(|n| n.starts_with("BIZ UD")));
+        assert!(!names.iter().any(|n| n.starts_with("BIZ UDP")));
+
+        assert!(font_expr("en", "sans").starts_with("(\"Inter\", "));
+        assert!(font_expr("ja", "sans").contains("covers: \"latin-in-cjk\""));
+
+        let mac: &[&str] = &["Hiragino Mincho ProN", "Hiragino Kaku Gothic ProN"];
+        let win: &[&str] = &["Yu Mincho", "Yu Gothic"];
+        for &(_, cjk) in FONTS {
+            assert!(cjk.iter().any(|n| mac.contains(n)), "missing macOS fallback in {cjk:?}");
+            assert!(cjk.iter().any(|n| win.contains(n)), "missing Windows fallback in {cjk:?}");
+            let tail = &cjk[cjk.len() - 2..];
+            assert!(
+                tail.iter().all(|n| mac.contains(n) || win.contains(n)),
+                "platform fallbacks must be at the end: {cjk:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn typst_notes_keeps_the_same_classes_as_slides() {
+        let dir = temp_dir("notes-keep");
+        fs::write(
+            dir.join("octavo.toml"),
+            "[documents.deck]\nsrc = \"deck.md\"\nprofile = \"slides\"\n\
+             targets = [\"typst-slides\", \"typst-notes\"]\n",
+        )
+        .unwrap();
+        fs::write(dir.join("deck.md"), "## Slide\n\nBody.\n").unwrap();
+        let cfg = dir.join("octavo.toml");
+        let classes = |target: &str| -> BTreeSet<String> {
+            let reqs = requests(&cfg, "deck", target, false, false, false, true, "2026-05-01").unwrap();
+            reqs[0].1["ctx"]["keep_classes"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_str().unwrap().to_string())
+                .collect()
+        };
+        let mut slides = classes("typst-slides");
+        let mut notes = classes("typst-notes");
+        slides.remove("typst-slides");
+        notes.remove("typst-notes");
+        notes.remove("script");
+        assert_eq!(slides, notes);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn slide_bib_defaults_and_legacy_values() {
+        let dir = temp_dir("slide-bib");
+        fs::create_dir_all(dir.join("docs/notes")).unwrap();
+        fs::create_dir_all(dir.join("docs/talk")).unwrap();
+        fs::write(
+            dir.join("octavo.toml"),
+            "lang = \"ja\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("docs/notes/notes.md"),
+            "---\ntitle: Notes\noutputs: [pdf, slides]\nsessions: true\n---\n\n# One\n\nBody.\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("docs/talk/talk.md"),
+            "---\ntitle: Talk\noutputs: [slides]\n---\n\n## Slide\n\nBody.\n",
+        )
+        .unwrap();
+        let cfg = config::load(Some(&dir.join("octavo.toml"))).unwrap();
+        assert_eq!(slide_bib_mode(&cfg, &cfg.document("notes").unwrap()), "slide");
+        assert_eq!(slide_bib_mode(&cfg, &cfg.document("talk").unwrap()), "off");
+        assert_eq!(config::slide_bib(&json!(true)).as_deref(), Some("slide"));
+        assert_eq!(config::slide_bib(&json!(false)).as_deref(), Some("off"));
+        assert_eq!(config::slide_bib(&json!("both")).as_deref(), Some("both"));
+        assert_eq!(config::slide_bib(&json!("none")).as_deref(), Some("off"));
         let _ = fs::remove_dir_all(&dir);
     }
 }

@@ -77,6 +77,9 @@ pub enum Command {
     Checkbib {
         config: Option<PathBuf>,
     },
+    Lint {
+        config: Option<PathBuf>,
+    },
     /// `octavo lint` (or `check lint`) without `--json`: the text report (`lint.rs`).
     LintText {
         config: Option<PathBuf>,
@@ -115,10 +118,11 @@ pub fn parse_args(args: &[String]) -> Option<Command> {
         ("config", [] | ["show"]) if json && a.value("--doc") != Some("") => {
             Command::Config { config, doc: a.value("--doc").map(str::to_string) }
         }
-        ("values", []) if !a.has("--diff") => if json { Command::Values { config } } else { text(config) },
-        ("check", ["values"]) if a.only(&["--unused"]) => text(config),
-        ("check", ["cites"]) if a.only(&["--unused", "--list"]) => cites(config),
-        ("check", ["lint"]) if a.only(&[]) => Command::LintText { config },
+        // one part of the check, by its own name too (`--diff`: valuesdiff.rs)
+        ("values", []) | ("check", ["values"]) if a.has("--diff") => return None,
+        ("values", []) | ("check", ["values"]) => if json { Command::Values { config } } else { text(config) },
+        ("checkbib", []) | ("check", ["cites"]) => if json { Command::Checkbib { config } } else { cites(config) },
+        ("lint", []) | ("check", ["lint"]) => if json { Command::Lint { config } } else { Command::LintText { config } },
         ("check", []) if a.only(&["--strict", "--verbose", "--anonymous", "--json"]) => Command::Check {
             config,
             strict: a.has("--strict"),
@@ -126,9 +130,7 @@ pub fn parse_args(args: &[String]) -> Option<Command> {
             anonymous: a.has("--anonymous"),
             json,
         },
-        ("lint", []) if !json => Command::LintText { config },
         ("analysis", [] | ["status" | "mark-fresh", ..]) if json => Command::Analysis { config },
-        ("checkbib", []) => if json { Command::Checkbib { config } } else { cites(config) },
         ("migrate", []) if json && a.only(&["--json"]) => Command::Migrate { config },
         _ => return None,
     })
@@ -281,18 +283,12 @@ fn write_py_json_str(out: &mut String, s: &str) {
 }
 
 
-/// Python's whole table (`octavo/lang_ja.py`), English source -> Japanese. Written with
-/// `python3 -c "import json; from octavo import lang_ja; open('rust/src/messages_ja.json', 'w')
-/// .write(json.dumps(lang_ja.MESSAGES, ensure_ascii=False, indent=0) + '\n')"` (a test compares).
+/// Every message: English source -> Japanese (`Messages` of the suite holds it: none missing, none unused, the same slots).
 static JA_MESSAGES: LazyLock<HashMap<String, String>> =
     LazyLock::new(|| serde_json::from_str(include_str!("messages_ja.json")).expect("messages_ja.json"));
 
-/// What only the Rust octavo says.
-static JA_RUST: LazyLock<HashMap<String, String>> =
-    LazyLock::new(|| serde_json::from_str(include_str!("messages_ja_rust.json")).expect("messages_ja_rust.json"));
-
 pub(crate) fn ja_of(en: &str) -> Option<&'static str> {
-    JA_MESSAGES.get(en).or_else(|| JA_RUST.get(en)).map(String::as_str)
+    JA_MESSAGES.get(en).map(String::as_str)
 }
 
 pub(crate) fn tr<'a>(en: &'a str, lang: &str) -> &'a str {
@@ -440,6 +436,7 @@ pub fn run_with(
             *anonymous,
             *json,
         ),
+        Command::Lint { config } => crate::lint::run_json(config.as_deref(), cwd, lang),
         Command::LintText { config } => crate::lint::run_text(config.as_deref(), cwd, lang),
         Command::Migrate { config } => run_migrate(config.as_deref(), cwd, lang),
     }
@@ -1277,7 +1274,6 @@ static QMD_ITEM_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\A\s*-\s+(.*
 static QMD_KV_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\A\s+(manual|deps)\s*:\s*(.*)\z").unwrap());
 
-/// Port of `octavo/analysis.py::qmd_settings`.
 fn qmd_settings(src: &Path) -> (Option<bool>, Vec<String>) {
     let Ok(text) = read_text_universal(src) else {
         return (None, Vec::new());
@@ -1362,7 +1358,6 @@ fn dedup_preserve_order<T: Eq + std::hash::Hash + Clone>(items: Vec<T>) -> Vec<T
     out
 }
 
-/// Port of `octavo/analysis.py::units`.
 pub(crate) fn analysis_units(cfg: &Config) -> Result<Vec<AnalysisUnit>, &'static str> {
     let analysis = match cfg.values.get("analysis") {
         None | Some(Value::Null) => return Ok(Vec::new()),
@@ -1443,7 +1438,6 @@ pub(crate) fn analysis_units(cfg: &Config) -> Result<Vec<AnalysisUnit>, &'static
     Ok(found.into_iter().map(|(_, u, _)| u).collect())
 }
 
-/// Port of `octavo/analysis.py::orphan_results`.
 pub(crate) fn orphan_results(cfg: &Config, values_dir: &Path) -> Result<Vec<String>, &'static str> {
     let analysis = match cfg.values.get("analysis") {
         None | Some(Value::Null) => return Ok(Vec::new()),
@@ -1940,7 +1934,6 @@ pub(crate) fn is_stale(cfg: &Config, u: &AnalysisUnit, stamp: &Map<String, Value
     }
 }
 
-/// Port of `octavo/analysis.py::engine`.
 pub(crate) fn qmd_engine(src: &Path) -> &'static str {
     let Ok(bytes) = fs::read(src) else {
         return "r";
@@ -1976,7 +1969,6 @@ pub(crate) fn qmd_engine(src: &Path) -> &'static str {
     }
 }
 
-/// Port of `octavo/analysis.py::engines`.
 pub(crate) fn analysis_engines(cfg: &Config) -> Result<HashSet<&'static str>, &'static str> {
     let mut out = HashSet::new();
     for u in analysis_units(cfg)? {
@@ -1989,7 +1981,6 @@ pub(crate) fn analysis_engines(cfg: &Config) -> Result<HashSet<&'static str>, &'
     Ok(out)
 }
 
-/// Port of `octavo/analysis.py::quarto_version`.
 pub(crate) fn quarto_version() -> Option<String> {
     let exe = crate::analysis::which("quarto")?;
     let output = ProcessCommand::new(exe)
@@ -2205,7 +2196,6 @@ pub(crate) fn difflib_close_match(word: &str, possibilities: &[&str], cutoff: f6
 static DOI_URL_PREFIX_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\Ahttps?://(?:dx\.)?doi\.org/").unwrap());
 
-/// Port of `octavo/handoff.py::unchecked`.
 fn handoff_unchecked(
     cfg: &Config,
     entries: &bib::Entries,
@@ -3205,7 +3195,6 @@ pub(crate) const HELPERS: &[(&str, &str, &str)] = &[
     ),
 ];
 
-/// Port of `octavo/helpers.py::status`.
 pub(crate) fn helpers_status(cfg: &Config) -> Result<Vec<(&'static str, PathBuf, &'static str)>, &'static str> {
     let used = analysis_engines(cfg)?;
     let mut out = Vec::with_capacity(HELPERS.len());
@@ -3476,7 +3465,7 @@ mod tests {
                 unused: true
             })
         );
-        assert_eq!(parse_args(&v(&["check", "values", "--json"])), None);
+        assert_eq!(parse_args(&v(&["check", "values", "--json"])), Some(Command::Values { config: None }));
         assert_eq!(parse_args(&v(&["check", "values", "--diff"])), None);
         assert_eq!(
             parse_args(&v(&["check", "cites"])),
@@ -3494,12 +3483,13 @@ mod tests {
                 unused: false
             })
         );
-        assert_eq!(parse_args(&v(&["check", "cites", "--json"])), None);
+        assert_eq!(parse_args(&v(&["check", "cites", "--json"])), Some(Command::Checkbib { config: None }));
         assert_eq!(
             parse_args(&v(&["check", "lint"])),
             Some(Command::LintText { config: None })
         );
-        assert_eq!(parse_args(&v(&["check", "lint", "--json"])), None);
+        assert_eq!(parse_args(&v(&["check", "lint", "--json"])), Some(Command::Lint { config: None }));
+        assert_eq!(parse_args(&v(&["lint", "--json"])), Some(Command::Lint { config: None }));
         assert_eq!(
             parse_args(&v(&["check"])),
             Some(Command::Check {
@@ -3883,6 +3873,32 @@ manual = true
             ])
         );
 
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn split_input_prefix_ignores_drive_letters() {
+        assert_eq!(split_input_prefix("C:/data/x.csv"), None);
+        assert_eq!(split_input_prefix("prep:data/x.csv"), Some(("prep", "data/x.csv")));
+        assert_eq!(split_input_prefix("http://example.invalid/a"), None);
+    }
+
+    #[test]
+    fn qmd_engine_is_read_from_chunks() {
+        let dir = std::env::temp_dir().join(format!("octavo-engine-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let q = dir.join("x.qmd");
+        for (text, want) in [
+            ("```{r}\n1\n```\n", "r"),
+            ("```{python}\n1\n```\n", "python"),
+            ("```{r}\n1\n```\n```{python}\n2\n```\n", "r+python"),
+            ("---\njupyter: python3\n---\ntext\n", "python"),
+            ("text\n", "r"),
+        ] {
+            fs::write(&q, text).unwrap();
+            assert_eq!(qmd_engine(&q), want, "{text}");
+        }
         let _ = fs::remove_dir_all(&dir);
     }
 }

@@ -1,14 +1,8 @@
-//! Slides that run over, split into "title (cont.)" slides (ported from
-//! `octavo/backends/typst_slides.py`: `continue_overflow`, `apply_remembered_cuts` and what they
-//! call). The deck is measured with the embedded Typst, its text laid out in memory in place of
-//! the file (Python writes a `.octavo-measure.typ` and runs `typst eval` each time).
+//! Slides that run over, split into "title (cont.)" slides. The deck is measured with the embedded Typst, its text laid out in
+//! memory in place of the file.
 //!
-//! The cuts found are remembered in `<deck>.octavo-cuts.json` under the same keys as Python's
-//! (SHA-256 of the rules' version, the deck's preamble, the slide's text and the files it names),
-//! so either side reads what the other wrote.
-//!
-//! Asked through `octavo typst-server` (`{"cuts": {…}}`, `{"precut": {…}}` — the preview's kept
-//! documents) or once through the internal `octavo slide-cuts` (one such request on stdin).
+//! The cuts found are remembered in `<deck>.octavo-cuts.json`, keyed by the SHA-256 of the rules' version, the deck's preamble,
+//! the slide's text and the files it names.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -16,14 +10,13 @@ use std::sync::{Arc, LazyLock};
 
 use regex::Regex;
 use serde::Deserialize;
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use typst_kit::fonts::FontStore;
 
 use crate::typeset::{Doc, Key, Request};
 
-/// The version of how cut candidates are chosen (cuts are remembered as "the k-th candidate";
-/// change it with Python's CUT_RULES).
+/// The version of how cut candidates are chosen (cuts are remembered as "the k-th candidate").
 const CUT_RULES: &str = "2";
 
 #[derive(Deserialize, Debug, Clone)]
@@ -37,14 +30,6 @@ pub struct CutRequest {
     /// Typeset the deck again (its PDF) after rewriting it.
     #[serde(default)]
     pub compile_after: bool,
-}
-
-#[derive(Deserialize, Debug, Clone)]
-pub struct PrecutRequest {
-    pub typ: PathBuf,
-    pub root: PathBuf,
-    pub cont: String,
-    pub text: String,
 }
 
 static LIST_ITEM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^([-+/] |\d+\. )").unwrap());
@@ -556,39 +541,6 @@ fn read_text(path: &Path) -> std::io::Result<String> {
     Ok(if t.contains('\r') { t.replace("\r\n", "\n").replace('\r', "\n") } else { t })
 }
 
-fn cuts(doc: &mut Doc, base: &Request, r: &CutRequest) -> Value {
-    let text = match read_text(&r.typ) {
-        Ok(t) => t,
-        Err(e) => return json!({"id": base.id, "ok": false, "error": format!("{}: {e}", r.typ.display())}),
-    };
-    let mut m = InDoc { doc, req: Request { root: r.root.clone(), main: r.typ.clone(), ..Default::default() } };
-    let out = continue_overflow(&mut m, &r.typ, &r.root, &text, &r.cont, r.pre.as_ref(), 30);
-    let memo = memo_path(&r.typ);
-    if Deck::parse(&r.typ, &r.root, &text).is_some() {
-        let _ = if out.memo.is_empty() {
-            std::fs::remove_file(&memo).or(Ok(()))
-        } else {
-            std::fs::write(&memo, memo_json(&out.memo))
-        };
-    }
-    let mut written = false;
-    if let Some(t) = &out.text {
-        written = put_text(&r.typ, t).unwrap_or(false);
-        crate::linemap::shift_sidecar(&r.typ, &text, t, &out.inserted_at);
-        if r.compile_after {
-            let req = Request { root: r.root.clone(), main: r.typ.clone(), pdf: Some(r.typ.with_extension("pdf")),
-                                force: true, ..Default::default() };
-            m.doc.compile(&req);
-        }
-    }
-    json!({"id": base.id, "ok": true, "done": out.done, "left": out.left, "written": written})
-}
-
-fn precut(r: &PrecutRequest) -> Value {
-    let (text, used, done) = precut_text(&r.typ, &r.root, &r.cont, &r.text);
-    json!({"ok": true, "text": text, "used": used, "done": done})
-}
-
 /// Apply remembered slide cuts to `text` in-process (same as `apply_remembered_cuts`),
 /// also returning the 0-based line indices where 3-line continuation headings were inserted.
 pub fn precut_text_with_ats(
@@ -605,12 +557,6 @@ pub fn precut_text_with_ats(
     }
     let (lines, used, done, ats) = deck.apply(text.split('\n').map(str::to_string).collect(), cont);
     (lines.join("\n"), used, done, ats)
-}
-
-/// Apply remembered slide cuts to `text` in-process (same as `apply_remembered_cuts`).
-pub fn precut_text(typ: &Path, root: &Path, cont: &str, text: &str) -> (String, Vec<String>, Vec<String>) {
-    let (out, used, done, _) = precut_text_with_ats(typ, root, cont, text);
-    (out, used, done)
 }
 
 /// Result of running `run_cuts` in-process.
@@ -672,51 +618,10 @@ pub fn overflowing_from_marks(marks: &Map<String, Value>) -> Vec<Over> {
     out
 }
 
-/// The answer to a `cuts` / `precut` request, with the kept documents.
-pub fn answer(req: &Request, fonts: &Arc<FontStore>, docs: &mut HashMap<Key, Doc>) -> Value {
-    if let Some(r) = &req.precut {
-        let mut a = precut(r);
-        a["id"] = req.id.clone();
-        return a;
-    }
-    let Some(r) = &req.cuts else { return json!({"id": req.id, "ok": false}) };
-    let doc_req = Request { root: r.root.clone(), main: r.typ.clone(), ..Default::default() };
-    match crate::typeset::doc_for(docs, &doc_req, fonts) {
-        Ok(doc) => cuts(doc, req, r),
-        Err(e) => json!({"id": req.id, "ok": false, "error": e}),
-    }
-}
-
-/// `octavo slide-cuts`: one request on stdin, the answer on stdout.
-pub fn command() -> std::process::ExitCode {
-    use std::io::{Read, Write};
-    let mut input = String::new();
-    if std::io::stdin().read_to_string(&mut input).is_err() {
-        return std::process::ExitCode::FAILURE;
-    }
-    let req: Request = match serde_json::from_str(&input) {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("octavo slide-cuts: {e}");
-            return std::process::ExitCode::FAILURE;
-        }
-    };
-    // fonts are scanned only if Typst is needed
-    let a = if req.precut.is_some() {
-        answer(&req, &Arc::new(FontStore::new()), &mut HashMap::new())
-    } else {
-        answer(&req, &Arc::new(crate::typeset::fonts()), &mut HashMap::new())
-    };
-    let mut out = std::io::stdout().lock();
-    if writeln!(out, "{a}").is_err() {
-        return std::process::ExitCode::FAILURE;
-    }
-    std::process::ExitCode::SUCCESS
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     #[test]
     fn a_deck_written_with_crlf_reads_as_python_reads_it() {

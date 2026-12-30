@@ -55,7 +55,7 @@ import { Extra, SetupManager } from './setup';
 import { ValuesCache } from './values';
 import { ValueCompletionProvider, ValueDiagnostics, ValueHoverProvider } from './valueui';
 
-// octavo/config.py::OUTPUTS（出力の名前）と手で合わせる（自動生成ではない）。
+// rust/src/config/tables.json の outputs（出力の名前）と手で合わせる（自動生成ではない）。
 // 翻訳を引くので定数ではなく関数にしてある。
 function targetItems(): (vscode.QuickPickItem & { id: string })[] {
     return [

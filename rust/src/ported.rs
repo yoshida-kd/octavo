@@ -13,6 +13,7 @@ const COMMANDS: &[(&str, Run)] = &[
     ("ai", crate::ai::run),
     ("bib", crate::bibcmd::run),
     ("bundle", crate::bundle::run),
+    ("check", crate::valuesdiff::run), // `check values --diff`
     ("config", confedit::run),
     ("csl", smallcmds::csl),
     ("data", crate::dataset::run),

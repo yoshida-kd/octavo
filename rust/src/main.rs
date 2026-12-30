@@ -12,12 +12,8 @@ mod bibcmd;
 #[allow(dead_code)]
 mod bibread;
 mod build;
-#[cfg(test)]
-mod check_cases;
 mod citeproc;
 mod citestep;
-#[cfg(test)]
-mod cli_cases;
 mod bundle;
 mod cli_json;
 mod cmdkit;
@@ -59,8 +55,6 @@ mod release;
 mod replication;
 mod review;
 mod scaffold;
-#[cfg(test)]
-mod scaffold_cases;
 mod sharedenv;
 mod selftest;
 mod slidecuts;
@@ -94,27 +88,11 @@ enum Native {
     TypstServerProbe,
     /// Markdown to Typst on standard input/output (`markdown/`); internal, for comparing with pandoc.
     Md2Typst,
-    /// Citation formatting on standard input/output (`citestep/`); internal.
-    CiteFormat,
-    /// Markdown preprocessing on standard input/output (`prepare/`); internal.
-    Prepare,
-    /// `prepare --probe`: which version of the prepare / deck / slide-cuts requests it reads.
-    PrepareProbe,
-    /// A slide deck's Typst after pandoc (`prepare/deck.rs`); internal.
-    Deck,
-    /// Slides that run over split into continuation slides (`slidecuts.rs`); internal.
-    SlideCuts,
     /// The font families Typst sees (`typst fonts`), for `octavo doctor`; internal.
     TypstFonts,
     FontCache,
     /// Optional tool installer (`pandoc`, `uv`, `quarto`, `octavo-kit`; `toolget.rs`); internal.
     ToolGet,
-    /// Project settings dump (`config/`); internal.
-    ConfigDump,
-    /// How the command line is read (`argparse.rs`); internal.
-    ArgsDump,
-    /// Typst build without typesetting (`build/`); internal.
-    BuildTypst,
     /// `octavo build` (`build/command.rs`).
     Build(build::command::Args),
     /// Resident preview server (`preview.rs`).
@@ -135,10 +113,7 @@ enum Native {
 
 /// Commands of this binary that are not in `octavo --help`; they read their own arguments.
 fn internal(args: &[String]) -> bool {
-    const NAMES: [&str; 11] = [
-        "typst-server", "md2typst", "cite-format", "prepare", "deck", "slide-cuts", "typst-fonts", "font-cache",
-        "config-dump", "build-typst", "args-dump",
-    ];
+    const NAMES: [&str; 4] = ["typst-server", "md2typst", "typst-fonts", "font-cache"];
     match args.first().map(String::as_str) {
         Some("preview-server" | "tool-get") => args.get(1).is_some_and(|a| a == "--probe"),
         Some(name) => NAMES.contains(&name),
@@ -152,17 +127,9 @@ fn native(args: &[String]) -> Option<Native> {
         Some("typst-server") if args.len() == 1 => Some(Native::TypstServer),
         Some("typst-server") if args.len() == 2 && args[1] == "--probe" => Some(Native::TypstServerProbe),
         Some("md2typst") => Some(Native::Md2Typst),
-        Some("cite-format") => Some(Native::CiteFormat),
-        Some("prepare") if args.len() == 2 && args[1] == "--probe" => Some(Native::PrepareProbe),
-        Some("prepare") => Some(Native::Prepare),
-        Some("deck") => Some(Native::Deck),
-        Some("slide-cuts") => Some(Native::SlideCuts),
         Some("typst-fonts") if args.len() == 1 => Some(Native::TypstFonts),
         Some("font-cache") => Some(Native::FontCache),
         Some("tool-get") => Some(Native::ToolGet),
-        Some("config-dump") => Some(Native::ConfigDump),
-        Some("args-dump") => Some(Native::ArgsDump),
-        Some("build-typst") => Some(Native::BuildTypst),
         Some("build") => build::command::parse_args(&args[1..]).map(Native::Build),
         Some("preview-server") => {
             if args.len() == 2 && args[1] == "--probe" {
@@ -206,23 +173,9 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Some(Native::Md2Typst) => markdown::command(&args[1..]),
-        Some(Native::CiteFormat) => citestep::command(&args[1..]),
-        Some(Native::PrepareProbe) => {
-            println!("{}", prepare::PROBE);
-            ExitCode::SUCCESS
-        }
-        Some(Native::Prepare) => prepare::preprocess::command(),
-        Some(Native::Deck) => prepare::deck::command(),
-        Some(Native::SlideCuts) => slidecuts::command(),
         Some(Native::TypstFonts) => typeset::list_fonts(),
         Some(Native::FontCache) => fontget::command(&args[1..]),
         Some(Native::ToolGet) => toolget::command(&args[1..]),
-        Some(Native::ArgsDump) => {
-            argparse::dump(&args[1..], i18n::language());
-            ExitCode::SUCCESS
-        }
-        Some(Native::ConfigDump) => config::command(&args[1..]),
-        Some(Native::BuildTypst) => build::command(&args[1..]),
         Some(Native::Build(ref cmd)) => match build::command::run(cmd) {
             Ok((out, code)) => {
                 print!("{out}");
@@ -292,15 +245,6 @@ mod tests {
         assert_eq!(native(&v(&[])), None);
         assert_eq!(native(&v(&["typst-server"])), Some(Native::TypstServer));
         assert_eq!(native(&v(&["typst-server", "--probe"])), Some(Native::TypstServerProbe));
-        assert_eq!(native(&v(&["cite-format", "--probe"])), Some(Native::CiteFormat));
-        assert_eq!(
-            native(&v(&["cite-format", "/tmp", "--", "-t", "typst-citations"])),
-            Some(Native::CiteFormat)
-        );
-        assert_eq!(native(&v(&["prepare"])), Some(Native::Prepare));
-        assert_eq!(native(&v(&["prepare", "--probe"])), Some(Native::PrepareProbe));
-        assert_eq!(native(&v(&["deck"])), Some(Native::Deck));
-        assert_eq!(native(&v(&["slide-cuts"])), Some(Native::SlideCuts));
         assert_eq!(native(&v(&["typst-fonts"])), Some(Native::TypstFonts));
         assert_eq!(native(&v(&["font-cache"])), Some(Native::FontCache));
         assert_eq!(native(&v(&["tool-get", "--probe"])), Some(Native::ToolGet));
@@ -308,11 +252,6 @@ mod tests {
         assert_eq!(native(&v(&["tool-get", "uv"])), Some(Native::ToolGet));
         assert_eq!(native(&v(&["tool-get", "quarto"])), Some(Native::ToolGet));
         assert_eq!(native(&v(&["tool-get", "octavo-kit"])), Some(Native::ToolGet));
-        assert_eq!(native(&v(&["config-dump", "octavo.toml"])), Some(Native::ConfigDump));
-        assert_eq!(
-            native(&v(&["build-typst", "octavo.toml", "paper", "typst"])),
-            Some(Native::BuildTypst)
-        );
         assert_eq!(
             native(&v(&["preview-server"])),
             Some(Native::PreviewServer(None))
@@ -448,17 +387,13 @@ mod tests {
                 unused: true,
             }))
         );
-        assert_eq!(native(&v(&["check", "cites", "--json"])), None);
         assert_eq!(
             native(&v(&["check", "lint", "-c", "p"])),
             Some(Native::JsonQuery(cli_json::Command::LintText {
                 config: Some(std::path::PathBuf::from("p")),
             }))
         );
-        assert_eq!(native(&v(&["check", "lint", "--json"])), None);
-        assert_eq!(native(&v(&["check", "lint", "--unused"])), None);
         assert_eq!(native(&v(&["lint"])), Some(Native::JsonQuery(cli_json::Command::LintText { config: None })));
-        assert_eq!(native(&v(&["lint", "--json"])), None);
         assert_eq!(
             native(&v(&["migrate", "--json"])),
             Some(Native::JsonQuery(cli_json::Command::Migrate { config: None }))

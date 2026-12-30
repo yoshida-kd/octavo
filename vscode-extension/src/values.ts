@@ -1,7 +1,7 @@
 // values.ts — `octavo values --json` の結果をキャッシュして配る。
 //
 // bib.ts と同じ考え方。**どの値があるか・どれが未解決かの判定は Python 側
-// （octavo/values.py）に1箇所だけ**あり、ここはそれを JSON で受け取って
+// （rust/src/values.rs）に1箇所だけ**あり、ここはそれを JSON で受け取って
 // 見せるだけ。`{{…}}` の解決規則を TypeScript 側で作り直さない。
 
 import * as vscode from 'vscode';

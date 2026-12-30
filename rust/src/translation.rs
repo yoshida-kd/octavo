@@ -1,5 +1,5 @@
 //! `octavo translation`: a manuscript and its version in another language, section by section
-//! (`octavo/translation.py`). The record `docs/<name>/translation.json` is the one the Python CLI writes.
+//!. The record `docs/<name>/translation.json` is the one the Python CLI writes.
 //! Octavo translates nothing.
 
 use std::collections::{BTreeSet, HashMap};
@@ -605,5 +605,22 @@ mod tests {
         assert_eq!(list(labels), "fig-c");
         assert_eq!(list(cites), "key2020");
         assert_eq!(list(values), "n");
+    }
+
+    #[test]
+    fn sections_match_by_label_then_by_order() {
+        let ja = "---\ntitle: 題\n---\n\n# はじめに {#sec-intro}\n\n文。\n\n## 背景\n\nA\n\n## 問い\n\nB\n";
+        let en = "---\ntitle: Title\n---\n\n# Introduction {#sec-intro}\n\nText.\n\n## Background\n\nA\n\n## Question\n\nB\n";
+        let keys = |text, appendix| {
+            sections(text, appendix, "en")
+                .unwrap()
+                .into_iter()
+                .map(|s| s.key)
+                .collect::<Vec<_>>()
+        };
+        let a = keys(ja, false);
+        assert_eq!(a, ["_front", "sec-intro", "sec-intro/h2.1", "sec-intro/h2.2"]);
+        assert_eq!(a, keys(en, false));
+        assert_eq!(keys("# A\n\nx\n", true), ["appendix:h1.1"]);
     }
 }

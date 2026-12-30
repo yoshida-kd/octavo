@@ -1,0 +1,29 @@
+[
+ [
+  0,
+  false,
+  {
+   "long": "df7aaf0ace455f1cdf6a.txt"
+  },
+  "\nthe analysis failed. Building around stale numbers would contradict the text, so this stops here.\n  Fix it, then octavo build. To build with assets/values/ as it is: octavo build --no-analysis\n",
+  {
+   "build/pdf/paper.typ": {
+    "long": "16bf30afd4c4f2212955.txt"
+   }
+  }
+ ],
+ [
+  0,
+  false,
+  "watching: paper.md, appendix.md, literature.bib, a.qmd, octavo.toml\n  Ctrl-C to stop\n\n--- something changed, rebuilding T\n\n== paper -> Typst ============================================\n  [settings] from the manuscript: outputs: pdf\n  [values][warning] {{a_n}} is not in values/ (left as it is)\n  [bib] literature.bib + <the usual style>\n  [wrote] <root>/build/pdf/paper.typ\n\n== paper -> Typst ============================================\n  [settings] from the manuscript: outputs: pdf\n  [bib] literature.bib + <the usual style>\n  [wrote] <root>/build/pdf/paper-appendix.typ\n\nmade 2 files\n\nstopped\n",
+  "",
+  {
+   "build/pdf/paper-appendix.typ": {
+    "long": "f0331596ca5e5b9bc6ca.txt"
+   },
+   "build/pdf/paper.typ": {
+    "long": "421edadb65bcc06019d7.txt"
+   }
+  }
+ ]
+]

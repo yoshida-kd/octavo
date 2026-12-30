@@ -1,5 +1,5 @@
-//! Template lookup (`octavo/tmpl.py`), CSL resolution (`octavo/csl.py`), and Japanese citation
-//! form arguments (`octavo/jaforms.py`).
+//! Template lookup, CSL resolution (`octavo/csl.py`), and Japanese citation
+//! form arguments.
 
 use std::env;
 use std::fs;
@@ -44,7 +44,7 @@ pub fn embedded_config_example(lang: &str) -> &'static [u8] {
     }
 }
 
-// ---------------------------------------------------------------- templates (octavo/tmpl.py)
+// ---------------------------------------------------------------- templates
 
 fn home_dir() -> Option<PathBuf> {
     env::var_os("HOME")
@@ -323,7 +323,7 @@ fn upsert_ordered(out: &mut Vec<(String, Vec<u8>)>, key: String, val: Vec<u8>) {
     }
 }
 
-/// Port of `octavo/tmpl.py::tree`: collect files under `prefixes` across layers (bundled -> user ->
+/// Collect files under `prefixes` across layers (bundled -> user ->
 /// project, and earlier prefixes -> later prefixes), preserving Python `dict` insertion order.
 pub fn tree_with(
     prefixes: &[&str],
@@ -412,7 +412,7 @@ pub fn tree_with(
     out
 }
 
-// ---------------------------------------------------------------- CSL (octavo/csl.py)
+// ---------------------------------------------------------------- CSL
 
 pub(crate) const CSL_ALIASES: &[(&str, &str)] = &[
     ("apa", "apa"),
@@ -469,7 +469,6 @@ fn csl_cache_dirs() -> Vec<PathBuf> {
     dirs
 }
 
-/// Port of `octavo/csl.py::find_local`.
 pub fn find_local_csl(name: &str, project_root: Option<&Path>) -> Option<PathBuf> {
     let sid = style_id(name);
     let mut cands: Vec<PathBuf> = Vec::new();
@@ -557,7 +556,7 @@ pub(crate) fn csl_write_dir() -> Option<PathBuf> {
         .map(|b| b.join("octavo").join("csl"))
 }
 
-/// Sorted stems of cached `.csl` files (`octavo/csl.py::cached`).
+/// Sorted stems of cached `.csl` files.
 pub(crate) fn cached_csl_stems() -> Vec<String> {
     let Some(dir) = csl_write_dir() else {
         return Vec::new();
@@ -616,7 +615,7 @@ fn http_text(url: &str) -> Result<Result<String, ()>, String> {
     Ok(String::from_utf8(bytes).map_err(|_| ()))
 }
 
-/// Port of `octavo/csl.py::fetch`: the first source that answers; a dependent style fetches its
+/// The first source that answers; a dependent style fetches its
 /// parent (up to 3 levels); the text is written to the cache as Python writes it.
 pub(crate) fn fetch_csl(sid: &str, depth: u32) -> Result<PathBuf, FetchFailed> {
     let other = |why: String| FetchFailed::Other(sid.to_string(), why);
@@ -698,7 +697,7 @@ pub fn resolve_csl(
     )))
 }
 
-// ---------------------------------------------------------------- jaforms (octavo/jaforms.py)
+// ---------------------------------------------------------------- jaforms
 
 /// Port of `octavo/jaforms.py::meta_args(jaforms.of(cfg)[cfg['japanese_citation_form']])`.
 pub fn ja_form_meta_args(cfg: &Config) -> Result<Vec<String>, Refused> {

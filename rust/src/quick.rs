@@ -43,7 +43,28 @@ fn evaluated(world: &dyn World) -> Option<Content> {
     .map(|m| m.content())
 }
 
-/// A part between two page breaks, and where it stands in the whole.
+/// The headings that begin a page, as a template can have those of a level do: every one of the level (three at least)
+/// stands at the same height of a page of its own. (Were it by chance, the part would not look as in the whole, or the
+/// whole, which follows, puts it right.)
+fn heads(last: &PagedDocument) -> HashSet<Span> {
+    /// A heading, its page and its height there.
+    type Stands = (Span, Option<(usize, f64)>);
+    let intro = last.introspector();
+    let mut levels: HashMap<usize, Vec<Stands>> = HashMap::new();
+    for h in intro.query(&Selector::Elem(HeadingElem::ELEM, None)) {
+        let Some(e) = h.to_packed::<HeadingElem>() else { continue };
+        let at = h.location().and_then(|l| intro.position(l)).map(|p| (p.page.get(), p.point.y.to_pt()));
+        levels.entry(e.resolve_level(StyleChain::default()).get()).or_default().push((h.span(), at));
+    }
+    let begin = |all: &[Stands]| {
+        let mut pages = HashSet::new();
+        let top = all[0].1.map_or(0.0, |(_, y)| y);
+        all.len() > 2 && all.iter().all(|(_, at)| at.is_some_and(|(page, y)| pages.insert(page) && (y - top).abs() < 0.1))
+    };
+    levels.into_values().filter(|all| begin(all)).flatten().map(|(span, _)| span).filter(|s| !s.is_detached()).collect()
+}
+
+/// A part between two page breaks (or headings that begin a page), and where it stands in the whole.
 struct Part {
     content: Content,
     /// Runs of pages before it.
@@ -62,6 +83,7 @@ impl Part {
 /// What the next words are changed in.
 pub struct Base {
     content: Content,
+    heads: HashSet<Span>,
     parts: HashMap<usize, Part>,
     /// Parts tried in vain.
     given: HashSet<usize>,
@@ -73,8 +95,8 @@ pub struct Base {
 
 impl Base {
     /// After a whole layout.
-    pub fn new(world: &dyn World) -> Option<Base> {
-        Some(Base { content: evaluated(world)?, parts: HashMap::new(), given: HashSet::new(), stood: HashMap::new(), begun: HashMap::new() })
+    pub fn new(world: &dyn World, last: &PagedDocument) -> Option<Base> {
+        Some(Base { content: evaluated(world)?, heads: heads(last), parts: HashMap::new(), given: HashSet::new(), stood: HashMap::new(), begun: HashMap::new() })
     }
 
     /// Look first where the parts stood before the last edit.
@@ -98,7 +120,7 @@ impl Base {
             glyph_spans(&page.frame, &mut spans);
         }
         let mut wanted = Vec::new();
-        parts_with(&self.content, &spans, &mut 0, &mut wanted);
+        parts_with(&self.content, &self.heads, &spans, &mut 0, &mut wanted);
         for n in wanted {
             if stop() {
                 return;
@@ -106,7 +128,7 @@ impl Base {
             if self.parts.contains_key(&n) || self.given.contains(&n) {
                 continue;
             }
-            let content = part(&self.content, n).unwrap_or_else(Content::empty);
+            let content = part(&self.content, &self.heads, n).unwrap_or_else(Content::empty);
             // where it stood before, if it did; else near the number of breaks before it (the first makes no run, most often)
             let (guess, enough) = self.stood.get(&n).copied().unwrap_or((n.saturating_sub(1), usize::MAX));
             let mut tries: Vec<usize> = (0..=n + 4).collect();
@@ -229,33 +251,42 @@ fn lay_out(world: &dyn World, last: &PagedDocument, part: Content, before: usize
 }
 
 /// The content between the `n`th page break and the next, with the styles around it.
-fn part(content: &Content, n: usize) -> Option<Content> {
-    fn cut(c: &Content, seen: &mut usize, n: usize) -> Option<Content> {
+fn part(content: &Content, heads: &HashSet<Span>, n: usize) -> Option<Content> {
+    fn cut(c: &Content, heads: &HashSet<Span>, seen: &mut usize, n: usize) -> Option<Content> {
         if let Some(s) = c.to_packed::<SequenceElem>() {
-            let kids: Vec<_> = s.children.iter().filter_map(|c| cut(c, seen, n)).collect();
+            let kids: Vec<_> = s.children.iter().filter_map(|c| cut(c, heads, seen, n)).collect();
             (!kids.is_empty()).then(|| SequenceElem::new(kids).pack().spanned(c.span()))
         } else if let Some(s) = c.to_packed::<StyledElem>() {
-            let child = cut(&s.child, seen, n)?;
+            let child = cut(&s.child, heads, seen, n)?;
             Some(StyledElem::new(child, s.styles.clone()).pack().spanned(c.span()))
         } else if c.is::<PagebreakElem>() {
             *seen += 1;
             None
         } else {
+            if c.is::<HeadingElem>() && heads.contains(&c.span()) {
+                *seen += 1;
+            }
             (*seen == n).then(|| c.clone())
         }
     }
-    cut(content, &mut 0, n)
+    cut(content, heads, &mut 0, n)
 }
 
 /// The numbers of the parts in which something comes from one of `spans`.
-fn parts_with(c: &Content, spans: &HashSet<Span>, seen: &mut usize, out: &mut Vec<usize>) {
+fn parts_with(c: &Content, heads: &HashSet<Span>, spans: &HashSet<Span>, seen: &mut usize, out: &mut Vec<usize>) {
     if let Some(s) = c.to_packed::<SequenceElem>() {
-        s.children.iter().for_each(|c| parts_with(c, spans, seen, out));
+        s.children.iter().for_each(|c| parts_with(c, heads, spans, seen, out));
     } else if let Some(s) = c.to_packed::<StyledElem>() {
-        parts_with(&s.child, spans, seen, out);
+        parts_with(&s.child, heads, spans, seen, out);
     } else if c.is::<PagebreakElem>() {
         *seen += 1;
-    } else if !out.contains(seen) {
+    } else {
+        if c.is::<HeadingElem>() && heads.contains(&c.span()) {
+            *seen += 1;
+        }
+        if out.contains(seen) {
+            return;
+        }
         let found = c.traverse(&mut |c: Content| {
             if spans.contains(&c.span()) { std::ops::ControlFlow::Break(()) } else { std::ops::ControlFlow::Continue(()) }
         });
@@ -290,25 +321,36 @@ fn places(frame: &Frame, last: &PagedDocument, say: &mut impl FnMut(usize)) {
     }
 }
 
-/// A fingerprint of what is seen on a page (tags, which are not seen, left out).
+/// A place in points, to compare: sums made in another order differ in their last digits.
+fn place_of(x: f64, y: f64) -> (i64, i64) {
+    ((x * 1e4).round() as i64, (y * 1e4).round() as i64)
+}
+
+/// A fingerprint of what is seen on a page: tags, and groups that only hold things together, are not.
 fn looks(frame: &Frame) -> u128 {
     struct Seen<'a>(&'a Frame);
     impl Hash for Seen<'_> {
         fn hash<H: Hasher>(&self, h: &mut H) {
             self.0.size().hash(h);
-            for (pos, item) in self.0.items() {
-                match item {
-                    FrameItem::Tag(_) => {}
-                    FrameItem::Group(g) => {
-                        pos.hash(h);
-                        g.transform.hash(h);
-                        g.clip.hash(h);
-                        Seen(&g.frame).hash(h);
-                    }
-                    item => {
-                        pos.hash(h);
-                        item.hash(h);
-                    }
+            items(self.0, 0.0, 0.0, h);
+        }
+    }
+    fn items<H: Hasher>(frame: &Frame, x: f64, y: f64, h: &mut H) {
+        for (pos, item) in frame.items() {
+            let (x, y) = (x + pos.x.to_pt(), y + pos.y.to_pt());
+            let at = place_of(x, y);
+            match item {
+                FrameItem::Tag(_) => {}
+                FrameItem::Group(g) if g.transform.is_identity() && g.clip.is_none() => items(&g.frame, x, y, h),
+                FrameItem::Group(g) => {
+                    at.hash(h);
+                    g.transform.hash(h);
+                    g.clip.hash(h);
+                    Seen(&g.frame).hash(h);
+                }
+                item => {
+                    at.hash(h);
+                    item.hash(h);
                 }
             }
         }
@@ -535,7 +577,7 @@ fn drawn<'a>(frame: &'a Frame, x: f64, y: f64, out: &mut Drawn<'a>) {
             FrameItem::Text(t) => hash128(&(t.font.data().as_ptr() as usize, t.font.index(), &t.fill, &t.stroke, t.size, hash_glyphs(t))),
             item => hash128(item),
         };
-        out.entry(hash128(&(of, x.to_bits(), y.to_bits()))).or_insert((0, y, item)).0 += 1;
+        out.entry(hash128(&(of, place_of(x, y)))).or_insert((0, y, item)).0 += 1;
     }
 }
 

@@ -1,0 +1,318 @@
+[
+ [
+  [
+   [
+    "list"
+   ],
+   0,
+   "the cache is empty. Fetch one with e.g. octavo csl get apa\n\nkept in: <root>/cache/octavo/csl\naliases: acm, ama, apa, apa7, apsa, asa, chicago, chicago-ad, chicago-note, elsevier, harvard, ieee, mla, nature, sage, science, springer, vancouver, wiley\n",
+   ""
+  ],
+  [
+   [
+    "get",
+    "apa7"
+   ],
+   0,
+   "<root>/cache/octavo/csl/apa.csl\n  American Psychological\n\n  write  csl = \"apa\"  in octavo.toml\n",
+   ""
+  ],
+  [
+   [
+    "get",
+    "ieee.csl"
+   ],
+   0,
+   "<root>/cache/octavo/csl/ieee.csl\n  IEEE – ウ\n\n  write  csl = \"ieee\"  in octavo.toml\n",
+   ""
+  ],
+  [
+   [
+    "get",
+    "nature"
+   ],
+   0,
+   "<root>/cache/octavo/csl/apa.csl\n  American Psychological\n\n  write  csl = \"apa\"  in octavo.toml\n",
+   "  nature is a dependent style -> fetching its parent apa\n"
+  ],
+  [
+   [
+    "get",
+    "orphan"
+   ],
+   1,
+   "",
+   "  orphan is a dependent style -> fetching its parent gone\ncould not fetch the CSL style 'gone': HTTP Error 404: Not Found\n  style IDs are listed at https://www.zotero.org/styles\n  to place it by hand: <root>/cache/octavo/csl/gone.csl\n"
+  ],
+  [
+   [
+    "get",
+    "page"
+   ],
+   1,
+   "",
+   "page: what came back is not a CSL (check the ID)\n"
+  ],
+  [
+   [
+    "get",
+    "round"
+   ],
+   0,
+   "<root>/cache/octavo/csl/round.csl\n  R\n\n  write  csl = \"round\"  in octavo.toml\n",
+   "  round is a dependent style -> fetching its parent round\n  round is a dependent style -> fetching its parent round\n  round is a dependent style -> fetching its parent round\n"
+  ],
+  [
+   [
+    "get",
+    "nothing"
+   ],
+   1,
+   "",
+   "could not fetch the CSL style 'nothing': HTTP Error 500: Internal Server Error\n  style IDs are listed at https://www.zotero.org/styles\n  to place it by hand: <root>/cache/octavo/csl/nothing.csl\n"
+  ],
+  [
+   [
+    "list"
+   ],
+   0,
+   "  apa                                          American Psychological\n  ieee                                         IEEE – ウ\n  round                                        R\n\nkept in: <root>/cache/octavo/csl\naliases: acm, ama, apa, apa7, apsa, asa, chicago, chicago-ad, chicago-note, elsevier, harvard, ieee, mla, nature, sage, science, springer, vancouver, wiley\n",
+   ""
+  ],
+  [
+   [
+    "list",
+    "x"
+   ],
+   0,
+   "  apa                                          American Psychological\n  ieee                                         IEEE – ウ\n  round                                        R\n\nkept in: <root>/cache/octavo/csl\naliases: acm, ama, apa, apa7, apsa, asa, chicago, chicago-ad, chicago-note, elsevier, harvard, ieee, mla, nature, sage, science, springer, vancouver, wiley\n",
+   ""
+  ],
+  [
+   [
+    "which"
+   ],
+   0,
+   "<root>/cache/octavo/csl/apa.csl\n  American Psychological\n",
+   ""
+  ],
+  [
+   [
+    "which"
+   ],
+   1,
+   "",
+   "the CSL style 'nature' is not in the local cache.\n  fetch it with: octavo csl get nature\n"
+  ],
+  [
+   [
+    "which"
+   ],
+   0,
+   "pandoc's built-in chicago-author-date is used (no .csl file)\n",
+   ""
+  ],
+  [
+   [
+    "which"
+   ],
+   0,
+   "<root>/own.csl\n  Own\n",
+   ""
+  ],
+  [
+   [
+    "which"
+   ],
+   0,
+   "<root>/own.csl\n  Own\n",
+   ""
+  ],
+  [
+   [
+    "which"
+   ],
+   0,
+   "<root>/csl/theirs.csl\n  \n",
+   ""
+  ],
+  [
+   [
+    "which"
+   ],
+   0,
+   "pandoc's built-in chicago-author-date is used (no .csl file)\n",
+   ""
+  ],
+  [
+   "apa.csl",
+   "<?xml version=\"1.0\"?>\n<style>\n<info><title>American\n  Psychological</title></info></style>\n"
+  ],
+  [
+   "ieee.csl",
+   "<?xml version=\"1.0\"?>\n<style>\n<info><title>IEEE – ウ</title></info></style>\n"
+  ],
+  [
+   "round.csl",
+   "<?xml version=\"1.0\"?>\n<style>\n<info><link href=\"http://www.zotero.org/styles/round\" rel=\"independent-parent\"/><title>R</title></info></style>\n"
+  ]
+ ],
+ [
+  [
+   [
+    "list"
+   ],
+   0,
+   "キャッシュは空。octavo csl get apa などで取得できる\n\n置き場所: <root>/cache/octavo/csl\n別名: acm, ama, apa, apa7, apsa, asa, chicago, chicago-ad, chicago-note, elsevier, harvard, ieee, mla, nature, sage, science, springer, vancouver, wiley\n",
+   ""
+  ],
+  [
+   [
+    "get",
+    "apa7"
+   ],
+   0,
+   "<root>/cache/octavo/csl/apa.csl\n  American Psychological\n\n  octavo.toml に  csl = \"apa\"  と書く\n",
+   ""
+  ],
+  [
+   [
+    "get",
+    "ieee.csl"
+   ],
+   0,
+   "<root>/cache/octavo/csl/ieee.csl\n  IEEE – ウ\n\n  octavo.toml に  csl = \"ieee\"  と書く\n",
+   ""
+  ],
+  [
+   [
+    "get",
+    "nature"
+   ],
+   0,
+   "<root>/cache/octavo/csl/apa.csl\n  American Psychological\n\n  octavo.toml に  csl = \"apa\"  と書く\n",
+   "  nature は従属スタイル -> 親の apa を取得する\n"
+  ],
+  [
+   [
+    "get",
+    "orphan"
+   ],
+   1,
+   "",
+   "  orphan は従属スタイル -> 親の gone を取得する\nCSL スタイル 'gone' を取得できなかった: HTTP Error 404: Not Found\n  スタイル ID は https://www.zotero.org/styles で確認できる\n  手で置く場合: <root>/cache/octavo/csl/gone.csl\n"
+  ],
+  [
+   [
+    "get",
+    "page"
+   ],
+   1,
+   "",
+   "page: 取得したものが CSL ではない（ID の綴りを確認）\n"
+  ],
+  [
+   [
+    "get",
+    "round"
+   ],
+   0,
+   "<root>/cache/octavo/csl/round.csl\n  R\n\n  octavo.toml に  csl = \"round\"  と書く\n",
+   "  round は従属スタイル -> 親の round を取得する\n  round は従属スタイル -> 親の round を取得する\n  round は従属スタイル -> 親の round を取得する\n"
+  ],
+  [
+   [
+    "get",
+    "nothing"
+   ],
+   1,
+   "",
+   "CSL スタイル 'nothing' を取得できなかった: HTTP Error 500: Internal Server Error\n  スタイル ID は https://www.zotero.org/styles で確認できる\n  手で置く場合: <root>/cache/octavo/csl/nothing.csl\n"
+  ],
+  [
+   [
+    "list"
+   ],
+   0,
+   "  apa                                          American Psychological\n  ieee                                         IEEE – ウ\n  round                                        R\n\n置き場所: <root>/cache/octavo/csl\n別名: acm, ama, apa, apa7, apsa, asa, chicago, chicago-ad, chicago-note, elsevier, harvard, ieee, mla, nature, sage, science, springer, vancouver, wiley\n",
+   ""
+  ],
+  [
+   [
+    "list",
+    "x"
+   ],
+   0,
+   "  apa                                          American Psychological\n  ieee                                         IEEE – ウ\n  round                                        R\n\n置き場所: <root>/cache/octavo/csl\n別名: acm, ama, apa, apa7, apsa, asa, chicago, chicago-ad, chicago-note, elsevier, harvard, ieee, mla, nature, sage, science, springer, vancouver, wiley\n",
+   ""
+  ],
+  [
+   [
+    "which"
+   ],
+   0,
+   "<root>/cache/octavo/csl/apa.csl\n  American Psychological\n",
+   ""
+  ],
+  [
+   [
+    "which"
+   ],
+   1,
+   "",
+   "CSL スタイル 'nature' がローカルにない。\n  octavo csl get nature で取得できる\n"
+  ],
+  [
+   [
+    "which"
+   ],
+   0,
+   "pandoc 内蔵の chicago-author-date を使う（.csl ファイルはなし）\n",
+   ""
+  ],
+  [
+   [
+    "which"
+   ],
+   0,
+   "<root>/own.csl\n  Own\n",
+   ""
+  ],
+  [
+   [
+    "which"
+   ],
+   0,
+   "<root>/own.csl\n  Own\n",
+   ""
+  ],
+  [
+   [
+    "which"
+   ],
+   0,
+   "<root>/csl/theirs.csl\n  \n",
+   ""
+  ],
+  [
+   [
+    "which"
+   ],
+   0,
+   "pandoc 内蔵の chicago-author-date を使う（.csl ファイルはなし）\n",
+   ""
+  ],
+  [
+   "apa.csl",
+   "<?xml version=\"1.0\"?>\n<style>\n<info><title>American\n  Psychological</title></info></style>\n"
+  ],
+  [
+   "ieee.csl",
+   "<?xml version=\"1.0\"?>\n<style>\n<info><title>IEEE – ウ</title></info></style>\n"
+  ],
+  [
+   "round.csl",
+   "<?xml version=\"1.0\"?>\n<style>\n<info><link href=\"http://www.zotero.org/styles/round\" rel=\"independent-parent\"/><title>R</title></info></style>\n"
+  ]
+ ]
+]

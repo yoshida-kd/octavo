@@ -1,0 +1,73 @@
+watching: paper.md, literature.bib, a.qmd, octavo.toml
+  Ctrl-C to stop
+
+--- something changed, rebuilding T
+== Analysis ==================================================
+  [analysis] ran analysis/a.qmd (T s)
+
+== paper -> Typst ============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] --no-citations: leaving citations unresolved (for a draft)
+  [wrote] <root>/build/pdf/paper.typ
+  [typeset] typst compile --root ../.. paper.typ
+  [typeset] made <root>/build/pdf/paper.pdf
+
+made 1 file
+
+--- something changed, rebuilding T
+== Analysis ==================================================
+  [analysis] failed: analysis/a.qmd
+line 6
+line 7
+line 8
+line 9
+line 10
+line 11
+line 12
+line 13
+line 14
+line 15
+line 16
+line 17
+line 18
+line 19
+line 20
+line 21
+line 22
+line 23
+line 24
+line 25
+line 26
+line 27
+line 28
+line 29
+Error: broken a
+  [analysis][note] this project has no renv yet: octavo env sets it up and installs the R packages the .qmd files use
+
+--- something changed, rebuilding T
+== Analysis ==================================================
+  [analysis] ran analysis/a.qmd (T s)
+
+== paper -> Typst ============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] --no-citations: leaving citations unresolved (for a draft)
+  [wrote] <root>/build/pdf/paper.typ
+  [typeset] typst compile --root ../.. paper.typ
+  [typeset] made <root>/build/pdf/paper.pdf
+
+made 1 file
+
+--- something changed, rebuilding T
+== Analysis ==================================================
+  [analysis] the one is up to date (not running it)
+
+== paper -> Typst ============================================
+  [settings] from the manuscript: outputs: pdf
+  [bib] --no-citations: leaving citations unresolved (for a draft)
+  [wrote] <root>/build/pdf/paper.typ
+  [typeset] typst compile --root ../.. paper.typ
+  [typeset] made <root>/build/pdf/paper.pdf
+
+made 1 file
+
+stopped

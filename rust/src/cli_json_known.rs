@@ -4,20 +4,19 @@
 
 use crate::build::templates;
 
-/// Bundled helper template bytes by relative template path (`octavo/helpers.py::HELPERS`).
+/// Bundled helper template bytes by relative template path.
 #[allow(dead_code)]
 pub fn bundled_helper_bytes(rel: &str) -> Option<&'static [u8]> {
     templates::embedded_template(rel)
 }
 
-/// Bundled `claude/en/<section>.md` template text (`octavo/scaffold.py::rules_update`).
+/// Bundled `claude/en/<section>.md` template text.
 #[allow(dead_code)]
 pub fn bundled_claude_section(name: &str) -> Option<&'static str> {
     let rel = format!("claude/en/{name}.md");
     templates::embedded_template(&rel).and_then(|b| std::str::from_utf8(b).ok())
 }
 
-/// Port of `octavo/helpers.py::KNOWN`.
 pub fn is_known_helper(name: &str, sha256: &str) -> bool {
     let list: &[&str] = match name {
         "octavo.R" => &[

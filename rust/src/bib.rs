@@ -234,7 +234,6 @@ pub fn parse_str(t: &str, src: &str) -> Entries {
     out
 }
 
-/// Port of `octavo/bib.py::_fields`.
 pub fn _fields(body: &str) -> Map<String, Value> {
     let mut f = Map::new();
     let mut p = 0usize;
@@ -283,7 +282,6 @@ pub fn _fields(body: &str) -> Map<String, Value> {
 
 // ---------------------------------------------------------------- authors & year
 
-/// Port of `octavo/bib.py::_surname`.
 pub fn _surname(name: &str) -> String {
     let name = py_strip(name);
     if name.starts_with('{') && name.ends_with('}') {
@@ -305,7 +303,6 @@ pub fn _surname(name: &str) -> String {
     name
 }
 
-/// Port of `octavo/bib.py::surnames`.
 pub fn surnames(entry: &Entry) -> Vec<String> {
     let au = field_nonempty(entry, "author")
         .or_else(|| field_nonempty(entry, "editor"))
@@ -320,7 +317,6 @@ pub fn surnames(entry: &Entry) -> Vec<String> {
         .collect()
 }
 
-/// Port of `octavo/bib.py::year`.
 pub fn year(entry: &Entry) -> String {
     let v = field_nonempty(entry, "date")
         .or_else(|| field_nonempty(entry, "year"))
@@ -337,7 +333,6 @@ pub fn year(entry: &Entry) -> String {
     }
 }
 
-/// Port of `octavo/bib.py::narrative_authors`.
 pub fn narrative_authors(entry: &Entry, lang: &str) -> String {
     let names = surnames(entry);
     if names.is_empty() {
@@ -363,7 +358,6 @@ pub fn narrative_authors(entry: &Entry, lang: &str) -> String {
     }
 }
 
-/// Port of `octavo/bib.py::possessive`.
 pub fn possessive(entry: &Entry, lang: &str) -> String {
     let a = narrative_authors(entry, lang);
     if lang == "ja" || has_cjk(&a) {
@@ -378,7 +372,6 @@ pub fn possessive(entry: &Entry, lang: &str) -> String {
 
 // ---------------------------------------------------------------- inspection
 
-/// Port of `octavo/bib.py::accepted_reason`.
 pub fn accepted_reason<'a>(
     accepted: &'a HashMap<(String, String), String>,
     key: &str,
@@ -529,7 +522,6 @@ pub fn problems(
     (unaccepted, ok)
 }
 
-/// Port of `octavo/bib.py::duplicates`.
 pub fn duplicates(entries: &Entries) -> Vec<(String, String)> {
     let mut seen: HashMap<(Option<String>, String, String), String> = HashMap::new();
     let mut dups = Vec::new();

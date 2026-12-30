@@ -1,4 +1,4 @@
-//! Speaker notes beside a deck's PDF (`octavo/pdfpc.py`): the text of `::: notes` made readable
+//! Speaker notes beside a deck's PDF: the text of `::: notes` made readable
 //! without Octavo, and the `.pdfpc` file (pdfpc's own JSON format 2) for presenter programs.
 
 use std::collections::{BTreeMap, HashMap, HashSet};

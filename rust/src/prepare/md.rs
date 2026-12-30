@@ -2348,5 +2348,134 @@ mod tests {
     fn word_count_as_python() {
         check("md.word_count", |r| json!(word_count(s(r, "md"))));
     }
+
+    #[test]
+    fn notes_backend_wraps_notes_in_raw_typst() {
+        let src = "## スライドの題\n\n- 項目\n\n::: notes\nここで*例*を出す。\n:::\n";
+        let b = crate::config::backend_attrs("typst-notes").unwrap();
+        let wrap = b.notes_wrap.as_ref().map(|(a, z)| (a.as_str(), z.as_str()));
+        let keep: HashSet<&str> = ["slides", "slide", "screen", "typst-notes", "script"].into();
+        let out = filter_divs(src, &keep, b.keeps_notes, wrap, None, None);
+        assert!(out.contains("#octavo-note["));
+        assert!(out.contains("ここで*例*を出す。"));
+        assert!(!out.contains("::: notes"));
+        assert_eq!(out.matches("#octavo-note[").count(), out.matches("] // octavo-note").count());
+    }
+
+    #[test]
+    fn lecture_slide_level_follows_whole_notes() {
+        assert_eq!(lecture_slide_level("# A\n## a\n### s\n# B\n## b\n### t\n"), 3);
+        assert_eq!(lecture_slide_level("# A\n## s\n# B\n## t\n"), 2);
+        assert_eq!(lecture_slide_level("```\n####### x\n```\n# A\n## s\n"), 2);
+    }
+
+    #[test]
+    fn inline_conditional_spans_keep_other_attrs_and_links() {
+        let src = "a [P]{.handout-only}[S]{.slides-only} [x]{#k .print-only} [l](u){.slides-only}";
+        let print: HashSet<&str> = ["print", "doc", "typst", "handout"].into();
+        let slides: HashSet<&str> = ["slides", "slide", "screen", "typst-slides"].into();
+        assert_eq!(
+            filter_divs(src, &print, false, None, None, None),
+            "a P [x]{#k} [l](u){.slides-only}"
+        );
+        assert_eq!(
+            filter_divs(src, &slides, false, None, None, None),
+            "a S  [l](u){.slides-only}"
+        );
+    }
+
+    #[test]
+    fn one_line_session_marker_has_every_attribute() {
+        let src = concat!(
+            "\\session{Week 1: Intro} {#w1 date=\"2026-10-14\" subtitle=\"S\" author=\"A\" institute=\"I\"}\n\n",
+            "# A\n\ntext\n\n\\session{} {#w2}\n\n# B\n\n```\n\\session{not this}\n```\n"
+        );
+        let (_, parts, _) = sections(src);
+        let summary: Vec<(&str, Option<&str>)> =
+            parts.iter().map(|(k, t, _, _)| (k.as_str(), t.as_deref())).collect();
+        assert_eq!(summary, vec![("w1", Some("Week 1: Intro")), ("w2", Some("B"))]);
+        assert_eq!(
+            parts[0].3,
+            Some(BTreeMap::from([
+                ("author".into(), "A".into()),
+                ("date".into(), "2026-10-14".into()),
+                ("id".into(), "w1".into()),
+                ("institute".into(), "I".into()),
+                ("subtitle".into(), "S".into()),
+                ("title".into(), "Week 1: Intro".into()),
+            ]))
+        );
+        assert!(has_session_markers(src));
+        let out = replace_session_markers(src, |a| format!("<{}>", a["id"]));
+        assert!(out.contains("<w1>"));
+        assert!(!out.contains("\\session{Week"));
+        assert!(out.contains("\\session{not this}"));
+    }
+
+    #[test]
+    fn session_start_sections_with_markers_and_headings() {
+        let src = "\
+---
+title: 講義
+date: 2026-04-01
+---
+
+前置き
+
+# ガイダンス
+
+::: {.session #first title=\"第1回\" subtitle=\"副\" date=\"2026-10-08\"}
+:::
+
+# 公務員とは
+
+## 小節
+
+::: {.session}
+:::
+
+# 政策と政府
+
+本文
+
+```
+::: {.session #fake}
+:::
+```
+";
+        // first: one `#` before (ガイダンス), and has its own `#` inside the session
+        assert_eq!(session_start_sections(src, "first"), (1, true));
+        // 02: the `#` taken as its title (政策と政府) is this session's section
+        assert_eq!(session_start_sections(src, "02"), (3, false));
+
+        // Heading sessions without markers still work
+        let plain = "# 第1回\n\n本文\n\n# 第2回 {#second}\n\n本文\n";
+        let keys: Vec<(String, String)> = section_spans(plain)
+            .into_iter()
+            .map(|(k, t, _, _)| (k, t))
+            .collect();
+        assert_eq!(
+            keys,
+            vec![("01".into(), "第1回".into()), ("second".into(), "第2回".into())]
+        );
+        assert_eq!(session_start_sections(plain, "second"), (2, false));
+    }
+
+    #[test]
+    fn reading_list_inside_lecture_keeps_sessions() {
+        let src = "# S1\n\n### Slide\n\nA.\n\n### 参考文献\n\n- 山田 (2020)\n\n# S2\n\n### Slide B\n\nB.\n";
+        let out = drop_references(src);
+        assert!(out.contains("# S2"));
+        assert!(out.contains("山田 (2020)"));
+        let keys: Vec<String> = section_spans(src).into_iter().map(|(k, _, _, _)| k).collect();
+        assert_eq!(keys, vec!["01", "02"]);
+    }
+
+    #[test]
+    fn code_in_a_raw_block_is_not_a_citation() {
+        let text = "Text [@smith2003].\n\n```{=typst}\n#import \"@preview/cetz:0.4.2\"\n```\n\n\
+                    ```r\nemail <- \"a@b\"\n```\n";
+        assert_eq!(cited_keys(text, None).into_iter().collect::<Vec<_>>(), ["smith2003"]);
+    }
 }
 

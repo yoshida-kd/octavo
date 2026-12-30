@@ -24,7 +24,7 @@ jobs:
       # One version failing to install must not cancel the others.
       fail-fast: false
       matrix:
-        python-version: ['3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.11', '3.14']        # the suite's and octavo_helper.py's; octavo itself needs none
     steps:
       - uses: actions/checkout@v4
 
@@ -198,21 +198,13 @@ jobs:
           Push-Location rust; cargo build --release --locked; Pop-Location
           python rust/package.py wheel win32-x64 rust/target/release --out dist
           uv tool install --force (Get-Item dist\*.whl).FullName
-          "OCTAVO_RUST=$PWD\rust\target\release\octavo.exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
       - name: Everything the extension asks about is there
         run: |
           octavo doctor
           octavo doctor --json | python -c "import json,sys; d=json.load(sys.stdin); print(d['missing'], d['analysis']); assert d['ready'], d['missing']; assert all(d['analysis'].values()), d['analysis']"
 
-      # BIZ UD と Inter（利用者のフォント）と游書体が、書いてある名前で Typst に見えること
-      - name: Fonts are visible to Typst under the names octavo uses
-        run: |
-          & $env:OCTAVO_RUST typst-fonts | Out-File -Encoding utf8 fonts.txt
-          python -c "import sys; sys.path.insert(0, '.'); from octavo.backends.typst import FONTS, PLATFORM_FALLBACKS as P, OPTIONAL_FONTS as O; seen={l.strip() for l in open('fonts.txt', encoding='utf-8-sig')}; want={n for l, c in FONTS.values() for n in (l, *c)} - set(P['darwin']) - set(O) - {'Noto Serif CJK JP', 'Noto Sans CJK JP'}; lack=sorted(want-seen); print('missing:', lack or 'none'); sys.exit(1 if lack else 0)"
-
-      # テストは関数を直に呼んで標準出力に日本語を書くので UTF-8 にする（octavo
-      # コマンドとして動くときは cli.main が自分で UTF-8 に切り替える）
+      # (that the usual fonts are seen under the names octavo uses is one of them: FontNames)
       - name: Run unit tests
         env:
           PYTHONUTF8: '1'
@@ -234,7 +226,7 @@ jobs:
 
   # macOS。setup.sh の Homebrew の道をそのまま実行し（Quarto・
   # フォント）、テスト一式と、入れた wheel での init → 組版をリポジトリの外で通す。
-  # 書体の名前（typst.FONTS）が Mac で本当にその名前で見えるかもここで確かめる。
+  # 書体の名前が Mac で本当にその名前で見えるかもここで確かめる（FontNames）。
   macos:
     if: github.repository == 'yoshida-kd/octavo' || github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
@@ -260,22 +252,6 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           uv tool install --force dist/*.whl
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      # 既定の書体とヒラギノ（最後の受け皿）が、書いてある名前で Typst に見えること
-      - name: Fonts are visible to Typst under the names octavo uses
-        run: |
-          octavo typst-fonts > /tmp/fonts.txt
-          python3 - <<'PY'
-          import sys
-          sys.path.insert(0, '.')
-          from octavo.backends.typst import FONTS, PLATFORM_FALLBACKS
-          seen = {l.strip() for l in open('/tmp/fonts.txt')}
-          want = {n for latin, cjk in FONTS.values() for n in (latin, *cjk)}
-          want -= set(PLATFORM_FALLBACKS['win32'])   # 游明朝・游ゴシックは Windows の受け皿
-          lack = sorted(want - seen)
-          print('missing:', lack or 'none')
-          sys.exit(1 if lack else 0)
-          PY
 
       - name: doctor gives Homebrew hints, not apt
         run: |
@@ -363,7 +339,6 @@ jobs:
           for t in $targets; do python3 rust/package.py build "$t" --out "rust-bin/$t"; done
           exe=rust-bin/$here/octavo; [ -f "$exe" ] || exe="$exe.exe"
           test "$("$exe" typst-server --probe | tr -d '\r')" = "octavo typst-server 1"
-          test "$("$exe" prepare --probe | tr -d '\r')" = "octavo prepare 1"
 
   # 分析の側（Quarto + R + templates/analysis/common/analysis/octavo.R、Python 版は
   # octavo_helper.py）を実際に実行する。ここが通らないかぎり補助は「書いただけ」の状態なので、
@@ -399,7 +374,7 @@ jobs:
         shell: Rscript {0}
 
       - name: Show versions
-        run: python3 bin/octavo doctor || true
+        run: pandoc --version | head -1; quarto --version; Rscript --version
 
       # AnalysisEndToEnd が Quarto と Rscript を見つけて走る。
       # 1回で済ませる（2回実行すると分析まで含めて時間が倍かかる）。

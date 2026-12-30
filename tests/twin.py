@@ -1,15 +1,12 @@
-"""What the Rust octavo must do, kept as records (tests/golden/) of what the Python version did.
+"""What the Rust octavo must do, kept as records (tests/golden/).
 
-The comparison tests run the Rust octavo and hold what is seen from outside (output, exit codes, files)
-against a record. While the Python version is there:
+A test runs the Rust octavo and holds what is seen from outside (output, exit codes, files) against its record. The first records are
+what the Python version did, which Octavo was ported from. After a change that is meant:
 
-    OCTAVO_TWIN=live python3 tests/test_octavo.py …     runs the Python version beside it, as the records
-                                                       were made, compares the two directly, and holds the
-                                                       records against them, so that an old record shows
-    OCTAVO_TWIN=record python3 tests/test_octavo.py …   does the same and writes the records anew
+    OCTAVO_TWIN=record python3 tests/test_octavo.py …   writes the records anew: read the difference before it is kept
 
-A record is text, one file per test, so that a change of behaviour shows as a change of the record. Long
-texts are files of their own in tests/golden/long/, named by what is in them, so that each is kept once.
+A record is text, one file per test, so that a change of behaviour shows as a change of the record. Long texts are files of their own in
+tests/golden/long/, named by what is in them, so that each is kept once.
 """
 from __future__ import annotations
 
@@ -27,11 +24,8 @@ HERE = Path(__file__).resolve().parent
 GOLDEN = HERE / 'golden'
 ROOT = HERE.parent
 MODE = os.environ.get('OCTAVO_TWIN', '')
-# the records are Linux's (`sudo apt install …`, the words of a refused connection): elsewhere the Python version itself
+# the records are Linux's (`sudo apt install …`, the words of a refused connection): elsewhere the steps run and nothing is held
 HOLDS = sys.platform.startswith('linux')
-if not HOLDS and not MODE:
-    MODE = 'live'
-LIVE = MODE in ('live', 'record')
 
 # the words of a PDF, and what stands for them where there is no pdftotext (as on the public CI)
 PDF = 'PDF: '
@@ -43,10 +37,9 @@ _written: dict = {}
 
 def _masks(places) -> list:
     """(what differs from run to run, what stands for it), the longest first."""
-    sys.path.insert(0, str(ROOT))
-    import octavo
+    version = re.search(r'^version = "(.*)"', (ROOT / 'rust' / 'Cargo.toml').read_text(encoding='utf-8'), re.M)[1]
     pairs = [(str(p), name) for p, name in places]
-    pairs += [(str(ROOT), '<repo>'), (sys.executable, '<python>'), (octavo.__version__, '<version>'),
+    pairs += [(str(ROOT), '<repo>'), (sys.executable, '<python>'), (version, '<version>'),
               (datetime.date.today().isoformat(), '<today>')]
     # the folder of temporary folders goes last, and once: `/tmp/tmpabc` holds its name twice
     pairs.sort(key=lambda x: -len(x[0]))
@@ -121,22 +114,19 @@ def _file(case) -> Path:
     return GOLDEN / type(case).__name__ / f'{case._testMethodName.removeprefix("test_")}.json'
 
 
-def check(case, got, live, places=()) -> object:
-    """`got`: what the Rust octavo did. `live()`: what the Python version does, called only with OCTAVO_TWIN.
-    `places`: (folder, name) pairs to be masked. Returns what was expected, as it was seen or recorded."""
+def check(case, got, places=()) -> object:
+    """`got`: what the Rust octavo did. `places`: (folder, name) pairs to be masked. Returns `got`."""
     n = case.__dict__.setdefault('_twin_count', 0)
     case._twin_count += 1
     masks, path = _masks(places), _file(case)
-    if LIVE:
-        want = live()
-        case.assertEqual(got, want)
-        if MODE == 'record':
-            rows = _written.setdefault(path, [])
-            rows.append(_apart(plain(want, masks)))
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(rows, ensure_ascii=False, indent=1, sort_keys=True) + '\n', encoding='utf-8')
-        if MODE == 'record' or not HOLDS:
-            return want
+    if not HOLDS:
+        return got
+    if MODE == 'record':
+        rows = _written.setdefault(path, [])
+        rows.append(_apart(plain(got, masks)))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(rows, ensure_ascii=False, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+        return got
     if path not in _loaded:
         if not path.is_file():
             case.fail(f'no record {path.relative_to(ROOT)}: OCTAVO_TWIN=record makes it')

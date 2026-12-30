@@ -190,7 +190,7 @@ fn py_json_str_list(items: &[String], ensure_ascii: bool) -> String {
     format!("[{}]", inner.join(", "))
 }
 
-// ---------------------------------------------------------------- pandocrun (octavo/pandocrun.py)
+// ---------------------------------------------------------------- pandocrun
 
 static PANDOC_VERSION: OnceLock<Option<Vec<u32>>> = OnceLock::new();
 static TYPST_EXTS: OnceLock<HashSet<String>> = OnceLock::new();
@@ -462,7 +462,7 @@ fn pandoc_output(md: &str, args: &[String], cwd: &Path) -> Result<(String, Strin
     Ok((fold(stdout), fold(String::from_utf8_lossy(&output.stderr).into_owned())))
 }
 
-// ---------------------------------------------------------------- mdconvert (octavo/mdconvert.py)
+// ---------------------------------------------------------------- mdconvert
 
 fn parse_args(args: &[String]) -> Option<(Options, String, bool)> {
     let mut opts = Options::default();
@@ -750,7 +750,6 @@ impl Converted {
     }
 }
 
-/// Port of `octavo/mdconvert.py::run`.
 /// Returns `Ok(Some(typst))`, `Ok(None)` if this path refuses, or `Err(msg)` if pandoc fails.
 pub fn run(
     md: &str,

@@ -1,7 +1,7 @@
 //! Messages in English or Japanese, chosen by
 //! OCTAVO_LANG first, then LC_ALL / LC_MESSAGES / LANG; Japanese when the value starts with `ja`.
 //!
-//! Every message is English source text; `JA` gives its Japanese. Slots are `{name}`.
+//! Every message is English source text; `messages_ja.json` gives its Japanese. Slots are `{name}`.
 
 /// The display language from the environment, given as a lookup (the tests pass their own).
 pub fn language_from(get: impl Fn(&str) -> Option<String>) -> &'static str {
@@ -21,25 +21,10 @@ pub fn language() -> &'static str {
     language_from(|k| std::env::var(k).ok())
 }
 
-/// English source -> Japanese. Keep each English text identical to the one passed to `t`.
-const JA: &[(&str, &str)] = &[
-    ("could not run {command}: {error}", "{command} を実行できなかった: {error}"),
-    // octavo tool-get（toolget.rs）。拡張機能の出力パネルに出る
-    ("Extracting {tool} {version}...", "{tool} {version} を展開している…"),
-    ("Fetching {tool} {version}...", "{tool} {version} を取ってくる…"),
-    ("Installed {tool} to {path}", "{tool} を {path} に入れた"),
-    ("Installing {spec}...", "{spec} を入れる…"),
-    ("{tool} is already installed: {path}", "{tool} はもう入っている: {path}"),
-];
-
 /// The message in the display language, with `{name}` slots filled.
 pub fn t(english: &str, slots: &[(&str, &str)]) -> String {
     let text = if language() == "ja" {
-        JA.iter()
-            .find(|(en, _)| *en == english)
-            .map(|(_, ja)| *ja)
-            .or_else(|| crate::cli_json::ja_of(english))
-            .unwrap_or(english)
+        crate::cli_json::ja_of(english).unwrap_or(english)
     } else {
         english
     };
@@ -62,37 +47,12 @@ mod tests {
     }
 
     #[test]
-    fn the_language_follows_the_python_rules() {
+    fn the_language_is_the_environments() {
         assert_eq!(language_from(env(&[])), "en");
         assert_eq!(language_from(env(&[("LANG", "ja_JP.UTF-8")])), "ja");
         assert_eq!(language_from(env(&[("LANG", "ja_JP.UTF-8"), ("LC_ALL", "C")])), "en");
         assert_eq!(language_from(env(&[("LANG", "en_US.UTF-8"), ("OCTAVO_LANG", "ja")])), "ja");
         assert_eq!(language_from(env(&[("LANG", "ja_JP.UTF-8"), ("OCTAVO_LANG", "en")])), "en");
         assert_eq!(language_from(env(&[("OCTAVO_LANG", ""), ("LANG", "ja")])), "ja");
-    }
-
-    #[test]
-    fn every_translated_message_is_used() {
-        let sources =
-            [include_str!("main.rs"), include_str!("refused.rs"), include_str!("toolget.rs")].concat();
-        for (en, _) in JA {
-            assert!(sources.contains(&format!("{en:?}")), "unused: {en}");
-        }
-    }
-
-    #[test]
-    fn every_japanese_message_keeps_the_slots_of_its_english() {
-        let slots = |s: &str| {
-            let mut v: Vec<String> = s
-                .split('{')
-                .skip(1)
-                .filter_map(|p| p.split_once('}').map(|(n, _)| n.to_string()))
-                .collect();
-            v.sort();
-            v
-        };
-        for (en, ja) in JA {
-            assert_eq!(slots(en), slots(ja), "{en}");
-        }
     }
 }

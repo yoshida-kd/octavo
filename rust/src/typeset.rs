@@ -78,18 +78,6 @@ pub struct Request {
     /// Pixels per inch when `pdf` names a `.png` (`typst compile --format png --ppi N`).
     #[serde(default)]
     pub ppi: Option<f32>,
-    /// Split the slides of a deck that run over (`slidecuts.rs`) instead of typesetting.
-    #[serde(default)]
-    pub cuts: Option<crate::slidecuts::CutRequest>,
-    /// Put the remembered cuts into a deck's text not written yet (`slidecuts.rs`).
-    #[serde(default)]
-    pub precut: Option<crate::slidecuts::PrecutRequest>,
-    /// Another command's request answered here, as `octavo <run>` would answer it on stdin
-    /// (`prepare`, `deck`): the resident process saves a start and the regexes' compilation.
-    #[serde(default)]
-    pub run: Option<String>,
-    #[serde(default)]
-    pub request: Option<serde_json::Value>,
     #[serde(default)]
     pub rest: bool,
     #[serde(default)]
@@ -825,21 +813,6 @@ pub fn serve() -> std::process::ExitCode {
         };
         if req.quit {
             break;
-        }
-        if let Some(run) = &req.run {
-            let mut a = crate::prepare::run(run, req.request.as_ref().unwrap_or(&serde_json::Value::Null));
-            if let Some(o) = a.as_object_mut() {
-                o.insert("id".into(), req.id.clone());
-            }
-            let _ = writeln!(stdout, "{a}");
-            let _ = stdout.flush();
-            continue;
-        }
-        if req.cuts.is_some() || req.precut.is_some() {
-            let a = crate::slidecuts::answer(&req, &fonts, &mut docs);
-            let _ = writeln!(stdout, "{a}");
-            let _ = stdout.flush();
-            continue;
         }
         if req.rest {
             docs.clear();

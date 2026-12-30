@@ -58,7 +58,6 @@ pub fn parse_args(args: &[String]) -> Option<Option<PathBuf>> {
 
 // ---------------------------------------------------------------- lecture session helpers
 
-/// Port of `octavo/build.py::empty_sessions`.
 pub fn empty_sessions(doc: &Document) -> HashSet<String> {
     let Ok(text) = build::read_md(&doc.src) else {
         return HashSet::new();
@@ -71,7 +70,6 @@ pub fn empty_sessions(doc: &Document) -> HashSet<String> {
         .collect()
 }
 
-/// Port of `octavo/build.py::unmarked_sessions`.
 pub fn unmarked_sessions(doc: &Document, mark: &str) -> HashSet<String> {
     let Ok(text) = build::read_md(&doc.src) else {
         return HashSet::new();
@@ -98,7 +96,6 @@ pub(crate) fn marked_only(cfg: &Config, backend: &BackendAttrs) -> Option<String
     }
 }
 
-/// Port of `octavo/build.py::clear_old_sessions`.
 pub fn clear_old_sessions(cfg: &Config, doc: &Document, tgt: &str, built: &[String]) -> Vec<String> {
     let Ok(out_dir) = cfg.out_dir(tgt, Some(doc)) else {
         return Vec::new();
@@ -387,8 +384,9 @@ impl PreviewState {
         let before = self.quick.remove(&built.name);
         let [one] = results else { return };
         let Some(key) = key.filter(|_| one.ok) else { return };
-        let Some(doc) = self.docs.get(&key).filter(|d| d.laid().is_some()) else { return };
-        if let Some(mut base) = crate::quick::Base::new(doc) {
+        let Some(doc) = self.docs.get(&key) else { return };
+        let Some(last) = doc.laid() else { return };
+        if let Some(mut base) = crate::quick::Base::new(doc, last) {
             base.stand_as(before.as_ref().map(|b| &b.base));
             self.quick.insert(built.name, Quick { texts: built.texts, key, base });
         }
@@ -455,7 +453,6 @@ impl PreviewState {
     }
 }
 
-/// Port of `octavo/build.py::compile_failure`.
 pub fn compile_failure(output: &str, limit: usize) -> String {
     let trimmed = py_strip(output);
     let lines: Vec<&str> = trimmed.split('\n').collect();
@@ -600,7 +597,6 @@ fn typst_compile_cmd(info: &CompileInfo, path: &Path) -> Vec<String> {
     }
 }
 
-/// Port of `preview_server.py::typst_request`.
 fn build_typst_request(cmd: &[String], cwd: &Path, pdf: &Path) -> Result<Request, BuildRefused> {
     let cwd_res = py_resolve(cwd).map_err(|_| BuildRefused("resolve cwd"))?;
     let mut root = cwd_res.clone();
@@ -1175,7 +1171,7 @@ fn slides_after_compile(
     }
 }
 
-/// Port of `octavo/build.py::write_pdfpc`: the speaker notes beside the deck's PDF, on the pages
+/// The speaker notes beside the deck's PDF, on the pages
 /// of the finished layout.
 fn write_pdfpc(
     state: &mut PreviewState,
@@ -1268,7 +1264,6 @@ fn poster_after_compile(
     }
 }
 
-/// Port of `octavo/build.py::reference_sheet`.
 fn build_reference_sheet(
     state: &mut PreviewState,
     info: &CompileInfo,
@@ -1347,7 +1342,6 @@ fn build_reference_sheet(
     res.map(Some)
 }
 
-/// Port of `octavo/build.py::_after_typeset`.
 #[allow(clippy::too_many_arguments)]
 fn after_typeset(
     state: &mut PreviewState,

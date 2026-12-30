@@ -409,7 +409,6 @@ fn read_table_text(path: &Path, lang: &str) -> Result<(String, Encoding), String
     ))
 }
 
-/// Port of `octavo/handtables.py::parse`.
 pub(crate) fn parse_table(text: &str, lang: &str) -> Result<Table, String> {
     let raw_rows = py_csv_read(text)?;
     let mut rows: Vec<Vec<String>> = raw_rows
@@ -826,7 +825,6 @@ pub fn diagrams_stale(cfg: &Config) -> bool {
     stale_diagrams(cfg).is_some_and(|(_, s)| !s.is_empty())
 }
 
-/// Port of `octavo/handtables.py::_foreign`.
 fn is_foreign_table(path: &Path) -> bool {
     let Ok(text) = fs::read_to_string(path) else {
         return false;
@@ -1278,6 +1276,15 @@ mod tests {
         fs::write(dir.join("assets/figures/dag.png"), b"PNG").unwrap();
         assert!(!diagrams_stale(&cfg));
 
+        // Updating a shared _*.typ partial makes regular diagrams stale again.
+        thread::sleep(Duration::from_millis(20));
+        fs::write(dir.join("figures/_shared.typ"), "// shared v2\n").unwrap();
+        assert!(diagrams_stale(&cfg));
+        thread::sleep(Duration::from_millis(20));
+        fs::write(dir.join("assets/figures/dag.pdf"), b"%PDF").unwrap();
+        fs::write(dir.join("assets/figures/dag.png"), b"PNG").unwrap();
+        assert!(!diagrams_stale(&cfg));
+
         // CSV without outputs is stale.
         fs::write(dir.join("tables/t1.csv"), "a,b\n1,2\n").unwrap();
         assert!(tables_need_work(&cfg));
@@ -1367,5 +1374,58 @@ mod tests {
         assert!(run_tables(&cfg, "en", None).is_err());
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn parse_and_format_hand_tables() {
+        // Merged headings make two heading rows.
+        let grouped = ",2020年,,2024年,\n地域,人数,割合,人数,割合\n北部,120,0.31,135,0.33\n";
+        let tb = parse_table(grouped, "en").unwrap();
+        assert_eq!(tb.head, 2);
+        assert_eq!(tb.spans, BTreeMap::from([(1, 2), (3, 2)]));
+        assert_eq!(tb.align, vec!['l', 'r', 'r', 'r', 'r']);
+        let typ = to_typst(&tb, "tables/x.csv");
+        assert!(typ.contains("table.cell(colspan: 2, align: center, strong(\"2020年\"))"));
+        assert!(typ.contains("table.hline(start: 3, end: 5, stroke: 0.5pt)"));
+        let tex = to_latex(&tb, "tables/x.csv");
+        assert!(tex.contains(r"\multicolumn{2}{c}{\textbf{2024年}}"));
+        assert!(tex.contains(r"\cmidrule(lr){2-3} \cmidrule(lr){4-5}"));
+        assert!(to_markdown(&tb, "x").contains("| 地域 | 2020年 人数 | 2020年 割合 |"));
+
+        // Label over an empty cell moves down to row 2.
+        let moved = parse_table("地域,2020年,\n,人数,割合\n北部,1,2\n", "en").unwrap();
+        assert_eq!(moved.head, 2);
+        assert_eq!(
+            moved.rows[..2],
+            vec![
+                vec!["".to_string(), "2020年".to_string(), "".to_string()],
+                vec!["地域".to_string(), "人数".to_string(), "割合".to_string()],
+            ]
+        );
+
+        // Plain tables, ragged rows, long text columns, and numeric detection.
+        let plain = parse_table("観点,A,B\n目的,短い\n\n罰則,あり,なし,\n\n", "en").unwrap();
+        assert_eq!(plain.head, 1);
+        assert!(plain.spans.is_empty());
+        assert_eq!(
+            plain.rows,
+            vec![
+                vec!["観点", "A", "B"],
+                vec!["目的", "短い", ""],
+                vec!["罰則", "あり", "なし"],
+            ]
+        );
+        let long_csv = format!("観点,説明\n目的,{}\n", "とても長い説明の文章".repeat(4));
+        let long = parse_table(&long_csv, "en").unwrap();
+        assert_eq!(long.long, vec![false, true]);
+        assert!(to_typst(&long, "x").contains("columns: (auto, 1fr,)"));
+        let nums = parse_table("a,b\nx,\"1,234\"\ny,(0.05)\nz,−0.12***\nw,—\nv,12%\n", "en").unwrap();
+        assert_eq!(nums.align, vec!['l', 'r']);
+
+        // Cells are escaped as plain text in every format.
+        let esc = parse_table("a,b\n\"say \"\"hi\"\" \\ #x\",\"@key *em* _u_ $5\"\n", "en").unwrap();
+        assert!(to_typst(&esc, "x").contains(r#""say \"hi\" \\ #x""#));
+        assert!(to_markdown(&esc, "x").contains(r"\@key \*em\* \_u\_ \$5"));
+        assert!(to_latex(&esc, "x").contains(r"\_u\_ \$5"));
     }
 }

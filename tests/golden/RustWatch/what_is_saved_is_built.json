@@ -1,0 +1,40 @@
+[
+ [
+  0,
+  false,
+  {
+   "long": "a9c79f6e31ef4f082de2.txt"
+  },
+  "\na figure could not be drawn, so this stops here (the PDF would show the old one). Fix the .typ above, then build again.\n",
+  {
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto,),\n  align: (right,),\n  stroke: none,\n  table.hline(),\n  strong(\"a\"),\n  table.hline(stroke: 0.5pt),\n  \"2\",\n  table.hline(),\n)\n",
+   "build/pdf/paper.typ": {
+    "long": "2d374b34411946c57eec.txt"
+   },
+   "build/pdf/研究.typ": {
+    "long": "9eaad434a6e74e6a1f24.txt"
+   },
+   "figures/_shared.typ": "",
+   "figures/dag.typ": "#square()\n"
+  }
+ ],
+ [
+  0,
+  false,
+  {
+   "long": "fa9b02602fb17efe6031.txt"
+  },
+  "\n図を組めなかったので、ここで止める（このまま組むと古い図が載る）。上の .typ を直してから、もう一度 build する。\n",
+  {
+   "assets/tables/t.typ": "// octavo build が tables/t.csv から作ったファイル。手で直さない（tables/t.csv を直す）。\n#table(\n  columns: (auto,),\n  align: (right,),\n  stroke: none,\n  table.hline(),\n  strong(\"a\"),\n  table.hline(stroke: 0.5pt),\n  \"2\",\n  table.hline(),\n)\n",
+   "build/pdf/paper.typ": {
+    "long": "2d374b34411946c57eec.txt"
+   },
+   "build/pdf/研究.typ": {
+    "long": "9eaad434a6e74e6a1f24.txt"
+   },
+   "figures/_shared.typ": "",
+   "figures/dag.typ": "#square()\n"
+  }
+ ]
+]

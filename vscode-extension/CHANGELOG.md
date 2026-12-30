@@ -3,6 +3,13 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.9.2
+
+- **The preview follows a key faster in handouts whose `#` sections begin new pages**: only the section is set again, not the whole body
+  (0.014 s, 0.024 before, in a 58-page handout).
+- Fixed: `octavo check values|cites|lint --json`, `octavo lint --json` and `octavo check values --diff` ended with "no such command" since 0.9.0.
+- A translation file of a replication package that cannot be read is named; `octavo migrate --toml` says what to do with settings that compute their values.
+
 ## 0.9.1
 
 - **The preview follows every key** (with auto-save on: the button at the top right of the manuscript). When words change, the pages

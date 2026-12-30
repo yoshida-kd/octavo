@@ -150,7 +150,7 @@ fn pull(cfg: &Config, given: &Given) -> Result<u8, String> {
     }
 }
 
-/// Fields Zotero writes that typesetting does not need (`bib.py::NOISY_FIELDS`).
+/// Fields Zotero writes that typesetting does not need.
 const NOISY_FIELDS: [&str; 7] =
     ["file", "abstract", "keywords", "annotation", "copyright", "shorttitle", "langid_orig"];
 

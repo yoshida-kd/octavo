@@ -556,20 +556,28 @@ mod tests {
     #[test]
     fn paper_grid_and_rows_parsing() {
         assert_eq!(paper_mm("a0", "portrait"), Some((841.0, 1189.0)));
+        assert_eq!(paper_mm("a0", "landscape"), Some((1189.0, 841.0)));
         assert_eq!(paper_mm("a1", "landscape"), Some((841.0, 594.0)));
+        assert_eq!(paper_mm("b0", "portrait"), Some((1030.0, 1456.0)));
         assert_eq!(paper_mm(" 594.5 x 420 mm ", "portrait"), Some((420.0, 594.5)));
         assert_eq!(paper_mm("40x30in", "portrait"), Some((762.0, 1016.0)));
+        assert_eq!(paper_mm("48x36in", "landscape"), Some((48.0 * 25.4, 36.0 * 25.4)));
         assert_eq!(paper_mm("a5", "portrait"), None);
+        assert_eq!(paper_mm("a9", "portrait"), None);
+        assert_eq!(paper_mm("big", "portrait"), None);
         assert_eq!(paper_mm("a0", "wide"), None);
 
         assert_eq!(grid_shape(&json!("2x3")), Some((2, 3)));
+        assert_eq!(grid_shape(&json!("3x2")), Some((3, 2)));
         assert_eq!(grid_shape(&json!("3 × 2")), Some((3, 2)));
         assert_eq!(grid_shape(&json!([1, 2])), Some((1, 2)));
+        assert_eq!(grid_shape(&json!(["2", "3"])), Some((2, 3)));
         assert_eq!(grid_shape(&json!([2.0, 3])), None);
         assert_eq!(grid_shape(&json!("2x0")), None);
 
         assert_eq!(row_ratios(None, 3), Some(vec![1.0, 1.0, 1.0]));
         assert_eq!(row_ratios(Some(&json!("1, 2.5fr")), 2), Some(vec![1.0, 2.5]));
+        assert_eq!(row_ratios(Some(&json!(["2", "1"])), 2), Some(vec![2.0, 1.0]));
         assert_eq!(row_ratios(Some(&json!([1, 2, 1])), 3), Some(vec![1.0, 2.0, 1.0]));
         assert_eq!(row_ratios(Some(&json!([1, 0, 1])), 3), None);
         assert_eq!(row_ratios(Some(&json!([1, 2])), 3), None);
@@ -588,6 +596,27 @@ mod tests {
         assert_eq!(cells[0].at, Some((1, 1)));
         assert_eq!(cells[1].at, Some((2, 1)));
         assert_eq!(cells[2].at, Some((1, 3)));
+
+        let md2 = "<!-- a note -->\n\n# A\n\na\n\n# B\n\n# C {span=2}\n\n# D {cell=\"1,3\"}\n\n# E\n\n```\n# not a cell\n```\n";
+        let mut cells2 = poster_cells(md2);
+        let names: Vec<&str> = cells2.iter().map(|c| c.name.as_str()).collect();
+        assert_eq!(names, vec!["A", "B", "C", "D", "E"]);
+        place_cells(&mut cells2, 2, 3).expect("grid fits");
+        let placed: Vec<(&str, Option<(usize, usize)>)> =
+            cells2.iter().map(|c| (c.name.as_str(), c.at)).collect();
+        assert_eq!(
+            placed,
+            vec![
+                ("A", Some((1, 1))),
+                ("B", Some((2, 1))),
+                ("C", Some((1, 2))),
+                ("D", Some((1, 3))),
+                ("E", Some((2, 3))),
+            ]
+        );
+        let mut wide = poster_cells("# A {span=3}\n");
+        let err = place_cells(&mut wide, 2, 3).unwrap_err();
+        assert!(err.contains('A'), "unexpected error: {err}");
     }
 
     #[test]

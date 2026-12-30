@@ -107,13 +107,16 @@ fn table_path(cfg: &Config, rel: &str) -> PathBuf {
 fn read_table(path: &Path) -> Result<Table, Stop> {
     let mut table = Table::default();
     if path.is_file() {
-        // Python says what is wrong with the file, in its JSON reader's words
-        let bad = "a translation file that cannot be read";
-        let got: Value = serde_json::from_str(&read_text_universal(path)?).map_err(|_| bad)?;
-        let got = got.as_object().ok_or(bad)?;
+        let bad = |why: String| {
+            let slots = [("file", path.to_string_lossy().into_owned()), ("why", why)];
+            let slots: Vec<(&str, &str)> = slots.iter().map(|(k, v)| (*k, v.as_str())).collect();
+            Stop::Said(tr_pairs("cannot read {file}: {why}", crate::i18n::language(), &slots))
+        };
+        let got: Value = serde_json::from_str(&read_text_universal(path)?).map_err(|e| bad(e.to_string()))?;
+        let got = got.as_object().ok_or_else(|| bad("{…}".into()))?;
         for (i, kind) in KINDS.iter().enumerate() {
             if let Some(rows) = got.get(*kind).filter(|r| !matches!(r, Value::Null)) {
-                let rows = rows.as_object().ok_or(bad)?;
+                let rows = rows.as_object().ok_or_else(|| bad(format!("{kind}: {{…}}")))?;
                 table[i] = rows.iter().filter(|(_, v)| v.is_string()).map(|(k, v)| (k.clone(), v.clone())).collect();
             }
         }
@@ -624,5 +627,14 @@ mod tests {
         ] {
             assert_eq!(same(&a, &b), want, "{a} {b}");
         }
+    }
+
+    #[test]
+    fn lines_are_sorted_by_how_safe_they_are_to_translate() {
+        let qmd = "---\ntitle: \"題\"\n---\n\n本文です。\n\n```{r}\n# 準備\nx <- 1  # 説明\ny <- d[d$k == \"本会議\", ]\n```\n";
+        let got = classify(qmd);
+        assert_eq!(got[PROSE], ["title: \"題\"", "本文です。"]);
+        assert_eq!(got[COMMENTS], ["# 準備", "x <- 1  # 説明"]);
+        assert_eq!(got[CODE], ["y <- d[d$k == \"本会議\", ]"]);
     }
 }

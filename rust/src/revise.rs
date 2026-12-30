@@ -1,5 +1,5 @@
 //! `octavo revise`: the places to reread in a manuscript gathered into one list, what to hand the AI pass by
-//! pass, and the author's decisions (`octavo/revise.py`). Octavo changes no text and judges nothing.
+//! pass, and the author's decisions. Octavo changes no text and judges nothing.
 //!
 //! The record `docs/<name>/revise.json` is shared with the Python CLI: the same keys and fingerprints.
 
@@ -1429,6 +1429,7 @@ mod tests {
     #[test]
     fn endings_and_openings_are_told_apart() {
         assert_eq!(ending("そう言える。）"), "える");
+        assert_eq!(ending("分析を示した。」"), "した");
         assert_eq!(ending("It is so."), "");
         assert_eq!(opener("また、これは"), "また、");
         assert_eq!(opener("“However, it"), "however");

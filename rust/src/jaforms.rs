@@ -1,4 +1,4 @@
-//! The forms Japanese works take in the reference list (`octavo/jaforms.py`): the bundled
+//! The forms Japanese works take in the reference list: the bundled
 //! `citations/japanese-forms.json` (or the project's or the user's own), with the forms of
 //! `japanese_citation_forms` laid over them.
 

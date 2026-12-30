@@ -95,7 +95,6 @@ pub fn files(values_dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// Port of `octavo/values.py::_value`.
 pub fn _value(name: &str, v: JsonValue, source: &str) -> Value {
     match v {
         JsonValue::Object(mut map) if map.contains_key("value") => {

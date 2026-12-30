@@ -107,7 +107,7 @@ local function year_of(item, rendered)
   return 'n.d.'
 end
 
--- 形の部品。octavo/jaforms.py::FIELDS と同じ並び
+-- 形の部品。rust/src/jaforms.rs の FIELDS と同じ並び
 local PARTS = { 'head', 'article_title', 'book_title', 'container', 'editor', 'volume', 'issue',
                 'issue_alone', 'pages', 'pages_sep', 'chapter_pages', 'stop' }
 

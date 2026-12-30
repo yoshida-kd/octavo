@@ -249,3 +249,54 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
         let _ = io::stdout().flush();
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashSet;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    #[test]
+    fn watched_includes_qmd_and_deps() {
+        static N: AtomicU64 = AtomicU64::new(0);
+        let dir = std::env::temp_dir().join(format!(
+            "octavo-watch-test-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::Relaxed)
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("analysis")).unwrap();
+        fs::create_dir_all(dir.join("data")).unwrap();
+        fs::write(dir.join("draft.md"), "# x\n").unwrap();
+        fs::write(dir.join("analysis/one.qmd"), "---\n---\n").unwrap();
+        fs::write(dir.join("analysis/two.qmd"), "---\n---\n").unwrap();
+        fs::write(dir.join("data/x.csv"), "a,b\n").unwrap();
+        fs::write(
+            dir.join("octavo.toml"),
+            "lang = \"ja\"\nanalysis = [\"analysis/*.qmd\"]\nanalysis_deps = [\"data/*.csv\"]\n",
+        )
+        .unwrap();
+
+        let cfg = config::load(Some(&dir)).unwrap();
+        let files = watched(&cfg, &cfg.documents).unwrap();
+        let names: HashSet<String> = files
+            .iter()
+            .filter_map(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
+            .collect();
+        for expected in ["one.qmd", "two.qmd", "x.csv"] {
+            assert!(names.contains(expected), "missing {expected} in {names:?}");
+        }
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn resolve_targets_handles_lists_groups_and_unknowns() {
+        assert_eq!(targets("latex,docx").unwrap(), vec!["latex", "docx"]);
+        assert_eq!(targets("print").unwrap(), vec!["typst", "docx"]);
+        assert_eq!(targets("all").unwrap().len(), config::backend_names().len());
+        for bad in ["epub", "html", "revealjs"] {
+            assert!(targets(bad).is_err(), "{bad} should fail");
+        }
+    }
+}

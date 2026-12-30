@@ -941,3 +941,51 @@ impl Collection {
                "depth": self.depth, "items": self.items, "version": self.version})
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample_raw() -> Vec<Value> {
+        vec![
+            json!({"key": "P", "data": {"name": "Make or buy", "parentCollection": false}, "meta": {"numItems": 2}}),
+            json!({"key": "T", "data": {"name": "Theory", "parentCollection": "P"}, "meta": {"numItems": 1}}),
+            json!({"key": "M", "data": {"name": "Methods", "parentCollection": "P"}, "meta": {"numItems": 0}}),
+            json!({"key": "Q", "data": {"name": "Another", "parentCollection": false}, "meta": {"numItems": 0}}),
+            json!({"key": "Q2", "data": {"name": "Theory", "parentCollection": "Q"}, "meta": {"numItems": 0}}),
+        ]
+    }
+
+    #[test]
+    fn collections_form_a_tree() {
+        let raw = sample_raw();
+        let cols = tree(&raw);
+        let paths: Vec<(&str, usize)> = cols.iter().map(|c| (c.path.as_str(), c.depth)).collect();
+        assert_eq!(
+            paths,
+            [
+                ("Another", 0),
+                ("Another / Theory", 1),
+                ("Make or buy", 0),
+                ("Make or buy / Methods", 1),
+                ("Make or buy / Theory", 1),
+            ]
+        );
+        assert_eq!(resolve("make or buy/theory", &cols).unwrap().key, "T");
+        assert!(resolve("Theory", &cols).is_err());
+        let sub: Vec<&str> = targets(&["Make or buy".into()], &cols).unwrap().iter().map(|c| c.key.as_str()).collect();
+        assert_eq!(sub, ["P", "M", "T"]);
+
+        let mut with_trash = raw;
+        with_trash.push(json!({"key": "X", "data": {"name": "Old", "parentCollection": "P", "deleted": true}}));
+        with_trash.push(json!({"key": "X1", "data": {"name": "Older", "parentCollection": "X"}}));
+        let cols2 = tree(&with_trash);
+        let sub2: Vec<&str> = targets(&["Make or buy".into()], &cols2).unwrap().iter().map(|c| c.key.as_str()).collect();
+        assert_eq!(sub2, ["P", "M", "T"]);
+    }
+
+    #[test]
+    fn count_entries_ignores_meta_and_at_in_values() {
+        assert_eq!(count_entries("@comment{x}\n@article{a,\n t={x@y.z}}\n@book{b,\n t={B}}\n"), 2);
+    }
+}

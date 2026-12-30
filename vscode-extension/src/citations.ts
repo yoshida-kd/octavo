@@ -1,6 +1,6 @@
 // citations.ts — `@key` の補完・ホバー・挿入コマンド。
 //
-// 元ネタは octavo/md.py の CITE_KEY / POSCITE 正規表現と揃えてある
+// 元ネタは rust/src/prepare/md.rs の CITE_KEY / POSCITE 正規表現と揃えてある
 // （`[\w][\w:.#$%&+?<>~/-]*`）。Zotero の Better BibTeX が作る citation key
 // はだいたいこの文字集合に収まる。
 
@@ -9,7 +9,7 @@ import { BibCache, BibEntry } from './bib';
 import { missingKeyPatterns } from './diagnostics';
 import { dirOf, resolvePathFromTool } from './runner';
 
-// citation key の1文字。パーサ（md.py）の CITE_KEY と揃えてある。
+// citation key の1文字。パーサ（md.rs）の CITE_KEY と揃えてある。
 const KEY_CHAR = String.raw`[\w:.#$%&+?<>~/-]`;
 const AT_KEY_AT_CURSOR = new RegExp(`@(${KEY_CHAR}*)$`);
 const AT_KEY_WORD = new RegExp(`@${KEY_CHAR}+`);

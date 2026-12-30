@@ -1706,7 +1706,7 @@ fn collect(cfg: &Config, anonymous: bool, lang: &str) -> Result<Vec<AuditItem>, 
     Ok(items)
 }
 
-/// Port of `octavo/audit.py::run`: format the full check report and return `(stdout, exit_code)`.
+/// Format the full check report and return `(stdout, exit_code)`.
 pub fn run_text(
     config_arg: Option<&Path>,
     cwd: Option<&Path>,

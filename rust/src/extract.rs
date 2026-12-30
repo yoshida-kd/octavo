@@ -360,3 +360,30 @@ fn page_table(marks: &Marks, skip: &[String]) -> Option<Value> {
     }
     Some(table)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_last_session_does_not_take_previous_page() {
+        let mut marks = Marks::new();
+        marks.insert(
+            "octavo-session".into(),
+            json!([
+                {"value": {"key": "one", "title": "", "page": 3, "shown": "1"}},
+                {"value": {"key": "two", "title": "", "page": 10, "shown": "8"}},
+            ]),
+        );
+        marks.insert("octavo-body".into(), json!([{"value": {"page": 3, "shown": "1"}}]));
+        marks.insert("octavo-end".into(), json!([{"value": {"page": 10, "shown": "8"}}]));
+        let t = page_table(&marks, &["two".to_string()]).unwrap();
+        let rows: Vec<(&str, i64, i64)> = t["sessions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|s| (s["key"].as_str().unwrap(), s["first"].as_i64().unwrap(), s["last"].as_i64().unwrap()))
+            .collect();
+        assert_eq!(rows, vec![("one", 3, 10)]);
+    }
+}

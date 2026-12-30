@@ -539,27 +539,6 @@ fn sheet(req: &Value) -> String {
     )
 }
 
-pub fn command() -> std::process::ExitCode {
-    use std::io::{Read, Write};
-    let mut input = String::new();
-    if std::io::stdin().read_to_string(&mut input).is_err() {
-        return std::process::ExitCode::FAILURE;
-    }
-    let req: Value = match serde_json::from_str(&input) {
-        Ok(v) => v,
-        Err(e) => {
-            eprintln!("octavo deck: {e}");
-            return std::process::ExitCode::FAILURE;
-        }
-    };
-    let ans = deck(&req);
-    let mut out = std::io::stdout().lock();
-    if serde_json::to_writer(&mut out, &ans).is_err() || out.write_all(b"\n").is_err() {
-        return std::process::ExitCode::FAILURE;
-    }
-    std::process::ExitCode::SUCCESS
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -629,5 +608,79 @@ mod tests {
         assert_eq!(heading_level("=== x"), Some(3));
         assert_eq!(heading_level("#heading(level: 4)[x]"), Some(4));
         assert_eq!(heading_level("==x"), None);
+    }
+
+    #[test]
+    fn promote_sections_keeps_trailing_empty_and_level3_step_rules() {
+        let typ = "= 背景\n<sec:1>\n== 問い\n<q>\n本文\n\n\
+                   = 今日の狙い\n<aim>\n- 箇条\n\n\
+                   #heading(level: 1, numbering: none)[参考文献]\n<bibliography>\n#block[x]\n\n\
+                   = まとめ\n<end>\n";
+        let promoted = promote_sections_with_content(typ, 2);
+        let out: Vec<&str> = promoted.split('\n').collect();
+        assert!(out.contains(&"= 背景"));
+        assert!(out.contains(&"== 今日の狙い"));
+        assert!(out.contains(&"#heading(level: 2, numbering: none)[参考文献]"));
+        assert!(out.contains(&"= まとめ"));
+
+        let lv3 = promote_sections_with_content("= 回\n\n== 節\n\n本文\n\n=== 1枚\n\n本文\n", 3);
+        assert!(lv3.contains("=== 節"));
+        assert!(!lv3.contains("<octavo-section-step>"));
+        assert!(lv3.contains("#metadata([節]) <octavo-header-section>\n=== 節"));
+        let labeled = promote_sections_with_content("= 回\n\n== 節 <sec-x>\n\n本文\n", 3);
+        assert!(labeled.contains("#metadata([節]) <octavo-header-section>"));
+        let top = promote_sections_with_content("= 回\n\n本文\n", 3);
+        assert!(top.contains("<octavo-section-step>"));
+        assert!(top.contains("=== 回"));
+    }
+
+    #[test]
+    fn unlink_missing_citations_edge_cases() {
+        // Escaped brackets and nested brackets inside CSL link text
+        let typ = "A (#link(<ref-gone>)[#strong[gone?]]) and \
+                   Yamada (#link(<ref-there>)[2021]) and #link(<ref-x_y>)[x\\]y [b]].";
+        let (out, gone) = unlink_missing_citations(typ, &keys(&["there"]), false);
+        assert_eq!(
+            out,
+            "A (#strong[gone?]) and Yamada (#link(<ref-there>)[2021]) and x\\]y [b]."
+        );
+        assert_eq!(gone, vec!["gone", "x_y"]);
+
+        // Label strings with slashes and escaped quotes (Priorwork DOI keys)
+        let typ = "\\(#link(label(\"ref-PRIORWORK:10.1093/jopart/muy069\"))\
+                   [#strong[PRIORWORK:10.1093/jopart/muy069?]]) and \
+                   #link(label(\"ref-a/b\"))[2020] and #link(label(\"ref-q\\\"x\"))[#strong[q?]].";
+        let (out, gone) = unlink_missing_citations(typ, &keys(&["a/b"]), false);
+        assert_eq!(
+            out,
+            "\\(#strong[PRIORWORK:10.1093/jopart/muy069?]) and \
+             #link(label(\"ref-a/b\"))[2020] and #strong[q?]."
+        );
+        assert_eq!(gone, vec!["PRIORWORK:10.1093/jopart/muy069", "q\"x"]);
+
+        let (out, _) = unlink_missing_citations(
+            "#cite(label(\"PRIORWORK:10.1/x\"), form: \"prose\") and #cite(label(\"a/b\")).",
+            &keys(&["a/b"]),
+            true,
+        );
+        assert_eq!(out, "#strong(\"PRIORWORK:10.1/x?\") and #cite(label(\"a/b\")).");
+
+        // Nothing changes when every referenced key exists
+        let clean = "A #link(<ref-a>)[2020] and @fig-x in raw Typst and #cite(<b>).";
+        assert_eq!(
+            unlink_missing_citations(clean, &keys(&["a"]), false),
+            (clean.to_string(), vec![])
+        );
+
+        // Native citations leave defined labels untouched
+        let native = "@k1 and #cite(<k2>, form: \"prose\") and @k3[p.~4] and @there. \
+                      See @lab, <lab> and @gone.";
+        let (out, gone) = unlink_missing_citations(native, &keys(&["there"]), true);
+        assert_eq!(
+            out,
+            "#strong(\"k1?\") and #strong(\"k2?\") and #strong(\"k3?\") (p.~4) and \
+             @there. See @lab, <lab> and #strong(\"gone?\")."
+        );
+        assert_eq!(gone, vec!["k2", "k1", "k3", "gone"]);
     }
 }

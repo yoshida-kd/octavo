@@ -67,7 +67,7 @@ pub fn parse_args(args: &[String]) -> Option<Args> {
     })
 }
 
-/// Port of `octavo/fontfetch.py::ensure`: fetch any missing layout fonts before typesetting,
+/// Fetch any missing layout fonts before typesetting,
 /// returning a `FontStore` that sees the fetched fonts.
 fn ensure_fonts(cfg: &config::Config, offline: bool, quiet: bool) -> Arc<FontStore> {
     let disabled = offline

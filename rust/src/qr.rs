@@ -487,5 +487,18 @@ mod tests {
         let out = svg("https://example.org", 4).expect("svg");
         assert!(out.starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 33 33\" "));
         assert!(out.ends_with("fill=\"#000\"/></svg>\n"));
+        assert!(svg("x", 4).expect("svg").contains("<svg"));
+    }
+
+    #[test]
+    fn finder_and_dark_module_for_url() {
+        let m = matrix("https://example.org/paper").expect("v2 matrix");
+        assert_eq!(m.len(), 25);
+        assert_eq!(&m[0][..7], &[true; 7]);
+        assert_eq!(
+            &m[1][..7],
+            &[true, false, false, false, false, false, true]
+        );
+        assert!(m[m.len() - 8][8]);
     }
 }

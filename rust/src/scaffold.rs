@@ -32,7 +32,7 @@ use crate::prepare::md;
 use crate::prepare::preprocess::is_py_ws;
 use crate::values as val_loader;
 
-// ---------------------------------------------------------------- constants (`octavo/scaffold.py`)
+// ---------------------------------------------------------------- constants
 
 const CONFIG_FILE: &str = "octavo.toml";
 const DOCS_SRC: &str = "docs/*/";
@@ -416,7 +416,6 @@ fn toml_str_list(items: &[&str]) -> String {
     format!("[{}]", inner.join(", "))
 }
 
-/// Port of `octavo/scaffold.py::documents_block`.
 pub fn documents_block(lang: &str) -> String {
     let is_ja = lang == "ja";
     let mut lines: Vec<String> = (if is_ja {
@@ -452,7 +451,6 @@ pub fn documents_block(lang: &str) -> String {
     lines.join("\n")
 }
 
-/// Port of `octavo/scaffold.py::render`.
 pub fn render(text: &str, subs: &[(&str, &str)], markdown: bool) -> String {
     let mut out = text.to_string();
     for &(k, v) in subs {
@@ -479,7 +477,6 @@ fn render_template(
     Ok(render(&raw, subs, rel.ends_with(".md")))
 }
 
-/// Port of `octavo/scaffold.py::project_target`.
 fn project_target(rel: &str) -> String {
     if rel == "literature.bib" {
         return "literature/literature.bib".to_string();
@@ -496,7 +493,6 @@ fn project_target(rel: &str) -> String {
     parts.join("/")
 }
 
-/// Port of `octavo/scaffold.py::with_front`.
 pub fn with_front(text: &str, lines: &[&str]) -> String {
     let Some(caps) = FRONT_MATTER_HEAD.captures(text) else {
         let mut out = String::from("---\n");
@@ -525,7 +521,6 @@ pub fn with_front(text: &str, lines: &[&str]) -> String {
     format!("---\n{fm}{add}---\n{}", &text[whole.end()..])
 }
 
-/// Port of `octavo/scaffold.py::parse_parts`.
 fn parse_parts(spec: &str, ui_lang: &str) -> Result<HashMap<String, String>, String> {
     let mut out = HashMap::new();
     for raw in spec.split(',') {

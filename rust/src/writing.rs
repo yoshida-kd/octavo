@@ -1,4 +1,4 @@
-//! Writing rules and phrase banks (`octavo/writing.py`): finding the packs, choosing and layering them for a
+//! Writing rules and phrase banks: finding the packs, choosing and layering them for a
 //! manuscript, checking them, and the lines a rule's `Flag:` matches. The commands are in
 //! `writing_cmd.rs`; `octavo check` (`audit.rs`), `outline` and `revise` read this too.
 //!
@@ -2338,4 +2338,68 @@ pub fn audit_collect(cfg: &Config, lang: &str) -> Res<AuditWriting> {
         ));
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn builtin_sections() -> Vec<String> {
+        SECTIONS.iter().map(|&(k, _)| k.to_string()).collect()
+    }
+
+    #[test]
+    fn heading_above_line_picks_section() {
+        let mut known = builtin_sections();
+        known.push("case-selection".into());
+        let text = "---\ntitle: T\nlang: en\n---\n\n# Introduction\n\nText.\n\n\
+                    # Data and Methods\n\nText.\n\n# Results\n\n## Main table\n\n\
+                    Text.\n\n# Robustness {.appendix}\n\nText.\n";
+        let lines: Vec<&str> = text.split('\n').collect();
+        let line = |s: &str| lines.iter().position(|&l| l == s).unwrap() + 1;
+        assert_eq!(section_at(text, 2, &known, false), (None, None));
+        assert_eq!(section_at(text, line("# Introduction") + 2, &known, false).0.as_deref(), Some("introduction"));
+        assert_eq!(
+            section_at(text, line("# Data and Methods") + 2, &known, false),
+            (Some("design".into()), Some("Data and Methods".into()))
+        );
+        // Subheading without a section keyword falls back to the enclosing heading.
+        assert_eq!(
+            section_at(text, line("## Main table") + 2, &known, false),
+            (Some("results".into()), Some("Results".into()))
+        );
+        assert_eq!(section_at(text, lines.len(), &known, false).0.as_deref(), Some("appendix"));
+        assert_eq!(section_at(text, 1, &known, true).0.as_deref(), Some("appendix"));
+        assert_eq!(match_section("Theory and Hypotheses", &known), Some("theory"));
+        assert_eq!(match_section("Case Selection", &known), Some("case-selection"));
+        assert_eq!(match_section("Case Selection", &builtin_sections()), Some("design"));
+    }
+
+    #[test]
+    fn heading_names_section_by_label() {
+        let known = builtin_sections();
+        let text = "# Adding Capacity When Work Rises {#sec-literature}\n\nA.\n\n\
+                    ## How Offices Respond {#sec-theory-2}\n\nB.\n\n\
+                    # Where It All Comes From {#sec-data}\n\nC.\n\n\
+                    # What We Did First {#sec-intro}\n\nD.\n\n\
+                    # Results {#sec-design}\n\nE.\n\n\
+                    # A Title With No Hint {#sec-other}\n\n## Deeper\n\nF.\n";
+        let lines: Vec<&str> = text.split('\n').collect();
+        let at = |body: &str| lines.iter().position(|&l| l == body).unwrap() + 1;
+        let got: Vec<Option<String>> = ["A.", "B.", "C.", "D.", "E.", "F."]
+            .into_iter()
+            .map(|b| section_at(text, at(b), &known, false).0)
+            .collect();
+        assert_eq!(
+            got,
+            [
+                Some("literature".into()),
+                Some("theory".into()),
+                Some("design".into()),
+                Some("introduction".into()),
+                Some("design".into()), // label beats heading words
+                None,
+            ]
+        );
+    }
 }

@@ -885,3 +885,116 @@ fn say(plan: &Plan, done: Option<&Done>, refused: &str, keys: Option<&[String]>,
     );
     u8::from(!done.failed.is_empty())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_sections(text: &str, keep: &HashSet<&str>, start: i64, appendix: bool) -> Vec<Section> {
+        let envs = crossref::theorem_envs(None, "en").unwrap();
+        let kinds = crossref::kinds_of(Some(&envs));
+        let kinds: Vec<&str> = kinds.iter().map(String::as_str).collect();
+        printed_sections(text, &kinds, keep, start, &envs, appendix)
+    }
+
+    #[test]
+    fn several_manuscripts_get_one_collection_each() {
+        let keep = HashSet::from(["print", "doc", "typst", "pdf", "paper"]);
+        let docs = vec![
+            ("a".into(), test_sections("# One\n\n@x\n\n# Two\n\n# Three\n\n@y @x\n", &keep, 1, false)),
+            ("a".into(), test_sections("# Extra\n\n@z\n", &keep, 1, true)),
+            ("b".into(), test_sections("Before @w.\n\n# Intro\n\n@x\n", &keep, 1, false)),
+        ];
+        let set = |ks: &[&str]| ks.iter().map(|s| s.to_string()).collect::<BTreeSet<_>>();
+        let p = |xs: &[&str]| xs.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            section_paths(&docs, "en"),
+            vec![
+                (p(&["a", "01 One"]), set(&["x"])),
+                (p(&["a", "03 Three"]), set(&["x", "y"])),
+                (p(&["a", "A1 Extra"]), set(&["z"])),
+                (p(&["b", "00 Opening"]), set(&["w"])),
+                (p(&["b", "01 Intro"]), set(&["x"])),
+            ]
+        );
+        assert_eq!(
+            section_paths(&docs[..1], "ja"),
+            vec![
+                (p(&["01 One"]), set(&["x"])),
+                (p(&["03 Three"]), set(&["x", "y"])),
+            ]
+        );
+    }
+
+    #[test]
+    fn sections_are_numbered_as_in_the_handout() {
+        let src = concat!(
+            "Before @w.\n\n# Guidance\n\n@g\n\n# Hiring\n\n@h\n\n",
+            "::: {.slides-only}\n# Reaction papers\n\n@r\n:::\n\n# Promotion\n\n@p\n\n",
+            "# Notes {.appendix}\n\n@n\n"
+        );
+        let keep = HashSet::from(["print", "doc", "typst", "pdf", "handout"]);
+        let got = test_sections(src, &keep, 0, false);
+        let heads: Vec<(Option<&str>, Option<&str>)> =
+            got.iter().map(|s| (s.number.as_deref(), s.title.as_deref())).collect();
+        assert_eq!(
+            heads,
+            vec![
+                (None, None),
+                (Some("0"), Some("Guidance")),
+                (Some("1"), Some("Hiring")),
+                (Some("2"), Some("Promotion")),
+                (Some("A1"), Some("Notes")),
+            ]
+        );
+        let cited: Vec<&str> = got[2].keys.iter().map(String::as_str).collect();
+        assert_eq!(cited, vec!["h", "r"]);
+        let paths: Vec<Vec<String>> = section_paths(&[("a".into(), got)], "en")
+            .into_iter()
+            .map(|(p, _)| p)
+            .collect();
+        assert_eq!(
+            paths,
+            vec![
+                vec!["0 Opening"],
+                vec!["00 Guidance"],
+                vec!["01 Hiring"],
+                vec!["02 Promotion"],
+                vec!["A1 Notes"],
+            ]
+        );
+    }
+
+    #[test]
+    fn zotero_sections_leave_out_the_other_language() {
+        let dir = std::env::temp_dir().join(format!("octavo-tidy-tr-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("docs/pp")).unwrap();
+        std::fs::write(
+            dir.join("octavo.toml"),
+            "lang = \"ja\"\n\n[documents.docs]\nsrc = \"docs/*/\"\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("docs/pp/pp.md"),
+            "---\ntitle: 論文\noutputs: [pdf]\n---\n\n# はじめに\n\n@smith2020\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("docs/pp/pp.en.md"),
+            "---\ntitle: Paper\nlang: en\noutputs: [pdf]\n---\n\n# Intro\n\n@smith2020\n",
+        )
+        .unwrap();
+        let cfg = crate::config::load(Some(&dir.join("octavo.toml"))).unwrap();
+        let lang = main_lang(&cfg).unwrap();
+        assert_eq!(lang, "ja");
+        let paths: Vec<Vec<String>> = tidy_sections(&cfg, &lang)
+            .unwrap()
+            .into_iter()
+            .map(|(p, _)| p)
+            .collect();
+        assert!(!paths.is_empty());
+        assert!(paths.iter().all(|p| p.len() == 1));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

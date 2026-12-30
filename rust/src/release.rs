@@ -241,3 +241,43 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
     println!("{}", py_strip(&out));
     Ok(ExitCode::SUCCESS)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn result(doc: &str, target: &str, compiled: Option<PathBuf>, outputs: Vec<PathBuf>) -> PreviewResult {
+        PreviewResult {
+            doc: doc.into(),
+            target: target.into(),
+            ok: true,
+            outputs,
+            compiled,
+            report: Vec::new(),
+            appendix: false,
+            lines: None,
+            hint: None,
+            needs: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn attachments_are_named_after_the_version() {
+        let holder = Holder::new("octavo-release-assets-").unwrap();
+        let f = &holder.0;
+        for n in ["main.pdf", "mypaper.docx", "deck.pdf", "deck-notes.pdf"] {
+            fs::write(f.join(n), b"x").unwrap();
+        }
+        let got = assets(
+            &[
+                result("mypaper", "typst", Some(f.join("main.pdf")), vec![]),
+                result("mypaper", "docx", None, vec![f.join("mypaper.docx")]),
+                result("deck", "typst-slides", Some(f.join("deck.pdf")), vec![]),
+                result("deck", "typst-notes", Some(f.join("deck-notes.pdf")), vec![]),
+            ],
+            "v1",
+        );
+        let names: Vec<&str> = got.iter().map(|(_, n)| n.as_str()).collect();
+        assert_eq!(names, ["mypaper-v1.pdf", "mypaper-v1.docx", "deck-v1-typst-slides.pdf", "deck-v1-typst-notes.pdf"]);
+    }
+}

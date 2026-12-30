@@ -1,5 +1,5 @@
 //! The settings file Octavo, Priorwork and Refolio share (`~/.config/refolio/env`), ported from
-//! `octavo/sharedenv.py`, and the Zotero key read from it (`zotero.py::credentials`). The values are
+//! `octavo/sharedenv.py`, and the Zotero key read from it. The values are
 //! never printed.
 
 use std::collections::HashMap;
@@ -147,4 +147,36 @@ pub fn zotero_credentials(lang: &str) -> (String, String) {
             .unwrap_or_default()
     };
     (of("ZOTERO_API_KEY"), of("ZOTERO_USER_ID"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_format_and_bom() {
+        let got = parse(
+            "# a comment\nAI_URL=\"http://localhost:11434/v1\"\nAI_MODEL='gemma'\n\
+             EMPTY=\n  SPACED = x y  \nnot a line\nexport X=1\nUNKNOWN_KEY=kept\nAI_MODEL=later\n",
+        );
+        let want: HashMap<String, String> = [
+            ("AI_URL", "http://localhost:11434/v1"),
+            ("AI_MODEL", "later"),
+            ("EMPTY", ""),
+            ("SPACED", "x y"),
+            ("UNKNOWN_KEY", "kept"),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.into(), v.into()))
+        .collect();
+        assert_eq!(got, want);
+
+        let dir = std::env::temp_dir().join(format!("octavo-sharedenv-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("env");
+        std::fs::write(&file, "\u{feff}AI_URL=http://x\n").unwrap();
+        let text = read(&file).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(parse(&text).get("AI_URL").map(String::as_str), Some("http://x"));
+    }
 }

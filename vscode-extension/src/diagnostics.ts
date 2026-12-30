@@ -1,6 +1,6 @@
 // diagnostics.ts — 存在しない引用キーに赤波線、.bib の傷に警告を出す。
 //
-// 判定は Python 側（octavo/check.py）の結果をそのまま使う。ここでは
+// 判定は CLI（octavo checkbib）の結果をそのまま使う。ここでは
 // 「その結果を、開いているドキュメントのどこに置くか」だけを決める。
 
 import * as vscode from 'vscode';

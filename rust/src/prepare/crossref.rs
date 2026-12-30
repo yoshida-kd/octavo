@@ -59,7 +59,7 @@ pub struct Numbering {
     pub items: Vec<Item>,
 }
 
-/// Build the `{class_name: Env}` table in Python dict order (`octavo/crossref.py::theorem_envs`).
+/// Build the `{class_name: Env}` table in Python dict order.
 pub fn theorem_envs(
     cfg_envs: Option<&serde_json::Map<String, serde_json::Value>>,
     lang: &str,
@@ -1326,5 +1326,38 @@ mod tests {
             let short = args.get("short").and_then(|v| v.as_bool()).unwrap_or(false);
             json!(text_of(&item, s(r, "lang"), short))
         });
+    }
+
+    #[test]
+    fn figure_notes_match_figure_table_and_stray() {
+        let src = "\
+![T[^a]](x.png){#fig-a}
+
+::: {.figure-note}
+src
+:::
+
+| a |
+|---|
+| 1 |
+
+: Cap {#tbl-b}
+
+::: figure-note
+n
+:::
+
+text
+
+::: {.figure-note}
+stray
+:::";
+        let lines: Vec<&str> = src.split('\n').collect();
+        let (found, stray) = figure_notes(&lines);
+        let pairs: Vec<(usize, &str)> = found.iter().map(|(a, _, _, k)| (*a, *k)).collect();
+        assert_eq!(pairs, vec![(0, "fig"), (6, "tbl")]);
+        assert_eq!(stray.len(), 1);
+        let cap = IMAGE.captures(lines[0]).unwrap();
+        assert_eq!(cap.name("alt").unwrap().as_str(), "T[^a]");
     }
 }

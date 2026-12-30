@@ -908,4 +908,63 @@ mod tests {
             })
         });
     }
+
+    #[test]
+    fn write_like_keeps_line_endings() {
+        let dir = std::env::temp_dir().join(format!("octavo-migrate-eol-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("x.md");
+        write_like(&f, "a\nb\n", b"old\r\nfile\r\n").unwrap();
+        assert_eq!(fs::read(&f).unwrap(), b"a\r\nb\r\n");
+        write_like(&f, "a\nb\n", b"old\nfile\n").unwrap();
+        assert_eq!(fs::read(&f).unwrap(), b"a\nb\n");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn title_heading_moves_into_front_matter() {
+        let doc = Document {
+            name: "x".into(),
+            src: PathBuf::from("a"),
+            profile: "paper".into(),
+            targets: vec!["typst".into()],
+            appendix: None,
+            out: None,
+            meta: serde_json::Map::new(),
+            sessions: false,
+            part: None,
+            config_targets: Vec::new(),
+            derived: false,
+            translation_of: None,
+            lang: None,
+        };
+        let mv = Move {
+            doc: &doc,
+            dest: PathBuf::from("b"),
+            others: Vec::new(),
+            front: vec!["outputs: [pdf]".into()],
+            notes: Vec::new(),
+        };
+        let got = rewrite(
+            "```r\n# Of `lm()`\n```\n\n# Of `lm()`  \n\n## Intro\n",
+            &mv,
+            Path::new("/p/papers/x"),
+            Path::new("/p/docs/x"),
+        );
+        let parts: Vec<&str> = got.split("---\n").skip(1).collect();
+        assert_eq!(
+            parts,
+            vec!["title: Of `lm()`\noutputs: [pdf]\n", "\n```r\n# Of `lm()`\n```\n\n\n## Intro\n"],
+            "{got}"
+        );
+        let got = rewrite(
+            "# The Title\n\n## Intro\n\nText.\n",
+            &mv,
+            Path::new("/p/papers/x"),
+            Path::new("/p/docs/x"),
+        );
+        assert!(got.starts_with("---\ntitle: The Title\noutputs: [pdf]\n---\n"), "{got}");
+        assert!(!got.contains("# The Title"));
+    }
 }

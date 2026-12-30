@@ -1,6 +1,6 @@
 // bib.ts — `octavo checkbib --json` の結果をキャッシュして配る。
 //
-// 判定ロジック（何が壊れているか）は Python 側の octavo/check.py に1箇所
+// 判定ロジック（何が壊れているか）は CLI（octavo checkbib） に1箇所
 // だけある。この拡張はそれを JSON で受け取って表示するだけで、BibTeX の
 // パーサや検査ルールを TypeScript 側で作り直さない。`octavo checkbib` を手で
 // 打ったときと拡張の診断が食い違うことがないようにするため。

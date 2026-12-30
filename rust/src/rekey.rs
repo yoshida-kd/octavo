@@ -247,3 +247,65 @@ pub fn run(cfg: &Config, given: &Given) -> Result<u8, String> {
     }
     Ok(0)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn rewrite_forms() {
+        let m = vec![("smith2009a".to_string(), "smith2009".to_string())];
+        let text = concat!(
+            "As @smith2009a shows [-@smith2009a, p. 3; @other2001]. End @smith2009a.\n",
+            "Braced @{smith2009a}, \\poscite{smith2009a}, not @smith2009ab nor @smith2009a.b ",
+            "nor mail@smith2009a nor `@smith2009a`.\n\n```\n@smith2009a\n```\n"
+        );
+        let (got, n) = rewrite(text, &m);
+        assert_eq!(n, 5);
+        let want = text
+            .replace("@smith2009a shows", "@smith2009 shows")
+            .replace("[-@smith2009a,", "[-@smith2009,")
+            .replace("End @smith2009a.", "End @smith2009.")
+            .replace("@{smith2009a}", "@{smith2009}")
+            .replace("poscite{smith2009a}", "poscite{smith2009}");
+        assert_eq!(got, want);
+    }
+
+    #[test]
+    fn record_is_followed_in_order() {
+        let dir = std::env::temp_dir().join(format!("octavo-rekey-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("r.json");
+
+        std::fs::write(
+            &p,
+            r#"{"renamed":[{"old":"a","new":"b"},{"old":"b","new":"c"},{"old":"x","new":"y"},{"old":"y","new":"x"}]}"#,
+        )
+        .unwrap();
+        let got: BTreeMap<String, String> = read_map(&p).unwrap().unwrap().into_iter().collect();
+        assert_eq!(
+            got,
+            BTreeMap::from([
+                ("a".into(), "c".into()),
+                ("b".into(), "c".into()),
+                ("y".into(), "x".into()),
+            ])
+        );
+
+        std::fs::write(
+            &p,
+            r#"{"renamed":[{"old":"smith2009a","new":"smith2009"},{"old":"smith2009","new":"smith2009a","undo":true}]}"#,
+        )
+        .unwrap();
+        let m = read_map(&p).unwrap().unwrap();
+        assert_eq!(m, vec![("smith2009".into(), "smith2009a".into())]);
+        assert_eq!(rewrite("[@smith2009] [@smith2009a]", &m).0, "[@smith2009a] [@smith2009a]");
+
+        std::fs::write(&p, r#"{"k2001a":"k2001"}"#).unwrap();
+        assert_eq!(read_map(&p).unwrap().unwrap(), vec![("k2001a".into(), "k2001".into())]);
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

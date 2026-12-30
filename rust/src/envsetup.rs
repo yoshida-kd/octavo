@@ -354,3 +354,58 @@ pub fn run(cmd: &Command) -> Result<ExitCode, &'static str> {
         Command::Tools(t) => Ok(tools(t, lang)),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn env_script_installs_project_dependencies() {
+        assert!(R_SCRIPT_TAIL.contains("octavo_missing(\".\")"));
+    }
+
+    #[test]
+    fn r_scripts_choose_cran_via_octavo_repos() {
+        for code in [R_FUNCTIONS_TAIL, R_EDITOR_SCRIPT_TAIL] {
+            assert!(code.contains("octavo_repos()"));
+            assert!(!code.contains("repos <- c(CRAN = \"https://cloud.r-project.org\")"));
+        }
+        // Keep the non-Linux PPM URL in R_REPOS so renv.lock stays portable.
+        assert!(R_REPOS.contains("packagemanager.posit.co/cran/latest"));
+        assert!(!R_REPOS.contains("__linux__"));
+    }
+
+    #[test]
+    fn setup_scripts_install_languageserver_the_same_way() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+        let full = format!("{R_REPOS}{R_EDITOR_SCRIPT_TAIL}");
+        let code = full.trim();
+        let sh = std::fs::read_to_string(repo.join("setup.sh")).unwrap();
+        let sh_start = sh.find("R_EDITOR='").expect("R_EDITOR in setup.sh") + "R_EDITOR='".len();
+        let sh_end = sh[sh_start..].find("'\n").expect("end of R_EDITOR") + sh_start;
+        assert_eq!(sh[sh_start..sh_end].trim(), code);
+
+        let ps_raw = std::fs::read_to_string(repo.join("setup.ps1")).unwrap();
+        let ps = ps_raw.strip_prefix('\u{feff}').unwrap_or(&ps_raw).replace("\r\n", "\n");
+        let ps_anchor = ps.find("octavo-r-editor.R'").expect("octavo-r-editor.R in setup.ps1");
+        let ps_here = ps[ps_anchor..].find("@'\n").expect("here-string start") + ps_anchor + "@'\n".len();
+        let ps_end = ps[ps_here..].find("\n'@").expect("here-string end") + ps_here;
+        assert_eq!(ps[ps_here..ps_end].trim(), code);
+        assert!(code.contains("include.site = FALSE"));
+        assert!(code.contains("package_dependencies"));
+    }
+
+    #[test]
+    fn requirements_with_only_comments_list_nothing() {
+        let dir = std::env::temp_dir().join(format!("octavo-env-req-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let req = dir.join("requirements.txt");
+        std::fs::write(&req, "# comment\n\n  # indented\n").unwrap();
+        assert!(!has_requirements(&req));
+        assert!(!has_requirements(&dir.join("nope.txt")));
+        std::fs::write(&req, "# comment\npandas==2.3.1\n").unwrap();
+        assert!(has_requirements(&req));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
