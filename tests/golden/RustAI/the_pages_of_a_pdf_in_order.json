@@ -155,7 +155,7 @@
     ],
     1,
     "",
-    "t.pdf has no text to read (a scan? transcribe it with the ocr task first, or install Refolio: pip install refolio)\n"
+    "t.pdf has no text to read (a scan? transcribe it with the ocr task first, or install datspin-scan, which comes with Datspin PDF)\n"
    ],
    [
     [
@@ -166,7 +166,7 @@
     ],
     1,
     "",
-    "scan.pdf has no text to read (a scan? transcribe it with the ocr task first, or install Refolio: pip install refolio)\n"
+    "scan.pdf has no text to read (a scan? transcribe it with the ocr task first, or install datspin-scan, which comes with Datspin PDF)\n"
    ]
   ],
   "",

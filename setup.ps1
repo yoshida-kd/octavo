@@ -103,7 +103,7 @@ if (-not $NoQuarto) {
 }
 
 # ---------------------------------------------------------------------
-# 既定の書体（rust/src/build/mod.rs の FONT_SERIF / FONT_SANS）。Windows にも BIZ UD は入っているが
+# 既定の書体（rust/src/build/layout.rs の FONT_SERIF / FONT_SANS）。Windows にも BIZ UD は入っているが
 # 名前が違う（「BIZ UDMincho Medium」）ので、Linux・Mac と同じ名前の Google Fonts 版を
 # 利用者のフォントとして入れる（管理者は要らない）。なくても游明朝・游ゴシックに落ちる。
 Say 'フォント' 'Fonts'

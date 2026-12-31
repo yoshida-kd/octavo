@@ -39,7 +39,7 @@ octavo/
     src/preview.rs  quick.rs  typeset.rs   the live preview
     src/args.json          the commands and their options
     src/messages_ja.json   the Japanese of every message (the source strings are English)
-  tests/                   test_octavo.py runs the binary on whole projects; golden/ holds what it must do (twin.py)
+  tests/                   test_octavo.py runs the binary on whole projects: suite/ has the tests by subject, golden/ what must come out (twin.py)
   templates/                every template, each replaceable (§7; templates/README.md)
     project/                the frame octavo init writes (ja/ or en/)
     claude/                 the project CLAUDE.md, one section per kind of part

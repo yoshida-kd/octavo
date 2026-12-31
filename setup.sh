@@ -223,7 +223,7 @@ install_macos() {
 
   [ "$WITH_PANDOC" = 1 ] && install_pandoc
   if [ "$WITH_CJK" = 1 ]; then
-    # 既定の書体（rust/src/build/mod.rs の FONT_SERIF / FONT_SANS）。どれもなくても、
+    # 既定の書体（rust/src/build/layout.rs の FONT_SERIF / FONT_SANS）。どれもなくても、
     # macOS に最初からあるヒラギノに落ちるので組版は止まらない。
     say "フォント" "Fonts"
     for c in font-biz-udmincho font-biz-udgothic font-inter \
@@ -284,7 +284,7 @@ PKGS=(fontconfig curl ca-certificates xz-utils)
 if [ "$WITH_CJK" = 1 ]; then
   PKGS+=(fonts-noto-cjk fonts-noto-cjk-extra)
 fi
-# 既定の書体（rust/src/build/mod.rs の FONT_SERIF / FONT_SANS）。和文は等幅の BIZ UD、
+# 既定の書体（rust/src/build/layout.rs の FONT_SERIF / FONT_SANS）。和文は等幅の BIZ UD、
 # スライドの欧文は Inter。古い Ubuntu にはないパッケージもあるので、
 # apt が知っているものだけ足す（なければ Typst が Noto に落ちるので組版は止まらない）。
 OPTIONAL_FONTS=(fonts-inter)

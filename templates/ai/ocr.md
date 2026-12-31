@@ -2,7 +2,7 @@
 title: Transcribe an image (OCR)
 input: [image, pdf-pages]
 output: '{dir}/{name}.md'
-refolio: text
+scans: text
 ---
 Transcribe all the text in this image as Markdown.
 

@@ -583,6 +583,8 @@ struct SharedSettings {
     zotero: Vec<(&'static str, Option<&'static str>)>,
     ai: Vec<(&'static str, bool)>,
     refolio: Option<String>,
+    /// What reads scanned PDFs: datspin-scan, else refolio.
+    scans: Option<String>,
 }
 
 /// The settings shared with Priorwork and Refolio (`sharedenv.load`); others being able to read them is
@@ -650,6 +652,7 @@ fn collect_shared_settings(lang: &str) -> SharedSettings {
         zotero,
         ai,
         refolio,
+        scans: crate::ai::Reader::find().map(|r| r.exe.to_string_lossy().into_owned()),
     }
 }
 
@@ -1245,13 +1248,13 @@ fn shared_settings_report(s: &SharedSettings, lang: &str) {
             &[("keys", &keys_str)],
         )
     );
-    let refolio_where = s.refolio.as_deref().unwrap_or_else(|| tr("not found", lang));
+    let scans_where = s.scans.as_deref().unwrap_or_else(|| tr("not found", lang));
     println!(
         "  {}",
         tr_pairs(
-            "refolio (text from scanned PDFs): {where}",
+            "text from scanned PDFs (datspin-scan, else refolio): {where}",
             lang,
-            &[("where", refolio_where)],
+            &[("where", scans_where)],
         )
     );
 }
@@ -1541,6 +1544,7 @@ fn shared_to_json(s: &SharedSettings) -> Value {
             None => Value::Null,
         },
     );
+    obj.insert("scans".into(), s.scans.clone().map_or(Value::Null, Value::String));
     Value::Object(obj)
 }
 

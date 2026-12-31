@@ -5,26 +5,35 @@
 //! laid out, asking the last layout for page numbers, references and counters. The whole document follows once the
 //! writer pauses (`preview.rs`), so nothing shown here has to last.
 //!
+//! Words that stand where they cannot be changed so (in a table, in what a template wraps in a `context`) are changed in
+//! the Typst source instead, which is evaluated again: some 7 ms more.
+//!
 //! An element finds its numbers by its place among the others, and that depends on how many runs of pages came before:
 //! empty pages in front stand for them. How many is found by laying the part out unedited until it looks as it does in the
 //! whole (`Base::prepare`). A part that never does is not used, and neither are its pages that differ.
 
 use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
+use std::num::NonZeroUsize;
 
 use comemo::Track;
-use typst::World;
+use typst::{Library, World};
+use typst::diag::{FileResult, StrResult};
+use typst::ecow::{EcoString, EcoVec};
 use typst::engine::{Engine, Route, Sink, Traced};
-use typst::foundations::{Content, NativeElement, Selector, SequenceElem, StyleChain, StyledElem, Target, TargetElem};
-use typst::introspection::{Introspector, Tag};
+use typst::foundations::{
+    Bytes, Content, Datetime, Duration, Element, Label, NativeElement, Selector, SequenceElem, StyleChain, StyledElem, Target,
+    TargetElem, Value,
+};
+use typst::introspection::{DocumentPosition, Introspector, Location, MetadataElem, Tag};
 use typst::layout::{BlockBody, BlockElem, Frame, FrameItem, PagebreakElem};
 use typst::model::{
     EmphElem, EnumElem, EnumItem, FigureElem, FootnoteBody, FootnoteElem, HeadingElem, LinkElem, ListElem, ListItem,
-    ParElem, StrongElem,
+    Numbering, ParElem, StrongElem,
 };
-use typst::syntax::Span;
-use typst::text::TextElem;
-use typst::utils::{Protected, hash128};
+use typst::syntax::{FileId, LinkedNode, Side, Source, Span, SyntaxKind, VirtualPath};
+use typst::text::{Font, FontBook, TextElem};
+use typst::utils::{LazyHash, PicoStr, Protected, hash128};
 use typst_layout::{Page, PagedDocument};
 
 /// The main file's content, as `relayout` evaluates it (remembered by Typst when nothing changed).
@@ -72,6 +81,12 @@ struct Part {
     /// Its first page (from 0), and which of its pages look as they do in the whole.
     from: usize,
     good: Vec<bool>,
+    /// What has a place in it, in order.
+    placed: Vec<(Element, Location)>,
+    /// Places it has in the whole that are others than those it finds by itself.
+    to: HashMap<Location, Location>,
+    /// Its headings, by place, and what they say.
+    headings: HashMap<Location, u128>,
 }
 
 impl Part {
@@ -169,6 +184,34 @@ impl Base {
         old: &str,
         new: &str,
     ) -> Option<Vec<Page>> {
+        let (part, content) = self.swapped(last, old, new).or_else(|| self.evaluated_again(world, old, new))?;
+        let (made, said) = self.laid_out(world, last, part, content, (from, to))?;
+        // the pages of other parts, whose heads may say what the heading did
+        let others = if said.is_empty() { HashMap::new() } else { self.with_said(world, last, part, said, (from, to)) };
+        let as_it_was = |i: usize| others.get(&i).or_else(|| last.pages().get(i)).cloned();
+        let mut pages = Vec::new();
+        for i in from..=to {
+            let whole = last.pages().get(i);
+            pages.push(match i.checked_sub(part.from) {
+                // before the part: as it was
+                None => as_it_was(i)?,
+                Some(k) if k < made.len() => {
+                    // (a page more than there were: numbered by those before it)
+                    if !part.good.get(k).copied().unwrap_or(true) {
+                        return None;
+                    }
+                    Page { number: whole.map_or(made[k].number, |w| w.number), ..made[k].clone() }
+                }
+                // after it: as it was, unless the part has a page more or less now
+                Some(_) if made.len() == part.good.len() => as_it_was(i)?,
+                Some(_) => return None,
+            });
+        }
+        Some(pages)
+    }
+
+    /// The part that holds `old`, with `new` in its place.
+    fn swapped(&self, last: &PagedDocument, old: &str, new: &str) -> Option<(&Part, Content)> {
         let mut found = None;
         let mut times = 0;
         for p in self.parts.values() {
@@ -176,27 +219,293 @@ impl Base {
                 found = Some((p, c));
             }
         }
-        let (part, content) = found.filter(|_| times == 1)?;
-        let made = lay_out(world, last, content, part.before)?;
-        let mut pages = Vec::new();
-        for i in from..=to {
-            let whole = last.pages().get(i);
-            pages.push(match i.checked_sub(part.from) {
-                // before the part: as it was
-                None => whole?.clone(),
-                Some(k) if k < made.len() => {
-                    // (a page more than there were: numbered by those before it)
-                    if !part.good.get(k).copied().unwrap_or(true) || !known(&made[k].frame, last) {
-                        return None;
-                    }
-                    Page { number: whole.map_or(made[k].number, |w| w.number), ..made[k].clone() }
-                }
-                // after it: as it was, unless the part has a page more or less now
-                Some(_) if made.len() == part.good.len() => whole?.clone(),
-                Some(_) => return None,
-            });
+        found.filter(|_| times == 1)
+    }
+
+    /// The same by way of the Typst source: the one part that comes out another.
+    fn evaluated_again(&self, world: &dyn World, old: &str, new: &str) -> Option<(&Part, Content)> {
+        let source = reworded(world.source(world.main()).ok()?, old, new)?;
+        let content = evaluated(&Reworded { world, source })?;
+        let mut found = None;
+        for (&n, p) in &self.parts {
+            let now = part(&content, &self.heads, n)?;
+            if hash128(&now) != hash128(&p.content) && found.replace((p, now)).is_some() {
+                return None;
+            }
         }
-        Some(pages)
+        found
+    }
+
+    /// `content`, which is `part` with other words, laid out; None if something in view has no place in the last layout.
+    fn laid_out(&self, world: &dyn World, last: &PagedDocument, part: &Part, content: Content, (from, to): (usize, usize)) -> Option<(Vec<Page>, HashMap<Location, Content>)> {
+        let view = |made: &[Page], moved: &Moved| {
+            let mut seen = (from..=to).filter_map(|i| made.get(i.checked_sub(part.from)?));
+            seen.all(|p| each(&p.frame, &|l| moved.page(l).is_some()))
+        };
+        let mut moved = Moved { last: last.introspector().as_ref(), to: part.to.clone(), said: HashMap::new() };
+        // What holds the changed words has another fingerprint: tied to the place it had, and laid out again. What holds a
+        // number that is right only then has its own in the round after.
+        for _ in 0..4 {
+            let made = lay_out(world, &moved, content.clone(), part.before)?;
+            // the head of a page repeats a heading: it is to say what the heading says now
+            let mut news = false;
+            for mut h in headings(&made) {
+                let Some(place) = h.location().map(|l| moved.at(l)) else { continue };
+                h.set_location(place);
+                let says = saying(&h);
+                if part.headings.get(&place).is_some_and(|was| *was != says) && moved.said.get(&place).is_none_or(|was| saying(was) != says) {
+                    moved.says(place, h);
+                    news = true;
+                }
+            }
+            if !news && view(&made, &moved) {
+                return Some((made, moved.said));
+            }
+            let ties = ties(&part.placed, &placed(&made));
+            if !news && ties.keys().all(|now| moved.to.contains_key(now)) {
+                return None;
+            }
+            moved.to.extend(ties.into_iter().map(|(now, was)| (now, part.to.get(&was).copied().unwrap_or(was))));
+        }
+        None
+    }
+}
+
+impl Base {
+    /// The pages in view that parts other than `but` make, with the headings of `said`.
+    fn with_said(&self, world: &dyn World, last: &PagedDocument, but: &Part, said: HashMap<Location, Content>, (from, to): (usize, usize)) -> HashMap<usize, Page> {
+        let mut moved = Moved { last: last.introspector().as_ref(), to: HashMap::new(), said };
+        let mut out = HashMap::new();
+        for p in self.parts.values().filter(|p| !std::ptr::eq(*p, but) && p.from <= to && p.from + p.good.len() > from) {
+            moved.to.clone_from(&p.to);
+            let made = lay_out(world, &moved, p.content.clone(), p.before).filter(|made| made.len() == p.good.len());
+            for (k, page) in made.into_iter().flatten().enumerate().filter(|(k, _)| p.good[*k]) {
+                out.insert(p.from + k, page);
+            }
+        }
+        // (numbered as in the whole)
+        out.iter_mut().for_each(|(i, page)| page.number = last.pages().get(*i).map_or(page.number, |w| w.number));
+        out
+    }
+}
+
+/// The world with other words in the main file.
+struct Reworded<'a> {
+    world: &'a dyn World,
+    source: Source,
+}
+
+impl World for Reworded<'_> {
+    fn library(&self) -> &LazyHash<Library> {
+        self.world.library()
+    }
+    fn book(&self) -> &LazyHash<FontBook> {
+        self.world.book()
+    }
+    fn main(&self) -> FileId {
+        self.world.main()
+    }
+    fn source(&self, id: FileId) -> FileResult<Source> {
+        if id == self.source.id() { Ok(self.source.clone()) } else { self.world.source(id) }
+    }
+    fn file(&self, id: FileId) -> FileResult<Bytes> {
+        self.world.file(id)
+    }
+    fn font(&self, index: usize) -> Option<Font> {
+        self.world.font(index)
+    }
+    fn today(&self, offset: Option<Duration>) -> Option<Datetime> {
+        self.world.today(offset)
+    }
+}
+
+/// `source` with `old` changed to `new` where it stands as text (not in code, a formula, a string or a comment): None if
+/// that is not one place, or if `new` would not be text there.
+fn reworded(mut source: Source, old: &str, new: &str) -> Option<Source> {
+    let text = |source: &Source, from: usize, to: usize| {
+        let root = LinkedNode::new(source.root());
+        let mut at = from;
+        while at < to {
+            match root.leaf_at(at, Side::After) {
+                Some(leaf) if matches!(leaf.kind(), SyntaxKind::Text | SyntaxKind::Space) && leaf.range().end > at => at = leaf.range().end,
+                _ => return false,
+            }
+        }
+        true
+    };
+    let mut places = source.text().match_indices(old).map(|(at, _)| at).filter(|&at| text(&source, at, at + old.len()));
+    let at = places.next().filter(|_| places.next().is_none())?;
+    drop(places);
+    source.edit(at..at + old.len(), new);
+    text(&source, at, at + new.len()).then_some(source)
+}
+
+/// What has a place on the pages, in order, but for paragraphs and lists.
+fn placed(pages: &[Page]) -> Vec<(Element, Location)> {
+    fn walk(frame: &Frame, out: &mut Vec<(Element, Location)>) {
+        for (_, item) in frame.items() {
+            match item {
+                FrameItem::Group(g) => walk(&g.frame, out),
+                FrameItem::Tag(Tag::Start(e, f)) if f.introspectable && !numberless(e) => out.extend(e.location().map(|l| (e.elem(), l))),
+                _ => {}
+            }
+        }
+    }
+    let mut out = Vec::new();
+    pages.iter().for_each(|p| walk(&p.frame, &mut out));
+    out
+}
+
+fn headings(pages: &[Page]) -> Vec<Content> {
+    fn walk(frame: &Frame, out: &mut Vec<Content>) {
+        for (_, item) in frame.items() {
+            match item {
+                FrameItem::Group(g) => walk(&g.frame, out),
+                FrameItem::Tag(Tag::Start(e, f)) if f.introspectable && e.is::<HeadingElem>() => out.push(e.clone()),
+                _ => {}
+            }
+        }
+    }
+    let mut out = Vec::new();
+    pages.iter().for_each(|p| walk(&p.frame, &mut out));
+    out
+}
+
+fn saying(heading: &Content) -> u128 {
+    heading.to_packed::<HeadingElem>().map_or(0, |h| hash128(&h.body))
+}
+
+/// The places that are new, each with the one it had: of the kinds of element of which as many have come as have gone,
+/// taken in order.
+fn ties(before: &[(Element, Location)], now: &[(Element, Location)]) -> HashMap<Location, Location> {
+    let only = |these: &[(Element, Location)], those: &[(Element, Location)]| {
+        let known: HashSet<Location> = those.iter().map(|x| x.1).collect();
+        let mut out: HashMap<Element, Vec<Location>> = HashMap::new();
+        for &(e, l) in these.iter().filter(|x| !known.contains(&x.1)) {
+            out.entry(e).or_default().push(l);
+        }
+        out
+    };
+    let (gone, come) = (only(before, now), only(now, before));
+    let mut to = HashMap::new();
+    for (e, new) in come {
+        if let Some(old) = gone.get(&e).filter(|old| old.len() == new.len()) {
+            to.extend(new.into_iter().zip(old.iter().copied()));
+        }
+    }
+    to
+}
+
+/// The last layout, for things that had another fingerprint in it.
+struct Moved<'a> {
+    last: &'a dyn Introspector,
+    to: HashMap<Location, Location>,
+    /// Headings with the words they have now, by the place they had.
+    said: HashMap<Location, Content>,
+}
+
+impl Moved<'_> {
+    fn at(&self, l: Location) -> Location {
+        self.to.get(&l).copied().unwrap_or(l)
+    }
+
+    /// The heading at `place` is `h` now, and so says what a deck notes of it before it, for the head of the page
+    /// (`#metadata([…]) <octavo-header-section>`).
+    fn says(&mut self, place: Location, h: Content) {
+        let was = self.last.query_first(&Selector::Location(place));
+        let body = |h: &Content| h.to_packed::<HeadingElem>().map(|h| h.body.clone());
+        if let (Some(was), Some(now), Some(label)) = (was.as_ref().and_then(body), body(&h), Label::new(PicoStr::intern("octavo-header-section"))) {
+            let before = Selector::Before {
+                selector: Selector::Label(label).into(),
+                end: Selector::Location(place).into(),
+                inclusive: false,
+            };
+            if let Some(mut noted) = self.last.query(&before).last().cloned()
+                && let Some(l) = noted.location()
+                && let Some(m) = noted.to_packed_mut::<MetadataElem>()
+                && matches!(&m.value, Value::Content(c) if c.plain_text() == was.plain_text())
+            {
+                m.value = Value::Content(now);
+                self.said.insert(l, noted);
+            }
+        }
+        self.said.insert(place, h);
+    }
+
+    fn now(&self, c: Content) -> Content {
+        c.location().and_then(|l| self.said.get(&l)).cloned().unwrap_or(c)
+    }
+
+    fn of(&self, s: &Selector) -> Selector {
+        let all = |v: &EcoVec<Selector>| v.iter().map(|s| self.of(s)).collect();
+        match s {
+            Selector::Location(l) => Selector::Location(self.at(*l)),
+            Selector::Or(v) => Selector::Or(all(v)),
+            Selector::And(v) => Selector::And(all(v)),
+            Selector::Before { selector, end, inclusive } => {
+                Selector::Before { selector: self.of(selector).into(), end: self.of(end).into(), inclusive: *inclusive }
+            }
+            Selector::After { selector, start, inclusive } => {
+                Selector::After { selector: self.of(selector).into(), start: self.of(start).into(), inclusive: *inclusive }
+            }
+            Selector::Within { selector, ancestor } => {
+                Selector::Within { selector: self.of(selector).into(), ancestor: self.of(ancestor).into() }
+            }
+            Selector::Elem(..) | Selector::Label(_) | Selector::Regex(_) | Selector::Can(_) => s.clone(),
+        }
+    }
+}
+
+impl Introspector for Moved<'_> {
+    fn query(&self, s: &Selector) -> EcoVec<Content> {
+        let found = self.last.query(&self.of(s));
+        if self.said.is_empty() { found } else { found.into_iter().map(|c| self.now(c)).collect() }
+    }
+    fn query_first(&self, s: &Selector) -> Option<Content> {
+        self.last.query_first(&self.of(s)).map(|c| self.now(c))
+    }
+    fn query_unique(&self, s: &Selector) -> StrResult<Content> {
+        self.last.query_unique(&self.of(s)).map(|c| self.now(c))
+    }
+    fn query_label(&self, label: Label) -> StrResult<&Content> {
+        let found = self.last.query_label(label)?;
+        Ok(found.location().and_then(|l| self.said.get(&l)).unwrap_or(found))
+    }
+    fn query_labelled(&self) -> EcoVec<Content> {
+        self.last.query_labelled().into_iter().map(|c| self.now(c)).collect()
+    }
+    fn query_count_before(&self, s: &Selector, end: Location) -> usize {
+        self.last.query_count_before(&self.of(s), self.at(end))
+    }
+    fn label_count(&self, label: Label) -> usize {
+        self.last.label_count(label)
+    }
+    fn locator(&self, key: u128, base: Location) -> Option<Location> {
+        self.last.locator(key, self.at(base))
+    }
+    fn pages(&self, l: Location) -> Option<NonZeroUsize> {
+        self.last.pages(self.at(l))
+    }
+    fn page(&self, l: Location) -> Option<NonZeroUsize> {
+        self.last.page(self.at(l))
+    }
+    fn position(&self, l: Location) -> Option<DocumentPosition> {
+        self.last.position(self.at(l))
+    }
+    fn page_numbering(&self, l: Location) -> Option<&Numbering> {
+        self.last.page_numbering(self.at(l))
+    }
+    fn page_supplement(&self, l: Location) -> Option<&Content> {
+        self.last.page_supplement(self.at(l))
+    }
+    fn anchor(&self, l: Location) -> Option<&EcoString> {
+        self.last.anchor(self.at(l))
+    }
+    fn document(&self, l: Location) -> Option<Location> {
+        self.last.document(self.at(l))
+    }
+    fn path(&self, l: Location) -> Option<&VirtualPath> {
+        self.last.path(self.at(l))
     }
 }
 
@@ -209,24 +518,49 @@ pub fn made_of(pages: &[Page]) -> Option<Vec<u8>> {
 
 /// The part laid out with `before` runs in front, and which pages of it look as in the whole.
 fn place(world: &dyn World, last: &PagedDocument, content: &Content, before: usize) -> Option<Part> {
-    let made = lay_out(world, last, content.clone(), before)?;
-    // where most of what it holds was in the last layout (things alike in every part, as what counts sections, are
-    // taken for the first part's)
+    let mut made = lay_out(world, last.introspector().as_ref(), content.clone(), before)?;
+    // where what it holds was in the last layout. Things alike in every part, as what counts sections, are taken for the
+    // first part's, so the most common place may be wrong: that where most pages look the same is right.
     let mut starts: HashMap<usize, usize> = HashMap::new();
     for (i, p) in made.iter().enumerate() {
         places(&p.frame, last, &mut |page| *starts.entry(page.wrapping_sub(i)).or_default() += 1);
     }
-    let from = starts.into_iter().max_by_key(|&(from, times)| (times, from))?.0;
-    let good = made
-        .iter()
-        .enumerate()
-        .map(|(i, p)| last.pages().get(from.wrapping_add(i)).is_some_and(|l| looks(&l.frame) == looks(&p.frame)))
-        .collect();
-    Some(Part { content: content.clone(), before, from, good })
+    let like = |made: &[Page], from: usize| -> Vec<bool> {
+        made.iter().enumerate().map(|(i, p)| last.pages().get(from.wrapping_add(i)).is_some_and(|l| looks(&l.frame) == looks(&p.frame))).collect()
+    };
+    let same = |good: &[bool]| good.iter().filter(|&&g| g).count();
+    let (from, mut good) = starts
+        .into_iter()
+        .map(|(from, times)| (from, times, like(&made, from)))
+        .max_by_key(|(from, times, good)| (same(good), *times, *from))
+        .map(|(from, _, good)| (from, good))?;
+    // a part that goes on from a page before it takes that page's head and foot for its own: tied to those of the page
+    // where it stands, things of the same kinds in the same order
+    let mut to = HashMap::new();
+    if same(&good) < good.len() {
+        for (i, p) in made.iter().enumerate() {
+            let Some(l) = last.pages().get(from.wrapping_add(i)) else { continue };
+            let (mine, its) = (placed(std::slice::from_ref(p)), placed(std::slice::from_ref(l)));
+            if mine.iter().map(|x| x.0).eq(its.iter().map(|x| x.0)) {
+                to.extend(mine.iter().zip(&its).filter(|(a, b)| a.1 != b.1).map(|(a, b)| (a.1, b.1)));
+            }
+        }
+        let moved = Moved { last: last.introspector().as_ref(), to, said: HashMap::new() };
+        let again = lay_out(world, &moved, content.clone(), before)?;
+        let better = like(&again, from);
+        to = moved.to;
+        if same(&better) > same(&good) {
+            (made, good) = (again, better);
+        } else {
+            to.clear();
+        }
+    }
+    let headings = headings(&made).iter().filter_map(|h| h.location().map(|l| (to.get(&l).copied().unwrap_or(l), saying(h)))).collect();
+    Some(Part { content: content.clone(), before, from, good, placed: placed(&made), to, headings })
 }
 
 /// The pages of one part, `before` empty runs put in front and taken off again.
-fn lay_out(world: &dyn World, last: &PagedDocument, part: Content, before: usize) -> Option<Vec<Page>> {
+fn lay_out(world: &dyn World, introspector: &dyn Introspector, part: Content, before: usize) -> Option<Vec<Page>> {
     let breaks = (0..before).map(|_| PagebreakElem::new().pack());
     let content = Content::sequence(breaks.chain([part]));
     let library = world.library();
@@ -234,7 +568,6 @@ fn lay_out(world: &dyn World, last: &PagedDocument, part: Content, before: usize
     let target = TargetElem::target.set(Target::Paged).wrap();
     let traced = Traced::default();
     let mut sink = Sink::new();
-    let introspector: &dyn Introspector = last.introspector().as_ref();
     let mut engine = Engine {
         library,
         world: world.track(),
@@ -373,14 +706,22 @@ fn numbered(c: &Content, last: &PagedDocument, body: fn(&Content) -> Option<Cont
     Some(c)
 }
 
-/// Does everything on the page that has a place have one in the last layout too? But paragraphs and lists, which hold the
-/// changed words and have no number.
+/// Paragraphs and lists have a place but no number.
+fn numberless(e: &Content) -> bool {
+    e.is::<ParElem>() || e.is::<ListElem>() || e.is::<EnumElem>()
+}
+
+/// Has everything on the page that has a place one in the last layout too? (What holds the changed words may have none.)
 pub fn known(frame: &Frame, last: &PagedDocument) -> bool {
+    each(frame, &|l| last.introspector().page(l).is_some())
+}
+
+/// Is every place on the page `ok`, but for what has no number?
+fn each(frame: &Frame, ok: &dyn Fn(Location) -> bool) -> bool {
     frame.items().all(|(_, item)| match item {
-        FrameItem::Group(g) => known(&g.frame, last),
+        FrameItem::Group(g) => each(&g.frame, ok),
         FrameItem::Tag(Tag::Start(e, f)) if f.introspectable => {
-            e.is::<ParElem>() || e.is::<ListElem>() || e.is::<EnumElem>()
-                || e.location().is_none_or(|l| last.introspector().page(l).is_some())
+            numberless(e) || e.location().is_none_or(ok)
         }
         _ => true,
     })
@@ -424,16 +765,34 @@ fn swap(c: &Content, old: &str, new: &str, last: &PagedDocument, times: &mut usi
     }
     body!(StyledElem: child, ListItem: body, EnumItem: body, StrongElem: body, EmphElem: body, LinkElem: body);
     if let Some(e) = c.to_packed::<HeadingElem>() {
-        // the table of contents and the head of the page have it too: the whole is needed
-        if swap(&e.body, old, new, last, times).is_some() {
-            *times += 1;
-        }
-        return None;
+        // (the head of the page may have it too: `Base::laid_out`; the table of contents follows with the whole)
+        let changed = swap(&e.body, old, new, last, times)?;
+        let mut c = numbered(c, last, |c| Some(c.to_packed::<HeadingElem>()?.body.clone()))?;
+        c.to_packed_mut::<HeadingElem>()?.body = changed;
+        return Some(c);
     }
     if let Some(e) = c.to_packed::<FigureElem>() {
-        let changed = swap(&e.body, old, new, last, times)?;
-        let mut c = numbered(c, last, |c| Some(c.to_packed::<FigureElem>()?.body.clone()))?;
-        c.to_packed_mut::<FigureElem>()?.body = changed;
+        let body = swap(&e.body, old, new, last, times);
+        let caption = e.caption.as_option().clone().flatten().and_then(|mut said| {
+            said.body = swap(&said.body, old, new, last, times)?;
+            Some(said)
+        });
+        if body.is_none() && caption.is_none() {
+            return None;
+        }
+        // figures of the same picture are told apart by their captions
+        let mut c = numbered(c, last, |c| {
+            let e = c.to_packed::<FigureElem>()?;
+            let said = e.caption.as_option().iter().flatten().map(|said| said.body.clone());
+            Some(Content::sequence(std::iter::once(e.body.clone()).chain(said)))
+        })?;
+        let e = c.to_packed_mut::<FigureElem>()?;
+        if let Some(body) = body {
+            e.body = body;
+        }
+        if caption.is_some() {
+            e.caption.set(caption);
+        }
         return Some(c);
     }
     if let Some(e) = c.to_packed::<FootnoteElem>() {

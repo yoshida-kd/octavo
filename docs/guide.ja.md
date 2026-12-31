@@ -858,7 +858,7 @@ poster_rows: [2, 1]
 
 `refs/private/` に置いたもの（文献の PDF、査読を頼まれた原稿など）は、自分の機械の AI にしか送らない。仕事はそれぞれ短い指示のファイルなので、直すことも、自分の仕事を足すこともできる（[リファレンス 9.7](https://yoshida-kd.github.io/octavo/reference/#97-ai-に決まった仕事を頼むoctavo-ai)）。
 
-[Refolio](https://pypi.org/project/refolio/) を入れてあれば、スキャンした PDF はまずそれで文字にする。PDF に文字があればその文字を、無ければ自分の機械での文字認識を使う。
+`datspin-scan`（[Datspin PDF](https://yoshida-kd.github.io/datspin-pdf/ja/) に付く）を入れてあれば、スキャンした PDF はまずそれで文字にする。PDF に文字があればその文字を、無ければ自分の機械での文字認識（別に入れる Datspin PDF OCR）を使う。
 
 ---
 

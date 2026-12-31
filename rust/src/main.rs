@@ -99,7 +99,7 @@ enum Native {
     PreviewServer(Option<std::path::PathBuf>),
     PreviewServerProbe,
     /// Read-only `--json` CLI queries (`documents`, `config`, `values`, `analysis`, `checkbib`,
-    /// `migrate`; `cli_json.rs`).
+    /// `migrate`; `cli_json/`).
     JsonQuery(cli_json::Command),
     /// Native `octavo analysis run|mark-fresh|prose|missing|install` (`analysis.rs`).
     Analysis(analysis::Command),

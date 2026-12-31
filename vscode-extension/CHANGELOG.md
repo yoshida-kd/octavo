@@ -3,6 +3,14 @@
 Octavo's command-line tool (`octavo-kit` on PyPI) and this extension are
 released together, under one version number.
 
+## 0.9.3
+
+- **Scanned PDFs are read by `datspin-scan`**, which comes with Datspin PDF and sends nothing anywhere (`octavo ai run ocr`, and `summarize` before it asks). Refolio is still used where
+  `datspin-scan` is missing. A task says `scans: text`; `refolio: text` means the same.
+- **The preview follows a key as fast in headings, captions, tables and figure notes as in the text** (0.014-0.022 s; 0.045-0.1 before).
+- The same on pages where it had fallen back to the slow way, as the first pages of a lecture's session.
+- Libraries with known faults brought up to date (`serde_json`).
+
 ## 0.9.2
 
 - **The preview follows a key faster in handouts whose `#` sections begin new pages**: only the section is set again, not the whole body

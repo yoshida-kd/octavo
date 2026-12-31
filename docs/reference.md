@@ -1328,14 +1328,16 @@ octavo ai run proofread notes/draft.md --lines 10-40 --out notes/ai/check.md
   range (as `octavo revise --print` gives them, unsplit); `writing: revise` sends it pass by pass, one
   request each, the answers joined with `=== pass … ===`. The bundled `proofread` has the first,
   `revise` the second; `suggest-rules` takes the output of `octavo writing --harvest`.
-- **Scanned PDFs and Refolio.** When `refolio` (Refolio 0.1.6 or later, `pip install refolio`) is
-  on the PATH, it turns a PDF without a text layer into text (`refolio text`): page by page, the
-  PDF's own text, else NDLOCR-Lite, else the AI. Octavo hands it the AI it chose (`--ai-url`,
-  `--ai-model`, `--ai-allow`), and only one on this machine; with an AI elsewhere, a file in
-  `ai_private` is read by NDLOCR-Lite alone, which sends nothing. It is used by a task with
-  `refolio: text` in its front matter (the bundled `ocr`) given a PDF, and by a `pdf` task (such as
-  `summarize`) given a PDF with no text, before the text is sent. Without Refolio, `ocr` sends the
-  pages to the AI as before, and a PDF with no text is refused.
+- **Scanned PDFs.** When [`datspin-scan`](https://yoshida-kd.github.io/datspin-pdf/datspin-scan/) (it comes with [Datspin PDF](https://yoshida-kd.github.io/datspin-pdf/)) is there,
+  on the PATH or where Datspin PDF puts it, it turns a PDF without a text layer into text: page by page, the PDF's own text, else what
+  Datspin PDF OCR (on the same page, installed separately; none for macOS yet) reads off the page. It works on this machine and sends nothing. It is used by a task with
+  `scans: text` in its front matter (the bundled `ocr`) given a PDF, and by a `pdf` task (such as
+  `summarize`) given a PDF with no text, before the text is sent. Where Datspin PDF OCR is not installed,
+  `ocr` sends only the pages without words to the AI, and only to one on this machine. With an AI
+  elsewhere, `ocr` sends the pages of a file that is not in `ai_private` to it as pictures. Without
+  `datspin-scan`, `ocr` sends every page to the AI, and a PDF with no text is refused.
+  Refolio (`refolio text`), which came before `datspin-scan` and is no longer developed, is still used where that is missing, and
+  `refolio: text` in a task still means `scans: text`.
 
 ### 9.8 Revising (octavo revise)
 

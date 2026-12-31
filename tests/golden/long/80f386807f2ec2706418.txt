@@ -1,3 +1,22 @@
+# Octavo リファレンス
+
+
+このページは、Octavo のプロジェクトで作業する **AI アシスタント**と、細かいところまで知りたい人のために書いている。VS Code から Octavo を使う人は、[手引き](https://yoshida-kd.github.io/octavo/ja/guide/)を読めばよい。
+
+同じ文章が Octavo に同梱されていて、入っている版に合ったものが読める:
+
+```bash
+octavo docs                       # 節の一覧
+octavo docs 3.8                   # 番号で1つの節
+octavo docs posters               # 見出しの言葉で
+octavo docs --search slides_select   # その言葉が出てくる節すべて
+octavo docs --all                 # 全部
+```
+
+`--lang ja` で日本語、`--lang en` で英語になる（既定は表示の言語）。そのプロジェクトの決まりはプロジェクトの `AGENTS.md` にある。このページは Octavo の仕組みを書いたもの。
+
+---
+
 ## 1. 守ること
 
 ### 1.1 決まり
@@ -989,7 +1008,7 @@ octavo ai run proofread notes/draft.md --lines 10-40 --out notes/ai/check.md
 
   VS Code では、エディターとエクスプローラーの右クリックの「**AI に頼む**」で、そのファイル（選んだ行があればその行）に仕事をさせ、答えを横に開く。
 - 仕事の冒頭に `writing: rules` と書くと、原稿を送るときに、その範囲の文章のルールを添える（`octavo revise --print` と同じもの。回には分けない）。`writing: revise` なら回ごとに1回ずつ頼み、答えを `=== pass … ===` でつなぐ。同梱の `proofread` は前者、`revise` は後者。`suggest-rules` は `octavo writing --harvest` の出力を読む。
-- **スキャンした PDF と Refolio。** `refolio`（Refolio 0.1.6 以降。`pip install refolio`）が PATH にあれば、文字層の無い PDF を文字にするのはそれに任せる（`refolio text`）。ページごとに、PDF 自身の文字、無ければ NDLOCR-Lite、それも無ければ AI で読む。Octavo は自分が選んだ AI を渡し（`--ai-url`・`--ai-model`・`--ai-allow`）、渡すのはこの機械の AI だけ。AI がほかにあるとき、`ai_private` のファイルは NDLOCR-Lite だけで読み、どこにも送らない。使うのは、冒頭に `refolio: text` と書いた仕事（同梱の `ocr`）に PDF を渡したときと、`pdf` を取る仕事（`summarize` など）に文字の無い PDF を渡したとき（送る前に文字にする）。Refolio が無ければ、`ocr` は今までどおりページを AI に送り、文字の無い PDF は断る。
+- **スキャンした PDF。** [`datspin-scan`](https://yoshida-kd.github.io/datspin-pdf/datspin-scan/)（[Datspin PDF](https://yoshida-kd.github.io/datspin-pdf/ja/) に付く）があれば（PATH か、Datspin PDF が置く場所）、文字層の無い PDF を文字にするのはそれに任せる。ページごとに、PDF 自身の文字、無ければ Datspin PDF OCR（同じページにあり、別に入れる。macOS 用はまだ無い）で読む。この機械だけで動き、どこにも送らない。使うのは、冒頭に `scans: text` と書いた仕事（同梱の `ocr`）に PDF を渡したときと、`pdf` を取る仕事（`summarize` など）に文字の無い PDF を渡したとき（送る前に文字にする）。Datspin PDF OCR が入っていなければ、`ocr` は文字の無いページだけを AI に送る（この機械の AI に限る）。AI がほかにあるとき、`ai_private` でないファイルは、`ocr` がページを画像で送る。`datspin-scan` が無ければ、`ocr` はすべてのページを AI に送り、文字の無い PDF は断る。`datspin-scan` より前からあり、開発を終えた Refolio（`refolio text`）は、`datspin-scan` が無いところで今も使い、仕事の `refolio: text` も `scans: text` と同じに読む。
 
 ### 9.8 推敲（octavo revise）
 

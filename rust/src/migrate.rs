@@ -1,7 +1,7 @@
 //! `octavo migrate`: a project brought to today's form. Ported from `octavo/cli.py::cmd_migrate`,
 //! `octavo/relocate.py` (`--docs`), `octavo/syntax.py` (`--syntax`), `octavo/helpers.py` (`--helper`) and
 //! `octavo/scaffold.py` (`--rules`, and CLAUDE.md -> AGENTS.md). What could be brought up to date
-//! (`--json`) is found in `cli_json.rs`, with the same functions.
+//! (`--json`) is found in `cli_json/migrate.rs`, with the same functions.
 //!
 //! `--toml` is in `configmove.rs`. A project still on the old settings file is read only for it (and for
 //! `--json`); the other moves are refused there.

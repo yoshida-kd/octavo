@@ -1,6 +1,6 @@
 //! `octavo config` for people, and `octavo config [--doc NAME] set|unset`: one setting changed in
 //! octavo.toml, or at the top of a manuscript. Ported from `octavo/confedit.py` and
-//! `octavo/cli.py::cmd_config` (the listing as `--json` is `cli_json.rs`).
+//! `octavo/cli.py::cmd_config` (the listing as `--json` is `cli_json/settings.rs`).
 //!
 //! The settings file is written by hand, so only the setting's own line is touched, and the result is
 //! read as settings before anything is written.
@@ -525,7 +525,7 @@ pub fn run(args: &[String]) -> Result<ExitCode, String> {
 
 fn show(cfg: &Config, doc: Option<&Document>, json: bool, lang: &str) -> Result<ExitCode, String> {
     if json {
-        // `config show WORD --json`: the plain forms are answered by cli_json.rs
+        // `config show WORD --json`: the plain forms are answered by cli_json/
         return Err("arguments the listing does not use".into());
     }
     let rows = cli_json::confedit_show(cfg, doc, lang)?;

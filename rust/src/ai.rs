@@ -71,8 +71,8 @@ struct Task {
     layer: &'static str,
     /// The writing rules go with a manuscript (`rules`), or it is asked about pass by pass (`revise`).
     writing: Option<Writing>,
-    /// A PDF may be transcribed by `refolio text`.
-    refolio: bool,
+    /// A PDF may be transcribed by `datspin-scan text` (or `refolio text`).
+    scans: bool,
 }
 
 fn tasks(root: &Path) -> Result<Vec<Task>, String> {
@@ -120,7 +120,8 @@ fn tasks(root: &Path) -> Result<Vec<Task>, String> {
                 "revise" => Some(Writing::Passes),
                 _ => None,
             },
-            refolio: lower(word("refolio")?) == "text",
+            // (`refolio: text`: as it was written before datspin-scan)
+            scans: lower(word("scans")?) == "text" || lower(word("refolio")?) == "text",
             name,
         });
     }
@@ -434,7 +435,7 @@ struct Job<'a> {
     section: Option<String>,
     output: PathBuf,
     private: bool,
-    /// A PDF without a text layer: `refolio text` reads it first.
+    /// A PDF without a text layer: `datspin-scan text` reads it first.
     scan: bool,
 }
 
@@ -493,16 +494,16 @@ fn kind_of(task: &Task, path: &Path, lang: &str) -> Result<&'static str, AiError
 }
 
 fn no_text(path: &Path, lang: &str) -> AiError {
-    let why = "{file} has no text to read (a scan? transcribe it with the ocr task first, or install Refolio: pip install refolio)";
+    let why = "{file} has no text to read (a scan? transcribe it with the ocr task first, or install datspin-scan, which comes with Datspin PDF)";
     AiError(tr_pairs(why, lang, &[("file", &name_of(path))]))
 }
 
-/// The text layer of a PDF; `None`: it has none, and refolio is there to read it.
+/// The text layer of a PDF; `None`: it has none, and there is a reader of scans.
 fn pdf_text(path: &Path, lang: &str) -> Result<Option<String>, AiError> {
-    let refolio = which("refolio").is_some();
+    let reader = Reader::find().is_some();
     let Some(tool) = which("pdftotext") else {
         let why = "reading a PDF needs pdftotext (poppler-utils / poppler)";
-        return if refolio { Ok(None) } else { Err(AiError(tr(why, lang).into())) };
+        return if reader { Ok(None) } else { Err(AiError(tr(why, lang).into())) };
     };
     let out = ProcessCommand::new(tool).args(["-enc", "UTF-8", "-layout"]).arg(path).arg("-").output();
     let text = match &out {
@@ -511,7 +512,7 @@ fn pdf_text(path: &Path, lang: &str) -> Result<Option<String>, AiError> {
     };
     match text.is_empty() {
         false => Ok(Some(text)),
-        true if refolio => Ok(None),
+        true if reader => Ok(None),
         true => Err(no_text(path, lang)),
     }
 }
@@ -617,40 +618,74 @@ fn prepare<'a>(cfg: &Config, task: &'a Task, source: PathBuf, asked: &Asked, lan
     Ok(Job { task, source, kind, text, passes, lines: asked.lines, section, output, private, scan })
 }
 
-// ---------------------------------------------------------------- Refolio (a PDF without a text layer)
+// ---------------------------------------------------------------- scans (a PDF without a text layer)
 
-enum Refolio {
+/// What reads a scan: datspin-scan, which sends nothing anywhere; else Refolio, which came before it and can use an AI.
+pub(crate) struct Reader {
+    pub(crate) exe: PathBuf,
+    pub(crate) name: &'static str,
+}
+
+const DATSPIN: &str = "datspin-scan";
+const REFOLIO: &str = "refolio";
+
+impl Reader {
+    pub(crate) fn find() -> Option<Reader> {
+        let datspin = which(DATSPIN).or_else(|| datspin_places().into_iter().find(|p| p.is_file()));
+        datspin.map(|exe| Reader { exe, name: DATSPIN }).or_else(|| which(REFOLIO).map(|exe| Reader { exe, name: REFOLIO }))
+    }
+}
+
+/// Where Datspin PDF puts it, when it is not in the PATH. None when the tests say so.
+fn datspin_places() -> Vec<PathBuf> {
+    if std::env::var_os("OCTAVO_DATSPIN_PLACES").is_some_and(|v| v == "off") {
+        return Vec::new();
+    }
+    if cfg!(windows) {
+        std::env::var_os("LOCALAPPDATA").map(|d| Path::new(&d).join("Datspin PDF").join("datspin-scan.exe")).into_iter().collect()
+    } else if cfg!(target_os = "macos") {
+        let app = "Applications/Datspin PDF.app/Contents/MacOS/datspin-scan";
+        let home = std::env::var_os("HOME").map(|h| Path::new(&h).join(app));
+        std::iter::once(Path::new("/").join(app)).chain(home).collect()
+    } else {
+        vec![PathBuf::from("/usr/bin/datspin-scan")]
+    }
+}
+
+enum Scan {
     /// The text, and `engine count, …`.
     Read(String, String),
+    /// datspin-scan alone: these pages have no words of their own, and no OCR is installed to read them.
+    Without(Vec<u64>),
     /// An old refolio, without the `text` command.
     NoTextCommand,
 }
 
-/// Which engine to ask refolio for. `None`: this file goes to the AI elsewhere page by page. A private
-/// file, or one whose text Octavo itself sends on, is read without any AI when the AI is elsewhere.
-fn refolio_engine(job: &Job, ep: Option<&Endpoint>) -> Option<&'static str> {
+/// Which engine to ask for. `None`: this file goes to the AI elsewhere page by page. A private file, or one whose text
+/// Octavo itself sends on, is read without any AI when the AI is elsewhere.
+fn engine_for(reader: &Reader, job: &Job, ep: Option<&Endpoint>) -> Option<&'static str> {
     match ep {
-        Some(ep) if !ep.local() => (job.private || job.scan).then_some("ndlocr"),
+        Some(ep) if !ep.local() => (job.private || job.scan).then_some(if reader.name == DATSPIN { "auto" } else { "ndlocr" }),
         _ => Some("auto"),
     }
 }
 
-/// `refolio text --json`. The AI's address is passed on only when it is on this machine.
-fn refolio_text(
-    exe: &Path,
+/// `text --json` of the reader. Refolio is told of the AI, and only of one on this machine.
+fn read_scan(
+    reader: &Reader,
     path: &Path,
     ep: Option<&Endpoint>,
     engine: &str,
     say: &dyn Fn(&str),
     lang: &str,
-) -> Result<Refolio, AiError> {
+) -> Result<Scan, AiError> {
     let failed = |why: &str| {
-        let slots = [("file", name_of(path)), ("why", why.to_string())];
-        AiError(tr_pairs("refolio could not read {file}: {why}", lang, &slots.each_ref().map(|(k, v)| (*k, v.as_str()))))
+        let slots = [("tool", reader.name), ("file", &name_of(path)), ("why", why)];
+        AiError(tr_pairs("{tool} could not read {file}: {why}", lang, &slots))
     };
-    let mut cmd = ProcessCommand::new(exe);
+    let mut cmd = ProcessCommand::new(&reader.exe);
     cmd.arg("text").arg(path).args(["--json", "--engine", engine]);
-    if let Some(ep) = ep.filter(|_| engine == "auto") {
+    if let Some(ep) = ep.filter(|_| reader.name == REFOLIO && engine == "auto") {
         cmd.args(["--ai-url", &ep.url, "--ai-model", &ep.model, "--ai-allow", &ep.allow.join(",")]);
         cmd.env("REFOLIO_AI_TIMEOUT", ep.timeout.to_string());
     }
@@ -663,6 +698,7 @@ fn refolio_text(
         buf
     });
     let (mut result, mut error) = (None, None);
+    let mut without: Vec<u64> = Vec::new();
     for line in BufReader::new(out).split(b'\n').map_while(Result::ok) {
         let Ok(Value::Object(got)) = serde_json::from_str(&String::from_utf8_lossy(&line)) else {
             continue;
@@ -671,12 +707,16 @@ fn refolio_text(
         match got.get("event").and_then(Value::as_str) {
             Some("progress") => {
                 let stage = got.get("stage").map(py_str).unwrap_or_default();
-                let slots = [("done", part("done")), ("total", part("total")), ("stage", stage)];
+                let slots = [("tool", reader.name.to_string()), ("done", part("done")), ("total", part("total")), ("stage", stage)];
                 let slots = slots.each_ref().map(|(k, v)| (*k, v.as_str()));
-                say(&tr_pairs("refolio: {done} of {total} ({stage})", lang, &slots));
+                say(&tr_pairs("{tool}: {done} of {total} ({stage})", lang, &slots));
             }
             Some("result") => result = Some(got),
-            Some("error") => error = Some(got.get("message").filter(|m| py_truthy(m)).map(py_str).unwrap_or_default()),
+            Some("error") => {
+                let pages = got.get("without_text").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_u64);
+                without = pages.collect();
+                error = Some(got.get("message").filter(|m| py_truthy(m)).map(py_str).unwrap_or_default());
+            }
             _ => {}
         }
     }
@@ -691,26 +731,48 @@ fn refolio_text(
             }
         }
         let engines = counts.iter().map(|(e, n)| format!("{e} {n}")).collect::<Vec<_>>().join(", ");
-        return Ok(Refolio::Read(got.get("text").filter(|t| py_truthy(t)).map(py_str).unwrap_or_default(), engines));
+        return Ok(Scan::Read(got.get("text").filter(|t| py_truthy(t)).map(py_str).unwrap_or_default(), engines));
+    }
+    if !without.is_empty() {
+        return Ok(Scan::Without(without));
     }
     if let Some(why) = error.filter(|e| !e.is_empty()) {
         return Err(failed(&why));
     }
     if code == Some(2) && err.contains("invalid choice") {
-        return Ok(Refolio::NoTextCommand);
+        return Ok(Scan::NoTextCommand);
     }
     let last = py_strip(&err).lines().last().map(str::to_string);
     Err(failed(&last.unwrap_or_else(|| code.unwrap_or(1).to_string())))
 }
 
-fn pdf_pages(path: &Path, lang: &str) -> Result<Vec<Vec<u8>>, AiError> {
-    let tool = which("pdftoppm").ok_or_else(|| {
-        AiError(tr("reading the pages of a PDF needs pdftoppm (poppler-utils / poppler)", lang).to_string())
-    })?;
+/// Pages of a PDF as PNGs, in order: all of them, or `only` these.
+fn pdf_pages(path: &Path, only: &[u64], lang: &str) -> Result<Vec<Vec<u8>>, AiError> {
+    let datspin = || Reader::find().filter(|r| r.name == DATSPIN);
+    let (tool, datspin) = match which("pdftoppm") {
+        Some(tool) if only.is_empty() => (tool, false),
+        poppler => match (datspin(), poppler) {
+            (Some(r), _) => (r.exe, true),
+            (None, Some(tool)) => (tool, false),
+            (None, None) => {
+                let why = "reading the pages of a PDF needs pdftoppm (poppler-utils / poppler) or datspin-scan (Datspin PDF)";
+                return Err(AiError(tr(why, lang).to_string()));
+            }
+        },
+    };
     let dir = Holder::new("octavo-pages-").map_err(|e| e.to_string())?;
-    let r = ProcessCommand::new(tool).args(["-r", "150", "-png"]).arg(path).arg(dir.0.join("page")).output();
-    if !r.is_ok_and(|r| r.status.success()) {
-        return Err(AiError(tr_pairs("pdftoppm could not read {file}", lang, &[("file", &name_of(path))])));
+    let mut cmd = ProcessCommand::new(tool);
+    if datspin {
+        cmd.arg("pictures").arg(path).arg(&dir.0).arg("--json");
+        if !only.is_empty() {
+            cmd.args(["--pages", &only.iter().map(u64::to_string).collect::<Vec<_>>().join(",")]);
+        }
+    } else {
+        cmd.args(["-r", "150", "-png"]).arg(path).arg(dir.0.join("page"));
+    }
+    if !cmd.output().is_ok_and(|r| r.status.success()) {
+        let tool = if datspin { DATSPIN } else { "pdftoppm" };
+        return Err(AiError(tr_pairs("{tool} could not read {file}", lang, &[("tool", tool), ("file", &name_of(path))])));
     }
     let mut pages: Vec<(u64, PathBuf)> = Vec::new();
     for entry in fs::read_dir(&dir.0).map_err(|e| e.to_string())?.filter_map(Result::ok) {
@@ -726,7 +788,8 @@ fn pdf_pages(path: &Path, lang: &str) -> Result<Vec<Vec<u8>>, AiError> {
 
 // ---------------------------------------------------------------- running a task
 
-fn ask_ai(cfg: &Config, job: &Job, ep: &Endpoint, say: &dyn Fn(&str), lang: &str) -> Result<String, AiError> {
+/// A file in a private folder goes only to an AI on this machine.
+fn may_send(cfg: &Config, job: &Job, ep: &Endpoint, lang: &str) -> Result<(), AiError> {
     if job.private && !ep.local() {
         let folders = private_folders(cfg).unwrap_or_default().join(", ");
         return Err(AiError(tr_pairs(
@@ -735,6 +798,66 @@ fn ask_ai(cfg: &Config, job: &Job, ep: &Endpoint, say: &dyn Fn(&str), lang: &str
             &[("file", &name_of(&job.source)), ("where", &folders), ("url", &ep.url)],
         )));
     }
+    Ok(())
+}
+
+/// Each of `pages` (their numbers and pictures) transcribed.
+fn ask_pages(job: &Job, ep: &Endpoint, pages: &[(u64, Vec<u8>)], total: u64, say: &dyn Fn(&str), lang: &str) -> Result<Vec<(u64, String)>, AiError> {
+    let mut out = Vec::new();
+    for (n, png) in pages {
+        let slots = slot_map(&[("n", Value::from(*n)), ("total", Value::from(total))]);
+        say(&tr_slots("page {n} of {total}", lang, &slots));
+        out.push((*n, ask(ep, &job.task.prompt, image("image/png", png), lang)?));
+    }
+    Ok(out)
+}
+
+/// The pages without words read by the AI on this machine, the others' own words between them.
+fn fill_in(
+    cfg: &Config,
+    job: &Job,
+    ep: &Endpoint,
+    reader: &Reader,
+    without: &[u64],
+    say: &dyn Fn(&str),
+    lang: &str,
+) -> Result<(String, String), AiError> {
+    may_send(cfg, job, ep, lang)?;
+    let Scan::Read(text, _) = read_scan(reader, &job.source, None, "layer", say, lang)? else {
+        return Err(no_text(&job.source, lang));
+    };
+    let mut pages = split_pages(&text);
+    let pictures = pdf_pages(&job.source, without, lang)?;
+    let slots = [("model", ep.model.as_str()), ("url", &ep.url), ("task", &job.task.name)];
+    say(&tr_pairs("asking {model} at {url} ({task}) …", lang, &slots));
+    let asked: Vec<(u64, Vec<u8>)> = without.iter().copied().zip(pictures).collect();
+    let own = pages.len().saturating_sub(asked.len());
+    for (n, answer) in ask_pages(job, ep, &asked, pages.len() as u64, say, lang)? {
+        if let Some(page) = (n as usize).checked_sub(1).and_then(|n| pages.get_mut(n)) {
+            *page = answer;
+        }
+    }
+    let text = pages.iter().enumerate().map(|(n, t)| format!("=== page {} ===\n\n{}", n + 1, py_strip(t))).collect::<Vec<_>>();
+    let who = if own > 0 { format!("{DATSPIN} (layer {own}), {}", ep.model) } else { ep.model.clone() };
+    Ok((text.join("\n\n"), who))
+}
+
+/// The text of each page, of `=== page 1 ===` … as the readers write it.
+fn split_pages(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for line in text.lines() {
+        if line == format!("=== page {} ===", out.len() + 1) {
+            out.push(String::new());
+        } else if let Some(page) = out.last_mut() {
+            page.push_str(line);
+            page.push('\n');
+        }
+    }
+    out
+}
+
+fn ask_ai(cfg: &Config, job: &Job, ep: &Endpoint, say: &dyn Fn(&str), lang: &str) -> Result<String, AiError> {
+    may_send(cfg, job, ep, lang)?;
     let slots = [("model", ep.model.as_str()), ("url", &ep.url), ("task", &job.task.name)];
     say(&tr_pairs("asking {model} at {url} ({task}) …", lang, &slots));
     match job.kind {
@@ -743,14 +866,9 @@ fn ask_ai(cfg: &Config, job: &Job, ep: &Endpoint, say: &dyn Fn(&str), lang: &str
             ask(ep, &job.task.prompt, image(image_type(&job.source).unwrap_or("image/png"), &bytes), lang)
         }
         "pdf-pages" => {
-            let pages = pdf_pages(&job.source, lang)?;
-            let mut parts = Vec::new();
-            for (n, png) in pages.iter().enumerate() {
-                let slots = slot_map(&[("n", Value::from(n + 1)), ("total", Value::from(pages.len()))]);
-                say(&tr_slots("page {n} of {total}", lang, &slots));
-                let answer = ask(ep, &job.task.prompt, image("image/png", png), lang)?;
-                parts.push(format!("=== page {} ===\n\n{answer}", n + 1));
-            }
+            let pages: Vec<_> = (1..).zip(pdf_pages(&job.source, &[], lang)?).collect();
+            let answers = ask_pages(job, ep, &pages, pages.len() as u64, say, lang)?;
+            let parts: Vec<_> = answers.iter().map(|(n, answer)| format!("=== page {n} ===\n\n{answer}")).collect();
             Ok(parts.join("\n\n"))
         }
         _ if !job.passes.is_empty() => {
@@ -767,7 +885,7 @@ fn ask_ai(cfg: &Config, job: &Job, ep: &Endpoint, say: &dyn Fn(&str), lang: &str
 }
 
 /// Send, and write the answer to the job's file. Without an AI (`Err`: why there is none) a
-/// transcription still works when `refolio text` can do it alone.
+/// transcription still works when the reader of scans can do it alone.
 fn run_job(
     cfg: &Config,
     job: &mut Job,
@@ -777,21 +895,30 @@ fn run_job(
 ) -> Result<(), AiError> {
     let file = name_of(&job.source);
     let mut answer = None;
-    let refolio = which("refolio").filter(|_| job.scan || (job.kind == "pdf-pages" && job.task.refolio));
-    if let Some(exe) = refolio
-        && let Some(engine) = refolio_engine(job, ep.as_ref().ok().copied())
+    let reader = Reader::find().filter(|_| job.scan || (job.kind == "pdf-pages" && job.task.scans));
+    if let Some(reader) = &reader
+        && let Some(engine) = engine_for(reader, job, ep.as_ref().ok().copied())
     {
-        say(&tr_pairs("reading {file} with refolio text ({engine}) …", lang, &[("file", &file), ("engine", engine)]));
-        match refolio_text(&exe, &job.source, ep.as_ref().ok().copied(), engine, say, lang)? {
-            Refolio::Read(text, _) if job.scan => job.text = Some(text),
-            Refolio::Read(text, engines) => {
-                answer = Some((text.trim_end_matches(is_py_ws).to_string(), format!("refolio ({engines})")));
+        let slots = [("tool", reader.name), ("file", &file), ("engine", engine)];
+        say(&tr_pairs("reading {file} with {tool} text ({engine}) …", lang, &slots));
+        match read_scan(reader, &job.source, ep.as_ref().ok().copied(), engine, say, lang)? {
+            Scan::Read(text, _) if job.scan => job.text = Some(text),
+            Scan::Read(text, engines) => {
+                answer = Some((text.trim_end_matches(is_py_ws).to_string(), format!("{} ({engines})", reader.name)));
             }
-            Refolio::NoTextCommand if job.scan => {
+            Scan::Without(pages) => match &ep {
+                Ok(ep) if ep.local() && !job.scan => answer = Some(fill_in(cfg, job, ep, reader, &pages, say, lang)?),
+                _ => {
+                    let pages = pages.iter().map(u64::to_string).collect::<Vec<_>>().join(", ");
+                    let why = "{file}: these pages have no words of their own: {pages}. Install Datspin PDF OCR, which reads them on this machine, or transcribe the file first with the ocr task and an AI on this machine";
+                    return Err(AiError(tr_pairs(why, lang, &[("file", &file), ("pages", &pages)])));
+                }
+            },
+            Scan::NoTextCommand if job.scan => {
                 let why = "{file} has no text layer, and this refolio has no text command (Refolio 0.1.6 or later)";
                 return Err(AiError(tr_pairs(why, lang, &[("file", &file)])));
             }
-            Refolio::NoTextCommand => {
+            Scan::NoTextCommand => {
                 say(tr("this refolio has no text command (Refolio 0.1.6 or later); asking the AI page by page", lang));
             }
         }
@@ -1046,7 +1173,7 @@ mod tests {
     }
 
     #[test]
-    fn refolio_engine_choice() {
+    fn the_engine_asked_for() {
         let task = Task {
             name: "ocr".into(),
             title: "OCR".into(),
@@ -1055,7 +1182,7 @@ mod tests {
             prompt: String::new(),
             layer: "bundled",
             writing: None,
-            refolio: true,
+            scans: true,
         };
         let make_job = |private, scan| Job {
             task: &task,
@@ -1071,10 +1198,20 @@ mod tests {
         };
         let far = Endpoint::new("https://api.example.org/v1", "m".into(), 10, None, vec![]).unwrap();
         let local = Endpoint::new("http://127.0.0.1:11434/v1", "m".into(), 10, None, vec![]).unwrap();
-        assert_eq!(refolio_engine(&make_job(true, false), Some(&far)), Some("ndlocr"));
-        assert_eq!(refolio_engine(&make_job(false, false), Some(&far)), None);
-        assert_eq!(refolio_engine(&make_job(false, true), Some(&far)), Some("ndlocr"));
-        assert_eq!(refolio_engine(&make_job(false, false), Some(&local)), Some("auto"));
-        assert_eq!(refolio_engine(&make_job(false, false), None), Some("auto"));
+        let of = |name| Reader { exe: PathBuf::from(name), name };
+        for (name, alone) in [(REFOLIO, "ndlocr"), (DATSPIN, "auto")] {
+            let r = of(name);
+            assert_eq!(engine_for(&r, &make_job(true, false), Some(&far)), Some(alone));
+            assert_eq!(engine_for(&r, &make_job(false, false), Some(&far)), None);
+            assert_eq!(engine_for(&r, &make_job(false, true), Some(&far)), Some(alone));
+            assert_eq!(engine_for(&r, &make_job(false, false), Some(&local)), Some("auto"));
+            assert_eq!(engine_for(&r, &make_job(false, false), None), Some("auto"));
+        }
+    }
+
+    #[test]
+    fn the_pages_of_a_reader() {
+        assert_eq!(split_pages("=== page 1 ===\n\na\n\n=== page 2 ===\n\n\n\n=== page 3 ===\n\n=== page 9 ===\n"),
+                   ["\na\n\n", "\n\n\n", "\n=== page 9 ===\n"]);
     }
 }
