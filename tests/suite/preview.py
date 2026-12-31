@@ -216,6 +216,12 @@ class WordsAtOnce(unittest.TestCase):
             elif 'event' not in m:
                 return m, pages
 
+    def ready(self, **view):
+        """The server gets ready for the next words after it has answered, until someone is waiting: asked for the pages in
+        view without a text, it answers once it is ready. (A wait of 0.3 s was too short for a deck on the CI's Windows.)"""
+        self.say(quick=True, **view)
+        self.assertTrue(self.answer()[0]['quick'])
+
     def drawn(self, pdf):
         """What is on the pages, without what an export writes about itself."""
         return re.findall(rb'>>\nstream\n(q .*?)\nendstream', pdf, re.S)
@@ -240,7 +246,7 @@ class WordsAtOnce(unittest.TestCase):
     def shows(self, page, now):
         self.say(text=self.TEXT, at=page)
         self.answer()
-        time.sleep(0.3)                                                    # someone looks at the page before typing
+        self.ready(at=page)                                                # someone looks at the page before typing
         self.say(text=now, at=page, quick=True)
         return self.answer()[0]['quick']
 
@@ -286,7 +292,7 @@ class WordsAtOnce(unittest.TestCase):
             for old, new in (('# Topic 2', '# Topic, a long one, 2'), ('## First of 1', '## First and best of 1')):
                 self.say(text=deck, at=page)
                 self.answer()
-                time.sleep(0.3)
+                self.ready(at=page)
                 now = deck.replace(old, new, 1)
                 self.say(text=now, at=page, quick=True)
                 said, quick = self.answer()
@@ -298,13 +304,16 @@ class WordsAtOnce(unittest.TestCase):
 
     def test_the_same_words_in_code_are_left_alone(self):
         """Words the source has as text and in a formula, or in a formula alone."""
+        (self.md.parent / 'dot.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><rect width="9" height="9"/></svg>',
+                                                encoding='utf-8')
         text = self.HARD.replace('Words of part 1.', 'Words of part 1. With $q x$ in it.')
-        self.say(text=text, at=3)
-        self.answer()
+        self.say(text=text)
+        self.pages = len(re.findall(rb'/Type\s*/Page\b', Path(self.answer()[0]['results'][0]['compiled']).read_bytes()))
+        self.assertGreater(self.pages, 4)
         for page in range(3, self.pages):
             self.say(text=text, at=page)
             self.answer()
-            time.sleep(0.2)
+            self.ready(at=page)
             self.say(text=text.replace('$q x$', '$qa x$'), at=page, quick=True)
             self.assertFalse(self.answer()[0]['quick'])
 
@@ -315,10 +324,8 @@ class WordsAtOnce(unittest.TestCase):
         text = text.replace('\U0001f600---', '---')
         self.say(text=text, at=page, n=7)
         self.answer()
-        time.sleep(0.3)
         near = {'from': page, 'to': page + 1, 'pages': self.pages}
-        self.say(near=near, quick=True)
-        self.answer()
+        self.ready(near=near)
         known, base, now = self.event['seq'], 7, text
         for k, word in enumerate(('odd ', 'very ', 'quite ')):
             i = now.index('𠮷', now.index('part 1 that')) - len('about ')
@@ -343,7 +350,7 @@ class WordsAtOnce(unittest.TestCase):
         for near in ({'from': page, 'to': page}, {'from': page - 1, 'to': page}):
             self.say(text=self.TEXT, near={**near, 'pages': self.pages})
             self.answer()
-            time.sleep(0.3)
+            self.ready(near={**near, 'pages': self.pages})
             self.say(text=now, near={**near, 'pages': self.pages}, quick=True)
             said, quick = self.answer()
             self.assertTrue(said['quick'], near)
